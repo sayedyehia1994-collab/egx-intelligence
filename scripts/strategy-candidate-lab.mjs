@@ -28,7 +28,7 @@ export function candidateSignals(bars,ticker){
       out.trend_pullback.push({ticker,index:i});
     if(c>priorHigh&&bars[i].volume>=1.5*v20&&c>=bars[i].low+0.65*(bars[i].high-bars[i].low)&&c>ma50&&ma50>ma200)
       out.volume_breakout.push({ticker,index:i});
-    if(c>ma200&&ma50>ma200&&c<=ma20-1.25*a&&mom<40&&bars[i].close>bars[i].open)
+    if(c>ma200&&ma50>ma200&&c<=ma20-1.25*a&&mom<40&&bars[i].close>bars[i-1].close)
       out.trend_reclaim.push({ticker,index:i});
   }
   return out;
