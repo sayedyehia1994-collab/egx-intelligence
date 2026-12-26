@@ -99,3 +99,8 @@ FY2025 group net profit is EGP 129,700,580 (printed page 196, corroborated by th
 ## Egytrans FY2025 consolidated capex source exception
 
 The consolidated cash-flow statement (printed page 187) shows the acquisition-of-property, plant and equipment/projects-under-construction/intangibles line without a legible amount in the published PDF. The following, separate proceeds-from-sale line displays EGP (86,280,847), a sign-inconsistent figure for proceeds. That adjacent value is not reassigned to capex. No `capex_outflow` is admitted, and free cash flow remains unavailable rather than assuming zero or guessing from the adjacent row. The source exception is preserved in the cash-flow sample and regression-tested.
+
+
+## Additional liquidity and balance-sheet solvency metrics
+
+The engine also reports working capital as current assets minus current liabilities, and total liabilities to total assets as a percentage. The latter is explicitly a total-liabilities ratio, not an interest-bearing-debt ratio. Both require source-backed inputs; liabilities-to-assets is unavailable when total assets are non-positive or liabilities are negative. Current ratio is unavailable when current liabilities are zero/negative or current assets are negative, rather than returning a misleading negative ratio.
