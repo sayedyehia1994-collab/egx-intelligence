@@ -21,6 +21,8 @@ assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.windowBars,200);
 assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.calendarSpanDays,1990);
 assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days>0);
 const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
+assert.deepEqual(empty.audit.missingTickerFiles,["MISSING"]);
+assert.equal(empty.audit.tickerFilesLoaded,0);
 assert.equal(empty.audit.featureLookbackQuality.observations,0);
 assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays.p50,null);
 const report=runFactorStudy(index,{T:doc});
