@@ -307,6 +307,91 @@
           "comparability_flags": []
         }
       ]
+    },
+    "BONY": {
+      "ticker": "BONY",
+      "canonical_id": "EGS656M1C010",
+      "issuer": "Bonyan for Development and Trading Company (S.A.E.)",
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "kind": "annual"
+      },
+      "reporting_basis": "standalone",
+      "currency": "EGP",
+      "unit_scale": 1,
+      "audit_status": "audited",
+      "source_urls": [
+        "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf"
+      ],
+      "quality_flags": [
+        "material_fair_value_revaluation_gain"
+      ],
+      "comparability_warning": false,
+      "metrics": [
+        {
+          "code": "gross_margin_pct",
+          "value": 79.824186,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "operating_margin_pct",
+          "value": 323.844007,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "net_margin_pct",
+          "value": 233.731253,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "current_ratio",
+          "value": 1.257901,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "liabilities_to_equity",
+          "value": 0.366546,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "operating_cash_to_net_profit",
+          "value": 0.288807,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "free_cash_flow",
+          "value": 225022021,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        }
+      ]
     }
   }
 }
