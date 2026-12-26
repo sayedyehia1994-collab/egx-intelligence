@@ -92,7 +92,8 @@ export function buildFinancialMetrics(documents) {
       const im = itemMap(income), bm = itemMap(balance);
       const net = numeric(im,"net_profit");
       const averageAssets = numeric(bm,"average_total_assets");
-      const ownersProfit = numeric(im,"profit_attributable_to_owners");
+      const ownersProfitCode = im.has("profit_attributable_to_owners") ? "profit_attributable_to_owners" : "net_profit_attributable_to_parent";
+      const ownersProfit = numeric(im,ownersProfitCode);
       const averageOwnersEquity = numeric(bm,"average_parent_equity");
       metrics.push(metric(
         "return_on_assets_pct",
@@ -104,8 +105,8 @@ export function buildFinancialMetrics(documents) {
       metrics.push(metric(
         "return_on_equity_pct",
         ownersProfit !== null && averageOwnersEquity !== null && averageOwnersEquity > 0 ? ownersProfit/averageOwnersEquity*100 : null,
-        "profit_attributable_to_owners / average_parent_equity * 100 (both inputs must be explicitly sourced)",
-        ["profit_attributable_to_owners","average_parent_equity"],
+        `${ownersProfitCode} / average_parent_equity * 100 (both inputs must be explicitly sourced)`,
+        [ownersProfitCode,"average_parent_equity"],
         qualityFlags
       ));
     }
