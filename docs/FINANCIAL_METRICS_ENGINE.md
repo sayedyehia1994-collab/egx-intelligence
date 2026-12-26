@@ -47,3 +47,13 @@ A valid calculation is not an audit opinion, source-authenticity check, forecast
 Every input statement is now checked with the shared `validateStatement` contract before grouping or calculation. Invalid documents are excluded and reported with their input index and validation errors; a report containing rejected documents is marked invalid. This keeps provenance, issuer/instrument identity, period, reporting basis, currency, unit scale, publication metadata, and line-item semantics mandatory at the metrics boundary as well as at standalone validation.
 
 The liabilities-to-equity metric is unavailable when equity is zero or negative, or when reported liabilities are negative. This avoids presenting a mathematically computable but misleading leverage ratio for non-positive equity.
+
+
+## Comparability warnings
+
+Each statement may carry an optional controlled `quality_flags` array validated by the admission contract. The metrics builder unions the flags from all statements in a period group and emits:
+
+- `quality_flags`: sorted controlled warning codes.
+- `comparability_warning`: true when the group is explicitly flagged as not like-for-like year over year.
+
+These flags are metadata, not adjustments. They do not change reported values or create adjusted earnings. For Egytrans FY2025, the output carries acquisition/perimeter-change, pro-forma availability, weighted-average-share-count, unverified capex cash-paid, and non-recurring bargain-purchase-gain warnings. The reported net margin therefore remains the reported ratio and must not be presented as a recurring normalized margin.
