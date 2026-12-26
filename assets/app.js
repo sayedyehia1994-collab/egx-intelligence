@@ -46,7 +46,14 @@ function section(title,body,sub=""){
 function table(headers,rows){
  return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
 }
-function tickerCell(r){return '<span class="ticker">'+esc(r.ticker)+'</span><span class="company">'+esc(nameOf(r))+'</span>';}
+function tickerCell(r){
+ const logoId=String(r.logoid||"").trim();
+ const logo=logoId
+  ? '<img class="ticker-logo" src="https://s3-symbol-logo.tradingview.com/'+encodeURIComponent(logoId)+'.svg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'">'
+  : "";
+ const fallback='<span class="ticker-logo-fallback" style="display:'+(logoId?"none":"inline-flex")+'">'+esc(String(r.ticker||"?").slice(0,2))+'</span>';
+ return '<span class="ticker-identity">'+logo+fallback+'<span class="ticker-text"><span class="ticker">'+esc(r.ticker)+'</span><span class="company">'+esc(nameOf(r))+'</span></span></span>';
+}
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
@@ -129,7 +136,7 @@ function decisionRadar(){
  const ranked=window.EGXDecisionEngine?.evaluate(getRows(),state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry)||[];
  const top=ranked.slice(0,50);
  const asof=state.data.screener?.session||state.data.status?.session||"—";
- const rows=top.map(x=>'<tr><td><span class="ticker">'+esc(x.ticker)+'</span><span class="company">'+esc(x.name)+'</span></td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">لا توجد أفضلية ربح مثبتة بعد</span></td></tr>');
+ const rows=top.map(x=>'<tr><td>'+tickerCell(getRows().find(r=>r.ticker===x.ticker)||{ticker:x.ticker,name:x.name})+'</td><td><b>'+fmt(x.price,3)</td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">لا توجد أفضلية ربح مثبتة بعد</span></td></tr>');
  const strongest=top.filter(x=>x.score>=70).length;
  const horizons=[["سريع","1–5 جلسات"],["قصير","1–4 أسابيع"],["متوسط","1–3 أشهر"],["ممتد","3–6 أشهر"],["طويل","أكثر من 6 أشهر"]];
  const horizonCards=horizons.map(([name,range])=>'<div class="note-box"><b>'+name+'</b><br>'+range+'<br><span class="muted">النموذج غير معاير — لا توجد نسبة ربح معتمدة</span></div>').join("");
