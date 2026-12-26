@@ -125,3 +125,14 @@ This is a useful cash-flow explanation, not a clean recurring-cash score: develo
 Every required line item must be present with a finite, source-backed value. A missing, null or unavailable item makes that bridge `unavailable`; it is never silently treated as zero. Differences within the configured absolute/relative tolerance pass; differences outside tolerance are marked `review`. The existing balance-sheet equation and cash opening-to-closing bridge remain separate checks.
 
 The current audited TMG Holding FY2025 sample contains the complete mapped indirect-cash bridge and passes both new checks. The current EGYTRANS, Fawry and Bonyan samples do not yet contain all required mapped lines, so the new checks correctly report `unavailable` for those samples. This is a data-coverage limitation, not evidence that their reported CFO is incorrect. A `review` result is not proof of accounting error or fraud, and an `unavailable` result is not a zero balance. These diagnostics are not a cash-quality score, fraud detector, or investment signal.
+
+
+## Issuer-specific indirect operating-cash bridge profiles
+
+The two indirect-CFO reconciliation stages now accept an explicit profile on an issuer's cash-flow statement. The profile lists the exact source-mapped adjustment and working-capital codes, identifies the issuer's subtotal and cash-flow lines, and can add a third check for deductions presented after the working-capital subtotal (for example, income tax or employee dividends). This avoids forcing unlike issuer statement layouts into TMG's line-item vocabulary. Every referenced amount must still exist as a finite, source-backed line item; missing values remain unavailable.
+
+EGYTRANS FY2025 (consolidated, printed page 186) maps its eleven pre-working-capital adjustments and six working-capital movements. The EGP 77,548,645 cash flow from operating activities is reconciled separately from EGP 38,465,837 income tax paid and EGP 12,112,635 employee dividends, arriving at net operating cash flow of EGP 26,970,173. All three arithmetic bridges are expected to pass.
+
+Bonyan FY2025 (standalone, printed page 7) maps its seven pre-working-capital adjustments and five disclosed numeric working-capital movements. The printed dash for due from related parties is not converted into an invented numeric value or required in the bridge. The EGP 615,154,590 cash flows generated from operating activities less EGP 37,146,067 income tax paid reconcile to net operating cash flow of EGP 578,008,523. All three arithmetic bridges are expected to pass.
+
+These issuer-specific results remain arithmetic diagnostics, not cash-quality ratings or investment signals. Bonyan's large non-cash fair-value investment-property gain remains flagged elsewhere in the financial metrics engine.
