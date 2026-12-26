@@ -9,7 +9,7 @@ The EGX Information Center's November 2026 Monthly Report, page 8, lists:
 - Suez Canal Bank S.A.E. (ISIN EGS60231C015): stock dividend, ratio 1:0.5, report date 2026-11-12.
 - Integrated Engineering Group S.A.E. (ISIN EGS3E3B1C014): rights issue, 400,000,000 shares increase, right-share price EGP 0.1025, report date 2026-11-22.
 - Misr Life Insurance (ISIN EGS632D1C010): stock split, ratio 1:10, report date 2026-11-11.
-- Orascom Construction PLC (issuer code EGS9500): capital increase from 110,243,935 to 207,445,294 shares, report date 2026-11-30; the report does not specify the transaction mechanism.
+- Orascom Construction PLC (ISIN EGS95001C011; ticker ORAS): capital increase from 110,243,935 to 207,445,294 shares, report date 2026-11-30; subsequent issuer and EGX listing-committee evidence identifies a share-for-share exchange with OCI N.V.
 
 The report's Date column is retained as `reportedDate`. It is not a universal ex-date or price-adjustment date.
 
@@ -23,7 +23,7 @@ Primary source: [EGX November 2026 Monthly Report, page 8](https://beta.egx.com.
 | CANA | Monthly report records a 1:0.5 stock dividend dated 2026-11-12. The existing register has an exDividendDate field for that date, based on a secondary-hosted EGX notice. | An issuer notice reproduced by a market-information provider states entitlement through 2026-11-11 and trading ex-right from 2026-11-12. The original EGX circular and vendor raw/adjusted-price convention have not been reconciled. The diagnostic close ratio is 1.021464 versus a mechanical theoretical ratio of 0.666667; this divergence is a review flag, not proof of bad data or an adjustment factor. | Keep adjustment blocked; investigate circular and vendor history before any transformation. |
 | INEG | EGX's 2026-12-07 post-execution disclosure page identifies INEG.CA and ISIN EGS3E3B1C014. The monthly report records a rights issue of 400m shares at EGP 0.1025. | The EGX post-execution page identifies the instrument. A 21 December EGX disclosure reproduced by a market-information provider reports 390,398,475 subscribed shares out of 400,000,000 (97.59961875%), leaving 9,601,525 shares; a 23 December disclosure reports the stage-two coverage statement. The linked original PDFs could not be downloaded for direct inspection in this review. The ex-right date and required pre-right reference close remain unestablished. | No theoretical ex-right price or factor. Preserve reported date only. |
 | MLIC | Monthly report records a 1:10 split dated 2026-11-11. The price archive used in the diagnostic begins on 2026-12-03 and therefore has no pre-event price window. | A reproduced EGX Listing Committee decision dated 2026-11-03 states database inclusion after the nominal-value split from the start of 2026-11-11. The available chart archive still begins on 2026-12-03, so there is no pre-event market-price window. Vendor price basis remains unverified. | No split adjustment from this archive; preserve the missing-window status. |
-| Orascom Construction | Monthly report provides issuer code EGS9500 and before/after share counts. | No verified ticker/ISIN mapping or transaction mechanism in the reviewed primary report. | Keep unmapped and unclassified; do not guess a ticker or factor. |
+| Orascom Construction | Issuer announcement dated 2026-11-30 confirms 97,201,359 new shares admitted to EGX and ADX and total issued shares of 207,445,294. An EGX Listing Committee decision reproduced by a market-information provider identifies ISIN EGS95001C011, ticker ORAS, a share-for-share exchange ratio of 0.4634 Orascom shares per OCI N.V. share, and trading from 2026-11-30. The new shares were allocated to OCI shareholders. | Obtain the original EGX listing circular and reconcile licensed vendor price history and the appropriate treatment of the acquisition/share issuance. This is not a pro-rata bonus issue to existing ORAS shareholders. | Mapping is now verified; retain the action as capital-increase-unclassified for price-adjustment purposes and keep all automatic adjustments blocked. |
 
 ## Primary EGX pages reviewed
 
@@ -32,11 +32,12 @@ Primary source: [EGX November 2026 Monthly Report, page 8](https://beta.egx.com.
 - [EGX listed-stocks directory](https://beta.egx.com.eg/en/listed/stocks): current exchange directory; useful for instrument identity cross-checks, not historical event-date proof.
 - [CANA issuer notice reproduction](https://openstockeg.com/news?page=84): states 2026-11-11 entitlement cutoff and 2026-11-12 ex-right trading/distribution; original EGX circular still required. [Suez Canal Bank 2026 press release](https://scbank.com.eg/Press_SCB_H3_2026.aspx) independently confirms the 500m bonus-share distribution and 1.5bn total effective 2026-11-12.
 - [MLIC split decision reproduction](https://www.mubasher.info/news/eg/now/announcements/4187370/): states the 10-to-1 nominal-value split and database inclusion from 2026-11-11; the historical price archive has no pre-listing window.
+- [Orascom Construction issuer announcement](https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/): confirms admission of 97,201,359 new shares and total issued shares of 207,445,294. [Reproduced EGX Listing Committee decision](https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2) provides ISIN EGS95001C011, share-for-share exchange mechanics, 0.4634 exchange ratio and 2026-11-30 trading start; original circular still required for primary-source certification.
 - [EGX November 2026 Monthly Report](https://beta.egx.com.eg/api/periodicals/reports/56142/file/en): controlling source for the five reported event rows and terms printed on page 8.
 
 ## Diagnostic result and safety gate
 
-The latest price-window artifact contains 5 registered events, 4 ticker mappings, 4 available price series, 1 unavailable series and 13 anchor windows. It reports:
+The latest price-window artifact contains 5 registered events; the register now has 5 verified ticker mappings after ORAS identity was reconciled. The earlier price-window artifact contained 4 mapped events, 4 available price series, 1 unavailable series and 13 anchor windows; the report must be rebuilt to incorporate the newly verified ORAS event. It reports:
 - `automaticAdjustmentEnabled: false`
 - `adjustmentReadyEvents: 0`
 - `rawVersusAdjustedVendorBasis: "unknown"`
@@ -50,6 +51,6 @@ For CANA, the underlying legacy chart archive records 34.01 on 2026-11-11 and 34
 2. Obtain the original CANA circular and reconcile its event terms with the exact vendor price history around the event.
 3. Obtain the original EGX/FRA INEG attachments (7, 21 and 23 December disclosures) through a directly accessible source; the coverage totals are now recorded, but the confirmed ex-right date and pre-right reference close remain outstanding.
 4. Obtain the MLIC split implementation notice and a pre-event licensed price history; the current chart archive cannot supply the missing November comparison.
-5. Identify Orascom Construction's instrument using a primary EGX identifier source and determine whether the capital increase was a bonus issue, rights issue, or another mechanism.
+5. Obtain the original EGX listing circular for ORAS and reconcile the share-for-share acquisition issuance against licensed vendor price history; do not treat the new shares as a pro-rata bonus issue.
 
 **Release rule:** no price-series mutation, factor approval, or BUY eligibility until instrument identity, primary event terms, effective session, and vendor adjustment basis are independently reconciled and covered by tests.
