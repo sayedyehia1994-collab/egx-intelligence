@@ -20,3 +20,7 @@ Indicators remain useful as measurements of price/volume behavior, not as substi
 
 ## Current status
 The source registry is a procurement/evaluation record, not a live EGID connection. No credentials or redistribution permission are assumed. Existing legacy files remain unchanged and research-only until verified.
+
+
+## Historical overlap audit
+The CI pipeline compares the 250-bar `ohlc.json` panel with the full-history `chart-data` archive on exact ticker/date intersections. High, low, close and volume must match within a strict numeric tolerance (volume exact); missing values, malformed arrays, missing ticker files or OHLCV mismatches fail the audit. The `open` field is reported separately and is not used as a parity gate because the chart archive's `o` field is a previous-close proxy, not a verified exchange open. The report is retained as a GitHub Actions artifact. A parity pass establishes internal agreement between these two repository datasets only; it does not establish vendor provenance, licensing, corporate-action adjustment basis or market-data accuracy.
