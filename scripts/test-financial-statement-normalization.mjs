@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { normalizeExtractedStatement, normalizeLabel } from "./normalize-financial-statement.mjs";
+
+const base={
+ schema_version:1,
+ source:{id:"issuer_report",url:"https://example.com/filing.pdf",retrieved_at:"2026-12-26T10:00:00Z"},
+ issuer:{name:"Test Company"},
+ instrument:{source_ticker:"TEST.CA",canonical_id:"EGX:TEST"},
+ statement_type:"income_statement",
+ period:{start:"2026-01-01",end:"2026-09-30",kind:"nine_month"},
+ reporting_basis:"consolidated",
+ currency:"EGP",unit_scale:1000,
+ publication:{published_at:"2026-10-20",audit_status:"reviewed"}
+};
+const raw={...base,raw_line_items:[
+ {label:"Revenue",value:1200,value_state:"value",source_page:4},
+ {label:"مجمل الربح",value:360,value_state:"value",source_page:4},
+ {label:"صافي الربح",value:120,value_state:"value",source_page:4}
+]};
+const result=normalizeExtractedStatement(raw);
+assert.equal(result.valid,true);
+assert.deepEqual(result.document.line_items.map(x=>x.code),["revenue","gross_profit","net_profit"]);
+assert.equal(result.document.line_items[1].source_label,"مجمل الربح");
+assert.equal(normalizeLabel("  إِجماليُ الأصول  "),"اجمالي الاصول");
+
+const unknown=normalizeExtractedStatement({...base,raw_line_items:[{label:"Other comprehensive income",value:4,value_state:"value"}]});
+assert.equal(unknown.valid,false);
+assert.ok(unknown.errors.some(x=>x.includes("unmapped_source_label")));
+assert.equal(unknown.document,null);
+
+const duplicate=normalizeExtractedStatement({...base,raw_line_items:[
+ {label:"Revenue",value:100,value_state:"value"},
+ {label:"Sales",value:100,value_state:"value"}
+]});
+assert.equal(duplicate.valid,false);
+assert.ok(duplicate.errors.includes("duplicate_normalized_line_item:revenue"));
+
+const missing=normalizeExtractedStatement({...base,raw_line_items:[{label:"Revenue",value:null,value_state:"missing"}]});
+assert.equal(missing.valid,true);
+assert.equal(missing.document.line_items[0].value,null);
+
+console.log("Financial statement normalization tests passed.");
