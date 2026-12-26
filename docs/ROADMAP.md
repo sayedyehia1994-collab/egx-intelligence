@@ -107,3 +107,11 @@ A feature is not done merely because it appears on screen. It must have a docume
 - The research runner now supports the legacy `chart-data-index.json` plus per-ticker `chart-data/*.json` series (up to 1,938 indexed sessions, 264 tickers). The full-history run is still exploratory: its open field is a previous-close proxy and the source's adjustment/licensing basis is not independently certified.
 - Candidate reporting now separates development (2019–2023) from chronological holdout (2024–2026), reports annual performance and actual per-ticker bar coverage, and avoids presenting event-sequence drawdown as portfolio drawdown.
 - No candidate is promoted to production. The first full-history aggregate run remains negative on average across all three candidates; further work must focus on data verification and testing new hypotheses without optimizing on the holdout.
+
+
+## Per-ticker historical data quality gate — 2026-12-26
+- Added a full-history audit of each ticker's chart-data series: valid OHLCV shape, index order, stale-session age, skipped market sessions, close-to-close jumps and intraday range anomalies. The historical open proxy is deliberately not treated as an executable open.
+- The Pages deployment rebuilds `data/reference/market-data-quality.json` from the legacy historical repository on every deployment, so the published decision radar consumes the generated per-ticker audit rather than a manually copied stale report.
+- The decision engine now blocks entry eligibility when the ticker audit is missing or blocked, and also blocks all production entry while the corporate-action adjustment basis remains unverified. Technical cleanliness alone is not enough to open the trade gate.
+- The audit preserves the stock in the screener and reports its quality status and reasons; it does not delete or hide securities.
+- The audit is research-only and cannot certify corporate actions, licensing, point-in-time universe coverage or model performance. A clean technical series is labelled as such but remains review-only until those separate foundations are verified.
