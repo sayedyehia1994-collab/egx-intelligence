@@ -8,11 +8,11 @@ const sma=(b,i,n)=>i+1<n?null:mean(b.slice(i-n+1,i+1).map(x=>x.close));
 const rsi=(b,i,n=14)=>{ if(i<n)return null; let up=0,dn=0; for(let k=i-n+1;k<=i;k++){const d=b[k].close-b[k-1].close;if(d>0)up+=d;else dn-=d;} return dn===0?100:100/(1+dn/up); };
 const finite=Number.isFinite;
 
-function measureLookbackWindow(bars,endIndex,lookbackBars){
- const window=bars.slice(endIndex-lookbackBars,endIndex+1);
+function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
+ const window=bars.slice(endIndex-windowBars+1,endIndex+1);
  let maxInterbarGapDays=0;
  for(let i=1;i<window.length;i++)maxInterbarGapDays=Math.max(maxInterbarGapDays,(Date.parse(window[i].date)-Date.parse(window[i-1].date))/86400000);
- return {lookbackBars,calendarSpanDays:(Date.parse(window.at(-1).date)-Date.parse(window[0].date))/86400000,maxInterbarGapDays};
+ return {lookbackBars,windowBars,calendarSpanDays:(Date.parse(window.at(-1).date)-Date.parse(window[0].date))/86400000,maxInterbarGapDays};
 }
 function summarizeLookbackQuality(rows){
  const summarize=key=>{
@@ -57,7 +57,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
     turnoverProxy:c*bars[i].volume
    };
    if(!Object.values(features).every(v=>v===null||finite(v))){invalid++;continue;}
-   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma200BarWindow:measureLookbackWindow(bars,i,200)};
+   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
    const ret=(exit/entry-1)*100;
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
