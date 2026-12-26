@@ -31,4 +31,4 @@ assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_cap
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation").status,"pass");
 const incomplete=statement("cash_flow",[["profit_before_tax_and_nci",100],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);
 r=auditFinancialReconciliation([incomplete]);
-assert.equal(r.counts.unavailable,2);
+assert.equal(r.counts.unavailable,3);assert.equal(r.groups[0].checks.filter(x=>x.code.startsWith("operating_cash_")&&x.status==="unavailable").length,2);
