@@ -84,5 +84,6 @@ A feature is not done merely because it appears on screen. It must have a docume
 ## Historical engine implementation note
 - Added a deterministic evaluation core that enters at the next session open after a signal and evaluates target/stop/time exits.
 - If target and stop are both touched in the same OHLC bar, the conservative assumption is stop-first.
+- Reject malformed OHLC bars, missing signal indices and duplicate same-ticker/same-session events; gap exits use the actual next-session open.
 - Metrics are gross price-only and exclude brokerage/platform fees; no live success rate is published without a verified historical dataset and point-in-time signal log.
 - The engine contract test uses synthetic fixtures solely to verify code behavior, not to claim EGX strategy performance.
