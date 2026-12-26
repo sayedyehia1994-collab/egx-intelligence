@@ -115,7 +115,9 @@ function fundamentals(){
  }));
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
- const records=Object.values(state.data.auditedMetrics?.records||{}).filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
+ const allRecords=Object.values(state.data.auditedMetrics?.records||{});
+ const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
+ const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
  const auditedCards=records.map(record=>{
   const metricCards=record.metrics.map(item=>{
    const value=item.value===null?"غير متاح":(["gross_margin_pct","operating_margin_pct","net_margin_pct"].includes(item.code)?pct(item.value):["current_ratio","liabilities_to_equity"].includes(item.code)?fmt(item.value,2):item.code==="operating_cash_to_net_profit"?pct(item.value*100):fmt(item.value,2));
@@ -123,12 +125,16 @@ function fundamentals(){
    const compare=item.comparability_warning?'<small class="audited-comparability">مقارنة سنوية محدودة</small>':"";
    return '<div class="audited-financial-metric"><span>'+esc(labels[item.code]||item.code)+'</span><b>'+value+'</b>'+warnings+compare+'</div>';
   }).join("");
-  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · قوائم مجمعة مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div><div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: جنيه · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
+  const basisLabel=record.reporting_basis==="consolidated"?"قوائم مجمعة":record.reporting_basis==="standalone"?"قوائم منفردة":"أساس عرض غير محدد";
+  const unitLabel=record.unit_scale===1?"جنيه":record.unit_scale===1000?"ألف جنيه":record.unit_scale===1000000?"مليون جنيه":"وحدة × "+record.unit_scale;
+  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div><div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
  }).join("");
- return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مجمعة مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
+ const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
+ return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
+ basisWarning+
  section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
- section("مؤشرات القوائم المالية المجمعة المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · 2025 · مؤشرات قابلة للتتبع وتحذيرات على مستوى كل مؤشر")+
+ section("مؤشرات القوائم المالية المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · 2025 · مؤشرات قابلة للتتبع وتحذيرات على مستوى كل مؤشر")+
  '<div class="note-box warn" style="margin-top:13px">هذه العينات لا تمثل تغطية كاملة للسوق ولا تصلح وحدها لترتيب الشركات بين قطاعات مختلفة. المؤشرات التي تحمل تحذيرات لا تُفسر كأداء تشغيلي متكرر. التدفق النقدي الحر غير متاح عند غياب إنفاق رأسمالي نقدي موثق.</div>';
 }
 function signals(){
