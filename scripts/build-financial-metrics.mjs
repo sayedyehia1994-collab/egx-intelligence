@@ -5,7 +5,7 @@ const TYPES = new Set(["income_statement","balance_sheet","cash_flow"]);
 const BASES = new Set(["consolidated","standalone"]);
 
 function keyOf(doc) {
-  return [doc.instrument?.canonical_id, doc.reporting_basis, doc.currency, doc.period?.start, doc.period?.end, doc.period?.kind].join("|");
+  return [doc.instrument?.canonical_id, doc.reporting_basis, doc.currency, doc.period?.start, doc.period?.end, doc.period?.kind, doc.unit_scale].join("|");
 }
 function itemMap(doc) {
   return new Map((doc.line_items || []).map(x => [x.code, x]));
