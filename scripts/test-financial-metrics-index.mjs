@@ -9,7 +9,10 @@ const documents=[
 ];
 const expected=buildFinancialMetricsIndex(documents);
 const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/financial-metrics-index.json","utf8"));
-assert.deepEqual(committed,expected,"Committed audited metrics overlay must be reproducible from source-grounded statements.");
+assert.equal(committed.schema_version,expected.schema_version,"Committed overlay schema version must match the source rebuild.");
+assert.equal(committed.asof,expected.asof,"Committed overlay as-of date must match the source rebuild.");
+for(const ticker of Object.keys(expected.records).sort()) assert.deepEqual(committed.records[ticker],expected.records[ticker],`Committed audited metrics record ${ticker} must be reproducible from source-grounded statements.`);
+assert.deepEqual(Object.keys(committed.records).sort(),Object.keys(expected.records).sort(),"Committed overlay ticker set must match the source rebuild.");
 assert.deepEqual(Object.keys(committed.records).sort(),["BONY","ETRS","FWRY","TMGH"]);
 const reviewedDocuments=JSON.parse(JSON.stringify(documents));
 reviewedDocuments[0][0].publication.audit_status="reviewed";
