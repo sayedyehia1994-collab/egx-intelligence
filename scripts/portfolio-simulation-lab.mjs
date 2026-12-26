@@ -32,11 +32,11 @@ function prepareSignals(rows,barsByTicker){
  }
  return {selected,cuts};
 }
-function runPeriod(signals,{fromYear,toYear,costBpsPerSide,startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
+function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
  const byEntryDate=new Map();
  for(const s of eligible){if(!byEntryDate.has(s.entryDate))byEntryDate.set(s.entryDate,[]);byEntryDate.get(s.entryDate).push(s);}
- const dates=[...new Set(eligible.flatMap(s=>s.path.map(p=>p.date)))].sort();
+ const dates=marketDates.filter(d=>Number(d.slice(0,4))>=fromYear&&Number(d.slice(0,4))<=toYear).sort();
  if(!dates.length)return {period:{fromYear,toYear},costBpsPerSide,startingCapital,endingEquity:startingCapital,totalReturnPct:0,cagrPct:null,maxDrawdownPct:0,tradeCount:0,closedPositions:0,openPositionsAtEnd:0,metrics:{},equityCurve:[]};
  let cash=startingCapital;const open=new Map(),closed=[];let peak=startingCapital,maxDd=0;const curve=[];
  const feeRate=costBpsPerSide/10000;
@@ -109,8 +109,8 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const scenarios=[];
  for(const cost of costs){
   scenarios.push({costBpsPerSide:cost,
-   validation2023:runPeriod(prepared.selected,{fromYear:2023,toYear:2023,costBpsPerSide:cost,startingCapital,maxPositions}),
-   previouslyViewedDiagnostic2024to2026:runPeriod(prepared.selected,{fromYear:2024,toYear:2026,costBpsPerSide:cost,startingCapital,maxPositions})});
+   validation2023:runPeriod(prepared.selected,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
+   previouslyViewedDiagnostic2024to2026:runPeriod(prepared.selected,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})});
  }
  return {schema_version:1,status:"exploratory_portfolio_simulation_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
@@ -139,7 +139,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "Historical open is a previous-close proxy and is not used; entries/exits are close-based and may not be executable at those prices.",
    "The strategy ranking and thresholds are exploratory and inherit prior model-selection bias.",
    "The simulation is long-only, no leverage, 10 equal target slots; it does not model exchange price limits, partial fills, order queue, market impact, taxes or liquidity capacity.",
-   "Daily mark-to-market uses each ticker's available traded-bar closes; non-trading dates carry the last observed mark.",
+   "Daily mark-to-market uses the full EGX session calendar; each ticker carries its last available traded-bar close on non-trading sessions.",
    "No corporate-action cash flows or dividends are included."
   ]};
 }
