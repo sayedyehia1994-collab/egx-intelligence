@@ -55,3 +55,10 @@ A second pass of listing-status reconciliation found that ALEX (Alexandria Portl
 These events are now registered as `reported_final_delisting` and are removed before feature construction and signal generation, not merely at portfolio-entry time. The prior NCGC/SMPP/NBKE filters remain. This adds 778 excluded post-delisting bars to the earlier 915, for 1,693 in total across these five tickers. The source notices are exchange announcements reproduced by market-information providers, with ALEX also corroborated by the issuer's sustainability report; primary EGX files and the vendor's instrument-status history remain required for formal certification.
 
 ALEX's 2022-12-14 4,700 EGP high is separately linked to an EGX-reported violation sale whose effect was removed on 2023-01-09 (100 shares). This is a specific trade-removal event, not a corporate action. Preserve the raw source row for audit; quarantine the affected price path from validated performance pending confirmation of the exact correction applied to historical OHLC data.
+
+
+## Additional 2026 final delisting evidence (MKIT)
+A further EGX-sourced Listing Committee notice reports the final mandatory delisting of Misr Kuwait Investment & Trading Co. (MKIT.CA) on 2026-08-12 and explicitly states that its data would be removed from the EGX listed-companies database from the start of the 2026-08-13 session; subsequent dealing was moved to the OTC automated order-acceptance system for a limited period. The EGX quarterly report independently lists the company among delisted companies with a 2026-08-12 delisting date. The research ledger therefore uses 2026-08-13 as the first excluded EGX session. The reproduced notice and quarterly report are useful corroboration, but the original EGX notice and vendor instrument-status history remain required for certification.
+
+Source notice: https://www.sigma-cap.com/main/news_page_exact?newsId=46064160&newsType=EGX
+EGX quarterly report: https://ent.news/2026/10/25.pdf#page=10
