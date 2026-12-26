@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "asof": "2025-12-31",
+  "records": {
+    "ETRS": {
+      "ticker": "ETRS",
+      "canonical_id": "EGS42051C010",
+      "issuer": "Egyptian Transport and Commercial Services Company (Egytrans) S.A.E.",
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "kind": "annual"
+      },
+      "reporting_basis": "consolidated",
+      "currency": "EGP",
+      "unit_scale": 1,
+      "audit_status": "audited",
+      "source_urls": [
+        "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf",
+        "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/WEB-Annual-2025.pdf"
+      ],
+      "quality_flags": [
+        "acquisition_during_period",
+        "capex_cash_paid_unverified",
+        "consolidation_perimeter_changed",
+        "non_recurring_bargain_purchase_gain",
+        "pro_forma_disclosure_available",
+        "weighted_average_share_count_required",
+        "year_over_year_comparability_limited"
+      ],
+      "comparability_warning": true,
+      "metrics": [
+        {
+          "code": "gross_margin_pct",
+          "value": 20.672289,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "operating_margin_pct",
+          "value": 6.044495,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "net_margin_pct",
+          "value": 10.558568,
+          "status": "calculated",
+          "warnings": [
+            "non_recurring_bargain_purchase_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "current_ratio",
+          "value": 2.197114,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "liabilities_to_equity",
+          "value": 0.47324,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "operating_cash_to_net_profit",
+          "value": 0.207942,
+          "status": "calculated",
+          "warnings": [
+            "non_recurring_bargain_purchase_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "free_cash_flow",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [
+            "capex_cash_paid_unverified"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        }
+      ]
+    },
+    "TMGH": {
+      "ticker": "TMGH",
+      "canonical_id": "EGS691S1C011",
+      "issuer": "Talaat Moustafa Group Holding Company (TMG Holding) S.A.E.",
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "kind": "annual"
+      },
+      "reporting_basis": "consolidated",
+      "currency": "EGP",
+      "unit_scale": 1,
+      "audit_status": "audited",
+      "source_urls": [
+        "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf"
+      ],
+      "quality_flags": [
+        "capex_cash_paid_unverified",
+        "material_fair_value_revaluation_gain",
+        "year_over_year_comparability_limited"
+      ],
+      "comparability_warning": true,
+      "metrics": [
+        {
+          "code": "gross_margin_pct",
+          "value": 33.371233,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "operating_margin_pct",
+          "value": 38.001862,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "net_margin_pct",
+          "value": 29.125433,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "current_ratio",
+          "value": 1.364258,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "liabilities_to_equity",
+          "value": 1.766009,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "operating_cash_to_net_profit",
+          "value": 0.477354,
+          "status": "calculated",
+          "warnings": [
+            "material_fair_value_revaluation_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "free_cash_flow",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [
+            "capex_cash_paid_unverified"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        }
+      ]
+    }
+  }
+}

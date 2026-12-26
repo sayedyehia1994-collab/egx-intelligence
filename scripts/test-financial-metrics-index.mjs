@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { buildFinancialMetricsIndex } from "./build-financial-metrics-index.mjs";
+const documents=[
+ JSON.parse(fs.readFileSync("data/financial-statements/samples/egytrans-2025-consolidated.json","utf8")),
+ JSON.parse(fs.readFileSync("data/financial-statements/samples/tmg-holding-2025-consolidated.json","utf8"))
+];
+const expected=buildFinancialMetricsIndex(documents);
+const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/financial-metrics-index.json","utf8"));
+assert.deepEqual(committed,expected,"Committed audited metrics overlay must be reproducible from source-grounded statements.");
+assert.deepEqual(Object.keys(committed.records).sort(),["ETRS","TMGH"]);
+const reviewedDocuments=JSON.parse(JSON.stringify(documents));
+reviewedDocuments[0][0].publication.audit_status="reviewed";
+assert.throws(()=>buildFinancialMetricsIndex(reviewedDocuments),/unaudited_statement_not_admitted/);
+const metric=(record,code)=>record.metrics.find(item=>item.code===code);
+assert.equal(metric(committed.records.ETRS,"gross_margin_pct").value,20.672289);
+assert.equal(metric(committed.records.ETRS,"free_cash_flow").value,null);
+assert.ok(metric(committed.records.ETRS,"free_cash_flow").warnings.includes("capex_cash_paid_unverified"));
+assert.ok(metric(committed.records.ETRS,"net_margin_pct").warnings.includes("non_recurring_bargain_purchase_gain"));
+assert.equal(metric(committed.records.TMGH,"operating_margin_pct").value,38.001862);
+assert.ok(metric(committed.records.TMGH,"operating_margin_pct").warnings.includes("material_fair_value_revaluation_gain"));
+assert.equal(metric(committed.records.TMGH,"current_ratio").comparability_warning,true);
+console.log("Audited financial overlay PASS: reproducible metrics, source linkage, and metric-level warnings.");
