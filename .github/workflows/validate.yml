@@ -24,5 +24,9 @@ jobs:
         run: node scripts/validate-snapshot.mjs
       - name: Audit data coverage and ticker consistency
         run: node scripts/audit-data.mjs
+      - name: Rebuild conservative ticker master
+        run: node scripts/build-ticker-master.mjs
+      - name: Verify ticker master is reproducible
+        run: git diff --exit-code -- data/reference/ticker-master.json
       - name: Test conservative ticker master
         run: node scripts/test-ticker-master.mjs
