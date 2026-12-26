@@ -8,8 +8,8 @@ const bars=[
 ];
 const trade={entryIndex:1,exitIndex:2,entryPrice:10};
 const excursion=measureExcursion(bars,trade);
-assert.equal(excursion.mfePct,20);
-assert.equal(excursion.maePct,-10);
+assert.ok(Math.abs(excursion.mfePct-20)<1e-9);
+assert.ok(Math.abs(excursion.maePct+10)<1e-9);
 assert.equal(excursion.excursionBars,1);
 assert.equal(measureExcursion(bars,{...trade,exitIndex:1}),null);
 
