@@ -3,15 +3,47 @@
   "policy": "fail_closed",
   "sources": [
     {
+      "id": "egx_listed_directory",
+      "name": "Egyptian Exchange Listed Stocks Directory",
+      "role": "authoritative_listing_reference",
+      "status": "candidate_reconciliation_source",
+      "evidence_url": "https://beta.egx.com.eg/en/listed/stocks",
+      "coverage_claims": [
+        "listed_security_names",
+        "reuters_codes",
+        "isin_codes",
+        "sectors",
+        "index_membership"
+      ],
+      "integration": "Use as the primary reference for listed-instrument reconciliation. Capture retrieval timestamp and source page/version. Do not infer a match from company-name similarity alone; preserve separate share classes and rights. The current directory reports 268 listed stocks while the imported scanner master contains 299 source symbols, so unmatched and non-current symbols require separate classification and historical listing-status evidence."
+    },
+    {
       "id": "egid",
       "name": "Egypt for Information Dissemination (EGID)",
       "role": "preferred_primary_egx_market_data",
       "status": "evaluation_required",
       "evidence_url": "https://egidegypt.com/market-data.html",
       "api_documentation_url": "https://ticker.egidegypt.com/index.html",
-      "coverage_claims": ["real_time_or_delayed_quotes", "historical_prices", "trades", "indices", "market_announcements", "financial_statements", "corporate_actions"],
+      "coverage_claims": [
+        "real_time_or_delayed_quotes",
+        "historical_prices",
+        "trades",
+        "indices",
+        "market_announcements",
+        "financial_statements",
+        "corporate_actions"
+      ],
       "integration": "Do not call production endpoints until EGID provides credentials, product scope, written display/non-display rights, historical depth, adjustment methodology and redistribution terms.",
-      "required_checks": ["full_current_and_delisted_universe", "daily_ohlcv_history", "corporate_actions", "instrument_identifiers", "session_calendar", "timestamp_and_timezone", "correction_policy", "commercial_display_license"]
+      "required_checks": [
+        "full_current_and_delisted_universe",
+        "daily_ohlcv_history",
+        "corporate_actions",
+        "instrument_identifiers",
+        "session_calendar",
+        "timestamp_and_timezone",
+        "correction_policy",
+        "commercial_display_license"
+      ]
     },
     {
       "id": "ice",
@@ -19,7 +51,15 @@
       "role": "independent_institutional_cross_check",
       "status": "evaluation_required",
       "evidence_url": "https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx",
-      "coverage_claims": ["daily_history_since_2012_02", "end_of_day", "real_time", "delayed", "level_1", "level_2", "reference_data"],
+      "coverage_claims": [
+        "daily_history_since_2012_02",
+        "end_of_day",
+        "real_time",
+        "delayed",
+        "level_1",
+        "level_2",
+        "reference_data"
+      ],
       "integration": "Request a coverage sample and licensing quote; verify EGX equities and delisted symbols, not only product-level market coverage."
     },
     {
@@ -28,7 +68,9 @@
       "role": "research_only_secondary_comparison",
       "status": "unverified_research_only",
       "evidence_url": "https://github.com/sayedyehia1994-collab/egx-screener-site",
-      "coverage_claims": ["daily_ohlcv_snapshot_subset"],
+      "coverage_claims": [
+        "daily_ohlcv_snapshot_subset"
+      ],
       "integration": "Retain unchanged for comparison; do not treat as sole production source or assume open is a true session open."
     }
   ],
