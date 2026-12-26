@@ -74,7 +74,8 @@
       "year_over_year_comparability_limited",
       "pro_forma_disclosure_available",
       "weighted_average_share_count_required",
-      "capex_cash_paid_unverified"
+      "capex_cash_paid_unverified",
+      "non_recurring_bargain_purchase_gain"
     ]
   },
   {
@@ -160,7 +161,8 @@
       "year_over_year_comparability_limited",
       "pro_forma_disclosure_available",
       "weighted_average_share_count_required",
-      "capex_cash_paid_unverified"
+      "capex_cash_paid_unverified",
+      "non_recurring_bargain_purchase_gain"
     ]
   },
   {
@@ -231,7 +233,8 @@
       "year_over_year_comparability_limited",
       "pro_forma_disclosure_available",
       "weighted_average_share_count_required",
-      "capex_cash_paid_unverified"
+      "capex_cash_paid_unverified",
+      "non_recurring_bargain_purchase_gain"
     ]
   }
 ]
