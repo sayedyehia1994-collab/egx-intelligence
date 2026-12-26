@@ -39,4 +39,15 @@ const missing=normalizeExtractedStatement({...base,raw_line_items:[{label:"Reven
 assert.equal(missing.valid,true);
 assert.equal(missing.document.line_items[0].value,null);
 
-console.log("Financial statement normalization tests passed.");
+const cashFlowRaw={...base,statement_type:"cash_flow",raw_line_items:[
+ {label:"Cash and cash equivalents at beginning of period",value:200,value_state:"value",source_page:8},
+ {label:"صافي التغير في النقدية وما في حكمها",value:35,value_state:"value",source_page:8},
+ {label:"Cash and cash equivalents at end of period",value:235,value_state:"value",source_page:8}
+]};
+const cashFlow=normalizeExtractedStatement(cashFlowRaw);
+assert.equal(cashFlow.valid,true);
+assert.deepEqual(cashFlow.document.line_items.map(x=>x.code),[
+ "cash_opening_balance","net_change_in_cash","cash_closing_balance"
+]);
+
+console.log("Financial statement normalization tests passed (including cash-flow bridge labels).");
