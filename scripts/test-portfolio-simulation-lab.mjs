@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10);
@@ -10,6 +10,27 @@ const tickers=["AAA","BBB"];
 const index={dates,asof:dates.at(-1),tickers};
 const docs={};
 for(const t of tickers)docs[t]={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
+const flaggedPath=[
+ {date:"2026-01-01",close:100,high:101,low:99},
+ {date:"2026-01-02",close:100,high:102,low:98},
+ {date:"2026-01-03",close:100,high:102,low:98},
+ {date:"2026-01-04",close:125,high:145,low:90},
+ {date:"2026-01-05",close:126,high:127,low:125},
+ {date:"2026-03-01",close:127,high:128,low:126}
+];
+const cleanPath=Array.from({length:6},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),close:100+i,high:101+i,low:99+i}));
+const quality=auditSignalDataQuality([
+ {ticker:"GAP",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-03-01",path:flaggedPath},
+ {ticker:"CLEAN",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath}
+]);
+assert.equal(quality.signalsAudited,2);
+assert.equal(quality.flaggedCounts.holdingPeriodCalendarGap,1);
+assert.equal(quality.flaggedCounts.interbarCalendarGap,1);
+assert.equal(quality.flaggedCounts.extremeCloseToCloseMove,1);
+assert.equal(quality.flaggedCounts.extremeIntradayRange,1);
+assert.equal(quality.variants.excludeStale.length,1);
+assert.equal(quality.variants.excludeExtreme.length,1);
+assert.equal(quality.variants.excludeStaleAndExtreme.length,1);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
@@ -19,4 +40,4 @@ assert.ok(report.scenarios.every(s=>s.validation2023&&s.previouslyViewedDiagnost
 assert.ok(report.scenarios.every(s=>s.validation2023.endingEquity<=s.validation2023.startingCapital||s.validation2023.tradeCount>0));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.ok(report.decision.includes("does not approve a BUY"));
-console.log("Portfolio simulation lab PASS: capital accounting, costs, position limits, period separation and research-only status.");
+console.log("Portfolio simulation lab PASS: capital accounting, costs, position limits, period separation, data-quality flags and sensitivity variants.");
