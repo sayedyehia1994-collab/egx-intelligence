@@ -13,6 +13,9 @@ const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","S
 });
 assert.equal(report.totals.tickerCount,6);
 assert.equal(report.tickers.CLEAN.technicalStatus,"pass");
+assert.equal(report.tickers.CLEAN.status,"pass","clean data should pass the data-quality classification");
+assert.equal(report.totals.pass,1,"the pass counter must include clean tickers");
+assert.equal(report.totals.review,0,"clean tickers must not be counted as historical-review cases");
 assert.equal(report.tickers.CLEAN.tradeEligible,false,"global corporate-action basis must keep automated trading closed");
 assert.equal(report.tickers.STALE.technicalStatus,"blocked");
 assert.ok(report.tickers.STALE.reasons.some(x=>x.includes("الحداثة")));
