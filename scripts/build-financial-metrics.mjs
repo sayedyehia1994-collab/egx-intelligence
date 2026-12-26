@@ -85,7 +85,9 @@ export function buildFinancialMetrics(documents) {
       const currentLiabilities = numeric(m,"current_liabilities");
       const liabilities = numeric(m,"total_liabilities");
       const equity = numeric(m,"total_equity");
-      metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"], qualityFlags));
+      metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities > 0 && currentAssets !== null && currentAssets >= 0 ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities (both inputs must be non-negative and current liabilities positive)", ["current_assets","current_liabilities"], qualityFlags));
+      metrics.push(metric("working_capital", currentAssets !== null && currentLiabilities !== null ? currentAssets-currentLiabilities : null, "current_assets - current_liabilities", ["current_assets","current_liabilities"], qualityFlags));
+      metrics.push(metric("liabilities_to_assets_pct", liabilities !== null && liabilities >= 0 && numeric(m,"total_assets") !== null && numeric(m,"total_assets") > 0 ? liabilities/numeric(m,"total_assets")*100 : null, "total_liabilities / total_assets * 100 (total assets must be positive; liabilities non-negative)", ["total_liabilities","total_assets"], qualityFlags));
       metrics.push(metric("liabilities_to_equity", equity !== null && equity > 0 && liabilities !== null && liabilities >= 0 ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"], qualityFlags));
     }
     if (income && balance) {
