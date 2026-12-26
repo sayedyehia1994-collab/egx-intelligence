@@ -124,7 +124,7 @@ This is a useful cash-flow explanation, not a clean recurring-cash score: develo
 
 Every required line item must be present with a finite, source-backed value. A missing, null or unavailable item makes that bridge `unavailable`; it is never silently treated as zero. Differences within the configured absolute/relative tolerance pass; differences outside tolerance are marked `review`. The existing balance-sheet equation and cash opening-to-closing bridge remain separate checks.
 
-The audited TMG Holding FY2025 sample contains the complete default mapped indirect-cash bridge. EGYTRANS and Bonyan now have issuer-specific profiles and mapped source-line items (see the issuer-specific section below); Fawry remains unavailable under the default profile until its own source line items are reconciled. This is a data-coverage limitation, not evidence that reported CFO is incorrect. A `review` result is not proof of accounting error or fraud, and an `unavailable` result is not a zero balance. These diagnostics are not a cash-quality score, fraud detector, or investment signal.
+The audited TMG Holding FY2025 sample contains the complete default mapped indirect-cash bridge. EGYTRANS, Bonyan and Fawry now have issuer-specific profiles and mapped source-line items (see the issuer-specific section below). This is a data-coverage limitation, not evidence that reported CFO is incorrect. A `review` result is not proof of accounting error or fraud, and an `unavailable` result is not a zero balance. These diagnostics are not a cash-quality score, fraud detector, or investment signal.
 
 
 ## Issuer-specific indirect operating-cash bridge profiles
@@ -136,3 +136,6 @@ EGYTRANS FY2025 (consolidated, printed page 186) maps its eleven pre-working-cap
 Bonyan FY2025 (standalone, printed page 7) maps its seven pre-working-capital adjustments and five disclosed numeric working-capital movements. The printed dash for due from related parties is not converted into an invented numeric value or required in the bridge. The EGP 615,154,590 cash flows generated from operating activities less EGP 37,146,067 income tax paid reconcile to net operating cash flow of EGP 578,008,523. All three arithmetic bridges are expected to pass.
 
 These issuer-specific results remain arithmetic diagnostics, not cash-quality ratings or investment signals. Bonyan's large non-cash fair-value investment-property gain remains flagged elsewhere in the financial metrics engine.
+
+
+Fawry FY2025 (consolidated, printed page 7) also has a source-specific bridge. The pre-working-capital subtotal is EGP 4,237,311,435; the mapped working-capital movements total EGP (1,651,715,314), giving an after-working-capital subtotal of EGP 2,585,596,121. Income tax paid of EGP (549,164,823) and proceeds from credit interest of EGP 958,517,022 then reconcile to reported net cash provided from operating activities of EGP 2,994,948,320. The dash shown for due from related parties is omitted rather than treated as an assumed amount. All three profile stages are covered by regression tests.
