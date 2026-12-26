@@ -15,6 +15,7 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 | 5 | Portfolio, risk, exits and alerts | NOT STARTED | Position sizing, drawdown and exit logic tested independently |
 | 6 | Backtesting and robustness | NOT STARTED | Costs, slippage, survivorship and corporate actions included |
 | 7 | Production automation, monitoring and deployment | NOT STARTED | CI green, freshness alarms, rollback and reproducible builds |
+| 8 | Daily EGX news desk and original video-news studio | NOT STARTED | Source-linked news, verified facts, ticker mapping, original branded scripts/videos, rights-safe media handling and tested publication workflow |
 
 ## Completed in this engineering increment
 - Added an initial 299-record source ticker master generated from the imported screener snapshot. All records remain explicitly unverified; canonical IDs and aliases are intentionally blank until authoritative reconciliation.
@@ -32,9 +33,35 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 5. Recompute financial and technical outputs only after source and formula verification.
 6. Build independent datasets and walk-forward models for fast (1–5 sessions), short (1–4 weeks), medium (1–3 months), extended (3–6 months) and long (over 6 months) horizons; expose forecasts only after positive net expectancy and calibration gates pass.
 
+## Stage 8 — Daily EGX news desk and original video-news studio
+
+This is an approved product-design requirement, not an implemented feature yet.
+
+### News desk
+- Provide a dedicated **News / نشرة البورصة المصرية** section with a daily market roundup, company disclosures, material corporate events, unusual price/volume activity and relevant sector developments.
+- Map every eligible item to verified EGX ticker(s) and surface it both in the general news feed and the relevant instrument's page.
+- Keep the original source, source URL, publication time, retrieval time and any available official filing reference attached to each item.
+- Distinguish confirmed facts, third-party commentary, platform analysis and forward-looking interpretation. A commentator's opinion must never be represented as a verified fact or an automatic trading signal.
+- Prioritize official exchange/company disclosures and validated market data for factual claims; third-party websites, social posts and videos are discovery/context sources that require independent verification.
+
+### Original video-news studio
+- Accept accessible source URLs or user-provided media for editorial review. Do not assume every Facebook/video URL can be fetched, downloaded, transcribed or embedded; respect platform access controls and available APIs.
+- Transcribe or review source material when technically accessible, extract mentioned tickers, claims, dates and numeric statements, and verify factual claims against authoritative disclosures and market data.
+- Generate an original editorial script and a new EGX Intelligence-branded production: Arabic narration, platform identity, charts/visuals and a clear source/attribution panel.
+- Do not simply download, rebrand, reproduce or imitate a third party's video, voice, distinctive presentation or protected creative expression. Use third-party material only where embedding, quotation, licensing or other applicable rights permit it; otherwise create original narration and visuals from independently verified facts.
+- Label the output as **EGX Intelligence original production**, include its publication date and sources, and clearly separate reported facts from the platform's analysis and scenarios.
+- Publish the video in the news desk and link it to every relevant ticker page. Retain the underlying source records and editorial verification trail.
+
+### Stage 8 acceptance tests
+- New eligible items can be ingested without fabricating unavailable posts or market facts.
+- Ticker extraction and mapping are tested, including ambiguous company names and multi-stock stories.
+- Every factual number and material claim in a published item can be traced to a source and timestamp.
+- Unverified or conflicting claims are flagged or withheld, not silently promoted as facts.
+- Video playback, original-production labeling, source attribution and ticker-page linking work end to end.
+- Publication remains blocked when media rights/access or factual verification requirements are not satisfied.
+
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
-
 
 ## Profit-first decision policy update
 - The product is no longer constrained to a 2–5 session holding period or a fixed +2%/+3% objective.
