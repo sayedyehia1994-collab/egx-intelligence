@@ -54,6 +54,20 @@ assert.deepEqual(separated.groups.map(x=>x.reporting_basis).sort(),["consolidate
 const shifted=doc("balance_sheet",[item("current_assets",100),item("current_liabilities",50)],{period:{start:"2026-01-01",end:"2026-06-30",kind:"half_year"}});
 assert.equal(buildFinancialMetrics([docs[0],shifted]).groups.length,2);
 
+// Admission is tied to the full financial-statement data contract.
+const missingProvenance = doc("income_statement",[item("revenue",100),item("gross_profit",40)],{source:null});
+const rejected = buildFinancialMetrics([missingProvenance]);
+assert.equal(rejected.valid,false);
+assert.ok(rejected.errors.some(x=>x.includes("invalid_source_id")));
+assert.equal(rejected.groups.length,0);
+
+// Non-positive equity must not produce a misleading leverage ratio.
+const negativeEquity = doc("balance_sheet",[item("total_liabilities",600),item("total_equity",-100)]);
+const leverage = buildFinancialMetrics([negativeEquity]);
+const leverageMetric = leverage.groups[0].metrics.find(x=>x.code==="liabilities_to_equity");
+assert.equal(leverageMetric.value,null);
+assert.equal(leverageMetric.status,"unavailable");
+
 // Duplicate statement type for the same identity and period is rejected.
 const duplicate=buildFinancialMetrics([docs[0],docs[0]]);
 assert.equal(duplicate.valid,false);
