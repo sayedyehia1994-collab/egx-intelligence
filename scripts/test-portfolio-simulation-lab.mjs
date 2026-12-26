@@ -97,3 +97,12 @@ assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.ok(report.limitations.some(x=>x.includes("14 calendar days")));
 assert.ok(report.decision.includes("does not approve a BUY"));
 console.log("Portfolio simulation lab PASS: capital accounting, costs, position limits, period separation, stale-trade blocking, data-quality flags and sensitivity variants.");
+
+const mkitIndex={dates:["2026-08-12","2026-08-13","2026-08-14"]};
+const mkitDoc={i:[0,1,2],o:[20,21,22],h:[21,22,23],l:[19,20,21],c:[20,21,22],v:[100,200,300]};
+const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
+ {id:"MKIT-delist",ticker:"MKIT",from:"2026-08-13",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
+assert.equal(mkitFiltered.excludedBars,2);
+assert.equal(mkitDoc.i.length,3,"MKIT raw source history must remain immutable");
