@@ -20,6 +20,10 @@ jobs:
           node-version: "22"
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Check decision engine JavaScript
+        run: node --check assets/decision-engine.js
+      - name: Test decision engine safety contract
+        run: node scripts/test-decision-engine.mjs
       - name: Validate imported data contracts
         run: node scripts/validate-snapshot.mjs
       - name: Audit data coverage and ticker consistency
