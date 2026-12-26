@@ -47,12 +47,9 @@ Secondary contemporaneous coverage: https://www.youm7.com/story/2026/9/8/7539585
 
 ## New simulation safeguard
 
-The portfolio simulation now validates every OHLC bar on each signal path:
-- open and close must lie within the low/high envelope;
-- high must be greater than or equal to low;
-- all OHLC values must be finite and positive.
+Important data-contract detail: the source `o` field is explicitly treated by the existing normalizer as a **previous-close proxy**, not the actual session open. It must therefore not be compared with the current session low/high envelope.
 
-Any signal path containing an invalid OHLC bar receives the `invalid_ohlc_bar` flag and is excluded from the screened baseline and the extreme-sensitivity variants. The unscreened diagnostic variant remains available so the raw impact is visible. No source price is rewritten.
+The portfolio simulation now checks that this previous-close proxy is finite and positive on every bar in a signal path. A path containing a missing, non-finite, or non-positive proxy receives the `invalid_open_proxy` flag and is excluded from the screened baseline and sensitivity variants. The unscreened diagnostic variant remains available so the raw impact is visible. The normalizer already validates the high/low/close envelope; this new check does not alter those rules and does not rewrite any source price.
 
 ## Interpretation and next work
 
