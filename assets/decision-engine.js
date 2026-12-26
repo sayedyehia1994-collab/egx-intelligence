@@ -1,0 +1,46 @@
+/* Explainable short-term setup ranking. It is NOT a return forecast. */
+(function(global){
+  "use strict";
+  const num=v=>v!==null&&v!==undefined&&v!==""&&typeof v!=="boolean"&&Number.isFinite(Number(v))?Number(v):null;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  function evaluate(rows,signals,levels,status){
+    const liquid=rows.map(r=>num(r.turnover)).filter(v=>v!==null).sort((a,b)=>a-b);
+    const p60=liquid.length?liquid[Math.floor((liquid.length-1)*.60)]:null;
+    const freshnessOk=Boolean(status?.freshness?.ok===true && status?.last_attempt_status==="success");
+    return rows.map(r=>{
+      const t=r.ticker, s=signals?.tickers?.[t]||{}, l=levels?.tickers?.[t]||{};
+      let score=0, reasons=[], risks=[];
+      const add=(condition,points,reason)=>{if(condition){score+=points;reasons.push(reason);}};
+      const price=num(r.price), s20=num(r.sma20), s50=num(r.sma50), s200=num(r.sma200), rsi=num(r.rsi), adx=num(r.adx), relvol=num(r.relvol), turnover=num(r.turnover);
+      add(price!==null&&s20!==null&&price>s20,8,"السعر أعلى متوسط 20 جلسة");
+      add(price!==null&&s50!==null&&price>s50,9,"السعر أعلى متوسط 50 جلسة");
+      add(price!==null&&s200!==null&&price>s200,9,"السعر أعلى متوسط 200 جلسة");
+      add(s20!==null&&s50!==null&&s20>s50,8,"متوسط 20 أعلى من 50");
+      add(s50!==null&&s200!==null&&s50>s200,8,"متوسط 50 أعلى من 200");
+      add(rsi!==null&&rsi>=50&&rsi<=68,8,"زخم RSI إيجابي دون تشبع مرتفع");
+      if(rsi!==null&&rsi>75)risks.push("RSI مرتفع؛ احتمال مطاردة سعر ممتد");
+      if(rsi!==null&&rsi<40)risks.push("زخم ضعيف");
+      add(adx!==null&&adx>=20,7,"قوة اتجاه ADX مناسبة");
+      add(relvol!==null&&relvol>=1.2,8,"حجم تداول أعلى من متوسطه");
+      add(turnover!==null&&p60!==null&&turnover>=p60,8,"سيولة ضمن أعلى 40% من الكون المرصود");
+      add(s.ik?.s==="up"&&s.ik?.pos==="above",9,"اتجاه إيشيموكو صاعد والسعر أعلى السحابة");
+      add(num(s.st?.d)===1,5,"اتجاه Supertrend إيجابي");
+      add(num(s.va)===1,5,"اختراق منطقة قيمة مسجل في المصدر");
+      const support=num(l.sup?.[0]?.p), resistance=num(l.res?.[0]?.p);
+      const supportGap=price!==null&&support!==null&&support>0?(price-support)/price*100:null;
+      const room=price!==null&&resistance!==null&&resistance>price?(resistance-price)/price*100:null;
+      add(supportGap!==null&&supportGap>=0&&supportGap<=3,"8","السعر قريب نسبيًا من أقرب دعم");
+      if(supportGap!==null&&supportGap<0)risks.push("السعر أسفل أقرب دعم مسجل");
+      add(room!==null&&room>=3,8,"مساحة فنية إلى المقاومة لا تقل عن 3%");
+      if(room!==null&&room<2)risks.push("المقاومة القريبة تحد من المساحة الصاعدة");
+      score=clamp(score,0,100);
+      const missing=[price,s20,s50,s200,rsi,adx,relvol,turnover].filter(v=>v===null).length;
+      const evidence=clamp(Math.round((1-missing/8)*100),0,100);
+      const identityVerified=false;
+      const tradable=Boolean(freshnessOk&&identityVerified&&evidence>=75&&score>=70&&risks.length===0);
+      const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
+      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,modelHorizonStatus:"not_calibrated",asof:l.asof||status?.session||null};
+    }).sort((a,b)=>b.score-a.score||((b.turnover||0)-(a.turnover||0)));
+  }
+  global.EGXDecisionEngine={evaluate};
+})(window);
