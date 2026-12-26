@@ -146,5 +146,68 @@
         "source_label": "Net cash flow provided from operating activities"
       }
     ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "egytrans_ir_annual_report_2025_web",
+      "url": "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/WEB-Annual-2025.pdf",
+      "retrieved_at": "2026-12-26T00:00:00Z"
+    },
+    "issuer": {
+      "name": "Egyptian Transport and Commercial Services Company (Egytrans) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "ETRS.CA",
+      "canonical_id": "EGS42051C010"
+    },
+    "statement_type": "income_statement",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-04-27",
+      "audit_status": "audited"
+    },
+    "source_context": "The statement title explicitly says financial year ended 31 December 2025, but its table headings are misprinted as 2024 and 2023. The first numeric column is assigned to FY2025 only: its net profit of EGP 129,700,580 is independently corroborated by the consolidated statement of changes in equity (page 199), which reports FY2025 total profit EGP 129,700,580 and FY2024 EGP 204,561,193. The second numeric column is not ingested.",
+    "line_items": [
+      {
+        "code": "revenue",
+        "label": "Operating revenues",
+        "value": 1228391710,
+        "value_state": "value",
+        "source_page": 196,
+        "source_label": "Operating Revenues"
+      },
+      {
+        "code": "gross_profit",
+        "label": "Gross profit",
+        "value": 253936688,
+        "value_state": "value",
+        "source_page": 196,
+        "source_label": "Gross profit"
+      },
+      {
+        "code": "operating_profit",
+        "label": "Profit from operating activities",
+        "value": 74250080,
+        "value_state": "value",
+        "source_page": 196,
+        "source_label": "Profit from Operating Activities"
+      },
+      {
+        "code": "net_profit",
+        "label": "Net profit for the year",
+        "value": 129700580,
+        "value_state": "value",
+        "source_page": 196,
+        "source_label": "Net Profit for the year"
+      }
+    ]
   }
 ]
