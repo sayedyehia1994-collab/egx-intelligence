@@ -68,4 +68,9 @@ assert.deepEqual(egytransCashLabels.document.line_items.map(x=>x.code),[
  "cash_opening_balance","net_change_in_cash","cash_fx_effect","cash_impairment_adjustment","cash_closing_balance"
 ]);
 
+const bonyanCashLabels=normalizeExtractedStatement({...base,statement_type:"cash_flow",raw_line_items:[
+ {label:"Provision no longer required (formed) during the year for cash and cash equivalents",value:1355541,value_state:"value",source_page:7}
+]});
+assert.equal(bonyanCashLabels.valid,true);
+assert.equal(bonyanCashLabels.document.line_items[0].code,"cash_provision_adjustment");
 console.log("Financial statement normalization tests passed (including Egytrans 2025 report labels).");

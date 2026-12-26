@@ -4,12 +4,13 @@ import { buildFinancialMetricsIndex } from "./build-financial-metrics-index.mjs"
 const documents=[
  JSON.parse(fs.readFileSync("data/financial-statements/samples/egytrans-2025-consolidated.json","utf8")),
  JSON.parse(fs.readFileSync("data/financial-statements/samples/tmg-holding-2025-consolidated.json","utf8")),
- JSON.parse(fs.readFileSync("data/financial-statements/samples/fawry-2025-consolidated.json","utf8"))
+ JSON.parse(fs.readFileSync("data/financial-statements/samples/fawry-2025-consolidated.json","utf8")),
+ JSON.parse(fs.readFileSync("data/financial-statements/samples/bonyan-2025-audited.json","utf8"))
 ];
 const expected=buildFinancialMetricsIndex(documents);
 const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/financial-metrics-index.json","utf8"));
 assert.deepEqual(committed,expected,"Committed audited metrics overlay must be reproducible from source-grounded statements.");
-assert.deepEqual(Object.keys(committed.records).sort(),["ETRS","FWRY","TMGH"]);
+assert.deepEqual(Object.keys(committed.records).sort(),["BONY","ETRS","FWRY","TMGH"]);
 const reviewedDocuments=JSON.parse(JSON.stringify(documents));
 reviewedDocuments[0][0].publication.audit_status="reviewed";
 assert.throws(()=>buildFinancialMetricsIndex(reviewedDocuments),/unaudited_statement_not_admitted/);
@@ -24,4 +25,6 @@ assert.equal(metric(committed.records.TMGH,"current_ratio").comparability_warnin
 assert.equal(metric(committed.records.FWRY,"gross_margin_pct").value,68.888136);
 assert.equal(metric(committed.records.FWRY,"free_cash_flow").value,1437800803);
 assert.ok(metric(committed.records.FWRY,"net_margin_pct").warnings.includes("net_profit_includes_non_controlling_interest"));
+assert.equal(metric(committed.records.BONY,"free_cash_flow").value,225022021);
+assert.ok(metric(committed.records.BONY,"operating_margin_pct").warnings.includes("material_fair_value_revaluation_gain"));
 console.log("Audited financial overlay PASS: reproducible metrics, source linkage, and metric-level warnings.");
