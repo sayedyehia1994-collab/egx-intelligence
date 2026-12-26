@@ -102,9 +102,10 @@
         "subscriptionEndDate": "2026-12-22",
         "sharesCovered": 390398475,
         "sharesRemaining": 9601525,
-        "coverageRatio": 0.976,
+        "coverageRatio": 0.9759961875,
         "coverageDisclosureDate": "2026-12-21",
-        "coverageStageTwoDisclosureDate": "2026-12-23"
+        "coverageStageTwoDisclosureDate": "2026-12-23",
+        "coveragePercent": 97.59961875
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
