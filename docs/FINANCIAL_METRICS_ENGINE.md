@@ -57,3 +57,16 @@ Each statement may carry an optional controlled `quality_flags` array validated 
 - `comparability_warning`: true when the group is explicitly flagged as not like-for-like year over year.
 
 These flags are metadata, not adjustments. They do not change reported values or create adjusted earnings. For Egytrans FY2025, the output carries acquisition/perimeter-change, pro-forma availability, weighted-average-share-count, unverified capex cash-paid, and non-recurring bargain-purchase-gain warnings. The reported net margin therefore remains the reported ratio and must not be presented as a recurring normalized margin.
+
+
+
+## Metric-level quality and comparability warnings
+
+Each calculated or unavailable metric now carries its own `quality_flags`, `warnings`, `comparability_warning`, and `comparability_flags`. This preserves group-level provenance while identifying which displayed ratio is directly affected:
+
+- `material_fair_value_revaluation_gain` warns on operating margin, net margin and operating-cash-to-net-profit; it does not change the reported values.
+- `non_recurring_bargain_purchase_gain` warns on net margin and operating-cash-to-net-profit.
+- `capex_cash_paid_unverified` warns on free cash flow, which remains unavailable when a clean capex cash-outflow input is missing.
+- Acquisition/perimeter-change and year-over-year comparability flags are exposed separately as comparability warnings on metrics, not as claims that the current-period arithmetic is wrong.
+
+A metric warning is explanatory metadata only. No adjusted metric is calculated until a transparent, source-backed adjustment bridge and tax/attribution treatment are available.
