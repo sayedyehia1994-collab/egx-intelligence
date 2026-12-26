@@ -342,8 +342,8 @@
         },
         {
           "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 17.923408,
+          "status": "calculated",
           "warnings": [
             "net_profit_includes_non_controlling_interest"
           ],
@@ -352,8 +352,8 @@
         },
         {
           "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 45.57909,
+          "status": "calculated",
           "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []

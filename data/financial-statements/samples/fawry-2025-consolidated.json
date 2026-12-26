@@ -74,8 +74,57 @@
         "value_state": "value",
         "source_page": 3,
         "source_label": "Cash and cash at banks"
+      },
+      {
+        "code": "total_assets_opening",
+        "label": "Total assets at 31 December 2024",
+        "value": 13256776370,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total assets — December 31, 2024"
+      },
+      {
+        "code": "total_assets_closing",
+        "label": "Total assets at 31 December 2025",
+        "value": 21342162558,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total assets — December 31, 2025"
+      },
+      {
+        "code": "parent_equity_opening",
+        "label": "Total equity for the parent company at 31 December 2024",
+        "value": 4947156349,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total equity for the parent company — December 31, 2024"
+      },
+      {
+        "code": "parent_equity_closing",
+        "label": "Total equity for the parent company at 31 December 2025",
+        "value": 7730539324,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total equity for the parent company — December 31, 2025"
+      },
+      {
+        "code": "average_total_assets",
+        "label": "Average total assets (arithmetic average of opening and closing audited balances)",
+        "value": 17299469464,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Calculated from Total assets — December 31, 2024 and December 31, 2025"
+      },
+      {
+        "code": "average_parent_equity",
+        "label": "Average parent equity (arithmetic average of opening and closing audited balances)",
+        "value": 6338847836.5,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Calculated from Total equity for the parent company — December 31, 2024 and December 31, 2025"
       }
-    ]
+    ],
+    "source_context": "Average balances are calculated transparently from the audited comparative consolidated statements of financial position on page 3: average_total_assets = (31 Dec 2024 total assets EGP 13,256,776,370 + 31 Dec 2025 total assets EGP 21,342,162,558) / 2 = EGP 17,299,469,464; average_parent_equity = (31 Dec 2024 parent equity EGP 4,947,156,349 + 31 Dec 2025 parent equity EGP 7,730,539,324) / 2 = EGP 6,338,847,836.5. The inputs are the two reported year-end balances; no estimate or quarter-end substitution is used."
   },
   {
     "schema_version": 1,
