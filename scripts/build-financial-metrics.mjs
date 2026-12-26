@@ -114,8 +114,9 @@ export function buildFinancialMetrics(documents) {
     }
     if (income && cash) {
       const im = itemMap(income), cm = itemMap(cash);
-      const net = numeric(im,"net_profit"), cfo = numeric(cm,"cash_from_operations");
+      const net = numeric(im,"net_profit"), revenue = numeric(im,"revenue"), cfo = numeric(cm,"cash_from_operations");
       metrics.push(metric("operating_cash_to_net_profit", net !== null && net !== 0 && cfo !== null ? cfo/net : null, "cash_from_operations / net_profit", ["cash_from_operations","net_profit"], qualityFlags));
+      metrics.push(metric("operating_cash_flow_margin_pct", revenue !== null && revenue !== 0 && cfo !== null ? cfo/revenue*100 : null, "cash_from_operations / revenue * 100", ["cash_from_operations","revenue"], qualityFlags));
     }
     if (cash) {
       const cm = itemMap(cash);
