@@ -61,11 +61,19 @@ export function runCandidateLab(index,docs,{highWindow=200}={}){
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","data/strategy-candidate-lab.json"));
- const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
- const dates=[...new Set(names.flatMap(t=>panel.tickers[t].d||[]))].sort(),pos=new Map(dates.map((d,i)=>[d,i]));
- const index={asof:panel.asof,dates,tickers:names},docs={};
- for(const ticker of names){const s=panel.tickers[ticker];docs[ticker]={i:(s.d||[]).map(d=>pos.get(d)),o:s.o,h:s.h,l:s.l,c:s.c,v:s.v};}
- const report=runCandidateLab(index,docs,{highWindow:200});await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ const source=val("--source","ohlc");
+ let index,docs={};
+ if(source==="chart-data"){
+   index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
+   const names=Object.keys(index.tickers||{});index.tickers=names;
+   for(const ticker of names)docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
+ }else{
+   const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
+   const dates=[...new Set(names.flatMap(t=>panel.tickers[t].d||[]))].sort(),pos=new Map(dates.map((d,i)=>[d,i]));
+   index={asof:panel.asof,dates,tickers:names};
+   for(const ticker of names){const s=panel.tickers[ticker];docs[ticker]={i:(s.d||[]).map(d=>pos.get(d)),o:s.o,h:s.h,l:s.l,c:s.c,v:s.v};}
+ }
+ const report=runCandidateLab(index,docs,{highWindow:200});report.dataset.source_mode=source;await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,strategies:report.strategies},null,2));
 }
 if(process.argv[1]&&resolve(process.argv[1])===resolve(new URL(import.meta.url).pathname))main().catch(e=>{console.error(e);process.exitCode=1;});
