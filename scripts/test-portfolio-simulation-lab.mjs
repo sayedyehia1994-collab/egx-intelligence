@@ -45,6 +45,16 @@ const quarantineResult=excludeResearchQuarantine([
 assert.equal(quarantineResult.excludedCount,2);
 assert.equal(quarantineResult.kept.length,1);
 assert.equal(quarantineResult.quarantined[0].eventIds[0],"Q1");
+
+const orasWindow=excludeResearchQuarantine([
+ {ticker:"ORAS",entryDate:"2026-11-27",exitDate:"2026-12-04",path:[{date:"2026-11-27"},{date:"2026-11-30"},{date:"2026-12-04"}]},
+ {ticker:"ORAS",entryDate:"2026-12-01",exitDate:"2026-12-08",path:[{date:"2026-12-01"},{date:"2026-12-08"}]},
+ {ticker:"AAA",entryDate:"2026-11-27",exitDate:"2026-12-04",path:[{date:"2026-11-27"},{date:"2026-11-30"},{date:"2026-12-04"}]}
+],[{id:"ORAS-share-issuance-extreme-price-window-2026-11-30",ticker:"ORAS",from:"2026-11-30",to:"2026-11-30"}]);
+assert.equal(orasWindow.excludedCount,1,"ORAS signal path crossing the share-issuance discontinuity must be quarantined in event-window sensitivity");
+assert.equal(orasWindow.kept.length,2,"ORAS paths outside the event date and other tickers must remain available");
+assert.equal(orasWindow.quarantined[0].eventIds[0],"ORAS-share-issuance-extreme-price-window-2026-11-30");
+
 const delistingEvents=[
  {id:"NCGC-delist",ticker:"NCGC",from:"2021-06-11",to:"2026-12-24",classification:"reported_final_delisting"},
  {id:"SMPP-delist",ticker:"SMPP",from:"2021-12-09",to:"2026-12-24",classification:"reported_final_delisting"}
