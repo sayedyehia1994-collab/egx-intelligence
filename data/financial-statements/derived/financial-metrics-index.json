@@ -94,34 +94,6 @@
         },
         {
           "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [
-            "non_recurring_bargain_purchase_gain"
-          ],
-          "comparability_warning": true,
-          "comparability_flags": [
-            "acquisition_during_period",
-            "consolidation_perimeter_changed",
-            "year_over_year_comparability_limited"
-          ]
-        },
-        {
-          "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [
-            "non_recurring_bargain_purchase_gain"
-          ],
-          "comparability_warning": true,
-          "comparability_flags": [
-            "acquisition_during_period",
-            "consolidation_perimeter_changed",
-            "year_over_year_comparability_limited"
-          ]
-        },
-        {
-          "code": "return_on_assets_pct",
           "value": 9.992588,
           "status": "calculated",
           "warnings": [
