@@ -50,6 +50,22 @@
         "value_state": "value",
         "source_page": 181,
         "source_label": "Total Shareholders’ Equity"
+      },
+      {
+        "code": "current_assets",
+        "label": "Total current assets",
+        "value": 963711013,
+        "value_state": "value",
+        "source_page": 180,
+        "source_label": "Total Current Assets"
+      },
+      {
+        "code": "current_liabilities",
+        "label": "Total current liabilities",
+        "value": 438625849,
+        "value_state": "value",
+        "source_page": 181,
+        "source_label": "Total current liabilities"
       }
     ]
   },
@@ -120,6 +136,14 @@
         "value_state": "value",
         "source_page": 187,
         "source_label": "Cash and cash equivalent at the end of the year"
+      },
+      {
+        "code": "cash_from_operations",
+        "label": "Net cash flow provided from operating activities",
+        "value": 26970173,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Net cash flow provided from operating activities"
       }
     ]
   }
