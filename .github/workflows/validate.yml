@@ -42,6 +42,16 @@ jobs:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
+      - name: Audit overlapping OHLCV history across legacy datasets
+        run: node scripts/audit-overlapping-market-data.mjs --input-dir legacy-data --out /tmp/overlap-data-audit.json
+      - name: Upload overlapping market data audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlapping-market-data-audit
+          path: /tmp/overlap-data-audit.json
+          if-no-files-found: error
+      - name: Test overlapping market data audit
+        run: node scripts/test-overlapping-market-data.mjs
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
