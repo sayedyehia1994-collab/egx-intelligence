@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { candidateSignals, runCandidateLab } from "./strategy-candidate-lab.mjs";
+const bars=[];
+for(let i=0;i<260;i++){const close=100+i*0.12+Math.sin(i/4)*0.7;bars.push({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.7,low:close-0.7,close,volume:1000+(i%7)*10});}
+const found=candidateSignals(bars,"TEST");
+assert.deepEqual(Object.keys(found),["trend_pullback","volume_breakout","trend_reclaim"]);
+for(const signals of Object.values(found))assert.ok(signals.every(x=>x.ticker==="TEST"&&x.index>=200&&x.index<bars.length-1));
+const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["TEST"]};
+const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
+const report=runCandidateLab(index,{TEST:doc});
+assert.equal(report.status,"exploratory_candidates_not_validated");
+assert.equal(Object.keys(report.strategies).length,3);
+for(const rows of Object.values(report.strategies)){assert.equal(rows.length,8);assert.ok(rows.every(x=>x.stopPct===2&&[2,3,4,5].includes(x.horizon)));}
+console.log("Strategy candidate lab PASS: three deterministic no-lookahead candidates, common execution rules, eight target/horizon cells each.");
