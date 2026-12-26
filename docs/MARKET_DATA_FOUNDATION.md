@@ -1,0 +1,22 @@
+# Market Data Foundation and Source Policy
+
+## Decision
+EGID is the preferred primary-source candidate because it is EGX's market-data dissemination subsidiary and publicly lists historical prices, market trades, indices, announcements, listed-company financial statements and corporate-action reports. ICE is the preferred independent institutional cross-check candidate. Neither source is marked production-approved until commercial/display licensing, actual symbol coverage, history depth and adjustment rules are confirmed in writing.
+
+## Source evidence
+- EGID market-data catalogue: https://egidegypt.com/market-data.html
+- EGID API documentation portal: https://ticker.egidegypt.com/index.html
+- ICE EGX product specification: https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx
+- Legacy research archive: https://github.com/sayedyehia1994-collab/egx-screener-site
+
+## Mandatory admission contract
+Every normalized batch must include source ID/name, retrieval timestamp, market session date, currency, adjustment basis, license status, canonical instrument IDs and daily OHLCV bars. The validator rejects unknown licensing, missing identifiers, duplicate symbols/dates, malformed OHLCV and unsupported adjustment labels. Stale sessions are warnings at the data-ingestion layer and must be blocked from signal eligibility by the production freshness gate.
+
+## Corporate actions and history
+Never splice adjusted and unadjusted prices silently. Keep raw vendor payloads immutable, store normalized bars separately, and record the vendor's adjustment method and corporate-action events. Cross-check split/dividend factors against official company/EGX notices. Preserve delisted instruments and historical membership when reconstructing point-in-time universes.
+
+## Technical indicators
+Indicators remain useful as measurements of price/volume behavior, not as substitutes for source quality. Recompute indicators from admitted normalized bars; expose formula, lookback, input coverage and calculation timestamp. A signal is ineligible if its underlying bars fail source, freshness, adjustment or identity gates.
+
+## Current status
+The source registry is a procurement/evaluation record, not a live EGID connection. No credentials or redistribution permission are assumed. Existing legacy files remain unchanged and research-only until verified.
