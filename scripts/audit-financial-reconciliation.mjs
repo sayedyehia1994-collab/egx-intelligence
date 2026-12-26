@@ -49,8 +49,15 @@ export function auditFinancialReconciliation(documents, tolerance = { absolute:1
       const opening = v.get("cash_opening_balance") ?? null;
       const change = v.get("net_change_in_cash") ?? null;
       const closing = v.get("cash_closing_balance") ?? null;
-      checks.push(check("cash_flow_cash_bridge", closing, opening !== null && change !== null ? opening + change : null,
-        ["cash_opening_balance","net_change_in_cash","cash_closing_balance"], tolerance));
+      const adjustments = ["cash_fx_effect","cash_impairment_adjustment"]
+        .filter(code => v.has(code))
+        .map(code => ({ code, value:v.get(code) }));
+      const adjustmentUnavailable = adjustments.some(item => item.value === null);
+      const adjustmentTotal = adjustments.reduce((sum,item) => sum + (item.value ?? 0),0);
+      const expected = opening !== null && change !== null && !adjustmentUnavailable
+        ? opening + change + adjustmentTotal : null;
+      checks.push(check("cash_flow_cash_bridge", closing, expected,
+        ["cash_opening_balance","net_change_in_cash",...adjustments.map(x=>x.code),"cash_closing_balance"], tolerance));
     }
     groups.push({ canonical_id:docs[0].instrument.canonical_id, reporting_basis:docs[0].reporting_basis,
       currency:docs[0].currency, unit_scale:docs[0].unit_scale, period:docs[0].period,
