@@ -81,6 +81,30 @@
           ]
         },
         {
+          "code": "working_capital",
+          "value": 525085164,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "liabilities_to_assets_pct",
+          "value": 32.122393,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
           "code": "liabilities_to_equity",
           "value": 0.47324,
           "status": "calculated",
@@ -220,6 +244,26 @@
           ]
         },
         {
+          "code": "working_capital",
+          "value": 79884761108,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "liabilities_to_assets_pct",
+          "value": 63.846833,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
           "code": "liabilities_to_equity",
           "value": 1.766009,
           "status": "calculated",
@@ -337,6 +381,22 @@
           "comparability_flags": []
         },
         {
+          "code": "working_capital",
+          "value": 4244731340,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "liabilities_to_assets_pct",
+          "value": 62.18007,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "liabilities_to_equity",
           "value": 1.644109,
           "status": "calculated",
@@ -434,6 +494,22 @@
         {
           "code": "current_ratio",
           "value": 1.257901,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "working_capital",
+          "value": 163091840,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "liabilities_to_assets_pct",
+          "value": 26.82279,
           "status": "calculated",
           "warnings": [],
           "comparability_warning": false,
