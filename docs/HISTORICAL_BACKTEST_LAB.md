@@ -34,6 +34,29 @@ Baseline rules, computed only from information available through each signal-ses
 
 This baseline did **not** show positive average price return in the tested configurations. It must not be promoted as a trade signal.
 
+## Full-universe recent-panel run
+
+A second exploratory run used the legacy `ohlc.json` corrected daily panel:
+- 264 ticker files and 62,432 daily bars.
+- 247 tickers had at least 201 usable traded bars, sufficient for the 200-bar lookback and a following entry bar.
+- Basic audit: 0 invalid OHLC ranges, 0 missing/invalid values and 0 zero-volume bars in this panel.
+- The full panel is a 250-bar-per-ticker cap; actual coverage ranges from 1 to 250 bars by ticker. Its date union runs from 2019-01-22 to 2026-12-24, so this must not be mistaken for 250 bars on every ticker.
+
+Because the panel is capped at 250 bars, this run used a **200 ticker-traded-bar high** (rather than 252) while keeping SMA50/SMA200 and RSI14 rules unchanged. It used the same next-traded-bar-close entry, subsequent-bar exits, stop-first and one-position-per-ticker rules.
+
+| Target | Horizon | Trades | Positive returns | Average price return | Target hit | Stop-first |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2% | 2 bars | 236 | 35.6% | -0.82% | 31.4% | 53.8% |
+| 2% | 3 bars | 234 | 36.3% | -0.84% | 33.3% | 56.8% |
+| 2% | 4 bars | 231 | 36.4% | -0.85% | 34.6% | 58.0% |
+| 2% | 5 bars | 230 | 36.5% | -0.87% | 34.8% | 58.7% |
+| 3% | 2 bars | 231 | 32.0% | -0.79% | 22.9% | 56.3% |
+| 3% | 3 bars | 224 | 32.1% | -0.80% | 24.6% | 59.8% |
+| 3% | 4 bars | 220 | 30.5% | -0.97% | 25.5% | 63.6% |
+| 3% | 5 bars | 217 | 30.4% | -0.92% | 26.3% | 64.5% |
+
+This broader recent-universe result is also negative. It is a stronger rejection signal for this particular baseline, but it is still not a validated strategy comparison: the universe is not point-in-time, the data window is capped, and the execution model cannot measure actual opening gaps.
+
 ## Important limits before any production claim
 
 1. This was a ten-ticker exploratory sample, not the complete 264-name universe.
@@ -50,6 +73,7 @@ After checking out both repositories side by side, run from the EGX Intelligence
 
 ```bash
 node scripts/run-historical-backtest.mjs --input-dir ../egx-screener-site --out data/historical-backtest-lab.json
+node scripts/run-historical-backtest.mjs --panel --input-dir ../egx-screener-site --out data/historical-panel-lab.json
 node scripts/test-historical-backtest.mjs
 ```
 
