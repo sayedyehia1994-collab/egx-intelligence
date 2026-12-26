@@ -94,7 +94,15 @@ assert.equal(rejected.valid,false);
 assert.ok(rejected.errors.some(x=>x.includes("invalid_source_id")));
 assert.equal(rejected.groups.length,0);
 
-// Invalid current-liability denominators must not produce a misleading current ratio.\nconst invalidLiquidity = buildFinancialMetrics([\n  doc("balance_sheet",[item("current_assets",100),item("current_liabilities",-20)])\n]);\nconst invalidCurrentRatio = invalidLiquidity.groups[0].metrics.find(x=>x.code==="current_ratio");\nassert.equal(invalidCurrentRatio.value,null);\nassert.equal(invalidCurrentRatio.status,"unavailable");\n\n// Non-positive equity must not produce a misleading leverage ratio.
+// Invalid current-liability denominators must not produce a misleading current ratio.
+const invalidLiquidity = buildFinancialMetrics([
+  doc("balance_sheet",[item("current_assets",100),item("current_liabilities",-20)])
+]);
+const invalidCurrentRatio = invalidLiquidity.groups[0].metrics.find(x=>x.code==="current_ratio");
+assert.equal(invalidCurrentRatio.value,null);
+assert.equal(invalidCurrentRatio.status,"unavailable");
+
+// Non-positive equity must not produce a misleading leverage ratio.
 const negativeEquity = doc("balance_sheet",[item("total_liabilities",600),item("total_equity",-100)]);
 const leverage = buildFinancialMetrics([negativeEquity]);
 const leverageMetric = leverage.groups[0].metrics.find(x=>x.code==="liabilities_to_equity");
