@@ -245,7 +245,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
    "All model features and signals are built after removing reported post-delisting bars for NCGC, SMPP and NBKE; the rawUnscreened portfolio variant is raw only with respect to stale-path and extreme-move screening.",
-   "The primary baseline also excludes five-bar paths spanning more than 14 calendar days or containing an interbar gap over 5 calendar days.");
+   "The primary baseline also excludes five-bar paths spanning more than 14 calendar days or containing an interbar gap over 5 calendar days.",
    "The NCGC, SMPP and NBKE delisting dates are based on reproduced exchange-committee notices, not yet matched to primary EGX documents; their post-delisting bars are quarantined from the primary EGX baseline pending vendor-status reconciliation.",
    "The known delisting register is not a complete point-in-time listing history. Unknown delisted or suspended instruments may remain in the historical dataset.",
    "Extreme-move sensitivity uses 20% close-to-close and 30% intraday-range thresholds; these flag suspicious windows but do not prove a corporate action or data error.",
