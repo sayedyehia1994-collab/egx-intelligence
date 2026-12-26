@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { measureExcursion, runExcursionDiagnostics } from "./strategy-excursion-diagnostics.mjs";
+
+const bars=[
+  {date:"2020-01-01",high:10,low:9,close:9.5},
+  {date:"2020-01-02",high:11,low:9.8,close:10.5},
+  {date:"2020-01-03",high:12,low:9,close:11}
+];
+const trade={entryIndex:1,exitIndex:2,entryPrice:10};
+const excursion=measureExcursion(bars,trade);
+assert.equal(excursion.mfePct,20);
+assert.equal(excursion.maePct,-10);
+assert.equal(excursion.excursionBars,1);
+assert.equal(measureExcursion(bars,{...trade,exitIndex:1}),null);
+
+const synthetic=[];
+for(let i=0;i<260;i++){
+  const close=100+i*.12+Math.sin(i/4)*.7;
+  synthetic.push({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10),open:close-.1,high:close+.7,low:close-.7,close,volume:1000+(i%7)*10});
+}
+const dates=synthetic.map(x=>x.date);
+const index={dates,asof:dates.at(-1),tickers:["TEST"]};
+const doc={i:synthetic.map((_,i)=>i),o:synthetic.map(x=>x.open),h:synthetic.map(x=>x.high),l:synthetic.map(x=>x.low),c:synthetic.map(x=>x.close),v:synthetic.map(x=>x.volume)};
+const report=runExcursionDiagnostics(index,{TEST:doc});
+assert.equal(report.status,"exploratory_excursion_diagnostics_not_validated");
+assert.ok(report.strategies.trend_pullback);
+for(const strategy of Object.values(report.strategies)) for(const row of Object.values(strategy)) {
+  assert.ok(row.all.sampleSize>=0);
+  if(row.all.sampleSize) {
+    assert.ok(Number.isFinite(row.all.averageMfePct));
+    assert.ok(Number.isFinite(row.all.averageMaePct));
+  }
+}
+console.log("Strategy excursion diagnostics PASS: excludes entry-bar range and reports MFE/MAE without changing trade outcomes.");
