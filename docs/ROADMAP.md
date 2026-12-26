@@ -29,7 +29,8 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 2. Define normalized instrument, session, quote and fundamental record contracts.
 3. Add source adapters that preserve raw payloads and provenance.
 4. Add explicit freshness gates before data can enter any screener or signal.
-5. Recompute financial and technical outputs only after source and formula verification.\n6. Build the independent +2%/+3% 2–5 session forecasting dataset and walk-forward validation before exposing forecasts.
+5. Recompute financial and technical outputs only after source and formula verification.
+6. Build the independent +2%/+3% 2–5 session forecasting dataset and walk-forward validation before exposing forecasts.
 
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
