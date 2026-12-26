@@ -45,3 +45,13 @@ Observed archive evidence:
 - NBKE: 394 bars on/after the reported 2022-02-10 removal date, through 2026-12-24.
 
 The primary research baseline excludes these post-delisting paths. Do not interpret this partial quarantine as proof that every other ticker has correct historical listing status.
+
+
+## Expanded post-delisting quarantine (ALEX and EITP)
+A second pass of listing-status reconciliation found that ALEX (Alexandria Portland Cement) and EITP (Americana Egypt) also have post-delisting price bars in the legacy archive:
+- ALEX: final delisting approved 2020-09-09; EGX database removal at the end of that session. The issuer's sustainability report also states that the shares were removed from the EGX database and traded OTC. The archive nevertheless contains 495 later bars, beginning 2020-09-23 and extending to 2026-12-24.
+- EITP: final delisting reported effective after the 2020-10-06 session; later OPR dealing was limited, while the chart archive contains 283 bars beginning 2022-05-23 and extending to 2026-12-24.
+
+These events are now registered as `reported_final_delisting` and are removed before feature construction and signal generation, not merely at portfolio-entry time. The prior NCGC/SMPP/NBKE filters remain. This adds 778 excluded post-delisting bars to the earlier 915, for 1,693 in total across these five tickers. The source notices are exchange announcements reproduced by market-information providers, with ALEX also corroborated by the issuer's sustainability report; primary EGX files and the vendor's instrument-status history remain required for formal certification.
+
+ALEX's 2022-12-14 4,700 EGP high is separately linked to an EGX-reported violation sale whose effect was removed on 2023-01-09 (100 shares). This is a specific trade-removal event, not a corporate action. Preserve the raw source row for audit; quarantine the affected price path from validated performance pending confirmation of the exact correction applied to historical OHLC data.
