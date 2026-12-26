@@ -57,15 +57,54 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,flags:s.dataQuality.flags}));
  const stale=audited.filter(s=>s.dataQuality.flags.includes("holding_period_calendar_gap")||s.dataQuality.flags.includes("interbar_calendar_gap"));
  const extreme=audited.filter(s=>s.dataQuality.flags.includes("extreme_close_to_close_move")||s.dataQuality.flags.includes("extreme_intraday_range"));
+ const flagged=audited.filter(s=>s.dataQuality.flags.length);
+ const summarize=items=>{
+  const out={};
+  for(const s of items){
+   const key=s.ticker;
+   const row=out[key]||{signals:0,holdingPeriodCalendarGap:0,interbarCalendarGap:0,
+    extremeCloseToCloseMove:0,extremeIntradayRange:0,maxSpanDays:0,maxGapDays:0,
+    maxAbsoluteDailyCloseMovePct:0,maxIntradayRangePct:0};
+   row.signals++;
+   for(const flag of s.dataQuality.flags){
+    if(flag==="holding_period_calendar_gap")row.holdingPeriodCalendarGap++;
+    if(flag==="interbar_calendar_gap")row.interbarCalendarGap++;
+    if(flag==="extreme_close_to_close_move")row.extremeCloseToCloseMove++;
+    if(flag==="extreme_intraday_range")row.extremeIntradayRange++;
+   }
+   row.maxSpanDays=Math.max(row.maxSpanDays,s.dataQuality.spanDays);
+   row.maxGapDays=Math.max(row.maxGapDays,s.dataQuality.maxGapDays);
+   row.maxAbsoluteDailyCloseMovePct=Math.max(row.maxAbsoluteDailyCloseMovePct,s.dataQuality.maxAbsoluteDailyCloseMovePct||0);
+   row.maxIntradayRangePct=Math.max(row.maxIntradayRangePct,s.dataQuality.maxIntradayRangePct||0);
+   out[key]=row;
+  }
+  return Object.entries(out).map(([ticker,metrics])=>({ticker,...metrics}))
+   .sort((a,b)=>b.signals-a.signals||b.maxGapDays-a.maxGapDays);
+ };
+ const byYear={};
+ for(const s of flagged){const year=s.signalDate.slice(0,4);byYear[year]=(byYear[year]||0)+1;}
+ const top=(field)=>[...flagged].sort((a,b)=>(b.dataQuality[field]||0)-(a.dataQuality[field]||0)).slice(0,25)
+  .map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
+   spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
+   maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
+   maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,flags:s.dataQuality.flags}));
+ const diagnosticBreakdown={
+  flaggedSignalsByTicker:summarize(flagged),
+  flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
+  topLongestHoldingPeriods:top("spanDays"),
+  topLargestInterbarGaps:top("maxGapDays"),
+  topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
+  topLargestIntradayRanges:top("maxIntradayRangePct")
+ };
  return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct},
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
-   anyFlag:audited.filter(s=>s.dataQuality.flags.length).length},
+   anyFlag:flagged.length},
   variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
    excludeStale:audited.filter(s=>!stale.includes(s)),
    excludeExtreme:audited.filter(s=>!extreme.includes(s)),
    excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
-  samples};
+  samples,diagnosticBreakdown};
 }
 export function excludeResearchQuarantine(signals,events=[]){
  const quarantined=[],kept=[];
@@ -234,7 +273,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    cashInterestPct:0,shortSelling:false,leverage:false,
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
-  dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples},
+  dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
