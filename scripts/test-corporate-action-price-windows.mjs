@@ -9,8 +9,8 @@ const documents={
  INEG:{i:[0,1,2,3,4,5],c:[1,1,1,1,1,1]}
 };
 const register={events:[
- {id:"bonus",reportedDate:"2026-11-04",instrument:{ticker:"WKOL",name:"Wadi Kom Ombo",mappingStatus:"verified"},type:"stock_dividend",terms:{ratio1:1,ratio2:0.5,entitlementCutoff:"2026-11-03",distributionDate:"2026-11-04"}},
- {id:"split",reportedDate:"2026-11-11",instrument:{ticker:"MLIC",name:"Misr Life",mappingStatus:"verified"},type:"stock_split",terms:{ratio1:1,ratio2:10}},
+ {id:"bonus",reportedDate:"2026-11-04",instrument:{ticker:"WKOL",name:"Wadi Kom Ombo",mappingStatus:"verified"},type:"stock_dividend",terms:{ratio1:1,ratio2:0.5,entitlementCutoff:"2026-11-03",distributionDate:"2026-11-04",exDividendDate:"2026-11-04"}},
+ {id:"split",reportedDate:"2026-11-11",instrument:{ticker:"MLIC",name:"Misr Life",mappingStatus:"verified"},type:"stock_split",terms:{ratio1:1,ratio2:10,splitEffectiveDate:"2026-11-11"}},
  {id:"rights",reportedDate:"2026-11-22",instrument:{ticker:"INEG",name:"Integrated Engineering",mappingStatus:"verified"},type:"right_issue",terms:{rightSharePrice:0.1025,subscriptionEndDate:"2026-11-13"}},
  {id:"unmapped",reportedDate:"2026-11-30",instrument:{name:"Orascom",mappingStatus:"unresolved"},type:"capital_increase_unclassified",terms:{}}
 ]};
@@ -19,12 +19,15 @@ assert.equal(report.totals.registeredEvents,4);
 assert.equal(report.totals.eventsWithPriceSeries,3);
 assert.equal(report.totals.eventsWithoutPriceSeries,1);
 const bonus=report.events.find(e=>e.eventId==="bonus");
-assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,0.666667);
-assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").mechanicalComparison,"equal_at_reported_precision");
+assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
+assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").theoreticalMechanicalRatio,0.666667);
+assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").mechanicalComparison,"not_comparable");
+assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").mechanicalComparison,"equal_at_reported_precision");
 assert.equal(bonus.mechanicalComparisonSummary,"equal_at_reported_precision");
 const split=report.events.find(e=>e.eventId==="split");
-assert.equal(split.anchors[0].theoreticalMechanicalRatio,0.1);
-assert.equal(split.anchors[0].mechanicalComparison,"observed_below_theoretical");
+assert.equal(split.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
+assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalMechanicalRatio,0.1);
+assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").mechanicalComparison,"observed_below_theoretical");
 const rights=report.events.find(e=>e.eventId==="rights");
 assert.ok(rights.anchors.every(a=>a.theoreticalMechanicalRatio===null));
 assert.ok(rights.anchors.every(a=>a.mechanicalComparison==="not_comparable"));
