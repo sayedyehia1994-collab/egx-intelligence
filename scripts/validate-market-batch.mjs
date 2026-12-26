@@ -29,7 +29,7 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
     let prev="";
     for(const b of inst.bars){
       bars++;
-      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(b.date||"")){errors.push(inst.ticker+": invalid bar date");continue;}
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date||"")){errors.push(inst.ticker+": invalid bar date");continue;}
       if(b.date<=prev)errors.push(inst.ticker+": bars must be strictly chronological and unique");
       prev=b.date;
       const vals=[b.open,b.high,b.low,b.close,b.volume];
