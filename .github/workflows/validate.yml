@@ -43,7 +43,7 @@ jobs:
           ref: main
           path: legacy-data
       - name: Run full-universe strategy candidate lab
-        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --out /tmp/strategy-candidate-lab.json
+        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
         uses: actions/upload-artifact@v4
         with:
