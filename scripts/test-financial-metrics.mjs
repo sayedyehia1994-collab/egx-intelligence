@@ -32,6 +32,8 @@ assert.equal(metrics.operating_margin_pct,20);
 assert.equal(metrics.net_margin_pct,10);
 assert.equal(metrics.current_ratio,2);
 assert.equal(metrics.liabilities_to_equity,1.5);
+assert.equal(metrics.working_capital,250);
+assert.equal(metrics.liabilities_to_assets_pct,60);
 assert.equal(metrics.operating_cash_to_net_profit,1.5);
 assert.equal(metrics.free_cash_flow,110);
 const unavailableReturns = Object.fromEntries(result.groups[0].metrics.filter(x=>["return_on_assets_pct","return_on_equity_pct"].includes(x.code)).map(x=>[x.code,x]));
@@ -92,7 +94,7 @@ assert.equal(rejected.valid,false);
 assert.ok(rejected.errors.some(x=>x.includes("invalid_source_id")));
 assert.equal(rejected.groups.length,0);
 
-// Non-positive equity must not produce a misleading leverage ratio.
+// Invalid current-liability denominators must not produce a misleading current ratio.\nconst invalidLiquidity = buildFinancialMetrics([\n  doc("balance_sheet",[item("current_assets",100),item("current_liabilities",-20)])\n]);\nconst invalidCurrentRatio = invalidLiquidity.groups[0].metrics.find(x=>x.code==="current_ratio");\nassert.equal(invalidCurrentRatio.value,null);\nassert.equal(invalidCurrentRatio.status,"unavailable");\n\n// Non-positive equity must not produce a misleading leverage ratio.
 const negativeEquity = doc("balance_sheet",[item("total_liabilities",600),item("total_equity",-100)]);
 const leverage = buildFinancialMetrics([negativeEquity]);
 const leverageMetric = leverage.groups[0].metrics.find(x=>x.code==="liabilities_to_equity");
