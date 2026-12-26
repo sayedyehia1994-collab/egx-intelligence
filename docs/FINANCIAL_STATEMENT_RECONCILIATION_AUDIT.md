@@ -7,7 +7,8 @@ This diagnostic layer checks arithmetic relationships in admitted financial stat
 Documents are grouped only when canonical instrument ID, reporting basis, currency, period start/end/kind, and unit scale all match.
 
 - Balance sheet equation: `total_assets = total_liabilities + total_equity`.
-- Cash flow bridge: `cash_closing_balance = cash_opening_balance + net_change_in_cash`.
+- Cash flow bridge: `cash_closing_balance = cash_opening_balance + net_change_in_cash + disclosed_adjustments`.
+- Disclosed adjustments currently include foreign-currency translation on cash and expected credit loss on bank deposits. They are included only when explicitly present in the source statement; an explicitly missing adjustment makes the bridge unavailable.
 
 The cash-flow bridge is evaluated only when all three line items are explicitly supplied with `value_state: "value"`. Missing or unavailable values produce an `unavailable` result, never an assumed zero.
 
@@ -32,7 +33,7 @@ node scripts/test-financial-reconciliation.mjs
 
 ## Current limitations
 
-- No official issuer statements have been ingested by this tool as part of this change.
+- A regression test now uses figures and source labels transcribed from Egytrans Annual Report 2025 consolidated statements (pages 180–181 and 186–187). This is a source-grounded test fixture, not a claim that a complete issuer data feed or automated PDF extraction has been deployed.
 - The normalizer now includes a small exact-label alias set for opening cash, net change in cash, and closing cash in English and Arabic. Issuer-specific wording still requires explicit review and a test before mapping.
 - This is a diagnostic control, not fraud detection, audit assurance, or proof of IFRS compliance.
 - No values are plugged, balanced, or silently corrected.
