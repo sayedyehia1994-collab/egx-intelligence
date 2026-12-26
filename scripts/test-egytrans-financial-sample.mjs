@@ -17,6 +17,7 @@ assert.ok(group.quality_flags.includes("acquisition_during_period"));
 assert.ok(group.quality_flags.includes("consolidation_perimeter_changed"));
 assert.ok(group.quality_flags.includes("weighted_average_share_count_required"));
 assert.ok(group.quality_flags.includes("capex_cash_paid_unverified"));
+assert.ok(group.quality_flags.includes("non_recurring_bargain_purchase_gain"));
 const currentRatio = group.metrics.find(item => item.code === "current_ratio");
 assert.equal(currentRatio.status, "calculated");
 assert.ok(Math.abs(currentRatio.value - (963711013 / 438625849)) < 1e-12);
