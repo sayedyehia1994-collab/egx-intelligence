@@ -214,6 +214,8 @@ jobs:
         run: node scripts/test-financial-statement-normalization.mjs
       - name: Check financial peer comparability audit
         run: node --check scripts/audit-financial-comparability.mjs
+      - name: Test EGX sector classification evidence registry
+        run: node scripts/test-sector-classification-evidence.mjs
       - name: Test financial peer comparability gates
         run: node scripts/test-financial-comparability.mjs
       - name: Check financial reconciliation audit
