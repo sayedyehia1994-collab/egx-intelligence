@@ -124,7 +124,7 @@ This is a useful cash-flow explanation, not a clean recurring-cash score: develo
 
 Every required line item must be present with a finite, source-backed value. A missing, null or unavailable item makes that bridge `unavailable`; it is never silently treated as zero. Differences within the configured absolute/relative tolerance pass; differences outside tolerance are marked `review`. The existing balance-sheet equation and cash opening-to-closing bridge remain separate checks.
 
-The current audited TMG Holding FY2025 sample contains the complete mapped indirect-cash bridge and passes both new checks. The current EGYTRANS, Fawry and Bonyan samples do not yet contain all required mapped lines, so the new checks correctly report `unavailable` for those samples. This is a data-coverage limitation, not evidence that their reported CFO is incorrect. A `review` result is not proof of accounting error or fraud, and an `unavailable` result is not a zero balance. These diagnostics are not a cash-quality score, fraud detector, or investment signal.
+The audited TMG Holding FY2025 sample contains the complete default mapped indirect-cash bridge. EGYTRANS and Bonyan now have issuer-specific profiles and mapped source-line items (see the issuer-specific section below); Fawry remains unavailable under the default profile until its own source line items are reconciled. This is a data-coverage limitation, not evidence that reported CFO is incorrect. A `review` result is not proof of accounting error or fraud, and an `unavailable` result is not a zero balance. These diagnostics are not a cash-quality score, fraud detector, or investment signal.
 
 
 ## Issuer-specific indirect operating-cash bridge profiles
