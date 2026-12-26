@@ -13,11 +13,13 @@ const ALIASES = new Map(Object.entries({
   "current_liabilities":["current liabilities","الالتزامات المتداولة","الخصوم المتداولة"],
   "total_assets":["total assets","إجمالي الأصول"],
   "total_liabilities":["total liabilities","إجمالي الالتزامات","إجمالي الخصوم"],
-  "total_equity":["total equity","total shareholders' equity","إجمالي حقوق الملكية","حقوق المساهمين"],
+  "total_equity":["total equity","total shareholders' equity","total shareholders equity","total shareholder’s equity","إجمالي حقوق الملكية","حقوق المساهمين"],
   "cash_and_equivalents":["cash and cash equivalents","النقدية وما في حكمها","النقدية ومعادلاتها"],
   "cash_opening_balance":["cash and cash equivalents at beginning of period","cash and cash equivalents at start of period","النقدية وما في حكمها في بداية الفترة","رصيد النقدية وما في حكمها أول الفترة"],
   "net_change_in_cash":["net increase decrease in cash and cash equivalents","net change in cash and cash equivalents","صافي الزيادة (النقص) في النقدية وما في حكمها","صافي التغير في النقدية وما في حكمها"],
-  "cash_closing_balance":["cash and cash equivalents at end of period","cash and cash equivalents at close of period","النقدية وما في حكمها في نهاية الفترة","رصيد النقدية وما في حكمها آخر الفترة"],
+  "cash_closing_balance":["cash and cash equivalents at end of period","cash and cash equivalents at close of period","cash and cash equivalent at the end of the year","النقدية وما في حكمها في نهاية الفترة","رصيد النقدية وما في حكمها آخر الفترة"],
+  "cash_fx_effect":["foreign translation difference on cash and cash equivalent dominated in foreign currency","foreign translation difference on cash and cash equivalent denominated in foreign currency","اثر فروق ترجمة العملات الاجنبية على النقدية وما في حكمها"],
+  "cash_impairment_adjustment":["expected credit loss in bank deposits","expected credit losses in bank deposits","خسائر الائتمان المتوقعة في الودائع البنكية"],
   "cash_from_operations":["net cash from operating activities","cash flows from operating activities","صافي التدفقات النقدية من الأنشطة التشغيلية","التدفقات النقدية من الأنشطة التشغيلية"],
   "capex_outflow":["purchase of property plant and equipment","payments to acquire property plant and equipment","شراء الأصول الثابتة","مدفوعات لشراء ممتلكات وآلات ومعدات"]
 }).flatMap(([code, labels]) => labels.map(label => [normalizeLabel(label), code])));
