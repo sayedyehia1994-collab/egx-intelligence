@@ -50,4 +50,22 @@ assert.deepEqual(cashFlow.document.line_items.map(x=>x.code),[
  "cash_opening_balance","net_change_in_cash","cash_closing_balance"
 ]);
 
-console.log("Financial statement normalization tests passed (including cash-flow bridge labels).");
+const egytransLabels=normalizeExtractedStatement({...base,statement_type:"balance_sheet",raw_line_items:[
+ {label:"Total shareholder’s Equity",value:1113806483,value_state:"value",source_page:181}
+]});
+assert.equal(egytransLabels.valid,true);
+assert.equal(egytransLabels.document.line_items[0].code,"total_equity");
+
+const egytransCashLabels=normalizeExtractedStatement({...base,statement_type:"cash_flow",raw_line_items:[
+ {label:"Cash and cash equivalent at the beginning of the year",value:231033642,value_state:"value",source_page:187},
+ {label:"Net change in cash and cash equivalent during the year",value:31121462,value_state:"value",source_page:187},
+ {label:"Foreign translation difference on cash and cash equivalent dominated in foreign currency",value:1399034,value_state:"value",source_page:187},
+ {label:"Expected credit loss in bank deposits",value:-197702,value_state:"value",source_page:187},
+ {label:"Cash and cash equivalent at the end of the year",value:263356436,value_state:"value",source_page:187}
+]});
+assert.equal(egytransCashLabels.valid,true);
+assert.deepEqual(egytransCashLabels.document.line_items.map(x=>x.code),[
+ "cash_opening_balance","net_change_in_cash","cash_fx_effect","cash_impairment_adjustment","cash_closing_balance"
+]);
+
+console.log("Financial statement normalization tests passed (including Egytrans 2025 report labels).");
