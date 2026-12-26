@@ -38,8 +38,6 @@ assert.equal(cashConversion.status, "calculated");
 assert.ok(Math.abs(cashConversion.value - (26970173 / 129700580)) < 1e-12);
 const freeCashFlow = group.metrics.find(item => item.code === "free_cash_flow");
 assert.equal(freeCashFlow.status, "unavailable", "FCF must remain unavailable until capex extraction is verified");
-assert.ok(cashFlow.source_context.includes("no legible amount"), "source ambiguity on consolidated capex must be documented");
-assert.ok(!cashFlow.line_items.some(item => item.code === "capex_outflow"), "do not infer capex from the adjacent proceeds row");
 const roa = group.metrics.find(item => item.code === "return_on_assets_pct");
 assert.equal(roa.status, "calculated");
 assert.ok(Math.abs(roa.value - (129700580 / 1297967825.5 * 100)) < 1e-12);
@@ -50,6 +48,8 @@ assert.ok(Math.abs(roe.value - (129799417 / 880465060.5 * 100)) < 1e-12);
 assert.ok(roe.warnings.includes("non_recurring_bargain_purchase_gain"));
 
 const cashFlow = documents.find(item => item.statement_type === "cash_flow");
+assert.ok(cashFlow.source_context.includes("no legible amount"), "source ambiguity on consolidated capex must be documented");
+assert.ok(!cashFlow.line_items.some(item => item.code === "capex_outflow"), "do not infer capex from the adjacent proceeds row");
 assert.equal(cashFlow.line_items.find(item => item.code === "cash_from_operations").value, 26970173);
 const reconciliation = auditFinancialReconciliation(documents);
 assert.equal(reconciliation.valid, true);
