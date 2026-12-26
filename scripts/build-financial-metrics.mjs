@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+
+const TYPES = new Set(["income_statement","balance_sheet","cash_flow"]);
+const BASES = new Set(["consolidated","standalone"]);
+
+function keyOf(doc) {
+  return [doc.instrument?.canonical_id, doc.reporting_basis, doc.currency, doc.period?.start, doc.period?.end, doc.period?.kind].join("|");
+}
+function itemMap(doc) {
+  return new Map((doc.line_items || []).map(x => [x.code, x]));
+}
+function numeric(map, code) {
+  const item = map.get(code);
+  return item && item.value_state === "value" && Number.isFinite(item.value) ? item.value : null;
+}
+function metric(code, value, formula, inputs) {
+  return { code, value: Number.isFinite(value) ? value : null, formula, inputs, status: Number.isFinite(value) ? "calculated" : "unavailable" };
+}
+export function buildFinancialMetrics(documents) {
+  const errors = [];
+  if (!Array.isArray(documents) || documents.length === 0) return { valid:false, errors:["documents_required"], groups:[] };
+  const groups = new Map();
+  for (const doc of documents) {
+    if (!doc || !TYPES.has(doc.statement_type)) { errors.push("invalid_statement_document"); continue; }
+    if (!doc.instrument?.canonical_id || !BASES.has(doc.reporting_basis)) { errors.push("unverified_identity_or_basis"); continue; }
+    const key = keyOf(doc);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(doc);
+  }
+  const results = [];
+  for (const [key, docs] of groups) {
+    const byType = new Map();
+    for (const doc of docs) {
+      if (byType.has(doc.statement_type)) {
+        errors.push("duplicate_statement_type_for_period:" + key + ":" + doc.statement_type);
+        continue;
+      }
+      byType.set(doc.statement_type, doc);
+    }
+    const income = byType.get("income_statement");
+    const balance = byType.get("balance_sheet");
+    const cash = byType.get("cash_flow");
+    const base = docs[0];
+    const metrics = [];
+    if (income) {
+      const m = itemMap(income);
+      const revenue = numeric(m,"revenue");
+      const gross = numeric(m,"gross_profit");
+      const operating = numeric(m,"operating_profit");
+      const net = numeric(m,"net_profit");
+      metrics.push(metric("gross_margin_pct", revenue !== null && revenue !== 0 && gross !== null ? gross/revenue*100 : null, "gross_profit / revenue * 100", ["gross_profit","revenue"]));
+      metrics.push(metric("operating_margin_pct", revenue !== null && revenue !== 0 && operating !== null ? operating/revenue*100 : null, "operating_profit / revenue * 100", ["operating_profit","revenue"]));
+      metrics.push(metric("net_margin_pct", revenue !== null && revenue !== 0 && net !== null ? net/revenue*100 : null, "net_profit / revenue * 100", ["net_profit","revenue"]));
+    }
+    if (balance) {
+      const m = itemMap(balance);
+      const currentAssets = numeric(m,"current_assets");
+      const currentLiabilities = numeric(m,"current_liabilities");
+      const liabilities = numeric(m,"total_liabilities");
+      const equity = numeric(m,"total_equity");
+      metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"]));
+      metrics.push(metric("liabilities_to_equity", equity !== null && equity !== 0 && liabilities !== null ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"]));
+    }
+    if (income && cash) {
+      const im = itemMap(income), cm = itemMap(cash);
+      const net = numeric(im,"net_profit"), cfo = numeric(cm,"cash_from_operations");
+      metrics.push(metric("operating_cash_to_net_profit", net !== null && net !== 0 && cfo !== null ? cfo/net : null, "cash_from_operations / net_profit", ["cash_from_operations","net_profit"]));
+    }
+    if (cash) {
+      const cm = itemMap(cash);
+      const cfo = numeric(cm,"cash_from_operations");
+      const capex = numeric(cm,"capex_outflow");
+      metrics.push(metric("free_cash_flow", cfo !== null && capex !== null ? cfo-capex : null, "cash_from_operations - capex_outflow (capex stored as positive outflow)", ["cash_from_operations","capex_outflow"]));
+    }
+    results.push({
+      issuer: base.issuer?.name ?? null,
+      canonical_id: base.instrument.canonical_id,
+      reporting_basis: base.reporting_basis,
+      currency: base.currency,
+      unit_scale: base.unit_scale,
+      period: base.period,
+      available_statements: [...byType.keys()],
+      metrics
+    });
+  }
+  return { valid:errors.length===0, errors, groups:results };
+}
+
+function parseArgs(argv) {
+  const out={};
+  for(let i=2;i<argv.length;i++) if(argv[i].startsWith("--") && argv[i+1]) out[argv[i].slice(2)]=argv[++i];
+  return out;
+}
+if (process.argv[1] && import.meta.url === new URL(process.argv[1],"file:").href) {
+  const args=parseArgs(process.argv);
+  if(!args.input){console.error("Usage: node scripts/build-financial-metrics.mjs --input statements.json [--out metrics.json]");process.exit(2);}
+  let input;
+  try{input=JSON.parse(fs.readFileSync(args.input,"utf8"));}catch(e){console.error("Invalid JSON:",e.message);process.exit(2);}
+  const report={schema_version:1,generated_at:new Date().toISOString(),...buildFinancialMetrics(Array.isArray(input)?input:[input])};
+  const output=JSON.stringify(report,null,2)+"\n";
+  if(args.out)fs.writeFileSync(args.out,output);else process.stdout.write(output);
+  if(!report.valid)process.exit(1);
+}
