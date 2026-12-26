@@ -17,6 +17,8 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 | 7 | Production automation, monitoring and deployment | NOT STARTED | CI green, freshness alarms, rollback and reproducible builds |
 
 ## Completed in this engineering increment
+- Added an initial 299-record source ticker master generated from the imported screener snapshot. All records remain explicitly unverified; canonical IDs and aliases are intentionally blank until authoritative reconciliation.
+- Added a deterministic ticker-master builder and CI contract test for universe parity, uniqueness and non-inferred identity fields.
 - Added a field-level data dictionary for the imported snapshot.
 - Added a CI data audit for row shape, duplicate/missing tickers, numeric-field type validity, cross-file ticker coverage and session-date consistency.
 - Kept all imported legacy snapshot files unchanged.
