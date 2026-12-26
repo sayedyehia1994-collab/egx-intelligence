@@ -1,0 +1,152 @@
+const DATA_FILES = {
+  status: "./data/legacy-snapshot/status.json",
+  market: "./data/legacy-snapshot/market_summary.json",
+  screener: "./data/legacy-snapshot/screener.json",
+  signals: "./data/legacy-snapshot/signals.json",
+  patterns: "./data/legacy-snapshot/patterns.json",
+  fundamentals: "./data/legacy-snapshot/fundamentals.json",
+  levels: "./data/legacy-snapshot/levels.json",
+  probability: "./data/legacy-snapshot/probability.json"
+};
+const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
+const $ = (s,root=document)=>root.querySelector(s);
+const fmt = (v,d=2)=>Number.isFinite(Number(v))?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
+const money = v=>Number.isFinite(Number(v))?fmt(v/1e6,1)+" مليون":"—";
+const pct = v=>Number.isFinite(Number(v))?fmt(v,2)+"%":"—";
+const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rowObj = (fields,row)=>Object.fromEntries(fields.map((k,i)=>[k,row[i]]));
+const getRows = ()=>{const d=state.data.screener;return (d?.rows||[]).map(r=>rowObj(d.fields,r));};
+const getFinancial = ticker=>state.data.fundamentals?.tickers?.[ticker]||{};
+const getSignals = ticker=>state.data.signals?.tickers?.[ticker]||{};
+const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
+const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
+const nameOf = r=>r.name_ar||r.name||r.ticker;
+function alertSnapshot(){
+ const s=state.data.status, el=$("#snapshotAlert");
+ if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
+ const session=s.session||s.expected_session||"غير محدد";
+ const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
+ el.className="snapshot-alert "+(ok?"ok":"");
+ el.innerHTML=ok
+ ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت آخر تحديث: <b>ناجح</b>. هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
+ : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
+ $("#dataDate").textContent="جلسة "+session;
+}
+function pageHead(kicker,title,desc,meta=""){
+ return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(meta?'<div class="head-meta">'+meta+'</div>':"")+'</div>';
+}
+function stat(label,value,note,accent=""){
+ return '<div class="card"><div class="stat-label">'+label+'</div><div class="stat-value '+accent+'">'+value+'</div><div class="stat-note">'+note+'</div></div>';
+}
+function section(title,body,sub=""){
+ return '<section class="section-card"><div class="section-head"><h2>'+title+'</h2><small>'+sub+'</small></div>'+body+'</section>';
+}
+function table(headers,rows){
+ return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+}
+function tickerCell(r){return '<span class="ticker">'+esc(r.ticker)+'</span><span class="company">'+esc(nameOf(r))+'</span>';}
+function overview(){
+ const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
+ const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
+ const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
+ const trades=market.trading?.listed_stocks_incl_sme||{};
+ const activity=market.investor_activity?.rows||{};
+ const totalNet=activity.Total?.institutions?.net;
+ return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","نظرة موحدة على الأسهم والسيولة والبيانات المالية والإشارات الفنية.","الكون: "+fmt(rows.length,0)+" سهم")+
+ '<div class="grid stats-grid">'+
+ stat("الأسهم في لقطة الفلتر",fmt(rows.length,0),"مصدرها TradingView scanner")+
+ stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير البورصة للجلسة "+fmtDate(market.session_date))+
+ stat("حجم التداول",fmt(trades.volume,0),"سهم — يشمل الشركات الصغيرة والمتوسطة")+
+ stat("صافي المؤسسات",fmt(totalNet,1)+" مليون","جنيه مصري — وفق تقرير السوق")+
+ '</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
+ section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
+ '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>الأسهم المفحوصة في اللوحة</span><strong>'+fmt(status.panel_freshness?.panel_tickers,0)+'</strong></div>'+
+ '<div class="metric-row"><span>أسهم قديمة وقت الفحص</span><strong>'+fmt(status.panel_freshness?.stale_tickers,0)+'</strong></div>'+
+ '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div><div class="note-box warn" style="margin-top:14px">البيانات الحالية نسخة مرجعية مستوردة من المشروع السابق. لا يوجد حتى الآن تحديث تلقائي مستقل داخل المشروع الجديد.</div></div>',"فحص المصدر القديم")+
+ '</div><div style="margin-top:14px">'+section("مكونات المنصة",'<div class="section-body"><div class="grid three-col">'+
+ '<div class="note-box"><b>الفحص المالي والفني</b><br>فلترة متعددة العوامل مع عرض القيم ومصدرها.</div>'+
+ '<div class="note-box"><b>التحليل الأساسي</b><br>القوائم والنسب المالية مع تمييز البيانات المفقودة.</div>'+
+ '<div class="note-box"><b>الإشارات والنماذج</b><br>إشارات قابلة للتفسير وقياسات تاريخية لا توصيات آلية.</div></div></div>')+'</div>';
+}
+function screener(){
+ let rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")+" "+String(r.name||"")).toLowerCase().includes(state.query.toLowerCase()));
+ rows.sort((a,b)=>((Number(a[state.sort])||0)-(Number(b[state.sort])||0))*state.direction);
+ const body=table(["السهم","السعر","التغير","الحجم","قيمة التداول","P/E","RSI","اتجاه فني","قطاع"],rows.slice(0,200).map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+fmt(r.volume,0)+'</td><td>'+money(r.turnover)+'</td><td>'+fmt(r.pe,2)+'</td><td>'+fmt(r.rsi,1)+'</td><td>'+esc(r.tech??"—")+'</td><td>'+esc(r.sector_ar||r.sector||"—")+'</td></tr>'));
+ return pageHead("STOCK SCREENER","فاحص الأسهم","ابحث ورتّب الأسهم وفق بيانات السعر والسيولة والمؤشرات والنسب المتاحة.","عدد النتائج: "+fmt(rows.length,0))+
+ '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"><select class="field" id="sortSelect"><option value="turnover">قيمة التداول</option><option value="volume">حجم التداول</option><option value="change">التغير اليومي</option><option value="rsi">RSI</option><option value="mcap">القيمة السوقية</option></select><select class="field" id="directionSelect"><option value="-1">تنازلي</option><option value="1">تصاعدي</option></select></div>'+
+ section("نتائج الفلترة",body,"أول 200 نتيجة")+
+ '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.</div>';
+}
+function fundamentals(){
+ const rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")).toLowerCase().includes(state.query.toLowerCase()));
+ const body=table(["السهم","القيمة السوقية","P/E","EPS","العائد النقدي","P/B","ROE","دين/حقوق ملكية"],rows.slice(0,200).map(r=>{
+ const f=getFinancial(r.ticker);return '<tr><td>'+tickerCell(r)+'</td><td>'+money(f.market_cap??r.mcap)+'</td><td>'+fmt(f.pe??r.pe,2)+'</td><td>'+fmt(f.eps??r.eps,3)+'</td><td>'+pct(f.div_yield??r.div_yield)+'</td><td>'+fmt(f.pb??r.pb,2)+'</td><td>'+pct(f.roe??r.roe)+'</td><td>'+fmt(f.debt_equity,2)+'</td></tr>';
+ }));
+ return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","مقارنة النسب الأساسية لكل سهم، مع الحفاظ على القيم المفقودة كما وردت من المصدر.","تاريخ القياس: "+esc(state.data.fundamentals?.asof||"—"))+
+ '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
+ section("النسب المالية",body,"قراءة فقط · دون تخمين القيم الناقصة")+
+ '<div class="note-box" style="margin-top:13px">القيمة غير المنشورة أو المفقودة تظهر كشرطة (—)، ولا يتم تحويلها إلى صفر. هذه البيانات ليست بديلاً عن مراجعة القوائم المالية الأصلية والإيضاحات.</div>';
+}
+function signals(){
+ const tickers=state.data.signals?.tickers||{};
+ const entries=Object.entries(tickers).filter(([t])=>!state.query||t.toLowerCase().includes(state.query.toLowerCase()));
+ const rows=entries.slice(0,250).map(([t,s])=>{
+ const l=getLevels(t);return '<tr><td><span class="ticker">'+esc(t)+'</span></td><td>'+(s.va?"<span class='tag teal'>اختراق منطقة قيمة</span>":"—")+'</td><td>'+fmt(s.hh20,3)+'</td><td>'+fmt(s.vah,3)+'</td><td>'+fmt(s.poc,3)+'</td><td>'+fmt(s.st?.s,3)+'</td><td>'+fmt(l.close,3)+'</td><td>'+fmt(l.sup?.[0]?.p,3)+'</td><td>'+fmt(l.res?.[0]?.p,3)+'</td></tr>';
+ });
+ return pageHead("TECHNICAL SIGNALS","الإشارات الفنية","عرض مكونات الإشارات ومستويات السعر — الإشارة ليست أمر شراء أو بيع.","حتى جلسة "+esc(state.data.signals?.asof||"—"))+
+ '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم…" value="'+esc(state.query)+'"></div>'+
+ section("مكونات الإشارة والمستويات",table(["السهم","ملاحظة آلية","قمة 20 جلسة","VAH","POC","مستوى Supertrend","الإغلاق","أقرب دعم","أقرب مقاومة"],rows),"لا توجد توصية تنفيذية")+
+ '<div class="note-box" style="margin-top:13px">تُعرض القيم المحسوبة كما هي في الملفات المستوردة. يجب التحقق من تعريف كل إشارة وفترة القياس قبل استخدامها في أي اختبار أو قرار.</div>';
+}
+function patterns(){
+ const d=state.data.patterns||{}, rows=d.rows||[];
+ return pageHead("PATTERN RESEARCH","النماذج السعرية","نتائج القياس التاريخي للنماذج كما وردت في ملف المصدر.","جلسة القياس: "+esc(d.asof||"—"))+
+ '<div class="grid pattern-grid">'+rows.map(r=>'<article class="pattern-card"><div class="pattern-stats"><span class="tag">'+esc(r.family||"نموذج")+'</span><span class="tag '+(r.side==="شراء"?"teal":"red")+'">'+esc(r.side||"—")+'</span></div><h3 style="margin-top:12px">'+esc(r.name_ar||r.label)+'</h3><p>'+esc(r.why||r.verdict||"لا يوجد تفسير إضافي")+'</p><div class="pattern-stats"><span>العينة</span><b>'+fmt(r.n,0)+'</b></div><div class="pattern-stats"><span>نسبة الإصابة</span><b>'+pct((r.hit||0)*100)+'</b></div><div class="pattern-stats"><span>متوسط 5 جلسات</span><b>'+pct(r.ex5)+'</b></div><div class="pattern-stats"><span>متوسط 20 جلسة</span><b>'+pct(r.ex20)+'</b></div></article>').join("")+'</div>'+
+ '<div class="note-box warn" style="margin-top:14px">مهم: ملف القياس نفسه يميز بعض النماذج بأنها «مش مقاس». لا يجوز تفسير غياب القياس على أنه نجاح أو فشل، كما أن نتائج الماضي لا تضمن الأداء المستقبلي.</div>';
+}
+function probability(){
+ const d=state.data.probability||{}, scores=Object.values(d.scores||{}).sort((a,b)=>(b.probability_pct||0)-(a.probability_pct||0));
+ return pageHead("QUANT MODEL","الاحتمالات الكمية","مخرجات نموذج إحصائي واحتمالات تاريخية — وليست توقعات مؤكدة.","النموذج: "+esc(d.version||"—"))+
+ '<div class="grid stats-grid">'+stat("حجم عينة التدريب",fmt(d.fit_rows,0),"صفوف تدريب")+
+ stat("حجم عينة الاختبار",fmt(d.holdout_rows,0),"صفوف خارج العينة")+
+ stat("المعدل الأساسي",pct(d.base_rate_pct),"قبل تفسير أي درجة")+
+ stat("عدد الدرجات",fmt(scores.length,0),"صفوف مخرجات النموذج")+'</div>'+
+ section("أعلى الدرجات المسجلة",table(["السهم","الإغلاق عند القياس","الاحتمال","النطاق","المعدل المرصود في النطاق","مساحة المقاومة"],scores.slice(0,30).map(s=>'<tr><td><span class="ticker">'+esc(s.ticker)+'</span></td><td>'+fmt(s.close,3)+'</td><td><b>'+pct(s.probability_pct)+'</b></td><td>'+fmt(s.band,0)+'</td><td>'+pct(s.band_observed_pct)+'</td><td>'+pct(s.room_to_resistance_pct)+'</td></tr>')),"ترتيب وصفي فقط")+
+ '<div class="note-box warn" style="margin-top:13px">النموذج في المصدر يستهدف الوصول إلى +2% خلال جلسة واحدة. يجب قراءة وصف التدريب والاختبار والانحيازات والقيود قبل تفسير أي احتمال. النسبة ليست احتمال ربح مضمونًا.</div>'+
+ '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+esc(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+esc(d.recipe?.target||"غير متاح")+'</p></div></div>';
+}
+function methodology(){
+ const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{};
+ return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
+ '<div class="grid two-col">'+section("سجل البيانات المستوردة",'<div class="section-body"><div class="metric-list">'+
+ '<div class="metric-row"><span>الفلتر</span><strong>'+esc(d.source||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>تاريخ لقطة الفلتر</span><strong>'+esc(d.asof||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>تاريخ القوائم المالية</span><strong>'+esc(f.asof||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>جلسة السوق</span><strong>'+esc(state.data.market?.session_date||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>حالة آخر تحديث في المصدر</span><strong>'+esc(st.last_attempt_status||"—")+'</strong></div>'+
+ '</div></div>')+
+ section("قواعد عدم التضليل",'<div class="section-body"><ul class="list-clean"><li><span>البيانات المفقودة</span><b>لا تتحول إلى صفر</b></li><li><span>السعر المتأخر</span><b>لا يوصف بأنه لحظي</b></li><li><span>المحرك غير المختبر</span><b>لا يدخل الإنتاج</b></li><li><span>البيانات التاريخية</span><b>لا تُستبدل بصمت</b></li><li><span>إشارة فنية</span><b>ليست توصية تداول</b></li></ul></div>')+'</div>'+
+ '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
+}
+function render(){
+ const pages={overview,screener,fundamentals,signals,patterns,probability,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",methodology:"المنهجية ومصادر البيانات"};
+ if(!pages[state.page])state.page="overview";
+ $("#pageTitle").textContent=titles[state.page];
+ document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
+ $("#pageContent").innerHTML=pages[state.page]();
+ const search=$("#stockSearch");if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");next.focus();next.setSelectionRange(pos,pos);});
+ const sort=$("#sortSelect");if(sort){sort.value=state.sort;sort.addEventListener("change",e=>{state.sort=e.target.value;render();});}
+ const dir=$("#directionSelect");if(dir){dir.value=String(state.direction);dir.addEventListener("change",e=>{state.direction=Number(e.target.value);render();});}
+}
+async function init(){
+ await Promise.all(Object.entries(DATA_FILES).map(async([key,url])=>{try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);state.data[key]=await r.json();}catch(e){console.warn("Data load failed:",key,e);}}));
+ alertSnapshot();render();
+}
+window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
+$("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
+$("#scrim").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");});
+document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");}));
+init();
