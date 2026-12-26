@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10);
@@ -59,6 +59,17 @@ assert.equal(listingFiltered.variants.rawUnscreened.length,3,"raw diagnostic mus
 assert.equal(listingFiltered.variants.baseline.length,1,"post-delisting EGX bars must be excluded from the primary baseline");
 assert.equal(listingFiltered.audit.excludedCount,2);
 assert.equal(listingFiltered.audit.quarantined.length,2);
+const statusIndex={dates:["2021-06-10","2022-04-18","2026-12-24"]};
+const statusDoc={i:[0,1,2],o:[10,11,12],h:[11,12,13],l:[9,10,11],c:[10,11,12],v:[100,200,300]};
+const statusFiltered=filterDocumentsAfterDelisting(statusIndex,{NCGC:statusDoc,SMPP:statusDoc},[
+ {id:"NCGC-delist",ticker:"NCGC",from:"2021-06-11",classification:"reported_final_delisting"},
+ {id:"SMPP-delist",ticker:"SMPP",from:"2021-12-09",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(statusFiltered.documents.NCGC.i,[0],"post-delisting bars must be removed before feature generation");
+assert.deepEqual(statusFiltered.documents.SMPP.c,[10]);
+assert.equal(statusFiltered.excludedBars,4);
+assert.equal(statusFiltered.excludedBarsByTicker.NCGC.lastRetainedDate,"2021-06-10");
+assert.equal(statusDoc.i.length,3,"source history must remain immutable");
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
