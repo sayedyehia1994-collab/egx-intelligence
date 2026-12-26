@@ -212,6 +212,8 @@ jobs:
         run: node scripts/test-financial-reconciliation.mjs
       - name: Validate source-grounded Egytrans 2025 consolidated statements
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-validation.json
+      - name: Test Egytrans source-grounded financial sample
+        run: node scripts/test-egytrans-financial-sample.mjs
       - name: Build Egytrans 2025 financial metrics
         run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-metrics.json
       - name: Audit Egytrans 2025 accounting reconciliations
