@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "manual_research_quarantine_not_official_corporate_action_adjustment",
+  "asOf": "2026-12-24",
+  "events": [
+    {
+      "id": "SUCE-special-acceptance-regime-2026",
+      "ticker": "SUCE",
+      "from": "2026-09-08",
+      "to": "2026-12-24",
+      "classification": "special_trading_mechanism_review",
+      "confidence": "source_confirmed_mechanism",
+      "reason": "A published market announcement states that trading was moved to the automated order-acceptance system for unlisted securities for three months. Treat these prices as a different trading regime; do not mix them into ordinary continuous-trading strategy tests without separate validation.",
+      "source": "https://www.mubasher.info/markets/EGX/stocks/SUCE/announcements",
+      "note": "This is not proof that the 2026-09-09 608.16% observation is valid or invalid; the observation remains quarantined pending official price/corporate-action reconciliation."
+    },
+    {
+      "id": "WATP-extreme-price-discontinuity-2026-11",
+      "ticker": "WATP",
+      "from": "2026-11-30",
+      "to": "2026-12-14",
+      "classification": "unverified_price_discontinuity",
+      "confidence": "internal_series_anomaly",
+      "reason": "The supplied history jumps from 24.15 to 180 EGP on 2026-11-30 (close +645.34%, high 250, low 24.16), then falls to 71.11 on 2026-12-02 and 40 on 2026-12-14. This conflicts with the much lower subsequent market quotes and has no matching corporate-action explanation verified in this audit.",
+      "source": "https://www.egxme.com/s/بيتومود-watp/",
+      "note": "Manual quarantine only; no assertion that the exchange print itself was erroneous. Obtain EGX/broker official daily bulletin and issuer disclosure before adjustment."
+    }
+  ]
+}
