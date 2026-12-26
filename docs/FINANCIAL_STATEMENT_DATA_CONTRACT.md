@@ -80,3 +80,13 @@ After checking the issuer PDF's consolidated statement pages directly, the sampl
 - Net cash flow provided from operating activities: EGP 26,970,173 (printed page 186).
 
 These additions make the current ratio calculable. The cash-flow statement's operating cash flow is recorded separately from its cash-flow closing balance. Capital expenditure is deliberately not added yet: the investment-activity table's extracted row alignment needs visual/source verification before the engine may calculate free cash flow. The consolidated profit-or-loss page also has inconsistent year headings, so it remains excluded pending verification.
+
+## Egytrans FY2025 consolidated income-statement sample
+
+The sample now includes the consolidated FY2025 income statement from the issuer's Annual Report 2025 (printed page 196): revenue EGP 1,228,391,710; gross profit EGP 253,936,688; operating profit EGP 74,250,080; and net profit EGP 129,700,580.
+
+**Source-label exception:** the statement heading says the financial year ended 31 December 2025, but the table's comparative column headings are printed as 2024 and 2023. The sample admits only the first numeric column as FY2025 and records this discrepancy in `source_context`. The net profit figure is independently corroborated by the consolidated statement of changes in equity (printed pages 198–199), which records total profit of EGP 129,700,580 for FY2025 and EGP 204,561,193 for FY2024. The mislabelled second numeric column is not ingested.
+
+This supports gross, operating and net margins, plus operating-cash-flow/net-profit conversion when combined with the previously admitted cash-flow statement. It does not resolve consolidated capex: the consolidated cash-flow statement's capex line is blank in the published extraction, and standalone capex must not be substituted. Free cash flow therefore remains unavailable.
+
+Source: [Egytrans Annual Report 2025 — official investor reporting](https://ir.egytrans.com/Investors/FinancialReporting).
