@@ -1,0 +1,160 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve, join, dirname } from "node:path";
+import { buildObservations } from "./factor-discovery-lab.mjs";
+import { normalizeSeries } from "./run-historical-backtest.mjs";
+
+const MODEL={id:"momentum_rsi_volume",factors:["momentum20","rsi14","volumeAcceleration5v20"]};
+const COSTS_BPS_PER_SIDE=[10,25,50];
+const STARTING_CAPITAL=1_000_000;
+const MAX_POSITIONS=10;
+const SLOT_FRACTION=0.10;
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const quantile=(a,q)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),p=(s.length-1)*q,l=Math.floor(p),h=Math.ceil(p);return s[l]+(s[h]-s[l])*(p-l);};
+const round=(x,n=4)=>x===null||!Number.isFinite(x)?null:Number(x.toFixed(n));
+const finite=Number.isFinite;
+
+function percentile(values,q){return quantile(values,q);}
+function prepareSignals(rows,barsByTicker){
+ const train=rows.filter(x=>x.year>=2019&&x.year<=2022);
+ const cuts=Object.fromEntries(MODEL.factors.map(f=>[f,percentile(train.map(x=>x.features[f]).filter(finite),.6)]));
+ const selected=[];
+ for(const row of rows){
+  if(!MODEL.factors.every(f=>finite(row.features[f])&&row.features[f]>=cuts[f]))continue;
+  const bars=barsByTicker[row.ticker];if(!bars)continue;
+  const entryIndex=row.signalIndex+1,exitIndex=entryIndex+5;
+  if(exitIndex>=bars.length)continue;
+  const path=bars.slice(entryIndex,exitIndex+1);
+  if(path.length!==6||path[0].date!==row.entryDate||path.at(-1).date!==row.exitDate)continue;
+  selected.push({ticker:row.ticker,signalDate:row.date,entryDate:path[0].date,exitDate:path.at(-1).date,
+   entryPrice:path[0].close,exitPrice:path.at(-1).close,path,
+   rankMomentum:row.features.momentum20,rankVolume:row.features.volumeAcceleration5v20,
+   rankRsi:row.features.rsi14,signalYear:row.year});
+ }
+ return {selected,cuts};
+}
+function runPeriod(signals,{fromYear,toYear,costBpsPerSide,startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
+ const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
+ const byEntryDate=new Map();
+ for(const s of eligible){if(!byEntryDate.has(s.entryDate))byEntryDate.set(s.entryDate,[]);byEntryDate.get(s.entryDate).push(s);}
+ const dates=[...new Set(eligible.flatMap(s=>s.path.map(p=>p.date)))].sort();
+ if(!dates.length)return {period:{fromYear,toYear},costBpsPerSide,startingCapital,endingEquity:startingCapital,totalReturnPct:0,cagrPct:null,maxDrawdownPct:0,tradeCount:0,closedPositions:0,openPositionsAtEnd:0,metrics:{},equityCurve:[]};
+ let cash=startingCapital;const open=new Map(),closed=[];let peak=startingCapital,maxDd=0;const curve=[];
+ const feeRate=costBpsPerSide/10000;
+ for(const date of dates){
+  // Mark positions at the current ticker close when that ticker traded.
+  for(const p of open.values()){
+   const point=p.path.find(x=>x.date===date);if(point)p.lastPrice=point.close;
+  }
+  // Exit positions at their pre-defined fifth subsequent ticker-bar close.
+  for(const [ticker,p] of [...open.entries()]){
+   if(p.exitDate!==date)continue;
+   const proceeds=p.units*p.lastPrice,exitFee=proceeds*feeRate;
+   cash+=proceeds-exitFee;
+   closed.push({...p,exitProceeds:proceeds,exitFee,netPnl:proceeds-exitFee-p.entryCost-p.entryFee,
+    netReturnPct:((proceeds-exitFee)/(p.entryCost+p.entryFee)-1)*100});
+   open.delete(ticker);
+  }
+  // At most one position per ticker; rank same-day candidates by momentum20, then volume acceleration, then ticker.
+  const candidates=(byEntryDate.get(date)||[]).filter(s=>!open.has(s.ticker))
+   .sort((a,b)=>b.rankMomentum-a.rankMomentum||b.rankVolume-a.rankVolume||a.ticker.localeCompare(b.ticker));
+  for(const s of candidates){
+   if(open.size>=maxPositions)break;
+   const equityNow=cash+[...open.values()].reduce((sum,p)=>sum+p.units*p.lastPrice,0);
+   const desired=equityNow*SLOT_FRACTION;
+   const affordable=cash/(1+feeRate),notional=Math.min(desired,affordable);
+   if(notional<=0)break;
+   const entryFee=notional*feeRate,units=notional/s.entryPrice;
+   cash-=notional+entryFee;
+   open.set(s.ticker,{...s,units,entryCost:notional,entryFee,lastPrice:s.entryPrice});
+  }
+  const equity=cash+[...open.values()].reduce((sum,p)=>sum+p.units*p.lastPrice,0);
+  peak=Math.max(peak,equity);maxDd=Math.min(maxDd,(equity/peak-1)*100);
+  curve.push({date,equity:round(equity,2),cash:round(cash,2),openPositions:open.size});
+ }
+ const endingEquity=cash+[...open.values()].reduce((sum,p)=>sum+p.units*p.lastPrice,0);
+ const rets=closed.map(x=>x.netReturnPct),wins=closed.filter(x=>x.netPnl>0),losses=closed.filter(x=>x.netPnl<0);
+ const grossProfit=wins.reduce((s,x)=>s+x.netPnl,0),grossLoss=Math.abs(losses.reduce((s,x)=>s+x.netPnl,0));
+ const days=Math.max(1,(Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000);
+ const totalReturnPct=(endingEquity/startingCapital-1)*100;
+ const cagrPct=(Math.pow(endingEquity/startingCapital,365/days)-1)*100;
+ const exposureDays=curve.reduce((s,x)=>s+(x.openPositions>0?1:0),0);
+ return {period:{fromYear,toYear,firstMarkDate:dates[0],lastMarkDate:dates.at(-1)},
+  assumptions:{startingCapital,maxPositions,slotFractionPct:SLOT_FRACTION*100,onePositionPerTicker:true,
+   entry:"ticker close on first available traded bar after signal",exit:"close after five subsequent ticker-traded bars",
+   feeAndSlippage:"combined illustrative cost charged on each side; not the user's actual broker tariff",
+   costBpsPerSide,benchmark:"not available in the validated input dataset; cash is the only reference"},
+  startingCapital,endingEquity:round(endingEquity,2),totalReturnPct:round(totalReturnPct,4),cagrPct:round(cagrPct,4),
+  maxDrawdownPct:round(maxDd,4),tradeCount:closed.length,openPositionsAtEnd:open.size,
+  winRatePct:closed.length?round(100*wins.length/closed.length,2):null,
+  averageNetTradeReturnPct:round(mean(rets),4),medianNetTradeReturnPct:round(quantile(rets,.5),4),
+  profitFactor:grossLoss?round(grossProfit/grossLoss,4):(grossProfit>0?null:0),
+  totalEntryAndExitCosts:round(closed.reduce((s,x)=>s+x.entryFee+x.exitFee,0),2),
+  timeInMarketPct:round(100*exposureDays/curve.length,2),
+  equityCurve:curve,
+  closedTrades:closed.map(x=>({ticker:x.ticker,signalDate:x.signalDate,entryDate:x.entryDate,exitDate:x.exitDate,
+   entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))
+ };
+}
+export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE}={}){
+ const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
+ const barsByTicker={},audit={tickerFilesExpected:names.length,tickerFilesLoaded:0,tickerFilesMissing:0,shortHistoryTickers:0};
+ for(const ticker of names){
+  const doc=docs[ticker];if(!doc){audit.tickerFilesMissing++;continue;}
+  audit.tickerFilesLoaded++;
+  const {bars}=normalizeSeries(index,doc);barsByTicker[ticker]=bars;
+  if(bars.length<206)audit.shortHistoryTickers++;
+ }
+ const built=buildObservations(index,docs,{horizon:5,minIndex:200});
+ const prepared=prepareSignals(built.rows,barsByTicker);
+ const scenarios=[];
+ for(const cost of costs){
+  scenarios.push({costBpsPerSide:cost,
+   validation2023:runPeriod(prepared.selected,{fromYear:2023,toYear:2023,costBpsPerSide:cost,startingCapital,maxPositions}),
+   previouslyViewedDiagnostic2024to2026:runPeriod(prepared.selected,{fromYear:2024,toYear:2026,costBpsPerSide:cost,startingCapital,maxPositions})});
+ }
+ return {schema_version:1,status:"exploratory_portfolio_simulation_not_validated",
+  dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
+   dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
+   tickerCount:names.length,audit:{...audit,...built.audit}},
+  model:{id:MODEL.id,factors:MODEL.factors,threshold:"each factor at or above its 2019-2022 development 60th percentile",
+   sameDayRanking:"momentum20 descending, then volumeAcceleration5v20 descending, then ticker code",
+   developmentYears:"2019-2022",validationYear:2023,
+   diagnosticYears:"2024-2026; previously inspected in earlier research, not an untouched holdout",
+   horizonTickerBars:5},
+  portfolioRules:{startingCapital,maxPositions,slotFractionPct:SLOT_FRACTION*100,
+   maxGrossExposurePct:100,onePositionPerTicker:true,signalSelection:"top-ranked eligible signals on each entry date until slots or cash are exhausted",
+   positionSizing:"10% of current marked equity per new position, capped by available cash",
+   cashInterestPct:0,shortSelling:false,leverage:false,
+   timing:"entries and exits at ticker close; no use of the historical open proxy"},
+  signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
+  scenarios,
+  benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
+  decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
+  limitations:[
+   "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
+   "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
+   "The current surviving ticker universe creates survivorship bias; no point-in-time universe.",
+   "Returns depend on assumed per-side cost scenarios (10, 25 and 50 basis points); these are illustrative, not actual brokerage fees or measured market impact.",
+   "No EGX benchmark series was available in the verified inputs; cash is not a market benchmark.",
+   "Historical open is a previous-close proxy and is not used; entries/exits are close-based and may not be executable at those prices.",
+   "The strategy ranking and thresholds are exploratory and inherit prior model-selection bias.",
+   "The simulation is long-only, no leverage, 10 equal target slots; it does not model exchange price limits, partial fills, order queue, market impact, taxes or liquidity capacity.",
+   "Daily mark-to-market uses each ticker's available traded-bar closes; non-trading dates carry the last observed mark.",
+   "No corporate-action cash flows or dividends are included."
+  ]};
+}
+async function main(){
+ const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
+ const dir=resolve(value("--input-dir","../egx-screener-site")),out=resolve(value("--out","/tmp/egx-portfolio-simulation.json"));
+ const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
+ const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
+ const docs={};for(let start=0;start<names.length;start+=20){
+  const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
+  for(const [t,d] of batch)docs[t]=d;
+ }
+ const report=runPortfolioSimulation(index,docs);
+ await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,model:report.model,
+  scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,validation2023:{startingCapital:s.validation2023.startingCapital,endingEquity:s.validation2023.endingEquity,totalReturnPct:s.validation2023.totalReturnPct,maxDrawdownPct:s.validation2023.maxDrawdownPct,tradeCount:s.validation2023.tradeCount,winRatePct:s.validation2023.winRatePct,profitFactor:s.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:s.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:s.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:s.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:s.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:s.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:s.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:s.previouslyViewedDiagnostic2024to2026.profitFactor}}))},null,2));
+}
+if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
