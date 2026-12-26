@@ -1,0 +1,49 @@
+# Financial Statement Data Contract (v1)
+
+## Purpose
+
+This is the normalized admission contract for the financial/accounting engine. It is separate from the existing TradingView-derived ratio snapshot in `data/legacy-snapshot/fundamentals.json`. That snapshot is not a source financial statement and must not be treated as one.
+
+## One document per issuer, statement type, reporting period and reporting basis
+
+Required top-level fields:
+
+- `schema_version`: integer `1`.
+- `source`: stable source ID, original report URL and retrieval timestamp.
+- `issuer.name`: issuer display name as printed in the report.
+- `instrument.source_ticker`: provider/exchange ticker as received.
+- `instrument.canonical_id`: verified instrument identity. The validator deliberately rejects an absent canonical ID; company-name similarity is not identity proof.
+- `statement_type`: `income_statement`, `balance_sheet`, or `cash_flow`.
+- `period`: inclusive start/end dates and `annual`, `quarterly`, `half_year`, or `nine_month`.
+- `reporting_basis`: `consolidated` or `standalone`. Never combine these bases in a time series.
+- `currency` and positive `unit_scale`: for example EGP and 1000 when source figures are in thousands.
+- `publication`: publication date and audit status (`audited`, `reviewed`, `management`, `unknown`).
+- `line_items[]`: stable normalized code, source label, numeric value or null, explicit value state, and optional source page.
+
+## Accounting and comparability rules
+
+1. Preserve the original report and its source page reference. Normalized values never replace raw source values.
+2. Store values in the report's stated currency and unit; apply `unit_scale` explicitly when converting to base EGP.
+3. Missing and not-applicable are null states, never zero. Zero is a valid reported number only with `value_state: "value"`.
+4. Keep quarterly, half-year, nine-month and annual periods distinct. Do not compare YTD nine-month values directly with a single quarter.
+5. Keep standalone and consolidated statements distinct. Do not silently mix fiscal year ends or reporting currencies.
+6. Income statement, balance sheet and cash-flow line items have different semantics. Do not infer cash flow from profit, or debt from liabilities without a documented mapping.
+7. EPS, shares outstanding, dividends and per-share amounts need their own units and corporate-action context; they must not be scaled as ordinary currency totals.
+8. Ratios such as P/E, P/B, ROE and debt/equity are derived outputs. Record their formula, numerator/denominator periods and source line-item references in a separate derived-metrics layer.
+9. Restatements and comparative figures must be versioned by publication timestamp; never overwrite the originally published filing.
+10. A structurally valid document is not proof of source authenticity, accounting correctness, or investment suitability.
+
+## Validation
+
+Run:
+
+```bash
+node scripts/validate-financial-statement.mjs --input statement.json --out report.json
+node scripts/test-financial-statement.mjs
+```
+
+The validator checks required provenance, identity, statement/period/basis fields, units, publication metadata, unique line-item codes, finite values, and missing-value semantics. It is a structural gate only; it does not certify issuer filings or calculate investment ratios.
+
+## Current data status
+
+No official issuer statement batch is being declared ingested by this change. The existing 299-symbol fundamentals snapshot remains a historical scanner-ratio snapshot dated 2026-12-24. The new contract is ready for verified EGX/issuer report ingestion once source retrieval, instrument identity and accounting period metadata are captured.
