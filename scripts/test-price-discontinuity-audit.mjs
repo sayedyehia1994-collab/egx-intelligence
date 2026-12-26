@@ -7,7 +7,7 @@ const jump={i:[7,8,9,10,11],h:[101,102,103,104,160],l:[99,100,101,102,150],c:[10
 const gap={i:[1,2,3,4,11],h:[101,102,103,104,105],l:[99,100,101,102,103],c:[100,101,102,103,104],v:[100,100,100,100,100]};
 const invalid={i:[7,8],h:[101,99],l:[99,100],c:[100,100],v:[100,100]};
 const report=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null});
-assert.equal(report.totals.tickers,4);
+assert.equal(report.totals.tickers,5);
 assert.equal(report.totals.loaded,4);
 assert.equal(report.totals.missing,1);
 assert.ok(report.totals.extremeCloseMoves>=1);
