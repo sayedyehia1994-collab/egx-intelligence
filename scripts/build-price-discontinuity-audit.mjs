@@ -9,7 +9,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
 }={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(documents||{});
   const dates=Array.isArray(index?.dates)?index.dates:[];
-  const events=[],byTicker={};
+  const events=[],byTicker={},invalidSamples=[];
   const totals={tickers: names.length,loaded:0,missing:0,invalidBars:0,largeSessionGaps:0,extremeCloseMoves:0,extremeRanges:0};
   for(const ticker of names){
     const doc=documents[ticker];
@@ -21,7 +21,10 @@ export function buildPriceDiscontinuityAudit(index,documents,{
       const idx=doc.i[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previous||
         ![high,low,close,volume].every(finite)||high<=0||low<=0||close<=0||volume<0||high<low||high<close||low>close){
-        invalid++;continue;
+        invalid++;
+        invalidSamples.push({ticker,index:idx,date:Number.isInteger(idx)&&idx>=0&&idx<dates.length?dates[idx]:null,
+          high,low,close,volume,reason:"invalid_index_or_ohlcv_contract"});
+        continue;
       }
       previous=idx;bars.push({idx,date:dates[idx],high,low,close,volume});
     }
@@ -39,7 +42,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
       if(!flags.length)continue;
       const event={
         id:`${ticker}:${a.date}:${b.date}`,ticker,previousDate:a.date,date:b.date,
-        previousClose:a.close,openProxy:b.o??null,high:b.high,low:b.low,close:b.close,volume:b.volume,
+        previousClose:a.close,high:b.high,low:b.low,close:b.close,volume:b.volume,
         closeMovePct:round(closeMovePct),absoluteCloseMovePct:round(absoluteCloseMovePct),
         intradayRangePct:round(intradayRangePct),missingSessions,
         calendarGapDays:Math.round((Date.parse(b.date)-Date.parse(a.date))/86400000),
@@ -69,6 +72,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
     source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsed:false},
     thresholds:{maxMissingSessions,minAbsoluteCloseMovePct,minIntradayRangePct},
     totals:{...totals,flaggedTransitions:events.length,byFlag,tickersWithFlags:Object.keys(byTicker).length},
+    invalidSamples,
     policy:{automaticPriceAdjustment:false,corporateActionBasisVerified:false,tradeGate:"blocked_until_official_corporate_action_reconciliation",
       requiredEvidence:["EGX official corporate-action notice or company disclosure","effective/ex-date and adjustment ratio","vendor raw-versus-adjusted basis","independent price-series reconciliation"]},
     tickers:byTicker,events
