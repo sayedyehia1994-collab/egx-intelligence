@@ -21,7 +21,7 @@ function item(code,value) {
 
 const docs=[
   doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100)]),
-  doc("balance_sheet",[item("current_assets",500),item("current_liabilities",250),item("total_liabilities",600),item("total_equity",400)]),
+  doc("balance_sheet",[item("current_assets",500),item("current_liabilities",250),item("total_liabilities",600),item("total_assets",1000),item("total_equity",400)]),
   doc("cash_flow",[item("cash_from_operations",150),item("capex_outflow",40)])
 ];
 const result=buildFinancialMetrics(docs);
