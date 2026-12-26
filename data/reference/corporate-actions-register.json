@@ -37,12 +37,15 @@
         "sharesAfter": 8400000,
         "currency": "EGP",
         "entitlementCutoff": "2026-11-03",
-        "distributionDate": "2026-11-04"
+        "distributionDate": "2026-11-04",
+        "priceAdjustmentDate": "2026-11-04"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "EGX-sourced calendar and issuer notice confirm 0.5 bonus share per existing share, entitlement at the 2026-11-03 close and distribution from 2026-11-04. The exact adjusted-price session and raw vendor price basis still require reconciliation."
+      "notes": "Reproduced EGX Listing Committee decision dated 2026-10-20 states entitlement through 2026-11-03 close and a reference price from the start of 2026-11-04. The original EGX circular and vendor price basis still require reconciliation.",
+      "eventEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact_ar?newsId=46159507&newsType=EGX",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_decision"
     },
     {
       "id": "EGX-2026-11-CANA-stock-dividend",
@@ -65,12 +68,15 @@
         "currency": "EGP",
         "dueDate": "2026-11-11",
         "exDividendDate": "2026-11-12",
-        "distributionDate": "2026-11-12"
+        "distributionDate": "2026-11-12",
+        "entitlementCutoff": "2026-11-11"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "EGX-sourced notice confirms 0.5 share per underlying share and 2026-11-12 ex-dividend date. The raw vendor series and exact adjustment factor still require reconciliation."
+      "notes": "Issuer notice reproduced by a market-information provider states entitlement through 2026-11-11, trading ex-right from 2026-11-12 and distribution from 2026-11-12. The original EGX circular and raw/adjusted vendor basis still require reconciliation; diagnostic ratio divergence remains unresolved.",
+      "eventEvidenceUrl": "https://openstockeg.com/news?page=84",
+      "eventEvidenceQuality": "issuer_notice_reproduced_by_market_information_provider"
     },
     {
       "id": "EGX-2026-11-INEG-right-issue",
@@ -120,12 +126,15 @@
         "sharesBefore": 500000000,
         "sharesAfter": 5000000000,
         "parValueBefore": 10,
-        "parValueAfter": 1
+        "parValueAfter": 1,
+        "splitEffectiveDate": "2026-11-11"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "EGX-sourced notice confirms 10 shares for each 1 share, 500m shares before and 5bn after; confirm the precise price-adjustment session and reconcile vendor prices before applying."
+      "notes": "Reproduced EGX Listing Committee decision dated 2026-11-03 states the nominal-value split from EGP 10 to EGP 1 and database inclusion from the start of 2026-11-11. The chart archive has no pre-event market-price series; its MLIC history starts 2026-12-03. No historical price adjustment is approved.",
+      "eventEvidenceUrl": "https://www.mubasher.info/news/eg/now/announcements/4187370/",
+      "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider"
     },
     {
       "id": "EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase",
