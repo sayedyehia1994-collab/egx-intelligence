@@ -206,3 +206,7 @@ jobs:
         run: node --check scripts/normalize-financial-statement.mjs
       - name: Test financial statement normalization and unmapped labels
         run: node scripts/test-financial-statement-normalization.mjs
+      - name: Check financial reconciliation audit
+        run: node --check scripts/audit-financial-reconciliation.mjs
+      - name: Test financial statement reconciliation diagnostics
+        run: node scripts/test-financial-reconciliation.mjs
