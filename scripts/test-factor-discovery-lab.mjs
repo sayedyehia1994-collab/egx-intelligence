@@ -20,6 +20,13 @@ assert.equal(sparse.rows[0].lookbackQuality.core20BarWindow.calendarSpanDays,200
 assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.windowBars,200);
 assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.calendarSpanDays,1990);
 assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days>0);
+const sparseSensitivity=sparse.audit.featureLookbackSensitivity;
+assert.equal(sparseSensitivity.policy,"sensitivity_only_no_observations_excluded_from_primary_results");
+assert.equal(sparseSensitivity.gates.find(x=>x.id==="core20_span_le_35d").observations,0);
+assert.equal(sparseSensitivity.gates.find(x=>x.id==="core20_max_gap_le_5d").observations,0);
+assert.equal(sparseSensitivity.gates.find(x=>x.id==="core20_max_gap_le_10d").observations,sparse.rows.length);
+assert.equal(sparseSensitivity.gates.find(x=>x.id==="sma200_span_le_365d").observations,0);
+
 const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
 assert.equal(empty.audit.featureLookbackQuality.observations,0);
 assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays.p50,null);
