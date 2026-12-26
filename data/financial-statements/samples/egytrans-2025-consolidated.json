@@ -180,7 +180,8 @@
       "weighted_average_share_count_required",
       "capex_cash_paid_unverified",
       "non_recurring_bargain_purchase_gain"
-    ]
+    ],
+    "source_context": "The consolidated cash-flow statement (printed page 187) displays the line '(Payments) to acquire property, plant and equipment, Projects under construction and intangible assets' with no legible amount in the published report. The next distinct line is 'Proceeds from Sale of property plant and equipment' and the displayed 2025 amount is (EGP 86,280,847), which is sign-inconsistent with proceeds and cannot be reassigned to the preceding capex line. Accordingly no capex_outflow is admitted and free cash flow remains unavailable; this is an explicit source ambiguity, not a zero capex assumption."
   },
   {
     "schema_version": 1,
