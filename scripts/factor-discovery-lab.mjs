@@ -40,19 +40,19 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
    };
    if(!Object.values(features).every(v=>v===null||finite(v))){invalid++;continue;}
    const ret=(exit/entry-1)*100;
-   rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),features,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
+   rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
  }
  return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length}};
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
-function evaluateFeature(train,validation,test,name){
+function evaluateFeature(train,validation,test,name,nonOverlap){
  const vals=train.map(x=>x.features[name]).filter(finite);
  const cuts=[.2,.4,.6,.8].map(q=>quantile(vals,q));
  const bucket=x=>{const v=x.features[name];if(!finite(v))return -1;return cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);};
  const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
- return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),holdout:summarizeSet(test)};
+ return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),holdout:summarizeSet(test),holdoutNonOverlapping:summarizeSet(nonOverlap)};
 }
 export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
  const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
