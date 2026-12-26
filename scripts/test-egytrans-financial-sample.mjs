@@ -53,7 +53,7 @@ assert.ok(!cashFlow.line_items.some(item => item.code === "capex_outflow"), "do 
 assert.equal(cashFlow.line_items.find(item => item.code === "cash_from_operations").value, 26970173);
 const reconciliation = auditFinancialReconciliation(documents);
 assert.equal(reconciliation.valid, true);
-assert.deepEqual(reconciliation.counts, { pass: 2, review: 0, unavailable: 2 });
-for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation"]) assert.equal(reconciliation.groups[0].checks.find(item => item.code === code).status, "unavailable");
+assert.deepEqual(reconciliation.counts, { pass: 5, review: 0, unavailable: 0 });
+for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation","operating_cash_post_subtotal_deductions_reconciliation"]) assert.equal(reconciliation.groups[0].checks.find(item => item.code === code).status, "pass");
 
-console.log("Egytrans FY2025 source-sample tests passed: 3 admitted statements, income margins, current ratio, leverage, ROA, ROE and cash conversion calculated, 2 reconciliation checks passed; FCF correctly unavailable.");
+console.log("Egytrans FY2025 source-sample tests passed: 3 admitted statements, income margins, current ratio, leverage, ROA, ROE and cash conversion calculated, 3 reconciliation checks passed; FCF correctly unavailable.");
