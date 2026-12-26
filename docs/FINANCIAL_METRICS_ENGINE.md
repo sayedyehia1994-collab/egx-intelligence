@@ -22,7 +22,7 @@ Average-balance ROA/ROE are calculated only when both opening and closing audite
 ## Supported normalized line-item codes
 
 - Income statement: `revenue`, `gross_profit`, `operating_profit`, `net_profit`.
-- Balance sheet: `current_assets`, `current_liabilities`, `total_liabilities`, `total_equity`.
+- Balance sheet: `current_assets`, `current_liabilities`, `total_assets`, `total_liabilities`, `total_equity`, plus source-backed `average_total_assets` and `average_parent_equity` when opening and closing balances are available.
 - Cash flow: `cash_from_operations`, `capex_outflow`.
 
 `capex_outflow` is stored as a positive cash-outflow magnitude. Free cash flow is calculated as operating cash flow minus that magnitude. If a source reports capex using a different sign convention, normalize it explicitly before admission; never rely on the engine to guess.
