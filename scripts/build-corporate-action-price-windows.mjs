@@ -42,6 +42,10 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         theoreticalRatio=1/event.terms.ratio2;
       if(event.type==="stock_dividend"&&finite(event.terms?.ratio1)&&finite(event.terms?.ratio2)&&event.terms.ratio1>0)
         theoreticalRatio=event.terms.ratio1/(event.terms.ratio1+event.terms.ratio2);
+      const mechanicalComparison=observedRatio===null||theoreticalRatio===null
+        ?"not_comparable"
+        :observedRatio>theoreticalRatio?"observed_above_theoretical"
+        :observedRatio<theoreticalRatio?"observed_below_theoretical":"equal_at_reported_precision";
       return {
         anchor:anchor.label,anchorDate:anchor.date,
         priorSession:before?.date||null,priorClose:before?.close??null,
@@ -49,9 +53,12 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         observedCloseRatio:round(observedRatio),
         theoreticalMechanicalRatio:round(theoreticalRatio),
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
+        mechanicalComparison,
         observationStatus:!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
       };
     });
+    const comparable=windows.filter(w=>w.mechanicalComparison!=="not_comparable");
+    const divergences=comparable.filter(w=>w.mechanicalComparison!=="equal_at_reported_precision");
     events.push({
       eventId:event.id,ticker:ticker||null,company:event.instrument?.name||null,
       eventType:event.type,reportedDate:event.reportedDate,
@@ -59,11 +66,13 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
       seriesAvailable:!!doc,barCount:bars.length,
       firstSeriesDate:bars[0]?.date||null,lastSeriesDate:bars.at(-1)?.date||null,
       anchors:windows,
+      mechanicalComparisonSummary:comparable.length===0?"not_comparable":divergences.length===0?"equal_at_reported_precision":"directional_divergence_requires_review",
       status:!ticker?"blocked_unmapped_instrument":!doc?"blocked_missing_price_series":"review_required",
       limitations:[
         "EGX monthly-report date is not automatically treated as the ex-date.",
         "A close-to-close ratio is a diagnostic and does not prove the vendor price basis.",
         "Observed ratio may reflect market movement, liquidity, other disclosures, or pre-adjusted data.",
+        "Directional comparison is not a pass/fail threshold and does not identify raw versus adjusted prices.",
         "No price values are modified and no factor is approved."
       ]
     });
