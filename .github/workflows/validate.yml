@@ -198,3 +198,7 @@ jobs:
         run: node --check scripts/validate-financial-statement.mjs
       - name: Test financial statement admission contract
         run: node scripts/test-financial-statement.mjs
+      - name: Check financial metrics engine
+        run: node --check scripts/build-financial-metrics.mjs
+      - name: Test financial metrics comparability and formulas
+        run: node scripts/test-financial-metrics.mjs
