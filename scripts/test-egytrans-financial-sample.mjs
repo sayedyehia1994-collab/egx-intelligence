@@ -12,6 +12,11 @@ for (const document of documents) assert.equal(validateStatement(document).valid
 const metrics = buildFinancialMetrics(documents);
 assert.equal(metrics.valid, true);
 const group = metrics.groups[0];
+assert.equal(group.comparability_warning, true, "acquisition-related FY2025 must carry a year-over-year comparability warning");
+assert.ok(group.quality_flags.includes("acquisition_during_period"));
+assert.ok(group.quality_flags.includes("consolidation_perimeter_changed"));
+assert.ok(group.quality_flags.includes("weighted_average_share_count_required"));
+assert.ok(group.quality_flags.includes("capex_cash_paid_unverified"));
 const currentRatio = group.metrics.find(item => item.code === "current_ratio");
 assert.equal(currentRatio.status, "calculated");
 assert.ok(Math.abs(currentRatio.value - (963711013 / 438625849)) < 1e-12);
