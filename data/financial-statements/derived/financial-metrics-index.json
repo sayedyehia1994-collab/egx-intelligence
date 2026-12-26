@@ -93,6 +93,22 @@
           ]
         },
         {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "operating_cash_to_net_profit",
           "value": 0.207942,
           "status": "calculated",
@@ -119,22 +135,6 @@
             "consolidation_perimeter_changed",
             "year_over_year_comparability_limited"
           ]
-        },
-        {
-          "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
         }
       ]
     },
@@ -216,6 +216,22 @@
           ]
         },
         {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "operating_cash_to_net_profit",
           "value": 0.477354,
           "status": "calculated",
@@ -238,22 +254,6 @@
           "comparability_flags": [
             "year_over_year_comparability_limited"
           ]
-        },
-        {
-          "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
         }
       ]
     },
@@ -321,6 +321,22 @@
           "comparability_flags": []
         },
         {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "operating_cash_to_net_profit",
           "value": 0.965908,
           "status": "calculated",
@@ -334,22 +350,6 @@
           "code": "free_cash_flow",
           "value": 1437800803,
           "status": "calculated",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
           "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []
@@ -422,6 +422,22 @@
           "comparability_flags": []
         },
         {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "operating_cash_to_net_profit",
           "value": 0.288807,
           "status": "calculated",
@@ -435,22 +451,6 @@
           "code": "free_cash_flow",
           "value": 225022021,
           "status": "calculated",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
-          "warnings": [],
-          "comparability_warning": false,
-          "comparability_flags": []
-        },
-        {
-          "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
           "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []
