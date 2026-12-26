@@ -66,6 +66,22 @@
         "value_state": "value",
         "source_page": 181,
         "source_label": "Total current liabilities"
+      },
+      {
+        "code": "average_total_assets",
+        "label": "Average total assets (arithmetic average of audited opening and closing balances)",
+        "value": 1297967825.5,
+        "value_state": "value",
+        "source_page": 180,
+        "source_label": "Calculated from Total Assets at 31 December 2024 and 31 December 2025"
+      },
+      {
+        "code": "average_parent_equity",
+        "label": "Average equity attributable to owners of the parent (arithmetic average of audited opening and closing balances)",
+        "value": 880465060.5,
+        "value_state": "value",
+        "source_page": 181,
+        "source_label": "Calculated from parent equity excluding non-controlling interests at 31 December 2024 and 31 December 2025"
       }
     ],
     "quality_flags": [
@@ -76,7 +92,8 @@
       "weighted_average_share_count_required",
       "capex_cash_paid_unverified",
       "non_recurring_bargain_purchase_gain"
-    ]
+    ],
+    "source_context": "Average-balance bridges are calculated from the audited comparative balance sheet: total assets at 31 Dec 2024 EGP 955,031,491 and at 31 Dec 2025 EGP 1,640,904,160; parent equity at 31 Dec 2024 EGP 647,828,555 and at 31 Dec 2025 EGP 1,113,101,566. Parent equity excludes non-controlling interests (EGP 14,312 in 2024 and EGP 704,917 in 2025). The arithmetic averages are stored as explicit derived bridge inputs, with source pages 180–181 retained."
   },
   {
     "schema_version": 1,
@@ -192,7 +209,7 @@
       "published_at": "2026-04-27",
       "audit_status": "audited"
     },
-    "source_context": "The statement title explicitly says financial year ended 31 December 2025, but its table headings are misprinted as 2024 and 2023. The first numeric column is assigned to FY2025 only: its net profit of EGP 129,700,580 is independently corroborated by the consolidated statement of changes in equity (page 199), which reports FY2025 total profit EGP 129,700,580 and FY2024 EGP 204,561,193. The second numeric column is not ingested.",
+    "source_context": "The statement title explicitly says financial year ended 31 December 2025, but its table headings are misprinted as 2024 and 2023. The first numeric column is assigned to FY2025 only: its net profit of EGP 129,700,580 is independently corroborated by the consolidated statement of changes in equity (page 199), which reports FY2025 total profit EGP 129,700,580 and FY2024 EGP 204,561,193. The second numeric column is not ingested. The statement of changes in equity (printed page 199) corroborates group FY2025 profit of EGP 129,700,580. Note 15 (printed pages 210–211) reports profit attributable to owners of the parent of EGP 129,799,417; the implied non-controlling-interest result is a loss of EGP 98,837. This parent-attributable numerator is paired only with average parent equity.",
     "line_items": [
       {
         "code": "revenue",
@@ -225,6 +242,14 @@
         "value_state": "value",
         "source_page": 196,
         "source_label": "Net Profit for the year"
+      },
+      {
+        "code": "profit_attributable_to_owners",
+        "label": "Profit attributable to owners of the parent",
+        "value": 129799417,
+        "value_state": "value",
+        "source_page": 210,
+        "source_label": "Profit attributable to owners of the parent"
       }
     ],
     "quality_flags": [
