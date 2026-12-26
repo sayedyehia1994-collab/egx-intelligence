@@ -22,7 +22,7 @@ jobs:
         run: node --check assets/app.js
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
-      - name: Check market intelligence JavaScript
+      - name: Check historical backtest engine JavaScript\n        run: node --check assets/backtest-engine.js\n      - name: Check news desk JavaScript\n        run: node --check assets/news-desk.js\n      - name: Test historical backtest engine\n        run: node scripts/test-backtest-engine.mjs\n      - name: Check market intelligence JavaScript
         run: node --check assets/market-intelligence.js
       - name: Test market intelligence contract
         run: node scripts/test-market-intelligence.mjs
