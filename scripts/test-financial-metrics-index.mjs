@@ -10,7 +10,7 @@ const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/fi
 assert.deepEqual(committed,expected,"Committed audited metrics overlay must be reproducible from source-grounded statements.");
 assert.deepEqual(Object.keys(committed.records).sort(),["ETRS","TMGH"]);
 const reviewedDocuments=JSON.parse(JSON.stringify(documents));
-reviewedDocuments[0].publication.audit_status="reviewed";
+reviewedDocuments[0][0].publication.audit_status="reviewed";
 assert.throws(()=>buildFinancialMetricsIndex([reviewedDocuments]),/unaudited_statement_not_admitted/);
 const metric=(record,code)=>record.metrics.find(item=>item.code===code);
 assert.equal(metric(committed.records.ETRS,"gross_margin_pct").value,20.672289);
