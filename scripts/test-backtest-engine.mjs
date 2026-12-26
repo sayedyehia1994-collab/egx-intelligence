@@ -29,9 +29,9 @@ assert.equal(a.results[0].exitPrice,98);
 assert.equal(a.results[0].stopFirst,true);
 
 // Overnight gaps use the actual next-session open, not the threshold.
-const gapStop=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],{open:95,high:97,low:94,close:96}],signals:[{ticker:"GAP",index:0}],horizon:1,targetPct:2,stopPct:2});
+const gapStop=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],{open:100,high:101,low:99,close:100},{open:95,high:97,low:94,close:96}],signals:[{ticker:"GAP",index:0}],horizon:2,targetPct:2,stopPct:2});
 assert.equal(gapStop.results[0].exitPrice,95);
-const gapTarget=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],{open:105,high:107,low:104,close:106}],signals:[{ticker:"GAP",index:0}],horizon:1,targetPct:2,stopPct:2});
+const gapTarget=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],{open:100,high:101,low:99,close:100},{open:105,high:107,low:104,close:106}],signals:[{ticker:"GAP",index:0}],horizon:2,targetPct:2,stopPct:2});
 assert.equal(gapTarget.results[0].exitPrice,105);
 
 // Reject malformed OHLC bars, missing indices, and duplicate same-ticker/same-session signals.
