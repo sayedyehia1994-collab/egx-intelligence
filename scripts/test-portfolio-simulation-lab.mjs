@@ -19,7 +19,7 @@ const flaggedPath=[
  {date:"2026-03-01",open:127,close:127,high:128,low:126}
 ];
 const cleanPath=Array.from({length:6},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:100+i,close:100+i,high:101+i,low:99+i}));
-const invalidPath=cleanPath.map(x=>({...x}));invalidPath[2]={...invalidPath[2],open:150};
+const invalidPath=cleanPath.map(x=>({...x}));invalidPath[2]={...invalidPath[2],open:0};
 const quality=auditSignalDataQuality([
  {ticker:"GAP",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-03-01",path:flaggedPath},
  {ticker:"CLEAN",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath},
@@ -30,14 +30,14 @@ assert.equal(quality.flaggedCounts.holdingPeriodCalendarGap,1);
 assert.equal(quality.flaggedCounts.interbarCalendarGap,1);
 assert.equal(quality.flaggedCounts.extremeCloseToCloseMove,1);
 assert.equal(quality.flaggedCounts.extremeIntradayRange,1);
-assert.equal(quality.flaggedCounts.invalidOhlcBarSignals,1,"OHLC bars with open/close outside low-high must be flagged");
+assert.equal(quality.flaggedCounts.invalidOpenProxySignals,1,"non-positive previous-close proxy values must be flagged");
 assert.equal(quality.variants.baseline.length,1);
 assert.equal(quality.variants.rawUnscreened.length,3);
 assert.equal(quality.variants.excludeStale.length,1);
 assert.equal(quality.variants.excludeExtreme.length,1);
 assert.equal(quality.variants.excludeStaleAndExtreme.length,1);
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.length,2);
-assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.find(x=>x.ticker==="BAD_OHLC").invalidOhlcBarSignals,1);
+assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.find(x=>x.ticker==="BAD_OHLC").invalidOpenProxySignals,1);
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker[0].ticker,"GAP");
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsBySignalYear[0].year,"2025");
 assert.equal(quality.diagnosticBreakdown.topLongestHoldingPeriods[0].ticker,"GAP");
