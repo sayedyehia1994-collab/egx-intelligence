@@ -6,7 +6,7 @@ const DATA_FILES = {
   patterns: "./data/legacy-snapshot/patterns.json",
   fundamentals: "./data/legacy-snapshot/fundamentals.json",
   levels: "./data/legacy-snapshot/levels.json",
-  probability: "./data/legacy-snapshot/probability.json"
+  probability: "./data/legacy-snapshot/probability.json",\n  tickerMaster: "./data/reference/ticker-master.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -124,6 +124,20 @@ function probability(){
  '<div class="note-box warn" style="margin-top:13px">النموذج في المصدر يستهدف الوصول إلى +2% خلال جلسة واحدة. يجب قراءة وصف التدريب والاختبار والانحيازات والقيود قبل تفسير أي احتمال. النسبة ليست احتمال ربح مضمونًا.</div>'+
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+esc(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+esc(d.recipe?.target||"غير متاح")+'</p></div></div>';
 }
+function decisionRadar(){
+ const ranked=window.EGXDecisionEngine?.evaluate(getRows(),state.data.signals,state.data.levels,state.data.status)||[];
+ const top=ranked.slice(0,50);
+ const asof=state.data.screener?.session||state.data.status?.session||"—";
+ const rows=top.map(x=>'<tr><td><span class="ticker">'+esc(x.ticker)+'</span><span class="company">'+esc(x.name)+'</span></td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">انتظار التحقق</span></td></tr>');
+ const strongest=top.filter(x=>x.score>=70).length;
+ return pageHead("DECISION INTELLIGENCE","رادار فرص الأسهم","ترتيب فني قابل للتفسير للمرشحين، مع فصل قوة الإعداد عن احتمال العائد.","جلسة البيانات: "+esc(asof))+
+ '<div class="grid stats-grid">'+stat("الأسهم المفحوصة",fmt(ranked.length,0),"من لقطة الفلتر")+stat("إعدادات قوية فنيًا",fmt(strongest,0),"درجة فنية 70 فأكثر — ليست توصية")+stat("نموذج أفق 2–5 جلسات","غير معاير","لا توجد احتمالات معتمدة لهذا الأفق بعد")+stat("حالة التداول الآلي","متوقف","هوية الأسهم ومصدر الأسعار غير كافيين للتنفيذ")+'</div>'+
+ '<div class="note-box warn" style="margin-bottom:14px">هذه قائمة ترتيب فني تجريبية مبنية على مؤشرات اللقطة ومستويات الدعم والمقاومة. الدرجة ليست احتمال ربح. أهداف +2% و+3% أدناه حسابات سعرية افتراضية وليست توقعًا زمنيًا. لا تصدر المنصة توصية دخول من هذه البيانات التاريخية.</div>'+
+ section("أفضل المرشحين فنيًا",table(["السهم","السعر المرجعي","قوة الإعداد","التصنيف","المساحة للمقاومة","RSI","قيمة التداول","قرار التنفيذ"],rows),"ترتيب أولي — جلسة "+esc(asof))+
+ '<div class="grid two-col" style="margin-top:14px">'+section("منهجية الدرجة الفنية",'<div class="section-body"><p>تجمع الدرجة توافق السعر مع المتوسطات، اتجاه المتوسطات، الزخم، ADX، الحجم النسبي، السيولة، إشارات الاتجاه، والقرب من الدعم والمساحة للمقاومة.</p><p class="muted">كل عنصر له وزن معلن في محرك القرار. الدرجة لا تعني أن السهم سيصعد بنسبة محددة.</p></div>')+
+ section("بوابة منع الدخول",'<div class="section-body"><ul class="list-clean"><li><span>حداثة البيانات</span><b>مطلوبة</b></li><li><span>هوية الأداة المالية</span><b>مطابقة رسمية مطلوبة</b></li><li><span>تغطية المؤشرات</span><b>75% على الأقل</b></li><li><span>المخاطر الفنية</span><b>لا مانع جوهري</b></li><li><span>اختبار أفق 2–5 جلسات</span><b>غير مكتمل</b></li></ul></div>')+'</div>'+
+ '<div class="note-box" style="margin-top:14px">للتوضيح: الهدف الحسابي +2% = السعر المرجعي × 1.02، والهدف +3% = السعر المرجعي × 1.03. لن نعرض احتمال بلوغ أي هدف خلال جلستين إلى خمس جلسات قبل بناء نموذج مستقل واختباره Walk-forward على بيانات OHLCV موثوقة شاملة التكاليف.</div>';
+}
 function methodology(){
  const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
@@ -138,8 +152,8 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,signals,patterns,probability,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
