@@ -20,7 +20,7 @@ const tickers = rows.map(row => row[tickerIndex]);
 const tickerSet = new Set(tickers);
 const mapKeys = obj => Object.keys(obj || {});
 const coverage = {};
-const numericFields = fields.filter(k => !["ticker","name","sector","industry","delay","logoid","sector_ar","name_ar","tech","tech_ma","tech_osc"].includes(k));
+const numericFields = fields.filter(k => !["ticker","name","sector","industry","delay","logoid","sector_ar","name_ar","tech","tech_ma","tech_osc","above_sma50","above_sma200"].includes(k));
 
 check(market.market === "EGX", "market_summary.market must be EGX");
 check(Boolean(market.session_date), "market_summary.session_date is required");
@@ -47,7 +47,6 @@ const tickerMaps = {
   fundamentals: mapKeys(fundamentals.tickers),
   signals: mapKeys(signals.tickers),
   levels: mapKeys(levels.tickers),
-  probability: mapKeys(probability.scores)
 };
 for (const [name, keys] of Object.entries(tickerMaps)) {
   const unknown = keys.filter(t => !tickerSet.has(t));
@@ -65,7 +64,7 @@ const report = {
   snapshot_session: status.session,
   market_session: market.session_date,
   screener_fetched_at: screener.fetched_at || screener.asof || null,
-  universe: { screener: rows.length, fundamentals: tickerMaps.fundamentals.length, signals: tickerMaps.signals.length, levels: tickerMaps.levels.length, probability: tickerMaps.probability.length },
+  universe: { screener: rows.length, fundamentals: tickerMaps.fundamentals.length, signals: tickerMaps.signals.length, levels: tickerMaps.levels.length, probability_score_buckets: mapKeys(probability.scores).length },
   patterns: patterns.rows.length,
   freshness: { source_check_ok: status.freshness?.ok === true, source_check_at: status.freshness?.checked_at || null, stale_tickers: status.panel_freshness?.stale_tickers ?? null, dormant_tickers: status.panel_freshness?.dormant_tickers ?? null },
   field_coverage: coverage,
