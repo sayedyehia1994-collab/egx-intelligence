@@ -17,5 +17,9 @@ assert.equal(typeof result.score,"number");
 assert.ok(result.score>=0&&result.score<=100);
 assert.equal(result.modelHorizonStatus,"not_calibrated");
 assert.equal(result.tradable,false,"unverified instrument identity must block trade eligibility");
-assert.ok(Array.isArray(result.reasons));
+assert.ok(Array.isArray(result.reasons));\nconst verifiedMaster = {instruments:[{source_ticker:"TEST",identity_status:"verified",canonical_instrument_id:"EGX:TEST"}]};
+const [verifiedResult] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster);
+assert.equal(verifiedResult.identityVerified,true);
+assert.equal(verifiedResult.tradable,true,"trade gate may open only when the identity is explicitly verified and all other gates pass");
+
 console.log("Decision engine contract PASS: numeric explainable score, arithmetic target levels, and conservative trade gate.");
