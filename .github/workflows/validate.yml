@@ -96,6 +96,18 @@ jobs:
           name: egx-multifactor-robustness-report
           path: /tmp/egx-multifactor-robustness.json
           if-no-files-found: error
+      - name: Check portfolio simulation lab
+        run: node --check scripts/portfolio-simulation-lab.mjs
+      - name: Test portfolio simulation lab
+        run: node scripts/test-portfolio-simulation-lab.mjs
+      - name: Run full-universe capital-constrained portfolio simulation
+        run: node scripts/portfolio-simulation-lab.mjs --input-dir legacy-data --out /tmp/egx-portfolio-simulation.json
+      - name: Upload portfolio simulation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-portfolio-simulation-report
+          path: /tmp/egx-portfolio-simulation.json
+          if-no-files-found: error
       - name: Check strategy candidate lab
         run: node --check scripts/strategy-candidate-lab.mjs
       - name: Test strategy candidate lab
