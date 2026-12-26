@@ -67,6 +67,14 @@
         "source_page": 181,
         "source_label": "Total current liabilities"
       }
+    ],
+    "quality_flags": [
+      "acquisition_during_period",
+      "consolidation_perimeter_changed",
+      "year_over_year_comparability_limited",
+      "pro_forma_disclosure_available",
+      "weighted_average_share_count_required",
+      "capex_cash_paid_unverified"
     ]
   },
   {
@@ -145,6 +153,14 @@
         "source_page": 186,
         "source_label": "Net cash flow provided from operating activities"
       }
+    ],
+    "quality_flags": [
+      "acquisition_during_period",
+      "consolidation_perimeter_changed",
+      "year_over_year_comparability_limited",
+      "pro_forma_disclosure_available",
+      "weighted_average_share_count_required",
+      "capex_cash_paid_unverified"
     ]
   },
   {
@@ -208,6 +224,14 @@
         "source_page": 196,
         "source_label": "Net Profit for the year"
       }
+    ],
+    "quality_flags": [
+      "acquisition_during_period",
+      "consolidation_perimeter_changed",
+      "year_over_year_comparability_limited",
+      "pro_forma_disclosure_available",
+      "weighted_average_share_count_required",
+      "capex_cash_paid_unverified"
     ]
   }
 ]
