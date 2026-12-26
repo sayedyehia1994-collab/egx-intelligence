@@ -19,11 +19,11 @@
       "ticker": "WATP",
       "from": "2026-11-30",
       "to": "2026-12-14",
-      "classification": "unverified_price_discontinuity",
-      "confidence": "internal_series_anomaly",
-      "reason": "The supplied history jumps from 24.15 to 180 EGP on 2026-11-30 (close +645.34%, high 250, low 24.16), then falls to 71.11 on 2026-12-02 and 40 on 2026-12-14. This conflicts with the much lower subsequent market quotes and has no matching corporate-action explanation verified in this audit.",
-      "source": "https://www.egxme.com/s/بيتومود-watp/",
-      "note": "Manual quarantine only; no assertion that the exchange print itself was erroneous. Obtain EGX/broker official daily bulletin and issuer disclosure before adjustment."
+      "classification": "confirmed_extreme_market_move_risk_window",
+      "confidence": "market_report_cross_checked",
+      "reason": "The 2026-11-30 EGP 180 quote and +645.34% daily move are independently reflected in a same-day Egyptian market bulletin; subsequent prices fell sharply (EGP 71.11 on 2026-12-02 and EGP 40 on 2026-12-14). Treat this as a confirmed extreme-volatility/risk window for robustness testing, not as a proven bad print. No official corporate-action explanation was confirmed in this review.",
+      "source": "https://www.sigma-cap.com/main/x_homepage_ar",
+      "note": "Same-day market page lists WATP at EGP 180, +645.34%, turnover EGP 0.92M; other market sources also report the EGP 180 level. Exclusion is sensitivity-only and does not erase or correct the raw observation."
     }
   ]
 }
