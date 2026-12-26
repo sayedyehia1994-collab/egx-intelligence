@@ -169,6 +169,7 @@
       "quality_flags": [
         "capex_cash_paid_unverified",
         "material_fair_value_revaluation_gain",
+        "net_profit_includes_non_controlling_interest",
         "year_over_year_comparability_limited"
       ],
       "comparability_warning": true,
@@ -200,7 +201,8 @@
           "value": 29.125433,
           "status": "calculated",
           "warnings": [
-            "material_fair_value_revaluation_gain"
+            "material_fair_value_revaluation_gain",
+            "net_profit_includes_non_controlling_interest"
           ],
           "comparability_warning": true,
           "comparability_flags": [
@@ -229,10 +231,11 @@
         },
         {
           "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 4.599973,
+          "status": "calculated",
           "warnings": [
-            "material_fair_value_revaluation_gain"
+            "material_fair_value_revaluation_gain",
+            "net_profit_includes_non_controlling_interest"
           ],
           "comparability_warning": true,
           "comparability_flags": [
@@ -241,8 +244,8 @@
         },
         {
           "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 19.152803,
+          "status": "calculated",
           "warnings": [
             "material_fair_value_revaluation_gain"
           ],
@@ -256,7 +259,8 @@
           "value": 0.477354,
           "status": "calculated",
           "warnings": [
-            "material_fair_value_revaluation_gain"
+            "material_fair_value_revaluation_gain",
+            "net_profit_includes_non_controlling_interest"
           ],
           "comparability_warning": true,
           "comparability_flags": [
