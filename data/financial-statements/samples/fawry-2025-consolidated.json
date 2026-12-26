@@ -235,7 +235,7 @@
       "published_at": "2026-03-05",
       "audit_status": "audited"
     },
-    "source_context": "Capex is the transparent sum of three separately reported investing cash outflows: fixed assets EGP 779,381,243, intangible assets EGP 722,767,836, and projects under construction EGP 54,998,438 (total EGP 1,557,147,517). Investment in associates is excluded. Cash bridge: opening cash EGP 4,691,959,027 + net change EGP 1,504,418,659 + foreign exchange effect EGP (11,600,995) = closing cash EGP 6,184,776,691.",
+    "source_context": "Capex is the transparent sum of three separately reported investing cash outflows: fixed assets EGP 779,381,243, intangible assets EGP 722,767,836, and projects under construction EGP 54,998,438 (total EGP 1,557,147,517). Investment in associates is excluded. Cash bridge: opening cash EGP 4,691,959,027 + net change EGP 1,504,418,659 + foreign exchange effect EGP (11,600,995) = closing cash EGP 6,184,776,691. The full indirect operating-cash reconciliation on printed page 7 is now mapped. Net profit before tax EGP 4,057,242,038 plus the disclosed non-cash/other adjustments reconciles to operating gain before working capital EGP 4,237,311,435. The separately disclosed working-capital movements net to cash use EGP 1,651,715,314. After income tax paid EGP 549,164,823 and proceeds from credit interest EGP 958,517,022, the bridge reconciles exactly to reported CFO EGP 2,994,948,320. The line 'Decrease in Due from related parties' is shown as a dash for FY2025 and is not admitted as a numeric zero. Investing capex remains separately calculated from fixed assets, intangible assets and construction projects as already documented.",
     "line_items": [
       {
         "code": "cash_opening_balance",
@@ -268,6 +268,230 @@
         "value_state": "value",
         "source_page": 7,
         "source_label": "Cash and cash equivalents at the end of the year"
+      },
+      {
+        "code": "profit_before_tax",
+        "label": "Net profit for the year before tax",
+        "value": 4057242038,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net profit for the year before tax"
+      },
+      {
+        "code": "depreciation_amortization",
+        "label": "Depreciation and amortization during the year",
+        "value": 696996881,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Depreciation and amortization during the year"
+      },
+      {
+        "code": "provisions_formed",
+        "label": "Provisions formed",
+        "value": 88498482,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Provisions formed"
+      },
+      {
+        "code": "financing_risk_provisions_formed",
+        "label": "Formed Provisions for financing risk",
+        "value": 350437517,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Formed Provisions for financing risk"
+      },
+      {
+        "code": "expected_credit_loss_reversal",
+        "label": "Expected credit (loss) reverse",
+        "value": -2439541,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Expected credit (loss) reverse"
+      },
+      {
+        "code": "employee_stock_ownership_plan_expense",
+        "label": "Employee stock ownership plan expenses",
+        "value": 40377879,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Employee stock ownership plan expenses"
+      },
+      {
+        "code": "fvpl_investment_revaluation_gain_reversal",
+        "label": "Revaluation Gain of Investments at fair value through P&L Statement",
+        "value": -5444711,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Revaluation Gain of Investments at fair value through P&L Statement"
+      },
+      {
+        "code": "credit_interest_reversal",
+        "label": "Credit interest",
+        "value": -1043090728,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Credit interest"
+      },
+      {
+        "code": "share_of_associates_profit_loss",
+        "label": "Share of investments in associate and joint venture losses (gains)",
+        "value": 1676442,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Share of investments in associate and joint venture losses (gains)"
+      },
+      {
+        "code": "unrealized_foreign_currency_exchange_gain",
+        "label": "Unrealized foreign currency exchange gain",
+        "value": 11600995,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Unrealized foreign currency exchange gain"
+      },
+      {
+        "code": "gain_on_sale_fixed_assets_reversal",
+        "label": "Gain on sale of fixed assets",
+        "value": -53237726,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Gain on sale of fixed assets"
+      },
+      {
+        "code": "finance_expenses",
+        "label": "Finance expenses",
+        "value": 107470443,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Finance expenses"
+      },
+      {
+        "code": "change_investment_in_associate",
+        "label": "Effect of change from investment in associate",
+        "value": -12776536,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Effect of change from investment in associate"
+      },
+      {
+        "code": "operating_gain_before_working_capital",
+        "label": "Operating gain before change in working capital",
+        "value": 4237311435,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Operating gain before change in working capital"
+      },
+      {
+        "code": "change_inventory",
+        "label": "(Increase) decrease in inventory",
+        "value": -33226647,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "(Increase) decrease in inventory"
+      },
+      {
+        "code": "change_advances_to_billers",
+        "label": "(Increase) Decrease in advances to billers",
+        "value": -391308223,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "(Increase) Decrease in advances to billers"
+      },
+      {
+        "code": "change_debtors_other_debit_balances",
+        "label": "(Increase) in debtors and other debit balances",
+        "value": -571339669,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "(Increase) in debtors and other debit balances"
+      },
+      {
+        "code": "change_accounts_notes_receivable",
+        "label": "(Increase) in accounts and notes receivable",
+        "value": -351387385,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "(Increase) in accounts and notes receivable"
+      },
+      {
+        "code": "change_loans_to_customers",
+        "label": "(Increase) in loans to customers",
+        "value": -2577164596,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "(Increase) in loans to customers"
+      },
+      {
+        "code": "change_accounts_notes_payable",
+        "label": "Increase in accounts and notes payable",
+        "value": 49840284,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Increase in accounts and notes payable"
+      },
+      {
+        "code": "change_accounts_payable_billers",
+        "label": "Increase (Decrease) in accounts payable - billers",
+        "value": 653908618,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Increase (Decrease) in accounts payable - billers"
+      },
+      {
+        "code": "change_merchants_prepaid_balances",
+        "label": "Increase in merchants prepaid balances",
+        "value": 1510713711,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Increase in merchants prepaid balances"
+      },
+      {
+        "code": "change_retailer_pos_security_deposits",
+        "label": "Increase in retailer’s POS security deposits",
+        "value": 15565913,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Increase in retailer’s POS security deposits"
+      },
+      {
+        "code": "change_creditors_other_credit_balances",
+        "label": "Increase in creditors and other credit balances",
+        "value": 335568687,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Increase in creditors and other credit balances"
+      },
+      {
+        "code": "provisions_used",
+        "label": "Provision used",
+        "value": -292886007,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Provision used"
+      },
+      {
+        "code": "net_changes_in_working_capital",
+        "label": "Net Changes in working capital",
+        "value": -1651715314,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net Changes in working capital"
+      },
+      {
+        "code": "income_tax_paid",
+        "label": "Income tax paid",
+        "value": -549164823,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Income tax paid"
+      },
+      {
+        "code": "proceeds_from_credit_interest",
+        "label": "Proceeds from credit interest",
+        "value": 958517022,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Proceeds from credit interest"
       },
       {
         "code": "cash_from_operations",
