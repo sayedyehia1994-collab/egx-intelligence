@@ -32,6 +32,20 @@ jobs:
         run: node --check scripts/run-historical-backtest.mjs
       - name: Test historical data runner
         run: node scripts/test-historical-backtest.mjs
+      - name: Checkout legacy historical market data
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Run full-universe strategy candidate lab
+        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --out /tmp/strategy-candidate-lab.json
+      - name: Upload aggregate strategy research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-candidate-lab-report
+          path: /tmp/strategy-candidate-lab.json
+          if-no-files-found: error
       - name: Check strategy candidate lab
         run: node --check scripts/strategy-candidate-lab.mjs
       - name: Test strategy candidate lab
