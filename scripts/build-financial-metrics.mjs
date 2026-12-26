@@ -19,6 +19,7 @@ const COMPARABILITY_FLAGS = new Set(["acquisition_during_period","consolidation_
 const DIRECT_METRIC_IMPACTS = {
   material_fair_value_revaluation_gain: new Set(["operating_margin_pct","net_margin_pct","operating_cash_to_net_profit"]),
   non_recurring_bargain_purchase_gain: new Set(["net_margin_pct","operating_cash_to_net_profit"]),
+  net_profit_includes_non_controlling_interest: new Set(["net_margin_pct","operating_cash_to_net_profit"]),
   capex_cash_paid_unverified: new Set(["free_cash_flow"])
 };
 function metric(code, value, formula, inputs, qualityFlags = []) {

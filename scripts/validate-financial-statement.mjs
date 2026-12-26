@@ -14,7 +14,8 @@ const QUALITY_FLAGS = new Set([
   "weighted_average_share_count_required",
   "capex_cash_paid_unverified",
   "non_recurring_bargain_purchase_gain",
-  "material_fair_value_revaluation_gain"
+  "material_fair_value_revaluation_gain",
+  "net_profit_includes_non_controlling_interest"
 ]);
 const ID = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

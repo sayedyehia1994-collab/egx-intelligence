@@ -1,0 +1,241 @@
+[
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "fawry_ir_audited_consolidated_2025",
+      "url": "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Fawry for Banking Technology and Electronic Payments S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "FWRY.CA",
+      "canonical_id": "EGS745L1C014"
+    },
+    "statement_type": "balance_sheet",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-03-05",
+      "audit_status": "audited"
+    },
+    "line_items": [
+      {
+        "code": "total_assets",
+        "label": "Total assets",
+        "value": 21342162558,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total assets"
+      },
+      {
+        "code": "total_liabilities",
+        "label": "Total liabilities",
+        "value": 13270571613,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total liabilities"
+      },
+      {
+        "code": "total_equity",
+        "label": "Total equity",
+        "value": 8071590945,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total equity"
+      },
+      {
+        "code": "current_assets",
+        "label": "Total current assets",
+        "value": 16453981631,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total current assets"
+      },
+      {
+        "code": "current_liabilities",
+        "label": "Total current liabilities",
+        "value": 12209250291,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total current liabilities"
+      },
+      {
+        "code": "cash_and_equivalents",
+        "label": "Cash and cash at banks",
+        "value": 5940887233,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Cash and cash at banks"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "fawry_ir_audited_consolidated_2025",
+      "url": "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Fawry for Banking Technology and Electronic Payments S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "FWRY.CA",
+      "canonical_id": "EGS745L1C014"
+    },
+    "statement_type": "income_statement",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-03-05",
+      "audit_status": "audited"
+    },
+    "quality_flags": [
+      "net_profit_includes_non_controlling_interest"
+    ],
+    "source_context": "Consolidated net profit after tax for the whole group is EGP 3,100,654,415, comprising EGP 2,889,189,159 attributable to the parent and EGP 211,465,256 attributable to non-controlling interests. The engine's net_profit uses total group profit, not parent-attributable profit; this is flagged so its net margin and operating-cash conversion are not confused with the issuer earnings release's 33.4% parent-attributable margin. Reported operating profit is the statement subtotal and includes credit interest and disposal/other income lines; it is not a normalized recurring margin.",
+    "line_items": [
+      {
+        "code": "revenue",
+        "label": "Operating revenues",
+        "value": 8651478402,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Operating revenues"
+      },
+      {
+        "code": "gross_profit",
+        "label": "Gross margin",
+        "value": 5959842173,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Gross margin"
+      },
+      {
+        "code": "operating_profit",
+        "label": "Operating Profit",
+        "value": 4046141944,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Operating Profit"
+      },
+      {
+        "code": "net_profit",
+        "label": "Net profit for the year after tax (whole group, before attribution)",
+        "value": 3100654415,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Net profit for the year after tax"
+      },
+      {
+        "code": "net_profit_attributable_to_parent",
+        "label": "Net profit attributable to owners of the parent",
+        "value": 2889189159,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Net profit for the parent company"
+      },
+      {
+        "code": "net_profit_attributable_to_nci",
+        "label": "Net profit attributable to non-controlling interests",
+        "value": 211465256,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Net profit for the non controlling interest"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "fawry_ir_audited_consolidated_2025",
+      "url": "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Fawry for Banking Technology and Electronic Payments S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "FWRY.CA",
+      "canonical_id": "EGS745L1C014"
+    },
+    "statement_type": "cash_flow",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-03-05",
+      "audit_status": "audited"
+    },
+    "source_context": "Capex is the transparent sum of three separately reported investing cash outflows: fixed assets EGP 779,381,243, intangible assets EGP 722,767,836, and projects under construction EGP 54,998,438 (total EGP 1,557,147,517). Investment in associates is excluded. Cash bridge: opening cash EGP 4,691,959,027 + net change EGP 1,504,418,659 + foreign exchange effect EGP (11,600,995) = closing cash EGP 6,184,776,691.",
+    "line_items": [
+      {
+        "code": "cash_opening_balance",
+        "label": "Cash and cash equivalents at beginning of year",
+        "value": 4691959027,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Cash and cash equivalents at the beginning of the year"
+      },
+      {
+        "code": "net_change_in_cash",
+        "label": "Net change in cash and cash equivalents during the year",
+        "value": 1504418659,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net change in cash and cash equivalents during the year"
+      },
+      {
+        "code": "cash_fx_effect",
+        "label": "Exchange rate changes on cash and cash equivalents",
+        "value": -11600995,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Exchange rate changes on cash and cash equivalents"
+      },
+      {
+        "code": "cash_closing_balance",
+        "label": "Cash and cash equivalents at end of year",
+        "value": 6184776691,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Cash and cash equivalents at the end of the year"
+      },
+      {
+        "code": "cash_from_operations",
+        "label": "Net cash provided from operating activities",
+        "value": 2994948320,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net cash provided from operating activities"
+      },
+      {
+        "code": "capex_outflow",
+        "label": "Calculated capex cash outflow: fixed assets + intangible assets + projects under construction",
+        "value": 1557147517,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Calculated from payments to acquire fixed assets, intangible assets and projects under construction"
+      }
+    ]
+  }
+]

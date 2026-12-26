@@ -248,3 +248,20 @@ jobs:
             /tmp/tmg-2025-metrics.json
             /tmp/tmg-2025-reconciliation.json
           if-no-files-found: error
+      - name: Validate source-grounded Fawry 2025 consolidated statements
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-validation.json
+      - name: Test Fawry source-grounded financial sample
+        run: node scripts/test-fawry-financial-sample.mjs
+      - name: Build Fawry 2025 financial metrics
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-metrics.json
+      - name: Audit Fawry 2025 accounting reconciliations
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-reconciliation.json
+      - name: Upload Fawry source-grounded accounting run
+        uses: actions/upload-artifact@v4
+        with:
+          name: fawry-2025-accounting-sample
+          path: |
+            /tmp/fawry-2025-validation.json
+            /tmp/fawry-2025-metrics.json
+            /tmp/fawry-2025-reconciliation.json
+          if-no-files-found: error
