@@ -72,6 +72,18 @@ jobs:
           name: egx-factor-discovery-report
           path: /tmp/egx-factor-discovery.json
           if-no-files-found: error
+      - name: Check factor interaction lab
+        run: node --check scripts/factor-interaction-lab.mjs
+      - name: Test factor interaction lab
+        run: node scripts/test-factor-interaction-lab.mjs
+      - name: Run full-universe factor interaction diagnostics
+        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
+      - name: Upload factor interaction research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-factor-interaction-report
+          path: /tmp/egx-factor-interactions.json
+          if-no-files-found: error
       - name: Check strategy candidate lab
         run: node --check scripts/strategy-candidate-lab.mjs
       - name: Test strategy candidate lab
