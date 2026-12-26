@@ -21,6 +21,19 @@ assert.ok(Array.isArray(result.reasons));
 const verifiedMaster = {instruments:[{source_ticker:"TEST",identity_status:"verified",canonical_instrument_id:"EGX:TEST"}]};
 const [verifiedResult] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster);
 assert.equal(verifiedResult.identityVerified,true);
+const qualityRegistry={global:{corporateActionBasisVerified:false},tickers:{TEST:{status:"blocked",technicalStatus:"blocked",reasons:["قفزة سعرية حديثة"]}}};
+const [qualityBlockedResult]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,{},qualityRegistry);
+assert.equal(qualityBlockedResult.dataQualityTechnicalStatus,"blocked");
+assert.equal(qualityBlockedResult.dataQualityEligible,false);
+assert.ok(qualityBlockedResult.tradeEligibilityReasons.some(x=>x.includes("بوابة جودة البيانات أوقفت السهم")));
+assert.equal(qualityBlockedResult.tradable,false);
+const [qualityCleanResult]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,{},{
+ global:{corporateActionBasisVerified:false},
+ tickers:{TEST:{status:"review",technicalStatus:"pass",reasons:[]}}
+});
+assert.equal(qualityCleanResult.dataQualityTechnicalStatus,"pass");
+assert.equal(qualityCleanResult.dataQualityEligible,false,"unverified corporate-action basis must keep the gate closed");
+assert.ok(qualityCleanResult.tradeEligibilityReasons.some(x=>x.includes("الإجراءات الرأسمالية")));
 assert.equal(verifiedResult.tradable,false,"verified identity alone must not open the trade gate without a validated profitable horizon model");
 assert.ok(verifiedResult.tradeEligibilityReasons.includes("لا يوجد نموذج أفق زمني معاير يثبت أفضلية ربح صافية"));
 assert.equal(verifiedResult.horizonForecasts.length,5);
