@@ -10,7 +10,8 @@ const DATA_FILES = {
   tickerMaster: "./data/reference/ticker-master.json",
   news: "./data/news-feed.json",
   backtest: "./data/backtest-results.json",
-  dataQuality: "./data/reference/market-data-quality.json"
+  dataQuality: "./data/reference/market-data-quality.json",
+  researchExclusions: "./data/reference/research-exclusion-events.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -209,6 +210,8 @@ function dataQualityPage(){
  const historical=entries.filter(x=>x.historicalReview?.length).sort((a,b)=>(b.maxCloseMovePctAll||0)-(a.maxCloseMovePctAll||0));
  const cleanTechnical=entries.filter(x=>x.technicalStatus==="pass"&&!(x.historicalReview||[]).length).length;
  const unavailable=getRows().filter(r=>!registry[r.ticker]).length;
+ const quarantine=state.data.researchExclusions||{};
+ const eventRows=(quarantine.events||[]).map(e=>'<tr><td><b>'+esc(e.ticker)+'</b></td><td>'+esc(e.from)+' — '+esc(e.to)+'</td><td>'+esc(e.classification)+'</td><td>'+esc(e.reason)+'</td><td><a href="'+esc(e.source)+'" target="_blank" rel="noopener">مصدر المراجعة</a></td></tr>');
  const row=x=>{
   const recent=(x.suspiciousEvents||[]).filter(e=>e.recent).slice(-3).map(e=>esc(e.date)+": إغلاق "+fmt(e.closeMovePct,2)+"%، نطاق "+fmt(e.intradayRangePct,2)+"%، فجوات "+fmt(e.missingSessions,0)).join("<br>");
   const reasons=(x.reasons||[]).slice(0,3).map(esc).join("؛ ");
@@ -228,6 +231,7 @@ function dataQualityPage(){
  '<div class="note-box warn" style="margin-bottom:14px">هذه البوابة ترصد الشذوذ ولا تحسم سببه. القفزة قد تكون إجراءً رأسماليًا حقيقيًا أو خللًا في البيانات. لا نعتمد السهم قبل مطابقة الحدث مع إفصاح رسمي والتحقق من أساس تعديل الأسعار وحقوق البيانات.</div>'+
  section("الأسهم الموقوفة حاليًا",table(headers,blockedRows.length?blockedRows:['<tr><td colspan="8" class="empty">لا توجد أسهم موقوفة.</td></tr>']),"المعيار: أكثر من 5 جلسات تقادم أو فجوة حديثة أو قفزة إغلاق 20% أو نطاق سعري 30%")+
  section("أسهم تحتاج مراجعة تاريخية",table(headers,historicalRows.length?historicalRows:['<tr><td colspan="8" class="empty">لا توجد ملاحظات تاريخية.</td></tr>']),"لا يعني وجود الملاحظة أن الحركة غير صحيحة؛ يلزم التحقق من الإفصاحات والإجراءات الرأسمالية")+
+ section("نوافذ تاريخية مستبعدة من اختبار الحساسية",table(["السهم","الفترة","تصنيف المراجعة","سبب الاستبعاد","المصدر"],eventRows.length?eventRows:['<tr><td colspan="5">لا توجد نوافذ استبعاد مسجلة.</td></tr>']),"الاستبعاد هنا خاص بنسخة اختبار الحساسية؛ لا يحذف البيانات الخام ولا يثبت خطأ سعر البورصة.")+
  '<div class="note-box">منهج الفحص: 20 شمعة تداول حديثة، فهرس جلسات السوق بدل الاعتماد على أيام التقويم، عدم استخدام حقل الافتتاح لأنه proxy للإغلاق السابق، وعدم تحويل القيم المفقودة إلى صفر. حالة «سليم فنيًا» لا تعني أن السلسلة معدلة للتوزيعات والتجزئة أو مرخصة للاستخدام التجاري.</div>';
 }
 function methodology(){
