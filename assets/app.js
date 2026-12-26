@@ -6,7 +6,8 @@ const DATA_FILES = {
   patterns: "./data/legacy-snapshot/patterns.json",
   fundamentals: "./data/legacy-snapshot/fundamentals.json",
   levels: "./data/legacy-snapshot/levels.json",
-  probability: "./data/legacy-snapshot/probability.json",\n  tickerMaster: "./data/reference/ticker-master.json"
+  probability: "./data/legacy-snapshot/probability.json",
+  tickerMaster: "./data/reference/ticker-master.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
