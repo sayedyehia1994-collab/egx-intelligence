@@ -1,0 +1,69 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve, join, dirname } from "node:path";
+import "../assets/backtest-engine.js";
+import { normalizeSeries } from "./run-historical-backtest.mjs";
+
+const engine=globalThis.EGXBacktestEngine;
+const mean=(a)=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const sma=(b,i,n)=>i+1<n?null:mean(b.slice(i-n+1,i+1).map(x=>x.close));
+const atr=(b,i,n=14)=>{
+  if(i<n)return null;
+  const tr=[];
+  for(let k=i-n+1;k<=i;k++){const p=b[k-1]?.close??b[k].close;tr.push(Math.max(b[k].high-b[k].low,Math.abs(b[k].high-p),Math.abs(b[k].low-p)));}
+  return mean(tr);
+};
+const rsi=(b,i,n=14)=>{
+  if(i<n)return null;let up=0,dn=0;
+  for(let k=i-n+1;k<=i;k++){const d=b[k].close-b[k-1].close;if(d>0)up+=d;else dn-=d;}
+  if(dn===0)return 100;return 100-100/(1+up/dn);
+};
+const avgVol=(b,i,n=20)=>mean(b.slice(i-n+1,i+1).map(x=>x.volume));
+export function candidateSignals(bars,ticker){
+  const out={trend_pullback:[],volume_breakout:[],trend_reclaim:[]};
+  for(let i=200;i<bars.length-1;i++){
+    const c=bars[i].close,prev=bars[i-1].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200),mom=rsi(bars,i),a=atr(bars,i),v20=avgVol(bars,i),priorHigh=Math.max(...bars.slice(i-20,i).map(x=>x.high));
+    if(![ma20,ma50,ma200,mom,a,v20].every(Number.isFinite))continue;
+    // Signal is generated after today's close; only prior bars are used for breakout reference.
+    if(c>ma200&&ma50>ma200&&prev<ma20&&c>=ma20&&mom>=40&&mom<=65&&c>=bars[i-1].close*0.995)
+      out.trend_pullback.push({ticker,index:i});
+    if(c>priorHigh&&bars[i].volume>=1.5*v20&&c>=bars[i].low+0.65*(bars[i].high-bars[i].low)&&c>ma50&&ma50>ma200)
+      out.volume_breakout.push({ticker,index:i});
+    if(c>ma200&&ma50>ma200&&c<=ma20-1.25*a&&mom<40&&bars[i].close>bars[i].open)
+      out.trend_reclaim.push({ticker,index:i});
+  }
+  return out;
+}
+function metrics(trades,target,horizon){
+  const n=trades.length,ret=trades.map(x=>x.priceReturnPct),wins=ret.filter(x=>x>0).length;
+  const avgRet=n?ret.reduce((s,x)=>s+x,0)/n:null;
+  const equity=[1];for(const x of ret)equity.push(equity.at(-1)*(1+x/100));
+  let peak=equity[0],maxDd=0;for(const x of equity){peak=Math.max(peak,x);maxDd=Math.min(maxDd,(x/peak-1)*100);}
+  const grossWins=ret.filter(x=>x>0).reduce((s,x)=>s+x,0),grossLoss=-ret.filter(x=>x<0).reduce((s,x)=>s+x,0);
+  return {targetPct:target,stopPct:2,horizon,sampleSize:n,positiveReturnRatePct:n?100*wins/n:null,averagePriceReturnPct:avgRet===null?null:Number(avgRet.toFixed(4)),expectancyPct:avgRet===null?null:Number(avgRet.toFixed(4)),profitFactor:grossLoss?Number((grossWins/grossLoss).toFixed(3)):null,maxSequentialTradeDrawdownPct:Number(maxDd.toFixed(3)),targetHitRatePct:n?100*trades.filter(x=>x.outcome==="target").length/n:null,stopFirstRatePct:n?100*trades.filter(x=>x.stopFirst).length/n:null};
+}
+export function runCandidateLab(index,docs,{highWindow=200}={}){
+  const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
+  const byStrategy={trend_pullback:[],volume_breakout:[],trend_reclaim:[]};
+  let loaded=0,usableBars=0;
+  for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
+    const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length<highWindow+2)continue;
+    const candidates=candidateSignals(bars,ticker);
+    for(const [name,signals] of Object.entries(candidates))for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
+      const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+      byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
+    }
+  }
+  const strategies=Object.fromEntries(Object.entries(byStrategy).map(([name,trades])=>[name,[2,3].flatMap(target=>[2,3,4,5].map(horizon=>metrics(trades.filter(t=>t.targetPct===target&&t.horizon===horizon),target,horizon)))]));
+  return {schema_version:1,status:"exploratory_candidates_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,tickerCount:names.length,tickerFilesLoaded:loaded,usableBars},execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","Sequential-trade drawdown is not portfolio-weighted or capital-constrained.","Do not select a winner on this same sample; use separate chronological development and out-of-sample periods."]};
+}
+async function main(){
+ const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
+ const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","data/strategy-candidate-lab.json"));
+ const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
+ const dates=[...new Set(names.flatMap(t=>panel.tickers[t].d||[]))].sort(),pos=new Map(dates.map((d,i)=>[d,i]));
+ const index={asof:panel.asof,dates,tickers:names},docs={};
+ for(const ticker of names){const s=panel.tickers[ticker];docs[ticker]={i:(s.d||[]).map(d=>pos.get(d)),o:s.o,h:s.h,l:s.l,c:s.c,v:s.v};}
+ const report=runCandidateLab(index,docs,{highWindow:200});await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,strategies:report.strategies},null,2));
+}
+if(process.argv[1]&&resolve(process.argv[1])===resolve(new URL(import.meta.url).pathname))main().catch(e=>{console.error(e);process.exitCode=1;});
