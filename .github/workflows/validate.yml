@@ -227,3 +227,20 @@ jobs:
             /tmp/egytrans-2025-metrics.json
             /tmp/egytrans-2025-reconciliation.json
           if-no-files-found: error
+      - name: Validate source-grounded TMG Holding 2025 consolidated statements
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-validation.json
+      - name: Test TMG Holding source-grounded financial sample
+        run: node scripts/test-tmg-holding-financial-sample.mjs
+      - name: Build TMG Holding 2025 financial metrics
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-metrics.json
+      - name: Audit TMG Holding 2025 accounting reconciliations
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-reconciliation.json
+      - name: Upload TMG Holding source-grounded accounting run
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmg-holding-2025-accounting-sample
+          path: |
+            /tmp/tmg-2025-validation.json
+            /tmp/tmg-2025-metrics.json
+            /tmp/tmg-2025-reconciliation.json
+          if-no-files-found: error

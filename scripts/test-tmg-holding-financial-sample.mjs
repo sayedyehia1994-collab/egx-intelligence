@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { validateStatement } from "./validate-financial-statement.mjs";
+import { buildFinancialMetrics } from "./build-financial-metrics.mjs";
+import { auditFinancialReconciliation } from "./audit-financial-reconciliation.mjs";
+const documents=JSON.parse(fs.readFileSync("data/financial-statements/samples/tmg-holding-2025-consolidated.json","utf8"));assert.equal(documents.length,3);for(const d of documents)assert.equal(validateStatement(d).valid,true);
+const metrics=buildFinancialMetrics(documents);assert.equal(metrics.valid,true);const group=metrics.groups[0];assert.equal(group.comparability_warning,true);assert.ok(group.quality_flags.includes("material_fair_value_revaluation_gain"));assert.ok(group.quality_flags.includes("capex_cash_paid_unverified"));
+const metric=code=>group.metrics.find(x=>x.code===code);assert.equal(metric("current_ratio").status,"calculated");assert.ok(Math.abs(metric("current_ratio").value-(299192715801/219307954693))<1e-12);assert.ok(Math.abs(metric("liabilities_to_equity").value-(278514065947/157708140765))<1e-12);assert.ok(Math.abs(metric("gross_margin_pct").value-(20855400384/62495144197*100))<1e-12);assert.ok(Math.abs(metric("operating_margin_pct").value-(23749318272/62495144197*100))<1e-12);assert.ok(Math.abs(metric("net_margin_pct").value-(18201981482/62495144197*100))<1e-12);assert.ok(Math.abs(metric("operating_cash_to_net_profit").value-(8688794247/18201981482))<1e-12);assert.equal(metric("free_cash_flow").status,"unavailable");
+const audit=auditFinancialReconciliation(documents);assert.equal(audit.valid,true);assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});console.log("TMG Holding FY2025 sample tests passed: 3 audited consolidated statements, 2 reconciliation checks, 6 metrics; FCF correctly unavailable.");

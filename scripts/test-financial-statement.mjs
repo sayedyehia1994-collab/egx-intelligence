@@ -30,4 +30,4 @@ const badUrl=structuredClone(good); badUrl.source.url="file:///tmp/report.pdf";
 assert.ok(validateStatement(badUrl).errors.includes("invalid_source_url"));
 const badAudit=structuredClone(good); badAudit.publication.audit_status="certified";
 assert.ok(validateStatement(badAudit).errors.includes("invalid_publication_metadata"));
-console.log("Financial statement contract tests passed (7 cases).");
+const quality=structuredClone(good);quality.quality_flags=["material_fair_value_revaluation_gain"];assert.equal(validateStatement(quality).valid,true);const unknownQuality=structuredClone(good);unknownQuality.quality_flags=["unreviewed_adjustment"];assert.ok(validateStatement(unknownQuality).errors.includes("unknown_quality_flag:unreviewed_adjustment"));console.log("Financial statement contract tests passed (9 cases).");

@@ -1,0 +1,237 @@
+[
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "tmg_ir_audited_consolidated_2025",
+      "url": "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Talaat Moustafa Group Holding Company (TMG Holding) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "TMGH.CA",
+      "canonical_id": "EGS691S1C011"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "quality_flags": [
+      "year_over_year_comparability_limited",
+      "capex_cash_paid_unverified",
+      "material_fair_value_revaluation_gain"
+    ],
+    "statement_type": "balance_sheet",
+    "line_items": [
+      {
+        "code": "total_assets",
+        "label": "Total assets",
+        "value": 436222206712,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total assets"
+      },
+      {
+        "code": "total_liabilities",
+        "label": "Total liabilities",
+        "value": 278514065947,
+        "value_state": "value",
+        "source_page": 5,
+        "source_label": "Total liabilities"
+      },
+      {
+        "code": "total_equity",
+        "label": "Total equity",
+        "value": 157708140765,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total equity"
+      },
+      {
+        "code": "current_assets",
+        "label": "Total current assets",
+        "value": 299192715801,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total current assets"
+      },
+      {
+        "code": "current_liabilities",
+        "label": "Total current liabilities",
+        "value": 219307954693,
+        "value_state": "value",
+        "source_page": 5,
+        "source_label": "Total current liabilities"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "tmg_ir_audited_consolidated_2025",
+      "url": "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Talaat Moustafa Group Holding Company (TMG Holding) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "TMGH.CA",
+      "canonical_id": "EGS691S1C011"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "quality_flags": [
+      "year_over_year_comparability_limited",
+      "capex_cash_paid_unverified",
+      "material_fair_value_revaluation_gain"
+    ],
+    "statement_type": "income_statement",
+    "source_context": "Revenue is not presented as one subtotal. revenue is the sum of the three reported revenue streams on printed page 6: real estate development revenue EGP 36,705,735,436 + hospitality revenue EGP 14,889,682,025 + revenues from activities with periodic yield and service activities EGP 10,899,726,736 = EGP 62,495,144,197. gross_profit is reported consolidated gross profit EGP 20,855,400,384. operating_profit uses the statement's reported 'Operating Income' EGP 23,749,318,272; this includes material fair-value gain on investment properties EGP 3,952,529,255 and other income EGP 3,653,757,889, so it is not a normalized recurring operating result. FY2024 comparatives were restated following measurement-period fair-value adjustments to the Legacy Hotels acquisition completed in 2024; year-over-year comparability is limited.",
+    "line_items": [
+      {
+        "code": "revenue",
+        "label": "Total revenue (calculated sum of three reported revenue streams)",
+        "value": 62495144197,
+        "value_state": "value",
+        "source_page": 6,
+        "source_label": "Calculated: Real estate development revenue + Hospitality revenue + Revenues from activities with periodic yield and service activities"
+      },
+      {
+        "code": "gross_profit",
+        "label": "Gross profit",
+        "value": 20855400384,
+        "value_state": "value",
+        "source_page": 6,
+        "source_label": "Gross profit"
+      },
+      {
+        "code": "operating_profit",
+        "label": "Operating Income",
+        "value": 23749318272,
+        "value_state": "value",
+        "source_page": 6,
+        "source_label": "Operating Income"
+      },
+      {
+        "code": "net_profit",
+        "label": "Net profit for the year",
+        "value": 18201981482,
+        "value_state": "value",
+        "source_page": 6,
+        "source_label": "Net profit for the year"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "tmg_ir_audited_consolidated_2025",
+      "url": "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf",
+      "retrieved_at": "2026-12-26T20:00:00Z"
+    },
+    "issuer": {
+      "name": "Talaat Moustafa Group Holding Company (TMG Holding) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "TMGH.CA",
+      "canonical_id": "EGS691S1C011"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "quality_flags": [
+      "year_over_year_comparability_limited",
+      "capex_cash_paid_unverified",
+      "material_fair_value_revaluation_gain"
+    ],
+    "statement_type": "cash_flow",
+    "source_context": "The cash bridge includes the separately reported acquisition adjustment and two separate foreign-currency effects. Capex is not admitted: the reported investing outflow combines fixed assets, investment properties, intangible assets, assets under construction and goodwill, so it is not a clean capex-only input for the current FCF formula.",
+    "line_items": [
+      {
+        "code": "cash_opening_balance",
+        "label": "Cash and cash equivalent at the beginning of the year",
+        "value": 44909587972,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Cash and cash equivalent at the beginning of the year"
+      },
+      {
+        "code": "net_change_in_cash",
+        "label": "Net change in cash and cash equivalents during the year",
+        "value": -1812830787,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Net change in cash and cash equivalents during the year"
+      },
+      {
+        "code": "cash_acquisition_adjustment",
+        "label": "Acquisition adjustment",
+        "value": -579150608,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Acquisition adjustment"
+      },
+      {
+        "code": "cash_fx_valuation_effect",
+        "label": "Net foreign currency valuation differences",
+        "value": -85720689,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Net foreign currency valuation differences"
+      },
+      {
+        "code": "cash_fx_translation_effect",
+        "label": "Net foreign currency translation differences from translation of foreign operations",
+        "value": 2414628449,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Net foreign currency translation differences from translation of foreign operations"
+      },
+      {
+        "code": "cash_closing_balance",
+        "label": "Cash and cash equivalents at the end of the year",
+        "value": 44846514337,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Cash and cash equivalents at the end of the year"
+      },
+      {
+        "code": "cash_from_operations",
+        "label": "Net cash flows from operating activities",
+        "value": 8688794247,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Net cash flows from operating activities"
+      }
+    ]
+  }
+]
