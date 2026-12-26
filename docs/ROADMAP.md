@@ -11,11 +11,11 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 | 1D | Normalized storage, corporate actions and freshness gates | NOT STARTED | Raw/normalized separation, adjustment policy and stale-data blocking tested |
 | 2 | Screener and fundamental analysis | IN PROGRESS | Every filter traceable to a named field, unit and source; accounting periods comparable |
 | 3 | Technical indicators, levels and chart research | NOT STARTED | Recomputed outputs match documented formulas and validated bars |
-| 4 | Multi-horizon profit-first forecasting | NOT STARTED | Independent fast/short/medium/extended/long models; walk-forward, calibration and positive net expectancy gates |
+| 4 | Multi-horizon profit-first forecasting | NOT STARTED | Independent fast/short/medium/extended/long models; walk-forward, calibration and positive expected gross price-return gates |
 | 5 | Portfolio, risk, exits and alerts | NOT STARTED | Position sizing, drawdown and exit logic tested independently |
-| 6 | Backtesting and robustness | NOT STARTED | Costs, slippage, survivorship and corporate actions included |
+| 6 | Backtesting and robustness | IN PROGRESS | Point-in-time signals, next-session entry, corporate-action-aware prices, walk-forward splits, conservative target/stop handling and reproducible price-only metrics |
 | 7 | Production automation, monitoring and deployment | NOT STARTED | CI green, freshness alarms, rollback and reproducible builds |
-| 8 | Daily EGX news desk and original video-news studio | NOT STARTED | Source-linked news, verified facts, ticker mapping, original branded scripts/videos, rights-safe media handling and tested publication workflow |
+| 8 | Daily EGX news desk and original video-news studio | IN PROGRESS | Source-linked news, verified facts, ticker mapping, original branded scripts/videos, rights-safe media handling and tested publication workflow |
 
 ## Completed in this engineering increment
 - Added an initial 299-record source ticker master generated from the imported screener snapshot. All records remain explicitly unverified; canonical IDs and aliases are intentionally blank until authoritative reconciliation.
@@ -63,9 +63,26 @@ This is an approved product-design requirement, not an implemented feature yet.
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
 
+## Parallel delivery workstreams
+- Preserve existing pages and data; new modules are additive and independently testable.
+- Data foundation: canonical instrument identity, source provenance, freshness and corporate-action policy.
+- Historical engine: OHLCV contracts, point-in-time signal records, next-session execution, conservative intrabar target/stop resolution and walk-forward evaluation.
+- Decision quality: horizon-specific probability, expected gross price return, target-hit rate, stop-first risk, sample size and confidence/calibration.
+- Product experience: screener, fundamentals, technicals, probability, opportunity radar, performance ledger, news desk and editorial studio.
+- News workflow: source capture, claim verification, ticker mapping, original script/video production and rights-aware publication.
+- Integrate only through documented data contracts; one workstream must not silently change another's inputs or outputs.
+
 ## Profit-first decision policy update
-- The product is no longer constrained to a 2–5 session holding period or a fixed +2%/+3% objective.
-- Rank opportunities by evidence for positive net return after realistic execution costs and risk, across independent time horizons.
-- Keep positive-return probability, expected net return, stop-first risk, technical setup score and data confidence separate.
-- A verified ticker and a high technical score are not sufficient for BUY; a validated horizon-specific model with positive net expectancy is mandatory.
-- Until those models and historical datasets exist, the radar must label forecasts unavailable and keep execution eligibility closed.
+- The product is not constrained to a 2–5 session holding period or a fixed +2%/+3% objective.
+- Rank opportunities by evidence for positive expected **gross price return** and risk across independent time horizons.
+- Report price return as `(exit price - entry price) / entry price × 100`.
+- Do not deduct brokerage commissions, platform fees or other service charges from the stock-return metric. Do not label this metric net profit.
+- Keep positive-return probability, expected gross price return, target-hit rate, stop-first risk, technical setup score and data confidence separate.
+- A verified ticker and a high technical score are not sufficient for BUY; a validated horizon-specific model with positive expected gross price return is mandatory.
+- Until validated historical datasets and models exist, the radar must label forecasts unavailable and keep execution eligibility closed.
+
+## Historical engine implementation note
+- Added a deterministic evaluation core that enters at the next session open after a signal and evaluates target/stop/time exits.
+- If target and stop are both touched in the same OHLC bar, the conservative assumption is stop-first.
+- Metrics are gross price-only and exclude brokerage/platform fees; no live success rate is published without a verified historical dataset and point-in-time signal log.
+- The engine contract test uses synthetic fixtures solely to verify code behavior, not to claim EGX strategy performance.
