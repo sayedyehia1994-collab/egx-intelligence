@@ -40,7 +40,7 @@ assert.ok(report.scenarios.every(s=>s.baseline&&s.baseline.validation2023&&s.bas
 assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme));
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit&&s.baseline.previouslyViewedDiagnostic2024to2026.concentrationAudit));
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
-assert.ok(report.scenarios.every(s=>s.validation2023.endingEquity<=s.validation2023.startingCapital||s.validation2023.tradeCount>0));
+assert.ok(report.scenarios.every(s=>s.baseline.validation2023.endingEquity<=s.baseline.validation2023.startingCapital||s.baseline.validation2023.tradeCount>0));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.ok(report.limitations.some(x=>x.includes("14 calendar days")));
 assert.ok(report.decision.includes("does not approve a BUY"));
