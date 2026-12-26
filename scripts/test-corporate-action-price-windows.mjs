@@ -6,17 +6,19 @@ const documents={
  WKOL:{i:[0,1,2,3,4,5],c:[100,99,66,66,67,68]},
  CANA:{i:[0,1,2,3,4,5],c:[20,20,20,20,13.4,13.5]},
  MLIC:{i:[0,1,2,3,4,5],c:[50,49,5,0.4,0.41,0.42]},
- INEG:{i:[0,1,2,3,4,5],c:[1,1,1,1,1,1]}
+ INEG:{i:[0,1,2,3,4,5],c:[1,1,1,1,1,1]},
+ MLIC_POST_LISTING:{i:[5],c:[13.06]}
 };
 const register={events:[
  {id:"bonus",reportedDate:"2026-11-04",instrument:{ticker:"WKOL",name:"Wadi Kom Ombo",mappingStatus:"verified"},type:"stock_dividend",terms:{ratio1:1,ratio2:0.5,entitlementCutoff:"2026-11-03",distributionDate:"2026-11-04",exDividendDate:"2026-11-04"}},
  {id:"split",reportedDate:"2026-11-11",instrument:{ticker:"MLIC",name:"Misr Life",mappingStatus:"verified"},type:"stock_split",terms:{ratio1:1,ratio2:10,splitEffectiveDate:"2026-11-11"}},
  {id:"rights",reportedDate:"2026-11-22",instrument:{ticker:"INEG",name:"Integrated Engineering",mappingStatus:"verified"},type:"right_issue",terms:{rightSharePrice:0.1025,subscriptionEndDate:"2026-11-13"}},
- {id:"unmapped",reportedDate:"2026-11-30",instrument:{name:"Orascom",mappingStatus:"unresolved"},type:"capital_increase_unclassified",terms:{}}
+ {id:"unmapped",reportedDate:"2026-11-30",instrument:{name:"Orascom",mappingStatus:"unresolved"},type:"capital_increase_unclassified",terms:{}},
+ {id:"split-no-prehistory",reportedDate:"2026-11-11",instrument:{ticker:"MLIC_POST_LISTING",name:"Misr Life post-listing only",mappingStatus:"verified"},type:"stock_split",terms:{ratio1:1,ratio2:10,splitEffectiveDate:"2026-11-11"}}
 ]};
 const report=buildCorporateActionPriceWindowAudit(index,documents,register);
-assert.equal(report.totals.registeredEvents,4);
-assert.equal(report.totals.eventsWithPriceSeries,3);
+assert.equal(report.totals.registeredEvents,5);
+assert.equal(report.totals.eventsWithPriceSeries,4);
 assert.equal(report.totals.eventsWithoutPriceSeries,1);
 const bonus=report.events.find(e=>e.eventId==="bonus");
 assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
@@ -32,6 +34,10 @@ const rights=report.events.find(e=>e.eventId==="rights");
 assert.ok(rights.anchors.every(a=>a.theoreticalMechanicalRatio===null));
 assert.ok(rights.anchors.every(a=>a.mechanicalComparison==="not_comparable"));
 assert.equal(report.events.find(e=>e.eventId==="unmapped").status,"blocked_unmapped_instrument");
+const noPrehistory=report.events.find(e=>e.eventId==="split-no-prehistory");
+assert.equal(noPrehistory.status,"blocked_insufficient_pre_event_history");
+assert.equal(noPrehistory.anchors.find(a=>a.anchor==="splitEffectiveDate").priorSession,null);
+assert.equal(noPrehistory.anchors.find(a=>a.anchor==="splitEffectiveDate").observationStatus,"insufficient_window");
 assert.equal(report.policy.automaticAdjustmentEnabled,false);
 assert.equal(report.policy.adjustmentReadyEvents,0);
 assert.ok(report.events.every(e=>e.limitations.length>=5));
