@@ -32,6 +32,40 @@ function prepareSignals(rows,barsByTicker){
  }
  return {selected,cuts};
 }
+export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInterbarGapDays=5,maxAbsoluteDailyCloseMovePct=20,maxIntradayRangePct=30}={}){
+ const audited=signals.map(s=>{
+  const spanDays=(Date.parse(s.exitDate)-Date.parse(s.entryDate))/86400000;
+  let maxGapDays=0,maxAbsoluteDailyCloseMovePctObserved=0,maxIntradayRangePctObserved=0;
+  for(let i=1;i<s.path.length;i++){
+   const prev=s.path[i-1],cur=s.path[i];
+   maxGapDays=Math.max(maxGapDays,(Date.parse(cur.date)-Date.parse(prev.date))/86400000);
+   if(prev.close>0)maxAbsoluteDailyCloseMovePctObserved=Math.max(maxAbsoluteDailyCloseMovePctObserved,Math.abs((cur.close/prev.close-1)*100));
+   if(prev.close>0)maxIntradayRangePctObserved=Math.max(maxIntradayRangePctObserved,((cur.high-cur.low)/prev.close)*100);
+  }
+  const flags=[];
+  if(spanDays>maxHoldingCalendarDays)flags.push("holding_period_calendar_gap");
+  if(maxGapDays>maxInterbarGapDays)flags.push("interbar_calendar_gap");
+  if(maxAbsoluteDailyCloseMovePctObserved>=maxAbsoluteDailyCloseMovePct)flags.push("extreme_close_to_close_move");
+  if(maxIntradayRangePctObserved>=maxIntradayRangePct)flags.push("extreme_intraday_range");
+  return {...s,dataQuality:{spanDays,maxGapDays,maxAbsoluteDailyCloseMovePct:round(maxAbsoluteDailyCloseMovePctObserved,2),maxIntradayRangePct:round(maxIntradayRangePctObserved,2),flags}};
+ });
+ const count=flag=>audited.filter(s=>s.dataQuality.flags.includes(flag)).length;
+ const samples=audited.filter(s=>s.dataQuality.flags.length).sort((a,b)=>b.dataQuality.spanDays-a.dataQuality.spanDays).slice(0,30)
+  .map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
+   spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
+   maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
+   maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,flags:s.dataQuality.flags}));
+ const stale=audited.filter(s=>s.dataQuality.flags.includes("holding_period_calendar_gap")||s.dataQuality.flags.includes("interbar_calendar_gap"));
+ const extreme=audited.filter(s=>s.dataQuality.flags.includes("extreme_close_to_close_move")||s.dataQuality.flags.includes("extreme_intraday_range"));
+ return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct},
+  flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
+   extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
+   anyFlag:audited.filter(s=>s.dataQuality.flags.length).length},
+  variants:{baseline:audited,excludeStale:audited.filter(s=>!stale.includes(s)),
+   excludeExtreme:audited.filter(s=>!extreme.includes(s)),
+   excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
+  samples};
+}
 function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
  const byEntryDate=new Map();
@@ -117,11 +151,16 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  }
  const built=buildObservations(index,docs,{horizon:5,minIndex:200});
  const prepared=prepareSignals(built.rows,barsByTicker);
+ const quality=auditSignalDataQuality(prepared.selected);
  const scenarios=[];
  for(const cost of costs){
-  scenarios.push({costBpsPerSide:cost,
-   validation2023:runPeriod(prepared.selected,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
-   previouslyViewedDiagnostic2024to2026:runPeriod(prepared.selected,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})});
+  const variants={};
+  for(const [variant,signals] of Object.entries(quality.variants)){
+   variants[variant]={eligibleSignals:signals.length,
+    validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
+    previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
+  }
+  scenarios.push({costBpsPerSide:cost,...variants});
  }
  return {schema_version:1,status:"exploratory_portfolio_simulation_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
@@ -138,6 +177,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    cashInterestPct:0,shortSelling:false,leverage:false,
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
+  dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
@@ -145,6 +185,8 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
+   "Data-quality exclusion variants use explicit sensitivity thresholds (14 calendar days for a five-bar holding window, 5 days between ticker bars, 20% close-to-close move, 30% intraday range); these flag suspicious windows but do not prove a corporate action or data error.",
+   "The strict exclusion variants may remove genuine exchange-limit moves or valid corporate actions; they are sensitivity analyses, not a replacement for verified corporate-action adjustment.",
    "The current surviving ticker universe creates survivorship bias; no point-in-time universe.",
    "Returns depend on assumed per-side cost scenarios (10, 25 and 50 basis points); these are illustrative, not actual brokerage fees or measured market impact.",
    "No EGX benchmark series was available in the verified inputs; cash is not a market benchmark.",
@@ -167,6 +209,7 @@ async function main(){
  const report=runPortfolioSimulation(index,docs);
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,model:report.model,
-  scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,validation2023:{startingCapital:s.validation2023.startingCapital,endingEquity:s.validation2023.endingEquity,totalReturnPct:s.validation2023.totalReturnPct,maxDrawdownPct:s.validation2023.maxDrawdownPct,tradeCount:s.validation2023.tradeCount,winRatePct:s.validation2023.winRatePct,profitFactor:s.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:s.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:s.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:s.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:s.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:s.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:s.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:s.previouslyViewedDiagnostic2024to2026.profitFactor}}))},null,2));
+  dataQualityAudit:report.dataQualityAudit,
+  scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,variants:Object.fromEntries(Object.entries(s).filter(([k])=>k!=="costBpsPerSide").map(([k,v])=>[k,{eligibleSignals:v.eligibleSignals,validation2023:{startingCapital:v.validation2023.startingCapital,endingEquity:v.validation2023.endingEquity,totalReturnPct:v.validation2023.totalReturnPct,maxDrawdownPct:v.validation2023.maxDrawdownPct,tradeCount:v.validation2023.tradeCount,winRatePct:v.validation2023.winRatePct,profitFactor:v.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:v.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:v.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:v.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:v.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:v.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:v.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:v.previouslyViewedDiagnostic2024to2026.profitFactor}}]))}))},null,2));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
