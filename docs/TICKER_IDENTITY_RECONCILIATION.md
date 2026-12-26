@@ -1,0 +1,42 @@
+# EGX ticker identity reconciliation
+
+## Purpose
+Reconcile imported source symbols against an explicitly captured Egyptian Exchange listed-securities directory without guessing identity from company names.
+
+## Input contract
+Provide a UTF-8 JSON capture with this shape:
+
+```json
+{
+  "source_url": "https://beta.egx.com.eg/en/listed/stocks",
+  "retrieved_at": "2026-12-26T10:00:00+02:00",
+  "securities": [
+    {
+      "reuters_code": "ABUK.CA",
+      "isin": "EGS38191C010",
+      "company_name": "Abou Kir Fertilizers"
+    }
+  ]
+}
+```
+
+The capture must come from the official directory, preserve the retrieval timestamp and source URL, and include every page of the directory. Do not manually fill missing identifiers from a third-party name match.
+
+## Run
+```sh
+node scripts/reconcile-ticker-identities.mjs \
+  --master data/reference/ticker-master.json \
+  --directory /path/to/egx-listed-securities.json \
+  --out /path/to/ticker-identity-reconciliation.json
+```
+
+## Status meanings
+- `verified_exact_reuters_and_isin`: exact Reuters code plus syntactically valid EGS ISIN in the official capture. This is a candidate identity match, not yet full share-class certification.
+- `exact_code_missing_valid_isin`: exact code exists but ISIN is absent or malformed; blocked.
+- `ambiguous_duplicate_official_code`: official capture repeats a Reuters code; blocked.
+- `not_in_current_official_directory`: no exact code match; could be delisted, stale, alternate security class or a source alias. Never infer from company name.
+
+Official securities not represented in the imported source master are listed separately in `unlinked_official_reuters_codes`.
+
+## Safety
+This tool does not update the ticker master or open trading eligibility. It creates an auditable reconciliation report only. Before production identity approval, verify ISIN-to-share-class uniqueness, listing status and historical effective dates from official records. The EGX directory currently reports 268 listed stocks; the imported scanner master has 299 source symbols, so counts are not expected to match one-for-one.
