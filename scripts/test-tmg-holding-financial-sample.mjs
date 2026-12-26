@@ -22,7 +22,7 @@ const sourceCodes=[
 "amortized_cost_financial_asset_income_reversal","share_of_associates_profit_reversal",
 "provisions_charge","expected_credit_losses","provisions_no_longer_required",
 "finance_lease_interest","gain_on_sale_fixed_assets_adjustment","foreign_currency_revaluation_difference",
-"adjusted_profit_before_working_capital","change_properties_under_development","change_work_in_process",
+"cash_flow_subtotal_before_working_capital","change_properties_under_development","change_work_in_process",
 "change_inventories","change_trade_and_notes_receivables","change_other_current_assets",
 "change_suppliers_contractors_notes_payable","change_customer_advance_payments",
 "change_other_non_current_liabilities","change_financial_assets_fvtpl",
@@ -31,10 +31,10 @@ const sourceCodes=[
 for(const code of sourceCodes){assert.equal(cashItems[code].source_page,10);assert.equal(cashItems[code].value_state,"value");}
 const adjustmentCodes=sourceCodes.slice(1,14);
 const adjustmentSum=adjustmentCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
-assert.equal(cashItems.profit_before_tax_and_nci.value+adjustmentSum,cashItems.adjusted_profit_before_working_capital.value);
+assert.equal(cashItems.profit_before_tax_and_nci.value+adjustmentSum,cashItems.cash_flow_subtotal_before_working_capital.value);
 const workingCapitalCodes=sourceCodes.slice(15);
 const workingCapitalSum=workingCapitalCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
-assert.equal(cashItems.adjusted_profit_before_working_capital.value+workingCapitalSum,cashItems.cash_from_operations.value);
+assert.equal(cashItems.cash_flow_subtotal_before_working_capital.value+workingCapitalSum,cashItems.cash_from_operations.value);
 assert.equal(cashItems.cash_from_operations.value,8688794247);
 assert.equal(cashItems.capex_outflow,undefined);
 assert.equal(metric("free_cash_flow").status,"unavailable");
