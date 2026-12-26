@@ -58,7 +58,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
    maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,invalidOpenProxyBars:s.dataQuality.invalidOpenProxyBars,flags:s.dataQuality.flags}));
  const stale=audited.filter(s=>s.dataQuality.flags.includes("holding_period_calendar_gap")||s.dataQuality.flags.includes("interbar_calendar_gap")||s.dataQuality.flags.includes("invalid_open_proxy"));
- const extreme=audited.filter(s=>s.dataQuality.flags.includes("extreme_close_to_close_move")||s.dataQuality.flags.includes("extreme_intraday_range")||s.dataQuality.flags.includes("invalid_ohlc_bar"));
+ const extreme=audited.filter(s=>s.dataQuality.flags.includes("extreme_close_to_close_move")||s.dataQuality.flags.includes("extreme_intraday_range")||s.dataQuality.flags.includes("invalid_open_proxy"));
  const flagged=audited.filter(s=>s.dataQuality.flags.length);
  const summarize=items=>{
   const out={};
@@ -73,9 +73,9 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
     if(flag==="interbar_calendar_gap")row.interbarCalendarGap++;
     if(flag==="extreme_close_to_close_move")row.extremeCloseToCloseMove++;
     if(flag==="extreme_intraday_range")row.extremeIntradayRange++;
-    if(flag==="invalid_ohlc_bar")row.invalidOhlcBarSignals++;
+    if(flag==="invalid_open_proxy")row.invalidOpenProxySignals++;
    }
-   row.maxInvalidOhlcBars=Math.max(row.maxInvalidOhlcBars,s.dataQuality.invalidOpenProxyBars||0);
+   row.maxInvalidOpenProxyBars=Math.max(row.maxInvalidOpenProxyBars,s.dataQuality.invalidOpenProxyBars||0);
    row.maxSpanDays=Math.max(row.maxSpanDays,s.dataQuality.spanDays);
    row.maxGapDays=Math.max(row.maxGapDays,s.dataQuality.maxGapDays);
    row.maxAbsoluteDailyCloseMovePct=Math.max(row.maxAbsoluteDailyCloseMovePct,s.dataQuality.maxAbsoluteDailyCloseMovePct||0);
@@ -91,7 +91,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   .map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
    spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
    maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
-   maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,flags:s.dataQuality.flags}));
+   maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,invalidOpenProxyBars:s.dataQuality.invalidOpenProxyBars,flags:s.dataQuality.flags}));
  const diagnosticBreakdown={
   flaggedSignalsByTicker:summarize(flagged),
   flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
@@ -103,7 +103,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
  return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct,requireFinitePositivePreviousCloseProxy:true},
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
-   invalidOhlcBarSignals:count("invalid_ohlc_bar"),anyFlag:flagged.length},
+   invalidOpenProxySignals:count("invalid_open_proxy"),anyFlag:flagged.length},
   variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
    excludeStale:audited.filter(s=>!stale.includes(s)),
    excludeExtreme:audited.filter(s=>!extreme.includes(s)),
