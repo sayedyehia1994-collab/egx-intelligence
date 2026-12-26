@@ -159,6 +159,18 @@
           ]
         },
         {
+          "code": "operating_cash_flow_margin_pct",
+          "value": 2.195568,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
           "code": "free_cash_flow",
           "value": null,
           "status": "unavailable",
@@ -312,6 +324,16 @@
           ]
         },
         {
+          "code": "operating_cash_flow_margin_pct",
+          "value": 13.903151,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
           "code": "free_cash_flow",
           "value": null,
           "status": "unavailable",
@@ -433,6 +455,14 @@
           "comparability_flags": []
         },
         {
+          "code": "operating_cash_flow_margin_pct",
+          "value": 34.617763,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
           "code": "free_cash_flow",
           "value": 1437800803,
           "status": "calculated",
@@ -550,6 +580,14 @@
           "warnings": [
             "material_fair_value_revaluation_gain"
           ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "operating_cash_flow_margin_pct",
+          "value": 67.503319,
+          "status": "calculated",
+          "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []
         },
