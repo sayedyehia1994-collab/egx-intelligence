@@ -20,8 +20,8 @@ function metrics(rows){
   hit3RatePct:r.length?Number((100*rows.filter(x=>x.hit3Pct).length/r.length).toFixed(2)):null,
   p10ReturnPct:r.length?Number(quantile(r,.1).toFixed(4)):null,
   p90ReturnPct:r.length?Number(quantile(r,.9).toFixed(4)):null,
-  worstObservedReturnPct:r.length?Number(Math.min(...r).toFixed(4)):null,
-  bestObservedReturnPct:r.length?Number(Math.max(...r).toFixed(4)):null};
+  worstObservedReturnPct:r.length?Number(r.reduce((m,x)=>Math.min(m,x),Infinity).toFixed(4)):null,
+  bestObservedReturnPct:r.length?Number(r.reduce((m,x)=>Math.max(m,x),-Infinity).toFixed(4)):null};
 }
 function cutoffs(train,factor){const v=train.map(x=>x.features[factor]).filter(finite);return {q60:quantile(v,.6),q80:quantile(v,.8)};}
 function matches(row,rule,cuts){return rule.factors.every(f=>finite(row.features[f])&&row.features[f]>=cuts[f].q60);}
