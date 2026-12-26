@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "status": "not_measured",
+  "dataset": null,
+  "asof": null,
+  "horizons": [],
+  "notice": "No verified historical OHLCV dataset and point-in-time signal log are connected. Do not display fabricated hit rates or returns."
+}
