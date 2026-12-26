@@ -24,6 +24,8 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Test audited financial presentation basis labels
+        run: node scripts/test-audited-financial-presentation.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
