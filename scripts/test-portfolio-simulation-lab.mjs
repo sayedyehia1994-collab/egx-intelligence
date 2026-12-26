@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10);
@@ -31,15 +31,28 @@ assert.equal(quality.flaggedCounts.extremeIntradayRange,1);
 assert.equal(quality.variants.excludeStale.length,1);
 assert.equal(quality.variants.excludeExtreme.length,1);
 assert.equal(quality.variants.excludeStaleAndExtreme.length,1);
+const quarantineEvents=[
+ {id:"Q1",ticker:"SUCE",from:"2026-09-08",to:"2026-12-24"},
+ {id:"Q2",ticker:"WATP",from:"2026-11-30",to:"2026-12-14"}
+];
+const quarantineResult=excludeResearchQuarantine([
+ {ticker:"SUCE",entryDate:"2026-09-07",exitDate:"2026-09-14",path:[{date:"2026-09-07"},{date:"2026-09-14"}]},
+ {ticker:"WATP",entryDate:"2026-11-30",exitDate:"2026-12-07",path:[{date:"2026-11-30"},{date:"2026-12-07"}]},
+ {ticker:"AAA",entryDate:"2026-08-01",exitDate:"2026-08-08",path:[{date:"2026-08-01"},{date:"2026-08-08"}]}
+],quarantineEvents);
+assert.equal(quarantineResult.excludedCount,2);
+assert.equal(quarantineResult.kept.length,1);
+assert.equal(quarantineResult.quarantined[0].eventIds[0],"Q1");
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
 assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
 assert.ok(report.scenarios.every(s=>s.baseline&&s.baseline.validation2023&&s.baseline.previouslyViewedDiagnostic2024to2026));
-assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme));
+assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme&&s.excludeManualResearchQuarantine));
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit&&s.baseline.previouslyViewedDiagnostic2024to2026.concentrationAudit));
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
+assert.equal(report.manualResearchQuarantine.excludedSignals,0);
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.endingEquity<=s.baseline.validation2023.startingCapital||s.baseline.validation2023.tradeCount>0));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.ok(report.limitations.some(x=>x.includes("14 calendar days")));
