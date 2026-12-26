@@ -116,3 +116,11 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added a dedicated **Historical Data Quality / جودة البيانات التاريخية** page showing blocked tickers, historical anomaly cases, last-trade freshness, recent gaps, extreme close moves and intraday ranges. The screener remains intact; quality status and reasons are surfaced rather than silently removing securities.
 - The audit preserves the stock in the screener and reports its quality status and reasons; it does not delete or hide securities.
 - The audit is research-only and cannot certify corporate actions, licensing, point-in-time universe coverage or model performance. A clean technical series is labelled as such but remains review-only until those separate foundations are verified.
+
+
+## Historical anomaly quarantine and event-aware backtest sensitivity — 2026-12-26
+- Investigated two extreme observations directly in the full daily chart series. SUCE has a 2026-09-09 +608.16% close after a long trading gap; its market announcement states that from 2026-09-08 it was moved to the automated order-acceptance system for unlisted securities for three months. This is a different trading regime and must not be mixed into ordinary continuous-trading tests without separate validation.
+- WATP has a 2026-11-30 close jump from EGP 24.15 to EGP 180 (+645.34%), with a high of EGP 250 and low of EGP 24.16, followed by a close of EGP 71.11 on 2026-12-02 and EGP 40 on 2026-12-14. No official corporate-action explanation was confirmed in this review; this remains an unexplained price discontinuity, not a declared data error.
+- Added `data/reference/research-exclusion-events.json` with the ticker/date windows, classifications, evidence URLs, and uncertainty notes.
+- Portfolio simulation now emits an additional `excludeManualResearchQuarantine` sensitivity variant. It excludes a simulated trade if any bar in its entry-to-exit path overlaps a flagged event window. Original raw data is preserved and the baseline result is not overwritten.
+- This is a research quarantine, not an official adjusted-price series. It does not certify corporate actions or justify production trading.
