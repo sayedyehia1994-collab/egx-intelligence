@@ -113,7 +113,7 @@ jobs:
       - name: Test portfolio simulation lab
         run: node scripts/test-portfolio-simulation-lab.mjs
       - name: Run full-universe capital-constrained portfolio simulation
-        run: node scripts/portfolio-simulation-lab.mjs --input-dir legacy-data --out /tmp/egx-portfolio-simulation.json
+        run: node scripts/portfolio-simulation-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-portfolio-simulation.json
       - name: Upload portfolio simulation report
         uses: actions/upload-artifact@v4
         with:
