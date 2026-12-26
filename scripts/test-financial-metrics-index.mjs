@@ -21,7 +21,7 @@ assert.ok(metric(committed.records.ETRS,"free_cash_flow").warnings.includes("cap
 assert.ok(metric(committed.records.ETRS,"net_margin_pct").warnings.includes("non_recurring_bargain_purchase_gain"));
 assert.equal(metric(committed.records.TMGH,"operating_margin_pct").value,38.001862);
 assert.ok(metric(committed.records.TMGH,"operating_margin_pct").warnings.includes("material_fair_value_revaluation_gain"));
-assert.equal(metric(committed.records.TMGH,"current_ratio").comparability_warning,true);
+assert.equal(metric(committed.records.TMGH,"current_ratio").comparability_warning,true);assert.equal(metric(committed.records.TMGH,"return_on_assets_pct").value,4.599973);assert.equal(metric(committed.records.TMGH,"return_on_equity_pct").value,19.152803);assert.ok(metric(committed.records.TMGH,"return_on_assets_pct").warnings.includes("net_profit_includes_non_controlling_interest"));
 assert.equal(metric(committed.records.FWRY,"gross_margin_pct").value,68.888136);
 assert.equal(metric(committed.records.FWRY,"free_cash_flow").value,1437800803);
 assert.equal(metric(committed.records.FWRY,"return_on_assets_pct").value,17.923408);
