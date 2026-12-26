@@ -9,7 +9,7 @@ assert.equal(built.rows[0].entryDate,bars[201].date);
 assert.equal(built.rows[0].exitDate,bars[206].date);
 const report=runFactorStudy(index,{T:doc});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
-assert.equal(report.factors.length,12);
+assert.equal(report.factors.length,12);\nassert.ok(report.baseline.holdoutNonOverlapping.n>0);\nassert.ok(report.factors.every(x=>x.holdoutNonOverlapping.overall.n>0));
 assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
