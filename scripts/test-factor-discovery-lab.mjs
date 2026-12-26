@@ -17,7 +17,8 @@ const sparseDoc={i:sparseBars.map((_,i)=>i),o:sparseBars.map(x=>x.open),h:sparse
 const sparse=buildObservations(sparseIndex,{SPARSE:sparseDoc});
 assert.equal(sparse.rows[0].lookbackQuality.core20BarWindow.maxInterbarGapDays,10);
 assert.equal(sparse.rows[0].lookbackQuality.core20BarWindow.calendarSpanDays,200);
-assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.calendarSpanDays,2000);
+assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.windowBars,200);
+assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.calendarSpanDays,1990);
 assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days>0);
 const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
 assert.equal(empty.audit.featureLookbackQuality.observations,0);
