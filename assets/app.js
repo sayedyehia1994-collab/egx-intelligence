@@ -7,7 +7,9 @@ const DATA_FILES = {
   fundamentals: "./data/legacy-snapshot/fundamentals.json",
   levels: "./data/legacy-snapshot/levels.json",
   probability: "./data/legacy-snapshot/probability.json",
-  tickerMaster: "./data/reference/ticker-master.json"
+  tickerMaster: "./data/reference/ticker-master.json",
+  news: "./data/news-feed.json",
+  backtest: "./data/backtest-results.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -178,7 +180,20 @@ function decisionRadar(){
  section("بوابة منع الدخول",'<div class="section-body"><ul class="list-clean"><li><span>حداثة البيانات وهوية السهم</span><b>تحقق إلزامي</b></li><li><span>تغطية الأدلة الفنية</span><b>75% على الأقل</b></li><li><span>نموذج أفق معاير</span><b>مطلوب</b></li><li><span>العائد الصافي المتوقع</span><b>موجب</b></li><li><span>مخاطر الخسارة</span><b>ضمن حدود معتمدة</b></li></ul></div>')+'</div>'+
  '<div class="note-box" style="margin-top:14px">لن يتم استبعاد سهم جيد لمجرد أن فرصته تحتاج وقتًا أطول. سيُقارن كل سهم عبر الآفاق الزمنية المختلفة، ويُفضّل الأفق الذي يقدم أفضل عائد صافٍ متوقع مقابل المخاطرة، بعد اجتياز الاختبارات الإحصائية. لا توجد حتى الآن بيانات كافية لاعتماد هذه الاحتمالات في الإنتاج.</div>';
 }
-function methodology(){
+function performance(){
+ const d=state.data.backtest||{};
+ const measured=d.status==="validated"&&Array.isArray(d.horizons)?d.horizons:[];
+ const rows=measured.map(h=>'<tr><td>'+esc(h.label||h.id)+'</td><td>'+fmt(h.sampleSize,0)+'</td><td>'+pct(h.positiveReturnRatePct)+'</td><td>'+pct(h.averagePriceReturnPct)+'</td><td>'+pct(h.stopFirstRatePct)+'</td></tr>');
+ return pageHead("TRACK RECORD","قياس أداء المنصة","سجل قابل للمراجعة لكل ترشيح سابق: هل تحقق الصعود فعلًا؟ وما العائد السعري والمخاطر؟","حالة القياس: "+(d.status==="validated"?"معتمد":"غير مقاس"))+
+ '<div class="grid stats-grid">'+stat("حجم العينة",measured.length?fmt(measured.reduce((s,h)=>s+(Number(h.sampleSize)||0),0),0):"—","لا توجد عينة إنتاج معتمدة")+
+ stat("نسبة النجاح","—","لن تُحسب قبل اختبار تاريخي موثق")+
+ stat("متوسط العائد السعري","—","عائد سعري قبل الرسوم")+
+ stat("احتمال الوقف أولًا","—","يقاس من بيانات OHLCV بعد التحقق")+'</div>'+
+ section("نتائج الاختبار حسب الأفق",table(["الأفق","عدد الحالات","نسبة العائد الإيجابي","متوسط العائد السعري","الوقف قبل الهدف"],rows.length?rows:['<tr><td colspan="5" class="empty">لا توجد نتائج تاريخية معتمدة بعد.</td></tr>']),"يُعرض فقط ما اجتاز بوابة التحقق")+
+ '<div class="grid two-col" style="margin-top:14px">'+section("قواعد القياس",'<div class="section-body"><ul class="list-clean"><li><span>الدخول</span><b>افتتاح الجلسة التالية للإشارة</b></li><li><span>العائد</span><b>سعري فقط قبل الرسوم</b></li><li><span>العمولات ورسوم المنصات</span><b>لا تُخصم</b></li><li><span>الهدف والوقف في الشمعة نفسها</span><b>يُحسب الوقف أولًا</b></li><li><span>التقييم</span><b>Walk-forward خارج العينة</b></li></ul></div>')+
+ section("بوابة اعتماد الأداء",'<div class="section-body"><div class="note-box warn">لا توجد حاليًا قاعدة OHLCV تاريخية موحدة ومعتمدة موصولة بالمحرك الجديد. لذلك لا نعرض نسبة نجاح أو عائدًا تقديريًا. يلزم توثيق هوية السهم، تعديلات الشركات، توقيت الإشارة، وعدم استخدام بيانات مستقبلية.</div></div>')+'</div>';
+}
+\nfunction methodology(){
  const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
  '<div class="grid two-col">'+section("سجل البيانات المستوردة",'<div class="section-body"><div class="metric-list">'+
@@ -192,8 +207,8 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,news:()=>window.EGXNewsDesk.render(state.data.news),performance,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
