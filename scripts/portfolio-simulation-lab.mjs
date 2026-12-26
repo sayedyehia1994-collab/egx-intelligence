@@ -103,7 +103,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
   invalidOpenProxySignalsByTicker:summarize(invalidProxySignals),
   invalidOpenProxySignalsBySignalYear:Object.entries(invalidProxyByYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
-  invalidOpenProxySamples,
+  invalidOpenProxySamples:invalidProxySamples,
   topLongestHoldingPeriods:top("spanDays"),
   topLargestInterbarGaps:top("maxGapDays"),
   topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
