@@ -69,3 +69,10 @@ Excursion analysis measures subsequent maximum favorable excursion (MFE) and max
 ## Decision
 
 **Research only. No candidate is approved as a BUY signal, production forecast, or live portfolio rule.** Keep lookback quality diagnostic-only. Before adoption, require a new pre-registered study with a genuinely untouched time period, point-in-time ticker universe, verified corporate-action-adjusted total-return data, realistic fills and liquidity/cost modeling, benchmark comparison, and multiple-testing controls.
+
+
+## Corporate-action reconciliation gate
+
+The latest corporate-action register contains five mapped EGX events as of 2026-11-30: two stock dividends, one rights issue, one stock split and one unclassified capital increase. All five have corresponding price series and 20 diagnostic anchor windows were generated. However, **zero events are adjustment-ready**. The vendor raw-versus-adjusted price basis remains unknown, automatic price adjustment remains disabled, and trading use remains blocked pending primary circulars, confirmed ex-dates/effective dates and ratios, vendor-basis evidence, and independent price-series reconciliation.
+
+Close-to-close price ratios around the reported dates are diagnostic only. They cannot establish the event's true ex-date or prove whether a vendor series is raw or adjusted. The audit intentionally changes no historical prices. This is a material unresolved limitation for return calculations, factor research and portfolio backtests.
