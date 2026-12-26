@@ -35,8 +35,23 @@ assert.equal(qualityCleanResult.dataQualityTechnicalStatus,"pass");
 assert.equal(qualityCleanResult.dataQualityEligible,false,"unverified corporate-action basis must keep the gate closed");
 assert.ok(qualityCleanResult.tradeEligibilityReasons.some(x=>x.includes("الإجراءات الرأسمالية")));
 assert.equal(verifiedResult.tradable,false,"verified identity alone must not open the trade gate without a validated profitable horizon model");
-assert.ok(verifiedResult.tradeEligibilityReasons.includes("لا يوجد نموذج أفق زمني معاير يثبت أفضلية ربح صافية"));
+assert.ok(verifiedResult.tradeEligibilityReasons.includes("لا يوجد نموذج أفق زمني معاير يثبت أفضلية عائد سعري إجمالي موجب"));
 assert.equal(verifiedResult.horizonForecasts.length,5);
 assert.ok(verifiedResult.horizonForecasts.every(h=>h.status==="not_calibrated"&&h.probabilityPositiveReturnPct===null));
+
+
+// A positive gross price-return expectancy is the required forecast gate.
+const cleanQuality = {global:{corporateActionBasisVerified:true},tickers:{TEST:{status:"pass",technicalStatus:"pass",reasons:[]}}};
+const grossForecast = {TEST:{swing:{status:"validated",grossExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
+const [grossApproved] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality);
+assert.equal(grossApproved.horizonForecasts[0].status,"validated");
+assert.equal(grossApproved.horizonForecasts[0].grossExpectancyPct,0.5);
+assert.equal(grossApproved.tradable,true,"positive validated gross expectancy plus all other gates should pass");
+
+// A net-only legacy field must not silently satisfy the explicitly gross-return gate.
+const netOnlyForecast = {TEST:{swing:{status:"validated",netExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
+const [netOnlyBlocked] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,netOnlyForecast,cleanQuality);
+assert.equal(netOnlyBlocked.horizonForecasts[0].status,"not_calibrated");
+assert.equal(netOnlyBlocked.tradable,false);
 
 console.log("Decision engine contract PASS: explainable score, multi-horizon forecast separation, and profit-first conservative trade gate.");
