@@ -190,3 +190,7 @@ jobs:
         run: git diff --exit-code -- data/reference/ticker-master.json
       - name: Test conservative ticker master
         run: node scripts/test-ticker-master.mjs
+      - name: Check ticker identity reconciliation
+        run: node --check scripts/reconcile-ticker-identities.mjs
+      - name: Test ticker identity reconciliation
+        run: node scripts/test-ticker-identity-reconciliation.mjs
