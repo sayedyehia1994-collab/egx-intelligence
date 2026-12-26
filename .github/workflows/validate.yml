@@ -28,6 +28,10 @@ jobs:
         run: node --check assets/news-desk.js
       - name: Test historical backtest engine
         run: node scripts/test-backtest-engine.mjs
+      - name: Check historical data runner
+        run: node --check scripts/run-historical-backtest.mjs
+      - name: Test historical data runner
+        run: node scripts/test-historical-backtest.mjs
       - name: Check market intelligence JavaScript
         run: node --check assets/market-intelligence.js
       - name: Test market intelligence contract
