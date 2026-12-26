@@ -100,7 +100,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
   topLargestIntradayRanges:top("maxIntradayRangePct")
  };
- return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct},
+ return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct,requireValidOhlcEnvelope:true},
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
    invalidOhlcBarSignals:count("invalid_ohlc_bar"),anyFlag:flagged.length},
