@@ -10,10 +10,12 @@
     {id:"position",label:"ممتد",range:"3–6 أشهر"},
     {id:"long",label:"طويل",range:"أكثر من 6 أشهر"}
   ];
-  function evaluate(rows,signals,levels,status,tickerMaster,forecastRegistry){
+  function evaluate(rows,signals,levels,status,tickerMaster,forecastRegistry,dataQualityRegistry){
     const liquid=rows.map(r=>num(r.turnover)).filter(v=>v!==null).sort((a,b)=>a-b);
     const p60=liquid.length?liquid[Math.floor((liquid.length-1)*.60)]:null;
     const freshnessOk=Boolean(status?.freshness?.ok===true && status?.last_attempt_status==="success");
+    const qualityTickers=dataQualityRegistry?.tickers||{};
+    const corporateActionBasisVerified=dataQualityRegistry?.global?.corporateActionBasisVerified===true;
     const identityByTicker=new Map((tickerMaster?.instruments||[]).map(x=>[x.source_ticker,x]));
     return rows.map(r=>{
       const t=r.ticker, s=signals?.tickers?.[t]||{}, l=levels?.tickers?.[t]||{};
@@ -47,6 +49,10 @@
       const missing=[price,s20,s50,s200,rsi,adx,relvol,turnover].filter(v=>v===null).length;
       const evidence=clamp(Math.round((1-missing/8)*100),0,100);
       const identity=identityByTicker.get(t);
+      const dataQuality=qualityTickers[t]||null;
+      const dataQualityTechnicalStatus=dataQuality?.technicalStatus||"unavailable";
+      const dataQualityReasons=Array.isArray(dataQuality?.reasons)?dataQuality.reasons:[];
+      const dataQualityEligible=Boolean(dataQualityTechnicalStatus==="pass"&&corporateActionBasisVerified);
       const identityVerified=Boolean(identity?.identity_status==="verified" && identity?.canonical_instrument_id);
       const forecasts=forecastRegistry?.[t]||{};
       const horizonForecasts=HORIZONS.map(h=>{
@@ -56,15 +62,19 @@
       });
       const forecastGate=horizonForecasts.some(h=>h.status==="validated");
       const tradeEligibilityReasons=[];
+      if(!dataQuality)tradeEligibilityReasons.push("تدقيق جودة السجل التاريخي غير متاح لهذا السهم");
+      else if(dataQualityTechnicalStatus!=="pass")tradeEligibilityReasons.push(dataQualityTechnicalStatus==="blocked"?"بوابة جودة البيانات أوقفت السهم بسبب مشكلة في السلسلة التاريخية":"السلسلة التاريخية تحتاج مراجعة قبل اعتمادها");
+      if(dataQualityReasons.length)dataQualityReasons.slice(0,3).forEach(reason=>tradeEligibilityReasons.push("جودة البيانات: "+reason));
+      if(!corporateActionBasisVerified)tradeEligibilityReasons.push("أساس تعديل الأسعار والإجراءات الرأسمالية غير معتمد بعد");
       if(!freshnessOk)tradeEligibilityReasons.push("البيانات غير مؤكدة الحداثة");
       if(!identityVerified)tradeEligibilityReasons.push("هوية السهم غير معتمدة");
       if(evidence<75)tradeEligibilityReasons.push("تغطية الأدلة أقل من 75%");
       if(score<70)tradeEligibilityReasons.push("قوة الإعداد الفني أقل من الحد الأدنى");
       if(risks.length)tradeEligibilityReasons.push("توجد مخاطر فنية مسجلة");
       if(!forecastGate)tradeEligibilityReasons.push("لا يوجد نموذج أفق زمني معاير يثبت أفضلية ربح صافية");
-      const tradable=Boolean(freshnessOk&&identityVerified&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
+      const tradable=Boolean(freshnessOk&&identityVerified&&dataQualityEligible&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
       const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
-      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
+      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,dataQualityStatus:dataQuality?.status||"unavailable",dataQualityTechnicalStatus,dataQualityReasons,dataQualityEligible,corporateActionBasisVerified,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
     }).sort((a,b)=>b.score-a.score||((b.turnover||0)-(a.turnover||0)));
   }
   global.EGXDecisionEngine={evaluate};
