@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10);
@@ -45,6 +45,20 @@ const quarantineResult=excludeResearchQuarantine([
 assert.equal(quarantineResult.excludedCount,2);
 assert.equal(quarantineResult.kept.length,1);
 assert.equal(quarantineResult.quarantined[0].eventIds[0],"Q1");
+const delistingEvents=[
+ {id:"NCGC-delist",ticker:"NCGC",from:"2021-06-11",to:"2026-12-24",classification:"reported_final_delisting"},
+ {id:"SMPP-delist",ticker:"SMPP",from:"2021-12-09",to:"2026-12-24",classification:"reported_final_delisting"}
+];
+const delistingSignals=[
+ {ticker:"NCGC",entryDate:"2022-04-18",exitDate:"2022-04-25",path:[{date:"2022-04-18"},{date:"2022-04-25"}]},
+ {ticker:"SMPP",entryDate:"2022-05-30",exitDate:"2022-06-06",path:[{date:"2022-05-30"},{date:"2022-06-06"}]},
+ {ticker:"AAA",entryDate:"2022-05-30",exitDate:"2022-06-06",path:[{date:"2022-05-30"},{date:"2022-06-06"}]}
+];
+const listingFiltered=applyListingStatusExclusions({rawUnscreened:delistingSignals,baseline:delistingSignals,excludeStale:delistingSignals,excludeExtreme:delistingSignals,excludeStaleAndExtreme:delistingSignals},delistingEvents);
+assert.equal(listingFiltered.variants.rawUnscreened.length,3,"raw diagnostic must remain available");
+assert.equal(listingFiltered.variants.baseline.length,1,"post-delisting EGX bars must be excluded from the primary baseline");
+assert.equal(listingFiltered.audit.excludedCount,2);
+assert.equal(listingFiltered.audit.quarantined.length,2);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
@@ -54,6 +68,7 @@ assert.ok(report.scenarios.every(s=>s.baseline&&s.rawUnscreened&&s.baseline.vali
 assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme&&s.excludeFlaggedEventWindows));
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit&&s.baseline.previouslyViewedDiagnostic2024to2026.concentrationAudit));
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
+assert.ok(report.listingStatusAudit&&report.listingStatusAudit.excludedSignals===0);
 assert.equal(report.flaggedEventWindowSensitivity.excludedSignals,0);
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.endingEquity<=s.baseline.validation2023.startingCapital||s.baseline.validation2023.tradeCount>0));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
