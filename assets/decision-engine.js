@@ -57,8 +57,8 @@
       const forecasts=forecastRegistry?.[t]||{};
       const horizonForecasts=HORIZONS.map(h=>{
         const f=forecasts[h.id]||{};
-        const calibrated=Boolean(f.status==="validated"&&num(f.netExpectancyPct)!==null&&f.netExpectancyPct>0&&num(f.stopFirstProbabilityPct)!==null&&num(f.probabilityPositiveReturnPct)!==null);
-        return {id:h.id,label:h.label,range:h.range,status:calibrated?"validated":"not_calibrated",probabilityPositiveReturnPct:calibrated?num(f.probabilityPositiveReturnPct):null,netExpectancyPct:calibrated?num(f.netExpectancyPct):null,stopFirstProbabilityPct:calibrated?num(f.stopFirstProbabilityPct):null};
+        const calibrated=Boolean(f.status==="validated"&&num(f.grossExpectancyPct)!==null&&f.grossExpectancyPct>0&&num(f.stopFirstProbabilityPct)!==null&&num(f.probabilityPositiveReturnPct)!==null);
+        return {id:h.id,label:h.label,range:h.range,status:calibrated?"validated":"not_calibrated",probabilityPositiveReturnPct:calibrated?num(f.probabilityPositiveReturnPct):null,grossExpectancyPct:calibrated?num(f.grossExpectancyPct):null,stopFirstProbabilityPct:calibrated?num(f.stopFirstProbabilityPct):null};
       });
       const forecastGate=horizonForecasts.some(h=>h.status==="validated");
       const tradeEligibilityReasons=[];
@@ -71,7 +71,7 @@
       if(evidence<75)tradeEligibilityReasons.push("تغطية الأدلة أقل من 75%");
       if(score<70)tradeEligibilityReasons.push("قوة الإعداد الفني أقل من الحد الأدنى");
       if(risks.length)tradeEligibilityReasons.push("توجد مخاطر فنية مسجلة");
-      if(!forecastGate)tradeEligibilityReasons.push("لا يوجد نموذج أفق زمني معاير يثبت أفضلية ربح صافية");
+      if(!forecastGate)tradeEligibilityReasons.push("لا يوجد نموذج أفق زمني معاير يثبت أفضلية عائد سعري إجمالي موجب");
       const tradable=Boolean(freshnessOk&&identityVerified&&dataQualityEligible&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
       const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
       return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,dataQualityStatus:dataQuality?.status||"unavailable",dataQualityTechnicalStatus,dataQualityReasons,dataQualityEligible,corporateActionBasisVerified,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
