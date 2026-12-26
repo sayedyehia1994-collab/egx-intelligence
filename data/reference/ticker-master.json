@@ -1,0 +1,4501 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Conservative source-symbol registry. This file does not assert official EGX identity or infer aliases.",
+  "generated_from": "data/legacy-snapshot/screener.json",
+  "snapshot_session": "2026-12-24",
+  "source_market": "egypt",
+  "record_count": 299,
+  "identity_policy": {
+    "canonical_ids": "null until reconciled against authoritative identifiers such as EGX instrument code or ISIN",
+    "aliases": "empty unless independently verified",
+    "duplicate_names": "never merge instruments by display-name similarity",
+    "trading_gate": "source_symbol_unverified is not sufficient by itself for automated trade decisions"
+  },
+  "instruments": [
+    {
+      "source_ticker": "AALR",
+      "source_name": "General Co. for Land Reclamation Development & Reconstruction",
+      "source_name_ar": "العامة لاستصلاح الأراضي والتنمية والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ABUK",
+      "source_name": "Abou Kir Fertilizers & Chemical Industries Co.",
+      "source_name_ar": "أبو قير للأسمدة والصناعات الكيماوية",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ACAMD",
+      "source_name": "Arab Co. for Asset Management & Development",
+      "source_name_ar": "العربية لإدارة وتطوير الأصول",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ACAP",
+      "source_name": "A Capital Holding",
+      "source_name_ar": "إيه كابيتال القابضة",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ACFR",
+      "source_name": "Alexandria Company For Refractories",
+      "source_name_ar": null,
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ACGC",
+      "source_name": "Arab Cotton Ginning Co.",
+      "source_name_ar": "العربية لحليج وتجارة الأقطان",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ACTF",
+      "source_name": "Act Financial",
+      "source_name_ar": "أكت فاينانشال للاستشارات",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ADCI",
+      "source_name": "Arab Pharmaceuticals",
+      "source_name_ar": "العربية للأدوية والصناعات الكيماوية (أدكو)",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ADIB",
+      "source_name": "Abu Dhabi Islamic Bank-Egypt",
+      "source_name_ar": "مصرف أبوظبي الإسلامي - مصر",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ADPC",
+      "source_name": "Arab Dairy Products Co. Arab Dairy - Panda",
+      "source_name_ar": "العربية لمنتجات الألبان (آراب ديري - باندا)",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ADRI",
+      "source_name": "Arab Development & Real Estate Investment",
+      "source_name_ar": "العربية للتنمية والاستثمار العقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AFDI",
+      "source_name": "Alahly For Development & Investment",
+      "source_name_ar": "الأهلي للتنمية والاستثمار",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AFMC",
+      "source_name": "Alexandria Flour Mills Co.",
+      "source_name_ar": "مطاحن ومخابز الإسكندرية",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AIDC",
+      "source_name": "Arabia for Investment and Development",
+      "source_name_ar": "العربية للاستثمار والتنمية",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AIFI",
+      "source_name": "Atlas for Investment & Food Industries SAE",
+      "source_name_ar": "أطلس للاستثمار والصناعات الغذائية",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AIH",
+      "source_name": "Arabia Investments Holding SAE",
+      "source_name_ar": "أرابيا إنفستمنتس هولدنج",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AJWA",
+      "source_name": "Ajwa for Food Industries Co. Egypt",
+      "source_name_ar": "أجواء للصناعات الغذائية - مصر",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ALCN",
+      "source_name": "Alexandria Containers & Goods",
+      "source_name_ar": "الإسكندرية لتداول الحاويات والبضائع",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ALEX",
+      "source_name": "Alexandria Cement Co.",
+      "source_name_ar": "أسمنت الإسكندرية (بورتلاند)",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ALUM",
+      "source_name": "Arab Aluminum Co. SAE",
+      "source_name_ar": "الألومنيوم العربية",
+      "sector": "Non-Energy Minerals",
+      "industry": "Aluminum",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ALXD",
+      "source_name": "Alexandria For Investment and Urban Development",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMER",
+      "source_name": "Amer Group Holding",
+      "source_name_ar": "مجموعة عامر القابضة (عامر جروب)",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMES",
+      "source_name": "Alexandria New Medical Center Co.",
+      "source_name_ar": "الإسكندرية للخدمات الطبية (المركز الطبي الجديد)",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMIA",
+      "source_name": "Arab Moltaqa Investments Company",
+      "source_name_ar": "العربية للملتقى الاستثماري",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMII",
+      "source_name": "Arabian Metal Industries and Industrial Investments",
+      "source_name_ar": "العربية للصناعات المعدنية",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMOC",
+      "source_name": "Alexandria Mineral Oils Co.",
+      "source_name_ar": "الإسكندرية للزيوت المعدنية - أموك",
+      "sector": "Energy Minerals",
+      "industry": "Oil Refining/Marketing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AMPI",
+      "source_name": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+      "source_name_ar": "المؤشر للبرمجيات ونظم المعلومات (المؤشر باي)",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ANCC",
+      "source_name": "ALNAHDA Industrial Co.",
+      "source_name_ar": null,
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "APPC",
+      "source_name": "Advanced Pharmaceutical Packaging Co.",
+      "source_name_ar": "المتطورة للتغليف الدوائي",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "APPF",
+      "source_name": "Alamal Alsharif for Plastics",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "APSW",
+      "source_name": "Arab Polvara Spinning & Weaving Co.",
+      "source_name_ar": "يونيراب بولفارا للغزل والنسيج",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ARAB",
+      "source_name": "Arab Developers Holding",
+      "source_name_ar": "المطورون العرب القابضة",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ARCC",
+      "source_name": "Arabian Cement Company",
+      "source_name_ar": "العربية للأسمنت",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AREH",
+      "source_name": "Egyptian Real Estate Group",
+      "source_name_ar": "المجموعة المصرية العقارية",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ASCM",
+      "source_name": "ASEC Co. for Mining",
+      "source_name_ar": "أسكوم للتعدين",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ASPI",
+      "source_name": "Aspire Capital Holding for Financial Investments",
+      "source_name_ar": "أسباير كابيتال القابضة للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ATLC",
+      "source_name": "Al Tawfeek Leasing Company-A.T.LEASE",
+      "source_name_ar": "التوفيق للتأجير التمويلي (",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ATQA",
+      "source_name": "Misr National Steel",
+      "source_name_ar": "شركة مصر الوطنية للصلب - عتاقة",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "AXPH",
+      "source_name": "Alexandria Company for Pharmaceuticals and Chemical Industries",
+      "source_name_ar": "الإسكندرية للأدوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BIDI",
+      "source_name": "El Badr Investment and Development - BID",
+      "source_name_ar": "بي اي دي – البدر للاستثمار والتنمية",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BIGP",
+      "source_name": "ElBarbary Investment Group",
+      "source_name_ar": "مجموعة البربري للاستثمار",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BINV",
+      "source_name": "B Investments Holding SAE",
+      "source_name_ar": "بي إنفستمنتس القابضة",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BIOC",
+      "source_name": "GlaxoSmithKline S.A.E.",
+      "source_name_ar": "جلاكسو سميثكلاين - مصر",
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BONY",
+      "source_name": "Bonyan for Development and Trade",
+      "source_name_ar": "بنيان للتنمية والتجارة",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BQDC",
+      "source_name": "Banque du Caire",
+      "source_name_ar": null,
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "BTFH",
+      "source_name": "Beltone Holding",
+      "source_name_ar": "بلتون المالية القابضة",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CAED",
+      "source_name": "Cairo Educational Services",
+      "source_name_ar": "القاهرة للأدوية والصناعات الكيماوية",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CANA",
+      "source_name": "Suez Canal Bank SAE",
+      "source_name_ar": "بنك قناة السويس",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CCAP",
+      "source_name": "QALA For Financial Investments",
+      "source_name_ar": "شركة القلعة للاستشارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CCRS",
+      "source_name": "Gulf Canadian Real Estate Investment Co.",
+      "source_name_ar": "الخليجية الكندية للاستثمار العقاري العربي",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CEFM",
+      "source_name": "Middle Egypt Flour Mills",
+      "source_name_ar": "مطاحن وسط وغرب الدلتا",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CERA",
+      "source_name": "Arab Ceramic Co. - Ceramica Remas",
+      "source_name_ar": "العامة لمنتجات الخزف والصيني (شيني)",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CFGH",
+      "source_name": "Concrete Fashion Group for Commercial and Industrial Investments S.A.E",
+      "source_name_ar": "كونكريت فاشون جروب للاستثمارات الصناعية",
+      "sector": "Retail Trade",
+      "industry": "Apparel/Footwear Retail",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CICH",
+      "source_name": "CI Capital Holding for Financial Investments",
+      "source_name_ar": "سي آي كابيتال القابضة للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CID",
+      "source_name": "Chemical Development Industries (CID)",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CIEB",
+      "source_name": "Credit Agricole Egypt",
+      "source_name_ar": "بنك كريدي أجريكول مصر",
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CIRA",
+      "source_name": "Cairo For Investment And Real Estate Developments -CIRA Education",
+      "source_name_ar": "القاهرة للخدمات التعليمية (سيرا للتعليم)",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CLHO",
+      "source_name": "Cleopatra Hospital Company",
+      "source_name_ar": "مستشفى كليوباترا",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CNFN",
+      "source_name": "Contact Financial Holding SAE",
+      "source_name_ar": "كونتكت المالية القابضة",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "COMI",
+      "source_name": "Commercial International Bank - Egypt (CIB) S.A.E.",
+      "source_name_ar": "البنك التجاري الدولي - مصر",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "COPR",
+      "source_name": "Cooper for Commercial Investment & Real Estate Development",
+      "source_name_ar": "الشركة العامة للصناعات المعدنية والنحاس",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "COSG",
+      "source_name": "Cairo Oils & Soap",
+      "source_name_ar": "القاهرة للخدمات التعليمية",
+      "sector": "Consumer Non-Durables",
+      "industry": "Household/Personal Care",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CPCI",
+      "source_name": "Kahira Pharmaceuticals & Chemical Industries Co.",
+      "source_name_ar": "القاهرة للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CPME",
+      "source_name": "Catalyst Partners Middle East",
+      "source_name_ar": "كفر الزيات للمبيدات والكيماويات",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CRST",
+      "source_name": "Creast Mark For Contracting And Real Estate Development",
+      "source_name_ar": "كريست مارك للمقاولات والتطوير العقاري",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "CSAG",
+      "source_name": "Canal Shipping Agencies Co.",
+      "source_name_ar": "القناة للتوكيلات الملاحية",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DAPH",
+      "source_name": "Development & Engineering Consultants",
+      "source_name_ar": "الدلتا للتأمين",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DCCC",
+      "source_name": "Damietta Container and Cargo Handling",
+      "source_name_ar": null,
+      "sector": "Transportation",
+      "industry": "Marine Shipping",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DCRC",
+      "source_name": "Delta Construction & Rebuilding Co.",
+      "source_name_ar": "الدلتا للإنشاء والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DEIN",
+      "source_name": "Delta Insurance",
+      "source_name_ar": "دلتا للتأمين",
+      "sector": "Finance",
+      "industry": "Property/Casualty Insurance",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DGTZ",
+      "source_name": "Digitize for Investment And Technology",
+      "source_name_ar": "ديجيتيز للاستثمار والتكنولوجيا",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DOMT",
+      "source_name": "Arabian Food Industries Co.",
+      "source_name_ar": "الصناعات الغذائية العربية - دومتي",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DSCW",
+      "source_name": "Dice Sports & Casual Wear Manufacturers SAE",
+      "source_name_ar": "دايس للملابس الجاهزة",
+      "sector": "Consumer Non-Durables",
+      "industry": "Apparel/Footwear",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "DTPP",
+      "source_name": "Delta for Printing & Packaging",
+      "source_name_ar": "الدلتا للطباعة والتغليف",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EALR",
+      "source_name": "El Arabia for Land Reclamation",
+      "source_name_ar": "العربية لاستصلاح الأراضي",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EASB",
+      "source_name": "Egyptian Arabian Company for Securities Brokerage EAC",
+      "source_name_ar": "المصرية العربية للوساطة في الأوراق المالية (ثمار)",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EAST",
+      "source_name": "Eastern Company",
+      "source_name_ar": "الشركة الشرقية - إيسترن كومباني",
+      "sector": "Consumer Non-Durables",
+      "industry": "Tobacco",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EBSC",
+      "source_name": "Osool ESB Securities Brokerage",
+      "source_name_ar": "أصول للوساطة في الأوراق المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ECAP",
+      "source_name": "El Ezz Ceramics & Porcelain Co. (Gemma)",
+      "source_name_ar": "العز للسيراميك والبورسلين (الجوهرة)",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EDFM",
+      "source_name": "East Delta Flour Mills Co.",
+      "source_name_ar": "مطاحن شرق الدلتا",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EEII",
+      "source_name": "El Arabia Engineering Industries",
+      "source_name_ar": "العربية للصناعات الهندسية",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Components",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EEP",
+      "source_name": "Egypt Education Platform - EEP",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EFAC",
+      "source_name": "Egyptian Ferro All Egp10",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EFIC",
+      "source_name": "Egyptian Financial & Industrial Co.",
+      "source_name_ar": "المالية والصناعية المصرية",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EFID",
+      "source_name": "Edita Food Industries SAE",
+      "source_name_ar": "إيديتا للصناعات الغذائية",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EFIH",
+      "source_name": "e-finance for Digital and Financial Investments S.A.E.",
+      "source_name_ar": "إي فاينانس للاستثمارات المالية والرقمية",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGAL",
+      "source_name": "Egypt Aluminum",
+      "source_name_ar": "مصر للألومنيوم",
+      "sector": "Non-Energy Minerals",
+      "industry": "Aluminum",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGAS",
+      "source_name": "Egypt Gas Co.",
+      "source_name_ar": "غاز مصر",
+      "sector": "Utilities",
+      "industry": "Gas Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGBE",
+      "source_name": "Egyptian Gulf Bank",
+      "source_name_ar": "البنك المصري الخليجي (",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGCH",
+      "source_name": "Egyptian Chemical Industries",
+      "source_name_ar": "الصناعات الكيماوية المصرية (كيما)",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGOTH",
+      "source_name": "El Masreyah Touris Egp100",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGREF",
+      "source_name": "Egyptians Real Estate Fund",
+      "source_name_ar": "صندوق المصريين للاستثمار العقاري",
+      "sector": "Miscellaneous",
+      "industry": "Investment Trusts/Mutual Funds",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS30AJ1C016-EGP",
+      "source_name": "International Dry Ice Co.",
+      "source_name_ar": null,
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS3E071C013-EGP",
+      "source_name": "Acrow Misr",
+      "source_name_ar": null,
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS3I0S1C019",
+      "source_name": "Future Care For Medical Industries",
+      "source_name_ar": null,
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS48271C018-EGP",
+      "source_name": "Egypt - South Africa for Communication",
+      "source_name_ar": null,
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS65101C015",
+      "source_name": "National Investment & Reconstruction",
+      "source_name_ar": null,
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS65621C012",
+      "source_name": "El Nasr Housing & Egp5",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS65861C014",
+      "source_name": "Egyptian Contracting Co.-AL- ABD",
+      "source_name_ar": null,
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS659O1C015",
+      "source_name": "Misr Kuwait Investment & Trading Co.",
+      "source_name_ar": null,
+      "sector": "Distribution Services",
+      "industry": "Food Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGS72L31C011",
+      "source_name": "SOLARSOL For Energy",
+      "source_name_ar": null,
+      "sector": "Utilities",
+      "industry": "Alternative Power Generation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGSA",
+      "source_name": "Egyptian Satellite Co.",
+      "source_name_ar": "نايل سات",
+      "sector": "Consumer Services",
+      "industry": "Broadcasting",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGTS",
+      "source_name": "Egyptian for Tourism Resorts",
+      "source_name_ar": "المصرية للمنتجعات السياحية",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EGWA",
+      "source_name": "General Warehouses of Egypt",
+      "source_name_ar": null,
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EHDR",
+      "source_name": "Egyptians Housing Development & Reconstruction",
+      "source_name_ar": "المصريين للإسكان والتنمية والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EITP",
+      "source_name": "Egyptian International Tourism Projects",
+      "source_name_ar": null,
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELAB",
+      "source_name": "Egyptian Linear Alkyl Benzene Company",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELEC",
+      "source_name": "Electro Cable Egypt",
+      "source_name_ar": "العامة لمنشآت وتجهيز الكهرباء (إليجكت)",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELKA",
+      "source_name": "El Kahera Housing",
+      "source_name_ar": "القاهرة للإسكان والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELNA",
+      "source_name": "El Nasr for Manufacturing Agricultural Crops",
+      "source_name_ar": "النصر لتصنيع الحاصلات الزراعية",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELSH",
+      "source_name": "El-Shams Housing & Development SA",
+      "source_name_ar": "الشمس للإسكان والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ELWA",
+      "source_name": "Elwadi for International Investment & Development",
+      "source_name_ar": "الوادي العالمية للاستثمار والتنمية",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EMFD",
+      "source_name": "Emaar Misr for Development SAE",
+      "source_name_ar": "إعمار مصر للتنمية",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ENGC",
+      "source_name": "Industrial Engineering Co. for Construction & Development",
+      "source_name_ar": "الهندسية للصناعات والتشييد",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ENPI",
+      "source_name": "Engineering for the Petroleum and Process Industries",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EOSB",
+      "source_name": "El Orouba Securities Brokerage",
+      "source_name_ar": "العروبة للسمسرة في الأوراق المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EPCO",
+      "source_name": "Egypt for Poultry Co.",
+      "source_name_ar": "مصر للدواجن",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EPPK",
+      "source_name": "El Ahram Co. for Printing & Packing",
+      "source_name_ar": "الأهرام للطباعة والتغليف",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ETEL",
+      "source_name": "Telecom Egypt",
+      "source_name_ar": "الشركة المصرية للاتصالات - وي",
+      "sector": "Communications",
+      "industry": "Major Telecommunications",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ETRS",
+      "source_name": "Egyptian Transport And Commercial Services Co. (Egytrans Nosco)",
+      "source_name_ar": "المصرية لخدمات النقل (إيجيترانس)",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "EXPA",
+      "source_name": "Export Development Bank of Egypt",
+      "source_name_ar": "البنك المصري لتنمية الصادرات (",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FAIT",
+      "source_name": "Faisal Islamic Bank of Egypt",
+      "source_name_ar": "بنك فيصل الإسلامي المصري",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FAITA",
+      "source_name": "Faisal Islamic Bank of Egypt",
+      "source_name_ar": "بنك فيصل الإسلامي المصري (بالدولار)",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FERC",
+      "source_name": "Ferchem Misr Co. for Fertilizers & Chemicals",
+      "source_name_ar": "فركيم مصر للأسمدة والكيماويات",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FIRE",
+      "source_name": "First Investment & Real Estate Development",
+      "source_name_ar": "فيرست للاستثمار والتطوير العقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FNAR",
+      "source_name": "Al Fanar Contracting Construction Trade Import & Export Co.",
+      "source_name_ar": "الفنار للمقاولات والإنشاءات والتجارة",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FTNS",
+      "source_name": "Fitness Prime",
+      "source_name_ar": "فيتنس برايم للأندية الصحية",
+      "sector": "Technology Services",
+      "industry": "Internet Software/Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "FWRY",
+      "source_name": "Fawry For Banking Technology And Electronic Payment",
+      "source_name_ar": "فوري لتكنولوجيا البنوك والمدفوعات الإلكترونية",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GBCO",
+      "source_name": "GB Corp",
+      "source_name_ar": "جي بي كوربوريشن (غبور)",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GDWA",
+      "source_name": "Gadwa For Industrial Development",
+      "source_name_ar": "جدوى للتنمية الصناعية",
+      "sector": "Producer Manufacturing",
+      "industry": "Industrial Machinery",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GEOS",
+      "source_name": "Geos for trading and contracting",
+      "source_name_ar": null,
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GGCC",
+      "source_name": "Giza General Contracting & Real Estate Investment",
+      "source_name_ar": "الجيزة العامة للمقاولات والاستثمار العقاري (تداول)",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GGRN",
+      "source_name": "Gogreen for Agricultural Investment and Development Company",
+      "source_name_ar": "جو جرين للاستثمار الزراعي والتنمية",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GIHD",
+      "source_name": "Gharbia Islamic Housing Development",
+      "source_name_ar": "الغربية الإسلامية للتنمية العمرانية",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GMCI",
+      "source_name": "GMC Group for Industrial Commercial & Financial Investments",
+      "source_name_ar": "جي إم سي للاستثمارات الصناعية والتجارية",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GOUR",
+      "source_name": "Gourmet Egypt.Com Foods",
+      "source_name_ar": "مجموعة جورميه للأغذية",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GPIM",
+      "source_name": "GPI For Urban Growth",
+      "source_name_ar": "جي بي آي للنمو العمراني والتطوير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GPPL",
+      "source_name": "Golden Pyramids Plaza",
+      "source_name_ar": "الأهرام الذهبية بلازا",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GRCA",
+      "source_name": "Grand Investment Capital",
+      "source_name_ar": "جراند كابيتال للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GROV",
+      "source_name": "Grova Special Purpose Acquisition Company",
+      "source_name_ar": null,
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GSSC",
+      "source_name": "General Silos & Storage Co.",
+      "source_name_ar": "العامة للصوامع والتخزين",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GTEX",
+      "source_name": "G-TEX for Commercial and Industrial Investments S.A.E",
+      "source_name_ar": null,
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GTHE",
+      "source_name": "Global Telecom Holding S.A.E.",
+      "source_name_ar": "جلوبال تيلكوم القابضة",
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "GTWL",
+      "source_name": "Golden Textiles & Clothes Wool",
+      "source_name_ar": "النصر للملابس والمنسوجات (كابو / جولدن تكس)",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HALN",
+      "source_name": "MNT-Halan",
+      "source_name_ar": null,
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HBCO",
+      "source_name": "Heibco for Commercial Investments & Real Estate Development",
+      "source_name_ar": "هيبكو للاستثمارات التجارية والتطوير العقاري",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HDBK",
+      "source_name": "Housing & Development Bank",
+      "source_name_ar": "بنك التعمير والإسكان",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HDST",
+      "source_name": "HEDGESTONE INVESTMENT",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HELI",
+      "source_name": "Heliopolis Housing",
+      "source_name_ar": "مصر الجديدة للإسكان والتعمير",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "HRHO",
+      "source_name": "EFG Holding S.A.E.",
+      "source_name_ar": "مجموعة إي إف جي القابضة (هيرمس)",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IBCT",
+      "source_name": "International Business Corp. for Trading & Agencies",
+      "source_name_ar": "الدولية للأعمال والتجارة والتوكيلات (إيبيك)",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ICFC",
+      "source_name": "International Co. for Fertilizers & Chemicals",
+      "source_name_ar": "الدولية للأسمدة والكيماويات",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ICID",
+      "source_name": "International Company for Investment & Development",
+      "source_name_ar": "الصناعات الكيماوية والدوائية",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ICLE",
+      "source_name": "International Co. for Leasing SAE",
+      "source_name_ar": "الدولية للتأجير التمويلي",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IDRE",
+      "source_name": "Ismailia Development & Real Estate Co.",
+      "source_name_ar": "الإسماعيلية الجديدة للتطوير العمراني",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IEEC",
+      "source_name": "Industrial & Engineering Enterprises Co.",
+      "source_name_ar": "المشروعات الصناعية والهندسية",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IFAP",
+      "source_name": "International Agricultural Products",
+      "source_name_ar": "الدولية للأسمدة والكيماويات",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "INEG",
+      "source_name": "Integrated Engineering Group S.A.E",
+      "source_name_ar": "المجموعة المتكاملة للأعمال الهندسية",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "INFI",
+      "source_name": "Ismailia National Food Industries",
+      "source_name_ar": "الإسماعيلية الوطنية للصناعات الغذائية",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IRAX",
+      "source_name": "El Ezz Aldekhela Steel-Alexandria",
+      "source_name_ar": "العز الدخيلة للصلب - الإسكندرية",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "IRON",
+      "source_name": "Egyptian Iron & Steel",
+      "source_name_ar": "الحديد والصلب المصرية",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ISMA",
+      "source_name": "Ismailia Misr Poultry",
+      "source_name_ar": "الإسماعيلية مصر للدواجن",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ISMQ",
+      "source_name": "Iron & Steel for Mines & Quarries",
+      "source_name_ar": "الحديد والصلب للمناجم والمحاجر",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ISPH",
+      "source_name": "Ibnsina Pharma",
+      "source_name_ar": "ابن سينا فارما",
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "JUFO",
+      "source_name": "Juhayna Food Industries",
+      "source_name_ar": "جهينة للصناعات الغذائية",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KABO",
+      "source_name": "El Nasr Clothing & Textiles Co.",
+      "source_name_ar": "النصر للملابس والمنسوجات (كابو)",
+      "sector": "Consumer Non-Durables",
+      "industry": "Apparel/Footwear",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KNGC",
+      "source_name": "EL- Nasr Glass And Crystal",
+      "source_name_ar": null,
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KORA",
+      "source_name": "KORRA",
+      "source_name_ar": "قرة لمشروعات الطاقة والاستثمار",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KRDI",
+      "source_name": "Al Khair River for Development Agriculture Investment and Environmental Services",
+      "source_name_ar": "نهر الخير للتنمية والاستثمار الزراعي والخدمات البيئية",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KWIN",
+      "source_name": "El Kahera El Watania Investment",
+      "source_name_ar": "الكويت والشرق الأوسط للاستثمار المالي",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "KZPC",
+      "source_name": "Kafr El Zayat Pesticides & Chemical Co.",
+      "source_name_ar": "كفر الزيات للمبيدات والكيماويات",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "LCSW",
+      "source_name": "Lecico Egypt SAE",
+      "source_name_ar": "ليسيكو مصر",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "LKGP",
+      "source_name": "The Holding Company for Financial Investment - The Lakah Group",
+      "source_name_ar": null,
+      "sector": "Health Services",
+      "industry": "Services to the Health Industry",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "LUTS",
+      "source_name": "Lotus For Agricultural Investments And Development",
+      "source_name_ar": "اللوتس للتنمية والاستثمار الزراعي",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MAAL",
+      "source_name": "Marseilla Al Masreia Al Khalegeya for Holding Investment",
+      "source_name_ar": "مرسيليا المصرية الخليجية للاستثمار العقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MASR",
+      "source_name": "Madinet Masr for Housing & Development",
+      "source_name_ar": "مدينة مصر للإسكان والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MBEG",
+      "source_name": "MB for Engineering & Contracting",
+      "source_name_ar": "إم بي للهندسة والأنظمة الكهربائية",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MBSC",
+      "source_name": "Misr Beni Suef Cement Co. SAE",
+      "source_name_ar": "مطاحن مصر العليا",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MCQE",
+      "source_name": "Misr Cement Co. (Qena)",
+      "source_name_ar": "مصر للأسمنت قنا",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MCRO",
+      "source_name": "Macro Group Pharmaceutical S.A.E.",
+      "source_name_ar": "ماكرو جروب للمستحضرات الطبية - ماكرو كابيتال",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MEGM",
+      "source_name": "Middle East Glass Manufacturing SAE",
+      "source_name_ar": null,
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MENA",
+      "source_name": "Mena Touristic & Real Estate Investment",
+      "source_name_ar": "مينا للاستثمار السياحي والعقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MEPA",
+      "source_name": "Medical Packaging Company",
+      "source_name_ar": "العامة لمنتجات التعبئة والتغليف والورق",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MFPC",
+      "source_name": "Misr Fertilizers Production Company MOPCO",
+      "source_name_ar": "مصر لإنتاج الأسمدة - موبكو",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MFSC",
+      "source_name": "Misr Duty Free Shops Co.",
+      "source_name_ar": "مصر للأسواق الحرة",
+      "sector": "Retail Trade",
+      "industry": "Specialty Stores",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MHOT",
+      "source_name": "Misr Hotels Co.",
+      "source_name_ar": "مصر للفنادق",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MICH",
+      "source_name": "Misr Chemical Industries Ltd.",
+      "source_name_ar": "مصر لصناعة الكيماويات",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MILS",
+      "source_name": "North Cairo Mills Co.",
+      "source_name_ar": "مطاحن ومخابز شمال القاهرة",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MIPH",
+      "source_name": "Minapharm Pharmaceuticals",
+      "source_name_ar": "مينا فارم للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MISR",
+      "source_name": "MISR Intercontinental for Granite & Marble",
+      "source_name_ar": "ايجى ستون",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MITR",
+      "source_name": "Misr Travel&Touris Egp6",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MLIC",
+      "source_name": "Misr Life Insurance",
+      "source_name_ar": null,
+      "sector": "Finance",
+      "industry": "Life/Health Insurance",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MMAT",
+      "source_name": "Marsa Marsa Alam for Tourism Development",
+      "source_name_ar": "مرسى مرسى علم للتنمية السياحية",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MMHC",
+      "source_name": "El Mamoura Company For Construction & Tourism Development",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MOED",
+      "source_name": "Egyptian Modern Education Systems",
+      "source_name_ar": "الأنظمة الحديثة للتعليم والخدمات",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MOIL",
+      "source_name": "Maridive & Oil Services SAE",
+      "source_name_ar": "الخدمات الملاحية والبترولية (مارييد)",
+      "sector": "Industrial Services",
+      "industry": "Oilfield Services/Equipment",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MOIN",
+      "source_name": "Mohandes Insurance Co.",
+      "source_name_ar": "المهندس للتأمين",
+      "sector": "Finance",
+      "industry": "Multi-Line Insurance",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MOSC",
+      "source_name": "Misr Oils & Soap Co.",
+      "source_name_ar": "مصر للزيوت والصابون",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MPCI",
+      "source_name": "Memphis Pharmaceutical & Chemical Industries",
+      "source_name_ar": "ممفيس للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MPCO",
+      "source_name": "Mansourah Poultry Co.",
+      "source_name_ar": "المنصورة للدواجن",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MPRC",
+      "source_name": "Egyptian Media Production City",
+      "source_name_ar": "الشركة المصرية لمدينة الإنتاج الإعلامي",
+      "sector": "Consumer Services",
+      "industry": "Movies/Entertainment",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "MTIE",
+      "source_name": "MM Group for Industry & International Trade",
+      "source_name_ar": "إم إم جروب للصناعة والتجارة العالمية",
+      "sector": "Distribution Services",
+      "industry": "Electronics Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NAHO",
+      "source_name": "Naeem Holding Co.",
+      "source_name_ar": "النعيم القابضة للاستثمارات",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NAMI",
+      "source_name": "National Asset Management And Investment",
+      "source_name_ar": null,
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NAPR",
+      "source_name": "National Printing",
+      "source_name_ar": null,
+      "sector": "Commercial Services",
+      "industry": "Commercial Printing/Forms",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NARE",
+      "source_name": "Naeem Real Estate Holding Group",
+      "source_name_ar": "النعيم العقارية القابضة",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NBCC",
+      "source_name": "ALNASR For Building And Construction Company",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NBKE",
+      "source_name": "National Bank of Kuwait - Egypt",
+      "source_name_ar": "بنك الكويت الوطني - مصر",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NCCW",
+      "source_name": "Nasr Co. for Civil Works",
+      "source_name_ar": "النصر للأعمال المدنية",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NCGC",
+      "source_name": "Nile Cotton Ginning",
+      "source_name_ar": null,
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NDRL",
+      "source_name": "National Drilling Co.",
+      "source_name_ar": "الحفر الوطنية",
+      "sector": "Industrial Services",
+      "industry": "Contract Drilling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NEDA",
+      "source_name": "Northern Upper Egypt Development & Agricultural Production",
+      "source_name_ar": "شمال الصعيد للتنمية والإنتاج الزراعي (نيوداب)",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NFCI",
+      "source_name": "ELNASR Co For Fertilizers And Chemical Industries",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NHPS",
+      "source_name": "National Housing for Professional Syndicates",
+      "source_name_ar": "الوطنية للإسكان للنقابات المهنية",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NINH",
+      "source_name": "Nozha International Hospital",
+      "source_name_ar": "مستشفى النزهة الدولي",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NIPH",
+      "source_name": "El-Nile Co. for Pharmaceuticals & Chemical Industries",
+      "source_name_ar": "النيل للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "NMIN",
+      "source_name": "El Nasr Mining Co Egp10",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OBRI",
+      "source_name": "El Obour Real Estate Investment",
+      "source_name_ar": "العبور للاستثمار العقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OCAP",
+      "source_name": "OG Capital For Investments SPAC",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OCDI",
+      "source_name": "Six of October Development & Investment (SODIC)",
+      "source_name_ar": "السادس من أكتوبر للتنمية والاستثمار - سوديك",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OCPH",
+      "source_name": "October Pharma Co.",
+      "source_name_ar": "أكتوبر فارما للصناعات الدوائية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ODIN",
+      "source_name": "ODIN Investments",
+      "source_name_ar": "أودن للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OFH",
+      "source_name": "O B Financial Holding",
+      "source_name_ar": "أوراسكوم المالية القابضة",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OIH",
+      "source_name": "Orascom Investment Holding SAE",
+      "source_name_ar": "أوراسكوم للاستثمار القابضة",
+      "sector": "Communications",
+      "industry": "Wireless Telecommunications",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "OLFI",
+      "source_name": "Obour Land for Food Industries",
+      "source_name_ar": "القاهرة للزيوت والصابون",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ORAS",
+      "source_name": "Orascom Construction Plc",
+      "source_name_ar": "أوراسكوم كونستراكشون بي إل سي",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ORHD",
+      "source_name": "Orascom Development Egypt (S.A.E)",
+      "source_name_ar": "أوراسكوم للتنمية مصر",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ORWE",
+      "source_name": "Oriental Weavers Carpet",
+      "source_name_ar": "النساجون الشرقيون للسجاد",
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PACH",
+      "source_name": "Paints & Chemical Industries Co.",
+      "source_name_ar": null,
+      "sector": "Process Industries",
+      "industry": "Industrial Specialties",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PHAR",
+      "source_name": "Egyptian International Pharmaceutical Industries Co.",
+      "source_name_ar": "الإسكندرية للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Other",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PHDC",
+      "source_name": "Palm Hills Development Co.",
+      "source_name_ar": "بالم هيلز للتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PHGC",
+      "source_name": "Premium Healthcare Group",
+      "source_name_ar": "مجموعة بريميوم هيلثكير جروب",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PHTV",
+      "source_name": "Pyramisa Hotels",
+      "source_name_ar": "بيراميزا للفنادق والقرى السياحية",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PMSC",
+      "source_name": "Petroleum Marine Services Company",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "POCO",
+      "source_name": "Port Said Container And Cargo Handling",
+      "source_name_ar": null,
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "POUL",
+      "source_name": "Cairo Poultry Co.",
+      "source_name_ar": "القاهرة للدواجن",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PRCL",
+      "source_name": "General Co. for Ceramic & Porcelain Products",
+      "source_name_ar": "العامة للخزف والمواد الحرارية",
+      "sector": "Retail Trade",
+      "industry": "Specialty Stores",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PRDC",
+      "source_name": "Pioneers Properties for Urban Development",
+      "source_name_ar": "رواد السياحة (رواد)",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "PRMH",
+      "source_name": "Prime Holding",
+      "source_name_ar": "برايم القابضة للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "QNBE",
+      "source_name": "Qatar National Bank",
+      "source_name_ar": "بنك قطر الوطني الأهلي (",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RACC",
+      "source_name": "Raya Contact Center",
+      "source_name_ar": "راية لخدمات مراكز الاتصالات",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RAKT",
+      "source_name": "Rakta Paper Manufacturing",
+      "source_name_ar": "العامة لصناعة الورق (راكتا)",
+      "sector": "Process Industries",
+      "industry": "Pulp & Paper",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RAYA",
+      "source_name": "Raya Holding for Financial Investments SAE",
+      "source_name_ar": "راية القابضة للاستثمارات المالية",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RKAZ",
+      "source_name": "REKAZ Financial Holding",
+      "source_name_ar": "ركاز القابضة للاستثمارات المالية",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RMDA",
+      "source_name": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda",
+      "source_name_ar": "العاشر من رمضان للصناعات الدوائية - راميدا",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RMTV",
+      "source_name": "Rowad Misr Tourism Investment",
+      "source_name_ar": null,
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ROTO",
+      "source_name": "Rowad Tourism (Al Rowad) Co",
+      "source_name_ar": "رواد مصر للاستثمار السياحي",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RREI",
+      "source_name": "Arab Real Estate Investment Co.",
+      "source_name_ar": "العربية للاستثمار العقاري",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RTVC",
+      "source_name": "Remco for Touristic Villages Construction",
+      "source_name_ar": "رمكو لإنشاء القرى السياحية",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "RUBX",
+      "source_name": "Rubex International for Plastic & Acrylic Manufacturing",
+      "source_name_ar": "روبكس العالمية لتصنيع البلاستيك والأكريلك",
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SAIB",
+      "source_name": "Societe Arabe Internationale de Banque",
+      "source_name_ar": "بنك الشركة المصرفية العربية الدولية",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SAUD",
+      "source_name": "Al Baraka Bank Egypt",
+      "source_name_ar": "بنك البركة مصر",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SCEM",
+      "source_name": "Sinai Cement Co.",
+      "source_name_ar": "سيناء للأسمنت",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SCFM",
+      "source_name": "South Cairo & Giza Mills & Bakeries",
+      "source_name_ar": "مطاحن ومخابز جنوب القاهرة والجيزة",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SCTS",
+      "source_name": "Sues Canal Co. for Technology Settling",
+      "source_name_ar": "شركة قناة السويس لتوطين التكنولوجيا (جامعة 6 أكتوبر)",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SDTI",
+      "source_name": "Sharm Dreams Co. for Tourism Investment",
+      "source_name_ar": "شرم دريمز للاستثمار السياحي",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SEIG",
+      "source_name": "Saudi Egyptian Investment & Finance Co. SAE",
+      "source_name_ar": "المصرية السعودية للاستثمار والتمويل",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SIEG",
+      "source_name": "Egyptian Company for Pipes and Cement Products -Siegwart",
+      "source_name_ar": null,
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SINA",
+      "source_name": "Sinai Manganese Company",
+      "source_name_ar": null,
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SIPC",
+      "source_name": "Sabaa International Company for Pharmaceutial and Chemical Industry",
+      "source_name_ar": "سبأ الدولية للأدوية والصناعات الكيماوية",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SKPC",
+      "source_name": "Sidi Kerir Petrochemicals",
+      "source_name_ar": "سيدي كرير للبتروكيماويات - سيدبك",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SMFR",
+      "source_name": "Samad Misr-EGYFERT",
+      "source_name_ar": "سماد مصر (ايجيفرت)",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SMPP",
+      "source_name": "Modern Shorouk Printing & Packaging",
+      "source_name_ar": null,
+      "sector": "Consumer Services",
+      "industry": "Publishing: Books/Magazines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SNFC",
+      "source_name": "Sharkia National Food",
+      "source_name_ar": "الشرقية الوطنية للأمن الغذائي",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SNFI",
+      "source_name": "Souhag National Food Industries",
+      "source_name_ar": null,
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SPHT",
+      "source_name": "El Shams Pyramids Co. for Hotels & Touristic Projects SAE",
+      "source_name_ar": "الشمس بيراميدز للفنادق",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SPIN",
+      "source_name": "Alexandria Spinning & Weaving",
+      "source_name_ar": "الإسكندرية للغزل والنسيج (سبينالكس)",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SPMD",
+      "source_name": "Speed Medical SAE",
+      "source_name_ar": "سبيد ميديكال",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SPRK",
+      "source_name": "Spark For Acquisition - SPAC",
+      "source_name_ar": null,
+      "sector": null,
+      "industry": null,
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SUCE",
+      "source_name": "Suez Cement Co.",
+      "source_name_ar": "السويس للأسمنت",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SUGR",
+      "source_name": "Delta Sugar",
+      "source_name_ar": "الدلتا للسكر",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SVCE",
+      "source_name": "South Valley Cement Co.",
+      "source_name_ar": "جنوب الوادي للأسمنت",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "SWDY",
+      "source_name": "El Sewedy Electric Company",
+      "source_name_ar": "السويدي إليكتريك",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TALM",
+      "source_name": "Taaleem Management Services S.A.E",
+      "source_name_ar": "تعليم لخدمات الإدارة",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TANM",
+      "source_name": "Tanmiya for Real Estate Investment",
+      "source_name_ar": "تنمية للاستثمار العقاري",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TAQA",
+      "source_name": "TAQA Arabia",
+      "source_name_ar": "طاقة عربية",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TMGH",
+      "source_name": "Talaat Moustafa Group Holding",
+      "source_name_ar": "مجموعة طلعت مصطفى القابضة",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TORA",
+      "source_name": "Tourah Cement Co",
+      "source_name_ar": "أسمنت طره (المصرية لأسمنت طره)",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TOUR",
+      "source_name": "Tourism Urbanization",
+      "source_name_ar": null,
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TRTO",
+      "source_name": "TransOceans Tours",
+      "source_name_ar": "عبر المحيطات للسياحة",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TWSA",
+      "source_name": "Tawasoa Factoring",
+      "source_name_ar": "توسع للتخصيم",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "TYCN",
+      "source_name": "Tycoon Holding Company For Financial Investments",
+      "source_name_ar": "تايكون القابضة للاستثمارات المالية",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UBEE",
+      "source_name": "United Bank SAE",
+      "source_name_ar": ", المصرف المتحد",
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UEFM",
+      "source_name": "Upper Egypt Flour Mills Co.",
+      "source_name_ar": "مطاحن مصر العليا",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UEGC",
+      "source_name": "El-Saeed Contracting & Real Estate Investment Co. SCCD",
+      "source_name_ar": "الصعيد العامة للمقاولات والاستثمار العقاري",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UNIP",
+      "source_name": "Universal Co. for Paper & Packaging Materials-Unipack",
+      "source_name_ar": "يونيفرسال لمواد التعبئة والتغليف والورق (يونيباك)",
+      "sector": "Process Industries",
+      "industry": "Pulp & Paper",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UNIT",
+      "source_name": "United Housing Construction SA",
+      "source_name_ar": "المتحدة للإسكان والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UPMS",
+      "source_name": "Union Pharmacist Company For Medical Services And Investment",
+      "source_name_ar": "المتحدة للصيادلة للخدمات الطبية والاستثمار",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "UTOP",
+      "source_name": "Utopia Real Estate Investment & Tourism SAE",
+      "source_name_ar": "يوتوبيا للاستثمار العقاري والسياحي",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "VALU",
+      "source_name": "U Consumer Finance S.A.E",
+      "source_name_ar": "يو للتمويل الاستهلاكي (فاليو)",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "VERT",
+      "source_name": "Vertika for Industry & Trade",
+      "source_name_ar": "فيرتيكا للصناعة والتجارة",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "VLMR",
+      "source_name": "Valmore Holding",
+      "source_name_ar": "فالمور للتنمية والاستثمار العقاري",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "VLMRA",
+      "source_name": "Valmore Holding",
+      "source_name_ar": "فالمور القابضة للاستثمارات",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "WATP",
+      "source_name": "Modern Co. for Water Proofing",
+      "source_name_ar": "الحديثة للمواد العازلة (مودرن - بيتومود)",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Major Diversified",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "WCDF",
+      "source_name": "Middle & West Delta Flour Mills Co.",
+      "source_name_ar": "مطاحن وسط وغرب الدلتا",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "WKOL",
+      "source_name": "Wadi Kom Ombo Land Reclamation",
+      "source_name_ar": "وادي كوم أمبو لاستصلاح الأراضي",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "YAYT",
+      "source_name": "Spring & Transportation Needs Manufacturing Co.",
+      "source_name_ar": null,
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ZEOT",
+      "source_name": "Extracted Oils & Derivatives Co.",
+      "source_name_ar": "الزيوت المستخلصة ومنتجاتها",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    },
+    {
+      "source_ticker": "ZMID",
+      "source_name": "Zahraa Maadi Investment & Development",
+      "source_name_ar": "زهراء المعادي للاستثمار والتعمير",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "source": {
+        "provider": "TradingView scanner (egypt)",
+        "market": "EGX",
+        "snapshot_session": "2026-12-24"
+      },
+      "identity_status": "source_symbol_unverified",
+      "canonical_instrument_id": null,
+      "verified_aliases": []
+    }
+  ]
+}
