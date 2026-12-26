@@ -92,6 +92,24 @@ export function validateStatement(doc) {
       }
     }
   }
+  if (doc.operating_cash_reconciliation && typeof doc.operating_cash_reconciliation === "object" && !Array.isArray(doc.operating_cash_reconciliation)) {
+    const profile = doc.operating_cash_reconciliation;
+    for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
+      const code = profile[key];
+      if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
+        errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
+      }
+    }
+    for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) {
+      if (Array.isArray(profile[key])) {
+        for (const code of profile[key]) {
+          if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
+            errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
+          }
+        }
+      }
+    }
+  }
   return { valid:errors.length===0, errors };
 }
 
