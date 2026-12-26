@@ -64,6 +64,18 @@ jobs:
           name: egx-market-data-quality-report
           path: /tmp/market-data-quality.json
           if-no-files-found: error
+      - name: Check full-universe price discontinuity audit
+        run: node --check scripts/build-price-discontinuity-audit.mjs
+      - name: Test price discontinuity audit
+        run: node scripts/test-price-discontinuity-audit.mjs
+      - name: Build full-universe price discontinuity ledger
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --out /tmp/price-discontinuity-audit.json
+      - name: Upload price discontinuity review ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-price-discontinuity-audit
+          path: /tmp/price-discontinuity-audit.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
