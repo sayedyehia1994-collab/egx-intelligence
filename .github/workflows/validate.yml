@@ -84,6 +84,18 @@ jobs:
           name: egx-factor-interaction-report
           path: /tmp/egx-factor-interactions.json
           if-no-files-found: error
+      - name: Check multi-factor robustness lab
+        run: node --check scripts/multi-factor-robustness-lab.mjs
+      - name: Test multi-factor robustness lab
+        run: node scripts/test-multi-factor-robustness-lab.mjs
+      - name: Run full-universe multi-factor robustness research
+        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --out /tmp/egx-multifactor-robustness.json
+      - name: Upload multi-factor robustness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-multifactor-robustness-report
+          path: /tmp/egx-multifactor-robustness.json
+          if-no-files-found: error
       - name: Check strategy candidate lab
         run: node --check scripts/strategy-candidate-lab.mjs
       - name: Test strategy candidate lab
