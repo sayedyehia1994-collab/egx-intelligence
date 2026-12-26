@@ -37,3 +37,17 @@ node scripts/test-financial-reconciliation.mjs
 - The normalizer now includes a small exact-label alias set for opening cash, net change in cash, and closing cash in English and Arabic. Issuer-specific wording still requires explicit review and a test before mapping.
 - This is a diagnostic control, not fraud detection, audit assurance, or proof of IFRS compliance.
 - No values are plugged, balanced, or silently corrected.
+
+## Egytrans FY2025 sample review — cash presentation
+
+The issuer's consolidated note 25 breaks down 2025 cash and cash equivalents as follows (EGP): gross cash and cash equivalents 279,574,805; expected credit loss allowance (557,738); balance after allowance 279,017,067; restricted time deposits over three months (1,592,586); statement-of-financial-position cash and cash equivalents 277,424,481. The note separately identifies restricted time deposits under three months of 14,625,782 and reports cash and cash equivalents for cash-flow purposes of 263,356,436.
+
+The balance-sheet and cash-flow closing figures differ by 14,068,045 EGP. This is within 1 EGP of restricted deposits under three months less the disclosed expected-credit-loss allowance (14,625,782 - 557,738 = 14,068,044). The presentation therefore appears explainable by the note's restricted-deposit and allowance classifications, subject to the 1 EGP rounding/presentation difference. It is not treated as a failed cash-flow bridge: the cash-flow statement's own opening-to-closing bridge independently passes. Do not force the balance-sheet cash amount to equal the cash-flow closing amount.
+
+Source: [Egytrans Annual Report 2025 — consolidated notes, note 25](https://ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/WEB-Annual-2025.pdf).
+
+## Egytrans FY2025 sample review — capex remains unavailable
+
+The consolidated cash-flow statement's extracted table places no readable amount on the line for payments to acquire property, plant and equipment, projects under construction and intangible assets; the next line (proceeds from sale of property, plant and equipment) is associated with a negative 86,280,847 EGP value in the extracted table. That row/value alignment is not sufficiently reliable to admit as consolidated capex. A separate (standalone) statement reports capex of 43,050,498 EGP, but it must not be substituted into the consolidated group. Accordingly, `capex_outflow` remains absent and free cash flow remains unavailable until the consolidated source line is visually verified or an unambiguous issuer source is obtained.
+
+Source: [Egytrans Annual Report 2025 — consolidated statement of cash flows](https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf).
