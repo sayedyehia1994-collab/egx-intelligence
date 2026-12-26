@@ -128,7 +128,7 @@ function decisionRadar(){
  const ranked=window.EGXDecisionEngine?.evaluate(getRows(),state.data.signals,state.data.levels,state.data.status)||[];
  const top=ranked.slice(0,50);
  const asof=state.data.screener?.session||state.data.status?.session||"—";
- const rows=top.map(x=>'<tr><td><span class="ticker">'+esc(x.ticker)+'</span><span class="company">'+esc(x.name)+'</span></td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">انتظار التحقق</span></td></tr>');
+ const rows=top.map(x=>'<tr><td><span class="ticker">'+esc(x.ticker)+'</span><span class="company">'+esc(x.name)+'</span></td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">انتظار التحقق</span></td></tr>');
  const strongest=top.filter(x=>x.score>=70).length;
  return pageHead("DECISION INTELLIGENCE","رادار فرص الأسهم","ترتيب فني قابل للتفسير للمرشحين، مع فصل قوة الإعداد عن احتمال العائد.","جلسة البيانات: "+esc(asof))+
  '<div class="grid stats-grid">'+stat("الأسهم المفحوصة",fmt(ranked.length,0),"من لقطة الفلتر")+stat("إعدادات قوية فنيًا",fmt(strongest,0),"درجة فنية 70 فأكثر — ليست توصية")+stat("نموذج أفق 2–5 جلسات","غير معاير","لا توجد احتمالات معتمدة لهذا الأفق بعد")+stat("حالة التداول الآلي","متوقف","هوية الأسهم ومصدر الأسعار غير كافيين للتنفيذ")+'</div>'+
