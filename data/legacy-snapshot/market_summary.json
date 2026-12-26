@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "market": "EGX",
+ "session_date": "2026-12-24",
+ "currency": "EGP",
+ "source": {
+  "publisher": "The Egyptian Exchange (EGX)",
+  "document": "Daily Report",
+  "document_url": "https://beta.egx.com.eg/api/periodicals/reports/1022/file/en",
+  "report_page": "https://beta.egx.com.eg/en/periodicals",
+  "pdf_id": 1022,
+  "resolved_by": "the current daily report slot, confirmed by the trading date inside the PDF",
+  "issued_at": "24/12/2026 16:06:25",
+  "fetched_at": "2026-12-25T18:22:22+02:00",
+  "auth": "none (free, no login)",
+  "bytes": 1508902
+ },
+ "trades": {
+  "listed_stocks_incl_sme": 136203,
+  "unlisted_otc": 129,
+  "bonds_bills": 357,
+  "etf": 117,
+  "sme": 2796,
+  "total": 136806
+ },
+ "trading": {
+  "listed_stocks_incl_sme": {
+   "egp_value": 4237032698,
+   "volume": 1929999289
+  },
+  "unlisted_otc": {
+   "egp_value": 80657435,
+   "volume": 7162981
+  },
+  "bonds_bills": {
+   "egp_value": 110737488405,
+   "volume": 5727451
+  },
+  "etf": {
+   "egp_value": 738298,
+   "volume": 12672
+  },
+  "sme": {
+   "egp_value": 56481524,
+   "volume": 91363242
+  },
+  "total": {
+   "egp_value": 115055916835,
+   "volume": 1942902393
+  }
+ },
+ "investor_activity": {
+  "unit": "EGP_million",
+  "table": "Listed Stocks including Deals",
+  "columns": "institutions/retail x buy, sell, buy_plus_sell, net",
+  "rows": {
+   "Egyptians": {
+    "institutions": {
+     "buy": 737.5,
+     "sell": 695.2,
+     "buy_plus_sell": 1432.7,
+     "net": 42.2
+    },
+    "retail": {
+     "buy": 3143.3,
+     "sell": 3112.7,
+     "buy_plus_sell": 6256.0,
+     "net": 30.6
+    }
+   },
+   "Arabs": {
+    "institutions": {
+     "buy": 40.2,
+     "sell": 123.3,
+     "buy_plus_sell": 163.6,
+     "net": -83.1
+    },
+    "retail": {
+     "buy": 109.4,
+     "sell": 121.3,
+     "buy_plus_sell": 230.7,
+     "net": -11.8
+    }
+   },
+   "Foreigners": {
+    "institutions": {
+     "buy": 202.1,
+     "sell": 171.3,
+     "buy_plus_sell": 373.4,
+     "net": 30.8
+    },
+    "retail": {
+     "buy": 4.6,
+     "sell": 13.2,
+     "buy_plus_sell": 17.8,
+     "net": -8.7
+    }
+   },
+   "Total": {
+    "institutions": {
+     "buy": 979.8,
+     "sell": 989.9,
+     "buy_plus_sell": 1969.6,
+     "net": -10.1
+    },
+    "retail": {
+     "buy": 3257.3,
+     "sell": 3247.2,
+     "buy_plus_sell": 6504.4,
+     "net": 10.1
+    }
+   }
+  }
+ },
+ "verification": {
+  "status": "agreed",
+  "checks": [
+   {
+    "check": "total_egp_value",
+    "ok": true,
+    "detail": "listed (incl. SME) + otc + bonds + etf = 115,055,916,836, report total 115,055,916,835"
+   },
+   {
+    "check": "total_volume",
+    "ok": true,
+    "detail": "listed (incl. SME) + otc + bonds + etf = 1,942,902,393, report total 1,942,902,393"
+   },
+   {
+    "check": "total_trades",
+    "ok": true,
+    "detail": "listed (incl. SME) + otc + bonds + etf = 136,806, report total 136,806"
+   },
+   {
+    "check": "net_egyptians",
+    "ok": true,
+    "detail": "institutions + retail net = 72.8 EGP million"
+   },
+   {
+    "check": "net_arabs",
+    "ok": true,
+    "detail": "institutions + retail net = -94.9 EGP million"
+   },
+   {
+    "check": "net_foreigners",
+    "ok": true,
+    "detail": "institutions + retail net = 22.1 EGP million"
+   }
+  ]
+ }
+}
