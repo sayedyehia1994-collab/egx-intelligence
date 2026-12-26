@@ -42,4 +42,21 @@ assert.equal(guarded.duplicateSignalPolicy,"same_ticker_same_session_counted_onc
 const duplicateCheck=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],bars[1]],signals:[{ticker:"DUP",index:0},{ticker:"DUP",index:0}],horizon:1,targetPct:2,stopPct:2});
 assert.equal(duplicateCheck.sampleSize,1);
 assert.equal(duplicateCheck.results.length,1);
-console.log("Backtest engine PASS: next-session entry, target/stop, same-bar stop-first, gap execution, OHLC validation, missing-index guard, duplicate suppression and gross price-only return.");
+
+// A previous-close proxy can sit outside today's range. It must never be treated as an auction open.
+const closeBars=[
+ {open:100,high:101,low:99,close:100},
+ {open:90,high:101,low:99,close:100,openBasis:"previous_close"},
+ {open:90,high:103,low:99,close:102,openBasis:"previous_close"}
+];
+const closeMode=globalThis.EGXBacktestEngine.evaluate({bars:closeBars,signals:[{ticker:"CLOSE",index:0}],horizon:1,targetPct:2,stopPct:2,entryMode:"next_close"});
+assert.equal(closeMode.sampleSize,1);
+assert.equal(closeMode.results[0].entryPrice,100);
+assert.equal(closeMode.results[0].exitPrice,102);
+assert.equal(closeMode.results[0].priceReturnPct,2);
+assert.equal(closeMode.executionNote.includes("opening-price gap execution is unavailable"),true);
+
+// Optional single-position policy suppresses overlapping signals for the same ticker.
+const sequential=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],bars[0],bars[1],bars[4],bars[4]],signals:[{ticker:"ONE",index:0},{ticker:"ONE",index:1}],horizon:1,targetPct:2,stopPct:2,onePositionPerTicker:true});
+assert.equal(sequential.sampleSize,1);
+console.log("Backtest engine PASS: next-open and next-close execution, proxy-open guard, target/stop, same-bar stop-first, gap execution, OHLC validation, duplicate suppression, single-position policy and gross price-only return.");
