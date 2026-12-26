@@ -11,12 +11,12 @@ const index={dates,asof:dates.at(-1),tickers};
 const docs={};
 for(const t of tickers)docs[t]={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
 const flaggedPath=[
- {date:"2026-01-01",close:100,high:101,low:99},
- {date:"2026-01-02",close:100,high:102,low:98},
- {date:"2026-01-03",close:100,high:102,low:98},
- {date:"2026-01-04",close:125,high:145,low:90},
- {date:"2026-01-05",close:126,high:127,low:125},
- {date:"2026-03-01",close:127,high:128,low:126}
+ {date:"2026-01-01",open:100,close:100,high:101,low:99},
+ {date:"2026-01-02",open:100,close:100,high:102,low:98},
+ {date:"2026-01-03",open:100,close:100,high:102,low:98},
+ {date:"2026-01-04",open:100,close:125,high:145,low:90},
+ {date:"2026-01-05",open:126,close:126,high:127,low:125},
+ {date:"2026-03-01",open:127,close:127,high:128,low:126}
 ];
 const cleanPath=Array.from({length:6},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:100+i,close:100+i,high:101+i,low:99+i}));
 const invalidPath=cleanPath.map(x=>({...x}));invalidPath[2]={...invalidPath[2],open:150};
