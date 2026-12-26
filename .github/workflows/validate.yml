@@ -32,6 +32,10 @@ jobs:
         run: node --check scripts/run-historical-backtest.mjs
       - name: Test historical data runner
         run: node scripts/test-historical-backtest.mjs
+      - name: Check strategy candidate lab
+        run: node --check scripts/strategy-candidate-lab.mjs
+      - name: Test strategy candidate lab
+        run: node scripts/test-strategy-candidate-lab.mjs
       - name: Check market intelligence JavaScript
         run: node --check assets/market-intelligence.js
       - name: Test market intelligence contract
