@@ -71,6 +71,7 @@ export function validateStatement(doc) {
   }
   if (doc.operating_cash_reconciliation !== undefined) {
     const profile = doc.operating_cash_reconciliation;
+    if (doc.statement_type !== "cash_flow") errors.push("operating_cash_profile_requires_cash_flow_statement");
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) errors.push("invalid_operating_cash_reconciliation_profile");
     else {
       for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
