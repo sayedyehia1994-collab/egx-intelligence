@@ -265,3 +265,21 @@ jobs:
             /tmp/fawry-2025-metrics.json
             /tmp/fawry-2025-reconciliation.json
           if-no-files-found: error
+
+      - name: Validate source-grounded Bonyan FY2025 audited statements
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-validation.json
+      - name: Test Bonyan source-grounded financial sample
+        run: node scripts/test-bonyan-financial-sample.mjs
+      - name: Build Bonyan FY2025 financial metrics
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-metrics.json
+      - name: Audit Bonyan FY2025 accounting reconciliations
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-reconciliation.json
+      - name: Upload Bonyan source-grounded accounting run
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonyan-2025-accounting-sample
+          path: |
+            /tmp/bonyan-2025-validation.json
+            /tmp/bonyan-2025-metrics.json
+            /tmp/bonyan-2025-reconciliation.json
+          if-no-files-found: error
