@@ -30,8 +30,8 @@ const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mea
 
 export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
  const rows=[]; const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
- let loaded=0,invalid=0,tooShort=0;
- for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
+ let loaded=0,invalid=0,tooShort=0;const missingTickerFiles=[];
+ for(const ticker of names){const doc=docs[ticker];if(!doc){missingTickerFiles.push(ticker);continue;}loaded++;
   const bars=normalizeSeries(index,doc).bars;if(bars.length<minIndex+horizon+1){tooShort++;continue;}
   for(let i=minIndex;i+horizon+1<bars.length;i++){
    const c=bars[i].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200);
@@ -62,7 +62,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
  }
- return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows)}};
+ return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,missingTickerFiles,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows)}};
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
