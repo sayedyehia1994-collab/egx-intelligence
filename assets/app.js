@@ -9,7 +9,8 @@ const DATA_FILES = {
   probability: "./data/legacy-snapshot/probability.json",
   tickerMaster: "./data/reference/ticker-master.json",
   news: "./data/news-feed.json",
-  backtest: "./data/backtest-results.json"
+  backtest: "./data/backtest-results.json",
+  dataQuality: "./data/reference/market-data-quality.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -151,7 +152,7 @@ function probability(){
 }
 function decisionRadar(){
  const allRows=getRows();
- const ranked=window.EGXDecisionEngine?.evaluate(allRows,state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry)||[];
+ const ranked=window.EGXDecisionEngine?.evaluate(allRows,state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry,state.data.dataQuality)||[];
  const top=ranked.slice(0,50);
  const leaders=ranked.slice(0,8);
  const asof=state.data.screener?.session||state.data.status?.session||"—";
@@ -159,23 +160,28 @@ function decisionRadar(){
  const verified=ranked.filter(x=>x.identityVerified).length;
  const eligible=ranked.filter(x=>x.tradable).length;
  const calibrated=ranked.filter(x=>x.modelHorizonStatus==="validated_for_at_least_one_horizon").length;
+ const qualityBlocked=ranked.filter(x=>x.dataQualityTechnicalStatus==="blocked").length;
+ const qualityReview=ranked.filter(x=>x.dataQualityTechnicalStatus==="pass"||x.dataQualityTechnicalStatus==="review").length;
+ const qualityUnavailable=ranked.filter(x=>x.dataQualityTechnicalStatus==="unavailable").length;
  const candidateCards=leaders.map((x,i)=>{
   const reasons=x.reasons.length?x.reasons.map(v=>'<li>'+esc(v)+'</li>').join(""):'<li>لا توجد أدلة فنية كافية في الحقول المتاحة.</li>';
   const risks=x.risks.length?x.risks.map(v=>'<li class="negative">'+esc(v)+'</li>').join(""):'<li class="positive">لا توجد مخاطر فنية مسجلة ضمن القواعد الحالية.</li>';
   const blockers=x.tradeEligibilityReasons.length?x.tradeEligibilityReasons.map(v=>'<li>'+esc(v)+'</li>').join(""):'<li class="positive">اجتاز بوابة القرار.</li>';
+  const qualityLabel=x.dataQualityTechnicalStatus==="pass"?"سليم فنيًا":x.dataQualityTechnicalStatus==="blocked"?"موقوف — مشكلة بيانات":x.dataQualityTechnicalStatus==="review"?"يحتاج مراجعة":"التدقيق غير متاح";
+  const qualityReasons=x.dataQualityReasons.length?x.dataQualityReasons.map(v=>'<li>'+esc(v)+'</li>').join(""):'<li>لا توجد ملاحظات فنية في السلسلة.</li>';
   const sourceRow=allRows.find(r=>r.ticker===x.ticker)||{ticker:x.ticker,name:x.name};
-  return '<details class="candidate-card"><summary><span class="candidate-rank">#'+(i+1)+'</span>'+tickerCell(sourceRow)+'<span class="candidate-score">'+fmt(x.score,0)+'/100</span><span class="candidate-grade">'+esc(x.grade)+'</span></summary><div class="candidate-detail"><div class="candidate-metrics"><div><small>السعر المرجعي</small><b>'+fmt(x.price,3)+'</b></div><div><small>تغطية الأدلة</small><b>'+fmt(x.evidence,0)+'%</b></div><div><small>المساحة للمقاومة</small><b>'+pct(x.roomToResistancePct)+'</b></div><div><small>عائد/مخاطرة فني</small><b>'+(hasNumber(x.rewardRiskRatio)?fmt(x.rewardRiskRatio,2)+" : 1":"—")+'</b></div><div><small>السيولة</small><b>'+money(x.turnover)+'</b></div></div><div class="grid three-col"><div class="candidate-list"><b>أسباب التقييم</b><ul>'+reasons+'</ul></div><div class="candidate-list"><b>المخاطر الفنية</b><ul>'+risks+'</ul></div><div class="candidate-list blocker-list"><b>لماذا لا توجد توصية دخول؟</b><ul>'+blockers+'</ul></div></div><div class="candidate-foot">نسبة العائد/المخاطرة هنا مقارنة هندسية بين أقرب مقاومة وأقرب دعم، وليست توقعًا أو وقف خسارة معتمدًا. الأهداف الحسابية المرجعية: +2% عند '+fmt(x.target2,3)+' و+3% عند '+fmt(x.target3,3)+' — ليست توقعات سعرية ولا توصيات.</div></div></details>';
+  return '<details class="candidate-card"><summary><span class="candidate-rank">#'+(i+1)+'</span>'+tickerCell(sourceRow)+'<span class="candidate-score">'+fmt(x.score,0)+'/100</span><span class="candidate-grade">'+esc(x.grade)+'</span></summary><div class="candidate-detail"><div class="candidate-metrics"><div><small>السعر المرجعي</small><b>'+fmt(x.price,3)+'</b></div><div><small>تغطية الأدلة</small><b>'+fmt(x.evidence,0)+'%</b></div><div><small>المساحة للمقاومة</small><b>'+pct(x.roomToResistancePct)+'</b></div><div><small>عائد/مخاطرة فني</small><b>'+(hasNumber(x.rewardRiskRatio)?fmt(x.rewardRiskRatio,2)+" : 1":"—")+'</b></div><div><small>السيولة</small><b>'+money(x.turnover)+'</b></div><div><small>جودة التاريخ</small><b>'+esc(qualityLabel)+'</b></div></div><div class="grid three-col"><div class="candidate-list"><b>أسباب التقييم</b><ul>'+reasons+'</ul></div><div class="candidate-list"><b>المخاطر الفنية</b><ul>'+risks+'</ul></div><div class="candidate-list"><b>تدقيق جودة البيانات التاريخية</b><ul>'+qualityReasons+'</ul></div><div class="candidate-list blocker-list"><b>لماذا لا توجد توصية دخول؟</b><ul>'+blockers+'</ul></div></div><div class="candidate-foot">نسبة العائد/المخاطرة هنا مقارنة هندسية بين أقرب مقاومة وأقرب دعم، وليست توقعًا أو وقف خسارة معتمدًا. الأهداف الحسابية المرجعية: +2% عند '+fmt(x.target2,3)+' و+3% عند '+fmt(x.target3,3)+' — ليست توقعات سعرية ولا توصيات.</div></div></details>';
  }).join("");
- const rows=top.map(x=>'<tr><td>'+tickerCell(allRows.find(r=>r.ticker===x.ticker)||{ticker:x.ticker,name:x.name})+'</td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+(hasNumber(x.rewardRiskRatio)?fmt(x.rewardRiskRatio,2)+" : 1":"—")+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">'+(x.tradable?'مؤهل مبدئيًا':'الدخول موقوف')+'</span></td></tr>');
+ const rows=top.map(x=>'<tr><td>'+tickerCell(allRows.find(r=>r.ticker===x.ticker)||{ticker:x.ticker,name:x.name})+'</td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+(hasNumber(x.rewardRiskRatio)?fmt(x.rewardRiskRatio,2)+" : 1":"—")+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+money(x.turnover)+'</td><td>'+esc(x.dataQualityTechnicalStatus)+'</td><td><span class="tag warn">'+(x.tradable?'مؤهل مبدئيًا':'الدخول موقوف')+'</span></td></tr>');
  const horizons=[["سريع","1–5 جلسات"],["قصير","1–4 أسابيع"],["متوسط","1–3 أشهر"],["ممتد","3–6 أشهر"],["طويل","أكثر من 6 أشهر"]];
  const horizonCards=horizons.map(([name,range])=>'<div class="note-box"><b>'+name+'</b><br>'+range+'<br><span class="muted">النموذج غير معاير — لا توجد نسبة ربح معتمدة</span></div>').join("");
  return pageHead("PROFIT-FIRST INTELLIGENCE","رادار فرص الربح","ترتيب المرشحين حسب قوة الإعداد الفني، مع مقارنة المساحة الصاعدة إلى المقاومة بمسافة الهبوط إلى الدعم، وكشف أسباب التقييم وموانع الدخول.","جلسة البيانات: "+esc(asof))+
  '<div class="grid stats-grid">'+stat("الأسهم المفحوصة",fmt(ranked.length,0),"من لقطة الفلتر")+stat("إعدادات قوية فنيًا",fmt(strongest,0),"درجة فنية 70 فأكثر — ليست احتمال ربح")+stat("هويات موثقة",fmt(verified,0),"من إجمالي "+fmt(ranked.length,0)+" سهم")+stat("مؤهلة للدخول",fmt(eligible,0),"بعد اجتياز جميع بوابات الأمان")+'</div>'+
- '<div class="grid stats-grid">'+stat("أسهم بنموذج ربح معاير",fmt(calibrated,0),"أفق زمني باختبار مستقل")+stat("بوابة الدخول",eligible?"مفتوحة لبعض الأسهم":"مغلقة","لا تُفتح دون اجتياز كل الشروط","")+'</div>'+
+ '<div class="grid stats-grid">'+stat("أسهم بنموذج ربح معاير",fmt(calibrated,0),"أفق زمني باختبار مستقل")+stat("بوابة الدخول",eligible?"مفتوحة لبعض الأسهم":"مغلقة","لا تُفتح دون اجتياز كل الشروط","")+stat("موقوفة بجودة البيانات",fmt(qualityBlocked,0),"سلاسل تاريخية غير سليمة")+stat("تحتاج مراجعة / غير متاحة",fmt(qualityReview+qualityUnavailable,0),"قبل أي اعتماد")+'</div>'+
  '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>تفاصيل أقوى 8 مرشحين فنيًا</h2><small>اضغط على السهم لعرض الأدلة والمخاطر وموانع الدخول</small></div><div class="section-body candidate-stack">'+(candidateCards||'<div class="empty">لا توجد بيانات كافية لعرض المرشحين.</div>')+'</div></div>'+
  '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>آفاق البحث عن المكسب</h2><small>كل أفق يحتاج نموذجًا واختبارًا مستقلًا</small></div><div class="section-body"><div class="grid three-col">'+horizonCards+'</div></div></div>'+
  '<div class="note-box warn" style="margin-bottom:14px">مبدأ المنصة: الدرجة الفنية ليست احتمال ربح. لا نصدر توصية شراء قبل قياس احتمال العائد الإيجابي والعائد السعري الإجمالي قبل الرسوم ومخاطر الوصول إلى وقف الخسارة، مع التحقق من هوية السهم وحداثة البيانات. الأهداف الحسابية +2% و+3% مراجع سعرية فقط وليست توقعات.</div>'+
- section("قائمة المرشحين — ترتيب فني",table(["السهم","السعر المرجعي","قوة الإعداد","التصنيف","المساحة للمقاومة","عائد/مخاطرة فني","مرجع +2%","مرجع +3%","قيمة التداول","حالة القرار"],rows),"ترتيب بحثي أولي — جلسة "+esc(asof))+
+ section("قائمة المرشحين — ترتيب فني",table(["السهم","السعر المرجعي","قوة الإعداد","التصنيف","المساحة للمقاومة","عائد/مخاطرة فني","مرجع +2%","مرجع +3%","قيمة التداول","جودة التاريخ","حالة القرار"],rows),"ترتيب بحثي أولي — جلسة "+esc(asof))+
  '<div class="grid two-col" style="margin-top:14px">'+section("كيف سنختار فرصة الربح?",'<div class="section-body"><ul class="list-clean"><li><span>احتمال عائد إيجابي</span><b>يُقاس خارج العينة</b></li><li><span>العائد السعري الإجمالي المتوقع</span><b>وفق العائد السعري دون خصم رسوم أو انزلاق</b></li><li><span>مخاطر وقف الخسارة أولًا</span><b>تُقاس منفصلة</b></li><li><span>استمرارية الاتجاه والسيولة</span><b>تُراجع لكل أفق</b></li><li><span>نقطة الدخول والخروج</span><b>تُختبر بأسعار قابلة للتنفيذ</b></li></ul></div>')+
  section("بوابة منع الدخول",'<div class="section-body"><ul class="list-clean"><li><span>حداثة البيانات وهوية السهم</span><b>تحقق إلزامي</b></li><li><span>تغطية الأدلة الفنية</span><b>75% على الأقل</b></li><li><span>نموذج أفق معاير</span><b>مطلوب</b></li><li><span>العائد السعري الإجمالي المتوقع</span><b>موجب</b></li><li><span>مخاطر الخسارة</span><b>ضمن حدود معتمدة</b></li></ul></div>')+'</div>'+
  '<div class="note-box" style="margin-top:14px">لن يتم استبعاد سهم جيد لمجرد أن فرصته تحتاج وقتًا أطول. سيُقارن كل سهم عبر الآفاق الزمنية المختلفة، ويُفضّل الأفق الذي يقدم أفضل عائد سعري إجمالي متوقع مقابل المخاطرة، بعد اجتياز الاختبارات الإحصائية. لا توجد حتى الآن بيانات كافية لاعتماد هذه الاحتمالات في الإنتاج.</div>';
@@ -198,7 +204,7 @@ function performance(){
 }
 
 function methodology(){
- const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{};
+ const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
  '<div class="grid two-col">'+section("سجل البيانات المستوردة",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>الفلتر</span><strong>'+esc(d.source||"—")+'</strong></div>'+
@@ -207,6 +213,7 @@ function methodology(){
  '<div class="metric-row"><span>جلسة السوق</span><strong>'+esc(state.data.market?.session_date||"—")+'</strong></div>'+
  '<div class="metric-row"><span>حالة آخر تحديث في المصدر</span><strong>'+esc(st.last_attempt_status||"—")+'</strong></div>'+
  '</div></div>')+
+ section("تدقيق جودة السجل التاريخي",'<div class="section-body"><div class="metric-list"><div class="metric-row"><span>تاريخ التدقيق</span><strong>'+esc(q.asof||"غير متاح")+'</strong></div><div class="metric-row"><span>عدد الأسهم</span><strong>'+fmt(q.totals?.tickerCount,0)+'</strong></div><div class="metric-row"><span>سلاسل موقوفة</span><strong>'+fmt(q.totals?.blocked,0)+'</strong></div><div class="metric-row"><span>تحتاج مراجعة</span><strong>'+fmt(q.totals?.review,0)+'</strong></div><div class="metric-row"><span>أساس الإجراءات الرأسمالية</span><strong>غير معتمد</strong></div></div><div class="note-box warn">التدقيق يفحص الفجوات والقفزات وجودة OHLCV. لا يثبت وحده صحة تعديلات التوزيعات أو التجزئة أو حقوق استخدام البيانات؛ لذلك تظل بوابة التداول مغلقة.</div></div>')+
  section("قواعد عدم التضليل",'<div class="section-body"><ul class="list-clean"><li><span>البيانات المفقودة</span><b>لا تتحول إلى صفر</b></li><li><span>السعر المتأخر</span><b>لا يوصف بأنه لحظي</b></li><li><span>المحرك غير المختبر</span><b>لا يدخل الإنتاج</b></li><li><span>البيانات التاريخية</span><b>لا تُستبدل بصمت</b></li><li><span>إشارة فنية</span><b>ليست توصية تداول</b></li></ul></div>')+'</div>'+
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
