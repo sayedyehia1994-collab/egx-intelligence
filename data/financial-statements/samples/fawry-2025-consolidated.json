@@ -486,14 +486,6 @@
         "source_label": "Provision used"
       },
       {
-        "code": "cash_flow_after_working_capital",
-        "label": "Cash flow after working-capital changes (calculated from reported subtotal and movements)",
-        "value": 2585596121,
-        "value_state": "value",
-        "source_page": 7,
-        "source_label": "Cash flow after working-capital changes (calculated from reported subtotal and movements)"
-      },
-      {
         "code": "income_tax_paid",
         "label": "Income tax paid",
         "value": -549164823,
@@ -540,7 +532,6 @@
         "change_creditors_other_credit_balances",
         "provisions_used"
       ],
-      "operating_cash_before_deductions_code": "cash_flow_after_working_capital",
       "net_operating_cash_code": "cash_from_operations",
       "post_operating_deduction_codes": [
         "income_tax_paid",
