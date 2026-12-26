@@ -8,7 +8,7 @@ Build an independent Egyptian equities research platform using verified assets f
 2. **Immutable raw snapshots** — original payloads with source, fetch time, session date, checksum and schema version.
 3. **Normalization** — ticker identity, currency, corporate actions, trading calendar and missing-value semantics.
 4. **Research engines** — fundamentals, technical indicators, patterns, probability, risk and portfolio analytics.
-5. **Validation** — data quality gates, unit tests, walk-forward tests, leakage checks and benchmark comparisons.
+5. **Validation** — data quality gates, unit tests, walk-forward tests, leakage checks and benchmark comparisons.\n6. **Decision policy** — interpretable setup ranking, calibrated multi-horizon target/stop probabilities, and risk-based trade eligibility.
 6. **Presentation API** — stable read-only data contracts consumed by the web interface.
 7. **User interface** — screener, financial analysis, technical research, portfolio and alerts.
 
