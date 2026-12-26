@@ -23,7 +23,7 @@ const invalidPath=cleanPath.map(x=>({...x}));invalidPath[2]={...invalidPath[2],o
 const quality=auditSignalDataQuality([
  {ticker:"GAP",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-03-01",path:flaggedPath},
  {ticker:"CLEAN",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath},
- {ticker:"BAD_OHLC",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:invalidPath}
+ {ticker:"BAD_PROXY",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:invalidPath}
 ]);
 assert.equal(quality.signalsAudited,3);
 assert.equal(quality.flaggedCounts.holdingPeriodCalendarGap,1);
@@ -37,7 +37,7 @@ assert.equal(quality.variants.excludeStale.length,1);
 assert.equal(quality.variants.excludeExtreme.length,1);
 assert.equal(quality.variants.excludeStaleAndExtreme.length,1);
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.length,2);
-assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.find(x=>x.ticker==="BAD_OHLC").invalidOpenProxySignals,1);
+assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.find(x=>x.ticker==="BAD_PROXY").invalidOpenProxySignals,1);
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker[0].ticker,"GAP");
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsBySignalYear[0].year,"2025");
 assert.equal(quality.diagnosticBreakdown.topLongestHoldingPeriods[0].ticker,"GAP");
