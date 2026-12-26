@@ -201,7 +201,8 @@
           "value": 29.125433,
           "status": "calculated",
           "warnings": [
-            "material_fair_value_revaluation_gain"
+            "material_fair_value_revaluation_gain",
+            "net_profit_includes_non_controlling_interest"
           ],
           "comparability_warning": true,
           "comparability_flags": [
@@ -258,7 +259,8 @@
           "value": 0.477354,
           "status": "calculated",
           "warnings": [
-            "material_fair_value_revaluation_gain"
+            "material_fair_value_revaluation_gain",
+            "net_profit_includes_non_controlling_interest"
           ],
           "comparability_warning": true,
           "comparability_flags": [
