@@ -1,0 +1,42 @@
+# Financial Metrics Engine v1
+
+## Scope
+
+`scripts/build-financial-metrics.mjs` calculates a conservative first layer of ratios from already-admitted normalized statement documents. It does not scrape or invent issuer filings and does not treat the legacy TradingView ratio snapshot as financial statements.
+
+## Run
+
+```bash
+node scripts/build-financial-metrics.mjs --input statements.json --out metrics.json
+node scripts/test-financial-metrics.mjs
+```
+
+Input is one statement document or an array using the v1 contract in `FINANCIAL_STATEMENT_DATA_CONTRACT.md`.
+
+## Comparability gates
+
+Documents are grouped only when canonical instrument ID, reporting basis, currency, unit scale, period start/end and period kind all match. Consolidated and standalone statements, different currencies/scales and different period boundaries remain separate. Duplicate statement types for the same group are rejected.
+
+No annualization, quarter subtraction, average-balance ROE/ROA, EPS, P/E or valuation is inferred in this version. Those require explicit period bridges, share-count/corporate-action history or prior-period balances and will be implemented only with suitable source data.
+
+## Supported normalized line-item codes
+
+- Income statement: `revenue`, `gross_profit`, `operating_profit`, `net_profit`.
+- Balance sheet: `current_assets`, `current_liabilities`, `total_liabilities`, `total_equity`.
+- Cash flow: `cash_from_operations`, `capex_outflow`.
+
+`capex_outflow` is stored as a positive cash-outflow magnitude. Free cash flow is calculated as operating cash flow minus that magnitude. If a source reports capex using a different sign convention, normalize it explicitly before admission; never rely on the engine to guess.
+
+## Outputs
+
+- Gross, operating and net margins (%).
+- Current ratio.
+- Total liabilities / total equity.
+- Operating cash flow / net profit.
+- Free cash flow.
+
+Each metric includes its formula, input line-item codes and an explicit `calculated` or `unavailable` status. Zero/missing denominators yield unavailable values, not Infinity, zero or fabricated estimates. The source statement documents retain their provenance and page references; this report does not replace them.
+
+## Limitations
+
+A valid calculation is not an audit opinion, source-authenticity check, forecast, fair value or buy/sell recommendation. The engine has no official issuer statement batch until verified reports are ingested.
