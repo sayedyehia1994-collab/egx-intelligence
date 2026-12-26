@@ -34,6 +34,28 @@ assert.equal(metrics.current_ratio,2);
 assert.equal(metrics.liabilities_to_equity,1.5);
 assert.equal(metrics.operating_cash_to_net_profit,1.5);
 assert.equal(metrics.free_cash_flow,110);
+const unavailableReturns = Object.fromEntries(result.groups[0].metrics.filter(x=>["return_on_assets_pct","return_on_equity_pct"].includes(x.code)).map(x=>[x.code,x]));
+assert.equal(unavailableReturns.return_on_assets_pct.status,"unavailable");
+assert.equal(unavailableReturns.return_on_equity_pct.status,"unavailable");
+
+// ROA/ROE are calculated only from explicit average-balance and owner-attributable bridges.
+const bridged = buildFinancialMetrics([
+  doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100),item("profit_attributable_to_owners",60)]),
+  doc("balance_sheet",[item("current_assets",500),item("current_liabilities",250),item("total_liabilities",600),item("total_equity",400),item("average_total_assets",500),item("average_parent_equity",250)])
+]);
+const bridgedMetrics = Object.fromEntries(bridged.groups[0].metrics.map(x=>[x.code,x]));
+assert.equal(bridgedMetrics.return_on_assets_pct.value,20);
+assert.equal(bridgedMetrics.return_on_equity_pct.value,24);
+assert.deepEqual(bridgedMetrics.return_on_equity_pct.inputs,["profit_attributable_to_owners","average_parent_equity"]);
+
+// Zero/negative average denominators and missing owner profit never produce a return ratio.
+const invalidBridge = buildFinancialMetrics([
+  doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100)]),
+  doc("balance_sheet",[item("average_total_assets",0),item("average_parent_equity",-10)])
+]);
+const invalidReturns = Object.fromEntries(invalidBridge.groups[0].metrics.map(x=>[x.code,x]));
+assert.equal(invalidReturns.return_on_assets_pct.value,null);
+assert.equal(invalidReturns.return_on_equity_pct.value,null);
 
 // Missing values remain unavailable; zero denominators never produce Infinity.
 const missing=buildFinancialMetrics([
