@@ -18,7 +18,7 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
   else if(retrieved>now.getTime()+5*60*1000)errors.push("retrievedAt is in the future");
   const session=Date.parse((batch.sessionDate||"")+"T00:00:00Z");
   if(!Number.isFinite(session))errors.push("sessionDate must be YYYY-MM-DD");
-  else if((now.getTime()-session)/86400000>maxAgeDays)warnings.push("market session is older than freshness threshold");
+  else if((now.getTime()-session)/86400000>maxAgeDays)errors.push("market session is older than freshness threshold");
   if(!Array.isArray(batch.instruments)||batch.instruments.length===0)errors.push("instruments must be a non-empty array");
   const seen=new Set();let bars=0;
   for(const inst of batch.instruments||[]){
