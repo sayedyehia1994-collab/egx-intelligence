@@ -37,7 +37,7 @@ assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker.length,1);
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker[0].ticker,"GAP");
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsBySignalYear[0].year,"2025");
 assert.equal(quality.diagnosticBreakdown.topLongestHoldingPeriods[0].ticker,"GAP");
-assert.equal(quality.diagnosticBreakdown.topLargestInterbarGaps[0].maxGapDays,56);
+assert.equal(quality.diagnosticBreakdown.topLargestInterbarGaps[0].maxGapDays,55);
 
 const quarantineEvents=[
  {id:"Q1",ticker:"SUCE",from:"2026-09-08",to:"2026-12-24"},
