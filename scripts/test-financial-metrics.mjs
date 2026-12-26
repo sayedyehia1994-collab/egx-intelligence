@@ -48,6 +48,15 @@ assert.equal(bridgedMetrics.return_on_assets_pct.value,20);
 assert.equal(bridgedMetrics.return_on_equity_pct.value,24);
 assert.deepEqual(bridgedMetrics.return_on_equity_pct.inputs,["profit_attributable_to_owners","average_parent_equity"]);
 
+// Existing issuer samples use net_profit_attributable_to_parent; preserve this verified alias for ROE.
+const parentProfitAlias = buildFinancialMetrics([
+  doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100),item("net_profit_attributable_to_parent",60)]),
+  doc("balance_sheet",[item("average_total_assets",500),item("average_parent_equity",250)])
+]);
+const parentAliasRoe = parentProfitAlias.groups[0].metrics.find(x=>x.code==="return_on_equity_pct");
+assert.equal(parentAliasRoe.value,24);
+assert.deepEqual(parentAliasRoe.inputs,["net_profit_attributable_to_parent","average_parent_equity"]);
+
 // Zero/negative average denominators and missing owner profit never produce a return ratio.
 const invalidBridge = buildFinancialMetrics([
   doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100)]),
