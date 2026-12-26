@@ -23,4 +23,19 @@ r=auditFinancialReconciliation([bs(150,90,60)],{absolute:-1,relative:0.01});
 assert.equal(r.valid,false); assert.equal(r.errors[0],"invalid_tolerance");
 const invalid=bs(150,90,60); invalid.instrument.canonical_id="";
 r=auditFinancialReconciliation([invalid]); assert.equal(r.valid,false);
-console.log("Financial reconciliation audit tests passed (6 cases).");
+// Source-grounded regression values transcribed from Egytrans 2025 consolidated statements:
+ // statement of financial position p.180-181; cash flows p.186-187.
+const egytransBalance=bs(1640904160,527097677,1113806483);
+const egytransCash=statement("cash_flow",[
+ ["cash_opening_balance",231033642],
+ ["net_change_in_cash",31121462],
+ ["cash_fx_effect",1399034],
+ ["cash_impairment_adjustment",-197702],
+ ["cash_closing_balance",263356436]
+]);
+r=auditFinancialReconciliation([egytransBalance,egytransCash]);
+assert.equal(r.valid,true);
+assert.equal(r.counts.pass,2);
+assert.equal(r.groups[0].checks.find(x=>x.code==="cash_flow_cash_bridge").expected,263356436);
+
+console.log("Financial reconciliation audit tests passed (7 cases, including source-grounded Egytrans 2025 values).");
