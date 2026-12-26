@@ -6,7 +6,7 @@ import { auditFinancialReconciliation } from "./audit-financial-reconciliation.m
 
 const path = "data/financial-statements/samples/egytrans-2025-consolidated.json";
 const documents = JSON.parse(fs.readFileSync(path, "utf8"));
-assert.equal(documents.length, 2);
+assert.equal(documents.length, 3);
 for (const document of documents) assert.equal(validateStatement(document).valid, true);
 
 const metrics = buildFinancialMetrics(documents);
@@ -18,6 +18,18 @@ assert.ok(Math.abs(currentRatio.value - (963711013 / 438625849)) < 1e-12);
 const leverage = group.metrics.find(item => item.code === "liabilities_to_equity");
 assert.equal(leverage.status, "calculated");
 assert.ok(Math.abs(leverage.value - (527097677 / 1113806483)) < 1e-12);
+const grossMargin = group.metrics.find(item => item.code === "gross_margin_pct");
+assert.equal(grossMargin.status, "calculated");
+assert.ok(Math.abs(grossMargin.value - (253936688 / 1228391710 * 100)) < 1e-12);
+const operatingMargin = group.metrics.find(item => item.code === "operating_margin_pct");
+assert.equal(operatingMargin.status, "calculated");
+assert.ok(Math.abs(operatingMargin.value - (74250080 / 1228391710 * 100)) < 1e-12);
+const netMargin = group.metrics.find(item => item.code === "net_margin_pct");
+assert.equal(netMargin.status, "calculated");
+assert.ok(Math.abs(netMargin.value - (129700580 / 1228391710 * 100)) < 1e-12);
+const cashConversion = group.metrics.find(item => item.code === "operating_cash_to_net_profit");
+assert.equal(cashConversion.status, "calculated");
+assert.ok(Math.abs(cashConversion.value - (26970173 / 129700580)) < 1e-12);
 const freeCashFlow = group.metrics.find(item => item.code === "free_cash_flow");
 assert.equal(freeCashFlow.status, "unavailable", "FCF must remain unavailable until capex extraction is verified");
 
@@ -27,4 +39,4 @@ const reconciliation = auditFinancialReconciliation(documents);
 assert.equal(reconciliation.valid, true);
 assert.deepEqual(reconciliation.counts, { pass: 2, review: 0, unavailable: 0 });
 
-console.log("Egytrans FY2025 source-sample tests passed: 2 admitted statements, current ratio and leverage calculated, 2 reconciliation checks passed; FCF correctly unavailable.");
+console.log("Egytrans FY2025 source-sample tests passed: 3 admitted statements, income margins, current ratio, leverage and cash conversion calculated, 2 reconciliation checks passed; FCF correctly unavailable.");
