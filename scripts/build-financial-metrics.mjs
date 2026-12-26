@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { validateStatement } from "./validate-financial-statement.mjs";
 
 const TYPES = new Set(["income_statement","balance_sheet","cash_flow"]);
 const BASES = new Set(["consolidated","standalone"]);
@@ -21,9 +22,16 @@ export function buildFinancialMetrics(documents) {
   const errors = [];
   if (!Array.isArray(documents) || documents.length === 0) return { valid:false, errors:["documents_required"], groups:[] };
   const groups = new Map();
-  for (const doc of documents) {
-    if (!doc || !TYPES.has(doc.statement_type)) { errors.push("invalid_statement_document"); continue; }
-    if (!doc.instrument?.canonical_id || !BASES.has(doc.reporting_basis)) { errors.push("unverified_identity_or_basis"); continue; }
+  for (const [index, doc] of documents.entries()) {
+    const admission = validateStatement(doc);
+    if (!admission.valid) {
+      errors.push(...admission.errors.map(error => `document_${index}:${error}`));
+      continue;
+    }
+    if (!TYPES.has(doc.statement_type) || !BASES.has(doc.reporting_basis)) {
+      errors.push(`document_${index}:unsupported_statement_or_basis`);
+      continue;
+    }
     const key = keyOf(doc);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(doc);
@@ -60,7 +68,7 @@ export function buildFinancialMetrics(documents) {
       const liabilities = numeric(m,"total_liabilities");
       const equity = numeric(m,"total_equity");
       metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"]));
-      metrics.push(metric("liabilities_to_equity", equity !== null && equity !== 0 && liabilities !== null ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"]));
+      metrics.push(metric("liabilities_to_equity", equity !== null && equity > 0 && liabilities !== null && liabilities >= 0 ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"]));
     }
     if (income && cash) {
       const im = itemMap(income), cm = itemMap(cash);
