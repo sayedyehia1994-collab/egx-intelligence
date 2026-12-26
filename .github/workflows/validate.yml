@@ -202,3 +202,7 @@ jobs:
         run: node --check scripts/build-financial-metrics.mjs
       - name: Test financial metrics comparability and formulas
         run: node scripts/test-financial-metrics.mjs
+      - name: Check financial statement normalizer
+        run: node --check scripts/normalize-financial-statement.mjs
+      - name: Test financial statement normalization and unmapped labels
+        run: node scripts/test-financial-statement-normalization.mjs
