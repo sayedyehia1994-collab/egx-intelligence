@@ -37,10 +37,11 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         if(t>=target&&!after)after=bar;
       }
       const observedRatio=before&&after?after.close/before.close:null;
+      const eligibleAdjustmentAnchor=["exDividendDate","exRightDate","splitEffectiveDate","priceAdjustmentDate"].includes(anchor.label);
       let theoreticalRatio=null;
-      if(event.type==="stock_split"&&finite(event.terms?.ratio2)&&event.terms.ratio2>0)
+      if(eligibleAdjustmentAnchor&&event.type==="stock_split"&&finite(event.terms?.ratio2)&&event.terms.ratio2>0)
         theoreticalRatio=1/event.terms.ratio2;
-      if(event.type==="stock_dividend"&&finite(event.terms?.ratio1)&&finite(event.terms?.ratio2)&&event.terms.ratio1>0)
+      if(eligibleAdjustmentAnchor&&event.type==="stock_dividend"&&finite(event.terms?.ratio1)&&finite(event.terms?.ratio2)&&event.terms.ratio1>0)
         theoreticalRatio=event.terms.ratio1/(event.terms.ratio1+event.terms.ratio2);
       const mechanicalComparison=observedRatio===null||theoreticalRatio===null
         ?"not_comparable"
@@ -51,6 +52,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         priorSession:before?.date||null,priorClose:before?.close??null,
         firstSessionOnOrAfter:after?.date||null,firstCloseOnOrAfter:after?.close??null,
         observedCloseRatio:round(observedRatio),
+        eligibleAdjustmentAnchor,
         theoreticalMechanicalRatio:round(theoreticalRatio),
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
         mechanicalComparison,
