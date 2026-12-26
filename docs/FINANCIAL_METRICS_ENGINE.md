@@ -70,3 +70,12 @@ Each calculated or unavailable metric now carries its own `quality_flags`, `warn
 - Acquisition/perimeter-change and year-over-year comparability flags are exposed separately as comparability warnings on metrics, not as claims that the current-period arithmetic is wrong.
 
 A metric warning is explanatory metadata only. No adjusted metric is calculated until a transparent, source-backed adjustment bridge and tax/attribution treatment are available.
+
+
+## Fawry FY2025 audited consolidated sample
+
+The repository includes a source-grounded FY2025 consolidated sample for Fawry (FWRY.CA, ISIN EGS745L1C014), sourced from the issuer's English translation of its consolidated financial statements. The independent auditor's report is dated 4 March 2026 and expresses an unmodified opinion. The statements cover the year ended 31 December 2025 and are presented in EGP.
+
+The cash-flow capex input is a transparent sum of the three reported investing cash outflows for fixed assets, intangible assets and projects under construction. Investment in associates is excluded. The Fawry test asserts both the accounting balance-sheet equation and cash-flow cash bridge.
+
+**Attribution caveat:** consolidated net profit after tax of EGP 3,100,654,415 includes EGP 211,465,256 attributable to non-controlling interests; profit attributable to owners of the parent is EGP 2,889,189,159. The `net_profit` input remains total group profit, and the new `net_profit_includes_non_controlling_interest` flag is attached directly to net margin and operating-cash-to-net-profit. Thus the engine's group net margin (35.84%) differs from the issuer earnings release's parent-attributable net margin (33.4%). Neither value is silently substituted for the other.
