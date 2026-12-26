@@ -64,6 +64,18 @@ jobs:
         run: node --check scripts/strategy-candidate-lab.mjs
       - name: Test strategy candidate lab
         run: node scripts/test-strategy-candidate-lab.mjs
+      - name: Check strategy excursion diagnostics
+        run: node --check scripts/strategy-excursion-diagnostics.mjs
+      - name: Test strategy excursion diagnostics
+        run: node scripts/test-strategy-excursion-diagnostics.mjs
+      - name: Run full-universe strategy excursion diagnostics
+        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
+      - name: Upload strategy excursion diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-excursion-diagnostics
+          path: /tmp/strategy-excursion-diagnostics.json
+          if-no-files-found: error
       - name: Check market intelligence JavaScript
         run: node --check assets/market-intelligence.js
       - name: Test market intelligence contract
