@@ -6,7 +6,9 @@ const register = JSON.parse(await readFile("data/reference/corporate-actions-reg
 const report = auditCorporateActions(register);
 assert.equal(report.status, "valid_research_register_adjustment_blocked");
 assert.equal(report.totalEvents, 5);
-assert.equal(report.unmappedEvents, 5);
+assert.equal(report.unmappedEvents, 1);
+assert.equal(report.events.filter(event => event.mappingStatus === "verified").length, 4);
+assert.deepEqual(report.events.filter(event => event.mappingStatus !== "verified").map(event => event.id), ["EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase"]);
 assert.equal(report.adjustmentReadyEvents, 0);
 assert.equal(report.automaticAdjustmentEnabled, false);
 assert.equal(report.eventsByType.stock_dividend, 2);
@@ -25,6 +27,10 @@ assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("in
 const unsafe = structuredClone(register);
 unsafe.events[0].adjustmentStatus = "approved";
 assert.ok(auditCorporateActions(unsafe).errors.some(error => error.includes("must remain blocked")));
+
+const missingMappingEvidence = structuredClone(register);
+missingMappingEvidence.events[0].instrument.mappingEvidenceUrl = null;
+assert.ok(auditCorporateActions(missingMappingEvidence).errors.some(error => error.includes("mapping requires source evidence URL")));
 
 const guessedTicker = structuredClone(register);
 guessedTicker.events[0].instrument.ticker = "WKOL";
