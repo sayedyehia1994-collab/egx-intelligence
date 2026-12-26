@@ -31,7 +31,7 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 3. Add source adapters that preserve raw payloads and provenance.
 4. Add explicit freshness gates before data can enter any screener or signal.
 5. Recompute financial and technical outputs only after source and formula verification.
-6. Build independent datasets and walk-forward models for fast (1–5 sessions), short (1–4 weeks), medium (1–3 months), extended (3–6 months) and long (over 6 months) horizons; expose forecasts only after positive net expectancy and calibration gates pass.
+6. Build independent datasets and walk-forward models for fast (1–5 sessions), short (1–4 weeks), medium (1–3 months), extended (3–6 months) and long (over 6 months) horizons; expose forecasts only after positive expected gross price return and calibration gates pass. Report transaction costs and net expectancy separately.
 
 ## Stage 8 — Daily EGX news desk and original video-news studio
 
