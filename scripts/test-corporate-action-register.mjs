@@ -18,6 +18,10 @@ assert.equal(report.eventsByType.capital_increase_unclassified, 1);
 assert.equal(register.events.find(event => event.instrument.ticker === "WKOL").terms.priceAdjustmentDate, "2026-11-04");
 assert.equal(register.events.find(event => event.instrument.ticker === "CANA").terms.entitlementCutoff, "2026-11-11");
 assert.equal(register.events.find(event => event.instrument.ticker === "MLIC").terms.splitEffectiveDate, "2026-11-11");
+const ineg = register.events.find(event => event.instrument.ticker === "INEG");
+assert.equal(ineg.terms.sharesCovered, 390398475);
+assert.equal(ineg.terms.sharesRemaining, 9601525);
+assert.equal(ineg.terms.coverageRatio, 0.9759961875);
 
 const duplicate = structuredClone(register);
 duplicate.events.push(structuredClone(duplicate.events[0]));
