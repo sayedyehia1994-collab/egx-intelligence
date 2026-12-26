@@ -65,7 +65,7 @@ async function main(){
  let index,docs={};
  if(source==="chart-data"){
    index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
-   const names=Object.keys(index.tickers||{});index.tickers=names;
+   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});index.tickers=names;
    for(const ticker of names)docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
  }else{
    const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
