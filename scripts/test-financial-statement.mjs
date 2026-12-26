@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { validateStatement } from "./validate-financial-statement.mjs";
+
+const good={
+ schema_version:1,
+ source:{id:"egx_official_report",url:"https://example.org/report.pdf",retrieved_at:"2026-12-26T18:00:00Z"},
+ issuer:{name:"Example Issuer"},
+ instrument:{source_ticker:"TEST.CA",canonical_id:"EGX:VERIFIED:TEST"},
+ statement_type:"income_statement",
+ period:{start:"2026-01-01",end:"2026-09-30",kind:"nine_month"},
+ reporting_basis:"consolidated",
+ currency:"EGP",unit_scale:1000,
+ publication:{published_at:"2026-11-12",audit_status:"reviewed"},
+ line_items:[
+  {code:"revenue",label:"Revenue",value:1250.5,value_state:"value",source_page:4},
+  {code:"cost_of_revenue",label:"Cost of revenue",value:800,value_state:"value",source_page:4},
+  {code:"other_income",label:"Other income",value:null,value_state:"missing",source_page:4}
+ ]
+};
+assert.equal(validateStatement(good).valid,true);
+const missing=structuredClone(good); delete missing.instrument.canonical_id;
+assert.ok(validateStatement(missing).errors.includes("missing_verified_canonical_id"));
+const dup=structuredClone(good); dup.line_items.push({...dup.line_items[0]});
+assert.ok(validateStatement(dup).errors.includes("duplicate_line_item_revenue"));
+const fakeZero=structuredClone(good); fakeZero.line_items[2]={code:"other_income",label:"Other income",value:0,value_state:"missing"};
+assert.ok(validateStatement(fakeZero).errors.includes("line_item_2_nonvalue_state_must_be_null"));
+const badPeriod=structuredClone(good); badPeriod.period.end="2025-12-31";
+assert.ok(validateStatement(badPeriod).errors.includes("invalid_period_range"));
+const badUrl=structuredClone(good); badUrl.source.url="file:///tmp/report.pdf";
+assert.ok(validateStatement(badUrl).errors.includes("invalid_source_url"));
+const badAudit=structuredClone(good); badAudit.publication.audit_status="certified";
+assert.ok(validateStatement(badAudit).errors.includes("invalid_publication_metadata"));
+console.log("Financial statement contract tests passed (7 cases).");
