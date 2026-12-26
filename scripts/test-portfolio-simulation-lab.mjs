@@ -70,6 +70,17 @@ assert.deepEqual(statusFiltered.documents.SMPP.c,[10]);
 assert.equal(statusFiltered.excludedBars,4);
 assert.equal(statusFiltered.excludedBarsByTicker.NCGC.lastRetainedDate,"2021-06-10");
 assert.equal(statusDoc.i.length,3,"source history must remain immutable");
+const postDelistIndex={dates:["2020-09-09","2020-09-23","2020-10-06","2022-05-23","2026-12-24"]};
+const postDelistFiltered=filterDocumentsAfterDelisting(postDelistIndex,{
+ ALEX:{i:[0,1],o:[6,6],h:[6,6],l:[6,6],c:[6,6],v:[10,20]},
+ EITP:{i:[2,3,4],o:[7,2,7],h:[7,2,7],l:[7,2,7],c:[7,2,7],v:[10,20,30]}
+},[
+ {id:"ALEX-delist",ticker:"ALEX",from:"2020-09-10",classification:"reported_final_delisting"},
+ {id:"EITP-delist",ticker:"EITP",from:"2020-10-07",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(postDelistFiltered.documents.ALEX.i,[0],"ALEX bars after final EGX delisting must be excluded");
+assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must not be treated as EGX sessions");
+assert.equal(postDelistFiltered.excludedBars,3);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
