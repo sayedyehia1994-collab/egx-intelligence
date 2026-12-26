@@ -79,7 +79,8 @@ export function auditOverlappingData(ohlc, chartIndex, chartDocs) {
     status: parityPass ? "overlapping_hlc_volume_parity_pass" : "overlapping_data_discrepancies_found",
     source: { ohlc: "legacy ohlc.json (250-bar panel)", chart: "legacy chart-data files (full history)", asofOhlc: ohlc?.asof || null, asofChart: chartIndex?.asof || null },
     coverage: { ohlcTickerCount: ohlcTickers.length, chartTickerCount: chartTickers.length, tickerOverlapCount: tickerOverlap.length, ohlcOnlyTickers: ohlcTickers.filter(t => !chartTickers.includes(t)), chartOnlyTickers: chartTickers.filter(t => !ohlcTickers.includes(t)), sharedTickerDatePairs: sharedDates, chartOnlyTickerDatePairs: chartOnlyDates, ohlcOnlyTickerDatePairs: ohlcOnlyDates, missingChartFiles, malformedSeries },
-    comparisonPolicy: { priceAbsoluteTolerance: PRICE_TOLERANCE, volumeTolerance: 0, openFieldIsGate: false },\n    fieldParity: totals,
+    comparisonPolicy: { priceAbsoluteTolerance: PRICE_TOLERANCE, volumeTolerance: 0, openFieldIsGate: false },
+    fieldParity: totals,
     openFieldDiagnostics: openDiagnostics,
     parityPass,
     perTicker
