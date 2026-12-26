@@ -17,7 +17,7 @@ function measureLookbackWindow(bars,endIndex,lookbackBars){
 function summarizeLookbackQuality(rows){
  const summarize=key=>{
   const values=rows.map(row=>row.lookbackQuality[key]),spans=values.map(x=>x.calendarSpanDays),gaps=values.map(x=>x.maxInterbarGapDays);
-  const distribution=a=>({p50:Number(quantile(a,.5).toFixed(2)),p90:Number(quantile(a,.9).toFixed(2)),p95:Number(quantile(a,.95).toFixed(2)),p99:Number(quantile(a,.99).toFixed(2)),max:Number(Math.max(...a).toFixed(2))});
+  const distribution=a=>a.length?({p50:Number(quantile(a,.5).toFixed(2)),p90:Number(quantile(a,.9).toFixed(2)),p95:Number(quantile(a,.95).toFixed(2)),p99:Number(quantile(a,.99).toFixed(2)),max:Number(Math.max(...a).toFixed(2))}):({p50:null,p90:null,p95:null,p99:null,max:null});
   return {lookbackBars:values[0]?.lookbackBars??null,calendarSpanDays:distribution(spans),maxInterbarGapDays:distribution(gaps),
    observationsWithSpanOver35Days:spans.filter(x=>x>35).length,observationsWithSpanOver45Days:spans.filter(x=>x>45).length,
    observationsWithSpanOver60Days:spans.filter(x=>x>60).length,observationsWithInterbarGapOver5Days:gaps.filter(x=>x>5).length,
