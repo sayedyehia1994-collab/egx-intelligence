@@ -77,6 +77,15 @@ export function excludeResearchQuarantine(signals,events=[]){
  }
  return {kept,quarantined,excludedCount:quarantined.length,eventsApplied:events.length};
 }
+export function applyListingStatusExclusions(variants,events=[]){
+ const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
+ const filtered={};
+ for(const [name,signals] of Object.entries(variants)){
+  filtered[name]=name==="rawUnscreened"?signals:excludeResearchQuarantine(signals,delistingEvents).kept;
+ }
+ const audit=excludeResearchQuarantine(variants.baseline||[],delistingEvents);
+ return {variants:filtered,events:delistingEvents,audit};
+}
 function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
  const byEntryDate=new Map();
@@ -163,11 +172,13 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const built=buildObservations(index,docs,{horizon:5,minIndex:200});
  const prepared=prepareSignals(built.rows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
- const quarantine=excludeResearchQuarantine(quality.variants.baseline,researchExclusions);
+ const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
+ const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
+ const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
  for(const cost of costs){
   const variants={};
-  const allVariants={...quality.variants,excludeFlaggedEventWindows:quarantine.kept};
+  const allVariants={...listingStatus.variants,excludeFlaggedEventWindows:quarantine.kept};
   for(const [variant,signals] of Object.entries(allVariants)){
    variants[variant]={eligibleSignals:signals.length,
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
@@ -191,7 +202,8 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples},
-  flaggedEventWindowSensitivity:{events:researchExclusions,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
+  listingStatusAudit:{events:listingStatus.events,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_excluded_from_primary_baseline_primary_exchange_notice_still_required"},
+  flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
@@ -199,7 +211,9 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
-   "The primary baseline now excludes any five-bar path spanning more than 14 calendar days or containing an interbar gap over 5 calendar days; rawUnscreened is retained only as a diagnostic comparison. This prevents stale-price marks and long calendar gaps from being treated as ordinary five-session trades.",
+   "The primary baseline excludes five-bar paths spanning more than 14 calendar days or containing an interbar gap over 5 calendar days, and excludes post-effective-date paths for reported final delistings NCGC, SMPP and NBKE. rawUnscreened remains diagnostic only.",
+   "The NCGC, SMPP and NBKE delisting dates are based on reproduced exchange-committee notices, not yet matched to primary EGX documents; their post-delisting bars are quarantined from the primary EGX baseline pending vendor-status reconciliation.",
+   "The known delisting register is not a complete point-in-time listing history. Unknown delisted or suspended instruments may remain in the historical dataset.");
    "Extreme-move sensitivity uses 20% close-to-close and 30% intraday-range thresholds; these flag suspicious windows but do not prove a corporate action or data error.",
    "Manual research-quarantine windows are source-linked review flags, not official exchange correction notices; excluded-window results are sensitivity variants only and must not be presented as adjusted or verified prices.",
    "The strict exclusion variants may remove genuine exchange-limit moves or valid corporate actions; they are sensitivity analyses, not a replacement for verified corporate-action adjustment.",
