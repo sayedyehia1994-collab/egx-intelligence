@@ -15,8 +15,24 @@ function numeric(map, code) {
   const item = map.get(code);
   return item && item.value_state === "value" && Number.isFinite(item.value) ? item.value : null;
 }
-function metric(code, value, formula, inputs) {
-  return { code, value: Number.isFinite(value) ? value : null, formula, inputs, status: Number.isFinite(value) ? "calculated" : "unavailable" };
+const COMPARABILITY_FLAGS = new Set(["acquisition_during_period","consolidation_perimeter_changed","year_over_year_comparability_limited"]);
+const DIRECT_METRIC_IMPACTS = {
+  material_fair_value_revaluation_gain: new Set(["operating_margin_pct","net_margin_pct","operating_cash_to_net_profit"]),
+  non_recurring_bargain_purchase_gain: new Set(["net_margin_pct","operating_cash_to_net_profit"]),
+  capex_cash_paid_unverified: new Set(["free_cash_flow"])
+};
+function metric(code, value, formula, inputs, qualityFlags = []) {
+  const flags = [...new Set(qualityFlags)].sort();
+  const warnings = flags.filter(flag => DIRECT_METRIC_IMPACTS[flag]?.has(code));
+  const comparabilityFlags = flags.filter(flag => COMPARABILITY_FLAGS.has(flag));
+  return {
+    code, value: Number.isFinite(value) ? value : null, formula, inputs,
+    status: Number.isFinite(value) ? "calculated" : "unavailable",
+    quality_flags: flags,
+    warnings,
+    comparability_warning: comparabilityFlags.length > 0,
+    comparability_flags: comparabilityFlags
+  };
 }
 export function buildFinancialMetrics(documents) {
   const errors = [];
@@ -51,15 +67,16 @@ export function buildFinancialMetrics(documents) {
     const cash = byType.get("cash_flow");
     const base = docs[0];
     const metrics = [];
+    const qualityFlags = [...new Set(docs.flatMap(doc => doc.quality_flags || []))].sort();
     if (income) {
       const m = itemMap(income);
       const revenue = numeric(m,"revenue");
       const gross = numeric(m,"gross_profit");
       const operating = numeric(m,"operating_profit");
       const net = numeric(m,"net_profit");
-      metrics.push(metric("gross_margin_pct", revenue !== null && revenue !== 0 && gross !== null ? gross/revenue*100 : null, "gross_profit / revenue * 100", ["gross_profit","revenue"]));
-      metrics.push(metric("operating_margin_pct", revenue !== null && revenue !== 0 && operating !== null ? operating/revenue*100 : null, "operating_profit / revenue * 100", ["operating_profit","revenue"]));
-      metrics.push(metric("net_margin_pct", revenue !== null && revenue !== 0 && net !== null ? net/revenue*100 : null, "net_profit / revenue * 100", ["net_profit","revenue"]));
+      metrics.push(metric("gross_margin_pct", revenue !== null && revenue !== 0 && gross !== null ? gross/revenue*100 : null, "gross_profit / revenue * 100", ["gross_profit","revenue"], qualityFlags));
+      metrics.push(metric("operating_margin_pct", revenue !== null && revenue !== 0 && operating !== null ? operating/revenue*100 : null, "operating_profit / revenue * 100", ["operating_profit","revenue"], qualityFlags));
+      metrics.push(metric("net_margin_pct", revenue !== null && revenue !== 0 && net !== null ? net/revenue*100 : null, "net_profit / revenue * 100", ["net_profit","revenue"], qualityFlags));
     }
     if (balance) {
       const m = itemMap(balance);
@@ -67,19 +84,19 @@ export function buildFinancialMetrics(documents) {
       const currentLiabilities = numeric(m,"current_liabilities");
       const liabilities = numeric(m,"total_liabilities");
       const equity = numeric(m,"total_equity");
-      metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"]));
-      metrics.push(metric("liabilities_to_equity", equity !== null && equity > 0 && liabilities !== null && liabilities >= 0 ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"]));
+      metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"], qualityFlags));
+      metrics.push(metric("liabilities_to_equity", equity !== null && equity > 0 && liabilities !== null && liabilities >= 0 ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"], qualityFlags));
     }
     if (income && cash) {
       const im = itemMap(income), cm = itemMap(cash);
       const net = numeric(im,"net_profit"), cfo = numeric(cm,"cash_from_operations");
-      metrics.push(metric("operating_cash_to_net_profit", net !== null && net !== 0 && cfo !== null ? cfo/net : null, "cash_from_operations / net_profit", ["cash_from_operations","net_profit"]));
+      metrics.push(metric("operating_cash_to_net_profit", net !== null && net !== 0 && cfo !== null ? cfo/net : null, "cash_from_operations / net_profit", ["cash_from_operations","net_profit"], qualityFlags));
     }
     if (cash) {
       const cm = itemMap(cash);
       const cfo = numeric(cm,"cash_from_operations");
       const capex = numeric(cm,"capex_outflow");
-      metrics.push(metric("free_cash_flow", cfo !== null && capex !== null ? cfo-capex : null, "cash_from_operations - capex_outflow (capex stored as positive outflow)", ["cash_from_operations","capex_outflow"]));
+      metrics.push(metric("free_cash_flow", cfo !== null && capex !== null ? cfo-capex : null, "cash_from_operations - capex_outflow (capex stored as positive outflow)", ["cash_from_operations","capex_outflow"], qualityFlags));
     }
     results.push({
       issuer: base.issuer?.name ?? null,
@@ -88,7 +105,7 @@ export function buildFinancialMetrics(documents) {
       currency: base.currency,
       unit_scale: base.unit_scale,
       period: base.period,
-      quality_flags: [...new Set(docs.flatMap(doc => doc.quality_flags || []))].sort(),
+      quality_flags: qualityFlags,
       comparability_warning: docs.some(doc => (doc.quality_flags || []).includes("year_over_year_comparability_limited")),
       available_statements: [...byType.keys()],
       metrics
