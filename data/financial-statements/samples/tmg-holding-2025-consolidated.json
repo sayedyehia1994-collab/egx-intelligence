@@ -26,9 +26,10 @@
       "audit_status": "audited"
     },
     "quality_flags": [
-      "year_over_year_comparability_limited",
       "capex_cash_paid_unverified",
-      "material_fair_value_revaluation_gain"
+      "material_fair_value_revaluation_gain",
+      "net_profit_includes_non_controlling_interest",
+      "year_over_year_comparability_limited"
     ],
     "statement_type": "balance_sheet",
     "line_items": [
@@ -71,8 +72,57 @@
         "value_state": "value",
         "source_page": 5,
         "source_label": "Total current liabilities"
+      },
+      {
+        "code": "total_assets_opening",
+        "label": "Total assets at 31 December 2024 (restated)",
+        "value": 355173008042,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total assets — 31 December 2024 (Restated)"
+      },
+      {
+        "code": "total_assets_closing",
+        "label": "Total assets at 31 December 2025",
+        "value": 436222206712,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total assets — 31 December 2025"
+      },
+      {
+        "code": "average_total_assets",
+        "label": "Average total assets (arithmetic average of audited opening and closing balances)",
+        "value": 395697607377,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Calculated from Total assets — 31 December 2024 and 31 December 2025"
+      },
+      {
+        "code": "parent_equity_opening",
+        "label": "Equity attributable to shareholders of the Holding Company at 31 December 2024 (restated)",
+        "value": 69153836750,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Equity attributable to shareholders of the Holding Company — 31 December 2024 (Restated)"
+      },
+      {
+        "code": "parent_equity_closing",
+        "label": "Equity attributable to shareholders of the Holding Company at 31 December 2025",
+        "value": 81047576020,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Equity attributable to shareholders of the Holding Company — 31 December 2025"
+      },
+      {
+        "code": "average_parent_equity",
+        "label": "Average parent equity (arithmetic average of audited opening and closing balances)",
+        "value": 75100706385,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Calculated from Equity attributable to shareholders of the Holding Company — 31 December 2024 and 31 December 2025"
       }
-    ]
+    ],
+    "source_context": "Average balances are calculated from the audited comparative consolidated statement of financial position on printed page 4: total assets at 31 Dec 2024 (restated) EGP 355,173,008,042 and 31 Dec 2025 EGP 436,222,206,712, averaging EGP 395,697,607,377; equity attributable to shareholders of the Holding Company at 31 Dec 2024 EGP 69,153,836,750 and 31 Dec 2025 EGP 81,047,576,020, averaging EGP 75,100,706,385. The source presents the parent equity separately from non-controlling interests."
   },
   {
     "schema_version": 1,
@@ -101,12 +151,13 @@
       "audit_status": "audited"
     },
     "quality_flags": [
-      "year_over_year_comparability_limited",
       "capex_cash_paid_unverified",
-      "material_fair_value_revaluation_gain"
+      "material_fair_value_revaluation_gain",
+      "net_profit_includes_non_controlling_interest",
+      "year_over_year_comparability_limited"
     ],
     "statement_type": "income_statement",
-    "source_context": "Revenue is not presented as one subtotal. revenue is the sum of the three reported revenue streams on printed page 6: real estate development revenue EGP 36,705,735,436 + hospitality revenue EGP 14,889,682,025 + revenues from activities with periodic yield and service activities EGP 10,899,726,736 = EGP 62,495,144,197. gross_profit is reported consolidated gross profit EGP 20,855,400,384. operating_profit uses the statement's reported 'Operating Income' EGP 23,749,318,272; this includes material fair-value gain on investment properties EGP 3,952,529,255 and other income EGP 3,653,757,889, so it is not a normalized recurring operating result. FY2024 comparatives were restated following measurement-period fair-value adjustments to the Legacy Hotels acquisition completed in 2024; year-over-year comparability is limited.",
+    "source_context": "Revenue is not presented as one subtotal. revenue is the sum of the three reported revenue streams on printed page 6: real estate development revenue EGP 36,705,735,436 + hospitality revenue EGP 14,889,682,025 + revenues from activities with periodic yield and service activities EGP 10,899,726,736 = EGP 62,495,144,197. gross_profit is reported consolidated gross profit EGP 20,855,400,384. operating_profit uses the statement's reported 'Operating Income' EGP 23,749,318,272; this includes material fair-value gain on investment properties EGP 3,952,529,255 and other income EGP 3,653,757,889, so it is not a normalized recurring operating result. FY2024 comparatives were restated following measurement-period fair-value adjustments to the Legacy Hotels acquisition completed in 2024; year-over-year comparability is limited. Net profit attributable to shareholders of the Parent Company is separately reported on printed page 6 as EGP 14,383,890,306; group net profit of EGP 18,201,981,482 includes EGP 3,818,091,176 attributable to non-controlling interests. ROE therefore uses the parent-attributable numerator and parent equity denominator, while ROA retains the group-profit numerator and its non-controlling-interest warning.",
     "line_items": [
       {
         "code": "revenue",
@@ -139,6 +190,14 @@
         "value_state": "value",
         "source_page": 6,
         "source_label": "Net profit for the year"
+      },
+      {
+        "code": "profit_attributable_to_owners",
+        "label": "Net profit attributable to shareholders of the Parent Company",
+        "value": 14383890306,
+        "value_state": "value",
+        "source_page": 6,
+        "source_label": "Shareholders of the Parent Company"
       }
     ]
   },
