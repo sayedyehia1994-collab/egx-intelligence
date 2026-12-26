@@ -52,6 +52,18 @@ jobs:
           if-no-files-found: error
       - name: Test overlapping market data audit
         run: node scripts/test-overlapping-market-data.mjs
+      - name: Check full-history market data quality audit
+        run: node --check scripts/build-market-data-quality.mjs
+      - name: Test per-ticker market data quality audit
+        run: node scripts/test-market-data-quality-audit.mjs
+      - name: Build full-universe market data quality report
+        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out /tmp/market-data-quality.json
+      - name: Upload market data quality report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-market-data-quality-report
+          path: /tmp/market-data-quality.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
