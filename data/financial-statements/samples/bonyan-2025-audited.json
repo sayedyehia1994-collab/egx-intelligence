@@ -1,0 +1,225 @@
+[
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "bonyan_ir_audited_2025",
+      "url": "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf",
+      "retrieved_at": "2026-12-26T21:30:00Z"
+    },
+    "issuer": {
+      "name": "Bonyan for Development and Trading Company (S.A.E.)"
+    },
+    "instrument": {
+      "source_ticker": "BONY.CA",
+      "canonical_id": "EGS656M1C010"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "standalone",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "statement_type": "balance_sheet",
+    "line_items": [
+      {
+        "code": "total_assets",
+        "label": "Total assets",
+        "value": 16742289193,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total assets"
+      },
+      {
+        "code": "total_liabilities",
+        "label": "Total liabilities",
+        "value": 4490749088,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total liabilities"
+      },
+      {
+        "code": "total_equity",
+        "label": "Total equity",
+        "value": 12251540105,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total equity"
+      },
+      {
+        "code": "current_assets",
+        "label": "Total current assets",
+        "value": 795472270,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total current assets"
+      },
+      {
+        "code": "current_liabilities",
+        "label": "Total current liabilities",
+        "value": 632380430,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Total current liabilities"
+      },
+      {
+        "code": "cash_and_equivalents",
+        "label": "Cash and cash equivalents",
+        "value": 54596514,
+        "value_state": "value",
+        "source_page": 3,
+        "source_label": "Cash and cash equivalents"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "bonyan_ir_audited_2025",
+      "url": "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf",
+      "retrieved_at": "2026-12-26T21:30:00Z"
+    },
+    "issuer": {
+      "name": "Bonyan for Development and Trading Company (S.A.E.)"
+    },
+    "instrument": {
+      "source_ticker": "BONY.CA",
+      "canonical_id": "EGS656M1C010"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "standalone",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "statement_type": "income_statement",
+    "quality_flags": [
+      "material_fair_value_revaluation_gain"
+    ],
+    "source_context": "Reported operating profit and net profit include EGP 2,230,308,010 gain from changes in fair value of investment properties. This is a material non-cash valuation gain and is flagged; reported margins must not be interpreted as recurring operating profitability. Total revenue is the sum of lease revenue, unit sales, maintenance services, interest income on financing of sold units, and other revenue as presented in the audited statement.",
+    "line_items": [
+      {
+        "code": "revenue",
+        "label": "Total revenue",
+        "value": 856266823,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Total revenue"
+      },
+      {
+        "code": "gross_profit",
+        "label": "Gross profit",
+        "value": 683508019,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Gross profit"
+      },
+      {
+        "code": "operating_profit",
+        "label": "Operating profits",
+        "value": 2772968794,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Operating profits"
+      },
+      {
+        "code": "net_profit",
+        "label": "Net profit for the year",
+        "value": 2001363173,
+        "value_state": "value",
+        "source_page": 4,
+        "source_label": "Net profit for the year"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "bonyan_ir_audited_2025",
+      "url": "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf",
+      "retrieved_at": "2026-12-26T21:30:00Z"
+    },
+    "issuer": {
+      "name": "Bonyan for Development and Trading Company (S.A.E.)"
+    },
+    "instrument": {
+      "source_ticker": "BONY.CA",
+      "canonical_id": "EGS656M1C010"
+    },
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "standalone",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-02-23",
+      "audit_status": "audited"
+    },
+    "statement_type": "cash_flow",
+    "source_context": "Capex cash outflow is defined as payments for fixed assets (EGP 896,942), prepayments for investment properties (EGP 244,322,700), and payments for investment properties/projects under construction (EGP 107,766,860), totaling EGP 352,986,502. Financial-asset purchases are excluded. Cash bridge includes the separately reported provision no longer required/formed for cash and cash equivalents (EGP 1,355,541).",
+    "line_items": [
+      {
+        "code": "cash_opening_balance",
+        "label": "Cash and cash equivalents at the beginning of the year",
+        "value": 151228513,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Cash and cash equivalents at the beginning of the year"
+      },
+      {
+        "code": "net_change_in_cash",
+        "label": "Net change in cash and cash equivalents",
+        "value": -97987540,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net change in cash and cash equivalents"
+      },
+      {
+        "code": "cash_provision_adjustment",
+        "label": "Provision no longer required (formed) during the year for cash and cash equivalents",
+        "value": 1355541,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Provision no longer required (formed) during the year for cash and cash equivalents"
+      },
+      {
+        "code": "cash_closing_balance",
+        "label": "Cash and cash equivalents at the end of the year",
+        "value": 54596514,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Cash and cash equivalents at the end of the year"
+      },
+      {
+        "code": "cash_from_operations",
+        "label": "Net cash flows generated from operating activities",
+        "value": 578008523,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net cash flows generated from operating activities"
+      },
+      {
+        "code": "capex_outflow",
+        "label": "Calculated investment-property and fixed-asset cash outflow",
+        "value": 352986502,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Calculated from payments for fixed assets, prepayments for investment properties, and investment properties/projects under construction"
+      }
+    ]
+  }
+]
