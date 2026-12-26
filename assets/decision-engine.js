@@ -37,6 +37,8 @@
       const support=num(l.sup?.[0]?.p), resistance=num(l.res?.[0]?.p);
       const supportGap=price!==null&&support!==null&&support>0?(price-support)/price*100:null;
       const room=price!==null&&resistance!==null&&resistance>price?(resistance-price)/price*100:null;
+      const downside=price!==null&&support!==null&&support>0&&support<price?(price-support)/price*100:null;
+      const rewardRiskRatio=room!==null&&downside!==null&&downside>0?room/downside:null;
       add(supportGap!==null&&supportGap>=0&&supportGap<=3,8,"السعر قريب نسبيًا من أقرب دعم");
       if(supportGap!==null&&supportGap<0)risks.push("السعر أسفل أقرب دعم مسجل");
       add(room!==null&&room>=3,8,"مساحة فنية إلى المقاومة لا تقل عن 3%");
@@ -62,7 +64,7 @@
       if(!forecastGate)tradeEligibilityReasons.push("لا يوجد نموذج أفق زمني معاير يثبت أفضلية ربح صافية");
       const tradable=Boolean(freshnessOk&&identityVerified&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
       const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
-      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
+      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
     }).sort((a,b)=>b.score-a.score||((b.turnover||0)-(a.turnover||0)));
   }
   global.EGXDecisionEngine={evaluate};
