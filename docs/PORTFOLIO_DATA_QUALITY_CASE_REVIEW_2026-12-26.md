@@ -29,7 +29,7 @@ Secondary contemporaneous coverage: https://www.youm7.com/story/2026/9/8/7539585
 - The series jumps from 2020-12-02 to 2022-06-13: 558 calendar days.
 - The 2022-06-13 bar is open 1.00, high 3.91, low 1.00, close 3.91, volume 26,884. This produces an unusually wide intraday envelope compared with the immediately preceding close of 3.80.
 - A later gap from 2022-12-19 to 2023-10-04 is 289 days, with repeated 3.91 closes.
-- On 2026-11-30, the bar is open 24.15, high 250.00, low 24.16, close 180.00, volume 9,853. The open is below the reported low, so the OHLC envelope is internally inconsistent. The close is +645.34% versus the preceding observed close (2026-11-23: 24.15); the following observed close on 2026-12-02 is 71.11.
+- On 2026-11-30, the bar carries previous-close proxy 24.15, high 250.00, low 24.16, close 180.00, volume 9,853. The `o` value is not the actual session open and must not be compared with the day's low/high. The close is +645.34% versus the preceding observed close (2026-11-23: 24.15); the following observed close on 2026-12-02 is 71.11. The discontinuity remains quarantined for source reconciliation, but this bar is not evidence of an OHLC-envelope violation.
 - The 2026-11-30 window is already quarantined in the research-exclusion register from 2026-11-30 through 2026-12-14. Retain it. The earlier 2022 bar and long historical gaps require source-vendor reconciliation before any further exclusion or correction is approved.
 
 ### IRON — long data interruption
@@ -51,10 +51,23 @@ Important data-contract detail: the source `o` field is explicitly treated by th
 
 The portfolio simulation now checks that this previous-close proxy is finite and positive on every bar in a signal path. A path containing a missing, non-finite, or non-positive proxy receives the `invalid_open_proxy` flag and is excluded from the screened baseline and sensitivity variants. The unscreened diagnostic variant remains available so the raw impact is visible. The normalizer already validates the high/low/close envelope; this new check does not alter those rules and does not rewrite any source price.
 
+## Latest source-pipeline finding — missing previous-close proxy
+
+The full-universe run on commit `9ad77ceba8f03e9bb37ce4457f5c0f4ddad9d553` completed successfully (validation run 51999069397; deployment run 51999069433). Its portfolio artifact records 27 signal paths with a missing/non-positive previous-close proxy, across 12 tickers. All 27 are in the final 2026 sessions and map to dates 2026-12-22 through 2026-12-24. The source chart files show `o: null` on those bars while high, low, close and volume are populated.
+
+The root cause was traced to the legacy archive builder: `exchange_bars()` deliberately sets exchange-bulletin `o` to null because the bulletin does not provide a session open, while `build_name()` copied that null into the chart store. The chart store's `o` field is used as a previous-close proxy, so for a non-first accepted bar the correct proxy is the prior accepted close—not a fabricated session open.
+
+A source-pipeline correction has now been committed to the legacy data repository:
+- Builder fallback: https://github.com/sayedyehia1994-collab/egx-screener-site/commit/c022f208c9642314d11fc0b27868ebc258b57882
+- Regression test: https://github.com/sayedyehia1994-collab/egx-screener-site/commit/1e878d9eb9df34fb05ac8f019d210797d078ba4d
+- Daily refresh workflow now runs that regression test before refreshing: https://github.com/sayedyehia1994-collab/egx-screener-site/commit/f1c603456f6fc9d60387307538f841908ebddd73
+
+The correction fills only missing proxy values from the prior accepted close; it does not change high, low, close, volume, or claim to recover the actual open. The first accepted bar for a ticker remains null because no prior close exists. The new regression test and workflow hook are committed but have not yet been executed by the legacy repository's next refresh run. The EGX Intelligence validation artifact therefore still reflects the pre-fix source snapshot; the corrected data must be produced by the next successful refresh and then re-imported/retested before this issue can be closed.
+
 ## Interpretation and next work
 
 1. Preserve all raw observations and the current research quarantines.
-2. Use the invalid-OHLC flag to prevent impossible bars from entering screened portfolio results.
+2. Use the invalid previous-close-proxy flag to prevent paths with missing proxy values from entering screened portfolio results.
 3. Reconcile WATP's 2022 and 2026 records with the original exchange/vendor feed before changing the event register.
 4. Seek a more complete source for SAIB before using it in a historical investable universe.
 5. Keep SUCE outside normal listed-market signal evaluation while the special acceptance regime applies.
