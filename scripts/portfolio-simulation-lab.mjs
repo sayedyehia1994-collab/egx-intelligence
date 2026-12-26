@@ -87,6 +87,12 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
  };
  const byYear={};
  for(const s of flagged){const year=s.signalDate.slice(0,4);byYear[year]=(byYear[year]||0)+1;}
+ const invalidProxySignals=audited.filter(s=>s.dataQuality.invalidOpenProxyBars>0);
+ const invalidProxyByYear={};
+ for(const s of invalidProxySignals){const year=s.signalDate.slice(0,4);invalidProxyByYear[year]=(invalidProxyByYear[year]||0)+1;}
+ const invalidProxySamples=invalidProxySignals.map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
+  invalidOpenProxyBars:s.dataQuality.invalidOpenProxyBars,invalidProxyDates:s.path.filter(bar=>!finite(bar.open)||bar.open<=0).map(bar=>bar.date)}))
+  .sort((a,b)=>b.invalidOpenProxyBars-a.invalidOpenProxyBars||a.ticker.localeCompare(b.ticker)||a.signalDate.localeCompare(b.signalDate));
  const top=(field)=>[...flagged].sort((a,b)=>(b.dataQuality[field]||0)-(a.dataQuality[field]||0)).slice(0,25)
   .map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
    spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
@@ -95,6 +101,9 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
  const diagnosticBreakdown={
   flaggedSignalsByTicker:summarize(flagged),
   flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
+  invalidOpenProxySignalsByTicker:summarize(invalidProxySignals),
+  invalidOpenProxySignalsBySignalYear:Object.entries(invalidProxyByYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
+  invalidOpenProxySamples,
   topLongestHoldingPeriods:top("spanDays"),
   topLargestInterbarGaps:top("maxGapDays"),
   topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
