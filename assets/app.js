@@ -125,7 +125,7 @@ function probability(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+esc(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+esc(d.recipe?.target||"غير متاح")+'</p></div></div>';
 }
 function decisionRadar(){
- const ranked=window.EGXDecisionEngine?.evaluate(getRows(),state.data.signals,state.data.levels,state.data.status)||[];
+ const ranked=window.EGXDecisionEngine?.evaluate(getRows(),state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster)||[];
  const top=ranked.slice(0,50);
  const asof=state.data.screener?.session||state.data.status?.session||"—";
  const rows=top.map(x=>'<tr><td><span class="ticker">'+esc(x.ticker)+'</span><span class="company">'+esc(x.name)+'</span></td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+money(x.turnover)+'</td><td><span class="tag warn">انتظار التحقق</span></td></tr>');
