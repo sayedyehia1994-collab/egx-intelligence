@@ -42,6 +42,8 @@ jobs:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
+      - name: Test legacy archive previous-close proxy fallback
+        run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
         run: node scripts/audit-overlapping-market-data.mjs --input-dir legacy-data --out /tmp/overlap-data-audit.json
       - name: Upload overlapping market data audit
