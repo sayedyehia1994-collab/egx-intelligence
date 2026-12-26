@@ -60,6 +60,32 @@
       "source": "https://english.mubasher.info/news/3909032/Approving-the-Final-Voluntary-De-listing-of-the-National-Bank-of-Kuwait-Egypt-NBK-NBKE-CA-/",
       "primarySourceVerified": false,
       "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+    },
+    {
+      "id": "ALEX-reported-final-delisting-2020",
+      "ticker": "ALEX",
+      "from": "2020-09-10",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_plus_issuer_report",
+      "reason": "The EGX Listing Committee approved final voluntary delisting on 2020-09-09 and stated that the company's data would be removed from the EGX database at the end of that session, with subsequent dealing through the OTC automatic order-acceptance mechanism. The issuer's 2020 sustainability report independently states that the shares were removed from the exchange database and traded OTC.",
+      "source": "https://www.mubasher.com/news/eg/now/announcements/1251924/",
+      "secondarySource": "https://titancementegypt.com/download/350/?tmstv=1755875514#page=29",
+      "primarySourceVerified": false,
+      "note": "Exclude all post-2020-09-09 chart bars from EGX model universe; reconcile raw OTC archive and source vendor instrument-status records before certification."
+    },
+    {
+      "id": "EITP-reported-final-delisting-2020",
+      "ticker": "EITP",
+      "from": "2020-10-07",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_of_exchange_notice",
+      "reason": "EGX Listing Committee approved final voluntary delisting; company data was removed from the exchange database at the end of the 2020-10-06 session. Subsequent dealing was via OPR for a limited period. Historical chart archive contains bars from 2022-05-23 onward.",
+      "source": "https://english.mubasher.com/news/3704156/EGX-delists-Americana-Egypt-s-shares/",
+      "secondarySource": "https://www.mubasher.com/news/eg/now/announcements/1253663/",
+      "primarySourceVerified": false,
+      "note": "Exclude all post-2020-10-06 chart bars from EGX model universe; OTC/OPR history must not be treated as continuous EGX trading."
     }
   ]
 }
