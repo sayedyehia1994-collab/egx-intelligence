@@ -37,7 +37,7 @@ Primary source: [EGX November 2026 Monthly Report, page 8](https://beta.egx.com.
 
 ## Diagnostic result and safety gate
 
-The latest price-window artifact contains 5 registered events; the register now has 5 verified ticker mappings after ORAS identity was reconciled. The earlier price-window artifact contained 4 mapped events, 4 available price series, 1 unavailable series and 13 anchor windows; the report must be rebuilt to incorporate the newly verified ORAS event. It reports:
+The latest price-window artifact (run 51995292884) contains 5 registered events, 5 verified ticker mappings, 5 available price series and 20 anchor windows, including ORAS. ORAS has 1,935 bars from 2019-01-03 through 2026-12-24. Its 2026-11-29 close was EGP 414.53 and its 2026-11-30 close was EGP 785.00, an observed +89.3711% close-to-close ratio of 1.893711. The price-discontinuity ledger independently flags this transition as an 89.37% extreme close move. The same date is the listing/trading effective date for 97,201,359 newly issued shares in the OCI N.V. share-for-share exchange. The event is now added to manual research quarantine for the 2026-11-30 date only; any portfolio signal path crossing that date is excluded from the event-window sensitivity variant, not from raw data or the main unadjusted historical series. This does not prove the price move invalid or determine the correct adjustment. The artifact still reports:
 - `automaticAdjustmentEnabled: false`
 - `adjustmentReadyEvents: 0`
 - `rawVersusAdjustedVendorBasis: "unknown"`
