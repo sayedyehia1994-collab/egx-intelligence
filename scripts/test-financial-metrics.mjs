@@ -73,4 +73,21 @@ const duplicate=buildFinancialMetrics([docs[0],docs[0]]);
 assert.equal(duplicate.valid,false);
 assert.ok(duplicate.errors.some(x=>x.startsWith("duplicate_statement_type_for_period:")));
 
-console.log("Financial metrics tests passed.");
+
+const warnedDocs = [
+  doc("income_statement",[item("revenue",100),item("gross_profit",30),item("operating_profit",25),item("net_profit",20)],{quality_flags:["material_fair_value_revaluation_gain","year_over_year_comparability_limited"]}),
+  doc("balance_sheet",[item("current_assets",80),item("current_liabilities",40),item("total_liabilities",60),item("total_equity",40)],{quality_flags:["year_over_year_comparability_limited"]}),
+  doc("cash_flow",[item("cash_from_operations",10),item("capex_outflow",null)],{quality_flags:["capex_cash_paid_unverified"]})
+];
+const warned = buildFinancialMetrics(warnedDocs);
+assert.equal(warned.valid,true);
+const warnedByCode = Object.fromEntries(warned.groups[0].metrics.map(x=>[x.code,x]));
+assert.deepEqual(warnedByCode.operating_margin_pct.warnings,["material_fair_value_revaluation_gain"]);
+assert.deepEqual(warnedByCode.net_margin_pct.warnings,["material_fair_value_revaluation_gain"]);
+assert.deepEqual(warnedByCode.current_ratio.warnings,[]);
+assert.equal(warnedByCode.current_ratio.comparability_warning,true);
+assert.equal(warnedByCode.free_cash_flow.status,"unavailable");
+assert.deepEqual(warnedByCode.free_cash_flow.warnings,["capex_cash_paid_unverified"]);
+assert.equal(warnedByCode.gross_margin_pct.warnings.length,0);
+
+console.log("Financial metrics tests passed, including metric-level quality warnings.");
