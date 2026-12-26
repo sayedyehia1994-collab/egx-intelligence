@@ -6,15 +6,21 @@ const register = JSON.parse(await readFile("data/reference/corporate-actions-reg
 const report = auditCorporateActions(register);
 assert.equal(report.status, "valid_research_register_adjustment_blocked");
 assert.equal(report.totalEvents, 5);
-assert.equal(report.unmappedEvents, 1);
-assert.equal(report.events.filter(event => event.mappingStatus === "verified").length, 4);
-assert.deepEqual(report.events.filter(event => event.mappingStatus !== "verified").map(event => event.id), ["EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase"]);
+assert.equal(report.unmappedEvents, 0);
+assert.equal(report.events.filter(event => event.mappingStatus === "verified").length, 5);
+assert.equal(report.events.find(event => event.ticker === "ORAS").mappingStatus, "verified");
 assert.equal(report.adjustmentReadyEvents, 0);
 assert.equal(report.automaticAdjustmentEnabled, false);
 assert.equal(report.eventsByType.stock_dividend, 2);
 assert.equal(report.eventsByType.stock_split, 1);
 assert.equal(report.eventsByType.right_issue, 1);
 assert.equal(report.eventsByType.capital_increase_unclassified, 1);
+const oras = register.events.find(event => event.instrument.ticker === "ORAS");
+assert.equal(oras.instrument.isin, "EGS95001C011");
+assert.equal(oras.terms.transactionMechanism, "share_for_share_exchange");
+assert.equal(oras.terms.exchangeRatioOrascomSharesPerOCINVShare, 0.4634);
+assert.equal(oras.terms.listingAndTradingEffectiveDate, "2026-11-30");
+assert.equal(oras.adjustmentStatus, "pending_primary_listing_circular_and_vendor_price_basis");
 assert.equal(register.events.find(event => event.instrument.ticker === "WKOL").terms.priceAdjustmentDate, "2026-11-04");
 assert.equal(register.events.find(event => event.instrument.ticker === "CANA").terms.entitlementCutoff, "2026-11-11");
 assert.equal(register.events.find(event => event.instrument.ticker === "MLIC").terms.splitEffectiveDate, "2026-11-11");
@@ -40,7 +46,7 @@ missingMappingEvidence.events[0].instrument.mappingEvidenceUrl = null;
 assert.ok(auditCorporateActions(missingMappingEvidence).errors.some(error => error.includes("mapping requires source evidence URL")));
 
 const guessedTicker = structuredClone(register);
-guessedTicker.events[0].instrument.ticker = "WKOL";
+guessedTicker.events[0].instrument.ticker = "FAKE";
 guessedTicker.events[0].instrument.mappingStatus = "unresolved";
 assert.ok(auditCorporateActions(guessedTicker).errors.some(error => error.includes("mapping is verified")));
 
