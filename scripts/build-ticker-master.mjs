@@ -39,5 +39,5 @@ const output = {
   },
   instruments
 };
-await writeFile(new URL("data/reference/ticker-master.json", root), JSON.stringify(output, null, 2) + "\\n");
+await writeFile(new URL("data/reference/ticker-master.json", root), JSON.stringify(output, null, 2) + "\n");
 console.log(`Generated ${instruments.length} conservative ticker records.`);
