@@ -90,3 +90,21 @@ The sample now includes the consolidated FY2025 income statement from the issuer
 This supports gross, operating and net margins, plus operating-cash-flow/net-profit conversion when combined with the previously admitted cash-flow statement. It does not resolve consolidated capex: the consolidated cash-flow statement's capex line is blank in the published extraction, and standalone capex must not be substituted. Free cash flow therefore remains unavailable.
 
 Source: [Egytrans Annual Report 2025 — official investor reporting](https://ir.egytrans.com/Investors/FinancialReporting).
+
+
+## Explicit statement quality flags
+
+Statement documents may include an optional `quality_flags` array. The v1 validator accepts only the controlled values below and rejects unknown or duplicate flags:
+
+- `acquisition_during_period`
+- `consolidation_perimeter_changed`
+- `year_over_year_comparability_limited`
+- `pro_forma_disclosure_available`
+- `weighted_average_share_count_required`
+- `capex_cash_paid_unverified`
+
+The metrics builder carries the union of the admitted documents' flags into each output group and exposes `comparability_warning`. This is a warning/provenance mechanism only: it does not adjust reported figures, create pro-forma results, or automatically change metric values.
+
+The Egytrans FY2025 sample carries these flags because NOSCO was acquired on 11 September 2025 and consolidated only from that date. The audited report states NOSCO contributed EGP 263.7 million revenue and EGP 21 million profit after acquisition, and separately discloses hypothetical full-year additional revenue and profit. Those hypothetical amounts remain separate from reported results. The report also identifies a negotiated acquisition gain of EGP 70.953 million, which is material when interpreting FY2025 net profit and net margin.
+
+Source: [Egytrans FY2025 audited acquisition note](https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/WEB-Annual-2025.pdf); [Egytrans FY2025 Finance Director's Statement](https://www.ir.egytrans.com/User/assets/img/Investors/Egytrans%20NOSCO%202025%20Annual%20Report.pdf#page=24).
