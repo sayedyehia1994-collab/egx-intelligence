@@ -8,7 +8,7 @@ const jump={i:[34,35,36,37,38,39],h:[101,102,103,104,130,132],l:[99,100,101,102,
 const gap={i:[34,35,36,37,38,39],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
 gap.i=[10,11,12,20,30,39];
 const historicalCloses=[100,130,...Array.from({length:20},(_,i)=>130+i)];
-const historical={i:Array.from({length:22},(_,i)=>i),h:historicalCloses.map(x=>x+1),l:historicalCloses.map(x=>x-1),c:historicalCloses,v:Array(22).fill(1000)};
+const historical={i:Array.from({length:22},(_,i)=>i+18),h:historicalCloses.map(x=>x+1),l:historicalCloses.map(x=>x-1),c:historicalCloses,v:Array(22).fill(1000)};
 const invalid={i:[34,35],h:[101,99],l:[99,100],c:[100,100],v:[1000,1000]};
 const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","HISTORICAL","STALE","JUMP","GAP","INVALID","MISSING"]},{
  CLEAN:clean,HISTORICAL:historical,STALE:stale,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null
