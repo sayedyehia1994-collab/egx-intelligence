@@ -86,6 +86,18 @@
       "secondarySource": "https://www.mubasher.com/news/eg/now/announcements/1253663/",
       "primarySourceVerified": false,
       "note": "Exclude all post-2020-10-06 chart bars from EGX model universe; OTC/OPR history must not be treated as continuous EGX trading."
+    },
+    {
+      "id": "ALEX-removed-violation-sale-2022-12-14",
+      "ticker": "ALEX",
+      "from": "2022-12-14",
+      "to": "2022-12-14",
+      "classification": "exchange_removed_violation_transaction",
+      "confidence": "exchange_announcement_republished",
+      "reason": "An EGX market announcement states that on 2023-01-09 the effect of a violation in a sale transaction executed during the 2022-12-14 session was removed; reported quantity 100 shares. The archive records a 4,700 EGP high and 146.61 EGP close on that date.",
+      "source": "https://www.mubasher.com/news/4060573/",
+      "primarySourceVerified": false,
+      "note": "This is not a corporate action and does not establish the exact corrected OHLC. Preserve raw values and exclude the affected date/path from validated backtest results until the EGX correction file and vendor restatement are reconciled."
     }
   ]
 }
