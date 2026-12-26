@@ -121,6 +121,34 @@
           ]
         },
         {
+          "code": "return_on_assets_pct",
+          "value": 9.992588,
+          "status": "calculated",
+          "warnings": [
+            "non_recurring_bargain_purchase_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": 14.742143,
+          "status": "calculated",
+          "warnings": [
+            "non_recurring_bargain_purchase_gain"
+          ],
+          "comparability_warning": true,
+          "comparability_flags": [
+            "acquisition_during_period",
+            "consolidation_perimeter_changed",
+            "year_over_year_comparability_limited"
+          ]
+        },
+        {
           "code": "operating_cash_to_net_profit",
           "value": 0.207942,
           "status": "calculated",
