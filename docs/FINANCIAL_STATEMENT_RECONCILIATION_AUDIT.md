@@ -33,6 +33,6 @@ node scripts/test-financial-reconciliation.mjs
 ## Current limitations
 
 - No official issuer statements have been ingested by this tool as part of this change.
-- The normalizer dictionary must be explicitly extended and reviewed before new source labels can map to the cash-flow bridge codes.
+- The normalizer now includes a small exact-label alias set for opening cash, net change in cash, and closing cash in English and Arabic. Issuer-specific wording still requires explicit review and a test before mapping.
 - This is a diagnostic control, not fraud detection, audit assurance, or proof of IFRS compliance.
 - No values are plugged, balanced, or silently corrected.
