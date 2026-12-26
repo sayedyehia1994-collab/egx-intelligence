@@ -203,6 +203,33 @@ function performance(){
  section("بوابة اعتماد الأداء",'<div class="section-body"><div class="note-box warn">لا توجد حاليًا قاعدة OHLCV تاريخية موحدة ومعتمدة موصولة بالمحرك الجديد. لذلك لا نعرض نسبة نجاح أو عائدًا تقديريًا. يلزم توثيق هوية السهم، تعديلات الشركات، توقيت الإشارة، وعدم استخدام بيانات مستقبلية.</div></div>')+'</div>';
 }
 
+function dataQualityPage(){
+ const q=state.data.dataQuality||{}, registry=q.tickers||{}, entries=Object.entries(registry).map(([ticker,x])=>({ticker,...x}));
+ const blocked=entries.filter(x=>x.technicalStatus==="blocked").sort((a,b)=>(b.sessionsSinceLastTrade||0)-(a.sessionsSinceLastTrade||0));
+ const historical=entries.filter(x=>x.historicalReview?.length).sort((a,b)=>(b.maxCloseMovePctAll||0)-(a.maxCloseMovePctAll||0));
+ const cleanTechnical=entries.filter(x=>x.technicalStatus==="pass"&&!(x.historicalReview||[]).length).length;
+ const unavailable=getRows().filter(r=>!registry[r.ticker]).length;
+ const row=x=>{
+  const recent=(x.suspiciousEvents||[]).filter(e=>e.recent).slice(-3).map(e=>esc(e.date)+": إغلاق "+fmt(e.closeMovePct,2)+"%، نطاق "+fmt(e.intradayRangePct,2)+"%، فجوات "+fmt(e.missingSessions,0)).join("<br>");
+  const reasons=(x.reasons||[]).slice(0,3).map(esc).join("؛ ");
+  return '<tr><td><b>'+esc(x.ticker)+'</b></td><td>'+esc(x.status)+'</td><td>'+esc(x.lastDate||"—")+'</td><td>'+fmt(x.sessionsSinceLastTrade,0)+'</td><td>'+fmt(x.maxGapSessionsRecent,0)+'</td><td>'+pct(x.maxCloseMovePctRecent)+'</td><td>'+pct(x.maxIntradayRangePctRecent)+'</td><td>'+reasons+(recent?'<div class="muted" style="margin-top:6px;font-size:10px">'+recent+'</div>':"")+'</td></tr>';
+ };
+ const headers=["السهم","الحالة","آخر تداول","جلسات منذ آخر تداول","أكبر فجوة حديثة","أكبر قفزة إغلاق حديثة","أكبر نطاق حديث","سبب الفحص / الأحداث"];
+ const blockedRows=blocked.map(row),historicalRows=historical.map(row);
+ return pageHead("DATA QUALITY CONTROL","جودة البيانات التاريخية","فحص مستقل لكل سلسلة سعرية قبل السماح بدخول السهم إلى نماذج التقييم. السهم لا يُحذف من المنصة عند إيقافه؛ يظهر سبب الإيقاف للمراجعة.","تاريخ البيانات: "+esc(q.asof||"غير متاح"))+
+ '<div class="grid stats-grid">'+stat("سلاسل تاريخية مفحوصة",fmt(q.totals?.tickerCount,0),"من مستودع الشموع")+
+ stat("موقوفة فنيًا",fmt(q.totals?.blocked,0),"تقادم أو فجوات أو قفزات حديثة")+
+ stat("ملاحظات تاريخية",fmt(historical.length,0),"قفزات أو فجوات أو نطاقات شديدة")+
+ stat("سليمة فنيًا دون شذوذ مرصود",fmt(cleanTechnical,0),"لكنها غير معتمدة رأسماليًا")+'</div>'+
+ '<div class="grid stats-grid">'+stat("أسهم بلا تاريخ في المستودع",fmt(unavailable,0),"من شاشة الفلتر")+
+ stat("شموع غير صالحة",fmt(q.totals?.invalidBars,0),"تحتاج فحص المصدر")+
+ stat("أساس الإجراءات الرأسمالية","غير معتمد","التداول الآلي يظل موقوفًا")+
+ stat("حالة بوابة التداول","مغلقة","لا توجد موافقة على BUY")+'</div>'+
+ '<div class="note-box warn" style="margin-bottom:14px">هذه البوابة ترصد الشذوذ ولا تحسم سببه. القفزة قد تكون إجراءً رأسماليًا حقيقيًا أو خللًا في البيانات. لا نعتمد السهم قبل مطابقة الحدث مع إفصاح رسمي والتحقق من أساس تعديل الأسعار وحقوق البيانات.</div>'+
+ section("الأسهم الموقوفة حاليًا",table(headers,blockedRows.length?blockedRows:['<tr><td colspan="8" class="empty">لا توجد أسهم موقوفة.</td></tr>']),"المعيار: أكثر من 5 جلسات تقادم أو فجوة حديثة أو قفزة إغلاق 20% أو نطاق سعري 30%")+
+ section("أسهم تحتاج مراجعة تاريخية",table(headers,historicalRows.length?historicalRows:['<tr><td colspan="8" class="empty">لا توجد ملاحظات تاريخية.</td></tr>']),"لا يعني وجود الملاحظة أن الحركة غير صحيحة؛ يلزم التحقق من الإفصاحات والإجراءات الرأسمالية")+
+ '<div class="note-box">منهج الفحص: 20 شمعة تداول حديثة، فهرس جلسات السوق بدل الاعتماد على أيام التقويم، عدم استخدام حقل الافتتاح لأنه proxy للإغلاق السابق، وعدم تحويل القيم المفقودة إلى صفر. حالة «سليم فنيًا» لا تعني أن السلسلة معدلة للتوزيعات والتجزئة أو مرخصة للاستخدام التجاري.</div>';
+}
 function methodology(){
  const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
@@ -218,8 +245,8 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,news:()=>window.EGXNewsDesk.render(state.data.news),performance,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
