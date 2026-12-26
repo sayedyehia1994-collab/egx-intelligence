@@ -20,6 +20,10 @@ assert.throws(()=>buildFinancialMetricsIndex(reviewedDocuments),/unaudited_state
 const metric=(record,code)=>record.metrics.find(item=>item.code===code);
 assert.equal(metric(committed.records.ETRS,"gross_margin_pct").value,20.672289);
 assert.equal(metric(committed.records.ETRS,"free_cash_flow").value,null);
+assert.equal(metric(committed.records.ETRS,"return_on_assets_pct").value,9.992588);
+assert.equal(metric(committed.records.ETRS,"return_on_equity_pct").value,14.742143);
+assert.ok(metric(committed.records.ETRS,"return_on_assets_pct").warnings.includes("non_recurring_bargain_purchase_gain"));
+assert.ok(metric(committed.records.ETRS,"return_on_equity_pct").warnings.includes("non_recurring_bargain_purchase_gain"));
 assert.ok(metric(committed.records.ETRS,"free_cash_flow").warnings.includes("capex_cash_paid_unverified"));
 assert.ok(metric(committed.records.ETRS,"net_margin_pct").warnings.includes("non_recurring_bargain_purchase_gain"));
 assert.equal(metric(committed.records.TMGH,"operating_margin_pct").value,38.001862);

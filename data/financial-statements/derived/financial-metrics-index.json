@@ -94,8 +94,8 @@
         },
         {
           "code": "return_on_assets_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 9.992588,
+          "status": "calculated",
           "warnings": [
             "non_recurring_bargain_purchase_gain"
           ],
@@ -108,8 +108,8 @@
         },
         {
           "code": "return_on_equity_pct",
-          "value": null,
-          "status": "unavailable",
+          "value": 14.742143,
+          "status": "calculated",
           "warnings": [
             "non_recurring_bargain_purchase_gain"
           ],
