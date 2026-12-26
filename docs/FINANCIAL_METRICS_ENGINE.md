@@ -17,7 +17,7 @@ Input is one statement document or an array using the v1 contract in `FINANCIAL_
 
 Documents are grouped only when canonical instrument ID, reporting basis, currency, unit scale, period start/end and period kind all match. Consolidated and standalone statements, different currencies/scales and different period boundaries remain separate. Duplicate statement types for the same group are rejected.
 
-No annualization, quarter subtraction, average-balance ROE/ROA, EPS, P/E or valuation is inferred in this version. Those require explicit period bridges, share-count/corporate-action history or prior-period balances and will be implemented only with suitable source data.
+Average-balance ROA/ROE are calculated only when both opening and closing audited balance-sheet inputs are explicitly source-backed and the attributable earnings numerator matches the denominator's ownership basis. Fawry FY2025 now demonstrates this bridge. EPS, P/E and valuation still require weighted-average share-count/corporate-action history and a matched price date.
 
 ## Supported normalized line-item codes
 
@@ -30,6 +30,7 @@ No annualization, quarter subtraction, average-balance ROE/ROA, EPS, P/E or valu
 ## Outputs
 
 - Gross, operating and net margins (%).
+- ROA and ROE (%) only with source-backed opening/closing average-balance bridges.
 - Current ratio.
 - Total liabilities / total equity.
 - Operating cash flow / net profit.
@@ -75,6 +76,8 @@ A metric warning is explanatory metadata only. No adjusted metric is calculated 
 ## Fawry FY2025 audited consolidated sample
 
 The repository includes a source-grounded FY2025 consolidated sample for Fawry (FWRY.CA, ISIN EGS745L1C014), sourced from the issuer's English translation of its consolidated financial statements. The independent auditor's report is dated 4 March 2026 and expresses an unmodified opinion. The statements cover the year ended 31 December 2025 and are presented in EGP.
+
+The ROA denominator uses the arithmetic average of audited total assets at 31 December 2024 (EGP 13,256,776,370) and 31 December 2025 (EGP 21,342,162,558), yielding EGP 17,299,469,464. ROE uses parent-attributable profit of EGP 2,889,189,159 divided by average parent equity from the same audited dates (EGP 4,947,156,349 and EGP 7,730,539,324), yielding EGP 6,338,847,836.5. The resulting ROA and ROE are source-backed calculations; ROA retains the non-controlling-interest warning because its numerator is group profit.
 
 The cash-flow capex input is a transparent sum of the three reported investing cash outflows for fixed assets, intangible assets and projects under construction. Investment in associates is excluded. The Fawry test asserts both the accounting balance-sheet equation and cash-flow cash bridge.
 
