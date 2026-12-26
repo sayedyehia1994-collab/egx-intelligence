@@ -184,11 +184,14 @@ function performance(){
  const d=state.data.backtest||{};
  const measured=d.status==="validated"&&Array.isArray(d.horizons)?d.horizons:[];
  const rows=measured.map(h=>'<tr><td>'+esc(h.label||h.id)+'</td><td>'+fmt(h.sampleSize,0)+'</td><td>'+pct(h.positiveReturnRatePct)+'</td><td>'+pct(h.averagePriceReturnPct)+'</td><td>'+pct(h.stopFirstRatePct)+'</td></tr>');
+ const single=measured.length===1?measured[0]:null;
+ const totalSamples=measured.reduce((s,h)=>s+(Number(h.sampleSize)||0),0);
+ const horizonNote=single?"نتائج أفق "+esc(single.label||single.id):measured.length>1?"تُعرض المعدلات منفصلة لكل أفق أسفل الصفحة":"لا توجد عينة إنتاج معتمدة";
  return pageHead("TRACK RECORD","قياس أداء المنصة","سجل قابل للمراجعة لكل ترشيح سابق: هل تحقق الصعود فعلًا؟ وما العائد السعري والمخاطر؟","حالة القياس: "+(d.status==="validated"?"معتمد":"غير مقاس"))+
- '<div class="grid stats-grid">'+stat("حجم العينة",measured.length?fmt(measured.reduce((s,h)=>s+(Number(h.sampleSize)||0),0),0):"—","لا توجد عينة إنتاج معتمدة")+
- stat("نسبة النجاح","—","لن تُحسب قبل اختبار تاريخي موثق")+
- stat("متوسط العائد السعري","—","عائد سعري قبل الرسوم")+
- stat("احتمال الوقف أولًا","—","يقاس من بيانات OHLCV بعد التحقق")+'</div>'+
+ '<div class="grid stats-grid">'+stat("حجم العينة",measured.length?fmt(totalSamples,0):"—",horizonNote)+
+ stat("نسبة العائد الإيجابي",single?pct(single.positiveReturnRatePct):"—",single?"داخل الأفق المعروض":measured.length?"لا نخلط نتائج الآفاق المختلفة":"لن تُحسب قبل اختبار تاريخي موثق")+
+ stat("متوسط العائد السعري",single?pct(single.averagePriceReturnPct):"—",single?"عائد سعري قبل الرسوم":measured.length?"يُراجع لكل أفق منفصل":"عائد سعري قبل الرسوم")+
+ stat("احتمال الوقف أولًا",single?pct(single.stopFirstRatePct):"—",single?"من حالات الأفق المعروض":measured.length?"يُراجع لكل أفق منفصل":"يقاس من بيانات OHLCV بعد التحقق")+'</div>'+
  section("نتائج الاختبار حسب الأفق",table(["الأفق","عدد الحالات","نسبة العائد الإيجابي","متوسط العائد السعري","الوقف قبل الهدف"],rows.length?rows:['<tr><td colspan="5" class="empty">لا توجد نتائج تاريخية معتمدة بعد.</td></tr>']),"يُعرض فقط ما اجتاز بوابة التحقق")+
  '<div class="grid two-col" style="margin-top:14px">'+section("قواعد القياس",'<div class="section-body"><ul class="list-clean"><li><span>الدخول</span><b>افتتاح الجلسة التالية للإشارة</b></li><li><span>العائد</span><b>سعري فقط قبل الرسوم</b></li><li><span>العمولات ورسوم المنصات</span><b>لا تُخصم</b></li><li><span>الهدف والوقف في الشمعة نفسها</span><b>يُحسب الوقف أولًا</b></li><li><span>التقييم</span><b>Walk-forward خارج العينة</b></li></ul></div>')+
  section("بوابة اعتماد الأداء",'<div class="section-body"><div class="note-box warn">لا توجد حاليًا قاعدة OHLCV تاريخية موحدة ومعتمدة موصولة بالمحرك الجديد. لذلك لا نعرض نسبة نجاح أو عائدًا تقديريًا. يلزم توثيق هوية السهم، تعديلات الشركات، توقيت الإشارة، وعدم استخدام بيانات مستقبلية.</div></div>')+'</div>';
