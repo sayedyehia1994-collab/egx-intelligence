@@ -70,3 +70,13 @@ A manually transcribed, consolidated two-statement sample is stored at `data/fin
 The sample uses ETRS.CA / ISIN EGS42051C010 and EGP at unit scale 1. The FY2025 consolidated results disclosure identifies the period as audited and reports the year-end results on 27 April 2026; the sample records that publication date. This is a small manually transcribed test fixture, not a complete company filing, automated PDF extraction, or production ingestion pipeline. The income statement is intentionally excluded pending a separate page/column verification.
 
 CI now validates the sample, builds the available financial metrics, runs the balance-sheet and cash-flow reconciliation checks, and uploads the resulting JSON reports as an artifact. The cash and cash-equivalents line on the balance sheet is not forced to equal the cash-flow closing balance; that classification difference remains a separate note-level review item.
+
+
+### Verified additions to the Egytrans sample
+
+After checking the issuer PDF's consolidated statement pages directly, the sample also records:
+- Current assets: EGP 963,711,013 (printed page 180).
+- Current liabilities: EGP 438,625,849 (printed page 181).
+- Net cash flow provided from operating activities: EGP 26,970,173 (printed page 186).
+
+These additions make the current ratio calculable. The cash-flow statement's operating cash flow is recorded separately from its cash-flow closing balance. Capital expenditure is deliberately not added yet: the investment-activity table's extracted row alignment needs visual/source verification before the engine may calculate free cash flow. The consolidated profit-or-loss page also has inconsistent year headings, so it remains excluded pending verification.
