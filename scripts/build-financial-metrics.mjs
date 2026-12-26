@@ -17,9 +17,9 @@ function numeric(map, code) {
 }
 const COMPARABILITY_FLAGS = new Set(["acquisition_during_period","consolidation_perimeter_changed","year_over_year_comparability_limited"]);
 const DIRECT_METRIC_IMPACTS = {
-  material_fair_value_revaluation_gain: new Set(["operating_margin_pct","net_margin_pct","operating_cash_to_net_profit"]),
-  non_recurring_bargain_purchase_gain: new Set(["net_margin_pct","operating_cash_to_net_profit"]),
-  net_profit_includes_non_controlling_interest: new Set(["net_margin_pct","operating_cash_to_net_profit"]),
+  material_fair_value_revaluation_gain: new Set(["operating_margin_pct","net_margin_pct","operating_cash_to_net_profit","return_on_assets_pct","return_on_equity_pct"]),
+  non_recurring_bargain_purchase_gain: new Set(["net_margin_pct","operating_cash_to_net_profit","return_on_assets_pct","return_on_equity_pct"]),
+  net_profit_includes_non_controlling_interest: new Set(["net_margin_pct","operating_cash_to_net_profit","return_on_assets_pct"]),
   capex_cash_paid_unverified: new Set(["free_cash_flow"])
 };
 function metric(code, value, formula, inputs, qualityFlags = []) {
@@ -87,6 +87,27 @@ export function buildFinancialMetrics(documents) {
       const equity = numeric(m,"total_equity");
       metrics.push(metric("current_ratio", currentLiabilities !== null && currentLiabilities !== 0 && currentAssets !== null ? currentAssets/currentLiabilities : null, "current_assets / current_liabilities", ["current_assets","current_liabilities"], qualityFlags));
       metrics.push(metric("liabilities_to_equity", equity !== null && equity > 0 && liabilities !== null && liabilities >= 0 ? liabilities/equity : null, "total_liabilities / total_equity", ["total_liabilities","total_equity"], qualityFlags));
+    }
+    if (income && balance) {
+      const im = itemMap(income), bm = itemMap(balance);
+      const net = numeric(im,"net_profit");
+      const averageAssets = numeric(bm,"average_total_assets");
+      const ownersProfit = numeric(im,"profit_attributable_to_owners");
+      const averageOwnersEquity = numeric(bm,"average_parent_equity");
+      metrics.push(metric(
+        "return_on_assets_pct",
+        net !== null && averageAssets !== null && averageAssets > 0 ? net/averageAssets*100 : null,
+        "net_profit / average_total_assets * 100 (average_total_assets must be explicitly sourced)",
+        ["net_profit","average_total_assets"],
+        qualityFlags
+      ));
+      metrics.push(metric(
+        "return_on_equity_pct",
+        ownersProfit !== null && averageOwnersEquity !== null && averageOwnersEquity > 0 ? ownersProfit/averageOwnersEquity*100 : null,
+        "profit_attributable_to_owners / average_parent_equity * 100 (both inputs must be explicitly sourced)",
+        ["profit_attributable_to_owners","average_parent_equity"],
+        qualityFlags
+      ));
     }
     if (income && cash) {
       const im = itemMap(income), cm = itemMap(cash);
