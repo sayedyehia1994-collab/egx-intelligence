@@ -396,8 +396,8 @@
         "source_label": "Foreign currency revaluation differences"
       },
       {
-        "code": "adjusted_profit_before_working_capital",
-        "label": "Subtotal after adjustments to reconcile profit before tax to net cash flows",
+        "code": "cash_flow_subtotal_before_working_capital",
+        "label": "Cash-flow subtotal after adjustments and before working-capital changes",
         "value": 19470221030,
         "value_state": "value",
         "source_page": 10,
