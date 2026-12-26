@@ -61,7 +61,8 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
    anyFlag:audited.filter(s=>s.dataQuality.flags.length).length},
-  variants:{baseline:audited,excludeStale:audited.filter(s=>!stale.includes(s)),
+  variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
+   excludeStale:audited.filter(s=>!stale.includes(s)),
    excludeExtreme:audited.filter(s=>!extreme.includes(s)),
    excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
   samples};
@@ -162,7 +163,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const built=buildObservations(index,docs,{horizon:5,minIndex:200});
  const prepared=prepareSignals(built.rows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
- const quarantine=excludeResearchQuarantine(prepared.selected,researchExclusions);
+ const quarantine=excludeResearchQuarantine(quality.variants.baseline,researchExclusions);
  const scenarios=[];
  for(const cost of costs){
   const variants={};
@@ -198,7 +199,8 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
-   "Data-quality exclusion variants use explicit sensitivity thresholds (14 calendar days for a five-bar holding window, 5 days between ticker bars, 20% close-to-close move, 30% intraday range); these flag suspicious windows but do not prove a corporate action or data error.",
+   "The primary baseline now excludes any five-bar path spanning more than 14 calendar days or containing an interbar gap over 5 calendar days; rawUnscreened is retained only as a diagnostic comparison. This prevents stale-price marks and long calendar gaps from being treated as ordinary five-session trades.",
+   "Extreme-move sensitivity uses 20% close-to-close and 30% intraday-range thresholds; these flag suspicious windows but do not prove a corporate action or data error.",
    "Manual research-quarantine windows are source-linked review flags, not official exchange correction notices; excluded-window results are sensitivity variants only and must not be presented as adjusted or verified prices.",
    "The strict exclusion variants may remove genuine exchange-limit moves or valid corporate actions; they are sensitivity analyses, not a replacement for verified corporate-action adjustment.",
    "The current surviving ticker universe creates survivorship bias; no point-in-time universe.",
