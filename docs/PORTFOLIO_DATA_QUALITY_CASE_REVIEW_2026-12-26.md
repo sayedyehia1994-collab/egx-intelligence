@@ -81,3 +81,13 @@ This review does not certify vendor adjustment basis, corporate actions, point-i
 The legacy proxy regression test has now executed successfully inside the EGX Intelligence validation workflow: [validation run 51999555758](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/51999555758), including the step “Test legacy archive previous-close proxy fallback”. The matching Pages build and deployment also succeeded: [deployment run 51999555778](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/51999555778). The legacy repository's push-triggered guard also passed: [run 51999474171](https://github.com/sayedyehia1994-collab/egx-screener-site/actions/runs/51999474171).
 
 This verifies the regression test and the platform integration, not a refreshed historical chart store. No legacy daily-refresh run has yet published chart data built with the corrected fallback. The 27-path finding therefore remains open pending a successful daily refresh, inspection of the affected ticker bars, and a new full-universe simulation artifact. Do not close the issue or increase the project completion percentage on the basis of CI alone.
+
+
+### Additional proxy-ordering safeguard — 2026-12-26
+
+A second-order issue was found while reviewing the builder: the archive removes isolated anomalous bars after constructing the series. If a missing proxy were filled before that removal, the next retained bar could inherit the close of a bar that was subsequently discarded. The builder now defers all missing-proxy fills until after the anomaly filter and derives each proxy from the previous retained close. Source-provided open values remain unchanged; the field remains a previous-close proxy when absent, never an inferred session open.
+
+- Builder fix: https://github.com/sayedyehia1994-collab/egx-screener-site/commit/489c1cc81c0c9307b969dbfc187e5af767346224
+- Regression test now includes an isolated anomalous bar and asserts the following retained bar references the preceding retained close: https://github.com/sayedyehia1994-collab/egx-screener-site/commit/63f2281c8084efbea97093937882a4318d668942
+
+The new test is included in the existing legacy regression-test command. It still requires a fresh CI execution before this second safeguard is marked verified, and a successful daily refresh is still required before the historical data issue can be closed.
