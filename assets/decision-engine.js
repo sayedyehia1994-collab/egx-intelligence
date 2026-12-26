@@ -6,7 +6,8 @@
   function evaluate(rows,signals,levels,status,tickerMaster){
     const liquid=rows.map(r=>num(r.turnover)).filter(v=>v!==null).sort((a,b)=>a-b);
     const p60=liquid.length?liquid[Math.floor((liquid.length-1)*.60)]:null;
-    const freshnessOk=Boolean(status?.freshness?.ok===true && status?.last_attempt_status==="success");\n    const identityByTicker=new Map((tickerMaster?.instruments||[]).map(x=>[x.source_ticker,x]));
+    const freshnessOk=Boolean(status?.freshness?.ok===true && status?.last_attempt_status==="success");
+    const identityByTicker=new Map((tickerMaster?.instruments||[]).map(x=>[x.source_ticker,x]));
     return rows.map(r=>{
       const t=r.ticker, s=signals?.tickers?.[t]||{}, l=levels?.tickers?.[t]||{};
       let score=0, reasons=[], risks=[];
@@ -36,7 +37,8 @@
       score=clamp(score,0,100);
       const missing=[price,s20,s50,s200,rsi,adx,relvol,turnover].filter(v=>v===null).length;
       const evidence=clamp(Math.round((1-missing/8)*100),0,100);
-      const identity=identityByTicker.get(t);\n      const identityVerified=Boolean(identity?.identity_status==="verified" && identity?.canonical_instrument_id);
+      const identity=identityByTicker.get(t);
+      const identityVerified=Boolean(identity?.identity_status==="verified" && identity?.canonical_instrument_id);
       const tradable=Boolean(freshnessOk&&identityVerified&&evidence>=75&&score>=70&&risks.length===0);
       const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
       return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,modelHorizonStatus:"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
