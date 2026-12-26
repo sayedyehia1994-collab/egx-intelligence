@@ -10,9 +10,10 @@ const DATA_FILES = {
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
-const fmt = (v,d=2)=>Number.isFinite(Number(v))?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
-const money = v=>Number.isFinite(Number(v))?fmt(v/1e6,1)+" مليون":"—";
-const pct = v=>Number.isFinite(Number(v))?fmt(v,2)+"%":"—";
+const hasNumber = v => v !== null && v !== undefined && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
+const fmt = (v,d=2)=>hasNumber(v)?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
+const money = v=>hasNumber(v)?fmt(Number(v)/1e6,1)+" مليون":"—";
+const pct = v=>hasNumber(v)?fmt(v,2)+"%":"—";
 const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rowObj = (fields,row)=>Object.fromEntries(fields.map((k,i)=>[k,row[i]]));
 const getRows = ()=>{const d=state.data.screener;return (d?.rows||[]).map(r=>rowObj(d.fields,r));};
