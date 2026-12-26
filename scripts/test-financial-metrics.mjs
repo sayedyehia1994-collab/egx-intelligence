@@ -35,6 +35,7 @@ assert.equal(metrics.liabilities_to_equity,1.5);
 assert.equal(metrics.working_capital,250);
 assert.equal(metrics.liabilities_to_assets_pct,60);
 assert.equal(metrics.operating_cash_to_net_profit,1.5);
+assert.equal(metrics.operating_cash_flow_margin_pct,15);
 assert.equal(metrics.free_cash_flow,110);
 const unavailableReturns = Object.fromEntries(result.groups[0].metrics.filter(x=>["return_on_assets_pct","return_on_equity_pct"].includes(x.code)).map(x=>[x.code,x]));
 assert.equal(unavailableReturns.return_on_assets_pct.status,"unavailable");
@@ -76,6 +77,8 @@ const missingMetrics=Object.fromEntries(missing.groups[0].metrics.map(x=>[x.code
 assert.equal(missingMetrics.gross_margin_pct.value,null);
 assert.equal(missingMetrics.gross_margin_pct.status,"unavailable");
 assert.equal(missingMetrics.net_margin_pct.value,null);
+const zeroRevenueCash = buildFinancialMetrics([doc("income_statement",[item("revenue",0),item("net_profit",10)]),doc("cash_flow",[item("cash_from_operations",50)])]);
+assert.equal(zeroRevenueCash.groups[0].metrics.find(x=>x.code==="operating_cash_flow_margin_pct").status,"unavailable");
 
 // Standalone and consolidated records must never be blended.
 const standalone=doc("balance_sheet",[item("current_assets",100),item("current_liabilities",50)],{reporting_basis:"standalone"});

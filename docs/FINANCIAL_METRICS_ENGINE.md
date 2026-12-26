@@ -34,6 +34,7 @@ Average-balance ROA/ROE are calculated only when both opening and closing audite
 - Current ratio.
 - Total liabilities / total equity.
 - Operating cash flow / net profit.
+- Operating cash flow margin (% of revenue), calculated only when income-statement revenue and cash-flow operating cash flow share the same instrument, reporting basis, currency, unit scale and period.
 - Free cash flow.
 
 Each metric includes its formula, input line-item codes and an explicit `calculated` or `unavailable` status. Zero/missing denominators yield unavailable values, not Infinity, zero or fabricated estimates. The source statement documents retain their provenance and page references; this report does not replace them.
