@@ -74,3 +74,10 @@ The correction fills only missing proxy values from the prior accepted close; it
 6. Do not enable BUY or claim a validated strategy edge from these diagnostics.
 
 This review does not certify vendor adjustment basis, corporate actions, point-in-time listing universe, liquidity, or executable prices.
+
+
+### CI verification update — 2026-12-26
+
+The legacy proxy regression test has now executed successfully inside the EGX Intelligence validation workflow: [validation run 51999555758](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/51999555758), including the step “Test legacy archive previous-close proxy fallback”. The matching Pages build and deployment also succeeded: [deployment run 51999555778](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/51999555778). The legacy repository's push-triggered guard also passed: [run 51999474171](https://github.com/sayedyehia1994-collab/egx-screener-site/actions/runs/51999474171).
+
+This verifies the regression test and the platform integration, not a refreshed historical chart store. No legacy daily-refresh run has yet published chart data built with the corrected fallback. The 27-path finding therefore remains open pending a successful daily refresh, inspection of the affected ticker bars, and a new full-universe simulation artifact. Do not close the issue or increase the project completion percentage on the basis of CI alone.
