@@ -23,6 +23,7 @@ export function auditCorporateActions(register) {
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
     if (!event.adjustmentStatus || event.adjustmentStatus === "approved") errors.push(`${prefix}: automatic adjustment must remain blocked pending reconciliation`);
     if (event.instrument?.mappingStatus === "verified" && !event.instrument?.ticker) errors.push(`${prefix}: verified mapping requires ticker`);
+    if (event.instrument?.mappingStatus === "verified" && !event.instrument?.mappingEvidenceUrl?.startsWith("https://")) errors.push(`${prefix}: verified mapping requires source evidence URL`);
     if (event.instrument?.ticker && event.instrument?.mappingStatus !== "verified") errors.push(`${prefix}: ticker cannot be used before mapping is verified`);
     return {
       id: event.id || null,
