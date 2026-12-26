@@ -11,7 +11,8 @@ const DATA_FILES = {
   news: "./data/news-feed.json",
   backtest: "./data/backtest-results.json",
   dataQuality: "./data/reference/market-data-quality.json",
-  researchExclusions: "./data/reference/research-exclusion-events.json",\n  auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json"
+  researchExclusions: "./data/reference/research-exclusion-events.json",
+  auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
