@@ -23,8 +23,9 @@ r=auditFinancialReconciliation([bs(150,90,60)],{absolute:-1,relative:0.01});
 assert.equal(r.valid,false); assert.equal(r.errors[0],"invalid_tolerance");
 const invalid=bs(150,90,60); invalid.instrument.canonical_id="";
 r=auditFinancialReconciliation([invalid]); assert.equal(r.valid,false);
-// Source-grounded regression values transcribed from Egytrans 2025 consolidated statements:
- // statement of financial position p.180-181; cash flows p.186-187.
+// Source-grounded regression values transcribed from Egytrans (ETRS.CA; ISIN EGS42051C010)
+ // Annual Report 2025 consolidated statements: financial position pp.180-181; cash flows pp.186-187.
+ // Official issuer PDF: https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf
 const egytransBalance=bs(1640904160,527097677,1113806483);
 const egytransCash=statement("cash_flow",[
  ["cash_opening_balance",231033642],
