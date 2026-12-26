@@ -15,6 +15,9 @@ assert.equal(report.eventsByType.stock_dividend, 2);
 assert.equal(report.eventsByType.stock_split, 1);
 assert.equal(report.eventsByType.right_issue, 1);
 assert.equal(report.eventsByType.capital_increase_unclassified, 1);
+assert.equal(register.events.find(event => event.instrument.ticker === "WKOL").terms.priceAdjustmentDate, "2026-11-04");
+assert.equal(register.events.find(event => event.instrument.ticker === "CANA").terms.entitlementCutoff, "2026-11-11");
+assert.equal(register.events.find(event => event.instrument.ticker === "MLIC").terms.splitEffectiveDate, "2026-11-11");
 
 const duplicate = structuredClone(register);
 duplicate.events.push(structuredClone(duplicate.events[0]));
