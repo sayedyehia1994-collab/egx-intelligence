@@ -99,12 +99,19 @@
         "sharesAfter": 900000000,
         "entitledToRightsThrough": "2026-11-19",
         "subscriptionReopeningDate": "2026-12-20",
-        "subscriptionEndDate": "2026-12-22"
+        "subscriptionEndDate": "2026-12-22",
+        "sharesCovered": 390398475,
+        "sharesRemaining": 9601525,
+        "coverageRatio": 0.976,
+        "coverageDisclosureDate": "2026-12-21",
+        "coverageStageTwoDisclosureDate": "2026-12-23"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_ticker_mapping_and_share_count",
-      "notes": "The later EGX-sourced uncovered-portion notice supplies shares before/after, shares increased and subscription dates. The required pre-right reference close and confirmed ex-right session are still absent; do not calculate or apply a theoretical ex-right price."
+      "notes": "EGX post-execution disclosure page dated 2026-12-07 confirms INEG.CA and ISIN. EGX disclosure reproduced on 2026-12-21 reports 390,398,475 subscribed shares out of 400m, with 9,601,525 remaining; 2026-12-23 disclosure reports stage-two coverage ratio. The original attachment PDFs are not accessible for direct inspection in this review. The ex-right session and pre-right reference close remain unverified; do not calculate or apply a theoretical ex-right price.",
+      "coverageEvidenceUrl": "https://numbstr.com/disclosures/4a5614a7-f24a-4484-9e7b-d87da36a4074",
+      "coverageEvidenceQuality": "egx_disclosure_reproduced_by_market_information_provider"
     },
     {
       "id": "EGX-2026-11-MISRLIFE-stock-split",
