@@ -98,6 +98,19 @@
       "source": "https://www.mubasher.com/news/4060573/",
       "primarySourceVerified": false,
       "note": "This is not a corporate action and does not establish the exact corrected OHLC. Preserve raw values and exclude the affected date/path from validated backtest results until the EGX correction file and vendor restatement are reconciled."
+    },
+    {
+      "id": "MKIT-reported-final-mandatory-delisting-2026",
+      "ticker": "MKIT",
+      "from": "2026-08-13",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_of_egx_notice_plus_egx_periodical",
+      "reason": "The EGX-sourced Listing Committee notice states final mandatory delisting and removal from the EGX listed-companies database from the start of the 2026-08-13 session, with subsequent OTC dealing. The EGX quarterly report independently lists Misr Kuwait Investment & Trading Co. among delisted companies with a 2026-08-12 delisting decision date.",
+      "source": "https://www.sigma-cap.com/main/news_page_exact?newsId=46064160&newsType=EGX",
+      "secondarySource": "https://ent.news/2026/10/25.pdf#page=10",
+      "primarySourceVerified": false,
+      "note": "Use 2026-08-13 as the first excluded EGX session, not the committee decision date 2026-08-12. The notice is an EGX announcement reproduced by a market-information provider; retrieve the original EGX notice and vendor status history before formal certification."
     }
   ]
 }
