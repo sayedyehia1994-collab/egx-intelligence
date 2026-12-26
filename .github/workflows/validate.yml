@@ -64,6 +64,18 @@ jobs:
           name: egx-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
+      - name: Check corporate action price-window diagnostic
+        run: node --check scripts/build-corporate-action-price-windows.mjs
+      - name: Test corporate action price-window diagnostic
+        run: node scripts/test-corporate-action-price-windows.mjs
+      - name: Build corporate action price-window report
+        run: node scripts/build-corporate-action-price-windows.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/corporate-action-price-windows.json
+      - name: Upload corporate action price-window report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-corporate-action-price-windows
+          path: /tmp/corporate-action-price-windows.json
+          if-no-files-found: error
       - name: Check full-history market data quality audit
         run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit
