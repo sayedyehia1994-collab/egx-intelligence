@@ -61,6 +61,13 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
     });
     const comparable=windows.filter(w=>w.mechanicalComparison!=="not_comparable");
     const divergences=comparable.filter(w=>w.mechanicalComparison!=="equal_at_reported_precision");
+    const eligibleAnchors=windows.filter(w=>w.eligibleAdjustmentAnchor);
+    const eligibleWindowsWithBothSides=eligibleAnchors.filter(w=>w.priorSession&&w.firstSessionOnOrAfter);
+    const status=!ticker?"blocked_unmapped_instrument"
+      :!doc?"blocked_missing_price_series"
+      :eligibleAnchors.length>0&&eligibleWindowsWithBothSides.length===0
+        ?"blocked_insufficient_pre_event_history"
+        :"review_required";
     events.push({
       eventId:event.id,ticker:ticker||null,company:event.instrument?.name||null,
       eventType:event.type,reportedDate:event.reportedDate,
@@ -69,8 +76,11 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
       firstSeriesDate:bars[0]?.date||null,lastSeriesDate:bars.at(-1)?.date||null,
       anchors:windows,
       mechanicalComparisonSummary:comparable.length===0?"not_comparable":divergences.length===0?"equal_at_reported_precision":"directional_divergence_requires_review",
-      status:!ticker?"blocked_unmapped_instrument":!doc?"blocked_missing_price_series":"review_required",
+      status,
       limitations:[
+        ...(status==="blocked_insufficient_pre_event_history"
+          ?["No eligible corporate-action anchor has both a prior-session and a post-event price in the available series."]
+          :[]),
         "EGX monthly-report date is not automatically treated as the ex-date.",
         "A close-to-close ratio is a diagnostic and does not prove the vendor price basis.",
         "Observed ratio may reflect market movement, liquidity, other disclosures, or pre-adjusted data.",
