@@ -66,6 +66,16 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
   samples};
 }
+export function excludeResearchQuarantine(signals,events=[]){
+ const quarantined=[],kept=[];
+ for(const signal of signals){
+  const hit=events.filter(event=>event.ticker===signal.ticker&&
+   signal.path.some(bar=>bar.date>=event.from&&bar.date<=event.to));
+  if(hit.length)quarantined.push({ticker:signal.ticker,entryDate:signal.entryDate,exitDate:signal.exitDate,eventIds:hit.map(x=>x.id)});
+  else kept.push(signal);
+ }
+ return {kept,quarantined,excludedCount:quarantined.length,eventsApplied:events.length};
+}
 function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
  const byEntryDate=new Map();
@@ -140,7 +150,7 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
    entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))
  };
 }
-export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE}={}){
+export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE,researchExclusions=[]}={}){
  const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
  const barsByTicker={},audit={tickerFilesExpected:names.length,tickerFilesLoaded:0,tickerFilesMissing:0,shortHistoryTickers:0};
  for(const ticker of names){
@@ -152,10 +162,12 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const built=buildObservations(index,docs,{horizon:5,minIndex:200});
  const prepared=prepareSignals(built.rows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
+ const quarantine=excludeResearchQuarantine(prepared.selected,researchExclusions);
  const scenarios=[];
  for(const cost of costs){
   const variants={};
-  for(const [variant,signals] of Object.entries(quality.variants)){
+  const allVariants={...quality.variants,excludeManualResearchQuarantine:quarantine.kept};
+  for(const [variant,signals] of Object.entries(allVariants)){
    variants[variant]={eligibleSignals:signals.length,
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
     previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
@@ -178,6 +190,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples},
+  manualResearchQuarantine:{events:researchExclusions,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
@@ -186,6 +199,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
    "Data-quality exclusion variants use explicit sensitivity thresholds (14 calendar days for a five-bar holding window, 5 days between ticker bars, 20% close-to-close move, 30% intraday range); these flag suspicious windows but do not prove a corporate action or data error.",
+   "Manual research-quarantine windows are source-linked review flags, not official exchange correction notices; excluded-window results are sensitivity variants only and must not be presented as adjusted or verified prices.",
    "The strict exclusion variants may remove genuine exchange-limit moves or valid corporate actions; they are sensitivity analyses, not a replacement for verified corporate-action adjustment.",
    "The current surviving ticker universe creates survivorship bias; no point-in-time universe.",
    "Returns depend on assumed per-side cost scenarios (10, 25 and 50 basis points); these are illustrative, not actual brokerage fees or measured market impact.",
@@ -200,16 +214,18 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
 async function main(){
  const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(value("--input-dir","../egx-screener-site")),out=resolve(value("--out","/tmp/egx-portfolio-simulation.json"));
+ const exclusionsPath=resolve(value("--exclusions","data/reference/research-exclusion-events.json"));
+ const researchExclusions=JSON.parse(await readFile(exclusionsPath,"utf8")).events||[];
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){
   const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
   for(const [t,d] of batch)docs[t]=d;
  }
- const report=runPortfolioSimulation(index,docs);
+ const report=runPortfolioSimulation(index,docs,{researchExclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,model:report.model,
-  dataQualityAudit:report.dataQualityAudit,
+  dataQualityAudit:report.dataQualityAudit,manualResearchQuarantine:report.manualResearchQuarantine,
   scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,variants:Object.fromEntries(Object.entries(s).filter(([k])=>k!=="costBpsPerSide").map(([k,v])=>[k,{eligibleSignals:v.eligibleSignals,validation2023:{startingCapital:v.validation2023.startingCapital,endingEquity:v.validation2023.endingEquity,totalReturnPct:v.validation2023.totalReturnPct,maxDrawdownPct:v.validation2023.maxDrawdownPct,tradeCount:v.validation2023.tradeCount,winRatePct:v.validation2023.winRatePct,profitFactor:v.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:v.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:v.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:v.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:v.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:v.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:v.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:v.previouslyViewedDiagnostic2024to2026.profitFactor}}]))}))},null,2));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
