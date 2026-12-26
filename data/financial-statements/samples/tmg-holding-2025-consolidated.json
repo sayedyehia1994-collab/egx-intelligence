@@ -233,7 +233,7 @@
       "material_fair_value_revaluation_gain"
     ],
     "statement_type": "cash_flow",
-    "source_context": "The cash bridge includes the separately reported acquisition adjustment and two separate foreign-currency effects. Capex is not admitted: the reported investing outflow combines fixed assets, investment properties, intangible assets, assets under construction and goodwill, so it is not a clean capex-only input for the current FCF formula.",
+    "source_context": "The cash bridge includes the separately reported acquisition adjustment and two separate foreign-currency effects. Capex is not admitted: the reported investing outflow combines fixed assets, investment properties, intangible assets, assets under construction and goodwill, so it is not a clean capex-only input for the current FCF formula. The detailed indirect operating-cash reconciliation on printed page 10 is now mapped line by line. Profit before tax and NCI is EGP 23,653,557,143; non-cash/other adjustments reconcile to the reported subtotal EGP 19,470,221,030. The listed working-capital, provision-use and tax-paid movements net to EGP (10,781,426,783), reconciling exactly to reported operating cash flow EGP 8,688,794,247. Working-capital movements include large uses in properties under development and other current assets, offset partly by customer advances and supplier/creditor balances. The investing line remains mixed across fixed assets, investment properties, intangibles, construction assets and goodwill; capex_outflow and FCF remain unavailable.",
     "line_items": [
       {
         "code": "cash_opening_balance",
@@ -282,6 +282,222 @@
         "value_state": "value",
         "source_page": 10,
         "source_label": "Cash and cash equivalents at the end of the year"
+      },
+      {
+        "code": "profit_before_tax_and_nci",
+        "label": "Net profit for the year before tax and non-controlling interest",
+        "value": 23653557143,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Net profit for the year before tax and non-controlling interest"
+      },
+      {
+        "code": "depreciation_amortization",
+        "label": "Depreciation and Amortization",
+        "value": 1427237215,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Depreciation and Amortization"
+      },
+      {
+        "code": "impairment_inventories",
+        "label": "Impairment of inventories",
+        "value": 1703952,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Impairment of inventories"
+      },
+      {
+        "code": "fair_value_revaluation_gain_reversal",
+        "label": "(Gain) from revaluation of investment properties",
+        "value": -3952529255,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "(Gain) from revaluation of investment properties"
+      },
+      {
+        "code": "finance_income_reversal",
+        "label": "Finance income",
+        "value": -4230014157,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Finance income"
+      },
+      {
+        "code": "finance_cost",
+        "label": "Finance cost",
+        "value": 3916624922,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Finance cost"
+      },
+      {
+        "code": "amortized_cost_financial_asset_income_reversal",
+        "label": "Income from financial assets at amortized cost",
+        "value": -2097552723,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Income from financial assets at amortized cost"
+      },
+      {
+        "code": "share_of_associates_profit_reversal",
+        "label": "Income from share in profit of associates",
+        "value": -38107173,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Income from share in profit of associates"
+      },
+      {
+        "code": "provisions_charge",
+        "label": "Provisions",
+        "value": 319610666,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Provisions"
+      },
+      {
+        "code": "expected_credit_losses",
+        "label": "Expected credit losses",
+        "value": 63972665,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Expected credit losses"
+      },
+      {
+        "code": "provisions_no_longer_required",
+        "label": "Provisions no longer required",
+        "value": -428014,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Provisions no longer required"
+      },
+      {
+        "code": "finance_lease_interest",
+        "label": "Finance lease interest",
+        "value": 19923525,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Finance lease interest"
+      },
+      {
+        "code": "gain_on_sale_fixed_assets_adjustment",
+        "label": "Gain on sale of fixed assets",
+        "value": 300501575,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Gain on sale of fixed assets"
+      },
+      {
+        "code": "foreign_currency_revaluation_difference",
+        "label": "Foreign currency revaluation differences",
+        "value": 85720689,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Foreign currency revaluation differences"
+      },
+      {
+        "code": "cash_flow_subtotal_before_working_capital",
+        "label": "Cash-flow subtotal after adjustments and before working-capital changes",
+        "value": 19470221030,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Subtotal after adjustments to reconcile profit before tax to net cash flows"
+      },
+      {
+        "code": "change_properties_under_development",
+        "label": "Change in properties under development",
+        "value": -26841613350,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in properties under development"
+      },
+      {
+        "code": "change_work_in_process",
+        "label": "Change in work in process",
+        "value": 18014984,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in work in process"
+      },
+      {
+        "code": "change_inventories",
+        "label": "Change in inventories",
+        "value": -3928801501,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in inventories"
+      },
+      {
+        "code": "change_trade_and_notes_receivables",
+        "label": "Change in trade and notes receivables",
+        "value": -3950358679,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in trade and notes receivables"
+      },
+      {
+        "code": "change_other_current_assets",
+        "label": "Change in other current assets",
+        "value": -33407750850,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in other current assets"
+      },
+      {
+        "code": "change_suppliers_contractors_notes_payable",
+        "label": "Change in suppliers, contractors, and notes payable",
+        "value": 11643345639,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in suppliers, contractors, and notes payable"
+      },
+      {
+        "code": "change_customer_advance_payments",
+        "label": "Change in advance payments from customers",
+        "value": 36675241389,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in advance payments from customers"
+      },
+      {
+        "code": "change_other_non_current_liabilities",
+        "label": "Change in other non-current liabilities",
+        "value": 901407416,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in other non-current liabilities"
+      },
+      {
+        "code": "change_financial_assets_fvtpl",
+        "label": "Change in financial asset at fair value through profit or loss",
+        "value": -1055025765,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in financial asset at fair value through profit or loss"
+      },
+      {
+        "code": "change_creditors_other_credit_balances",
+        "label": "Change in creditors and other credit balances",
+        "value": 12162207082,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Change in creditors and other credit balances"
+      },
+      {
+        "code": "provisions_used",
+        "label": "Provisions used",
+        "value": -273817820,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Provisions used"
+      },
+      {
+        "code": "income_tax_paid",
+        "label": "Income tax paid",
+        "value": -2724275328,
+        "value_state": "value",
+        "source_page": 10,
+        "source_label": "Income tax paid"
       },
       {
         "code": "cash_from_operations",

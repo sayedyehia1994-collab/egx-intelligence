@@ -13,3 +13,28 @@ assert.equal(metric("current_ratio").warnings.length,0);
 assert.equal(metric("current_ratio").comparability_warning,true);
 assert.ok(metric("free_cash_flow").warnings.includes("capex_cash_paid_unverified"));
 const audit=auditFinancialReconciliation(documents);assert.equal(audit.valid,true);assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});console.log("TMG Holding FY2025 sample tests passed: 3 audited consolidated statements, 2 reconciliation checks, 8 metrics; source-backed ROA/ROE and fair-value/NCI warnings verified; FCF correctly unavailable.");
+
+const cashFlow=documents.find(d=>d.statement_type==="cash_flow");
+const cashItems=Object.fromEntries(cashFlow.line_items.map(item=>[item.code,item]));
+const sourceCodes=[
+"profit_before_tax_and_nci","depreciation_amortization","impairment_inventories",
+"fair_value_revaluation_gain_reversal","finance_income_reversal","finance_cost",
+"amortized_cost_financial_asset_income_reversal","share_of_associates_profit_reversal",
+"provisions_charge","expected_credit_losses","provisions_no_longer_required",
+"finance_lease_interest","gain_on_sale_fixed_assets_adjustment","foreign_currency_revaluation_difference",
+"cash_flow_subtotal_before_working_capital","change_properties_under_development","change_work_in_process",
+"change_inventories","change_trade_and_notes_receivables","change_other_current_assets",
+"change_suppliers_contractors_notes_payable","change_customer_advance_payments",
+"change_other_non_current_liabilities","change_financial_assets_fvtpl",
+"change_creditors_other_credit_balances","provisions_used","income_tax_paid"
+];
+for(const code of sourceCodes){assert.equal(cashItems[code].source_page,10);assert.equal(cashItems[code].value_state,"value");}
+const adjustmentCodes=sourceCodes.slice(1,14);
+const adjustmentSum=adjustmentCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(cashItems.profit_before_tax_and_nci.value+adjustmentSum,cashItems.cash_flow_subtotal_before_working_capital.value);
+const workingCapitalCodes=sourceCodes.slice(15);
+const workingCapitalSum=workingCapitalCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(cashItems.cash_flow_subtotal_before_working_capital.value+workingCapitalSum,cashItems.cash_from_operations.value);
+assert.equal(cashItems.cash_from_operations.value,8688794247);
+assert.equal(cashItems.capex_outflow,undefined);
+assert.equal(metric("free_cash_flow").status,"unavailable");
