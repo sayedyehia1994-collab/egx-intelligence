@@ -19,6 +19,9 @@ assert.equal(sparse.rows[0].lookbackQuality.core20BarWindow.maxInterbarGapDays,1
 assert.equal(sparse.rows[0].lookbackQuality.core20BarWindow.calendarSpanDays,200);
 assert.equal(sparse.rows[0].lookbackQuality.sma200BarWindow.calendarSpanDays,2000);
 assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days>0);
+const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
+assert.equal(empty.audit.featureLookbackQuality.observations,0);
+assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays.p50,null);
 const report=runFactorStudy(index,{T:doc});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
