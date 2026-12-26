@@ -59,3 +59,14 @@ node scripts/test-financial-statement-normalization.mjs
 ```
 
 The input retains the statement metadata required by this contract and supplies `raw_line_items` with the exact source `label`, numeric `value` (or null), explicit `value_state`, and optional `source_page`. The normalizer preserves each original label in `source_label` and maps only explicitly listed Arabic/English labels. It does not use fuzzy matching, translate unknown labels, infer values, parse formatted numbers, or guess accounting meaning. Unknown labels and two source rows mapping to the same normalized code reject the document for manual review. Every normalized document is passed through the shared structural validator. This is an extraction/normalization boundary, not an issuer filing scraper; no live or official filing ingestion is claimed by this tool.
+
+
+## First issuer-grounded sample: Egytrans FY2025
+
+A manually transcribed, consolidated two-statement sample is stored at `data/financial-statements/samples/egytrans-2025-consolidated.json`. It contains the FY2025 balance-sheet totals (printed pages 180–181) and cash-flow opening/change/closing values plus the two explicitly disclosed cash adjustments (printed pages 186–187). The source is the issuer's FY2025 financial-statements PDF:
+
+- https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf
+
+The sample uses ETRS.CA / ISIN EGS42051C010 and EGP at unit scale 1. The FY2025 consolidated results disclosure identifies the period as audited and reports the year-end results on 27 April 2026; the sample records that publication date. This is a small manually transcribed test fixture, not a complete company filing, automated PDF extraction, or production ingestion pipeline. The income statement is intentionally excluded pending a separate page/column verification.
+
+CI now validates the sample, builds the available financial metrics, runs the balance-sheet and cash-flow reconciliation checks, and uploads the resulting JSON reports as an artifact. The cash and cash-equivalents line on the balance sheet is not forced to equal the cash-flow closing balance; that classification difference remains a separate note-level review item.
