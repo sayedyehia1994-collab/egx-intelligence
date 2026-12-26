@@ -4,8 +4,8 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 
 | Stage | Scope | Status | Acceptance gate |
 |---|---|---|---|
-| 0 | New repository, independent UI shell, snapshot import and provenance | IN PROGRESS | Build loads without fabricated market values; legacy repo unchanged |
-| 1 | Data contracts, ticker master, source adapters and freshness controls | NOT STARTED | Schema tests, source timestamps, duplicate and missing-data checks |
+| 0 | New repository, independent UI shell, snapshot import and provenance | DONE (deployment activation pending) | Build loads without fabricated market values; legacy repo unchanged |
+| 1 | Data contracts, ticker master, source adapters and freshness controls | IN PROGRESS | Schema tests, source timestamps, duplicate and missing-data checks |
 | 2 | Screener and fundamental analysis | IN PROGRESS | Every filter traceable to a named field, unit and source |
 | 3 | Technical indicators, levels and chart research | NOT STARTED | Recomputed outputs match documented formulas and validated bars |
 | 4 | Patterns and statistical probability | NOT STARTED | Walk-forward holdout, calibration, leakage and sample-size gates |
@@ -23,3 +23,8 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
+
+
+## Active engineering notes (2026-12-26)
+- Fixed numeric rendering so `null`, empty strings and booleans remain missing (`—`) instead of being coerced to zero.
+- GitHub Pages site creation is not permitted to the current Actions integration. The workflow no longer attempts privileged site creation; enable Pages once in repository Settings → Pages → Build and deployment → GitHub Actions, then rerun the deploy workflow.
