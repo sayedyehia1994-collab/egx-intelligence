@@ -21,12 +21,12 @@
       ],
       "quality_flags": [
         "acquisition_during_period",
+        "capex_cash_paid_unverified",
         "consolidation_perimeter_changed",
-        "year_over_year_comparability_limited",
+        "non_recurring_bargain_purchase_gain",
         "pro_forma_disclosure_available",
         "weighted_average_share_count_required",
-        "capex_cash_paid_unverified",
-        "non_recurring_bargain_purchase_gain"
+        "year_over_year_comparability_limited"
       ],
       "comparability_warning": true,
       "metrics": [
@@ -139,9 +139,9 @@
         "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf"
       ],
       "quality_flags": [
-        "year_over_year_comparability_limited",
         "capex_cash_paid_unverified",
-        "material_fair_value_revaluation_gain"
+        "material_fair_value_revaluation_gain",
+        "year_over_year_comparability_limited"
       ],
       "comparability_warning": true,
       "metrics": [
