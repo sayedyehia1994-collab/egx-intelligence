@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-26",
+  "classification_policy": "Only an explicit sector label displayed by the Egyptian Exchange (EGX) is admitted as a verified EGX sector classification. Company business descriptions, index membership, and third-party industry labels are not substituted for an EGX sector label.",
+  "records": [
+    {
+      "ticker": "TMGH",
+      "canonical_id": "EGS691S1C011",
+      "company_name": "T M G Holding",
+      "status": "verified",
+      "sector_code": "real_estate",
+      "sector_label": "Real Estate",
+      "sector_source_url": "https://beta.egx.com.eg/en/market?annTab=members",
+      "source_type": "egx_market_summary",
+      "evidence_note": "EGX market summary stock row explicitly displays TMGH with sector Real Estate."
+    },
+    {
+      "ticker": "FWRY",
+      "canonical_id": "EGS745L1C014",
+      "company_name": "Fawry For Banking Technology And Electronic Payment",
+      "status": "verified",
+      "sector_code": "it_media_communication_services",
+      "sector_label": "IT , Media & Communication Services",
+      "sector_source_url": "https://beta.egx.com.eg/en/market?annTab=members",
+      "source_type": "egx_market_summary",
+      "evidence_note": "EGX market summary stock row explicitly displays FWRY with sector IT , Media & Communication Services."
+    },
+    {
+      "ticker": "ETRS",
+      "canonical_id": "EGS42051C010",
+      "company_name": "Egyptian Transport & Commercial Services Co. - EGYTRANS NOSCO",
+      "status": "unverified",
+      "sector_code": null,
+      "sector_label": null,
+      "sector_source_url": null,
+      "source_type": null,
+      "identity_source_url": "https://beta.egx.com.eg/en/market/indices/constituents?index=EGX_SHARIAH",
+      "business_description_source_url": "https://stockanalysis.com/quote/egx/ETRS/",
+      "evidence_note": "EGX confirms the listed identity and ISIN, but the reviewed EGX source did not expose an explicit sector label for ETRS. A third-party business description is not accepted as EGX classification."
+    },
+    {
+      "ticker": "BONY",
+      "canonical_id": "EGS656M1C010",
+      "company_name": "Bonyan for Development and Trade",
+      "status": "unverified",
+      "sector_code": null,
+      "sector_label": null,
+      "sector_source_url": null,
+      "source_type": null,
+      "identity_source_url": "https://beta.egx.com.eg/en/market/indices/constituents?index=EGX100_EWI",
+      "business_description_source_url": "https://ir.bonyanegypt.com/index_ar.html",
+      "evidence_note": "EGX confirms the listed identity and ISIN; issuer materials describe a commercial real-estate investment business, but the reviewed EGX source did not expose an explicit sector label. Business activity is not substituted for EGX sector classification."
+    }
+  ],
+  "comparability_note": "This file is a source-evidence register, not an automatic peer approval. Even verified sector matches must also match reporting basis, currency, unit scale, and exact reporting period, and must use audited statements. TMGH is consolidated while BONY's current sample is standalone; they must not be compared directly."
+}
