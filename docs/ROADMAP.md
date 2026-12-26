@@ -87,3 +87,10 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Reject malformed OHLC bars, missing signal indices and duplicate same-ticker/same-session events; gap exits use the actual next-session open.
 - Metrics are gross price-only and exclude brokerage/platform fees; no live success rate is published without a verified historical dataset and point-in-time signal log.
 - The engine contract test uses synthetic fixtures solely to verify code behavior, not to claim EGX strategy performance.
+
+
+## Historical data discovery — 2026-12-26
+- Located a legacy daily chart store with 1,938 indexed EGX sessions (2019-01-02 to 2026-12-24) and 264 ticker symbols. The raw store remains in the legacy repository; no historical bars were copied into the active repository.
+- Completed an exploratory real-data run on ten symbols (17,328 bars). The initial fixed trend/near-high baseline produced negative average gross price returns across the tested 2%/3% targets and 2–5 ticker-bar horizons. See `docs/HISTORICAL_BACKTEST_LAB.md`.
+- Added an explicit next-session-close execution mode because the legacy open field is a previous-close proxy, not an actual auction open. This mode does not claim to model opening gaps.
+- Full-universe measurement is still pending. Production results remain `not_measured` until data rights, corporate-action basis, point-in-time universe/signal reconstruction and walk-forward robustness are verified.
