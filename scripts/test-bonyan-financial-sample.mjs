@@ -25,5 +25,6 @@ assert.ok(metric("net_margin_pct").warnings.includes("material_fair_value_revalu
 assert.ok(metric("operating_cash_to_net_profit").warnings.includes("material_fair_value_revaluation_gain"));
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
-assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});
+assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:2});
+for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"unavailable");
 console.log("Bonyan FY2025 audited sample PASS: 3 statements, 7 metrics, 2 reconciliations; valuation gain warning propagated.");

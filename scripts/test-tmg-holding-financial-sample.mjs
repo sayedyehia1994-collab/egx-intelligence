@@ -12,7 +12,7 @@ assert.ok(metric("net_margin_pct").warnings.includes("material_fair_value_revalu
 assert.equal(metric("current_ratio").warnings.length,0);
 assert.equal(metric("current_ratio").comparability_warning,true);
 assert.ok(metric("free_cash_flow").warnings.includes("capex_cash_paid_unverified"));
-const audit=auditFinancialReconciliation(documents);assert.equal(audit.valid,true);assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});console.log("TMG Holding FY2025 sample tests passed: 3 audited consolidated statements, 2 reconciliation checks, 8 metrics; source-backed ROA/ROE and fair-value/NCI warnings verified; FCF correctly unavailable.");
+const audit=auditFinancialReconciliation(documents);assert.equal(audit.valid,true);assert.deepEqual(audit.counts,{pass:4,review:0,unavailable:0});console.log("TMG Holding FY2025 sample tests passed: 3 audited consolidated statements, 2 reconciliation checks, 8 metrics; source-backed ROA/ROE and fair-value/NCI warnings verified; FCF correctly unavailable.");
 
 const cashFlow=documents.find(d=>d.statement_type==="cash_flow");
 const cashItems=Object.fromEntries(cashFlow.line_items.map(item=>[item.code,item]));

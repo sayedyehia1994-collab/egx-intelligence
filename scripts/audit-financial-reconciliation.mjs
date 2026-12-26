@@ -11,6 +11,18 @@ export function auditFinancialReconciliation(documents,tolerance={absolute:1,rel
  const groups=[];for(const[key,docs]of grouped){const byType=new Map();for(const d of docs){if(byType.has(d.statement_type)){errors.push(`duplicate_statement_type:${key}:${d.statement_type}`);continue;}byType.set(d.statement_type,d);}const checks=[],balance=byType.get("balance_sheet");
   if(balance){const v=values(balance),a=v.get("total_assets")??null,l=v.get("total_liabilities")??null,e=v.get("total_equity")??null;checks.push(check("balance_sheet_equation",a,l!==null&&e!==null?l+e:null,["total_assets","total_liabilities","total_equity"],tolerance));}
   const cash=byType.get("cash_flow");if(cash){const v=values(cash),o=v.get("cash_opening_balance")??null,n=v.get("net_change_in_cash")??null,z=v.get("cash_closing_balance")??null,codes=["cash_fx_effect","cash_impairment_adjustment","cash_acquisition_adjustment","cash_fx_valuation_effect","cash_fx_translation_effect","cash_provision_adjustment"],adj=codes.filter(x=>v.has(x)).map(code=>({code,value:v.get(code)})),bad=adj.some(x=>x.value===null),sum=adj.reduce((s,x)=>s+(x.value??0),0),expected=o!==null&&n!==null&&!bad?o+n+sum:null;checks.push(check("cash_flow_cash_bridge",z,expected,["cash_opening_balance","net_change_in_cash",...adj.map(x=>x.code),"cash_closing_balance"],tolerance));}
+  if(cash){
+   const v=values(cash);
+   const adjustmentCodes=["depreciation_amortization","impairment_inventories","fair_value_revaluation_gain_reversal","finance_income_reversal","finance_cost","amortized_cost_financial_asset_income_reversal","share_of_associates_profit_reversal","provisions_charge","expected_credit_losses","provisions_no_longer_required","finance_lease_interest","gain_on_sale_fixed_assets_adjustment","foreign_currency_revaluation_difference"];
+   const workingCapitalCodes=["change_properties_under_development","change_work_in_process","change_inventories","change_trade_and_notes_receivables","change_other_current_assets","change_suppliers_contractors_notes_payable","change_customer_advance_payments","change_other_non_current_liabilities","change_financial_assets_fvtpl","change_creditors_other_credit_balances","provisions_used","income_tax_paid"];
+   const sumCodes=codes=>codes.reduce((s,code)=>s+(v.get(code)??0),0);
+   const allAvailable=codes=>codes.every(code=>v.has(code)&&v.get(code)!==null);
+   const pbt=v.get("profit_before_tax_and_nci")??null,subtotal=v.get("cash_flow_subtotal_before_working_capital")??null,cfo=v.get("cash_from_operations")??null;
+   const adjustmentExpected=pbt!==null&&allAvailable(adjustmentCodes)?pbt+sumCodes(adjustmentCodes):null;
+   checks.push(check("operating_cash_pre_working_capital_reconciliation",subtotal,adjustmentExpected,["profit_before_tax_and_nci",...adjustmentCodes,"cash_flow_subtotal_before_working_capital"],tolerance));
+   const workingExpected=subtotal!==null&&allAvailable(workingCapitalCodes)?subtotal+sumCodes(workingCapitalCodes):null;
+   checks.push(check("operating_cash_working_capital_reconciliation",cfo,workingExpected,["cash_flow_subtotal_before_working_capital",...workingCapitalCodes,"cash_from_operations"],tolerance));
+  }
   groups.push({canonical_id:docs[0].instrument.canonical_id,reporting_basis:docs[0].reporting_basis,currency:docs[0].currency,unit_scale:docs[0].unit_scale,period:docs[0].period,available_statements:[...byType.keys()],checks});}
  const counts={pass:0,review:0,unavailable:0};for(const g of groups)for(const x of g.checks)counts[x.status]++;return{valid:errors.length===0,errors,tolerance,counts,groups,interpretation:"Checks are diagnostics only. 'review' is not proof of fraud or error; 'unavailable' means required reported line items were not supplied. No values are changed."};
 }

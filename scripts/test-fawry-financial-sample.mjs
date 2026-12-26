@@ -36,5 +36,6 @@ assert.ok(metric("return_on_assets_pct").warnings.includes("net_profit_includes_
 assert.ok(metric("operating_cash_to_net_profit").warnings.includes("net_profit_includes_non_controlling_interest"));
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
-assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});
+assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:2});
+for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"unavailable");
 console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 reconciliations.");
