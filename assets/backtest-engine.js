@@ -13,7 +13,7 @@
       if(!(entry>0)) continue;
       const target=entry*(1+targetPct/100), stop=entry*(1-stopPct/100);
       let outcome="time_exit", exit=null, exitIndex=null, stopFirst=false;
-      const last=Math.min(bars.length-1,i+1+horizon);
+      const last=Math.min(bars.length-1,i+horizon);
       for(let j=i+1;j<=last;j++){
         const b=bars[j]; if(!validBar(b)) continue;
         const o=n(b.open), h=n(b.high), l=n(b.low);
