@@ -210,3 +210,18 @@ jobs:
         run: node --check scripts/audit-financial-reconciliation.mjs
       - name: Test financial statement reconciliation diagnostics
         run: node scripts/test-financial-reconciliation.mjs
+      - name: Validate source-grounded Egytrans 2025 consolidated statements
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-validation.json
+      - name: Build Egytrans 2025 financial metrics
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-metrics.json
+      - name: Audit Egytrans 2025 accounting reconciliations
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-reconciliation.json
+      - name: Upload Egytrans source-grounded accounting run
+        uses: actions/upload-artifact@v4
+        with:
+          name: egytrans-2025-accounting-sample
+          path: |
+            /tmp/egytrans-2025-validation.json
+            /tmp/egytrans-2025-metrics.json
+            /tmp/egytrans-2025-reconciliation.json
+          if-no-files-found: error
