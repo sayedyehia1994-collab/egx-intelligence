@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {validateMarketBatch} from "./validate-market-batch.mjs";
+const good={sourceId:"licensed-vendor",sourceName:"Test fixture",retrievedAt:"2026-12-26T10:00:00Z",sessionDate:"2026-12-25",currency:"EGP",adjustmentBasis:"vendor_adjusted_verified",licenseStatus:"approved_for_display",instruments:[{ticker:"TEST",instrumentId:"EGX:TEST",bars:[{date:"2026-12-24",open:10,high:11,low:9,close:10.5,volume:100},{date:"2026-12-25",open:10.5,high:12,low:10,close:11.5,volume:200}]}]};
+assert.equal(validateMarketBatch(good,{now:new Date("2026-12-26T12:00:00Z")}).ok,true);
+assert.equal(validateMarketBatch({...good,licenseStatus:"unknown"}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],high:8}]}]}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],good.instruments[0]}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],instrumentId:""}]}).ok,false);
+assert.equal(validateMarketBatch({...good,sessionDate:"2020-01-01"},{now:new Date("2026-12-26T12:00:00Z")}).warnings.length,1);
+console.log("Market data quality gates PASS: provenance, licensing, identity, OHLCV, chronology and freshness.");
