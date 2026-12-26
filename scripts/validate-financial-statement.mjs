@@ -6,6 +6,14 @@ const STATEMENTS = new Set(["income_statement","balance_sheet","cash_flow"]);
 const PERIODS = new Set(["annual","quarterly","half_year","nine_month"]);
 const BASES = new Set(["consolidated","standalone"]);
 const STATUSES = new Set(["audited","reviewed","management","unknown"]);
+const QUALITY_FLAGS = new Set([
+  "acquisition_during_period",
+  "consolidation_perimeter_changed",
+  "year_over_year_comparability_limited",
+  "pro_forma_disclosure_available",
+  "weighted_average_share_count_required",
+  "capex_cash_paid_unverified"
+]);
 const ID = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -33,6 +41,17 @@ export function validateStatement(doc) {
   if (!/^[A-Z]{3}$/.test(String(doc.currency || ""))) errors.push("invalid_currency");
   if (!Number.isFinite(doc.unit_scale) || doc.unit_scale <= 0) errors.push("invalid_unit_scale");
   if (!doc.publication || !validDate(doc.publication.published_at) || !STATUSES.has(doc.publication.audit_status)) errors.push("invalid_publication_metadata");
+  if (doc.quality_flags !== undefined) {
+    if (!Array.isArray(doc.quality_flags)) errors.push("invalid_quality_flags");
+    else {
+      const seenFlags = new Set();
+      for (const flag of doc.quality_flags) {
+        if (typeof flag !== "string" || !QUALITY_FLAGS.has(flag)) errors.push("unknown_quality_flag:" + String(flag));
+        else if (seenFlags.has(flag)) errors.push("duplicate_quality_flag:" + flag);
+        else seenFlags.add(flag);
+      }
+    }
+  }
   if (!Array.isArray(doc.line_items) || doc.line_items.length === 0) errors.push("line_items_required");
   const seen = new Set();
   for (const [i, item] of (Array.isArray(doc.line_items) ? doc.line_items : []).entries()) {
