@@ -105,3 +105,12 @@ The consolidated cash-flow statement (printed page 187) shows the acquisition-of
 ## Additional liquidity and balance-sheet solvency metrics
 
 The engine also reports working capital as current assets minus current liabilities, and total liabilities to total assets as a percentage. The latter is explicitly a total-liabilities ratio, not an interest-bearing-debt ratio. Both require source-backed inputs; liabilities-to-assets is unavailable when total assets are non-positive or liabilities are negative. Current ratio is unavailable when current liabilities are zero/negative or current assets are negative, rather than returning a misleading negative ratio.
+
+
+## TMG Holding FY2025 indirect operating-cash reconciliation
+
+The issuer's consolidated cash-flow statement (printed page 10) now has a source-mapped line-item bridge in the admitted TMG sample. Profit before tax and non-controlling interest is EGP 23,653,557,143. Depreciation, fair-value reversal, finance income/cost, provisions, expected credit losses, associate income, lease interest, disposal gain and FX revaluation adjustments reconcile this to the printed pre-working-capital subtotal of EGP 19,470,221,030.
+
+The disclosed working-capital and related cash movements are individually mapped with their reported signs: properties under development (EGP 26,841,613,350 use), work in process EGP 18,014,984 source, inventories (EGP 3,928,801,501), trade and notes receivables (EGP 3,950,358,679), other current assets (EGP 33,407,750,850), suppliers/contractors/notes payable EGP 11,643,345,639, customer advances EGP 36,675,241,389, other non-current liabilities EGP 901,407,416, financial assets at FVTPL (EGP 1,055,025,765), creditors/other credit balances EGP 12,162,207,082, provisions used (EGP 273,817,820), and income tax paid (EGP 2,724,275,328). Their net cash effect is EGP (10,781,426,783), reconciling exactly from the pre-working-capital subtotal to reported CFO of EGP 8,688,794,247.
+
+This is a useful cash-flow explanation, not a clean recurring-cash score: development-property and other-current-asset movements are very large, customer advances and supplier/creditor balances offset them, and the statements' mixed investing outflow still prevents a clean capex-only input. No capex_outflow or FCF is inferred. The TMG sample regression test now checks every mapped source-page-10 item and both reconciliation subtotals.
