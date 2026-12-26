@@ -88,6 +88,8 @@ export function buildFinancialMetrics(documents) {
       currency: base.currency,
       unit_scale: base.unit_scale,
       period: base.period,
+      quality_flags: [...new Set(docs.flatMap(doc => doc.quality_flags || []))].sort(),
+      comparability_warning: docs.some(doc => (doc.quality_flags || []).includes("year_over_year_comparability_limited")),
       available_statements: [...byType.keys()],
       metrics
     });
