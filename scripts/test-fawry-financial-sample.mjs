@@ -19,6 +19,12 @@ assert.ok(Math.abs(metric("liabilities_to_equity").value-(13270571613/8071590945
 assert.ok(Math.abs(metric("operating_cash_to_net_profit").value-(2994948320/3100654415))<1e-12);
 assert.ok(Math.abs(metric("free_cash_flow").value-(2994948320-1557147517))<1e-12);
 assert.ok(metric("net_margin_pct").warnings.includes("net_profit_includes_non_controlling_interest"));
+assert.equal(metric("return_on_assets_pct").status,"calculated");
+assert.ok(Math.abs(metric("return_on_assets_pct").value-(3100654415/17299469464*100))<1e-12);
+assert.equal(metric("return_on_equity_pct").status,"calculated");
+assert.ok(Math.abs(metric("return_on_equity_pct").value-(2889189159/6338847836.5*100))<1e-12);
+assert.deepEqual(metric("return_on_equity_pct").inputs,["net_profit_attributable_to_parent","average_parent_equity"]);
+assert.ok(metric("return_on_assets_pct").warnings.includes("net_profit_includes_non_controlling_interest"));
 assert.ok(metric("operating_cash_to_net_profit").warnings.includes("net_profit_includes_non_controlling_interest"));
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
