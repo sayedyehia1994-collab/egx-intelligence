@@ -52,7 +52,19 @@ jobs:
           if-no-files-found: error
       - name: Test overlapping market data audit
         run: node scripts/test-overlapping-market-data.mjs
-      - name: Check corporate action register audit\n        run: node --check scripts/audit-corporate-action-register.mjs\n      - name: Test corporate action register audit\n        run: node scripts/test-corporate-action-register.mjs\n      - name: Build corporate action audit report\n        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json\n      - name: Upload corporate action audit report\n        uses: actions/upload-artifact@v4\n        with:\n          name: egx-corporate-actions-audit\n          path: /tmp/egx-corporate-actions-audit.json\n          if-no-files-found: error\n      - name: Check full-history market data quality audit\n        run: node --check scripts/build-market-data-quality.mjs
+      - name: Check corporate action register audit
+        run: node --check scripts/audit-corporate-action-register.mjs
+      - name: Test corporate action register audit
+        run: node scripts/test-corporate-action-register.mjs
+      - name: Build corporate action audit report
+        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
+      - name: Upload corporate action audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-corporate-actions-audit
+          path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Check full-history market data quality audit\n        run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit
         run: node scripts/test-market-data-quality-audit.mjs
       - name: Build full-universe market data quality report
