@@ -1,0 +1,126 @@
+[
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "egytrans_ir_annual_report_2025",
+      "url": "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf",
+      "retrieved_at": "2026-12-26T00:00:00Z"
+    },
+    "issuer": {
+      "name": "Egyptian Transport and Commercial Services Company (Egytrans) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "ETRS.CA",
+      "canonical_id": "EGS42051C010"
+    },
+    "statement_type": "balance_sheet",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-04-27",
+      "audit_status": "audited"
+    },
+    "line_items": [
+      {
+        "code": "total_assets",
+        "label": "Total assets",
+        "value": 1640904160,
+        "value_state": "value",
+        "source_page": 180,
+        "source_label": "Total Assets"
+      },
+      {
+        "code": "total_liabilities",
+        "label": "Total liabilities",
+        "value": 527097677,
+        "value_state": "value",
+        "source_page": 181,
+        "source_label": "Total liabilities"
+      },
+      {
+        "code": "total_equity",
+        "label": "Total shareholders’ equity",
+        "value": 1113806483,
+        "value_state": "value",
+        "source_page": 181,
+        "source_label": "Total Shareholders’ Equity"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "source": {
+      "id": "egytrans_ir_annual_report_2025",
+      "url": "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf",
+      "retrieved_at": "2026-12-26T00:00:00Z"
+    },
+    "issuer": {
+      "name": "Egyptian Transport and Commercial Services Company (Egytrans) S.A.E."
+    },
+    "instrument": {
+      "source_ticker": "ETRS.CA",
+      "canonical_id": "EGS42051C010"
+    },
+    "statement_type": "cash_flow",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "annual"
+    },
+    "reporting_basis": "consolidated",
+    "currency": "EGP",
+    "unit_scale": 1,
+    "publication": {
+      "published_at": "2026-04-27",
+      "audit_status": "audited"
+    },
+    "line_items": [
+      {
+        "code": "cash_opening_balance",
+        "label": "Cash and cash equivalent at the beginning of the year",
+        "value": 231033642,
+        "value_state": "value",
+        "source_page": 187,
+        "source_label": "Cash and cash equivalent at the beginning of the year"
+      },
+      {
+        "code": "net_change_in_cash",
+        "label": "Net change in cash and cash equivalent during the year",
+        "value": 31121462,
+        "value_state": "value",
+        "source_page": 187,
+        "source_label": "Net change in cash and cash equivalent during the year"
+      },
+      {
+        "code": "cash_fx_effect",
+        "label": "Foreign translation difference on cash and cash equivalent denominated in foreign currency",
+        "value": 1399034,
+        "value_state": "value",
+        "source_page": 187,
+        "source_label": "Foreign translation difference on cash and cash equivalent dominated in foreign currency"
+      },
+      {
+        "code": "cash_impairment_adjustment",
+        "label": "Expected credit loss in bank deposits",
+        "value": -197702,
+        "value_state": "value",
+        "source_page": 187,
+        "source_label": "Expected credit loss in bank deposits"
+      },
+      {
+        "code": "cash_closing_balance",
+        "label": "Cash and cash equivalent at the end of the year",
+        "value": 263356436,
+        "value_state": "value",
+        "source_page": 187,
+        "source_label": "Cash and cash equivalent at the end of the year"
+      }
+    ]
+  }
+]
