@@ -24,6 +24,42 @@
       "reason": "The 2026-11-30 EGP 180 quote and +645.34% daily move are independently reflected in a same-day Egyptian market bulletin; subsequent prices fell sharply (EGP 71.11 on 2026-12-02 and EGP 40 on 2026-12-14). Treat this as a confirmed extreme-volatility/risk window for robustness testing, not as a proven bad print. No official corporate-action explanation was confirmed in this review.",
       "source": "https://www.sigma-cap.com/main/x_homepage_ar",
       "note": "Same-day market page lists WATP at EGP 180, +645.34%, turnover EGP 0.92M; other market sources also report the EGP 180 level. Exclusion is sensitivity-only and does not erase or correct the raw observation."
+    },
+    {
+      "id": "NCGC-reported-final-delisting-2021",
+      "ticker": "NCGC",
+      "from": "2021-06-11",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_not_primary",
+      "reason": "A reproduced EGX Listing Committee notice states final voluntary delisting and removal from the EGX database after the 2021-06-10 session; subsequent trading is described as OTC. Historical chart data contains bars beginning 2022-04-18, so these post-delisting bars must not be treated as ordinary EGX trades.",
+      "source": "https://english.mubasher.info/news/3819278/Approving-the-Final-Voluntary-Deli-sting-for-Nile-Cotton-Ginning-Co-NCGC-CA-//news",
+      "primarySourceVerified": false,
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+    },
+    {
+      "id": "SMPP-reported-final-delisting-2021",
+      "ticker": "SMPP",
+      "from": "2021-12-09",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_not_primary",
+      "reason": "A reproduced EGX Listing Committee notice states that SMPP was removed from the EGX database from the beginning of the 2021-12-09 session and moved to OTC ownership-transfer dealing. Historical chart data contains later bars, including 2022-05-30.",
+      "source": "https://english-old.mubasher.info/news/3886400/Approving-the-Final-Voluntary-De-listing-for-Shorouk-For-Modern-Printing-Packaging-SMPP-CA-//news",
+      "primarySourceVerified": false,
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+    },
+    {
+      "id": "NBKE-reported-final-delisting-2022",
+      "ticker": "NBKE",
+      "from": "2022-02-10",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_not_primary",
+      "reason": "A reproduced EGX Listing Committee notice states that NBKE was removed from the EGX database from the beginning of the 2022-02-10 session and that subsequent dealings moved to OTC. Historical chart data includes a bar dated 2022-02-10 and later observations through 2026-12-24.",
+      "source": "https://english.mubasher.info/news/3909032/Approving-the-Final-Voluntary-De-listing-of-the-National-Bank-of-Kuwait-Egypt-NBK-NBKE-CA-/",
+      "primarySourceVerified": false,
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
     }
   ]
 }
