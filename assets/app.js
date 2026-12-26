@@ -54,6 +54,21 @@ function tickerCell(r){
  const fallback='<span class="ticker-logo-fallback" style="display:'+(logoId?"none":"inline-flex")+'">'+esc(String(r.ticker||"?").slice(0,2))+'</span>';
  return '<span class="ticker-identity">'+logo+fallback+'<span class="ticker-text"><span class="ticker">'+esc(r.ticker)+'</span><span class="company">'+esc(nameOf(r))+'</span></span></span>';
 }
+function marketPulse(rows){
+ const m=window.EGXMarketIntelligence?.summarize(rows);
+ if(!m)return "";
+ const stateClass=m.breadthLabel==="اتساع إيجابي"?"positive":m.breadthLabel==="اتساع ضعيف"?"negative":"neutral";
+ const sectorRows=m.sectors.slice(0,10).map(s=>'<tr><td>'+esc(s.sector)+'</td><td>'+fmt(s.count,0)+'</td><td>'+pct(s.breadth50Pct)+'</td><td class="'+(s.median1w>0?"positive":s.median1w<0?"negative":"neutral")+'">'+pct(s.median1w)+'</td><td class="'+(s.median1m>0?"positive":s.median1m<0?"negative":"neutral")+'">'+pct(s.median1m)+'</td><td>'+pct(s.turnoverSharePct)+'</td></tr>');
+ return section("نبض السوق واتساع المشاركة",'<div class="section-body"><div class="grid stats-grid">'+
+ stat("الأسهم الصاعدة / الهابطة",fmt(m.advancers,0)+" / "+fmt(m.decliners,0),"من "+fmt(m.changeCoverage,0)+" سهم له تغير متاح")+
+ stat("فوق متوسط 50 جلسة",pct(m.breadth50Pct),fmt(m.above50Count,0)+" من "+fmt(m.above50Coverage,0)+" سهم بتغطية متاحة")+
+ stat("فوق متوسط 200 جلسة",pct(m.breadth200Pct),fmt(m.above200Count,0)+" من "+fmt(m.above200Coverage,0)+" سهم بتغطية متاحة")+
+ stat("وسيط أداء شهر",pct(m.median1m),"وسيط أداء الأسهم وليس متوسطًا مرجحًا")+
+ '</div><div class="metric-row" style="margin:12px 0"><span>قراءة الاتساع المجمعة</span><strong class="'+stateClass+'">'+esc(m.breadthLabel)+'</strong></div>'+
+ '<p class="stat-note">القراءة وصفية مبنية على نسبة الأسهم فوق متوسط 200 جلسة ووسيط أداء شهر. لا تستخدم وحدها كإشارة شراء أو بيع، ولا تمثل حكمًا كاملًا على اتجاه EGX30.</p></div>'+
+ table(["القطاع","عدد الأسهم","فوق SMA50","وسيط أسبوع","وسيط شهر","حصة السيولة"],sectorRows),
+ "اتساع السوق + دوران القطاعات · "+fmt(m.universe,0)+" سهم في اللقطة");
+}
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
@@ -67,7 +82,7 @@ function overview(){
  stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير البورصة للجلسة "+fmtDate(market.session_date))+
  stat("حجم التداول",fmt(trades.volume,0),"سهم — يشمل الشركات الصغيرة والمتوسطة")+
  stat("صافي المؤسسات",fmt(totalNet,1)+" مليون","جنيه مصري — وفق تقرير السوق")+
- '</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
+ '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
  section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
  '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
