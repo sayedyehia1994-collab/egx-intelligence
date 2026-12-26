@@ -224,6 +224,89 @@
           ]
         }
       ]
+    },
+    "FWRY": {
+      "ticker": "FWRY",
+      "canonical_id": "EGS745L1C014",
+      "issuer": "Fawry for Banking Technology and Electronic Payments S.A.E.",
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "kind": "annual"
+      },
+      "reporting_basis": "consolidated",
+      "currency": "EGP",
+      "unit_scale": 1,
+      "audit_status": "audited",
+      "source_urls": [
+        "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf"
+      ],
+      "quality_flags": [
+        "net_profit_includes_non_controlling_interest"
+      ],
+      "comparability_warning": false,
+      "metrics": [
+        {
+          "code": "gross_margin_pct",
+          "value": 68.888136,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "operating_margin_pct",
+          "value": 46.768214,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "net_margin_pct",
+          "value": 35.83959,
+          "status": "calculated",
+          "warnings": [
+            "net_profit_includes_non_controlling_interest"
+          ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "current_ratio",
+          "value": 1.347665,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "liabilities_to_equity",
+          "value": 1.644109,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "operating_cash_to_net_profit",
+          "value": 0.965908,
+          "status": "calculated",
+          "warnings": [
+            "net_profit_includes_non_controlling_interest"
+          ],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "free_cash_flow",
+          "value": 1437800803,
+          "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        }
+      ]
     }
   }
 }
