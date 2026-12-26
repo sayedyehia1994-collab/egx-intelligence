@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","right_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
-const DATE_RE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISIN_RE = /^EGS[A-Z0-9]{9}$/;
 
 export function auditCorporateActions(register) {
@@ -57,7 +57,7 @@ async function main() {
   const register = JSON.parse(await readFile(input, "utf8"));
   const report = auditCorporateActions(register);
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, JSON.stringify(report, null, 2) + "\\n");
+  await writeFile(output, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ output, ...report }, null, 2));
   if (report.errors.length) process.exitCode = 1;
 }
