@@ -62,3 +62,15 @@ A further EGX-sourced Listing Committee notice reports the final mandatory delis
 
 Source notice: https://www.sigma-cap.com/main/news_page_exact?newsId=46064160&newsType=EGX
 EGX quarterly report: https://ent.news/2026/10/25.pdf#page=10
+
+
+## Corporate-action research register (November 2026)
+A source-linked, fail-closed corporate-action register is maintained at `data/reference/corporate-actions-register.json`. It records five events printed in the EGX Information Center's November 2026 monthly report (page 8): stock dividends for Wadi Kom Ombo Land Reclamation and Suez Canal Bank, a rights issue for Integrated Engineering Group, a stock split for Misr Life Insurance, and an unclassified capital increase for Orascom Construction. The report provides ISINs for four events and an issuer code for Orascom Construction; the legacy chart ticker mapping is deliberately left unresolved rather than guessed.
+
+The report's `Date` column is stored as `reportedDate`, not silently relabeled as an ex-date. The exact ex-date/effective session must be confirmed against each issuer/EGX corporate-action circular. Ratio direction and missing inputs (especially rights-issue reference close and share counts) must also be reconciled before theoretical prices can be calculated.
+
+The EGX Tamayuz methodology distinguishes operating cash dividends (no open-price adjustment), extraordinary cash dividends, stock dividends, splits, rights issues, demergers and capital decreases, each with different treatment. This register therefore does not apply a generic adjustment factor. Automated price adjustment remains disabled until instrument mapping, event terms, effective date, and vendor history are independently reconciled.
+
+Sources:
+- EGX November 2026 Monthly Report, Corporate Actions, page 8: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en
+- EGX Tamayuz All-Share methodology, Summary of Corporate Actions, page 14: https://beta.egx.com.eg/api/media/uploads/Tamayuz_All_Share_EWI_methodology_English_December_2026_d7b15412e2.pdf
