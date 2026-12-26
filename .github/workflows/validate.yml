@@ -22,6 +22,10 @@ jobs:
         run: node --check assets/app.js
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
+      - name: Check market intelligence JavaScript
+        run: node --check assets/market-intelligence.js
+      - name: Test market intelligence contract
+        run: node scripts/test-market-intelligence.mjs
       - name: Test decision engine safety contract
         run: node scripts/test-decision-engine.mjs
       - name: Validate imported data contracts
