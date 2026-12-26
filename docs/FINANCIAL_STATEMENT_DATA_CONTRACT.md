@@ -47,3 +47,15 @@ The validator checks required provenance, identity, statement/period/basis field
 ## Current data status
 
 No official issuer statement batch is being declared ingested by this change. The existing 299-symbol fundamentals snapshot remains a historical scanner-ratio snapshot dated 2026-12-24. The new contract is ready for verified EGX/issuer report ingestion once source retrieval, instrument identity and accounting period metadata are captured.
+
+
+## Conservative extraction normalization (v1)
+
+Use `scripts/normalize-financial-statement.mjs` to convert extracted source rows with a controlled exact-label dictionary before admission to the metrics engine:
+
+```bash
+node scripts/normalize-financial-statement.mjs --input extracted.json --out normalized.json
+node scripts/test-financial-statement-normalization.mjs
+```
+
+The input retains the statement metadata required by this contract and supplies `raw_line_items` with the exact source `label`, numeric `value` (or null), explicit `value_state`, and optional `source_page`. The normalizer preserves each original label in `source_label` and maps only explicitly listed Arabic/English labels. It does not use fuzzy matching, translate unknown labels, infer values, parse formatted numbers, or guess accounting meaning. Unknown labels and two source rows mapping to the same normalized code reject the document for manual review. Every normalized document is passed through the shared structural validator. This is an extraction/normalization boundary, not an issuer filing scraper; no live or official filing ingestion is claimed by this tool.
