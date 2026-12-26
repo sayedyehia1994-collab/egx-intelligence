@@ -21,7 +21,7 @@ function item(code,value) {
 
 const docs=[
   doc("income_statement",[item("revenue",1000),item("gross_profit",400),item("operating_profit",200),item("net_profit",100)]),
-  doc("balance_sheet",[item("current_assets",500),item("current_liabilities",250),item("total_liabilities",600),item("total_equity",400)]),
+  doc("balance_sheet",[item("current_assets",500),item("current_liabilities",250),item("total_liabilities",600),item("total_assets",1000),item("total_equity",400)]),
   doc("cash_flow",[item("cash_from_operations",150),item("capex_outflow",40)])
 ];
 const result=buildFinancialMetrics(docs);
@@ -32,6 +32,8 @@ assert.equal(metrics.operating_margin_pct,20);
 assert.equal(metrics.net_margin_pct,10);
 assert.equal(metrics.current_ratio,2);
 assert.equal(metrics.liabilities_to_equity,1.5);
+assert.equal(metrics.working_capital,250);
+assert.equal(metrics.liabilities_to_assets_pct,60);
 assert.equal(metrics.operating_cash_to_net_profit,1.5);
 assert.equal(metrics.free_cash_flow,110);
 const unavailableReturns = Object.fromEntries(result.groups[0].metrics.filter(x=>["return_on_assets_pct","return_on_equity_pct"].includes(x.code)).map(x=>[x.code,x]));
@@ -91,6 +93,14 @@ const rejected = buildFinancialMetrics([missingProvenance]);
 assert.equal(rejected.valid,false);
 assert.ok(rejected.errors.some(x=>x.includes("invalid_source_id")));
 assert.equal(rejected.groups.length,0);
+
+// Invalid current-liability denominators must not produce a misleading current ratio.
+const invalidLiquidity = buildFinancialMetrics([
+  doc("balance_sheet",[item("current_assets",100),item("current_liabilities",-20)])
+]);
+const invalidCurrentRatio = invalidLiquidity.groups[0].metrics.find(x=>x.code==="current_ratio");
+assert.equal(invalidCurrentRatio.value,null);
+assert.equal(invalidCurrentRatio.status,"unavailable");
 
 // Non-positive equity must not produce a misleading leverage ratio.
 const negativeEquity = doc("balance_sheet",[item("total_liabilities",600),item("total_equity",-100)]);
