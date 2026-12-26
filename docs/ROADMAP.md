@@ -94,3 +94,10 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Completed an exploratory real-data run on ten symbols (17,328 bars). The initial fixed trend/near-high baseline produced negative average gross price returns across the tested 2%/3% targets and 2–5 ticker-bar horizons. See `docs/HISTORICAL_BACKTEST_LAB.md`.
 - Added an explicit next-session-close execution mode because the legacy open field is a previous-close proxy, not an actual auction open. This mode does not claim to model opening gaps.
 - Full-universe measurement is still pending. Production results remain `not_measured` until data rights, corporate-action basis, point-in-time universe/signal reconstruction and walk-forward robustness are verified.
+
+## Market-data foundation — 2026-12-26
+- Added a source registry that prioritizes EGID as the primary-source candidate and ICE as an independent institutional cross-check. Both remain `evaluation_required`; no API credentials, commercial display rights or vendor coverage are assumed.
+- Added a fail-closed normalized market-batch validator. It requires provenance, retrieval/session dates, currency, adjustment basis, approved display licensing, canonical instrument IDs and chronologically valid OHLCV bars.
+- Stale sessions, malformed OHLCV, duplicate instruments, missing IDs and unapproved licensing block admission. The validator is exercised in CI.
+- Existing imported snapshots remain unchanged and research-only. No live vendor feed is claimed as connected.
+- Next acceptance gate: obtain written EGID/ICE product and redistribution terms, request sample data, compare symbol coverage and corporate-action treatment, then implement the licensed adapter.
