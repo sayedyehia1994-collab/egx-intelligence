@@ -12,3 +12,23 @@ const eb=bs(1640904160,527097677,1113806483),ec=statement("cash_flow",[["cash_op
 const tb=bs(436222206712,278514065947,157708140765),tc=statement("cash_flow",[["cash_opening_balance",44909587972],["net_change_in_cash",-1812830787],["cash_acquisition_adjustment",-579150608],["cash_fx_valuation_effect",-85720689],["cash_fx_translation_effect",2414628449],["cash_closing_balance",44846514337]]);r=auditFinancialReconciliation([tb,tc]);assert.equal(r.valid,true);assert.equal(r.counts.pass,2);assert.equal(r.groups[0].checks.find(x=>x.code==="cash_flow_cash_bridge").expected,44846514337);
 const bb=bs(16742289193,4490749088,12251540105),bc=statement("cash_flow",[["cash_opening_balance",151228513],["net_change_in_cash",-97987540],["cash_provision_adjustment",1355541],["cash_closing_balance",54596514]]);r=auditFinancialReconciliation([bb,bc]);assert.equal(r.valid,true);assert.deepEqual(r.counts,{pass:2,review:0,unavailable:0});
 console.log("Financial reconciliation audit tests passed (8 cases, including source-grounded Egytrans and TMG FY2025 values).");
+const opcf=statement("cash_flow",[
+ ["profit_before_tax_and_nci",100],["depreciation_amortization",20],["impairment_inventories",0],
+ ["fair_value_revaluation_gain_reversal",-10],["finance_income_reversal",-5],["finance_cost",5],
+ ["amortized_cost_financial_asset_income_reversal",0],["share_of_associates_profit_reversal",0],
+ ["provisions_charge",2],["expected_credit_losses",1],["provisions_no_longer_required",-1],
+ ["finance_lease_interest",1],["gain_on_sale_fixed_assets_adjustment",0],["foreign_currency_revaluation_difference",0],
+ ["cash_flow_subtotal_before_working_capital",113],
+ ["change_properties_under_development",-20],["change_work_in_process",0],["change_inventories",-5],
+ ["change_trade_and_notes_receivables",-3],["change_other_current_assets",-4],["change_suppliers_contractors_notes_payable",10],
+ ["change_customer_advance_payments",15],["change_other_non_current_liabilities",0],["change_financial_assets_fvtpl",0],
+ ["change_creditors_other_credit_balances",0],["provisions_used",-1],["income_tax_paid",-5],
+ ["cash_from_operations",100]
+]);
+r=auditFinancialReconciliation([opcf]);
+assert.equal(r.counts.pass,2);
+assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_capital_reconciliation").status,"pass");
+assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation").status,"pass");
+const incomplete=statement("cash_flow",[["profit_before_tax_and_nci",100],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);
+r=auditFinancialReconciliation([incomplete]);
+assert.equal(r.counts.unavailable,2);
