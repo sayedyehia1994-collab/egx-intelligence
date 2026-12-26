@@ -24,3 +24,13 @@ The source registry is a procurement/evaluation record, not a live EGID connecti
 
 ## Historical overlap audit
 The CI pipeline compares the 250-bar `ohlc.json` panel with the full-history `chart-data` archive on exact ticker/date intersections. High, low and close must match within an explicit 0.0051 absolute price tolerance to accommodate half-cent source-rounding differences; volume must match exactly; missing values, malformed arrays, missing ticker files or OHLCV mismatches fail the audit. The `open` field is reported separately and is not used as a parity gate because the chart archive's `o` field is a previous-close proxy, not a verified exchange open. The report is retained as a GitHub Actions artifact. A parity pass establishes internal agreement between these two repository datasets only; it does not establish vendor provenance, licensing, corporate-action adjustment basis or market-data accuracy.
+
+
+## Price discontinuity review ledger
+The validation workflow builds a full-universe transition ledger from adjacent traded bars. It records close-to-close moves at or above 20%, intraday ranges at or above 30% of the prior close, and gaps exceeding five EGX sessions. Each record remains explicitly unverified until reconciled to an official EGX/company corporate-action notice, its effective date and ratio, and the vendor's raw/adjusted price basis. The ledger does not automatically adjust prices or certify an event as an error. It is a review queue, not a trading signal.
+
+EGX's published index methodology documents the need to adjust for stock splits, reverse splits and stock dividends when computing adjusted prices; this is methodological evidence, not proof that any particular flagged ticker had such an event. See:
+- EGX Tamayuz All-Share EWI methodology, summary of corporate actions: https://beta.egx.com.eg/api/media/uploads/Tamayuz_All_Share_EWI_methodology_English_December_2026_d7b15412e2.pdf
+- EGX monthly reports, which publish dated rights issues, stock dividends, capital increases and coupons: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en
+
+A market-regime notice is kept separate from a corporate-action adjustment. For example, the SUCE notice dated 8 September 2026 moved trading to the automated order-acceptance system for three months; it does not validate or invalidate the 9 September 2026 price observation. WATP's 30 November 2026 extreme quote is a market-risk observation, not a confirmed corporate-action explanation. Both remain quarantined for review rather than silently corrected.
