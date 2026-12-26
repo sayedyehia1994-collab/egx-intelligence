@@ -23,8 +23,9 @@
         "name": "Wadi Kom Ombo Land Reclamation",
         "isin": "EGS01071C017",
         "issuerCode": "EGS0107",
-        "ticker": null,
-        "mappingStatus": "unresolved"
+        "ticker": "WKOL",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/sigmacalendar?section=3&sector=All"
       },
       "reportedDate": "2026-11-04",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -34,12 +35,14 @@
         "ratio2": 0.5,
         "sharesBefore": 5600000,
         "sharesAfter": 8400000,
-        "currency": "EGP"
+        "currency": "EGP",
+        "entitlementCutoff": "2026-11-03",
+        "distributionDate": "2026-11-04"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "Report lists stock dividend and corresponding capital increase. Ratios are preserved as published; do not infer a ticker or apply a factor yet."
+      "notes": "EGX-sourced calendar and issuer notice confirm 0.5 bonus share per existing share, entitlement at the 2026-11-03 close and distribution from 2026-11-04. The exact adjusted-price session and raw vendor price basis still require reconciliation."
     },
     {
       "id": "EGX-2026-11-CANA-stock-dividend",
@@ -47,8 +50,9 @@
         "name": "Suez Canal Bank S.A.E",
         "isin": "EGS60231C015",
         "issuerCode": "EGS6023",
-        "ticker": null,
-        "mappingStatus": "unresolved"
+        "ticker": "CANA",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46150876&newsType=EGX"
       },
       "reportedDate": "2026-11-12",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -58,12 +62,15 @@
         "ratio2": 0.5,
         "sharesBefore": 1000000000,
         "sharesAfter": 1500000000,
-        "currency": "EGP"
+        "currency": "EGP",
+        "dueDate": "2026-11-11",
+        "exDividendDate": "2026-11-12",
+        "distributionDate": "2026-11-12"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "Report lists stock dividend and corresponding capital increase. Ratios are preserved as published; do not infer a ticker or apply a factor yet."
+      "notes": "EGX-sourced notice confirms 0.5 share per underlying share and 2026-11-12 ex-dividend date. The raw vendor series and exact adjustment factor still require reconciliation."
     },
     {
       "id": "EGX-2026-11-INEG-right-issue",
@@ -71,8 +78,9 @@
         "name": "Integrated Engineering Group S.A.E",
         "isin": "EGS3E3B1C014",
         "issuerCode": null,
-        "ticker": null,
-        "mappingStatus": "unresolved"
+        "ticker": "INEG",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46214566&newsType=EGX"
       },
       "reportedDate": "2026-11-22",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm subscription/ex-right dates against circular",
@@ -81,13 +89,16 @@
         "shareIncrease": 400000000,
         "rightSharePrice": 0.1025,
         "currency": "EGP",
-        "sharesBefore": null,
-        "sharesAfter": null
+        "sharesBefore": 500000000,
+        "sharesAfter": 900000000,
+        "entitledToRightsThrough": "2026-11-19",
+        "subscriptionReopeningDate": "2026-12-20",
+        "subscriptionEndDate": "2026-12-22"
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_ticker_mapping_and_share_count",
-      "notes": "The report does not provide shares before/after or the required reference close; theoretical ex-right price cannot be calculated from this row alone."
+      "notes": "The later EGX-sourced uncovered-portion notice supplies shares before/after, shares increased and subscription dates. The required pre-right reference close and confirmed ex-right session are still absent; do not calculate or apply a theoretical ex-right price."
     },
     {
       "id": "EGX-2026-11-MISRLIFE-stock-split",
@@ -95,8 +106,9 @@
         "name": "Misr Life Insurance",
         "isin": "EGS632D1C010",
         "issuerCode": null,
-        "ticker": null,
-        "mappingStatus": "unresolved"
+        "ticker": "MLIC",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46160373&newsType=EGX"
       },
       "reportedDate": "2026-11-11",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact split effective date against circular",
@@ -104,12 +116,16 @@
       "terms": {
         "ratio1": 1,
         "ratio2": 10,
-        "currency": "EGP"
+        "currency": "EGP",
+        "sharesBefore": 500000000,
+        "sharesAfter": 5000000000,
+        "parValueBefore": 10,
+        "parValueAfter": 1
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "Ratio is stored exactly as the EGX report prints it; confirm ratio direction and effective session before any price adjustment."
+      "notes": "EGX-sourced notice confirms 10 shares for each 1 share, 500m shares before and 5bn after; confirm the precise price-adjustment session and reconcile vendor prices before applying."
     },
     {
       "id": "EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase",
