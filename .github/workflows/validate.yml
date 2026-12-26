@@ -194,3 +194,7 @@ jobs:
         run: node --check scripts/reconcile-ticker-identities.mjs
       - name: Test ticker identity reconciliation
         run: node scripts/test-ticker-identity-reconciliation.mjs
+      - name: Check financial statement validator
+        run: node --check scripts/validate-financial-statement.mjs
+      - name: Test financial statement admission contract
+        run: node scripts/test-financial-statement.mjs
