@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 
 const FIELDS = ["h", "l", "c", "v"];
-const PRICE_TOLERANCE = 1e-6;
+const PRICE_TOLERANCE = 0.0051; // Allows half-cent source rounding differences; larger price discrepancies fail.
 
 function finite(value) { return typeof value === "number" && Number.isFinite(value); }
 function compareValue(a, b, tolerance) {
@@ -79,7 +79,7 @@ export function auditOverlappingData(ohlc, chartIndex, chartDocs) {
     status: parityPass ? "overlapping_hlc_volume_parity_pass" : "overlapping_data_discrepancies_found",
     source: { ohlc: "legacy ohlc.json (250-bar panel)", chart: "legacy chart-data files (full history)", asofOhlc: ohlc?.asof || null, asofChart: chartIndex?.asof || null },
     coverage: { ohlcTickerCount: ohlcTickers.length, chartTickerCount: chartTickers.length, tickerOverlapCount: tickerOverlap.length, ohlcOnlyTickers: ohlcTickers.filter(t => !chartTickers.includes(t)), chartOnlyTickers: chartTickers.filter(t => !ohlcTickers.includes(t)), sharedTickerDatePairs: sharedDates, chartOnlyTickerDatePairs: chartOnlyDates, ohlcOnlyTickerDatePairs: ohlcOnlyDates, missingChartFiles, malformedSeries },
-    fieldParity: totals,
+    comparisonPolicy: { priceAbsoluteTolerance: PRICE_TOLERANCE, volumeTolerance: 0, openFieldIsGate: false },\n    fieldParity: totals,
     openFieldDiagnostics: openDiagnostics,
     parityPass,
     perTicker
