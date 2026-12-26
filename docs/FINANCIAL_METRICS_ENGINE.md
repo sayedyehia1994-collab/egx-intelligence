@@ -40,3 +40,10 @@ Each metric includes its formula, input line-item codes and an explicit `calcula
 ## Limitations
 
 A valid calculation is not an audit opinion, source-authenticity check, forecast, fair value or buy/sell recommendation. The engine has no official issuer statement batch until verified reports are ingested.
+
+
+## Admission validation
+
+Every input statement is now checked with the shared `validateStatement` contract before grouping or calculation. Invalid documents are excluded and reported with their input index and validation errors; a report containing rejected documents is marked invalid. This keeps provenance, issuer/instrument identity, period, reporting basis, currency, unit scale, publication metadata, and line-item semantics mandatory at the metrics boundary as well as at standalone validation.
+
+The liabilities-to-equity metric is unavailable when equity is zero or negative, or when reported liabilities are negative. This avoids presenting a mathematically computable but misleading leverage ratio for non-positive equity.
