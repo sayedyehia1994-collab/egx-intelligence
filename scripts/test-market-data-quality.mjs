@@ -6,5 +6,5 @@ assert.equal(validateMarketBatch({...good,licenseStatus:"unknown"}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],high:8}]}]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],good.instruments[0]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],instrumentId:""}]}).ok,false);
-assert.equal(validateMarketBatch({...good,sessionDate:"2020-01-01"},{now:new Date("2026-12-26T12:00:00Z")}).warnings.length,1);
+assert.equal(validateMarketBatch({...good,sessionDate:"2020-01-01"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false);
 console.log("Market data quality gates PASS: provenance, licensing, identity, OHLCV, chronology and freshness.");
