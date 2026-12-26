@@ -6,6 +6,14 @@ import { auditFinancialReconciliation } from "./audit-financial-reconciliation.m
 const documents=JSON.parse(fs.readFileSync("data/financial-statements/samples/fawry-2025-consolidated.json","utf8"));
 assert.equal(documents.length,3);
 for(const document of documents) assert.equal(validateStatement(document).valid,true);
+const balance=documents.find(document=>document.statement_type==="balance_sheet");
+const lineItems=Object.fromEntries(balance.line_items.map(item=>[item.code,item.value]));
+assert.equal(lineItems.total_assets_opening,13256776370);
+assert.equal(lineItems.total_assets_closing,21342162558);
+assert.equal(lineItems.average_total_assets,17299469464);
+assert.equal(lineItems.parent_equity_opening,4947156349);
+assert.equal(lineItems.parent_equity_closing,7730539324);
+assert.equal(lineItems.average_parent_equity,6338847836.5);
 const metrics=buildFinancialMetrics(documents);
 assert.equal(metrics.valid,true);
 const group=metrics.groups[0];
@@ -29,4 +37,4 @@ assert.ok(metric("operating_cash_to_net_profit").warnings.includes("net_profit_i
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
 assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});
-console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 7 metrics, 2 reconciliations.");
+console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 reconciliations.");
