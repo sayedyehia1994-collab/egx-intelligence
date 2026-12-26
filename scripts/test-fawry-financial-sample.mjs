@@ -36,6 +36,6 @@ assert.ok(metric("return_on_assets_pct").warnings.includes("net_profit_includes_
 assert.ok(metric("operating_cash_to_net_profit").warnings.includes("net_profit_includes_non_controlling_interest"));
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
-assert.deepEqual(audit.counts,{pass:5,review:0,unavailable:0});
-for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation","operating_cash_post_subtotal_deductions_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"pass");
-console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 3 reconciliations.");
+assert.deepEqual(audit.counts,{pass:4,review:0,unavailable:0});
+for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_and_post_deductions_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"pass");
+console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 operating-cash reconciliations plus the cash-balance bridge.");
