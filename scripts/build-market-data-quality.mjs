@@ -68,8 +68,8 @@ export function buildMarketDataQuality(index, documents, {
     if(maxGapSessionsAll>maxGapSessions)historicalReview.push("فجوات تاريخية طويلة");
     if(maxCloseMoveAll>maxRecentCloseMovePct)historicalReview.push("قفزات تاريخية قد ترتبط بإجراءات رأسمالية أو انقطاعات");
     if(maxIntradayRangeAll>maxRecentIntradayRangePct)historicalReview.push("نطاقات تاريخية شديدة");
-    const status=technicalStatus==="blocked"?"blocked":historicalReview.length?"review":"review";
-    if(status==="blocked")totals.blocked++;else totals.review++;
+    const status=technicalStatus==="blocked"?"blocked":historicalReview.length?"review":"pass";
+    if(status==="blocked")totals.blocked++;else if(status==="review")totals.review++;else totals.pass++;
     if(invalidBars)totals.invalidBars+=invalidBars;
     tickers[ticker]={
       status,technicalStatus,tradeEligible:false,
