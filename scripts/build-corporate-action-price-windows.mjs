@@ -97,7 +97,7 @@ async function main(){
   }
   const report=buildCorporateActionPriceWindowAudit(index,documents,register);
   await mkdir(dirname(out),{recursive:true});
-  await writeFile(out,JSON.stringify(report,null,2)+"\\n");
+  await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,asof:report.asof,totals:report.totals,policy:report.policy},null,2));
 }
 if(import.meta.url===new URL(process.argv[1],"file:").href)await main();
