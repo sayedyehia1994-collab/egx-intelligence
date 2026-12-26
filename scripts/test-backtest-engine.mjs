@@ -39,4 +39,7 @@ const malformed=[bars[0],{open:100,high:99,low:98,close:100}];
 const guarded=globalThis.EGXBacktestEngine.evaluate({bars:malformed,signals:[{ticker:"BAD",index:0},{ticker:"X",index:null},{ticker:"DUP",index:0},{ticker:"DUP",index:0}],horizon:1});
 assert.equal(guarded.sampleSize,0);
 assert.equal(guarded.duplicateSignalPolicy,"same_ticker_same_session_counted_once");
+const duplicateCheck=globalThis.EGXBacktestEngine.evaluate({bars:[bars[0],bars[1]],signals:[{ticker:"DUP",index:0},{ticker:"DUP",index:0}],horizon:1,targetPct:2,stopPct:2});
+assert.equal(duplicateCheck.sampleSize,1);
+assert.equal(duplicateCheck.results.length,1);
 console.log("Backtest engine PASS: next-session entry, target/stop, same-bar stop-first, gap execution, OHLC validation, missing-index guard, duplicate suppression and gross price-only return.");
