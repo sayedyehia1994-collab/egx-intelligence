@@ -29,7 +29,7 @@
       const support=num(l.sup?.[0]?.p), resistance=num(l.res?.[0]?.p);
       const supportGap=price!==null&&support!==null&&support>0?(price-support)/price*100:null;
       const room=price!==null&&resistance!==null&&resistance>price?(resistance-price)/price*100:null;
-      add(supportGap!==null&&supportGap>=0&&supportGap<=3,"8","السعر قريب نسبيًا من أقرب دعم");
+      add(supportGap!==null&&supportGap>=0&&supportGap<=3,8,"السعر قريب نسبيًا من أقرب دعم");
       if(supportGap!==null&&supportGap<0)risks.push("السعر أسفل أقرب دعم مسجل");
       add(room!==null&&room>=3,8,"مساحة فنية إلى المقاومة لا تقل عن 3%");
       if(room!==null&&room<2)risks.push("المقاومة القريبة تحد من المساحة الصاعدة");
