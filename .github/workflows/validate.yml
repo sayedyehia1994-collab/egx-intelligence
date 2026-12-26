@@ -24,3 +24,5 @@ jobs:
         run: node scripts/validate-snapshot.mjs
       - name: Audit data coverage and ticker consistency
         run: node scripts/audit-data.mjs
+      - name: Test conservative ticker master
+        run: node scripts/test-ticker-master.mjs
