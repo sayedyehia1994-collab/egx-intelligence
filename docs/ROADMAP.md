@@ -101,3 +101,9 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Stale sessions, malformed OHLCV, duplicate instruments, missing IDs and unapproved licensing block admission. The validator is exercised in CI.
 - Existing imported snapshots remain unchanged and research-only. No live vendor feed is claimed as connected.
 - Next acceptance gate: obtain written EGID/ICE product and redistribution terms, request sample data, compare symbol coverage and corporate-action treatment, then implement the licensed adapter.
+
+## Full-history candidate research correction — 2026-12-26
+- The initial strategy candidate run used `ohlc.json`, capped at 250 bars per ticker. Its aggregate date range overstated the per-ticker history; annual trade results were only 2026. That run is superseded for strategy evaluation.
+- The research runner now supports the legacy `chart-data-index.json` plus per-ticker `chart-data/*.json` series (up to 1,938 indexed sessions, 264 tickers). The full-history run is still exploratory: its open field is a previous-close proxy and the source's adjustment/licensing basis is not independently certified.
+- Candidate reporting now separates development (2019–2023) from chronological holdout (2024–2026), reports annual performance and actual per-ticker bar coverage, and avoids presenting event-sequence drawdown as portfolio drawdown.
+- No candidate is promoted to production. The first full-history aggregate run remains negative on average across all three candidates; further work must focus on data verification and testing new hypotheses without optimizing on the holdout.
