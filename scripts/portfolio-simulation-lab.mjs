@@ -166,7 +166,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const scenarios=[];
  for(const cost of costs){
   const variants={};
-  const allVariants={...quality.variants,excludeManualResearchQuarantine:quarantine.kept};
+  const allVariants={...quality.variants,excludeFlaggedEventWindows:quarantine.kept};
   for(const [variant,signals] of Object.entries(allVariants)){
    variants[variant]={eligibleSignals:signals.length,
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
@@ -190,7 +190,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples},
-  manualResearchQuarantine:{events:researchExclusions,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
+  flaggedEventWindowSensitivity:{events:researchExclusions,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
@@ -225,7 +225,7 @@ async function main(){
  const report=runPortfolioSimulation(index,docs,{researchExclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,model:report.model,
-  dataQualityAudit:report.dataQualityAudit,manualResearchQuarantine:report.manualResearchQuarantine,
+  dataQualityAudit:report.dataQualityAudit,flaggedEventWindowSensitivity:report.flaggedEventWindowSensitivity,
   scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,variants:Object.fromEntries(Object.entries(s).filter(([k])=>k!=="costBpsPerSide").map(([k,v])=>[k,{eligibleSignals:v.eligibleSignals,validation2023:{startingCapital:v.validation2023.startingCapital,endingEquity:v.validation2023.endingEquity,totalReturnPct:v.validation2023.totalReturnPct,maxDrawdownPct:v.validation2023.maxDrawdownPct,tradeCount:v.validation2023.tradeCount,winRatePct:v.validation2023.winRatePct,profitFactor:v.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:v.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:v.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:v.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:v.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:v.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:v.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:v.previouslyViewedDiagnostic2024to2026.profitFactor}}]))}))},null,2));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
