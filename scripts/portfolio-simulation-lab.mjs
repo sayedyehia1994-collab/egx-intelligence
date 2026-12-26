@@ -74,6 +74,16 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
  const endingEquity=cash+[...open.values()].reduce((sum,p)=>sum+p.units*p.lastPrice,0);
  const rets=closed.map(x=>x.netReturnPct),wins=closed.filter(x=>x.netPnl>0),losses=closed.filter(x=>x.netPnl<0);
  const grossProfit=wins.reduce((s,x)=>s+x.netPnl,0),grossLoss=Math.abs(losses.reduce((s,x)=>s+x.netPnl,0));
+ const biggestWinners=[...closed].sort((a,b)=>b.netPnl-a.netPnl).slice(0,10);
+ const biggestLosers=[...closed].sort((a,b)=>a.netPnl-b.netPnl).slice(0,10);
+ const extremeMoves=closed.filter(x=>Math.abs(x.netReturnPct)>20);
+ const concentrationAudit={tradesWithAbsoluteNetReturnOver20Pct:extremeMoves.length,
+  positiveMovesOver20Pct:extremeMoves.filter(x=>x.netReturnPct>20).length,
+  negativeMovesBelowMinus20Pct:extremeMoves.filter(x=>x.netReturnPct< -20).length,
+  topFiveWinnersShareOfGrossProfitPct:grossProfit>0?round(100*biggestWinners.slice(0,5).reduce((s,x)=>s+x.netPnl,0)/grossProfit,2):null,
+  topFiveLosersShareOfGrossLossPct:grossLoss>0?round(100*Math.abs(biggestLosers.slice(0,5).reduce((s,x)=>s+x.netPnl,0))/grossLoss,2):null,
+  largestWinners:biggestWinners.slice(0,5).map(x=>({ticker:x.ticker,entryDate:x.entryDate,exitDate:x.exitDate,netReturnPct:round(x.netReturnPct,4)})),
+  largestLosers:biggestLosers.slice(0,5).map(x=>({ticker:x.ticker,entryDate:x.entryDate,exitDate:x.exitDate,netReturnPct:round(x.netReturnPct,4)}))};
  const days=Math.max(1,(Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000);
  const totalReturnPct=(endingEquity/startingCapital-1)*100;
  const cagrPct=(Math.pow(endingEquity/startingCapital,365/days)-1)*100;
@@ -89,6 +99,7 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
   averageNetTradeReturnPct:round(mean(rets),4),medianNetTradeReturnPct:round(quantile(rets,.5),4),
   profitFactor:grossLoss?round(grossProfit/grossLoss,4):(grossProfit>0?null:0),
   totalEntryAndExitCosts:round(closed.reduce((s,x)=>s+x.entryFee+x.exitFee,0),2),
+  concentrationAudit,
   timeInMarketPct:round(100*exposureDays/curve.length,2),
   equityCurve:curve,
   closedTrades:closed.map(x=>({ticker:x.ticker,signalDate:x.signalDate,entryDate:x.entryDate,exitDate:x.exitDate,
@@ -133,6 +144,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   limitations:[
    "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
+   "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
    "The current surviving ticker universe creates survivorship bias; no point-in-time universe.",
    "Returns depend on assumed per-side cost scenarios (10, 25 and 50 basis points); these are illustrative, not actual brokerage fees or measured market impact.",
    "No EGX benchmark series was available in the verified inputs; cash is not a market benchmark.",
