@@ -38,3 +38,28 @@ const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
 assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:0});
 console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 reconciliations.");
+
+
+const cashFlow=documents.find(document=>document.statement_type==="cash_flow");
+const cashItems=Object.fromEntries(cashFlow.line_items.map(item=>[item.code,item]));
+const sourceCodes=[
+"profit_before_tax","depreciation_amortization","provisions_formed","financing_risk_provisions_formed",
+"expected_credit_loss_reversal","employee_stock_ownership_plan_expense","fvpl_investment_revaluation_gain_reversal",
+"credit_interest_reversal","share_of_associates_profit_loss","unrealized_foreign_currency_exchange_gain",
+"gain_on_sale_fixed_assets_reversal","finance_expenses","change_investment_in_associate",
+"operating_gain_before_working_capital","change_inventory","change_advances_to_billers",
+"change_debtors_other_debit_balances","change_accounts_notes_receivable","change_loans_to_customers",
+"change_accounts_notes_payable","change_accounts_payable_billers","change_merchants_prepaid_balances",
+"change_retailer_pos_security_deposits","change_creditors_other_credit_balances","provisions_used",
+"net_changes_in_working_capital","income_tax_paid","proceeds_from_credit_interest"
+];
+for(const code of sourceCodes){assert.equal(cashItems[code].source_page,7);assert.equal(cashItems[code].value_state,"value");}
+const adjustmentCodes=sourceCodes.slice(1,13);
+const adjustmentSum=adjustmentCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(cashItems.profit_before_tax.value+adjustmentSum,cashItems.operating_gain_before_working_capital.value);
+const workingCapitalCodes=sourceCodes.slice(14,25);
+const workingCapitalSum=workingCapitalCodes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(workingCapitalSum,cashItems.net_changes_in_working_capital.value);
+assert.equal(cashItems.operating_gain_before_working_capital.value+workingCapitalSum+cashItems.income_tax_paid.value+cashItems.proceeds_from_credit_interest.value,cashItems.cash_from_operations.value);
+assert.equal(cashItems.cash_from_operations.value,2994948320);
+assert.equal(cashItems.change_due_from_related_parties,undefined);
