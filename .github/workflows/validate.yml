@@ -64,7 +64,8 @@ jobs:
           name: egx-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
-      - name: Check full-history market data quality audit\n        run: node --check scripts/build-market-data-quality.mjs
+      - name: Check full-history market data quality audit
+        run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit
         run: node scripts/test-market-data-quality-audit.mjs
       - name: Build full-universe market data quality report
