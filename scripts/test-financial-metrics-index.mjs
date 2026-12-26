@@ -35,5 +35,14 @@ assert.equal(metric(committed.records.FWRY,"return_on_assets_pct").value,17.9234
 assert.equal(metric(committed.records.FWRY,"return_on_equity_pct").value,45.57909);
 assert.ok(metric(committed.records.FWRY,"net_margin_pct").warnings.includes("net_profit_includes_non_controlling_interest"));
 assert.equal(metric(committed.records.BONY,"free_cash_flow").value,225022021);
+assert.equal(metric(committed.records.ETRS,"working_capital").value,525085164);
+assert.equal(metric(committed.records.ETRS,"liabilities_to_assets_pct").value,32.122393);
+assert.equal(metric(committed.records.TMGH,"working_capital").value,79884761108);
+assert.equal(metric(committed.records.TMGH,"liabilities_to_assets_pct").value,63.846833);
+assert.equal(metric(committed.records.FWRY,"working_capital").value,4244731340);
+assert.equal(metric(committed.records.FWRY,"liabilities_to_assets_pct").value,62.18007);
+assert.equal(metric(committed.records.BONY,"working_capital").value,163091840);
+assert.equal(metric(committed.records.BONY,"liabilities_to_assets_pct").value,26.82279);
+
 assert.ok(metric(committed.records.BONY,"operating_margin_pct").warnings.includes("material_fair_value_revaluation_gain"));
 console.log("Audited financial overlay PASS: reproducible metrics, source linkage, and metric-level warnings.");
