@@ -34,3 +34,14 @@ EGX's published index methodology documents the need to adjust for stock splits,
 - EGX monthly reports, which publish dated rights issues, stock dividends, capital increases and coupons: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en
 
 A market-regime notice is kept separate from a corporate-action adjustment. For example, the SUCE notice dated 8 September 2026 moved trading to the automated order-acceptance system for three months; it does not validate or invalidate the 9 September 2026 price observation. WATP's 30 November 2026 extreme quote is a market-risk observation, not a confirmed corporate-action explanation. Both remain quarantined for review rather than silently corrected.
+
+
+## Post-delisting history quarantine
+A review of the legacy chart archive found bars after reported final EGX delisting dates for NCGC, SMPP and NBKE. These are now registered in `data/reference/research-exclusion-events.json` and removed from the primary portfolio research baseline from the reported effective dates. The untouched `rawUnscreened` variant remains available only to quantify the effect of the contamination. The dates are supported by reproduced EGX Listing Committee notices, but the original EGX notices and vendor instrument-status history still need primary-source reconciliation; this is not yet a complete point-in-time universe.
+
+Observed archive evidence:
+- NCGC: 283 bars, with the first observed post-delisting bar on 2022-04-18 and later records through 2026-12-24.
+- SMPP: 238 bars after the reported 2021-12-09 delisting date, beginning 2022-05-30.
+- NBKE: 394 bars on/after the reported 2022-02-10 removal date, through 2026-12-24.
+
+The primary research baseline excludes these post-delisting paths. Do not interpret this partial quarantine as proof that every other ticker has correct historical listing status.
