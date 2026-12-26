@@ -119,6 +119,22 @@
             "consolidation_perimeter_changed",
             "year_over_year_comparability_limited"
           ]
+        },
+        {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
         }
       ]
     },
@@ -222,6 +238,22 @@
           "comparability_flags": [
             "year_over_year_comparability_limited"
           ]
+        },
+        {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
         }
       ]
     },
@@ -302,6 +334,22 @@
           "code": "free_cash_flow",
           "value": 1437800803,
           "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
           "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []
@@ -387,6 +435,22 @@
           "code": "free_cash_flow",
           "value": 225022021,
           "status": "calculated",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_assets_pct",
+          "value": null,
+          "status": "unavailable",
+          "warnings": [],
+          "comparability_warning": false,
+          "comparability_flags": []
+        },
+        {
+          "code": "return_on_equity_pct",
+          "value": null,
+          "status": "unavailable",
           "warnings": [],
           "comparability_warning": false,
           "comparability_flags": []
