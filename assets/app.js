@@ -104,8 +104,14 @@ function signals(){
 function patterns(){
  const d=state.data.patterns||{}, rows=d.rows||[];
  return pageHead("PATTERN RESEARCH","النماذج السعرية","نتائج القياس التاريخي للنماذج كما وردت في ملف المصدر.","جلسة القياس: "+esc(d.asof||"—"))+
- '<div class="grid pattern-grid">'+rows.map(r=>'<article class="pattern-card"><div class="pattern-stats"><span class="tag">'+esc(r.family||"نموذج")+'</span><span class="tag '+(r.side==="شراء"?"teal":"red")+'">'+esc(r.side||"—")+'</span></div><h3 style="margin-top:12px">'+esc(r.name_ar||r.label)+'</h3><p>'+esc(r.why||r.verdict||"لا يوجد تفسير إضافي")+'</p><div class="pattern-stats"><span>العينة</span><b>'+fmt(r.n,0)+'</b></div><div class="pattern-stats"><span>نسبة الإصابة</span><b>'+pct((r.hit||0)*100)+'</b></div><div class="pattern-stats"><span>متوسط 5 جلسات</span><b>'+pct(r.ex5)+'</b></div><div class="pattern-stats"><span>متوسط 20 جلسة</span><b>'+pct(r.ex20)+'</b></div></article>').join("")+'</div>'+
- '<div class="note-box warn" style="margin-top:14px">مهم: ملف القياس نفسه يميز بعض النماذج بأنها «مش مقاس». لا يجوز تفسير غياب القياس على أنه نجاح أو فشل، كما أن نتائج الماضي لا تضمن الأداء المستقبلي.</div>';
+ '<div class="grid pattern-grid">'+rows.map(r=>{
+  const measured=String(r.verdict||"").trim()!=="مش مقاس";
+  const metrics=measured
+   ? '<div class="pattern-stats"><span>العينة</span><b>'+fmt(r.n,0)+'</b></div><div class="pattern-stats"><span>نسبة الإصابة</span><b>'+pct(hasNumber(r.hit)?Number(r.hit)*100:null)+'</b></div><div class="pattern-stats"><span>متوسط 5 جلسات</span><b>'+pct(r.ex5)+'</b></div><div class="pattern-stats"><span>متوسط 20 جلسة</span><b>'+pct(r.ex20)+'</b></div>'
+   : '<div class="note-box warn" style="margin-top:12px">غير معتمد للقياس — المصدر يحدد هذا النموذج بأنه «مش مقاس». تم إخفاء مقاييس الأداء حتى لا تُفهم كأرقام موثوقة.</div><div class="pattern-stats"><span>القيم الخام المسجلة بالعينة</span><b>'+fmt(r.n,0)+'</b></div>';
+  return '<article class="pattern-card"><div class="pattern-stats"><span class="tag">'+esc(r.family||"نموذج")+'</span><span class="tag '+(r.side==="شراء"?"teal":"red")+'">'+esc(r.side||"—")+'</span></div><h3 style="margin-top:12px">'+esc(r.name_ar||r.label)+'</h3><p>'+esc(r.why||r.verdict||"لا يوجد تفسير إضافي")+'</p>'+metrics+'</article>';
+ }).join("")+'</div>'+
+ '<div class="note-box warn" style="margin-top:14px">مهم: لا يجوز تفسير غياب القياس على أنه نجاح أو فشل، كما أن نتائج الماضي لا تضمن الأداء المستقبلي. لا تُستخدم أي نتيجة إلا بعد توثيق قاعدة اكتشاف النموذج وإعادة قياسها على عينة مستقلة.</div>';
 }
 function probability(){
  const d=state.data.probability||{}, scores=Object.values(d.scores||{}).sort((a,b)=>(b.probability_pct||0)-(a.probability_pct||0));
