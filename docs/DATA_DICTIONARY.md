@@ -75,3 +75,8 @@ All remaining screener fields are retained as received. Field coverage and malfo
 ## Known validation limits
 
 The current audit validates structure, ticker coverage and basic type consistency. It does not certify provider accuracy, accounting comparability, corporate-action adjustments, indicator formulas, or predictive performance. Those require separate source reconciliation and historical tests.
+
+
+## Conservative ticker master
+
+The initial registry is stored at `data/reference/ticker-master.json` and contains one record for each source ticker in the imported screener snapshot. It preserves source ticker, source display names, sector/industry labels and snapshot provenance. It deliberately does not assign canonical instrument IDs, merge similar company names, or infer ticker aliases. Every imported record is marked `source_symbol_unverified`; this status must not be treated as authorization for automated trading. The registry is reproducibly built by `scripts/build-ticker-master.mjs` and checked by `scripts/test-ticker-master.mjs`.
