@@ -48,6 +48,16 @@ jobs:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
+      - name: Test full-history technical engine audit contract
+        run: node scripts/test-technical-engine-audit.mjs
+      - name: Run full-universe technical indicator audit
+        run: node scripts/run-technical-engine-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-engine-audit.json
+      - name: Upload full-universe technical indicator audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-engine-audit
+          path: /tmp/egx-technical-engine-audit.json
+          if-no-files-found: error
       - name: Test legacy archive previous-close proxy fallback
         run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
