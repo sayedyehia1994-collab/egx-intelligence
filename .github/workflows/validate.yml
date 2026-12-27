@@ -70,6 +70,18 @@ jobs:
           name: egx-technical-factor-lab
           path: /tmp/egx-technical-factor-lab.json
           if-no-files-found: error
+      - name: Check technical scanner-reference parity audit
+        run: node --check scripts/run-technical-parity-audit.mjs
+      - name: Test technical scanner-reference parity audit
+        run: node scripts/test-technical-parity-audit.mjs
+      - name: Run same-session technical scanner-reference parity audit
+        run: node scripts/run-technical-parity-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-parity-audit.json
+      - name: Upload technical scanner-reference parity audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-parity-audit
+          path: /tmp/egx-technical-parity-audit.json
+          if-no-files-found: error
       - name: Test legacy archive previous-close proxy fallback
         run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
