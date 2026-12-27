@@ -90,3 +90,20 @@ The associated full-universe research outputs remain exploratory:
 - The corporate-action register contains five mapped events (WKOL, CANA, INEG, MLIC and ORAS), with five price series and 20 diagnostic anchor windows. **Zero events are adjustment-ready**; automatic adjustment remains disabled. Several observed price ratios do not match the currently recorded theoretical mechanical ratios, and MLIC's split window lacks a prior price observation. These windows are diagnostics only, not adjustment evidence. Primary issuer/EGX circulars, share-count terms and vendor raw-versus-adjusted basis remain required.
 
 **Research decision remains unchanged:** no strategy or ticker is approved as a BUY signal or production forecast; no automatic corporate-action adjustment is enabled; the unofficial wrapper remains excluded from production; and market-data rights, corporate-action basis and point-in-time universe gates remain blocking. A successful 105-step CI run verifies the checks executed, not the economic validity or legal usability of the underlying data.
+
+
+### Price-discontinuity ledger: forensic triage (27 December 2026)
+
+The PR merge-check artifact `egx-price-discontinuity-audit` (artifact [17977652045](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52112822327)) was downloaded and inspected. Its SHA-256 content is identical to the corresponding push-run ledger, so the counts below are confirmed against the PR merge-check path rather than inferred from a push-only artifact.
+
+**Data lineage and limits:** the ledger reads the legacy archive `sayedyehia1994-collab/egx-screener-site` dataset (`chart-data-index.json` plus `chart-data/*.json`); it does not establish an independent or newly licensed price source. The audit explicitly does not use the `open` field. The recorded thresholds are more than 5 missing sessions, an absolute close move of at least 20%, or an intraday range of at least 30%. Accordingly, the flags are screening conditions over this legacy dataset, not adjudicated market events.
+
+**PR artifact totals:** 264 tickers loaded; 2,584 flagged transitions across 167 tickers, comprising 1,605 large-session-gap flags, 635 extreme-close-move flags and 584 extreme-intraday-range flags. The ledger also carries one invalid OHLCV sample (BIDI, 2021-08-05). These categories overlap and must not be added as if they were unique transitions.
+
+**Additional anomaly triage on the flagged rows:**
+
+- 14 flagged rows have a high/low ratio of at least 10. Examples include ALEX (2022-12-14: high 4,700, low 3.14, close 146.61), EITP (2024-07-22: high 900, low 4.5, close 10), NCGC (2024-01-03: high 4,900, low 52, close 60), and WATP (2025-02-12: high 300, low 11.67, close 22.30). These are strong scale/print/source-reconciliation candidates, not proof of a split or a bad trade.
+- 89 flagged rows have `high = low = close` while the close-to-prior-close move is at least 20%. This pattern may arise from a single-price/limited-trading observation, a corporate-action basis mismatch, a vendor transformation, or a source-record issue; the available row alone cannot distinguish them.
+- The most extreme examples include ALEX 2022-12-14 (+2,630.17% close move), EITP 2023-07-26 (+1,705.71%), SMPP 2023-05-08 (+1,668.23%), and NCGC 2022-05-23 (+900%). Each remains explicitly unverified and quarantined from validated-performance calculations pending primary-source reconciliation.
+
+**Disposition:** do not automatically label any of these records as corporate actions, delete them, or rewrite raw prices. The next defensible step is a ticker/date evidence ledger that links each high-severity row to the original archive record, an official EGX/company disclosure (if any), effective/ex-date and share/price terms, and the vendor's raw-versus-adjusted basis. Until those sources agree, exclude unresolved severe rows from validated performance and keep the corporate-action/trading gate blocked. This triage is diagnostic documentation only; it does not change source data or enable automatic adjustment.
