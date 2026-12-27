@@ -54,4 +54,26 @@ assert.throws(()=>buildBehavioralFingerprint([{...bars[0],high:1,low:2}],options
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:0}],options),/invalid open/);
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],volume:undefined}],options),/invalid volume/);
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:bars[0].high+1}],options),/invalid OHLC range/);
+
+import { evaluateTouchOutcomes } from "./stock-behavioral-fingerprint.mjs";
+const outcomeBars = [
+  {date:"2024-01-01",open:100,high:101,low:99,close:100,volume:100},
+  {date:"2024-01-02",open:100,high:105,low:98,close:104,volume:100},
+  {date:"2024-01-03",open:104,high:106,low:102,close:105,volume:100},
+  {date:"2024-01-04",open:105,high:107,low:103,close:106,volume:100}
+];
+const touchEvents = [
+  {index:0,date:outcomeBars[0].date,side:"support_test"},
+  {index:0,date:outcomeBars[0].date,side:"resistance_test"}
+];
+const measured = evaluateTouchOutcomes(outcomeBars,touchEvents,{horizons:[2,5]});
+assert.equal(measured[0].measurements[0].favorableExcursionPct,6);
+assert.equal(measured[0].measurements[0].adverseExcursionPct,-2);
+assert.equal(measured[1].measurements[0].favorableExcursionPct,2.0408);
+assert.equal(measured[1].measurements[0].adverseExcursionPct,-7);
+assert.equal(measured[0].measurements[1].censored,true);
+assert.equal(measured[0].measurements[1].observedBars,3);
+assert.equal(measured[0].measurements[0].outcomeAvailableAt,"2024-01-03");
+assert.throws(()=>evaluateTouchOutcomes(outcomeBars,[{index:0,side:"BUY"}]),/invalid touch event/);
+
 console.log("Stock behavioral fingerprint PASS: causal pivots, ATR-normalized regions, distinct touches, and append-only future invariance.");
