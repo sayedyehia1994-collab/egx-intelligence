@@ -31,6 +31,9 @@ assert.equal(report.totals.invalidBars, 0);
 assert.equal(report.totals.arrayLengthMismatches, 0);
 assert.equal(report.tickers.find(x => x.ticker === "AAA").indexCoveragePct, 100);
 assert.equal(report.tickers.find(x => x.ticker === "BBB").maxMissingIndexGap, 1);
+assert.deepEqual(report.tickers.find(x => x.ticker === "BBB").largestGapWindows[0], {
+  count: 1, fromIndex: 1, toIndex: 1, fromDate: "2026-12-21", toDate: "2026-12-21"
+});
 assert.match(report.tickers.find(x => x.ticker === "AAA").sha256, /^[a-f0-9]{64}$/);
 assert.equal(report.migrationDecision.eligible, false);
 assert.equal(report.source.dataUsageRightsVerified, false);
@@ -42,4 +45,16 @@ const invalid = buildLegacyArchiveInventory(
 assert.equal(invalid.totals.invalidBars, 1);
 assert.equal(invalid.tickers[0].invalidSamples[0].reasons[0], "invalid_ohlcv");
 assert.equal(invalid.tickers[0].validIndexCount, 1);
+
+const invalidOpen = buildLegacyArchiveInventory(
+  { dates: ["2026-12-20"], tickers: { OPEN: {} } },
+  [file("OPEN.json", { i: [0], o: [12], h: [11], l: [9], c: [10], v: [1] })]
+);
+assert.equal(invalidOpen.totals.invalidBars, 1);
+assert.ok(invalidOpen.tickers[0].invalidSamples[0].reasons.includes("invalid_ohlcv"));
+
+const invalidDate = buildLegacyArchiveInventory(
+  { dates: ["2026-02-30"], tickers: {} }, []
+);
+assert.equal(invalidDate.index.dateOrderErrors.length, 1);
 console.log("Legacy market-data inventory PASS: file reconciliation, SHA-256, coverage, gaps and migration rights gate.");

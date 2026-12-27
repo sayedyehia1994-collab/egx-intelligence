@@ -5,6 +5,11 @@ import { resolve, join, basename, dirname } from "node:path";
 const REQUIRED = ["i", "o", "h", "l", "c", "v"];
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const sha256 = value => createHash("sha256").update(value).digest("hex");
+const validIsoDate = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 
 export function buildLegacyArchiveInventory(index, fileRecords) {
   const dates = Array.isArray(index?.dates) ? index.dates : [];
@@ -59,6 +64,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
 
     for (let row = 0; row < rowCount; row++) {
       const idx = document.i[row];
+      const open = document.o[row];
       const high = document.h[row];
       const low = document.l[row];
       const close = document.c[row];
@@ -74,8 +80,9 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
         previousIndex = idx;
         validIndexes.push(idx);
       }
-      if (![high, low, close, volume].every(finite) || high <= 0 || low <= 0 ||
-        close <= 0 || volume < 0 || high < low || high < close || low > close) {
+      if (![open, high, low, close, volume].every(finite) || open <= 0 || high <= 0 || low <= 0 ||
+        close <= 0 || volume < 0 || high < low || open < low || open > high ||
+        close < low || close > high) {
         reasons.push("invalid_ohlcv");
       }
       if (reasons.length) {
@@ -95,10 +102,19 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     const lastIndex = validIndexes.length ? validIndexes.at(-1) : null;
     const gaps = [];
     for (let i = 1; i < validIndexes.length; i++) {
-      const missing = validIndexes[i] - validIndexes[i - 1] - 1;
-      if (missing > 0) gaps.push(missing);
+      const previous = validIndexes[i - 1];
+      const current = validIndexes[i];
+      const missing = current - previous - 1;
+      if (missing > 0) gaps.push({
+        count: missing,
+        fromIndex: previous + 1,
+        toIndex: current - 1,
+        fromDate: dates[previous + 1] ?? null,
+        toDate: dates[current - 1] ?? null
+      });
     }
-    const missingIndexSlots = gaps.reduce((sum, gap) => sum + gap, 0);
+    const missingIndexSlots = gaps.reduce((sum, gap) => sum + gap.count, 0);
+    const largestGapWindows = gaps.slice().sort((a, b) => b.count - a.count).slice(0, 10);
     totalMissingIndexSlots += missingIndexSlots;
     const record = {
       ticker, file: file.name, bytes: raw.length, sha256: sha256(raw),
@@ -107,7 +123,8 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       lastIndex, lastDate: lastIndex === null ? null : dates[lastIndex],
       indexCoveragePct: dates.length ? Number((validIndexes.length / dates.length * 100).toFixed(2)) : null,
       gapCount: gaps.length, missingIndexSlots,
-      maxMissingIndexGap: gaps.length ? Math.max(...gaps) : 0,
+      maxMissingIndexGap: gaps.length ? Math.max(...gaps.map(gap => gap.count)) : 0,
+      largestGapWindows,
       invalidBars, invalidSamples, arrayLengthMismatch, issues
     };
     tickers.push(record);
