@@ -25,7 +25,7 @@ The current PR39 CI run explicitly checked out `egx-screener-site@main` and invo
 
 ## Rights and provenance constraint
 
-The legacy `scripts/fetch_history.py` identifies Mubasher Info as the source for its daily history endpoint and states that its terms permit personal use with attribution, while commercial use requires written permission. The same script preserves a source note in its output. The legacy archive register says the Mubasher series is already back-adjusted for actions known to that provider; applying the register factors again would double-count.
+The legacy `scripts/fetch_history.py` identifies Mubasher Info as the source for its daily history endpoint and states that its terms permit personal use with attribution, while commercial use requires written permission. The same script preserves a source note in its output. The legacy archive register says the Mubasher series is already back-adjusted for actions known to that provider; applying the register factors again would double-count. However, sampled `chart-data/AALR.json` and `chart-data/COMI.json` files contain only parallel `i/o/h/l/c/v` arrays and no per-file source, retrieval timestamp, licensing or adjustment metadata. The shared index has 1,938 dates, while those two tickers contain 1,793 and 1,937 observations respectively. Therefore the archive's per-ticker lineage and missing-bar semantics are not self-describing and must be reconstructed from versioned source documentation and validated before migration.
 
 The legacy `SOURCE.md` separately describes a hybrid daily-session chain: EGX market table for close and volume, TradingView Egypt screener tape for high/low, and a per-name agreement gate. These provenance paths must not be collapsed into one generic "EGX data" label.
 
@@ -40,7 +40,7 @@ This repository does not contain evidence of written commercial redistribution r
 
 After rights are established, migrate in a controlled, auditable sequence:
 
-1. Freeze the exact source revision and archive manifest; record per-file SHA-256, byte size, ticker, date coverage, source and adjustment basis.
+1. Freeze the exact source revision and archive manifest; record per-file SHA-256, byte size, ticker, date coverage, source and adjustment basis. Because chart files have no embedded provenance metadata, create a signed-off lineage map per dataset generation and do not infer source/adjustment basis from field names.
 2. Import the permitted raw payloads into a dedicated `data/market-history/raw/` location in this repository, or into an approved versioned data store whose immutable version is pinned by CI.
 3. Preserve the original 264-file set and date index byte-for-byte for a baseline comparison; do not silently normalize or re-adjust during import.
 4. Add a manifest validator for file count, checksums, duplicate dates, sorted dates, OHLCV shape, source attribution, licensing status and adjustment basis.
