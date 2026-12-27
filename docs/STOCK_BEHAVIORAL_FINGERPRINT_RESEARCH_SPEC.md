@@ -155,3 +155,10 @@ The prototype may aggregate completed forward labels by ticker, event side, and 
 - Null estimates when no outcomes are complete; censored observations are never imputed as zero.
 
 These are descriptive summaries only. Confidence intervals, dependence-aware effective sample size, market/sector conditioning, benchmark comparisons, multiple-testing correction, and chronological holdout validation remain required before any claim of a repeatable edge. The prototype does not currently calculate those inferential statistics or produce a ticker ranking.
+
+
+## 13. Chronological partition helper prototype
+
+The prototype now includes `splitChronologicalEvents` to create contiguous development, validation, and holdout partitions without random shuffling. It assigns already-causal events by their event-bar index, supports an explicit embargo after partition boundaries, and excludes any event whose configured maximum forward-label horizon would cross its own partition boundary. Exclusions carry reason codes and remain visible.
+
+This is a partitioning utility only: it does not select parameters, calculate inferential statistics, certify data eligibility, or establish a predictive edge. The underlying history remains available for causal feature warm-up; embargo bars exclude event assignment, not historical observations from indicator calculation. The final holdout must remain untouched until event definitions and parameters are frozen.
