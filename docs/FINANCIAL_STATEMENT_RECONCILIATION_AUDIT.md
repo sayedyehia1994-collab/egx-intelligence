@@ -14,7 +14,7 @@ The cash-flow bridge is evaluated only when all three line items are explicitly 
 
 ## Tolerance
 
-The default tolerance is an absolute EGP 1 in base-currency units, with zero relative allowance. The audit converts that default to each statement group’s reported units using `unit_scale`; for example, a statement reported in EGP thousands receives a raw-unit allowance of 0.001. Check results retain source-unit `difference` and `allowed_difference` fields and also expose their base-currency equivalents. The tolerance is a conservative review threshold, not an accounting policy or universal rounding bound. Explicit `tolerance` overrides passed to the exported function retain their historical meaning in reported source units. Any broader allowance must be justified by the source’s displayed precision and the number of rounded operands; the CLI uses the base-currency EGP 1 default.
+The default tolerance is one unit of each statement group’s reporting currency in base-currency units, with zero relative allowance (for EGP statements, EGP 1). The audit converts that default to each statement group’s reported units using `unit_scale`; for example, an EGP statement reported in thousands receives a raw-unit allowance of 0.001. Check results retain source-unit `difference` and `allowed_difference` fields and also expose their base-currency equivalents. The tolerance is a conservative review threshold, not an accounting policy or universal rounding bound. Explicit `tolerance` overrides passed to the exported function retain their historical meaning in reported source units. Any broader allowance must be justified by the source’s displayed precision and the number of rounded operands; the CLI uses the one-base-unit reporting-currency default.
 
 ## Results
 
