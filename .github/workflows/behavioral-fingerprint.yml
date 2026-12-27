@@ -1,0 +1,33 @@
+name: Behavioral Fingerprint Fast Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/stock-behavioral-fingerprint.mjs"
+      - "scripts/test-stock-behavioral-fingerprint.mjs"
+      - "docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md"
+      - ".github/workflows/validate.yml"
+      - ".github/workflows/behavioral-fingerprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: behavioral-fingerprint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  behavioral-fingerprint:
+    name: Fast causal-contract checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check behavioral fingerprint engine
+        run: node --check scripts/stock-behavioral-fingerprint.mjs
+      - name: Test behavioral fingerprint causal invariants
+        run: node scripts/test-stock-behavioral-fingerprint.mjs
