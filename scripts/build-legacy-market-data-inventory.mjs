@@ -179,7 +179,7 @@ async function main() {
   report.index.sha256 = sha256(indexRaw);
   report.index.bytes = indexRaw.length;
   await mkdir(dirname(out), { recursive: true });
-  await writeFile(out, JSON.stringify(report, null, 2) + "\\n");
+  await writeFile(out, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({
     out, status: report.status, index: report.index, totals: report.totals,
     migrationEligible: report.migrationDecision.eligible
