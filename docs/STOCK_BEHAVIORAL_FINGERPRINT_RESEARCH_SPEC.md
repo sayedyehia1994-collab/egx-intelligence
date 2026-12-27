@@ -143,3 +143,15 @@ Acceptance requires deterministic tests for look-ahead leakage, corporate-action
 - No BUY/SELL recommendations, price targets, or portfolio actions.
 - No replacement for fundamental analysis, technical analysis, or existing backtests.
 - No promotion of a module based on attractive charts or in-sample hit rates alone.
+
+
+## 12. Descriptive outcome aggregation prototype
+
+The prototype may aggregate completed forward labels by ticker, event side, and horizon. The report contract keeps:
+- Total visits, completed observations, and censored observations separately.
+- Favorable close-return rate, defined strictly as directional terminal close return greater than zero among completed observations only.
+- Mean and median directional close return, favorable excursion, and adverse excursion.
+- An `insufficient_evidence` status below a configurable minimum completed sample; this is a sample-size gate, not a claim of statistical significance.
+- Null estimates when no outcomes are complete; censored observations are never imputed as zero.
+
+These are descriptive summaries only. Confidence intervals, dependence-aware effective sample size, market/sector conditioning, benchmark comparisons, multiple-testing correction, and chronological holdout validation remain required before any claim of a repeatable edge. The prototype does not currently calculate those inferential statistics or produce a ticker ranking.
