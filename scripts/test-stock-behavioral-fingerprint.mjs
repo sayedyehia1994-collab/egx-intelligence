@@ -19,6 +19,12 @@ assert.equal(full.methodology.entryOrTradeSignal,false);
 assert.ok(full.events.length>0);
 assert.ok(full.events.every(e=>e.availableAt===bars[e.index].date));
 assert.ok(full.events.every(e=>e.distinctHistoricalPivots>=2));
+assert.ok(full.events.every(e=>e.regionId===`${e.side === "support_test" ? "low" : "high"}:${Math.min(...e.pivotIndices)}`));
+// Cooldown is attached to the stable region identity, not its changing member-pivot list.
+for (const group of Object.groupBy(full.events, e => e.regionId)) {
+  const ordered = group.sort((a,b) => a.index-b.index);
+  for (let i=1;i<ordered.length;i++) assert.ok(ordered[i].index-ordered[i-1].index>=options.cooldownBars);
+}
 assert.ok(full.events.some(e=>e.side==="support_test"));
 assert.ok(full.events.some(e=>e.side==="resistance_test"));
 
