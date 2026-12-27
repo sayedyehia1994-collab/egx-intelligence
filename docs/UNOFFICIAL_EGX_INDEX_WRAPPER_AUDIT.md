@@ -107,3 +107,18 @@ The PR merge-check artifact `egx-price-discontinuity-audit` (artifact [179776520
 - The most extreme examples include ALEX 2022-12-14 (+2,630.17% close move), EITP 2023-07-26 (+1,705.71%), SMPP 2023-05-08 (+1,668.23%), and NCGC 2022-05-23 (+900%). Each remains explicitly unverified and quarantined from validated-performance calculations pending primary-source reconciliation.
 
 **Disposition:** do not automatically label any of these records as corporate actions, delete them, or rewrite raw prices. The next defensible step is a ticker/date evidence ledger that links each high-severity row to the original archive record, an official EGX/company disclosure (if any), effective/ex-date and share/price terms, and the vendor's raw-versus-adjusted basis. Until those sources agree, exclude unresolved severe rows from validated performance and keep the corporate-action/trading gate blocked. This triage is diagnostic documentation only; it does not change source data or enable automatic adjustment.
+
+
+### Canonical-repository dependency finding (27 December 2026)
+
+A separate workflow inspection found that the approved `egx-intelligence` repository is **not yet self-contained for historical market data**:
+
+- The default-branch validation workflow checks out `sayedyehia1994-collab/egx-screener-site` at `main` into `legacy-data`. Its overlap audit, corporate-action price windows, market-data quality, price-discontinuity ledger, strategy/factor research and portfolio simulation consume that checkout.
+- The default-branch Pages workflow also checks out the same legacy repository and uses it to rebuild `data/reference/market-data-quality.json` before publishing the site.
+- The generated research artifacts identify the legacy repository and its `chart-data-index.json` / `chart-data/*.json` dataset as their source.
+
+This is an explicit **read-time data dependency**, not a merge of the old repository's application code or website into this repository. Nevertheless, it means the current CI and published Pages build still depend on the legacy repository, so the single-canonical-repository objective has not been fully achieved.
+
+**Do not remove the checkout or silently substitute a partial snapshot:** doing so would break full-universe validation and could create a misleadingly incomplete history. A safe migration requires first inventorying every ticker file and date range, verifying source provenance and permitted use, copying only authorized data into a versioned location inside `egx-intelligence`, comparing file counts and SHA-256 checksums, running byte-level and semantic coverage/reconciliation checks, then changing validation and Pages workflows together. Keep the old source read-only until the new in-repository copy passes all checks. No data was copied, deleted, or re-licensed by this audit.
+
+**Current status:** legacy checkout dependency is documented as an unresolved architecture/data-governance item. The repository should not be described as fully self-contained until migration and rights checks are complete.
