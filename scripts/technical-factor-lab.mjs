@@ -9,8 +9,7 @@ const sorted=a=>[...a].sort((x,y)=>x-y);
 const quantile=(a,q)=>{if(!a.length)return null;const s=sorted(a),p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return s[lo]+(s[hi]-s[lo])*(p-lo);};
 const round=(v,n=5)=>finite(v)?Number(v.toFixed(n)):null;
 
-function stats(rows,horizon){
-  const values=rows.map(r=>r.returns[horizon]).filter(finite);
+function stats(values){
   return {
     n:values.length,
     meanPct:round(mean(values),4),
@@ -50,13 +49,53 @@ function eventMap(exclusions){
   return map;
 }
 
+function makeIndices(columns,horizon){
+  const train=[],validation=[],holdout=[],holdoutNonOverlap=[],holdoutEventQuarantined=[];
+  const annual={2024:[],2025:[],2026:[]};
+  const returns=columns.returns[horizon],exitYears=columns.exitYears[horizon],hard=columns.hardPath[horizon],soft=columns.eventPath[horizon],nonOverlap=columns.nonOverlap[horizon];
+  for(let i=0;i<columns.year.length;i++){
+    const value=returns[i],year=columns.year[i],exitYear=exitYears[i];
+    if(!finite(value)||hard[i])continue;
+    if(year>=2019&&year<=2022&&exitYear<=2022)train.push(i);
+    else if(year===2023&&exitYear<=2023)validation.push(i);
+    else if(year>=2024&&year<=2026&&exitYear<=2026){
+      holdout.push(i);
+      if(nonOverlap[i])holdoutNonOverlap.push(i);
+      if(!soft[i])holdoutEventQuarantined.push(i);
+      annual[year].push(i);
+    }
+  }
+  return {train,validation,holdout,holdoutNonOverlap,holdoutEventQuarantined,annual};
+}
+
+function summarizeIndices(indices,featureColumn,returnColumn,cuts){
+  const overall=[],bins=[[],[],[],[],[]];
+  for(const index of indices){
+    const value=featureColumn[index],ret=returnColumn[index];
+    if(!finite(value)||!finite(ret))continue;
+    let bucket=4;
+    for(let k=0;k<cuts.length;k++){if(value<=cuts[k]){bucket=k;break;}}
+    overall.push(ret);bins[bucket].push(ret);
+  }
+  const quintiles=bins.map(stats);
+  return {overall:stats(overall),quintiles,topMinusBottomMeanPct:quintiles[4].meanPct===null||quintiles[0].meanPct===null?null:round(quintiles[4].meanPct-quintiles[0].meanPct,4)};
+}
+
 export function buildTechnicalFactorStudy(index,documents,exclusions={},{
   horizons=[1,5,20,60,120,250],minimumBars=200
 }={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||documents||{});
   const byTickerEvents=eventMap(exclusions);
   const featureNames=["rsi14","adx14","diSpread14","cci20","relativeVolume30","distanceSma20Pct","distanceSma50Pct","distanceSma200Pct","atr14Pct","atr10To50","momentum20Pct"];
-  const observations=[];
+  const columns={
+    year:[],
+    features:Object.fromEntries(featureNames.map(name=>[name,[]])),
+    returns:Object.fromEntries(horizons.map(h=>[h,[]])),
+    exitYears:Object.fromEntries(horizons.map(h=>[h,[]])),
+    hardPath:Object.fromEntries(horizons.map(h=>[h,[]])),
+    eventPath:Object.fromEntries(horizons.map(h=>[h,[]])),
+    nonOverlap:Object.fromEntries(horizons.map(h=>[h,[]]))
+  };
   const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
 
   for(const ticker of names){
@@ -96,65 +135,50 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         momentum20Pct:i<20?null:(bar.close/bars[i-20].close-1)*100
       };
       const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
-      const returns={},exitYears={},hardPath={},eventPath={},nonOverlap={};
+      const year=Number(bar.date.slice(0,4));
+      columns.year.push(year);
+      for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
       for(const h of horizons){
         const endIndex=i+h;
-        if(endIndex>=bars.length){returns[h]=null;exitYears[h]=null;hardPath[h]=false;eventPath[h]=false;nonOverlap[h]=false;continue;}
+        if(endIndex>=bars.length){
+          columns.returns[h].push(NaN);columns.exitYears[h].push(0);
+          columns.hardPath[h].push(0);columns.eventPath[h].push(0);columns.nonOverlap[h].push(0);
+          continue;
+        }
         const endDate=bars[endIndex].date;
-        exitYears[h]=Number(endDate.slice(0,4));
-        const hard=tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
+        const hard=hardAtSignal||tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
         const soft=tickerEvents.some(e=>!e.hard&&overlaps(bar.date,endDate,e));
-        hardPath[h]=hard||hardAtSignal;
-        eventPath[h]=soft;
-        nonOverlap[h]=((i-firstEligible)%(h+1))===0;
-        returns[h]=(bars[endIndex].close/bar.close-1)*100;
-        if(hardPath[h])audit.hardExcludedPaths[String(h)]++;
+        columns.returns[h].push((bars[endIndex].close/bar.close-1)*100);
+        columns.exitYears[h].push(Number(endDate.slice(0,4)));
+        columns.hardPath[h].push(hard?1:0);
+        columns.eventPath[h].push(soft?1:0);
+        columns.nonOverlap[h].push(((i-firstEligible)%(h+1))===0?1:0);
+        if(hard)audit.hardExcludedPaths[String(h)]++;
         if(soft)audit.eventQuarantinedPaths[String(h)]++;
       }
-      observations.push({ticker,date:bar.date,year:Number(bar.date.slice(0,4)),barIndex:i,feature,returns,exitYears,hardPath,eventPath,nonOverlap});
     }
   }
-  audit.observations=observations.length;
+  audit.observations=columns.year.length;
 
   const results=[];
   for(const horizon of horizons){
-    const horizonRows=observations.filter(r=>finite(r.returns[horizon])&&!r.hardPath[horizon]);
-    // Label windows must end inside the same partition; a training label may not cross into validation.
-    const splitRows={
-      train:horizonRows.filter(r=>r.year>=2019&&r.year<=2022&&r.exitYears[horizon]<=2022),
-      validation:horizonRows.filter(r=>r.year===2023&&r.exitYears[horizon]<=2023),
-      holdout:horizonRows.filter(r=>r.year>=2024&&r.year<=2026&&r.exitYears[horizon]<=2026)
-    };
+    const split=makeIndices(columns,horizon);
     for(const featureName of featureNames){
-      const trainValues=splitRows.train.map(r=>r.feature[featureName]).filter(finite);
+      const featureColumn=columns.features[featureName],returnColumn=columns.returns[horizon];
+      const trainValues=[];
+      for(const index of split.train){const value=featureColumn[index];if(finite(value))trainValues.push(value);}
       const cuts=[.2,.4,.6,.8].map(q=>quantile(trainValues,q));
-      const bucket=r=>{
-        const value=r.feature[featureName];
-        if(!finite(value)||cuts.some(v=>v===null))return -1;
-        for(let k=0;k<cuts.length;k++)if(value<=cuts[k])return k;
-        return 4;
-      };
-      const summarize=rows=>{
-        const eligible=rows.filter(r=>bucket(r)>=0);
-        const bins=Array.from({length:5},(_,k)=>stats(eligible.filter(r=>bucket(r)===k),horizon));
-        return {overall:stats(eligible,horizon),quintiles:bins,topMinusBottomMeanPct:bins[4].meanPct===null||bins[0].meanPct===null?null:round(bins[4].meanPct-bins[0].meanPct,4)};
-      };
-      const holdout=splitRows.holdout;
-      const holdoutNonOverlap=holdout.filter(r=>r.nonOverlap[horizon]);
-      const holdoutEventQuarantined=holdout.filter(r=>!r.eventPath[horizon]);
+      const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
       const annual={};
-      for(const year of [2024,2025,2026]){
-        const rows=holdout.filter(r=>r.year===year);
-        annual[year]=summarize(rows);
-      }
+      for(const year of [2024,2025,2026])annual[year]=summarize(split.annual[year]);
       results.push({
         horizonTickerBars:horizon,feature:featureName,
         trainingCutoffs:cuts.map(v=>round(v,8)),
-        training:summarize(splitRows.train),
-        validation:summarize(splitRows.validation),
-        holdout:summarize(holdout),
-        holdoutNonOverlapping:summarize(holdoutNonOverlap),
-        holdoutEventQuarantined:summarize(holdoutEventQuarantined),
+        training:summarize(split.train),
+        validation:summarize(split.validation),
+        holdout:summarize(split.holdout),
+        holdoutNonOverlapping:summarize(split.holdoutNonOverlap),
+        holdoutEventQuarantined:summarize(split.holdoutEventQuarantined),
         holdoutAnnual:annual
       });
     }
