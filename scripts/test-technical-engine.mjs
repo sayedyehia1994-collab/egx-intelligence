@@ -27,7 +27,7 @@ assert.equal(result.rows[3].cci,100);
 assert.ok(Math.abs(result.rows[3].relativeVolume-(1003/1001))<1e-12);
 assert.ok(Math.abs(result.rows[4].relativeVolume-(1004/1002))<1e-12);
 
-const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10}));
+const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10,volume:100}));
 const flatResult=engine.calculate(flat,{smaPeriods:[2],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
 assert.equal(flatResult.rows[3].rsi,50);
 assert.equal(flatResult.rows[3].atr,2);
