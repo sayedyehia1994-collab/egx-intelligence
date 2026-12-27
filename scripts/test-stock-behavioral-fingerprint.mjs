@@ -161,7 +161,10 @@ const appendedPartitions = splitChronologicalEvents(appendedBars, splitEvents, {
   developmentEndIndex: 90, validationEndIndex: 120, maxHorizon: 5, embargoBars: 2
 });
 assert.deepEqual(appendedPartitions.splits.slice(0, 2).map(split => split.events), frozenPartitions.splits.slice(0, 2).map(split => split.events));
-assert.deepEqual(appendedPartitions.splits[2].events, frozenPartitions.splits[2].events);
+// Development and validation boundaries are frozen. Holdout ends at the
+// latest available bar, so appending data can complete a previously censored
+// holdout event without changing either earlier partition.
+assert.deepEqual(appendedPartitions.splits[2].events.map(event => event.index), [122, 146]);
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { maxHorizon: 0 }), /maxHorizon must be positive/);
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { embargoBars: 40 }), /embargo leaves no usable/);
 assert.throws(() => splitChronologicalEvents(bars, [{ index: 0, side: "BUY" }]), /invalid event/);
