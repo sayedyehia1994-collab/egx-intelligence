@@ -18,4 +18,7 @@ assert.equal(report.dataset.tickerCoverage.historyDepth.atLeast500,0);
 assert.equal(report.dataset.tickerCoverage.historyDepth.exactlyOneBar,0);
 assert.equal(report.dataset.tickerCoverage.annualBarCoverage["2020"],260);
 assert.equal(report.dataset.tickerCoverage.lowCoverageTickers.length,0);
+assert.equal(report.qualityGated.audit.eligible+report.qualityGated.audit.excluded,report.qualityGated.audit.signals);
+assert.ok(report.qualityGated.thresholds.core20MaxCalendarSpanDays===45);
+assert.ok(report.qualityGated.strategies.trend_pullback.length===8);
 console.log("Strategy candidate lab PASS: no-lookahead candidates, execution rules, and per-ticker/year coverage diagnostics.");
