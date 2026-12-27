@@ -267,6 +267,8 @@ export function summarizeTouchOutcomes(outcomes, { minSampleSize = 5 } = {}) {
 export function splitChronologicalEvents(bars, events, {
   developmentFraction = 0.6,
   validationFraction = 0.2,
+  developmentEndIndex = null,
+  validationEndIndex = null,
   maxHorizon = 20,
   embargoBars = 0
 } = {}) {
@@ -281,8 +283,15 @@ export function splitChronologicalEvents(bars, events, {
       !Number.isInteger(embargoBars) || embargoBars < 0) {
     throw new Error("maxHorizon must be positive and embargoBars must be a non-negative integer");
   }
-  const developmentEnd = Math.floor(bars.length * developmentFraction);
-  const validationEnd = Math.floor(bars.length * (developmentFraction + validationFraction));
+  const hasExplicitBoundaries = developmentEndIndex !== null || validationEndIndex !== null;
+  if (hasExplicitBoundaries &&
+      (!Number.isInteger(developmentEndIndex) || !Number.isInteger(validationEndIndex))) {
+    throw new Error("developmentEndIndex and validationEndIndex must be supplied together as integers");
+  }
+  const developmentEnd = hasExplicitBoundaries
+    ? developmentEndIndex : Math.floor(bars.length * developmentFraction);
+  const validationEnd = hasExplicitBoundaries
+    ? validationEndIndex : Math.floor(bars.length * (developmentFraction + validationFraction));
   if (developmentEnd < 1 || validationEnd <= developmentEnd || validationEnd >= bars.length) {
     throw new Error("bar history is too short for the requested chronological partitions");
   }
