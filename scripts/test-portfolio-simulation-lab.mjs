@@ -136,3 +136,8 @@ const mkitSignal={ticker:"EGS659O1C015",entryDate:"2026-08-13",exitDate:"2026-08
 const mkitQuarantine=excludeResearchQuarantine([mkitSignal],mkitEvents);
 assert.equal(mkitQuarantine.excludedCount,1,"delisting quarantine must match the explicit data ticker alias");
 assert.equal(mkitQuarantine.quarantined[0].eventIds[0],"MKIT-delist");
+assert.equal(mkitFiltered.unmatchedEvents.length,0,"an explicit ISIN alias must count as a matched delisting event");
+const unmatchedDelisting=filterDocumentsAfterDelisting(mkitIndex,{AAA:mkitDoc},[
+ {id:"unmatched-delist",ticker:"MISSING_SERIES",from:"2026-08-13",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(unmatchedDelisting.unmatchedEvents,[{id:"unmatched-delist",ticker:"MISSING_SERIES",dataTickers:[]}],"unmatched delisting events must be surfaced rather than silently ignored");
