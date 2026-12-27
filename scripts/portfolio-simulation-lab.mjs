@@ -19,7 +19,7 @@ function prepareSignals(rows,barsByTicker){
  const cuts=Object.fromEntries(MODEL.factors.map(f=>[f,percentile(train.map(x=>x.features[f]).filter(finite),.6)]));
  const selected=[];
  for(const row of rows){
-  if(!MODEL.factors.every(f=>finite(row.features[f])&&row.features[f]>=cuts[f]))continue;
+  if(!MODEL.factors.every(f=>finite(cuts[f])&&finite(row.features[f])&&row.features[f]>=cuts[f]))continue;
   const bars=barsByTicker[row.ticker];if(!bars)continue;
   const entryIndex=row.signalIndex+1,exitIndex=entryIndex+5;
   if(exitIndex>=bars.length)continue;
