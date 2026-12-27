@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { auditFinancialReconciliation } from "./audit-financial-reconciliation.mjs";
 import { validateStatement } from "./validate-financial-statement.mjs";
 function statement(type,items){return{schema_version:1,source:{id:"test-source",url:"https://example.com/report.pdf",retrieved_at:"2026-12-26T10:00:00Z"},issuer:{name:"Test issuer"},instrument:{source_ticker:"TEST.CA",canonical_id:"EGX-TEST"},statement_type:type,period:{start:"2026-01-01",end:"2026-12-31",kind:"annual"},reporting_basis:"consolidated",currency:"EGP",unit_scale:1,publication:{published_at:"2026-12-20",audit_status:"audited"},line_items:items.map(([code,value])=>({code,label:code,value,value_state:value===null?"missing":"value",source_page:1}))};}
@@ -126,3 +130,19 @@ assert.equal(r.required_unavailable,1);
 assert.equal(r.counts.unavailable,1);
 const ordinaryPartialStatement=auditFinancialReconciliation([cf(20,null,35)]);
 assert.equal(ordinaryPartialStatement.required_unavailable,0);
+
+ // Exercise the CLI contract, not only the in-memory report. A profile-bearing
+ // statement with a missing required bridge must fail; ordinary unavailable
+ // cash-flow data without a declared profile remains a diagnostic, not a failure.
+ const cliDir=fs.mkdtempSync(path.join(os.tmpdir(),"egx-reconciliation-cli-"));
+ try {
+   const cliInput=path.join(cliDir,"statement.json");
+   fs.writeFileSync(cliInput,JSON.stringify(profileWithMissingSourceValue));
+   const requiredCli=spawnSync(process.execPath,[new URL("./audit-financial-reconciliation.mjs",import.meta.url).pathname,"--input",cliInput],{encoding:"utf8"});
+   assert.equal(requiredCli.status,1,requiredCli.stderr||requiredCli.stdout);
+   fs.writeFileSync(cliInput,JSON.stringify(cf(20,null,35)));
+   const ordinaryCli=spawnSync(process.execPath,[new URL("./audit-financial-reconciliation.mjs",import.meta.url).pathname,"--input",cliInput],{encoding:"utf8"});
+   assert.equal(ordinaryCli.status,0,ordinaryCli.stderr||ordinaryCli.stdout);
+ } finally {
+   fs.rmSync(cliDir,{recursive:true,force:true});
+ }
