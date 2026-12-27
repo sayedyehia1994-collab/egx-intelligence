@@ -66,5 +66,8 @@ const workingCapitalSum=profile.working_capital_codes.reduce((sum,code)=>sum+cas
 const postDeductionSum=profile.post_operating_deduction_codes.reduce((sum,code)=>sum+cashItems[code].value,0);
 assert.equal(cashItems[profile.subtotal_code].value+workingCapitalSum+postDeductionSum,cashItems[profile.net_operating_cash_code].value);
 assert.equal(cashItems[profile.net_operating_cash_code].value,2994948320);
-// The printed dash for due from related parties must remain absent, not be fabricated as zero.
-assert.equal(cashItems.change_due_from_related_parties,undefined);
+// The printed dash for due from related parties must remain explicitly unavailable, not absent or fabricated as zero.
+assert.equal(cashItems.change_due_from_related_parties.value,null);
+assert.equal(cashItems.change_due_from_related_parties.value_state,"missing");
+assert.equal(cashItems.change_due_from_related_parties.source_page,7);
+assert.ok(audit.groups[0].unavailable_line_items.some(item=>item.code==="change_due_from_related_parties"&&item.value_state==="missing"));
