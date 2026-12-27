@@ -15,7 +15,7 @@
     let previousDate=null;
     for(let i=0;i<bars.length;i++){
       const bar=bars[i]||{},date=String(bar.date??"");
-      if(!datePattern.test(date)||Number.isNaN(Date.parse(date+"T00:00:00Z")))errors.push({index:i,code:"invalid_date",message:"date must be YYYY-MM-DD"});
+      const parsedDate=new Date(date+"T00:00:00Z");\n      if(!datePattern.test(date)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date)errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
       else{
         if(previousDate!==null){
           if(date===previousDate)errors.push({index:i,code:"duplicate_date",message:"duplicate session date"});
