@@ -211,3 +211,50 @@ The archived chart-data/BIDI.json still contains the previously identified row a
 The legacy SOURCE.md explains the source chain for the 2026-12-23 session build (exchange close/volume plus scanner high/low), but it does not provide row-level provenance for this 2021 observation. The 250-bar comparison panel is as of 2026-12-24 and does not include this 2021 date, so it cannot independently corroborate or repair the row. No historical correction has been applied. Keep BIDI's row flagged until a dated primary-source record or traceable historical vendor record can establish the missing high/low.
 
 The full workflow is green, but archive migration remains ineligible: the repository has no declared license, row-level historical provenance is absent, and raw-versus-adjusted price basis remains unknown. No archive files were copied or modified.
+
+
+### Low-coverage ticker listing and market-segment triage (27 December 2026)
+
+This is an evidence-led classification pass for the largest archive gaps and stale series. It deliberately separates (a) EGX board classification, (b) whether a monthly EGX report records listed-market or OTC activity, and (c) the reason the legacy chart archive has missing dates. The first two can sometimes be evidenced; the third is **not inferred** from either one.
+
+**Current EGX board classifications, using the exchange's published company-categories page:**
+
+| Legacy ticker / candidate identity | EGX identifier | EGX classification evidence | Archive observation | Triage |
+|---|---|---|---|---|
+| MEGM — Middle East Glass Manufacturing | EGS3C001C012 | Most Active Board | Last archive row 2022-04-28; 424 internal index slots in the largest gap | The issuer is still listed in an active EGX board classification. This does not explain the historic archive gap; source coverage/no-trade history remains unresolved. |
+| ICLE — International Company for Leasing (IncoLEASE) | EGS67001C015 | Most Active Board | Last archive row 2026-12-17 | Current board classification exists, while the archive is eight calendar days behind its final index date (2026-12-24). This is a stale-series flag, not evidence of suspension or delisting. |
+| NDRL — National Drilling | EGS735N2C012 | Most Active Board | Last archive row 2026-10-07 | Current board classification exists. A historical suspension notice dated 2025-04-30 was found, but the present classification does not establish the exact resumption date or explain the archive's 55-row tail gap. |
+| SPHT — El Shams Pyramids for Hotels & Touristic Projects | EGS70H02C014 | Medium Activity Board | Last archive row 2026-11-02 | The issuer appears in the current EGX medium-activity classification. This is compatible with a thinner trading history but does not prove that the archive omitted only no-trade sessions. |
+| MISR — provisional mapping to MISR Intercontinental for Granite & Marble (EGY-STON) | EGS3C4P1C011 | Inactive Board and SME list | 528 internal index slots in the largest gap | EGX classifies this ISIN under Inactive Board and also lists it in SME. The mapping from the legacy ticker string MISR to this issuer is supported by a secondary company directory and remains provisional pending an EGX ticker-to-ISIN confirmation. Do not infer that every missing bar is caused by inactivity. |
+| WATP — Modern Co. for Water Proofing | EGS3J041C011 | No matching entry located in the returned EGX category extract | 372 internal index slots in the largest gap | Identity is supported by a secondary market profile. Board classification is unresolved; absence from the retrieved extract is not proof of delisting or suspension. |
+| SNFI — Souhag National Food Industries | EGS30301C013 | EGX monthly reports record the security in OTC Orders in Sep, Oct and Nov 2026 | 351 internal index slots in the largest gap | Official EGX monthly reports confirm OTC transactions (Sep: 69 trades / 58,268 shares; Oct: 105 / 63,504; Nov: 61 / 44,612). Treat the security as having documented OTC activity during these periods; do not treat OTC activity as proof that the legacy daily chart series is complete. |
+| EITP — Egyptian International Tourism Projects | EGS70011C019 | EGX monthly reports include it in Listed Securities (continued), not the OTC Orders table, in Sep, Oct and Nov 2026 | 443 internal index slots in the largest gap | A 2020 suspension notice is historical, not a current-status conclusion. EGX reports record listed-market trades in 2026 (Sep: 19 trades / 4,761 shares; Oct: 30 / 5,419; Nov: 2 / 624). The long archive gap therefore cannot be explained as a continuing suspension; missing source coverage/no-trade dates remain unresolved. |
+| RMTV — Rowad Misr Tourism Investment | EGS70131C015 | Secondary source reports final mandatory EGX delisting effective 2021-12-26 and transfer to OTC | Archive's final indexed observation is 2021-12-16; file contains one row | This is a strong candidate explanation for the short tail, but the delisting record located in this pass is secondary. Keep the classification provisional until the original EGX listing/delisting decision is obtained. |
+
+**Primary EGX evidence used:**
+
+- EGX Company Categories: https://beta.egx.com.eg/en/listed/company-categories — lists MEGM, ICLE and NDRL in the Most Active Board; SPHT in the Medium Activity Board; and EGY-STON (EGS3C4P1C011) in Inactive Board and SME.
+- EGX September 2026 monthly report: https://beta.egx.com.eg/api/periodicals/reports/55539/file/en — Annex 9 OTC Orders records SNFI (EGS30301C013), while the Listed Securities continuation records EITP (EGS70011C019).
+- EGX October 2026 monthly report: https://beta.egx.com.eg/api/periodicals/reports/55819/file/en — records SNFI in OTC Orders and EITP in Listed Securities.
+- EGX November 2026 monthly report: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en — records SNFI in OTC Orders and EITP in Listed Securities.
+
+**Secondary identity / event cross-checks (not used to override EGX records):**
+
+- WATP identity and ISIN: https://www.tradingview.com/symbols/EGX-WATP/
+- SNFI identity and ISIN: https://egx.foxera.net/stock/SNFI
+- SPHT identity and ISIN: https://stockanalysis.com/quote/egx/SPHT/company/
+- MEGM identity and ISIN: https://stockanalysis.com/quote/egx/MEGM/company/
+- ICLE identity and ISIN: https://www.arabfinance.com/en/Home/CompanyProfile/ICLE
+- RMTV delisting report: https://english-old.mubasher.info/news/3892037/Final-Mandatory-De-listing-for-the-shares-of-Rowad-Misr-Tourism-Investment/
+- NDRL historical suspension notice (2025-04-30): https://www.sigma-capital.com/main/news_page_exact?newsId=45581312&newsType=EGX
+- EITP historical suspension notice (2020-04-21): https://english-old.mubasher.info/news/3630467/Suspension-of-Trading-on-Egyptian-International-Tourism-Projects-EITP-CA-//news
+
+**Disposition and next checks:**
+
+1. Preserve all nine series and their raw observations. Do not delete or backfill dates based on a board label, OTC status, or a secondary profile.
+2. Add a separate instrument-identity crosswalk only after EGX ticker/ISIN confirmation, especially for MISR and RMTV.
+3. Retrieve the original EGX delisting decision for RMTV and the exact suspension/resumption decisions for NDRL and EITP.
+4. For SNFI, confirm whether the legacy archive includes OTC prints and whether its data vendor's historical feed covers the OTC segment. For the other tickers, compare actual EGX daily trading bulletins / disclosures with the archived dates.
+5. Continue to label the archive as mixed/unknown provenance and raw-versus-adjusted basis. These issuer/status findings do not clear data rights, corporate-action basis, or migration eligibility.
+
+**Conclusion:** this pass explains part of the ticker-tail risk: SNFI has documented OTC activity, EITP has documented listed-market trades in late 2026 despite its old suspension notice, and RMTV has a secondary-reported 2021 delisting that aligns with its short archive tail. MEGM, ICLE, NDRL and SPHT appear in current EGX board classifications despite gaps in the archive. None of these findings proves that missing archive rows are exchange no-trade sessions. No price data was changed, no ticker was excluded, and no data was migrated.
