@@ -261,3 +261,28 @@ This corroborates the already-coded effective date and explicit ISIN alias in PR
 ### No production changes
 
 This correction changes documentation only. It does not change raw OHLCV, ticker aliases, listing-status event JSON, signal eligibility, or trade gates.
+
+
+## Legacy chart-series reconciliation after identity review — archive snapshot 2026-12-24
+
+The legacy archive was inspected read-only in the separate historical repository `egx-screener-site`, using `chart-data-index.json` (as-of `2026-12-24`) and the exact `chart-data/{ticker}.json` files. Dates below are resolved from each file's integer `i` indices against the shared date index. No source file was copied or modified.
+
+| Archive key | Observations | First observation | Last observation | Reconciliation note |
+|---|---:|---|---|---|
+| RMTV | 1 | 2021-12-16 | 2021-12-16 | The sole bar predates the reported delisting effective session 2021-12-26. No post-delisting RMTV bar is present in this archive. The 1-bar series is not a usable history, but there is no post-effective bar to remove. |
+| MEGM | 5 | 2019-09-25 | 2022-04-28 | Extremely sparse; issuer disclosures in 2026 do not establish daily price coverage. Feed/series reconciliation remains open. |
+| BIDI | 1,315 | 2019-01-03 | 2026-07-20 | The archive ends well before the 2026-12-24 index end. Current EGX inactive-board classification is consistent with a regime/coverage question but does not establish the date or cause of the last bar. |
+| EPPK | 1,395 | 2019-01-02 | 2026-09-09 | The archive ends before the index end; current EGX inactive-board classification does not prove the exact effective date or explain all missing later observations. |
+| NDRL | 55 | 2019-02-03 | 2026-10-07 | Sparse observations over a long span; not evidence of a continuous daily series or a permanent suspension. |
+| SPHT | 44 | 2019-05-26 | 2026-11-02 | Sparse observations over a long span; continue source-feed and venue reconciliation. |
+| ICLE | 158 | 2020-01-27 | 2026-12-17 | Latest of these seven, but still sparse relative to the full index; no claim of complete coverage. |
+| EGS659O1C015 (MKIT ISIN-keyed series) | 5 | 2026-12-20 | 2026-12-24 | All five bars are after the reported 2026-08-13 delisting effective session and are within the OTC transition / unlisted period. PR44's explicit ISIN alias is therefore material: it excludes these five post-effective-date bars from the research listed-universe simulation while leaving the raw source file unchanged. |
+
+### Interpretation and handling
+
+- RMTV: the one archived bar is dated 2021-12-16, ten calendar days before the reported 2021-12-26 effective session. Do not apply an after-effective-date bar deletion to this single pre-effective observation. The symbol remains unsuitable for daily model use because one observation cannot support a time series.
+- MKIT: all five ISIN-keyed bars occur after the reported effective delisting date. PR44 correctly quarantines them from the listed-security research universe; this is not a deletion from the archive and does not imply the OTC observations are invalid for a separately modeled OTC dataset.
+- BIDI and EPPK: their archive last dates are 20 July and 9 September 2026 respectively. Current inactive-board status is not enough to infer when their listed-board trading ended. Obtain the dated board transition / trading notice and compare it with the last archive observation.
+- MEGM, NDRL, SPHT and ICLE: low counts or long gaps may reflect source selection, feed omissions, market regime or trading frequency. Do not convert missing bars into zero-volume bars, forward-fill, or infer suspension/delisting without official evidence.
+- This reconciliation establishes what is present in the legacy archive, not the completeness or licensing of that feed. The archive remains a research input only; it is not promoted into the production repository.
+
