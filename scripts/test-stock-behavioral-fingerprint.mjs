@@ -148,6 +148,20 @@ assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 91 && eve
 assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 116 && event.reason === "outcome_window_crosses_partition_boundary"));
 assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 146 && event.reason === "outcome_window_crosses_partition_boundary"));
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { developmentFraction: 0.8, validationFraction: 0.3 }), /sum to less than one/);
+assert.throws(() => splitChronologicalEvents(bars, splitEvents, { developmentEndIndex: 90 }), /supplied together as integers/);
+const frozenPartitions = splitChronologicalEvents(bars, splitEvents, {
+  developmentEndIndex: 90, validationEndIndex: 120, maxHorizon: 5, embargoBars: 2
+});
+const appendedBars = [...bars, ...Array.from({ length: 10 }, (_, offset) => {
+  const source = bars[bars.length - 1];
+  const date = new Date(Date.parse(source.date) + (offset + 1) * 86400000).toISOString().slice(0, 10);
+  return { ...source, date };
+})];
+const appendedPartitions = splitChronologicalEvents(appendedBars, splitEvents, {
+  developmentEndIndex: 90, validationEndIndex: 120, maxHorizon: 5, embargoBars: 2
+});
+assert.deepEqual(appendedPartitions.splits.slice(0, 2).map(split => split.events), frozenPartitions.splits.slice(0, 2).map(split => split.events));
+assert.deepEqual(appendedPartitions.splits[2].events, frozenPartitions.splits[2].events);
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { maxHorizon: 0 }), /maxHorizon must be positive/);
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { embargoBars: 40 }), /embargo leaves no usable/);
 assert.throws(() => splitChronologicalEvents(bars, [{ index: 0, side: "BUY" }]), /invalid event/);
