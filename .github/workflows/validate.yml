@@ -168,6 +168,10 @@ jobs:
         run: node --check scripts/strategy-excursion-diagnostics.mjs
       - name: Test strategy excursion diagnostics
         run: node scripts/test-strategy-excursion-diagnostics.mjs
+      - name: Check stock behavioral fingerprint engine
+        run: node --check scripts/stock-behavioral-fingerprint.mjs
+      - name: Test stock behavioral fingerprint causal invariants
+        run: node scripts/test-stock-behavioral-fingerprint.mjs
       - name: Run full-universe strategy excursion diagnostics
         run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
       - name: Upload strategy excursion diagnostics
