@@ -36,7 +36,7 @@ export function auditFinancialReconciliation(documents,tolerance={absolute:1,rel
     checks.push(check("operating_cash_working_capital_reconciliation",netOperatingCash,workingExpected,[subtotalCode,...workingCapitalCodes,netOperatingCode],tolerance));
    }
   }
-  groups.push({canonical_id:docs[0].instrument.canonical_id,reporting_basis:docs[0].reporting_basis,currency:docs[0].currency,unit_scale:docs[0].unit_scale,period:docs[0].period,available_statements:[...byType.keys()],checks});}
+  const unavailable_line_items=docs.flatMap(doc=>(doc.line_items||[]).filter(item=>item.value_state!=="value").map(item=>({statement_type:doc.statement_type,code:item.code,label:item.label,value_state:item.value_state,source_page:item.source_page??null,source_label:item.source_label??null})));\n  groups.push({canonical_id:docs[0].instrument.canonical_id,reporting_basis:docs[0].reporting_basis,currency:docs[0].currency,unit_scale:docs[0].unit_scale,period:docs[0].period,available_statements:[...byType.keys()],unavailable_line_items,checks});}
  const counts={pass:0,review:0,unavailable:0};for(const g of groups)for(const x of g.checks)counts[x.status]++;return{valid:errors.length===0,errors,tolerance,counts,groups,interpretation:"Checks are diagnostics only. 'review' is not proof of fraud or error; 'unavailable' means required reported line items were not supplied. No values are changed."};
 }
 function parseArgs(argv){const o={};for(let i=2;i<argv.length;i++)if(argv[i].startsWith("--")&&argv[i+1])o[argv[i++].slice(2)]=argv[i];return o;}
