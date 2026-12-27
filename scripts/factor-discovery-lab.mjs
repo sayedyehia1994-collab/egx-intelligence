@@ -86,8 +86,8 @@ function summarizeQualityGate(rows,gates){
 }
 function evaluateFeature(train,validation,diagnostic,name,nonOverlap){
  const vals=train.map(x=>x.features[name]).filter(finite);
- const cuts=[.2,.4,.6,.8].map(q=>quantile(vals,q));
- const bucket=x=>{const v=x.features[name];if(!finite(v))return -1;return cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);};
+ const cuts=vals.length?[.2,.4,.6,.8].map(q=>quantile(vals,q)):[];
+ const bucket=x=>{const v=x.features[name];if(!finite(v)||cuts.length!==4||!cuts.every(finite))return -1;const found=cuts.findIndex(c=>v<=c);return found===-1?4:found;};
  const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
  return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),previouslyViewedDiagnostic:summarizeSet(diagnostic),previouslyViewedDiagnosticNonOverlapping:summarizeSet(nonOverlap)};
 }
