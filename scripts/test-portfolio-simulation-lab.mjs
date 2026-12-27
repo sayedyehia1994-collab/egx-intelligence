@@ -111,10 +111,9 @@ assert.ok(report.lookbackQualityGate.audit.observations>0);
 assert.equal(report.lookbackQualityGate.audit.eligible+report.lookbackQualityGate.audit.excluded,report.lookbackQualityGate.audit.observations);
 assert.ok(report.lookbackQualityGate.thresholds.core20MaxCalendarSpanDays===45);
 assert.ok(report.scenarios.every(s=>s.qualityGatedLookback&&s.qualityGatedLookback.validation2023&&s.qualityGatedLookback.previouslyViewedDiagnostic2024to2026));
-assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeStale&&s.qualityGatedExcludeExtreme&&s.qualityGatedExcludeStaleAndExtreme),
- "quality-gated portfolio must expose signal-level stale and extreme-move sensitivities");
+assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeExtreme),
+ "quality-gated portfolio must expose an extreme-move sensitivity after applying the same signal-freshness baseline");
 assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeExtreme.eligibleSignals<=s.qualityGatedLookback.eligibleSignals));
-assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeStaleAndExtreme.eligibleSignals<=s.qualityGatedExcludeExtreme.eligibleSignals));
 assert.ok(report.lookbackQualityGate.signalDataQuality&&report.lookbackQualityGate.signalDataQuality.signalsAudited>=0);
 assert.equal(report.scenarios.length,3);
 assert.equal(report.portfolioRules.startingCapital,100000);
