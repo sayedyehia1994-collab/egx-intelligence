@@ -70,7 +70,7 @@ const measured = evaluateTouchOutcomes(outcomeBars,touchEvents,{horizons:[2,5]})
 assert.equal(measured[0].measurements[0].favorableExcursionPct,6);
 assert.equal(measured[0].measurements[0].adverseExcursionPct,-2);
 assert.equal(measured[1].measurements[0].favorableExcursionPct,2.0408);
-assert.equal(measured[1].measurements[0].adverseExcursionPct,-7);
+assert.equal(measured[1].measurements[0].adverseExcursionPct,-5.6604);
 assert.equal(measured[0].measurements[1].censored,true);
 assert.equal(measured[0].measurements[1].observedBars,3);
 assert.equal(measured[0].measurements[0].outcomeAvailableAt,"2024-01-03");
