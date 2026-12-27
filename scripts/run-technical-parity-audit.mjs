@@ -61,6 +61,10 @@ export function buildTechnicalParityAudit(index,documents,screener,{priceToleran
       totals.blockedHistories++;diagnostics.push({ticker,status:"blocked_history",reason:normalized.reason,invalidIndices:normalized.invalidIndices,invalidBars:normalized.invalidBars});continue;
     }
     const bars=normalized.bars,latest=bars.at(-1);
+    const validation=engine.validateBars(bars);
+    if(!validation.valid){
+      totals.engineCalculationBlocked++;diagnostics.push({ticker,status:"engine_validation_blocked",errors:validation.errors.slice(0,10)});continue;
+    }
     if(latest.date!==sessionDate){
       totals.staleHistories++;diagnostics.push({ticker,status:"not_same_session",lastDate:latest.date,requiredSession:sessionDate,missingIndexedSessions:index.dates.length-1-latest.index});continue;
     }
