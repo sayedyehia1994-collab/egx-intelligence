@@ -53,13 +53,12 @@ function matchesRule(row, rule, cuts) {
  * The denominator is the number of shared legacy-index date slots between
  * the first and last bar in that window, not an official EGX trading calendar.
  */
-export function measureSignalQuality(index, bars, signalIndex) {
+function measureSignalQualityWithMap(index, bars, signalIndex, indexByDate) {
   const signalBar = bars[signalIndex];
   const coreStart = bars[signalIndex - 20];
   const smaStart = bars[signalIndex - 199];
   if (!signalBar || !coreStart || !smaStart) return null;
 
-  const indexByDate = new Map((index.dates || []).map((date, position) => [date, position]));
   const signalSlot = indexByDate.get(signalBar.date);
   const smaStartSlot = indexByDate.get(smaStart.date);
   if (!Number.isInteger(signalSlot) || !Number.isInteger(smaStartSlot) || signalSlot < smaStartSlot) return null;
@@ -83,6 +82,11 @@ export function measureSignalQuality(index, bars, signalIndex) {
     trailing200SharedIndexSlots: trailingIndexSlots,
     trailing200SharedIndexDensityPct
   };
+}
+
+export function measureSignalQuality(index, bars, signalIndex) {
+  const indexByDate = new Map((index.dates || []).map((date, position) => [date, position]));
+  return measureSignalQualityWithMap(index, bars, signalIndex, indexByDate);
 }
 
 const FILTERS = [
@@ -120,8 +124,9 @@ export function runCoverageSensitivity(index, documents, { horizon = 5, minIndex
   }
 
   const qualityByKey = new Map();
+  const indexByDate = new Map((index.dates || []).map((date, position) => [date, position]));
   for (const row of rows) {
-    const quality = measureSignalQuality(index, barsByTicker[row.ticker] || [], row.signalIndex);
+    const quality = measureSignalQualityWithMap(index, barsByTicker[row.ticker] || [], row.signalIndex, indexByDate);
     if (quality) qualityByKey.set(row, quality);
   }
   const eligibleRows = rows.filter(row => qualityByKey.has(row));
