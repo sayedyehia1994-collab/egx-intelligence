@@ -53,6 +53,8 @@ assert.equal(rv.holdoutTwoWayBlockBootstrap.replicates,50);
 assert.ok(rv.holdoutTwoWayBlockBootstrap.pValue>=0&&rv.holdoutTwoWayBlockBootstrap.pValue<=1);
 assert.ok(rv.holdoutTwoWayBlockBootstrap.qValue>=0&&rv.holdoutTwoWayBlockBootstrap.qValue<=1);
 assert.ok(report.multipleTesting.tests>0);
+assert.deepEqual(rv.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
+assert.ok(rv.holdoutBlockLengthSensitivity.every(x=>x.available));
 assert.ok(report.rankingByHorizon["5"].length>0);
 assert.ok(report.limitations.some(x=>x.includes("survivorship bias")));
 console.log("Multi-horizon technical factor lab contract PASS.");
