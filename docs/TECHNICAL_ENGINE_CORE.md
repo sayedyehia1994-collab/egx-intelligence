@@ -36,7 +36,10 @@ Research-only calculation layer isolated from the UI and imported scanner snapsh
 - It is not wired into the application. Imported technical values remain unchanged.
 - Outputs are descriptive research metrics, not forecasts or trade recommendations.
 
+## Historical-universe audit
+`scripts/run-technical-engine-audit.mjs` reads the legacy compact chart archive (`chart-data-index.json` and per-ticker `chart-data/*.json`) without copying it into production data. It retains zero-volume bars, blocks malformed arrays/indices/OHLCV rather than silently truncating them, computes indicator coverage for every available ticker, and writes a research-only JSON report. The CI workflow uploads this report as `egx-technical-engine-audit`. Short histories and large indexed-session gaps are review states; the report never opens trade eligibility. Source rights, ticker identity and corporate-action basis remain explicitly unverified.
+
 ## Validation
-Run `node --check assets/technical-engine.js` and `node scripts/test-technical-engine.mjs`.
+Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, and `node scripts/test-technical-engine-audit.mjs`.
 
 The regression suite covers rising/flat hand-checkable fixtures, warm-up, invalid dates/OHLCV, duplicate/out-of-order sessions, zero-volume behavior, calendar-gap warnings and prefix invariance.
