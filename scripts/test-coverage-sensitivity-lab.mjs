@@ -49,10 +49,10 @@ assert.ok(report.filters.some(filter => filter.id === "core20_gap_le_5d"));
 assert.ok(report.filters.some(filter => filter.id === "trailing200_density_ge_50pct"));
 assert.equal(report.filters.find(filter => filter.id === "all_observations").retention.validation.keptObservations,
   report.filters.find(filter => filter.id === "all_observations").retention.validation.originalObservations);
-assert.ok(report.filters.find(filter => filter.id === "core20_gap_le_5d").retention.validation.keptObservations <
-  report.filters.find(filter => filter.id === "all_observations").retention.validation.keptObservations);
-assert.ok(report.filters.find(filter => filter.id === "trailing200_density_ge_50pct").retention.validation.keptTickers <=
-  report.filters.find(filter => filter.id === "all_observations").retention.validation.keptTickers);
+assert.ok(report.filters.find(filter => filter.id === "core20_gap_le_5d").retention.previouslyViewedDiagnostic2024to2026.keptObservations <
+  report.filters.find(filter => filter.id === "all_observations").retention.previouslyViewedDiagnostic2024to2026.keptObservations);
+assert.ok(report.filters.find(filter => filter.id === "trailing200_density_ge_50pct").retention.previouslyViewedDiagnostic2024to2026.keptTickers <
+  report.filters.find(filter => filter.id === "all_observations").retention.previouslyViewedDiagnostic2024to2026.keptTickers);
 assert.equal(report.decision, "No filter threshold or candidate is approved for production or as a BUY signal.");
 for (const filter of report.filters) {
   assert.ok(Array.isArray(filter.validationRanking));
