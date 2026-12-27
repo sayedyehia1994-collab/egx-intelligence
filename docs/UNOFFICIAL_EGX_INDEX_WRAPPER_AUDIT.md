@@ -165,3 +165,25 @@ The one invalid BIDI row is now preserved as row-level evidence: index 627 / 202
 Fourteen tickers have fewer than 100 observations; 17 tickers have under 10% coverage of the shared index. The largest internal gaps include MISR (528 index positions), EITP (443), MEGM (424), WATP (372), and SNFI (351). These are prioritization flags for listing-history/source reconciliation, not automatic exclusions or proof of data error.
 
 The refined builder/test/build/upload steps passed in run 553. Full-universe research steps in that run were still in progress at the time of this note; this does not claim an overall workflow pass.
+
+
+#### OHLC validation refinement: open is a previous-close proxy (27 December 2026)
+
+The first attempt to validate `open` against each bar's high/low produced a large false-positive count. That rule was removed after checking the repository's own historical-backtest contract: `scripts/run-historical-backtest.mjs` explicitly sets `openBasis: "previous_close"` and states that the field is a previous-close proxy, not an observed auction open. The source notes also say exchange bulletin bars do not carry an open. Therefore a proxy open outside the same day's high/low, or a null proxy open on an exchange bar, must not be classified as an invalid OHLCV bar.
+
+The inventory now:
+- Validates high, low, close and volume as the observed HLCV contract.
+- Requires any present proxy-open value to be finite and positive, but does not require it to lie inside the day's high/low.
+- Reports proxy-open range differences and unavailable proxy opens as separate diagnostics, not as invalid bars.
+- Uses strict calendar-date validation (rejects impossible dates such as 2026-02-30).
+- Reports the ten largest internal missing-index windows per ticker with exact start/end session dates.
+
+The corrected artifact [17978276282](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52114704336) from run 565 confirms:
+- 264/264 indexed files; no missing, unindexed or duplicate ticker files.
+- 396,838 rows, 57,722 internal missing index slots, and no date-order errors.
+- Exactly one invalid HLCV row remains: BIDI, 2021-08-05, with high/low absent.
+- 70,898 proxy-open values lie outside the same bar's high/low; these are **not** counted as invalid because open is a prior-close proxy.
+- 661 rows have no proxy-open value; this is expected for exchange-sourced bars and is separately reported.
+- Largest exact internal gap windows include MISR (528 index slots, 2021-11-15 to 2024-01-14), EITP (443, 2020-07-28 to 2022-05-22), MEGM (424, 2020-08-11 to 2022-04-27), WATP (372, 2020-12-03 to 2022-06-12), and SNFI (351, 2021-07-15 to 2022-12-20).
+
+The builder and regression test passed in both push and pull-request validation up through the artifact upload stage. The overall 108-step workflows were still running when this note was added. These gap windows remain investigation priorities, not proof of missing exchange sessions or trading suspensions. No raw data was changed or copied.
