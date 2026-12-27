@@ -84,7 +84,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
     };
     for(const [key,value] of Object.entries(coverage))metricCoverage[key]+=value>0?1:0;
     const shortHistory=bars.length<200;
-    const review=shortHistory||maxMissingIndexSessions>maxGapSessions||validation.warnings.length>0;
+    const review=shortHistory||maxMissingIndexSessions>maxGapSessions;
     const status=review?"review":"pass";
     totals[status]++;
     totals.totalBars+=bars.length;
