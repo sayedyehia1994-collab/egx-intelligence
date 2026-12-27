@@ -50,12 +50,11 @@ jobs:
 
           for path in "${changed_paths[@]}"; do
             case "$path" in
-              scripts/stock-behavioral-fingerprint.mjs|scripts/test-stock-behavioral-fingerprint.mjs|docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md|.github/workflows/validate.yml|.github/workflows/behavioral-fingerprint.yml)
-                case "$path" in
-                  scripts/stock-behavioral-fingerprint.mjs|scripts/test-stock-behavioral-fingerprint.mjs|docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md)
-                    fingerprint_checks=true
-                    ;;
-                esac
+              scripts/stock-behavioral-fingerprint.mjs|scripts/test-stock-behavioral-fingerprint.mjs|docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md)
+                fingerprint_checks=true
+                ;;
+              .github/workflows/validate.yml)
+                full_validation=true
                 ;;
               *)
                 full_validation=true
