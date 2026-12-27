@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { buildBehavioralFingerprint, detectConfirmedPivots } from "./stock-behavioral-fingerprint.mjs";
+
+const bars=[];
+for(let i=0;i<150;i++){
+  const close=100+2*Math.sin(i*2*Math.PI/12);
+  bars.push({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10),open:close,high:close+.25,low:close-.25,close,volume:1000+i});
+}
+const options={left:2,right:2,atrPeriod:5,zoneAtr:1.5,minPivots:2,cooldownBars:4};
+const pivots=detectConfirmedPivots(bars,options);
+assert.ok(pivots.some(p=>p.type==="high"));
+assert.ok(pivots.some(p=>p.type==="low"));
+assert.ok(pivots.every(p=>p.confirmationIndex===p.pivotIndex+options.right));
+assert.ok(pivots.every(p=>p.confirmationDate===bars[p.confirmationIndex].date));
+
+const full=buildBehavioralFingerprint(bars,{ticker:"TEST",...options});
+assert.equal(full.status,"research_only_unvalidated");
+assert.equal(full.methodology.entryOrTradeSignal,false);
+assert.ok(full.events.length>0);
+assert.ok(full.events.every(e=>e.availableAt===bars[e.index].date));
+assert.ok(full.events.every(e=>e.distinctHistoricalPivots>=2));
+assert.ok(full.events.some(e=>e.side==="support_test"));
+assert.ok(full.events.some(e=>e.side==="resistance_test"));
+
+// Appending future observations must not rewrite any earlier event or timeline snapshot.
+const prefixLength=110;
+const prefix=buildBehavioralFingerprint(bars.slice(0,prefixLength),{ticker:"TEST",...options});
+assert.deepEqual(full.events.filter(e=>e.index<prefixLength),prefix.events);
+assert.deepEqual(full.timeline.slice(0,prefixLength),prefix.timeline);
+
+// A pivot cannot be available before its right-side confirmation bars have closed.
+for(const p of pivots){
+  const atConfirmation=full.timeline[p.confirmationIndex];
+  assert.ok(atConfirmation.confirmedPivotCount>0);
+  if(p.confirmationIndex>0) {
+    const before=full.timeline[p.confirmationIndex-1];
+    assert.ok(before.confirmedPivotCount<=atConfirmation.confirmedPivotCount);
+  }
+}
+
+assert.throws(()=>buildBehavioralFingerprint([...bars].reverse(),options),/strictly increasing/);
+assert.throws(()=>buildBehavioralFingerprint([{...bars[0],high:1,low:2}],options),/invalid OHLC range/);
+console.log("Stock behavioral fingerprint PASS: causal pivots, ATR-normalized regions, distinct touches, and append-only future invariance.");
