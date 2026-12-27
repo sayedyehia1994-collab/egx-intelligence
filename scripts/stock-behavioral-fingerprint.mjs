@@ -61,7 +61,7 @@ function clusterPivots(pivots,atr,zoneAtr) {
   }
   return groups.map(group=>{
     const center=median(group.map(x=>x.price));
-    return {center,lower:center-tolerance/2,upper:center+tolerance/2,pivots:group};
+    return {center,lower:center-tolerance/2,upper:center+tolerance/2,pivots:group,regionId:`${group[0].type}:${Math.min(...group.map(p=>p.pivotIndex))}`};
   });
 }
 
@@ -94,12 +94,12 @@ export function buildBehavioralFingerprint(bars,{ticker=null,left=3,right=3,atrP
     for (const region of regions) {
       const barLow=Number(bars[i].low),barHigh=Number(bars[i].high);
       if (barLow>region.upper || barHigh<region.lower) continue;
-      const key=region.type+":"+region.pivots.map(p=>p.pivotIndex).join(",");
+      const key=region.regionId;
       const previous=lastTouch.get(key);
       if (previous!==undefined && i-previous<cooldownBars) continue;
       lastTouch.set(key,i);
       events.push({
-        ticker,date:bars[i].date,index:i,side:region.type==="low"?"support_test":"resistance_test",
+        ticker,date:bars[i].date,index:i,regionId:region.regionId,side:region.type==="low"?"support_test":"resistance_test",
         regionCenter:Number(region.center.toFixed(6)),regionLower:Number(region.lower.toFixed(6)),regionUpper:Number(region.upper.toFixed(6)),
         atr:Number(atr.toFixed(6)),normalizedDistance:Number(((Number(bars[i].close)-region.center)/atr).toFixed(4)),
         distinctHistoricalPivots:region.pivots.length,
