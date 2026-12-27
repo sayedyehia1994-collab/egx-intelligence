@@ -19,8 +19,8 @@ const stats = rows => {
   hit3RatePct:r.length?Number((100*rows.filter(x=>x.hit3Pct).length/r.length).toFixed(2)):null};
 };
 const finite=Number.isFinite;
-function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return [.2,.4,.6,.8].map(q=>quantile(v,q));}
-function bucket(v,cuts){return !finite(v)?-1:cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);}
+function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return v.length?[.2,.4,.6,.8].map(q=>quantile(v,q)):[];}
+function bucket(v,cuts){if(!finite(v)||!Array.isArray(cuts)||cuts.length!==4||!cuts.every(finite))return -1;const found=cuts.findIndex(c=>v<=c);return found===-1?4:found;}
 function summarizePair(rows,a,b,ca,cb){
  const cells=[];
  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
