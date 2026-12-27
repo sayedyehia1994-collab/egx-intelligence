@@ -5,10 +5,23 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # Isolated behavioral-fingerprint research changes use the fast contract workflow.
+    # Any additional changed path still triggers the complete validation pipeline.
+    paths-ignore:
+      - "scripts/stock-behavioral-fingerprint.mjs"
+      - "scripts/test-stock-behavioral-fingerprint.mjs"
+      - "docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md"
+      - ".github/workflows/validate.yml"
+      - ".github/workflows/behavioral-fingerprint.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# New commits on the same PR supersede older full-universe validation runs.
+concurrency:
+  group: egx-validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
