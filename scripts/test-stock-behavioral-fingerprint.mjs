@@ -21,7 +21,12 @@ assert.ok(full.events.every(e=>e.availableAt===bars[e.index].date));
 assert.ok(full.events.every(e=>e.distinctHistoricalPivots>=2));
 assert.ok(full.events.every(e=>e.regionId===`${e.side === "support_test" ? "low" : "high"}:${Math.min(...e.pivotIndices)}`));
 // Cooldown is attached to the stable region identity, not its changing member-pivot list.
-for (const group of Object.groupBy(full.events, e => e.regionId)) {
+const eventsByRegion = new Map();
+for (const event of full.events) {
+  if (!eventsByRegion.has(event.regionId)) eventsByRegion.set(event.regionId, []);
+  eventsByRegion.get(event.regionId).push(event);
+}
+for (const group of eventsByRegion.values()) {
   const ordered = group.sort((a,b) => a.index-b.index);
   for (let i=1;i<ordered.length;i++) assert.ok(ordered[i].index-ordered[i-1].index>=options.cooldownBars);
 }
