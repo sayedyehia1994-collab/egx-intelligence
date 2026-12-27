@@ -260,11 +260,13 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const qualityPrepared=prepareSignals(lookbackQuality.eligibleRows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
  const qualityGatedData=auditSignalDataQuality(qualityPrepared.selected);
- const qualityGatedListing=applyListingStatusExclusions(qualityGatedData.variants,researchExclusions);
- const qualityGatedEventWindow=excludeResearchQuarantine(qualityGatedListing.variants.baseline,
-  researchExclusions.filter(event=>event.classification!=="reported_final_delisting"));
- const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
  const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
+ const qualityGatedListing=applyListingStatusExclusions(qualityGatedData.variants,researchExclusions);
+ const qualityGatedEventWindow=excludeResearchQuarantine(qualityGatedListing.variants.baseline,eventWindowEvents);
+ const qualityGatedExcludeStale=excludeResearchQuarantine(qualityGatedListing.variants.excludeStale,eventWindowEvents);
+ const qualityGatedExcludeExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeExtreme,eventWindowEvents);
+ const qualityGatedExcludeStaleAndExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeStaleAndExtreme,eventWindowEvents);
+ const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
  for(const cost of costs){
@@ -275,10 +277,17 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
     previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
   }
-  const qSignals=qualityGatedEventWindow.kept;
-  variants.qualityGatedLookback={eligibleSignals:qSignals.length,
-   validation2023:runPeriod(qSignals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
-   previouslyViewedDiagnostic2024to2026:runPeriod(qSignals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
+  const qualityGatedVariants={
+   qualityGatedLookback:qualityGatedEventWindow.kept,
+   qualityGatedExcludeStale:qualityGatedExcludeStale.kept,
+   qualityGatedExcludeExtreme:qualityGatedExcludeExtreme.kept,
+   qualityGatedExcludeStaleAndExtreme:qualityGatedExcludeStaleAndExtreme.kept
+  };
+  for(const [variant,signals] of Object.entries(qualityGatedVariants)){
+   variants[variant]={eligibleSignals:signals.length,
+    validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
+    previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
+  }
   scenarios.push({costBpsPerSide:cost,...variants});
  }
  return {schema_version:1,status:"exploratory_portfolio_simulation_not_validated",
@@ -301,7 +310,9 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
     reasonCounts:lookbackQuality.reasonCounts,byYear:lookbackQuality.byYear},
    qualityGatedModelSignals:qualityPrepared.selected.length,
    qualityGatedDevelopmentCutoffs:qualityPrepared.cuts,
-   postListingAndEventWindowEligibleSignals:qualityGatedEventWindow.kept.length},
+   postListingAndEventWindowEligibleSignals:qualityGatedEventWindow.kept.length,
+   signalDataQuality:{signalsAudited:qualityGatedData.signalsAudited,flaggedCounts:qualityGatedData.flaggedCounts,
+    afterSignalStaleAndExtreme:qualityGatedExcludeStaleAndExtreme.kept.length}},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
