@@ -18,7 +18,7 @@ const QUALITY_FLAGS = new Set([
   "net_profit_includes_non_controlling_interest"
 ]);
 const ID = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
-const ISO = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(value) {
   if (!ISO.test(String(value || ""))) return false;
@@ -32,7 +32,7 @@ export function validateStatement(doc) {
   for (const key of REQUIRED) if (!(key in doc)) errors.push("missing_" + key);
   if (doc.schema_version !== 1) errors.push("unsupported_schema_version");
   if (!doc.source || typeof doc.source.id !== "string" || !doc.source.id.trim()) errors.push("invalid_source_id");
-  if (!doc.source || typeof doc.source.url !== "string" || !/^https?:\\/\\//.test(doc.source.url)) errors.push("invalid_source_url");
+  if (!doc.source || typeof doc.source.url !== "string" || !/^https?:\/\//.test(doc.source.url)) errors.push("invalid_source_url");
   if (!doc.source || !validDate(String(doc.source.retrieved_at || "").slice(0,10))) errors.push("invalid_source_retrieved_at");
   if (!doc.issuer || typeof doc.issuer.name !== "string" || !doc.issuer.name.trim()) errors.push("invalid_issuer_name");
   if (!doc.instrument || typeof doc.instrument.source_ticker !== "string" || !ID.test(doc.instrument.source_ticker)) errors.push("invalid_source_ticker");
