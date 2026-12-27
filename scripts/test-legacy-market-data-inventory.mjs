@@ -55,6 +55,14 @@ assert.equal(invalidOpen.tickers[0].openProxyOutsideRangeCount, 1);
 assert.equal(invalidOpen.totals.openProxyOutsideRangeBars, 1);
 assert.equal(invalidOpen.tickers[0].invalidSamples.length, 0);
 
+const unavailableOpen = buildLegacyArchiveInventory(
+  { dates: ["2026-12-20"], tickers: { EXCHANGE: {} } },
+  [file("EXCHANGE.json", { i: [0], o: [null], h: [11], l: [9], c: [10], v: [1] })]
+);
+assert.equal(unavailableOpen.totals.invalidBars, 0);
+assert.equal(unavailableOpen.totals.openProxyUnavailableBars, 1);
+assert.equal(unavailableOpen.tickers[0].openProxyUnavailableCount, 1);
+
 const invalidDate = buildLegacyArchiveInventory(
   { dates: ["2026-02-30"], tickers: {} }, []
 );

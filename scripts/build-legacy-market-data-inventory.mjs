@@ -33,6 +33,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
   let totalBars = 0;
   let totalInvalidBars = 0;
   let totalOpenProxyOutsideRangeBars = 0;
+  let totalOpenProxyUnavailableBars = 0;
   let totalArrayLengthMismatches = 0;
   let totalMissingIndexSlots = 0;
 
@@ -57,6 +58,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     if (arrayLengthMismatch) issues.push("required_array_missing_or_length_mismatch");
     let invalidBars = 0;
     let openProxyOutsideRangeCount = 0;
+    let openProxyUnavailableCount = 0;
     let duplicateOrUnorderedIndexes = 0;
     let outOfRangeIndexes = 0;
     let previousIndex = -1;
@@ -81,13 +83,13 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
         previousIndex = idx;
         validIndexes.push(idx);
       }
-      if (![open, high, low, close, volume].every(finite) || open <= 0 || high <= 0 || low <= 0 ||
+      if (![high, low, close, volume].every(finite) || high <= 0 || low <= 0 ||
         close <= 0 || volume < 0 || high < low || close < low || close > high) {
         reasons.push("invalid_ohlcv");
-      } else if (open < low || open > high) {
-        // The stored open is a previous-close proxy, not an observed auction open.
-        openProxyOutsideRangeCount++;
       }
+      // Open is a previous-close proxy on historical bars and can be null on exchange bars.
+      if (!finite(open) || open <= 0) openProxyUnavailableCount++;
+      else if (finite(high) && finite(low) && (open < low || open > high)) openProxyOutsideRangeCount++;
       if (reasons.length) {
         invalidBars++;
         if (invalidSamples.length < 20) invalidSamples.push({
@@ -128,7 +130,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       gapCount: gaps.length, missingIndexSlots,
       maxMissingIndexGap: gaps.length ? Math.max(...gaps.map(gap => gap.count)) : 0,
       largestGapWindows,
-      invalidBars, invalidSamples, openProxyOutsideRangeCount,
+      invalidBars, invalidSamples, openProxyOutsideRangeCount, openProxyUnavailableCount,
       arrayLengthMismatch, issues
     };
     tickers.push(record);
@@ -136,6 +138,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     totalBars += rowCount;
     totalInvalidBars += invalidBars;
     totalOpenProxyOutsideRangeBars += openProxyOutsideRangeCount;
+    totalOpenProxyUnavailableBars += openProxyUnavailableCount;
     if (arrayLengthMismatch) totalArrayLengthMismatches++;
   }
 
@@ -177,6 +180,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       totalMissingIndexSlots,
       invalidBars: totalInvalidBars,
       openProxyOutsideRangeBars: totalOpenProxyOutsideRangeBars,
+      openProxyUnavailableBars: totalOpenProxyUnavailableBars,
       arrayLengthMismatches: totalArrayLengthMismatches,
       parseFailures
     },
