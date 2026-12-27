@@ -1,0 +1,6331 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "legacy_fundamentals": "data/legacy-snapshot/fundamentals.json",
+    "source_statements": "data/financial-statements/samples/*.json",
+    "metrics_index": "data/financial-statements/derived/financial-metrics-index.json",
+    "ticker_master": "data/reference/ticker-master.json"
+  },
+  "asof": "2026-12-24",
+  "generated_at": "2026-12-27",
+  "universe_count": 299,
+  "scanner_metric_coverage": {
+    "market_cap": 242,
+    "pe": 81,
+    "eps": 93,
+    "div_yield": 239,
+    "eps_growth": 90,
+    "revenue_growth": 94,
+    "income_growth": 92,
+    "pb": 124,
+    "roe": 85,
+    "debt_equity": 200
+  },
+  "source_backed_issuer_sample_count": 4,
+  "source_backed_statement_document_count": 12,
+  "source_backed_issuer_metric_records": [
+    "ETRS",
+    "TMGH",
+    "FWRY",
+    "BONY"
+  ],
+  "ticker_identity_verified_count": 0,
+  "note": "A missing sample means no source-backed statement sample is ingested in this repository snapshot; it does not mean the issuer has not published statements.",
+  "tickers": {
+    "AALR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ABUK": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ACAMD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ACAP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ACFR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ACGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ACTF": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ADCI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ADIB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ADPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ADRI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AFDI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AFMC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AIDC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AIFI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AIH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": false,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AJWA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ALCN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ALEX": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ALUM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ALXD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMER": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMES": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMIA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMII": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMOC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AMPI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ANCC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "APPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "APPF": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "APSW": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ARAB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ARCC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AREH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ASCM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ASPI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ATLC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ATQA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "AXPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BIDI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BIGP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BINV": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BIOC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BONY": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "audited_sample_present",
+        "period_end": "2025-12-31",
+        "reporting_basis": "standalone",
+        "statement_types": [
+          "balance_sheet",
+          "cash_flow",
+          "income_statement"
+        ]
+      }
+    },
+    "BQDC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "BTFH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CAED": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CANA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CCAP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": true,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CCRS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CEFM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CERA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CFGH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CICH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CID": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CIEB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CIRA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CLHO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CNFN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "COMI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "COPR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "COSG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CPCI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CPME": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CRST": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "CSAG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DAPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": false,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DCCC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DCRC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DEIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DGTZ": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DOMT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DSCW": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "DTPP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EALR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EASB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EAST": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EBSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ECAP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EDFM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EEII": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EEP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EFAC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EFIC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EFID": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EFIH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGAL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGAS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGBE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGCH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGOTH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGREF": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS30AJ1C016-EGP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS3E071C013-EGP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS3I0S1C019": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS48271C018-EGP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS65101C015": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS65621C012": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS65861C014": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS659O1C015": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGS72L31C011": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGSA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGTS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EGWA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EHDR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EITP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELAB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELEC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELKA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELNA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELSH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ELWA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EMFD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ENGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ENPI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EOSB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EPCO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "EPPK": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ETEL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ETRS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "audited_sample_present",
+        "period_end": "2025-12-31",
+        "reporting_basis": "consolidated",
+        "statement_types": [
+          "balance_sheet",
+          "cash_flow",
+          "income_statement"
+        ]
+      }
+    },
+    "EXPA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FAIT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FAITA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FERC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FIRE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FNAR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FTNS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "FWRY": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "audited_sample_present",
+        "period_end": "2025-12-31",
+        "reporting_basis": "consolidated",
+        "statement_types": [
+          "balance_sheet",
+          "cash_flow",
+          "income_statement"
+        ]
+      }
+    },
+    "GBCO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GDWA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GEOS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GGCC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GGRN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GIHD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GMCI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": false,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GOUR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GPIM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GPPL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GRCA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GROV": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GSSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GTEX": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GTHE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "GTWL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HALN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HBCO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HDBK": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HDST": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HELI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "HRHO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IBCT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ICFC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ICID": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ICLE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IDRE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IEEC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IFAP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "INEG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "INFI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IRAX": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "IRON": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ISMA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ISMQ": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ISPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "JUFO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KABO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KNGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KORA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KRDI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KWIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "KZPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "LCSW": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "LKGP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "LUTS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MAAL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MASR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MBEG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MBSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MCQE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MCRO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MEGM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MENA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MEPA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MFPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MFSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MHOT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MICH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MILS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MIPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MISR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MITR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MLIC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MMAT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MMHC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MOED": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MOIL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MOIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MOSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MPCI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MPCO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MPRC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "MTIE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NAHO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NAMI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NAPR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NARE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NBCC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NBKE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NCCW": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NCGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NDRL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NEDA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NFCI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NHPS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NINH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NIPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "NMIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OBRI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OCAP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OCDI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OCPH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ODIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OFH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OIH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "OLFI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ORAS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ORHD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ORWE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PACH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PHAR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PHDC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PHGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PHTV": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PMSC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "POCO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "POUL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PRCL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PRDC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "PRMH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "QNBE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RACC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RAKT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RAYA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RKAZ": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RMDA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RMTV": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ROTO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": true,
+        "income_growth": false,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RREI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RTVC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "RUBX": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SAIB": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SAUD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SCEM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SCFM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SCTS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SDTI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SEIG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SIEG": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SINA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SIPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SKPC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SMFR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SMPP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SNFC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SNFI": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SPHT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SPIN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SPMD": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SPRK": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SUCE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SUGR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SVCE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "SWDY": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TALM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TANM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TAQA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TMGH": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "audited_sample_present",
+        "period_end": "2025-12-31",
+        "reporting_basis": "consolidated",
+        "statement_types": [
+          "balance_sheet",
+          "cash_flow",
+          "income_statement"
+        ]
+      }
+    },
+    "TORA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TOUR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TRTO": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TWSA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "TYCN": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UBEE": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UEFM": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UEGC": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UNIP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UNIT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UPMS": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "UTOP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "VALU": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "VERT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "VLMR": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "VLMRA": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "WATP": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "WCDF": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "WKOL": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": true,
+        "roe": false,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "YAYT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": false,
+        "pe": false,
+        "eps": false,
+        "div_yield": false,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ZEOT": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": false,
+        "eps": false,
+        "div_yield": true,
+        "eps_growth": false,
+        "revenue_growth": false,
+        "income_growth": false,
+        "pb": false,
+        "roe": false,
+        "debt_equity": false
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    },
+    "ZMID": {
+      "name": null,
+      "legacy_scanner_snapshot": {
+        "market_cap": true,
+        "pe": true,
+        "eps": true,
+        "div_yield": true,
+        "eps_growth": true,
+        "revenue_growth": true,
+        "income_growth": true,
+        "pb": true,
+        "roe": true,
+        "debt_equity": true
+      },
+      "source_backed_statement_sample": {
+        "status": "no_sample_ingested_in_this_repository",
+        "period_end": null,
+        "reporting_basis": null,
+        "statement_types": []
+      }
+    }
+  }
+}
