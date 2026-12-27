@@ -58,6 +58,18 @@ jobs:
           name: egx-technical-engine-audit
           path: /tmp/egx-technical-engine-audit.json
           if-no-files-found: error
+      - name: Check multi-horizon technical factor lab
+        run: node --check scripts/technical-factor-lab.mjs
+      - name: Test multi-horizon technical factor lab
+        run: node scripts/test-technical-factor-lab.mjs
+      - name: Run full-universe multi-horizon technical factor research
+        run: node scripts/technical-factor-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-technical-factor-lab.json
+      - name: Upload multi-horizon technical factor research
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-factor-lab
+          path: /tmp/egx-technical-factor-lab.json
+          if-no-files-found: error
       - name: Test legacy archive previous-close proxy fallback
         run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
