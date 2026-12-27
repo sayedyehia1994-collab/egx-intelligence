@@ -23,24 +23,15 @@ https://beta.egx.com.eg/en/market/indices/methodology?index=EGX30_TR
 
 This is a better benchmark candidate than comparing a portfolio only with cash. It is still a **large-cap index**, not a full-market equal-weighted benchmark for a strategy drawing from all 264 tickers.
 
-## Independent official monthly cross-check evidence
+## Third-party publication and data-rights gate
 
-The Central Bank of Egypt (CBE) monthly statistical bulletin reproduces EGX index values and explicitly attributes the table to the Egyptian Exchange:
+The Central Bank of Egypt (CBE) publishes selected EGX index values in its statistical bulletins, but the reviewed CBE statistical volume carries an explicit notice prohibiting printing, copying, selling, transmitting, or storing any part outside the CBE without prior written permission. Accordingly:
 
-- CBE, Monthly Statistical Bulletin, August 2026, Stock Market Indices (PDF, page 36):  
-  https://www.cbe.org.eg/-/media/project/cbe/listing/monthly-statistical-bulletin/bulletin/august/monthly-statistical-bulletin-353.pdf
-- The table reports EGX 30 TR period-end values of 4,004.8 (June 2021), 3,730.8 (June 2022), 7,395.8 (June 2023), 11,998.5 (June 2024), 14,756.6 (June 2025), 21,724.3 (January 2026), and monthly 2026 values through July. The cited August bulletin does not provide a December 2025 EGX 30 TR value.
-- CBE, Monthly Statistical Bulletin, September 2026, Stock Market Indices (PDF, page 36):  
-  https://www.cbe.org.eg/-/media/project/cbe/listing/monthly-statistical-bulletin/bulletin/september/monthly-statistical-bulletin-354.pdf
-  This later table reports EGX 30 TR values through August 2026, including 25,596.4 for August 2026.
+- Do not copy CBE table values into the repository or ingest the CBE PDF as a benchmark dataset without written permission.
+- Do not use the CBE PDF as a stored reconciliation input under the current free-only / rights-safe project policy.
+- The CBE volume contains a launch-date statement for EGX 30 TR that differs from the EGX overview's launch date. Because the CBE source is not cleared for retention and its statement has not been confirmed with EGX, this is recorded only as an unresolved research lead here; do not rely on it to define the index history.
 
-These CBE tables are useful independent publication evidence for selected month-end levels, but they are **not** a daily OHLC history and do not replace the full EGX export. The PDF tables have not yet been machine-extracted and reconciled row-by-row against the EGX daily series; the values above are reference points only.
-
-### Unresolved launch-date discrepancy
-
-The CBE 2025/26 statistical appendix also describes EGX 30 TR as having been announced in **January 2013**, while the EGX's own overview and its 22 August 2019 launch announcement state **22 August 2019**, with a base date of 1 February 2009. This is an unresolved source inconsistency. Do not silently choose one date or infer that the index history is continuous from its base date without confirming the official methodology and historical publication treatment with EGX.
-
-CBE statistical appendix:
+CBE source reviewed:
 https://www.cbe.org.eg/-/media/project/cbe/listing/research/volumes/2025-2026/%D9%85%D8%AC%D9%84%D8%AF-66-%D8%B1%D9%82%D9%85-1.pdf
 
 ## What has not yet been verified
