@@ -74,6 +74,8 @@ export function validateStatement(doc) {
     if (doc.statement_type !== "cash_flow") errors.push("operating_cash_profile_requires_cash_flow_statement");
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) errors.push("invalid_operating_cash_reconciliation_profile");
     else {
+      const allowedProfileKeys = new Set(["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code","adjustment_codes","working_capital_codes","post_operating_deduction_codes"]);
+      for (const key of Object.keys(profile)) if (!allowedProfileKeys.has(key)) errors.push("unknown_operating_cash_profile_key:" + key);
       for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
         if (profile[key] !== undefined && (typeof profile[key] !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key]))) errors.push("invalid_operating_cash_profile_code:" + key);
       }
@@ -89,6 +91,14 @@ export function validateStatement(doc) {
             }
           }
         }
+      }
+      const roleEntries = [];
+      for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) if (typeof profile[key] === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key])) roleEntries.push([key, profile[key]]);
+      for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) if (Array.isArray(profile[key])) for (const code of profile[key]) if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code)) roleEntries.push([key, code]);
+      const roleByCode = new Map();
+      for (const [role, code] of roleEntries) {
+        if (roleByCode.has(code)) errors.push("duplicate_operating_cash_profile_reference:" + code + ":" + roleByCode.get(code) + ":" + role);
+        else roleByCode.set(code, role);
       }
     }
   }
