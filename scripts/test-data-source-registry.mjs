@@ -10,6 +10,34 @@ assert.equal(valid.summary.productionApproved, 0);
 assert.equal(valid.summary.automatedIngestionEnabled, 0);
 assert.equal(valid.summary.redistributionEnabled, 0);
 
+const exactZeroBudget = structuredClone(registry);
+exactZeroBudget.free_only_policy.user_budget = "EGP 0; no paid subscriptions";
+assert.equal(validateSourceRegistry(exactZeroBudget).ok, true);
+
+const nonZeroBudget = structuredClone(registry);
+nonZeroBudget.free_only_policy.user_budget = "EGP 0.50";
+assert.equal(validateSourceRegistry(nonZeroBudget).ok, false);
+
+const omittedPermissions = structuredClone(registry);
+delete omittedPermissions.sources[0].production_approved;
+delete omittedPermissions.sources[0].allow_automated_ingestion;
+delete omittedPermissions.sources[0].allow_redistribution;
+assert.equal(validateSourceRegistry(omittedPermissions).ok, true);
+
+for (const permission of ["production_approved", "allow_automated_ingestion", "allow_redistribution"]) {
+  const invalidPermissionType = structuredClone(registry);
+  invalidPermissionType.sources[0][permission] = "true";
+  const result = validateSourceRegistry(invalidPermissionType);
+  assert.equal(result.ok, false, permission + " must reject string booleans");
+  assert.ok(result.errors.some(error => error.includes(permission + " must be a boolean")));
+}
+
+const excludedSource = registry.sources.find(source => source.source_id === "yahoo_finance_unofficial_wrappers");
+assert.equal(excludedSource.qualification_status, "excluded_from_platform_ingestion");
+assert.equal(excludedSource.production_approved, undefined);
+assert.equal(excludedSource.allow_automated_ingestion, undefined);
+assert.equal(excludedSource.allow_redistribution, undefined);
+
 const paidCallsAllowed = structuredClone(registry);
 paidCallsAllowed.free_only_policy.no_paid_calls = false;
 assert.equal(validateSourceRegistry(paidCallsAllowed).ok, false);
