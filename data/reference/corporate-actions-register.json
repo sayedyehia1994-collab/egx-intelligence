@@ -180,13 +180,55 @@
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
-      "adjustmentStatus": "pending_primary_listing_circular_and_vendor_price_basis",
-      "notes": "Orascom Construction's 2026-11-30 issuer announcement confirms 97,201,359 new shares admitted to EGX and ADX and total issued shares rising to 207,445,294. The reproduced EGX Listing Committee decision identifies ISIN EGS95001C011, ORAS identity, share-for-share exchange ratio 0.4634 Orascom shares per OCI N.V. share, and trading from 2026-11-30. New shares were allocated to OCI shareholders, not issued pro rata to existing Orascom holders. Keep historical-price adjustment blocked pending original EGX circular and licensed vendor price-basis reconciliation.",
+      "adjustmentStatus": "price_basis_reconciled_research_only_volume_methodology_pending",
+      "notes": "The EGX Listing Committee decision and issuer release confirm the 97,201,359-share issuance, total share-count increase from 110,243,935 to 207,445,294, and listing effective 2026-11-30. A same-session 2026-12-27 TradingView scanner comparison found that applying sharesAfter/sharesBefore (1.88169348273) to pre-effective-date OHLC reproduces SMA50 within 0.000209 EGP, SMA200 within 0.0194 EGP and RSI14 within 0.000178 points; raw-history errors were 227.2232 EGP, 302.3535 EGP and 21.12834 points respectively. ADX residual remains 0.486316 points and relative-volume30 residual 0.030663; volume scaling tests did not improve the match. This is strong research-only evidence of the scanner's historical price basis for ORAS, not a general adjustment rule. Keep raw history unchanged, adjustmentReady=false and automaticAdjustmentEnabled=false pending formal vendor methodology and volume-basis review.",
       "eventEvidenceUrl": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2",
       "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider",
       "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/298732",
       "distributionEvidenceUrl": "https://beta.egx.com.eg/ar/news/299232",
-      "primaryEvidenceQuality": "official_egx_listing_and_new_share_distribution_disclosures"
+      "primaryEvidenceQuality": "official_egx_listing_and_new_share_distribution_disclosures",
+      "issuerReleaseUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
+      "vendorParityDiagnostic": {
+        "asOf": "2026-12-27",
+        "reference": "TradingView scanner (egypt), same-session and current-price matched",
+        "candidatePriceFactor": 1.88169348273,
+        "factorFormula": "sharesAfter / sharesBefore",
+        "effectiveDate": "2026-11-30",
+        "metrics": {
+          "sma20": {
+            "rawAbsError": 0,
+            "priceAdjustedAbsError": 0
+          },
+          "sma50": {
+            "rawAbsError": 227.2232,
+            "priceAdjustedAbsError": 0.000209
+          },
+          "sma200": {
+            "rawAbsError": 302.3535,
+            "priceAdjustedAbsError": 0.0194
+          },
+          "rsi14": {
+            "rawAbsError": 21.12834,
+            "priceAdjustedAbsError": 0.000178
+          },
+          "adx14": {
+            "rawAbsError": 16.498982,
+            "priceAdjustedAbsError": 0.486316
+          },
+          "relativeVolume30": {
+            "rawAbsError": 0.030663,
+            "priceAdjustedAbsError": 0.030663
+          }
+        },
+        "volumeSensitivity": {
+          "unchangedVolumeAbsError": 0.030663,
+          "preEventVolumeDividedByFactorAbsError": 0.135048,
+          "preEventVolumeMultipliedByFactorAbsError": 0.08842
+        },
+        "status": "strong_historical_price_basis_match_research_only",
+        "adjustmentReady": false,
+        "automaticAdjustmentEnabled": false
+      }
     }
   ]
 }
