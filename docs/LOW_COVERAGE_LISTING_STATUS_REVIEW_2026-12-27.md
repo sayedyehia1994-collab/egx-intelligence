@@ -376,3 +376,12 @@ Source archive: https://www.mubasher.info/markets/EGX/stocks/BIDI/announcements
 The FRA's 2026 listing-rules PDF distinguishes mandatory delisting procedures and other listing-status outcomes; an Article 53 warning or a trading halt is not interchangeable with a final delisting decision. The applicable rule text must be read together with the issuer-specific final EGX decision and effective date: https://www.fra.gov.eg/wp-content/uploads/2026/09/النسخة-النهائية-لقواعد-القيد-اغسطس-2026.pdf
 
 No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed in this documentation update.
+
+
+### FRA rule text — evidence standard for recording a delisting event
+
+The FRA's official rules updated August 2026 state in Article 53 that delisting is carried out by a reasoned decision of the EGX Listing Committee, and that the delisting decision takes effect from the date specified in that committee decision. The same rules require EGX to disclose the correspondence and decisions relating to the application of Article 53. Article 53 bis separately describes the process for companies failing continuing-listing requirements, including a step to refer the case to the Listing Committee for a decision to proceed with delisting procedures.
+
+Official FRA rules, August 2026, Article 53 and Article 53 bis, PDF pages 55–56: https://www.fra.gov.eg/wp-content/uploads/2026/09/النسخة-النهائية-لقواعد-القيد-اغسطس-2026.pdf
+
+**Research control derived from the rule:** do not encode a final delisting merely from an Article 53 warning, a referral for consideration, a trading suspension, or an Inactive Board category. Require the reasoned Listing Committee delisting decision and its specified effective date. A decision to "proceed with delisting procedures" is a procedural stage, not necessarily the final delisting decision itself.
