@@ -18,6 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check data-source registry validator
+        run: node --check scripts/validate-data-source-registry.mjs
+      - name: Test data-source registry admission gates
+        run: node scripts/test-data-source-registry.mjs
+      - name: Validate candidate data-source registry
+        run: node scripts/validate-data-source-registry.mjs data/reference/data-source-registry.json
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
