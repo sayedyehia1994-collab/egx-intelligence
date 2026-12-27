@@ -56,6 +56,34 @@
     return out;
   }
 
+  function cci(bars,period=20){
+    if(!Number.isInteger(period)||period<2)throw new TypeError("CCI period must be an integer >= 2");
+    const typical=bars.map(b=>(Number(b.high)+Number(b.low)+Number(b.close))/3);
+    const out=Array(bars.length).fill(null);
+    for(let i=period-1;i<bars.length;i++){
+      const window=typical.slice(i-period+1,i+1);
+      const mean=window.reduce((a,b)=>a+b,0)/period;
+      const meanDeviation=window.reduce((s,v)=>s+Math.abs(v-mean),0)/period;
+      out[i]=meanDeviation===0?null:(typical[i]-mean)/(0.015*meanDeviation);
+    }
+    return out;
+  }
+
+  // Current volume divided by the mean of the preceding n completed bars.
+  // The current bar is intentionally excluded from its own reference average.
+  function relativeVolume(bars,period=20){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("relative-volume period must be a positive integer");
+    const out=Array(bars.length).fill(null);
+    for(let i=period;i<bars.length;i++){
+      const current=number(bars[i].volume);
+      const prior=bars.slice(i-period,i).map(b=>number(b.volume));
+      if(current===null||prior.some(v=>v===null))continue;
+      const average=prior.reduce((a,b)=>a+b,0)/period;
+      out[i]=average===0?null:current/average;
+    }
+    return out;
+  }
+
   function trueRanges(bars){
     return bars.map((bar,i)=>{const high=Number(bar.high),low=Number(bar.low);if(i===0)return high-low;const previousClose=Number(bars[i-1].close);return Math.max(high-low,Math.abs(high-previousClose),Math.abs(low-previousClose));});
   }
@@ -89,11 +117,12 @@
   function calculate(bars,options={}){
     const validation=validateBars(bars);
     if(!validation.valid){const error=new TypeError("Invalid OHLCV bars; calculation blocked");error.validation=validation;throw error;}
-    const smaPeriods=options.smaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14;
+    const smaPeriods=options.smaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
+    if(!Array.isArray(smaPeriods)||smaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("smaPeriods must be an array of positive integers");
     const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)]));
-    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod);
-    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i]}));
-    return {schemaVersion:1,method:"SMA arithmetic rolling mean; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing",parameters:{smaPeriods,rsiPeriod,atrPeriod,adxPeriod},validation,rows};
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod);
+    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
+    return {schemaVersion:1,method:"SMA arithmetic rolling mean; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
   root.EGXTechnicalEngine={validateBars,sma,rsi,atr,adx,calculate};
 })(typeof window!=="undefined"?window:globalThis);
