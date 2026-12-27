@@ -24,7 +24,7 @@ The 2026-12-24 legacy archive audit identified seven tickers whose series ended 
 - SPHT
 - ICLE
 
-The same audit identified nine series with fewer than 20 observations:
+The initial audit identified nine series with fewer than 20 observations. A fresh read-only reconciliation of the archive files on 27 December 2026 confirms that MLIC now has 16 observations and is not in the fewer-than-20 group. The eight currently confirmed short series are:
 
 - RMTV
 - AIH
@@ -34,7 +34,6 @@ The same audit identified nine series with fewer than 20 observations:
 - EGS659O1C015
 - LKGP
 - MEGM
-- MLIC
 
 These are archive diagnostics, not a delisting list. In particular, the 2026-12-24 ticker master is a TradingView scanner snapshot and marks source symbols as unverified; its company-name fields are not an authoritative identifier crosswalk.
 
@@ -84,7 +83,7 @@ The issuer published nine-month 2026 interim financial statements, and the annou
 | ICLE | International Co. for Leasing SAE | Prior November 2026 activity review identified a Most Active Board reference; exact current ISIN crosswalk not captured here | **Board-status lead only.** Short archive coverage must not be interpreted as inactive or delisted. |
 | AIH | Arabia Investments Holding SAE | No authoritative exact Reuters-code/ISIN bridge captured in this review | **Unresolved.** Keep source symbol unverified. |
 | LKGP | The Holding Company for Financial Investment - The Lakah Group | No authoritative exact Reuters-code/ISIN bridge captured in this review | **Unresolved.** Keep source symbol unverified. |
-| MLIC | Misr Life Insurance | EGX classification page lists Misr Life Insurance, ISIN `EGS632D1C010` | **Issuer-name candidate; identity bridge pending.** Do not create a symbol alias from name similarity alone. |
+| MLIC | Misr Life Insurance | EGX trading-debut disclosure identifies MLIC.CA and ISIN `EGS632D1C010` | **Identity confirmed by direct EGX disclosure.** Do not create a duplicate alias; use the exact issuer/security key only where needed. |
 
 ## Required evidence before status changes
 
@@ -159,7 +158,8 @@ The MEGM announcement archive identifies `MEGM.CA` and ISIN `EGS3C001C012`, whil
 - **SPHT:** identity corroborated as ISIN `EGS70H02C014`; daily archive completeness and historical board timeline unresolved.
 - **MEGM:** identity corroborated as ISIN `EGS3C001C012`; daily archive completeness unresolved.
 - **BIDI / EPPK:** official EGX inactive-board name and ISIN leads remain, but the Reuters-code-to-ISIN bridge and effective historical status still require primary records.
-- **NDRL / MLIC:** official EGX listed-company name and ISIN leads remain; exact Reuters-code crosswalk and point-in-time board timeline still require a dated official instrument record.
+- **MLIC:** direct EGX trading-debut disclosure confirms MLIC.CA / ISIN `EGS632D1C010`; it began trading 3 Dec 2026.
+- **NDRL:** reproduced EGX committee notices identify NDRL.CA / ISIN `EGS735N2C012`; current EGX directory also lists that ISIN. Historical board timeline and daily-price continuity remain unresolved.
 - **AIH / LKGP:** no authoritative crosswalk added.
 
 No ticker master aliases, listing-status events, archive rows, or trading eligibility fields were changed.
@@ -438,3 +438,26 @@ No production code, raw market data, ticker aliases, listing-status event record
 **Determination:** NDRL has current directory presence and 2026 filing/compliance activity. The cited committee notices are compliance warnings, not final delisting decisions. The archive's 55 observations ending 7 October 2026 remain a price-feed coverage issue; do not infer suspension or delisting without a dated EGX trading-status decision.
 
 No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
+
+
+## Exact legacy-series slot reconciliation for five low-coverage issuers — 27 Dec 2026
+
+Read-only inspection of `egx-screener-site/chart-data-index.json` (snapshot as of 24 Dec 2026) and the exact per-ticker `chart-data/*.json` arrays produced the following counts. The denominator is the number of dates in the legacy shared index between each series' first and last observed date. These are **shared archive index slots**, not an independently verified EGX trading calendar; an absent slot does not prove that the security traded and the feed missed a print.
+
+| Ticker | Observations | First | Last | Shared index slots in span | Absent slots |
+|---|---:|---|---|---:|---:|
+| MLIC | 16 | 2026-12-03 | 2026-12-24 | 16 | 0 |
+| NDRL | 55 | 2019-02-03 | 2026-10-07 | 1,863 | 1,808 |
+| ICLE | 158 | 2020-01-27 | 2026-12-17 | 1,674 | 1,516 |
+| SPHT | 44 | 2019-05-26 | 2026-11-02 | 1,804 | 1,760 |
+| MEGM | 5 | 2019-09-25 | 2022-04-28 | 636 | 631 |
+
+### Interpretation
+
+- **MLIC:** all 16 shared index slots from its first trading session (3 Dec) through the archive snapshot (24 Dec) are present. Its short series is explained by the recent trading debut and is complete relative to this archive index window. This does not validate prices against an independent licensed source.
+- **NDRL:** only 55 of 1,863 shared index slots are present (2.95%). This is an extreme sparse-history condition; no inference of delisting or suspension is justified by the missing slots.
+- **ICLE:** 158 of 1,674 slots are present (9.44%). Its latest bar is 17 Dec, immediately after a 15 Dec issuer disclosure; this does not establish whether later sessions traded or whether the archive missed prints.
+- **SPHT:** 44 of 1,804 slots are present (2.44%). Its 8 Dec EGX disclosure post-dates the last archive bar (2 Nov), but disclosure activity is not evidence of daily trading continuity.
+- **MEGM:** 5 of 636 slots are present (0.79%). Its October 2026 issuer disclosure post-dates the last archive bar by years; retain the raw sparse observations but block price-based historical conclusions until a reliable series is obtained.
+
+No observations were added, removed, forward-filled or altered. No ticker alias, listing-status event, trade eligibility or production code was changed by this audit.
