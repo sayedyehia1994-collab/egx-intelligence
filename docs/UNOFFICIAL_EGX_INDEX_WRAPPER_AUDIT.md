@@ -154,3 +154,14 @@ Verified artifact results:
 - 97 ticker files do not begin at the first shared index date. This is not automatically a defect: listing dates, instrument changes and data coverage must be distinguished.
 
 The artifact contains a SHA-256 digest for every chart file, enabling an exact later comparison after a rights-cleared transfer. The digest proves byte identity only; it does not prove accuracy, source authority, adjustment basis, or permission to redistribute. The inventory builder/test/build/upload steps passed, but the full 108-step workflow was still running when this note was written. No data was copied into this repository, and `migrationDecision.eligible` remains false.
+
+
+#### Additional per-ticker gap and invalid-row evidence from the SHA-256 inventory
+
+The refined inventory artifact [17978520278](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52114013295) records **57,722 internal missing index slots** across ticker series. This is a count of absent shared-index positions between each ticker's observed bars; it is not a count of confirmed exchange trading suspensions or bad source records. Listing dates, delistings, no-trade sessions and source coverage can all contribute.
+
+The one invalid BIDI row is now preserved as row-level evidence: index 627 / 2021-08-05, open 1.788, high and low absent, close 1.70, volume 207,550. It is an OHLCV-contract failure, not evidence of a corporate action. The artifact records the row and reason instead of only returning a count.
+
+Fourteen tickers have fewer than 100 observations; 17 tickers have under 10% coverage of the shared index. The largest internal gaps include MISR (528 index positions), EITP (443), MEGM (424), WATP (372), and SNFI (351). These are prioritization flags for listing-history/source reconciliation, not automatic exclusions or proof of data error.
+
+The refined builder/test/build/upload steps passed in run 553. Full-universe research steps in that run were still in progress at the time of this note; this does not claim an overall workflow pass.
