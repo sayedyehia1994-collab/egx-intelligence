@@ -4,6 +4,12 @@ function statement(type,items){return{schema_version:1,source:{id:"test-source",
 const bs=(a,l,e)=>statement("balance_sheet",[["total_assets",a],["total_liabilities",l],["total_equity",e]]),cf=(o,n,c)=>statement("cash_flow",[["cash_opening_balance",o],["net_change_in_cash",n],["cash_closing_balance",c]]);
 let r=auditFinancialReconciliation([bs(150,90,60),cf(20,15,35)]);assert.equal(r.valid,true);assert.equal(r.counts.pass,2);
 r=auditFinancialReconciliation([bs(150,90,55)]);assert.equal(r.counts.review,1);assert.equal(r.groups[0].checks[0].status,"review");
+const largeBalanceMismatch=bs(21242162558,8000000000,13342162558);
+r=auditFinancialReconciliation([largeBalanceMismatch]);
+assert.equal(r.groups[0].checks[0].status,"review");
+assert.equal(r.groups[0].checks[0].difference,-100000000);
+assert.equal(r.groups[0].checks[0].allowed_difference,1);
+
 r=auditFinancialReconciliation([bs(150,90,null)]);assert.equal(r.counts.unavailable,1);
 r=auditFinancialReconciliation([bs(150,90,60),bs(150,90,60)]);assert.equal(r.valid,false);assert.match(r.errors[0],/duplicate_statement_type/);
 r=auditFinancialReconciliation([bs(150,90,60)],{absolute:-1,relative:0.01});assert.equal(r.valid,false);assert.equal(r.errors[0],"invalid_tolerance");
@@ -29,6 +35,18 @@ r=auditFinancialReconciliation([opcf]);
 assert.equal(r.counts.pass,2);
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_capital_reconciliation").status,"pass");
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation").status,"pass");
+
+// Regression: a 0.4967% CFO understatement previously passed under the unsafe 0.5% default.
+const largeCfoMismatch=structuredClone(opcf);
+for(const item of largeCfoMismatch.line_items) item.value*=30000000;
+largeCfoMismatch.line_items.find(x=>x.code==="cash_from_operations").value=2985100000;
+r=auditFinancialReconciliation([largeCfoMismatch]);
+const cfoCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation");
+assert.equal(cfoCheck.expected,3000000000);
+assert.equal(cfoCheck.actual,2985100000);
+assert.equal(cfoCheck.difference,-14900000);
+assert.equal(cfoCheck.allowed_difference,1);
+assert.equal(cfoCheck.status,"review");
 const incomplete=statement("cash_flow",[["profit_before_tax_and_nci",100],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);
 r=auditFinancialReconciliation([incomplete]);
 assert.equal(r.counts.unavailable,3);assert.equal(r.groups[0].checks.filter(x=>x.code.startsWith("operating_cash_")&&x.status==="unavailable").length,2);

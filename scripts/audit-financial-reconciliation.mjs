@@ -4,7 +4,7 @@ import { validateStatement } from "./validate-financial-statement.mjs";
 function groupKey(d){return [d.instrument.canonical_id,d.reporting_basis,d.currency,d.period.start,d.period.end,d.period.kind,d.unit_scale].join("|");}
 function values(doc){return new Map((doc.line_items||[]).map(x=>[x.code,x.value_state==="value"&&Number.isFinite(x.value)?x.value:null]));}
 function check(code,actual,expected,inputs,tolerance){if(actual===null||expected===null)return{code,status:"unavailable",actual,expected,inputs,reason:"required_line_item_missing_or_unavailable"};const difference=actual-expected,allowed=Math.max(tolerance.absolute,Math.abs(expected)*tolerance.relative);return{code,status:Math.abs(difference)<=allowed?"pass":"review",actual,expected,difference,allowed_difference:allowed,inputs};}
-export function auditFinancialReconciliation(documents,tolerance={absolute:1,relative:0.005}){
+export function auditFinancialReconciliation(documents,tolerance={absolute:1,relative:0}){
  if(!Array.isArray(documents)||documents.length===0)return{valid:false,errors:["documents_required"],groups:[]};
  if(!Number.isFinite(tolerance.absolute)||tolerance.absolute<0||!Number.isFinite(tolerance.relative)||tolerance.relative<0)return{valid:false,errors:["invalid_tolerance"],groups:[]};
  const errors=[],grouped=new Map();for(const[i,doc]of documents.entries()){const a=validateStatement(doc);if(!a.valid){errors.push(...a.errors.map(e=>`document_${i}:${e}`));continue;}const k=groupKey(doc);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(doc);}
