@@ -35,10 +35,10 @@ const quality=structuredClone(good);quality.quality_flags=["material_fair_value_
 const validProfile=structuredClone(good);
 validProfile.statement_type="cash_flow";
 validProfile.line_items.push(
-  ...["profit_before_tax","subtotal","depreciation","finance_cost","change_receivables","cfo_before_tax","net_cfo","income_tax_paid"]
+  ...["profit_before_tax","subtotal","depreciation","finance_cost","change_receivables","cfo_before_tax","net_cfo","cash_from_operations","income_tax_paid"]
     .map(code=>({code,label:code,value:1,value_state:"value",source_page:5}))
 );
-validProfile.operating_cash_reconciliation={profit_before_tax_code:"profit_before_tax",subtotal_code:"subtotal",adjustment_codes:["depreciation","finance_cost"],working_capital_codes:["change_receivables"],operating_cash_before_deductions_code:"cfo_before_tax",net_operating_cash_code:"net_cfo",post_operating_deduction_codes:["income_tax_paid"]};
+validProfile.operating_cash_reconciliation={profit_before_tax_code:"profit_before_tax",subtotal_code:"subtotal",adjustment_codes:["depreciation","finance_cost"],working_capital_codes:["change_receivables"],operating_cash_before_deductions_code:"cfo_before_tax",net_operating_cash_code:"cash_from_operations",post_operating_deduction_codes:["income_tax_paid"]};
 assert.equal(validateStatement(validProfile).valid,true);
 const duplicateProfile=structuredClone(validProfile);duplicateProfile.operating_cash_reconciliation.adjustment_codes=["depreciation","depreciation"];assert.ok(validateStatement(duplicateProfile).errors.includes("duplicate_operating_cash_profile_item:adjustment_codes:depreciation"));
 const wrongStatementProfile=structuredClone(good);wrongStatementProfile.operating_cash_reconciliation={adjustment_codes:["depreciation"]};assert.ok(validateStatement(wrongStatementProfile).errors.includes("operating_cash_profile_requires_cash_flow_statement"));
@@ -48,5 +48,8 @@ const unknownProfileListItem=structuredClone(validProfile);unknownProfileListIte
 const emptyAdjustments=structuredClone(validProfile);emptyAdjustments.operating_cash_reconciliation.adjustment_codes=[];assert.ok(validateStatement(emptyAdjustments).errors.includes("empty_operating_cash_profile_list:adjustment_codes"));
 const emptyWorkingCapital=structuredClone(validProfile);emptyWorkingCapital.operating_cash_reconciliation.working_capital_codes=[];assert.ok(validateStatement(emptyWorkingCapital).errors.includes("empty_operating_cash_profile_list:working_capital_codes"));
 const missingRequiredProfileField=structuredClone(validProfile);delete missingRequiredProfileField.operating_cash_reconciliation.net_operating_cash_code;assert.ok(validateStatement(missingRequiredProfileField).errors.includes("missing_operating_cash_profile_field:net_operating_cash_code"));
+const undefinedRequiredScalar=structuredClone(validProfile);undefinedRequiredScalar.operating_cash_reconciliation.profit_before_tax_code=undefined;assert.ok(validateStatement(undefinedRequiredScalar).errors.includes("undefined_operating_cash_profile_field:profit_before_tax_code"));
+const undefinedRequiredList=structuredClone(validProfile);undefinedRequiredList.operating_cash_reconciliation.adjustment_codes=undefined;assert.ok(validateStatement(undefinedRequiredList).errors.includes("undefined_operating_cash_profile_field:adjustment_codes"));
+const alternateNetTarget=structuredClone(validProfile);alternateNetTarget.line_items.push({code:"alternative_cash_from_operations",label:"Alternative CFO",value:1,value_state:"value",source_page:5});alternateNetTarget.operating_cash_reconciliation.net_operating_cash_code="alternative_cash_from_operations";assert.ok(validateStatement(alternateNetTarget).errors.includes("operating_cash_profile_net_target_must_match_cash_from_operations"));
 const emptyProfile=structuredClone(validProfile);emptyProfile.operating_cash_reconciliation={};assert.ok(validateStatement(emptyProfile).errors.includes("empty_operating_cash_reconciliation_profile"));
 console.log("Operating-cash profile contract tests passed (valid profile, duplicate/reference guards, and non-empty required bridge roles).");
