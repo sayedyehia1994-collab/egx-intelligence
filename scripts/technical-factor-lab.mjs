@@ -82,14 +82,52 @@ function summarizeIndices(indices,featureColumn,returnColumn,cuts){
   return {overall:stats(overall),quintiles,topMinusBottomMeanPct:quintiles[4].meanPct===null||quintiles[0].meanPct===null?null:round(quintiles[4].meanPct-quintiles[0].meanPct,4)};
 }
 
+function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{replicates=500,minClusters=20,seed=1234567}={}){
+  if(cuts.some(value=>!finite(value)))return {available:false,reason:"training_cutoffs_unavailable",clusters:0,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
+  const byTicker=new Map();
+  for(const index of indices){
+    const value=featureColumn[index],ret=returnColumn[index];
+    if(!finite(value)||!finite(ret))continue;
+    let bucket=4;
+    for(let k=0;k<cuts.length;k++){if(value<=cuts[k]){bucket=k;break;}}
+    if(bucket!==0&&bucket!==4)continue;
+    const id=tickerIds[index];
+    if(!byTicker.has(id))byTicker.set(id,{lowSum:0,lowCount:0,highSum:0,highCount:0});
+    const group=byTicker.get(id);
+    if(bucket===0){group.lowSum+=ret;group.lowCount++;}
+    else{group.highSum+=ret;group.highCount++;}
+  }
+  const clusters=[...byTicker.values()].filter(x=>x.lowCount>0&&x.highCount>0);
+  if(clusters.length<minClusters)return {available:false,reason:"insufficient_ticker_clusters",clusters:clusters.length,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
+  let state=seed>>>0;
+  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+  const spreads=[];
+  for(let b=0;b<replicates;b++){
+    let lowSum=0,lowCount=0,highSum=0,highCount=0;
+    for(let j=0;j<clusters.length;j++){
+      const group=clusters[Math.floor(random()*clusters.length)];
+      lowSum+=group.lowSum;lowCount+=group.lowCount;
+      highSum+=group.highSum;highCount+=group.highCount;
+    }
+    if(lowCount&&highCount)spreads.push(highSum/highCount-lowSum/lowCount);
+  }
+  return {
+    available:spreads.length>0,reason:spreads.length?"ticker_cluster_bootstrap":"no_valid_replicates",
+    clusters:clusters.length,replicates:spreads.length,
+    meanSpreadPct:round(mean(spreads),4),medianSpreadPct:round(quantile(spreads,.5),4),
+    ci95LowerPct:round(quantile(spreads,.025),4),ci95UpperPct:round(quantile(spreads,.975),4),
+    probabilityPositivePct:spreads.length?round(100*spreads.filter(v=>v>0).length/spreads.length,2):null
+  };
+}
+
 export function buildTechnicalFactorStudy(index,documents,exclusions={},{
-  horizons=[1,5,20,60,120,250],minimumBars=200
+  horizons=[1,5,20,60,120,250],minimumBars=200,bootstrapReplicates=500,minBootstrapClusters=20
 }={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||documents||{});
   const byTickerEvents=eventMap(exclusions);
   const featureNames=["rsi14","adx14","diSpread14","cci20","relativeVolume30","distanceSma20Pct","distanceSma50Pct","distanceSma200Pct","atr14Pct","atr10To50","momentum20Pct"];
   const columns={
-    year:[],
+    year:[],tickerId:[],
     features:Object.fromEntries(featureNames.map(name=>[name,[]])),
     returns:Object.fromEntries(horizons.map(h=>[h,[]])),
     exitYears:Object.fromEntries(horizons.map(h=>[h,[]])),
@@ -99,7 +137,8 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
   };
   const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
 
-  for(const ticker of names){
+  for(let tickerId=0;tickerId<names.length;tickerId++){
+    const ticker=names[tickerId];
     const doc=documents?.[ticker];
     if(!doc){audit.missingFiles++;continue;}
     audit.tickerFilesLoaded++;
@@ -137,7 +176,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       };
       const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
       const year=Number(bar.date.slice(0,4));
-      columns.year.push(year);
+      columns.year.push(year);columns.tickerId.push(tickerId);
       for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
       for(const h of horizons){
         const endIndex=i+h;
@@ -170,6 +209,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       for(const index of split.train){const value=featureColumn[index];if(finite(value))trainValues.push(value);}
       const cuts=[.2,.4,.6,.8].map(q=>quantile(trainValues,q));
       const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
+      const bootstrap=(indices,setCode)=>clusterBootstrap(indices,featureColumn,returnColumn,cuts,columns.tickerId,{replicates:bootstrapReplicates,minClusters:minBootstrapClusters,seed:(2166136261^(horizon*16777619)^(featureNames.indexOf(featureName)*374761393)^setCode)>>>0});
       const annual={};
       for(const year of [2024,2025,2026])annual[year]=summarize(split.annual[year]);
       results.push({
@@ -180,6 +220,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         holdout:summarize(split.holdout),
         holdoutNonOverlapping:summarize(split.holdoutNonOverlap),
         holdoutEventQuarantined:summarize(split.holdoutEventQuarantined),
+        holdoutTickerClusterBootstrap:bootstrap(split.holdout,1),
+        holdoutNonOverlappingTickerClusterBootstrap:bootstrap(split.holdoutNonOverlap,2),
+        holdoutEventQuarantinedTickerClusterBootstrap:bootstrap(split.holdoutEventQuarantined,3),
         holdoutAnnual:annual
       });
     }
@@ -190,7 +233,10 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       trainingRank:i+1,feature:r.feature,trainingSpreadPct:r.training.topMinusBottomMeanPct,
       validationSpreadPct:r.validation.topMinusBottomMeanPct,holdoutSpreadPct:r.holdout.topMinusBottomMeanPct,
       holdoutNonOverlappingSpreadPct:r.holdoutNonOverlapping.topMinusBottomMeanPct,
-      holdoutEventQuarantinedSpreadPct:r.holdoutEventQuarantined.topMinusBottomMeanPct
+      holdoutEventQuarantinedSpreadPct:r.holdoutEventQuarantined.topMinusBottomMeanPct,
+      holdoutClusterCiLowerPct:r.holdoutTickerClusterBootstrap.ci95LowerPct,
+      holdoutClusterCiUpperPct:r.holdoutTickerClusterBootstrap.ci95UpperPct,
+      holdoutClusterProbabilityPositivePct:r.holdoutTickerClusterBootstrap.probabilityPositivePct
     }));
   }
   return {
@@ -203,6 +249,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       partitions:{development:"signal years 2019-2022; labels must end by 2022-12-31",validation:"signal year 2023; labels must end by 2023-12-31",holdout:"signal years 2024-2026; labels must end by 2026-12-31"},
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
+      bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
@@ -217,6 +264,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       "Outcomes are close-to-close descriptive returns over ticker-traded bars, not executable strategy returns.",
       "No brokerage, slippage, market impact or liquidity execution costs are included.",
       "Factor rankings are discovery diagnostics; no multiple-testing correction or independent second holdout is applied.",
+      "Ticker-cluster bootstrap is not date-clustered and does not fully remove common-market or serial dependence.",
       "Event quarantines are sensitivity controls, not official corporate-action adjustments.",
       "A positive factor spread does not authorize a BUY decision or establish a profitable strategy."
     ]
