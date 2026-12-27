@@ -18,7 +18,7 @@ const QUALITY_FLAGS = new Set([
   "net_profit_includes_non_controlling_interest"
 ]);
 const ID = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = /^\\d{4}-\\d{2}-\\d{2}$/;
 
 function validDate(value) {
   if (!ISO.test(String(value || ""))) return false;
@@ -32,7 +32,7 @@ export function validateStatement(doc) {
   for (const key of REQUIRED) if (!(key in doc)) errors.push("missing_" + key);
   if (doc.schema_version !== 1) errors.push("unsupported_schema_version");
   if (!doc.source || typeof doc.source.id !== "string" || !doc.source.id.trim()) errors.push("invalid_source_id");
-  if (!doc.source || typeof doc.source.url !== "string" || !/^https?:\/\//.test(doc.source.url)) errors.push("invalid_source_url");
+  if (!doc.source || typeof doc.source.url !== "string" || !/^https?:\\/\\//.test(doc.source.url)) errors.push("invalid_source_url");
   if (!doc.source || !validDate(String(doc.source.retrieved_at || "").slice(0,10))) errors.push("invalid_source_retrieved_at");
   if (!doc.issuer || typeof doc.issuer.name !== "string" || !doc.issuer.name.trim()) errors.push("invalid_issuer_name");
   if (!doc.instrument || typeof doc.instrument.source_ticker !== "string" || !ID.test(doc.instrument.source_ticker)) errors.push("invalid_source_ticker");
@@ -76,6 +76,14 @@ export function validateStatement(doc) {
     else {
       const allowedProfileKeys = new Set(["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code","adjustment_codes","working_capital_codes","post_operating_deduction_codes"]);
       for (const key of Object.keys(profile)) if (!allowedProfileKeys.has(key)) errors.push("unknown_operating_cash_profile_key:" + key);
+
+      // An issuer-specific profile must define both arithmetic bridges explicitly.
+      // Empty arrays would otherwise turn a real reconciliation into a subtotal-only tautology.
+      for (const key of ["profit_before_tax_code","subtotal_code","net_operating_cash_code","adjustment_codes","working_capital_codes"]) {
+        if (!(key in profile)) errors.push("missing_operating_cash_profile_field:" + key);
+      }
+      if (Object.keys(profile).length === 0) errors.push("empty_operating_cash_reconciliation_profile");
+
       for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
         if (profile[key] !== undefined && (typeof profile[key] !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key]))) errors.push("invalid_operating_cash_profile_code:" + key);
       }
@@ -83,6 +91,7 @@ export function validateStatement(doc) {
         if (profile[key] !== undefined) {
           if (!Array.isArray(profile[key])) errors.push("invalid_operating_cash_profile_list:" + key);
           else {
+            if (["adjustment_codes","working_capital_codes"].includes(key) && profile[key].length === 0) errors.push("empty_operating_cash_profile_list:" + key);
             const seenCodes = new Set();
             for (const code of profile[key]) {
               if (typeof code !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(code)) errors.push("invalid_operating_cash_profile_item:" + key);
@@ -106,17 +115,11 @@ export function validateStatement(doc) {
     const profile = doc.operating_cash_reconciliation;
     for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
       const code = profile[key];
-      if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
-        errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
-      }
+      if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
     }
     for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) {
-      if (Array.isArray(profile[key])) {
-        for (const code of profile[key]) {
-          if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
-            errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
-          }
-        }
+      if (Array.isArray(profile[key])) for (const code of profile[key]) {
+        if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
       }
     }
   }
