@@ -55,7 +55,6 @@ assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:0}],options),/inv
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],volume:undefined}],options),/invalid volume/);
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:bars[0].high+1}],options),/invalid OHLC range/);
 
-import { evaluateTouchOutcomes } from "./stock-behavioral-fingerprint.mjs";
 const outcomeBars = [
   {date:"2024-01-01",open:100,high:101,low:99,close:100,volume:100},
   {date:"2024-01-02",open:100,high:105,low:98,close:104,volume:100},
