@@ -20,7 +20,7 @@ export function auditFinancialReconciliation(documents,tolerance={absolute:1,rel
    const pbtCode=profile.profit_before_tax_code||"profit_before_tax_and_nci",subtotalCode=profile.subtotal_code||"cash_flow_subtotal_before_working_capital";
    const hasIntermediate=typeof profile.operating_cash_before_deductions_code==="string";
    const operatingCode=profile.operating_cash_before_deductions_code||profile.net_operating_cash_code||"cash_from_operations";
-   const netOperatingCode=profile.net_operating_cash_code||operatingCode,deductions=profile.post_operating_deduction_codes||[];
+   const netOperatingCode=profile.net_operating_cash_code||"cash_from_operations",deductions=profile.post_operating_deduction_codes||[];
    const pbt=v.get(pbtCode)??null,subtotal=v.get(subtotalCode)??null,operatingCash=v.get(operatingCode)??null,netOperatingCash=v.get(netOperatingCode)??null;
    const adjustmentExpected=pbt!==null&&allAvailable(adjustmentCodes)?pbt+sumCodes(adjustmentCodes):null;
    checks.push(check("operating_cash_pre_working_capital_reconciliation",subtotal,adjustmentExpected,[pbtCode,...adjustmentCodes,subtotalCode],tolerance));
@@ -28,6 +28,7 @@ export function auditFinancialReconciliation(documents,tolerance={absolute:1,rel
     const workingExpected=subtotal!==null&&allAvailable(workingCapitalCodes)?subtotal+sumCodes(workingCapitalCodes):null;
     checks.push(check("operating_cash_working_capital_reconciliation",operatingCash,workingExpected,[subtotalCode,...workingCapitalCodes,operatingCode],tolerance));
     if(deductions.length)checks.push(check("operating_cash_post_subtotal_deductions_reconciliation",netOperatingCash,operatingCash!==null&&allAvailable(deductions)?operatingCash+sumCodes(deductions):null,[operatingCode,...deductions,netOperatingCode],tolerance));
+    else if(netOperatingCode!==operatingCode)checks.push(check("operating_cash_post_subtotal_deductions_reconciliation",netOperatingCash,operatingCash,[operatingCode,netOperatingCode],tolerance));
    }else if(deductions.length){
     const finalCodes=[...workingCapitalCodes,...deductions],finalExpected=subtotal!==null&&allAvailable(finalCodes)?subtotal+sumCodes(finalCodes):null;
     checks.push(check("operating_cash_working_capital_and_post_deductions_reconciliation",netOperatingCash,finalExpected,[subtotalCode,...finalCodes,netOperatingCode],tolerance));
