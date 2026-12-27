@@ -12,8 +12,7 @@ const DATA_FILES = {
   backtest: "./data/backtest-results.json",
   dataQuality: "./data/reference/market-data-quality.json",
   researchExclusions: "./data/reference/research-exclusion-events.json",
-  auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
-  financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json"
+  auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -116,7 +115,6 @@ function fundamentals(){
  }));
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
- const reconciliationLabels={balance_sheet_equation:"معادلة الميزانية",cash_flow_cash_bridge:"مطابقة رصيد النقدية",operating_cash_pre_working_capital_reconciliation:"التدفق التشغيلي قبل رأس المال العامل",operating_cash_working_capital_reconciliation:"تسوية رأس المال العامل",operating_cash_post_subtotal_deductions_reconciliation:"الخصومات بعد التدفق التشغيلي",operating_cash_working_capital_and_post_deductions_reconciliation:"تسوية رأس المال العامل والخصومات"};
  const allRecords=Object.values(state.data.auditedMetrics?.records||{});
  const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
  const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
@@ -127,23 +125,9 @@ function fundamentals(){
    const compare=item.comparability_warning?'<small class="audited-comparability">مقارنة سنوية محدودة</small>':"";
    return '<div class="audited-financial-metric"><span>'+esc(labels[item.code]||item.code)+'</span><b>'+value+'</b>'+warnings+compare+'</div>';
   }).join("");
-  const reconciliation=state.data.financialReconciliation?.records?.[record.ticker];
-  const reconciliationRows=(reconciliation?.checks||[]).map(item=>{
-   const statusText=item.status==="pass"?"متطابق":item.status==="review"?"يحتاج مراجعة":"غير متاح";
-   const statusClass=item.status==="pass"?"positive":item.status==="review"?"negative":"neutral";
-   const detail=item.status==="unavailable"?(item.reason||"القيم المصدرية المطلوبة غير متاحة"):"الفرق: "+fmt(item.difference_base_currency,2)+" "+esc(record.currency)+" · الحد: "+fmt(item.allowed_difference_base_currency,2)+" "+esc(record.currency);
-   const required=item.required?" · فحص إلزامي":"";
-   const inputs=Array.isArray(item.inputs)&&item.inputs.length?'<small class="muted">البنود: '+esc(item.inputs.join("، "))+"</small>":"";
-   return '<div class="metric-row"><span>'+esc(reconciliationLabels[item.code]||item.code)+required+'</span><strong class="'+statusClass+'">'+statusText+'</strong></div><small class="muted">'+detail+'</small>'+inputs;
-  }).join("");
-  const reconciliationStatus=reconciliation?.status==="pass"?"مطابق حسابيًا":reconciliation?.status==="pass_with_unavailable"?"مطابق للفحوص المتاحة":reconciliation?.status==="review_required"?"يحتاج مراجعة":reconciliation?.status==="invalid"?"تعذر اعتماد الفحص":"غير متاح";
-  const reconciliationTone=reconciliation?.status==="pass"?"teal":reconciliation?.status==="pass_with_unavailable"?"":"warn";
-  const reconciliationPanel=reconciliation
-   ? '<div class="note-box '+(reconciliation.status==="review_required"||reconciliation.status==="invalid"?"warn":"") +'" style="margin-top:12px"><div class="metric-row"><b>مطابقة القوائم محاسبيًا</b><span class="tag '+reconciliationTone+'">'+reconciliationStatus+'</span></div><small class="muted">ناجح: '+fmt(reconciliation.counts?.pass,0)+' · مراجعة: '+fmt(reconciliation.counts?.review,0)+' · غير متاح: '+fmt(reconciliation.counts?.unavailable,0)+' · غير متاح إلزامي: '+fmt(reconciliation.required_unavailable,0)+'</small><details style="margin-top:8px"><summary>تفاصيل اختبارات المطابقة ('+fmt(reconciliation.checks?.length,0)+')</summary><div class="metric-list" style="margin-top:8px">'+reconciliationRows+'</div></details></div>'
-   : '<div class="note-box warn" style="margin-top:12px">تقرير المطابقة المحاسبية غير متاح في هذه النسخة. لا يعني ذلك أن القوائم غير متطابقة.</div>';
   const basisLabel=record.reporting_basis==="consolidated"?"قوائم مجمعة":record.reporting_basis==="standalone"?"قوائم منفردة":"أساس عرض غير محدد";
   const unitLabel=record.unit_scale===1?"جنيه":record.unit_scale===1000?"ألف جنيه":record.unit_scale===1000000?"مليون جنيه":"وحدة × "+record.unit_scale;
-  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div>'+reconciliationPanel+'<div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
+  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div><div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
  }).join("");
  const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
  return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+

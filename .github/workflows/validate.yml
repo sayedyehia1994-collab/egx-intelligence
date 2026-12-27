@@ -228,6 +228,12 @@ jobs:
         run: node scripts/build-financial-reconciliation-index.mjs --out /tmp/financial-reconciliation-index.json
       - name: Test financial reconciliation dashboard data
         run: node scripts/test-financial-reconciliation-index.mjs
+      - name: Upload financial reconciliation dashboard index
+        uses: actions/upload-artifact@v4
+        with:
+          name: financial-reconciliation-dashboard-index
+          path: /tmp/financial-reconciliation-index.json
+          if-no-files-found: error
       - name: Validate source-grounded Egytrans 2025 consolidated statements
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-validation.json
       - name: Test Egytrans source-grounded financial sample

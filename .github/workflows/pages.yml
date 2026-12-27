@@ -28,8 +28,6 @@ jobs:
           path: legacy-data
       - name: Build live per-ticker historical data quality gate
         run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out data/reference/market-data-quality.json
-      - name: Build source-grounded financial reconciliation dashboard data
-        run: node scripts/build-financial-reconciliation-index.mjs --out data/financial-statements/derived/financial-reconciliation-index.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
