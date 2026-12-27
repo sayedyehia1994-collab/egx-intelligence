@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -21,6 +22,14 @@ assert.equal(r.groups[0].checks[0].allowed_difference,0.001);
 assert.equal(r.groups[0].checks[0].difference_base_currency,-500);
 assert.equal(r.groups[0].checks[0].allowed_difference_base_currency,1);
 assert.equal(r.groups[0].tolerance_applied.absolute_base_currency,1);
+const scaledBoundary=bs(150,90,60.001);scaledBoundary.unit_scale=1000;
+const scaledBoundaryReport=auditFinancialReconciliation([scaledBoundary]);
+assert.equal(scaledBoundaryReport.groups[0].checks[0].status,"pass");
+assert.ok(Math.abs(scaledBoundaryReport.groups[0].checks[0].difference_base_currency)<=1.000000000001);
+const scaledAboveBoundary=bs(150,90,60.0011);scaledAboveBoundary.unit_scale=1000;
+assert.equal(auditFinancialReconciliation([scaledAboveBoundary]).groups[0].checks[0].status,"review");
+const baseBoundary=bs(150000,90000,60001);
+assert.equal(auditFinancialReconciliation([baseBoundary]).groups[0].checks[0].status,"pass");
 const explicitScaledOverride=auditFinancialReconciliation([scaledBalance],{absolute:0.5,relative:0});
 assert.equal(explicitScaledOverride.tolerance_unit,"source_units");
 assert.equal(explicitScaledOverride.groups[0].checks[0].status,"pass");
@@ -138,10 +147,10 @@ assert.equal(ordinaryPartialStatement.required_unavailable,0);
  try {
    const cliInput=path.join(cliDir,"statement.json");
    fs.writeFileSync(cliInput,JSON.stringify(profileWithMissingSourceValue));
-   const requiredCli=spawnSync(process.execPath,[new URL("./audit-financial-reconciliation.mjs",import.meta.url).pathname,"--input",cliInput],{encoding:"utf8"});
+   const requiredCli=spawnSync(process.execPath,[fileURLToPath(new URL("./audit-financial-reconciliation.mjs",import.meta.url)),"--input",cliInput],{encoding:"utf8"});
    assert.equal(requiredCli.status,1,requiredCli.stderr||requiredCli.stdout);
    fs.writeFileSync(cliInput,JSON.stringify(cf(20,null,35)));
-   const ordinaryCli=spawnSync(process.execPath,[new URL("./audit-financial-reconciliation.mjs",import.meta.url).pathname,"--input",cliInput],{encoding:"utf8"});
+   const ordinaryCli=spawnSync(process.execPath,[fileURLToPath(new URL("./audit-financial-reconciliation.mjs",import.meta.url)),"--input",cliInput],{encoding:"utf8"});
    assert.equal(ordinaryCli.status,0,ordinaryCli.stderr||ordinaryCli.stdout);
  } finally {
    fs.rmSync(cliDir,{recursive:true,force:true});
