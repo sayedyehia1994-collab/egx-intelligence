@@ -286,6 +286,10 @@ export function splitChronologicalEvents(bars, events, {
   if (developmentEnd < 1 || validationEnd <= developmentEnd || validationEnd >= bars.length) {
     throw new Error("bar history is too short for the requested chronological partitions");
   }
+  if (developmentEnd + embargoBars >= validationEnd ||
+      validationEnd + embargoBars >= bars.length) {
+    throw new Error("embargo leaves no usable validation or holdout partition");
+  }
   const definitions = [
     { name: "development", startIndex: 0, endIndex: developmentEnd, embargoStart: 0 },
     { name: "validation", startIndex: developmentEnd + embargoBars, endIndex: validationEnd, embargoStart: developmentEnd },
