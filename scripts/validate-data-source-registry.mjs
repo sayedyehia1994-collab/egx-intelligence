@@ -31,7 +31,7 @@ export function validateSourceRegistry(registry) {
   const free = registry.free_only_policy;
   if (!free || free.no_paid_calls !== true ||
       free.no_automated_ingestion_without_explicit_data_rights !== true ||
-      !/\\bEGP\\s+0(?:\\s|$|[;,])/.test(free.user_budget || "")) {
+      !/\bEGP\s+0(?:\s|$|[;,])/.test(free.user_budget || "")) {
     errors.push("free_only_policy must enforce EGP 0, no paid calls and explicit data rights");
   }
 
