@@ -66,7 +66,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
-const LOOKBACK_QUALITY_GATES={core20MaxCalendarSpanDays:45,core20MaxInterbarGapDays:10,sma200MaxCalendarSpanDays:365,sma200MaxInterbarGapDays:10};
+export const LOOKBACK_QUALITY_GATES={core20MaxCalendarSpanDays:45,core20MaxInterbarGapDays:10,sma200MaxCalendarSpanDays:365,sma200MaxInterbarGapDays:10};
 function lookbackQualityReasons(row,gates=LOOKBACK_QUALITY_GATES){
  const q=row.lookbackQuality,reasons=[];
  if(q.core20BarWindow.calendarSpanDays>gates.core20MaxCalendarSpanDays)reasons.push("core20_calendar_span");
@@ -75,7 +75,7 @@ function lookbackQualityReasons(row,gates=LOOKBACK_QUALITY_GATES){
  if(q.sma200BarWindow.maxInterbarGapDays>gates.sma200MaxInterbarGapDays)reasons.push("sma200_interbar_gap");
  return reasons;
 }
-function summarizeQualityGate(rows,gates){
+export function filterLookbackQualityRows(rows,gates=LOOKBACK_QUALITY_GATES){
  const reasonsByRow=rows.map(row=>({row,reasons:lookbackQualityReasons(row,gates)}));
  const eligible=reasonsByRow.filter(x=>x.reasons.length===0).map(x=>x.row);
  const reasonCounts={core20_calendar_span:0,core20_interbar_gap:0,sma200_calendar_span:0,sma200_interbar_gap:0};
@@ -99,7 +99,7 @@ export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
  const factors=featureNames.map(name=>evaluateFeature(train,validation,diagnostic,name,diagnosticNonOverlap));
  const baseline={training:stats(train),validation:stats(validation),previouslyViewedDiagnostic:stats(diagnostic),previouslyViewedDiagnosticNonOverlapping:stats(diagnosticNonOverlap)};
  const ranking=rankFactors(factors);
- const qualityAudit=summarizeQualityGate(rows,LOOKBACK_QUALITY_GATES),qualityRows=qualityAudit.eligibleRows;
+ const qualityAudit=filterLookbackQualityRows(rows,LOOKBACK_QUALITY_GATES),qualityRows=qualityAudit.eligibleRows;
  const qTrain=qualityRows.filter(x=>x.year>=2019&&x.year<=2022),qValidation=qualityRows.filter(x=>x.year===2023),qDiagnostic=qualityRows.filter(x=>x.year>=2024&&x.year<=2026);
  const qDiagnosticNonOverlap=qDiagnostic.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
  const qualityFactors=featureNames.map(name=>evaluateFeature(qTrain,qValidation,qDiagnostic,name,qDiagnosticNonOverlap));
