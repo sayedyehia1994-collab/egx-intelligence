@@ -258,3 +258,27 @@ This is an evidence-led classification pass for the largest archive gaps and sta
 5. Continue to label the archive as mixed/unknown provenance and raw-versus-adjusted basis. These issuer/status findings do not clear data rights, corporate-action basis, or migration eligibility.
 
 **Conclusion:** this pass explains part of the ticker-tail risk: SNFI, EITP and WATP all have documented OTC activity in EGX's November 2026 Annex 9. EITP's appearance under the subsection “Listed Securities (continued)” is within the OTC annex and must not be mistaken for main-board trading. RMTV has a secondary-reported 2021 delisting that aligns with its short archive tail. MEGM, ICLE and NDRL appear in EGX's Most Active Board, while SPHT appears in the Medium Activity Board, despite gaps in the legacy archive. None of these findings proves that missing archive rows are exchange no-trade sessions. No price data was changed, no ticker was excluded, and no data was migrated.
+
+
+### Second low-coverage ticker identity and OTC pass (27 December 2026)
+
+A follow-up against the EGX November 2026 monthly report and the current EGX issuer pages adds several explanations and identity cautions for the nine archive files with fewer than 20 rows. The report's Annex (9) is explicitly titled **OTC Orders**; its continuation table remains part of that annex. These records establish OTC activity, not continuous main-board price coverage and not completeness of the legacy chart archive.
+
+**Direct EGX monthly-report matches in November 2026:**
+
+| Archive short-series candidate | EGX identifier / issuer in report | November Annex (9) evidence | Disposition |
+|---|---|---|---|
+| EGS30AJ1C016-EGP (5 rows) | EGS30AJ1C016 — International Dry Ice Company-Difco 2 | 94 trades; 5,414 shares | Confirmed OTC activity. Do not interpret five archive bars as no trading or as complete OTC history. |
+| EGS48271C018-EGP (5 rows) | EGS48271C018 — Egypt - South Africa for Communication | 121 trades; 2,246,213 shares | Confirmed OTC activity. Preserve separately from any main-board daily-series assumptions. |
+| EGS659O1C015 (5 rows; archive key spelling to be checked) | EGS65901C015 — Misr Kuwait Investment & Trading Co. | 84 trades; 181,945 shares | The EGX report records OTC activity. Verify the exact archive key/ISIN characters before creating an instrument crosswalk; do not normalize a possible 0/O discrepancy by guesswork. |
+| LKGP (5 rows) | EGS69071C016 — The Holding Company for Financial Investments (Lakah Group) | 665 trades; 3,247,844 shares | Confirmed OTC activity. Its short archive series is not evidence that the issuer had no transactions. |
+
+The report places these entries under Annex (9), OTC Orders; the “Listed Securities (continued)” subheading above the latter rows does not move them into the main listed-market section. The same report records the earlier confirmed OTC observations for SNFI, EITP and WATP. See the EGX November 2026 report: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en (Annex 9, especially the OTC table and its continuation).
+
+**New listing and identifier-history cautions:**
+
+- **MLIC — Misr Life Insurance:** EGX's trading-debut announcement records the start of trading on 3 December 2026, and the company-categories page includes ISIN EGS632D1C010. The legacy archive has 16 rows through 24 December 2026. That short history is consistent with a newly listed security and should not be labelled a historical data gap or delisting. It still requires exact first-session/date coverage reconciliation before any completeness claim. EGX announcement: https://beta.egx.com.eg/en/news/299076 ; EGX company categories: https://beta.egx.com.eg/en/listed/company-categories.
+- **AIH — Arabia Investments Holding:** the legacy archive has a five-row file under AIH, while a reproduced EGX listing-committee notice says the holding company's ticker was changed to AIHC effective 10 August 2025 after a demerger; EGX's current listed-stocks page displays AIHC. Treat this as a ticker-history / corporate-reorganisation identity issue, not a five-row issuer history. Do not join AIH, AIHC or the separately listed AIDC series without a dated EGX security-master crosswalk and continuity decision. Reproduced notice: https://www.sigma-cap.com/main/news_page_exact_ar?newsId=45690464 ; current EGX listed stocks: https://beta.egx.com.eg/en/listed/stocks.
+- **EGS3I0S1C019 — Future Care for Medical Industries (FCMI):** the EGX company-categories page identifies this ISIN and issuer. The legacy archive has five rows. The available category/disclosure evidence does not establish the cause of the short history or the completeness of the archived series. Keep it unresolved; do not infer delisting, suspension, or no-trade dates.
+
+**Research consequence:** short-series triage now distinguishes (1) new listing (MLIC), (2) confirmed OTC activity (Difco 2, Egypt-South Africa Communications, Misr Kuwait Investment & Trading, Lakah Group, plus SNFI/EITP/WATP), (3) a likely ticker-history/reorganisation issue requiring a formal crosswalk (AIH/AIHC), and (4) unresolved low-coverage history (Future Care). OTC trades may coexist with missing main-board daily bars. None of these findings authorizes filling missing bars, joining ambiguous ticker histories, excluding an issuer from the universe, or treating the archive as a complete EGX record. No price data was changed and no data was migrated.
