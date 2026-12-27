@@ -320,3 +320,29 @@ The validation workflow for the exact PR head `9d35c1ebd92b77e7394d2d689c1514d79
 4. Keep raw OHLCV, ticker aliases, listing-status event data and trade gates unchanged until primary notices and effective dates are verified.
 
 No production code, raw market data, aliases, status events or trade eligibility were changed by this follow-up.
+
+
+## EPPK / BIDI chronology refinement — 2026-12-27
+
+This addendum records additional dated announcement entries found after the previous follow-up. The announcement archives below reproduce EGX / FRA notices and issuer releases; where the original EGX-hosted notice or attachment was not directly retrieved, the provenance remains secondary.
+
+### EPPK chronology (do not collapse into a delisting flag)
+
+- **7 Sep 2026:** the announcement archive records that trading was to resume from 10:50 AM on the same session following an FRA release. This is a resumption event, not evidence of permanent reinstatement or of uninterrupted trading afterward: https://english.mubasher.info/markets/EGX/stocks/EPPK/announcements
+- **7 Sep 2026 committee / 8 Sep publication:** a reproduced Listing Committee decision records an EGP 25,000 penalty for violation of Article 34 of the Listing Rules: https://eac-finance.com/en/news-en/?egid_news_page=230
+- **22 Sep 2026 committee / 23 Sep publication:** a further reproduced decision records an EGP 20,000 penalty for violation of Article 46 and an additional period to provide financial statements: https://eac-finance.com/en/news-en/?egid_news_page=202
+- **11 Nov 2026 committee / 12 Nov publication:** Article 53 compliance warning and possible referral for a decision to proceed with delisting procedures if the company failed to comply: https://eac-finance.com/en/news-en/?egid_news_page=93
+- **26 Nov 2026:** Mubasher's announcement archive lists a company release concerning a settlement contract with QNB: https://english.mubasher.info/markets/EGX/stocks/EPPK/announcements
+- **9 Dec 2026:** the same archive lists a company update concerning a lawsuit; separately, Al Manassa reported the settlement of QNB debt and that trading remained suspended pending an official EGX announcement and required disclosures: https://english.mubasher.info/markets/EGX/stocks/EPPK/announcements and https://manassa.news/en/news/35415
+
+**Determination:** available records show multiple distinct legal, disclosure, listing-compliance and trading-status events. They do not establish a final mandatory delisting. The September resumption does not prove current trading; the December reported suspension does not by itself prove formal delisting. Require the original EGX/FRA notices and exact effective sessions before modeling the sequence.
+
+### BIDI chronology refinement
+
+- The reproduced 3 December notice records the 2 December Listing Committee decision imposing an EGP 40,000 penalty for Article 46 financial-statement filing violations and granting an additional period: https://eac-finance.com/en/news-en/?egid_news_page=39
+- The reproduced 16 December notice records a further EGP 40,000 penalty and an additional 15-day period: https://eac-finance.com/en/news-en/?egid_news_page=15
+- The issuer announcement archive also contains later 2026 company disclosures and board / investor-relations updates, including 26 November and 2 December items: https://foudalens.com/ar/disclosures/BIDI.CA
+
+**Determination:** ongoing disclosure and listing-rule enforcement do not establish normal daily trading, nor do they prove formal delisting. Preserve the current Inactive Board observation as a dated live-page snapshot only. No historical status transition or delisting event is inferred.
+
+No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
