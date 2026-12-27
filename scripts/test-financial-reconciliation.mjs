@@ -22,6 +22,7 @@ assert.equal(r.groups[0].checks[0].allowed_difference,0.001);
 assert.equal(r.groups[0].checks[0].difference_base_currency,-500);
 assert.equal(r.groups[0].checks[0].allowed_difference_base_currency,1);
 assert.equal(r.groups[0].tolerance_applied.absolute_base_currency,1);
+// Inclusive one-base-unit boundaries must pass in both balance-sheet and cash-bridge arithmetic after unit scaling.
 const scaledBoundary=bs(150,90,60.001);scaledBoundary.unit_scale=1000;
 const scaledBoundaryReport=auditFinancialReconciliation([scaledBoundary]);
 assert.equal(scaledBoundaryReport.groups[0].checks[0].status,"pass");
