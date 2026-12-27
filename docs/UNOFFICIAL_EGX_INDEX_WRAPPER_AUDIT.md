@@ -187,3 +187,27 @@ The corrected artifact [17978276282](https://github.com/sayedyehia1994-collab/eg
 - Largest exact internal gap windows include MISR (528 index slots, 2021-11-15 to 2024-01-14), EITP (443, 2020-07-28 to 2022-05-22), MEGM (424, 2020-08-11 to 2022-04-27), WATP (372, 2020-12-03 to 2022-06-12), and SNFI (351, 2021-07-15 to 2022-12-20).
 
 The builder and regression test passed in both push and pull-request validation up through the artifact upload stage. The overall 108-step workflows were still running when this note was added. These gap windows remain investigation priorities, not proof of missing exchange sessions or trading suspensions. No raw data was changed or copied.
+
+#### Full workflow completion and overlapping-panel consistency check (27 December 2026)
+
+The corrected inventory and all existing research/audit steps completed in both validation events:
+- Push run [52114784191](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52114784191): 109/109 steps passed.
+- Pull-request run [52114788778](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52114788778): 109/109 steps passed.
+- No failed workflow steps were reported in either run.
+
+The completed push run's overlapping-market-data-audit artifact [17978666229](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52114784191) reports:
+- 264 tickers in both the 250-bar ohlc.json panel and full-history chart archive; no ticker-only differences, missing chart files or malformed series.
+- 62,432 shared ticker/date pairs; 334,406 chart-only pairs and zero panel-only pairs.
+- Across those shared pairs, H/L/C each had 62,432 comparable values and zero mismatches; volume had 62,432 comparable values and zero mismatches.
+- The price comparison tolerance is EGP 0.0051; volume tolerance is zero.
+- Open is explicitly excluded as a parity gate because the chart archive stores a previous-close proxy rather than a verified exchange open.
+
+This is a useful internal consistency check between two published datasets, not an independent market-data source validation. Both datasets belong to the same legacy published repository and share unresolved provenance/rights questions. The parity pass must not be interpreted as proof that the underlying historical prices are exchange-authoritative, corporate-action-adjusted correctly, or licensed for redistribution.
+
+#### BIDI invalid historical bar: source evidence and unresolved cause
+
+The archived chart-data/BIDI.json still contains the previously identified row at index 627 / 2021-08-05: proxy open 1.788, high null, low null, close 1.70, volume 207,550. Neighboring archived rows exist on 2021-08-04 and 2021-08-08, so this is a single-row H/L omission in the stored series, not a gap in the shared date index.
+
+The legacy SOURCE.md explains the source chain for the 2026-12-23 session build (exchange close/volume plus scanner high/low), but it does not provide row-level provenance for this 2021 observation. The 250-bar comparison panel is as of 2026-12-24 and does not include this 2021 date, so it cannot independently corroborate or repair the row. No historical correction has been applied. Keep BIDI's row flagged until a dated primary-source record or traceable historical vendor record can establish the missing high/low.
+
+The full workflow is green, but archive migration remains ineligible: the repository has no declared license, row-level historical provenance is absent, and raw-versus-adjusted price basis remains unknown. No archive files were copied or modified.
