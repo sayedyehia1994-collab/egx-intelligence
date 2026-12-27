@@ -21,6 +21,8 @@ https://beta.egx.com.eg/en/market/indices/methodology?index=EGX30_TR
 - The overview describes it as a **total-return index**, combining capital performance and reinvested income using declared dividends.
 - It includes the top 30 companies by liquidity and activity, weighted by adjusted free-float market capitalization.
 
+- A fresh check of EGX's official overview on 27 December 2026 again states that the index includes the **top 30 companies**. The linked constituents page's text-rendered view currently exposes a search field and reports **0 Constituents**, indicating that the roster is not available in that page snapshot; this is not evidence that the index has zero members. An earlier observation of 31 displayed entries is not reproducible from the current official page and is not accepted as a verified constituent count. Do not infer or hard-code a 31-member universe from that observation.
+
 This is a better benchmark candidate than comparing a portfolio only with cash. It is still a **large-cap index**, not a full-market equal-weighted benchmark for a strategy drawing from all 264 tickers.
 
 ## Third-party publication and data-rights gate
