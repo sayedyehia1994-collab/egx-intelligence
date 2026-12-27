@@ -163,3 +163,56 @@ The MEGM announcement archive identifies `MEGM.CA` and ISIN `EGS3C001C012`, whil
 - **AIH / LKGP:** no authoritative crosswalk added.
 
 No ticker master aliases, listing-status events, archive rows, or trading eligibility fields were changed.
+
+
+## Primary EGX announcement cross-check — 2026-12-27
+
+A further direct check of EGX's own news pages resolves the Reuters-code / ISIN joins for BIDI and EPPK. It also confirms that the archive-status question must remain separate from issuer disclosure activity.
+
+### BIDI — exact code/ISIN bridge confirmed; status is not a delisting
+
+- EGX's 2 December 2026 company announcement identifies **BIDI.CA**, company **El Badr Investment and Development**, and ISIN **EGS3A2Z1C015** on the same official page: https://beta.egx.com.eg/ar/news/298964
+- The same official EGX page records a company disclosure concerning a court case, not a delisting decision.
+- The live EGX classification page previously showed El Badr under the Inactive Board, but its current page extraction is dynamic and no dated historical status record was retrieved in this pass.
+
+**Updated determination:** exact BIDI / EGS3A2Z1C015 identity bridge is now primary-source confirmed. The available evidence supports an inactive-board classification lead, but does not establish a formal delisting or its effective date. Company disclosures can continue while the share's trading classification is inactive; do not equate disclosure activity with normal listed-board trading. No exclusion event is created.
+
+### EPPK — exact code/ISIN bridge confirmed; do not call it delisted
+
+- EGX's 30 November 2026 official announcement identifies **EPPK.CA**, El Ahram Co. for Printing and Packing, and ISIN **EGS360A1C011** on the same page: https://beta.egx.com.eg/ar/news/298881
+- The announcement is a company disclosure concerning a court case. It is not a delisting notice.
+- A separate 12 November 2026 announcement reproduction reports that the Listing Committee required compliance with an earlier decision under Article 53 and warned that failure could lead to resubmission for a delisting-procedure decision. That is a warning / possible future procedure, not evidence that delisting had already taken effect: https://eac-finance.com/en/news-en/?egid_news_page=93
+- The live EGX classification page previously exposed an Inactive Board entry for El Ahram with the same ISIN, but a dated official status timeline has not been retrieved.
+
+**Updated determination:** exact EPPK / EGS360A1C011 identity bridge is now primary-source confirmed. The evidence does not support assigning a delisting effective date. Keep any inactive-board label distinct from formal delisting, and do not create an exclusion event.
+
+### Official EGX live classification cross-check
+
+The current EGX company-categories page was re-read on 27 December 2026: https://beta.egx.com.eg/en/listed/company-categories
+
+Its current extracted Medium Activity Board includes the following exact ISIN/name pairs:
+- El Shams Pyramids for Hotels & Touristic Projects — EGS70H02C014 (SPHT identity corroborated by the separate Reuters-code/ISIN announcement records already cited above).
+- International Company for Leasing (IncoLEASE) — EGS67001C015 (ICLE).
+- Middle East Glass Manufacturing — EGS3C001C012 (MEGM).
+- National Drilling — EGS735N2C012 (NDRL).
+- Misr Life Insurance — EGS632D1C010 (MLIC).
+- Rowad Tourism (Al Rowad) — EGS70281C018.
+
+This is a current-state exchange classification, not a historical point-in-time status series. It supports the current board leads for those exact ISINs, but it must not be backfilled across prior dates or treated as proof that the legacy chart archive is complete. RMTV remains a different instrument (EGS70131C015), not the Rowad Tourism instrument.
+
+### RMTV — delisting evidence strengthened, primary notice still missing
+
+- A secondary instrument/announcement record identifies a **Final Mandatory De-listing** for Rowad Misr Tourism Investment on 22 December 2021 and a later May 2022 notice referring to continued dealing through the automated order-acceptance system: https://www.decypha.com/en/stock-overview/public/----Rowad-Misr-Tourism-Investment---690
+- The record identifies RMTV / ISIN EGS70131C015, which is distinct from Rowad Tourism (Al Rowad) / EGS70281C018.
+- The original dated EGX delisting notice has still not been independently retrieved from the exchange.
+
+**Updated determination:** RMTV's exact identity is established, and secondary evidence strongly indicates final mandatory delisting in December 2021 followed by a separate order-acceptance regime. Do not treat this as a verified primary-source event for automated exclusions until the original EGX notice and effective session are obtained. Do not alias it to Rowad Tourism.
+
+### Revised next steps
+
+1. Retrieve the original EGX notices and dated board-status records for BIDI and EPPK, including any later change from inactive-board status.
+2. Retrieve the original EGX final mandatory-delisting notice for RMTV and verify the effective session and subsequent OTC / order-acceptance regime.
+3. Preserve the current EGX classification snapshot with retrieval timestamp and exact ISINs; do not infer historical status from it.
+4. Reconcile all seven short-coverage series against official activity by exact instrument and venue before considering any data-quality or status changes.
+
+No ticker master aliases, listing-status events, raw archive rows, or trade-eligibility flags were changed by this research addendum.
