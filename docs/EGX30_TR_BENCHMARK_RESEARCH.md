@@ -1,0 +1,46 @@
+# EGX30-TR: official benchmark-source assessment
+
+**Review date:** 2026-12-27  
+**Status:** source identified; full-series ingestion, validation and usage rights not yet approved.
+
+## Why this matters
+
+The portfolio simulation currently has no validated index total-return series in its supplied inputs, so it correctly makes no outperformance claim. The Egyptian Exchange publishes an official **EGX30-TR** index history page, which appears suitable as a dividend-inclusive benchmark candidate for large-cap strategy comparisons.
+
+Official history page:
+https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR
+
+Official methodology page:
+https://beta.egx.com.eg/en/market/indices/methodology?index=EGX30_TR
+
+## Verified public-page facts
+
+- The EGX page identifies the index as **EGX30-TR**.
+- The since-inception view reports **4,331 records across 87 pages**, with 50 rows per page at the time reviewed.
+- The index overview says EGX launched EGX30-TR on **22 August 2019**, with a base date of **1 February 2009** and a base value of 1,000.
+- The overview describes it as a **total-return index**, combining capital performance and reinvested income using declared dividends.
+- It includes the top 30 companies by liquidity and activity, weighted by adjusted free-float market capitalization.
+
+This is a better benchmark candidate than comparing a portfolio only with cash. It is still a **large-cap index**, not a full-market equal-weighted benchmark for a strategy drawing from all 264 tickers.
+
+## What has not yet been verified
+
+- The full Excel export has not yet been downloaded or parsed.
+- The 4,331-record page count and complete historical date range have not yet been independently reproduced from the exported file.
+- No date-by-date reconciliation against EGX monthly reports has been completed.
+- Missing-session behavior, duplicate dates, OHLC consistency, restatements and any index methodology transitions have not been tested.
+- The page footer says all rights reserved; no permission for automated extraction, storage, public display or commercial redistribution has been established.
+
+## Acceptance path
+
+1. Obtain the full official Excel export from the EGX page, or identify a documented official endpoint.
+2. Store the untouched source file with retrieval timestamp, URL, byte size and SHA-256.
+3. Parse dates and OHLC values without synthesizing missing sessions.
+4. Validate chronology, duplicates, missing EGX sessions, OHLC consistency and the reported row count.
+5. Reconcile a sample of dates and levels against official EGX monthly reports and methodology documentation.
+6. Align portfolio returns and benchmark total returns over identical validation dates; explicitly handle dividends and cash distributions so the portfolio and index are compared on compatible bases.
+7. Keep the benchmark marked research-only until EGX confirms the intended data-use and redistribution rights.
+
+## Decision
+
+Register EGX30-TR as an **official benchmark candidate**, not as an already ingested or validated series. Do not change prior portfolio reports to claim benchmark outperformance. The current no-outperformance-claim limitation remains until the complete export passes the checks above.
