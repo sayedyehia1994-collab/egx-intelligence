@@ -286,3 +286,37 @@ The legacy archive was inspected read-only in the separate historical repository
 - MEGM, NDRL, SPHT and ICLE: low counts or long gaps may reflect source selection, feed omissions, market regime or trading frequency. Do not convert missing bars into zero-volume bars, forward-fill, or infer suspension/delisting without official evidence.
 - This reconciliation establishes what is present in the legacy archive, not the completeness or licensing of that feed. The archive remains a research input only; it is not promoted into the production repository.
 
+
+
+## Latest CI and issuer-status follow-up — 2026-12-27
+
+### Current-head validation
+
+The validation workflow for the exact PR head `9d35c1ebd92b77e7394d2d689c1514d797126de8` (Run 586: https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52120413413) has now completed successfully. Its validation job completed with conclusion `success`; all listed validation steps, including market-data quality, research diagnostics, financial statement contracts and source-grounded accounting samples, completed successfully. Earlier runs 584 and 585 also completed successfully. This is CI evidence for the repository contracts and research jobs, not evidence that the legacy price archive is complete or that the research strategies are investment-validated.
+
+### BIDI — continued EGX issuer notices, but no proven status transition
+
+- EGX's live company-categories page, re-read on 27 December 2026, currently places El Badr Investment and Development BID (ISIN `EGS3A2Z1C015`) in the Inactive Board. The page is dynamic and is not an effective-dated status history: https://beta.egx.com.eg/en/listed/company-categories
+- A market-announcement reproduction dated 3 December 2026 records a Listing Committee decision imposing an EGP 40,000 financial penalty for financial-statement filing violations, with a further reporting deadline: https://eac-finance.com/en/news-en/?egid_news_page=39
+- A further 16 December 2026 reproduction records another EGP 40,000 penalty and an additional 15-day period for filing the 30 September 2026 quarterly statements: https://eac-finance.com/en/news-en/?egid_news_page=15
+- These notices confirm continuing listing-rule oversight and issuer reporting obligations, but they do not establish a delisting decision, the effective date of an Inactive Board transition, or normal listed-board trading.
+
+**Determination:** keep BIDI's exact Reuters-code/ISIN identity bridge, preserve the current Inactive Board observation with retrieval date, and do not create a delisting event or infer the reason/date of the last archived price bar.
+
+### EPPK — Article 53 warning, trading resumption, and later suspension are separate events
+
+- A reproduced Listing Committee notice dated 12 November 2026 states that the company was required to comply with an earlier Listing Committee resolution under Article 53 and respond to EGX inquiries; failure could lead to the company's case being resubmitted for a decision to proceed with delisting procedures. This is a warning and possible future procedure, not a final delisting: https://eac-finance.com/en/news-en/?egid_news_page=93
+- Mubasher's announcement archive records a resumption of trading on 7 September 2026 following an FRA release, with trading to resume from 10:50 AM that session: https://english.mubasher.info/markets/EGX/stocks/EPPK/announcements
+- A report published 9 December 2026 states that EGX, the Ministry of Investment and FRA intervened to settle the company's QNB debt and halt bankruptcy proceedings, but that trading remained suspended pending an official EGX announcement on the settlement developments and required disclosures: https://manassa.news/en/news/35415
+- The official EGX page continues to identify EPPK.CA with ISIN `EGS360A1C011` in its 30 November 2026 issuer disclosure: https://beta.egx.com.eg/ar/news/298881
+
+**Determination:** the evidence supports a sequence of distinct regulatory and trading events (Article 53 compliance warning, a September resumption, and a later reported suspension pending disclosure). It does not establish a final delisting or a definitive effective date for the current inactive-board classification. Do not collapse these into one delisting event. Retrieve the underlying dated EGX/FRA notices and attachments before changing any status timeline or exclusion logic.
+
+### Required next evidence
+
+1. Obtain the underlying EGX/FRA source documents for EPPK's 7 September resumption and subsequent suspension, including effective session/time and reason.
+2. Obtain a dated EGX board-status history for BIDI and EPPK; current Inactive Board membership alone is insufficient.
+3. For BIDI, retrieve any notice that defines when and why its market classification changed, and distinguish inactive-board status from formal delisting.
+4. Keep raw OHLCV, ticker aliases, listing-status event data and trade gates unchanged until primary notices and effective dates are verified.
+
+No production code, raw market data, aliases, status events or trade eligibility were changed by this follow-up.
