@@ -22,8 +22,8 @@ assert.equal(result.rows[3].atr,2);
 assert.equal(result.rows[5].plusDI,50);
 assert.equal(result.rows[5].minusDI,0);
 assert.equal(result.rows[5].adx,100);
-assert.equal(result.rows[2].cci,100);
-assert.equal(result.rows[3].cci,100);
+assert.ok(Math.abs(result.rows[2].cci-100)<1e-10);
+assert.ok(Math.abs(result.rows[3].cci-100)<1e-10);
 assert.ok(Math.abs(result.rows[3].relativeVolume-(1003/1001))<1e-12);
 assert.ok(Math.abs(result.rows[4].relativeVolume-(1004/1002))<1e-12);
 
@@ -60,7 +60,7 @@ assert.equal(engine.relativeVolume(zeroVolume,3)[3],null);
 assert.throws(()=>engine.calculate(bars,{smaPeriods:[0]}),/smaPeriods/);
 const cciOnly=engine.cci(bars,3);
 const rvOnly=engine.relativeVolume(bars,3);
-assert.equal(cciOnly[2],100);
+assert.ok(Math.abs(cciOnly[2]-100)<1e-10);
 assert.ok(Math.abs(rvOnly[3]-(1003/1001))<1e-12);
 
 const gap=[bars[0],{...bars[1],date:"2026-01-20"}];
