@@ -120,3 +120,46 @@ For any ticker in this register, a status or alias change requires:
 ## Limitations
 
 This document records research leads, not a complete point-in-time EGX universe. The EGX classification page is dynamic and its visible update timestamp was unavailable in the captured page. Secondary announcement mirrors and issuer disclosures can corroborate issuer activity but do not replace original EGX listing-status notices. No ticker master, market data, production universe, or trade gate is changed by this document.
+
+
+## Follow-up identity checks — 2026-12-27
+
+A second targeted source pass materially narrows several identity questions. This addendum supersedes any earlier wording in the case table where it was more tentative or implied a possible RMTV / Rowad Tourism match.
+
+### RMTV is not Rowad Tourism (Al Rowad)
+
+- TradingView's EGX:RMTV instrument profile identifies **Rowad Misr Tourism Investment**, ticker `RMTV`, ISIN `EGS70131C015`: https://www.tradingview.com/symbols/EGX-RMTV/
+- A Mubasher company announcement dated 26 May 2021 independently states Reuters code `RMTV.CA` and ISIN `EGS70131C015`: https://english-old.mubasher.info/news/3812292/Release-from-Rowad-Misr-Tourism-Investment-RMTV-CA-Regarding-The-AGM//news
+- The current EGX classification page lists **Rowad Tourism (Al Rowad)** under a different ISIN, `EGS70281C018`.
+
+**Determination:** the two instruments have different ISINs. Do not map RMTV to Rowad Tourism (Al Rowad). RMTV's current listing / delisting status and effective date remain unresolved; a secondary report of delisting is not sufficient to create a production exclusion event.
+
+### ICLE exact identity corroborated
+
+- Mubasher's EGX profile identifies International Company for Leasing (IncoLEASE), ticker `ICLE`, ISIN `EGS67001C015`, listed on EGX since 13 June 2002: https://english.mubasher.info/markets/EGX/stocks/ICLE/profile
+- A 15 December 2026 announcement record repeats the ISIN and Reuters code `ICLE.CA`: https://analystbro.net/markets/EGX/announcements
+
+**Determination:** issuer identity is strongly corroborated, and late-2026 corporate announcements demonstrate continuing issuer disclosures. This does not prove a complete daily OHLCV history or a specific board classification on every historical date.
+
+### SPHT exact identity corroborated
+
+- Mubasher's EGX profile identifies El Shams Pyramids for Hotels and Touristic Projects, ticker `SPHT`, ISIN `EGS70H02C014`, listed on EGX since 24 September 2008: https://english.mubasher.info/markets/EGX/stocks/SPHT/profile
+- Announcement records dated 12 and 21 October 2026 identify Reuters code `SPHT.CA` and the same ISIN: https://english-old.mubasher.info/news/4685198/El-Shams-Pyramids-For-Hotels-Touristic-Projects-SPHT-CA-Disclosure-Form-for-the-BoD-the-Shareholders-Structure/ and https://english-old.mubasher.info/news/4688351/correction-from-El-Shams-Pyramids-For-Hotels-Touristic-Projects-SPHT-CA-Concerning-the-Disclosure-Form-for-the-BoD-Shareholder-Structure//news
+
+**Determination:** issuer identity is strongly corroborated and 2026 disclosures are present. Keep archive coverage separate from board classification and liquidity; do not treat a recent disclosure as proof of daily trading on every session.
+
+### MEGM exact identity corroborated
+
+The MEGM announcement archive identifies `MEGM.CA` and ISIN `EGS3C001C012`, while the issuer's own nine-month 2026 statements are published on its website. This strengthens the instrument join but does not repair or validate the five-row chart series.
+
+### Identity status after this pass
+
+- **RMTV:** exact identity identified as ISIN `EGS70131C015`; explicitly distinct from Rowad Tourism (Al Rowad), ISIN `EGS70281C018`. Current listing status unresolved.
+- **ICLE:** identity corroborated as ISIN `EGS67001C015`; daily archive completeness and historical board timeline unresolved.
+- **SPHT:** identity corroborated as ISIN `EGS70H02C014`; daily archive completeness and historical board timeline unresolved.
+- **MEGM:** identity corroborated as ISIN `EGS3C001C012`; daily archive completeness unresolved.
+- **BIDI / EPPK:** official EGX inactive-board name and ISIN leads remain, but the Reuters-code-to-ISIN bridge and effective historical status still require primary records.
+- **NDRL / MLIC:** official EGX listed-company name and ISIN leads remain; exact Reuters-code crosswalk and point-in-time board timeline still require a dated official instrument record.
+- **AIH / LKGP:** no authoritative crosswalk added.
+
+No ticker master aliases, listing-status events, archive rows, or trading eligibility fields were changed.
