@@ -74,3 +74,13 @@ The EGX Tamayuz methodology distinguishes operating cash dividends (no open-pric
 Sources:
 - EGX November 2026 Monthly Report, Corporate Actions, page 8: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en
 - EGX Tamayuz All-Share methodology, Summary of Corporate Actions, page 14: https://beta.egx.com.eg/api/media/uploads/Tamayuz_All_Share_EWI_methodology_English_December_2026_d7b15412e2.pdf
+
+
+## Data-quality status versus trade eligibility
+
+The per-ticker quality report uses three distinct research statuses:
+- `pass`: the available OHLCV bars meet the technical checks and no historical review flags were detected.
+- `review`: current technical/freshness checks pass, but the ticker has historical gaps, extreme moves or ranges that need source/corporate-action review.
+- `blocked`: current technical/freshness checks fail, including stale last trades, recent gaps, invalid bars or recent extreme moves.
+
+A `pass` is not a trading approval. `tradeEligible` remains false while the global gate is closed for unverified corporate-action basis, point-in-time universe, licensing/redistribution rights and model validation. A technically clean series must not bypass those independent gates.
