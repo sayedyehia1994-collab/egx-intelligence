@@ -40,4 +40,6 @@ const invalid = buildLegacyArchiveInventory(
   [file("BAD.json", { i: [0], o: [2], h: [1], l: [2], c: [2], v: [1] })]
 );
 assert.equal(invalid.totals.invalidBars, 1);
+assert.equal(invalid.tickers[0].invalidSamples[0].reasons[0], "invalid_ohlcv");
+assert.equal(invalid.tickers[0].validIndexCount, 1);
 console.log("Legacy market-data inventory PASS: file reconciliation, SHA-256, coverage, gaps and migration rights gate.");

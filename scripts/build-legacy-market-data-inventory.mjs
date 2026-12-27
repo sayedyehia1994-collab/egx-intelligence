@@ -29,6 +29,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
   let totalBars = 0;
   let totalInvalidBars = 0;
   let totalArrayLengthMismatches = 0;
+  let totalMissingIndexSlots = 0;
 
   for (const file of fileRecords.slice().sort((a, b) => a.name.localeCompare(b.name))) {
     const raw = Buffer.isBuffer(file.raw) ? file.raw : Buffer.from(file.raw);
@@ -54,6 +55,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     let outOfRangeIndexes = 0;
     let previousIndex = -1;
     const validIndexes = [];
+    const invalidSamples = [];
 
     for (let row = 0; row < rowCount; row++) {
       const idx = document.i[row];
@@ -61,21 +63,30 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       const low = document.l[row];
       const close = document.c[row];
       const volume = document.v[row];
-      let invalid = false;
+      const reasons = [];
       if (!Number.isInteger(idx) || idx < 0 || idx >= dates.length) {
         outOfRangeIndexes++;
-        invalid = true;
+        reasons.push("index_out_of_range");
+      } else if (idx <= previousIndex) {
+        duplicateOrUnorderedIndexes++;
+        reasons.push("duplicate_or_unordered_index");
       } else {
-        if (idx <= previousIndex) {
-          duplicateOrUnorderedIndexes++;
-          invalid = true;
-        }
         previousIndex = idx;
         validIndexes.push(idx);
       }
       if (![high, low, close, volume].every(finite) || high <= 0 || low <= 0 ||
-        close <= 0 || volume < 0 || high < low || high < close || low > close) invalid = true;
-      if (invalid) invalidBars++;
+        close <= 0 || volume < 0 || high < low || high < close || low > close) {
+        reasons.push("invalid_ohlcv");
+      }
+      if (reasons.length) {
+        invalidBars++;
+        if (invalidSamples.length < 20) invalidSamples.push({
+          row, index: idx ?? null,
+          date: Number.isInteger(idx) && idx >= 0 && idx < dates.length ? dates[idx] : null,
+          open: document.o[row] ?? null, high: high ?? null, low: low ?? null,
+          close: close ?? null, volume: volume ?? null, reasons
+        });
+      }
     }
     if (invalidBars) issues.push("invalid_ohlcv_or_index_rows");
     if (outOfRangeIndexes) issues.push("index_out_of_range");
@@ -87,14 +98,17 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       const missing = validIndexes[i] - validIndexes[i - 1] - 1;
       if (missing > 0) gaps.push(missing);
     }
+    const missingIndexSlots = gaps.reduce((sum, gap) => sum + gap, 0);
+    totalMissingIndexSlots += missingIndexSlots;
     const record = {
       ticker, file: file.name, bytes: raw.length, sha256: sha256(raw),
-      rowCount, validIndexCount: validIndexes.length - outOfRangeIndexes - duplicateOrUnorderedIndexes,
+      rowCount, validIndexCount: validIndexes.length,
       firstIndex, firstDate: firstIndex === null ? null : dates[firstIndex],
       lastIndex, lastDate: lastIndex === null ? null : dates[lastIndex],
-      indexCoveragePct: dates.length ? Number((rowCount / dates.length * 100).toFixed(2)) : null,
+      indexCoveragePct: dates.length ? Number((validIndexes.length / dates.length * 100).toFixed(2)) : null,
+      gapCount: gaps.length, missingIndexSlots,
       maxMissingIndexGap: gaps.length ? Math.max(...gaps) : 0,
-      invalidBars, arrayLengthMismatch, issues
+      invalidBars, invalidSamples, arrayLengthMismatch, issues
     };
     tickers.push(record);
     totalBytes += raw.length;
@@ -137,6 +151,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       totalFileBytes: totalBytes,
       totalFileMiB: Number((totalBytes / 1048576).toFixed(3)),
       totalBars: totalBars,
+      totalMissingIndexSlots,
       invalidBars: totalInvalidBars,
       arrayLengthMismatches: totalArrayLengthMismatches,
       parseFailures
