@@ -111,3 +111,18 @@ assert.equal(cfoCheck.actual,2985100000);
 assert.equal(cfoCheck.difference,-14900000);
 assert.equal(cfoCheck.allowed_difference,1);
 assert.equal(cfoCheck.status,"review");
+
+// An issuer-specific profile makes its operating-cash bridges required.
+// Missing source values remain visible as unavailable, but cannot be mistaken for a successful audit run.
+const profileWithMissingSourceValue=structuredClone(egyCf);
+const missingAdjustment=profileWithMissingSourceValue.line_items.find(x=>x.code==="ppe_depreciation");
+missingAdjustment.value=null;
+missingAdjustment.value_state="missing";
+r=auditFinancialReconciliation([profileWithMissingSourceValue]);
+const requiredMissingCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_capital_reconciliation");
+assert.equal(requiredMissingCheck.status,"unavailable");
+assert.equal(requiredMissingCheck.required,true);
+assert.equal(r.required_unavailable,1);
+assert.equal(r.counts.unavailable,1);
+const ordinaryPartialStatement=auditFinancialReconciliation([cf(20,null,35)]);
+assert.equal(ordinaryPartialStatement.required_unavailable,0);
