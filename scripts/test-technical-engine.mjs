@@ -12,7 +12,7 @@ const bars=Array.from({length:40},(_,i)=>{
  const close=100+i;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close,high:close+1,low:close-1,close,volume:1000+i};
 });
-const result=engine.calculate(bars,{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
+const result=engine.calculate(bars,{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.equal(result.rows.length,40);
 assert.equal(result.rows[1].sma["3"],null);
 assert.equal(result.rows[2].sma["3"],101);
@@ -28,7 +28,7 @@ assert.ok(Math.abs(result.rows[3].relativeVolume-(1003/1001))<1e-12);
 assert.ok(Math.abs(result.rows[4].relativeVolume-(1004/1002))<1e-12);
 
 const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10,volume:100}));
-const flatResult=engine.calculate(flat,{smaPeriods:[2],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
+const flatResult=engine.calculate(flat,{smaPeriods:[2],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.equal(flatResult.rows[3].rsi,50);
 assert.equal(flatResult.rows[3].atr,2);
 assert.equal(flatResult.rows[5].adx,0);
