@@ -55,6 +55,12 @@ assert.ok(rv.holdoutTwoWayBlockBootstrap.qValue>=0&&rv.holdoutTwoWayBlockBootstr
 assert.ok(report.multipleTesting.tests>0);
 assert.deepEqual(rv.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(rv.holdoutBlockLengthSensitivity.every(x=>x.available));
+assert.ok(report.results.every(r=>r.holdoutBlockLengthSensitivity.length===2));
+assert.deepEqual(report.protocol.twoWayBlockBootstrap.sensitivityBlockLengths,[10,40]);
+assert.equal(report.protocol.twoWayBlockBootstrap.sensitivityFeatures,"all_features");
+assert.deepEqual(report.protocol.twoWayBlockBootstrap.sensitivityHorizons,[1,5,20,60,120,250]);
+const fiveRsi=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="rsi14");
+assert.deepEqual(fiveRsi.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(report.rankingByHorizon["5"].length>0);
 assert.ok(report.limitations.some(x=>x.includes("survivorship bias")));
 console.log("Multi-horizon technical factor lab contract PASS.");
