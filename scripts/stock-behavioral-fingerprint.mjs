@@ -251,3 +251,88 @@ export function summarizeTouchOutcomes(outcomes, { minSampleSize = 5 } = {}) {
       evidenceStatus: group.completed < minSampleSize ? "insufficient_evidence" : "descriptive_only"
     }));
 }
+
+
+/**
+ * Partition already-causal events into chronological development, validation,
+ * and untouched holdout windows. An event is eligible only when its complete
+ * maximum forward-label horizon remains inside its own partition. Boundary
+ * embargo bars are excluded from event assignment; they are not deleted from
+ * the underlying price history used to warm up causal features.
+ *
+ * This helper does not tune parameters, calculate metrics, or establish
+ * statistical significance. Call it only after point-in-time data eligibility
+ * and causal event generation have been enforced.
+ */
+export function splitChronologicalEvents(bars, events, {
+  developmentFraction = 0.6,
+  validationFraction = 0.2,
+  maxHorizon = 20,
+  embargoBars = 0
+} = {}) {
+  validateBars(bars);
+  if (!Array.isArray(events)) throw new TypeError("events must be an array");
+  if (!finite(developmentFraction) || !finite(validationFraction) ||
+      developmentFraction <= 0 || validationFraction <= 0 ||
+      developmentFraction + validationFraction >= 1) {
+    throw new Error("development and validation fractions must be positive and sum to less than one");
+  }
+  if (!Number.isInteger(maxHorizon) || maxHorizon < 1 ||
+      !Number.isInteger(embargoBars) || embargoBars < 0) {
+    throw new Error("maxHorizon must be positive and embargoBars must be a non-negative integer");
+  }
+  const developmentEnd = Math.floor(bars.length * developmentFraction);
+  const validationEnd = Math.floor(bars.length * (developmentFraction + validationFraction));
+  if (developmentEnd < 1 || validationEnd <= developmentEnd || validationEnd >= bars.length) {
+    throw new Error("bar history is too short for the requested chronological partitions");
+  }
+  const definitions = [
+    { name: "development", startIndex: 0, endIndex: developmentEnd, embargoStart: 0 },
+    { name: "validation", startIndex: developmentEnd + embargoBars, endIndex: validationEnd, embargoStart: developmentEnd },
+    { name: "holdout", startIndex: validationEnd + embargoBars, endIndex: bars.length, embargoStart: validationEnd }
+  ];
+  const splits = definitions.map(definition => ({ ...definition, events: [] }));
+  const excludedEvents = [];
+  for (const event of events) {
+    if (!event || !Number.isInteger(event.index) || event.index < 0 ||
+        event.index >= bars.length || !["support_test", "resistance_test"].includes(event.side)) {
+      throw new Error("invalid event in chronological split");
+    }
+    let partitionIndex = -1;
+    if (event.index < developmentEnd) partitionIndex = 0;
+    else if (event.index < validationEnd) partitionIndex = 1;
+    else partitionIndex = 2;
+
+    const split = splits[partitionIndex];
+    if (event.index < split.startIndex) {
+      excludedEvents.push({ eventIndex: event.index, eventDate: event.date ?? bars[event.index].date, reason: "embargo_after_previous_partition" });
+      continue;
+    }
+    if (event.index + maxHorizon >= split.endIndex) {
+      excludedEvents.push({ eventIndex: event.index, eventDate: event.date ?? bars[event.index].date, reason: "outcome_window_crosses_partition_boundary" });
+      continue;
+    }
+    split.events.push(event);
+  }
+  return {
+    schemaVersion: 1,
+    methodology: {
+      partitioning: "chronological contiguous development/validation/holdout",
+      maxForwardHorizonBars: maxHorizon,
+      embargoBars,
+      outcomeWindowsCrossPartitions: false,
+      randomShuffling: false
+    },
+    boundaries: { developmentEndExclusive: developmentEnd, validationEndExclusive: validationEnd },
+    splits: splits.map(({ name, startIndex, endIndex, events: splitEvents }) => ({
+      name,
+      startIndex,
+      endIndexExclusive: endIndex,
+      startDate: bars[startIndex]?.date ?? null,
+      endDate: bars[endIndex - 1]?.date ?? null,
+      candidateEvents: splitEvents.length,
+      events: splitEvents
+    })),
+    excludedEvents
+  };
+}
