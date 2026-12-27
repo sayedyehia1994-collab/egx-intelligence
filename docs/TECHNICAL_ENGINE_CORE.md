@@ -39,7 +39,12 @@ Research-only calculation layer isolated from the UI and imported scanner snapsh
 ## Historical-universe audit
 `scripts/run-technical-engine-audit.mjs` reads the legacy compact chart archive (`chart-data-index.json` and per-ticker `chart-data/*.json`) without copying it into production data. It retains zero-volume bars, blocks malformed arrays/indices/OHLCV rather than silently truncating them, computes indicator coverage for every available ticker, and writes a research-only JSON report. The CI workflow uploads this report as `egx-technical-engine-audit`. Short histories and large indexed-session gaps are review states; the report never opens trade eligibility. Source rights, ticker identity and corporate-action basis remain explicitly unverified.
 
+## Multi-horizon technical factor research
+`scripts/technical-factor-lab.mjs` evaluates the independent indicator features across 1, 5, 20, 60, 120 and 250 future ticker-traded bars. Development observations are 2019-2022, validation is 2023 and holdout is 2024-2026; every label must end inside its own partition. Quintile thresholds are learned only on development observations and frozen for later periods. Results include a non-overlapping holdout sensitivity and a separate event-quarantined sensitivity. Registered final-delisting windows are hard exclusions; other event windows are retained in baseline and removed only in sensitivity. Outcomes are gross close-to-close descriptive returns, not executable trades. The full-universe report is uploaded as `egx-technical-factor-lab`.
+
+This study is exploratory: the current ticker universe is not point-in-time, corporate-action basis and data rights remain unverified, costs and execution are not modelled, and no multiple-testing correction or independent second holdout is applied. It cannot authorize BUY decisions.
+
 ## Validation
-Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, and `node scripts/test-technical-engine-audit.mjs`.
+Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, `node scripts/test-technical-engine-audit.mjs`, and `node scripts/test-technical-factor-lab.mjs`.
 
 The regression suite covers rising/flat hand-checkable fixtures, warm-up, invalid dates/OHLCV, duplicate/out-of-order sessions, zero-volume behavior, calendar-gap warnings and prefix invariance.
