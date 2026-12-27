@@ -103,3 +103,8 @@ This is a useful negative result: the three intuitive rule families do not show 
 ## Workflow outcome
 
 CI run 52103856397 completed successfully (105/105 steps). Artifacts included the factor-discovery, factor-interaction, multi-factor robustness, portfolio-simulation, strategy-excursion, market-data-quality, price-discontinuity and source-grounded accounting reports. The successful workflow does not change the research-only decision above.
+
+
+## Market-data quality baseline reconciliation (27 December 2026)
+
+The full-universe quality gate was corrected in PR #29. Its successful workflow [52028399704](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52028399704) classifies the 264 archived ticker series as **96 pass / 144 review / 24 blocked**, with 1 invalid OHLCV bar and **0 trade-eligible tickers**. The earlier research-branch artifact that reported 0 pass / 240 review / 24 blocked used the pre-fix classifier; the 96 clean rows were incorrectly labeled review despite having no review reasons. Treat the PR #29 output as the current classification baseline, not the earlier count. A `pass` is only a technical data-quality classification and never overrides the global blocked trade gate, corporate-action uncertainty, data-rights restrictions, or point-in-time-universe limitations.
