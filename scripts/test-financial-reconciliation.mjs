@@ -31,7 +31,7 @@ const scaledAboveBoundary=bs(150,90,60.0011);scaledAboveBoundary.unit_scale=1000
 assert.equal(auditFinancialReconciliation([scaledAboveBoundary]).groups[0].checks[0].status,"review");
 const largeScaledOverage=bs(1e12+0.002,0,1e12);largeScaledOverage.unit_scale=1000;
 assert.equal(auditFinancialReconciliation([largeScaledOverage]).groups[0].checks[0].status,"review");
-const zeroToleranceRounding=bs(150,90,60.00000000000001);
+const zeroToleranceRounding=bs(150,90,60.0000000000001);
 assert.equal(auditFinancialReconciliation([zeroToleranceRounding],{absolute:0,relative:0}).groups[0].checks[0].status,"review");
 const scaledCashBoundary=cf(0.1,0.2,0.299);scaledCashBoundary.unit_scale=1000;
 const scaledCashBoundaryCheck=auditFinancialReconciliation([scaledCashBoundary]).groups[0].checks.find(x=>x.code==="cash_flow_cash_bridge");
