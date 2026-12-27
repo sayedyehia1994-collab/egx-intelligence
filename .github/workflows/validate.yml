@@ -147,7 +147,7 @@ jobs:
       - name: Test price discontinuity audit
         run: node scripts/test-price-discontinuity-audit.mjs
       - name: Build full-universe price discontinuity ledger
-        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --out /tmp/price-discontinuity-audit.json
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/price-discontinuity-audit.json
       - name: Upload price discontinuity review ledger
         uses: actions/upload-artifact@v4
         with:
