@@ -56,6 +56,13 @@ const fawryCf=statement("cash_flow",[["profit_before_tax",4057242038],["deprecia
 fawryCf.operating_cash_reconciliation=fawryProfile;r=auditFinancialReconciliation([fawryCf]);
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_capital_reconciliation").status,"pass");
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_and_post_deductions_reconciliation").status,"pass");
+const fawryFalsePass={...fawryCf,line_items:fawryCf.line_items.map(item=>item.code==="cash_from_operations"?{...item,value:2980048320}:item)};
+r=auditFinancialReconciliation([fawryFalsePass]);
+const fawryFalsePassCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_and_post_deductions_reconciliation");
+assert.equal(fawryFalsePassCheck.status,"review");
+assert.equal(fawryFalsePassCheck.difference,-14900000);
+assert.equal(fawryFalsePassCheck.allowed_difference,1);
+console.log("Fawry material CFO mismatch is review under the strict 1 EGP default (no percentage pass band).");
 console.log("Fawry FY2025 combined working-capital and post-subtotal operating-cash bridge test passed.");
 
 // A distinct intermediate and net target must still be reconciled when no post-subtotal deductions are listed.
