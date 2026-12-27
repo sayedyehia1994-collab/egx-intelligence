@@ -398,6 +398,14 @@
         "source_label": "Operating gain before change in working capital"
       },
       {
+        "code": "change_due_from_related_parties",
+        "label": "Due from related parties",
+        "value": null,
+        "value_state": "missing",
+        "source_page": 7,
+        "source_label": "Due from related parties"
+      },
+      {
         "code": "change_inventory",
         "label": "(Increase) decrease in inventory",
         "value": -33226647,
