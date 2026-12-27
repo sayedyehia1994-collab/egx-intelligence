@@ -32,7 +32,7 @@ function normalizeTicker(index,doc){
     const ix=doc.i[j];
     if(!Number.isInteger(ix)||ix<0||ix>=dates.length||ix<=previous||typeof dates[ix]!=="string"){invalidIndices++;continue;}
     previous=ix;
-    const bar={date:dates[ix],high:doc.h[j],low:doc.l[j],close:doc.c[j],volume:doc.v[j]};
+    const bar={date:dates[ix],index:ix,high:doc.h[j],low:doc.l[j],close:doc.c[j],volume:doc.v[j]};
     if(![bar.high,bar.low,bar.close].every(finite)||bar.high<=0||bar.low<=0||bar.close<=0||bar.high<bar.low||bar.close>bar.high||bar.close<bar.low||!(bar.volume===null||bar.volume===undefined||(finite(bar.volume)&&bar.volume>=0))){invalidBars++;continue;}
     bars.push(bar);
   }
@@ -66,6 +66,65 @@ function makeIndices(columns,horizon){
     }
   }
   return {train,validation,holdout,holdoutNonOverlap,holdoutEventQuarantined,annual};
+}
+
+function twoWayBlockBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,sessionIndices,{
+  blockLength=20,replicates=500,minTickers=20,minBlocks=10,holdoutStartIndex=0,seed=987654321
+}={}){
+  if(cuts.some(value=>!finite(value)))return {available:false,reason:"training_cutoffs_unavailable",tickerClusters:0,dateBlocks:0,replicates:0,pValue:null,qValue:null,ci95LowerPct:null,ci95UpperPct:null};
+  const cells=new Map(),tickerCounts=new Map(),blockSet=new Set();
+  let lowSum=0,lowCount=0,highSum=0,highCount=0;
+  for(const index of indices){
+    const value=featureColumn[index],ret=returnColumn[index],session=sessionIndices[index];
+    if(!finite(value)||!finite(ret)||!Number.isInteger(session)||session<holdoutStartIndex)continue;
+    let bucket=4;
+    for(let k=0;k<cuts.length;k++){if(value<=cuts[k]){bucket=k;break;}}
+    if(bucket!==0&&bucket!==4)continue;
+    const ticker=tickerIds[index],block=Math.floor((session-holdoutStartIndex)/blockLength);
+    const key=ticker+"|"+block;
+    if(!cells.has(key))cells.set(key,{ticker,block,lowSum:0,lowCount:0,highSum:0,highCount:0});
+    const cell=cells.get(key);
+    if(bucket===0){cell.lowSum+=ret;cell.lowCount++;lowSum+=ret;lowCount++;}
+    else{cell.highSum+=ret;cell.highCount++;highSum+=ret;highCount++;}
+    if(!tickerCounts.has(ticker))tickerCounts.set(ticker,{low:0,high:0});
+    const tc=tickerCounts.get(ticker);
+    if(bucket===0)tc.low++;else tc.high++;
+    blockSet.add(block);
+  }
+  const tickers=[...tickerCounts].filter(([,v])=>v.low>0&&v.high>0).map(([id])=>id);
+  const blocks=[...blockSet].sort((a,b)=>a-b);
+  if(tickers.length<minTickers||blocks.length<minBlocks||!lowCount||!highCount){
+    return {available:false,reason:"insufficient_ticker_or_date_blocks",tickerClusters:tickers.length,dateBlocks:blocks.length,replicates:0,pValue:null,qValue:null,ci95LowerPct:null,ci95UpperPct:null};
+  }
+  const observed=highSum/highCount-lowSum/lowCount;
+  const maxTicker=Math.max(...tickers),maxBlock=Math.max(...blocks);
+  const tickerMultiplicity=new Int16Array(maxTicker+1),blockMultiplicity=new Int16Array(maxBlock+1);
+  let state=(seed>>>0)||0x9e3779b9;
+  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+  const spreads=[];
+  for(let b=0;b<replicates;b++){
+    tickerMultiplicity.fill(0);blockMultiplicity.fill(0);
+    for(let j=0;j<tickers.length;j++)tickerMultiplicity[tickers[Math.floor(random()*tickers.length)]]++;
+    for(let j=0;j<blocks.length;j++)blockMultiplicity[blocks[Math.floor(random()*blocks.length)]]++;
+    let lo=0,lc=0,hi=0,hc=0;
+    for(const cell of cells.values()){
+      const weight=tickerMultiplicity[cell.ticker]*blockMultiplicity[cell.block];
+      if(!weight)continue;
+      lo+=cell.lowSum*weight;lc+=cell.lowCount*weight;
+      hi+=cell.highSum*weight;hc+=cell.highCount*weight;
+    }
+    if(lc&&hc)spreads.push(hi/hc-lo/lc);
+  }
+  const deviations=spreads.map(value=>Math.abs(value-observed));
+  const pValue=spreads.length?(1+deviations.filter(value=>value>=Math.abs(observed)).length)/(spreads.length+1):null;
+  return {
+    available:spreads.length>0,reason:"two_way_ticker_and_session_block_bootstrap",
+    tickerClusters:tickers.length,dateBlocks:blocks.length,blockLengthSessions:blockLength,
+    replicates:spreads.length,observedSpreadPct:round(observed,4),
+    ci95LowerPct:round(quantile(spreads,.025),4),ci95UpperPct:round(quantile(spreads,.975),4),
+    pValue:round(pValue,6),qValue:null,
+    probabilityPositivePct:spreads.length?round(100*spreads.filter(v=>v>0).length/spreads.length,2):null
+  };
 }
 
 function summarizeIndices(indices,featureColumn,returnColumn,cuts){
@@ -141,13 +200,13 @@ function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{rep
 }
 
 export function buildTechnicalFactorStudy(index,documents,exclusions={},{
-  horizons=[1,5,20,60,120,250],minimumBars=200,bootstrapReplicates=500,minBootstrapClusters=20
+  horizons=[1,5,20,60,120,250],minimumBars=200,bootstrapReplicates=500,minBootstrapClusters=20,dateBlockLength=20,dateBootstrapReplicates=500,minDateBootstrapTickers=20,minDateBlocks=10
 }={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||documents||{});
   const byTickerEvents=eventMap(exclusions);
   const featureNames=["rsi14","adx14","diSpread14","cci20","relativeVolume30","distanceSma20Pct","distanceSma50Pct","distanceSma200Pct","atr14Pct","atr10To50","momentum20Pct"];
   const columns={
-    year:[],tickerId:[],
+    year:[],tickerId:[],sessionIndex:[],
     features:Object.fromEntries(featureNames.map(name=>[name,[]])),
     returns:Object.fromEntries(horizons.map(h=>[h,[]])),
     exitYears:Object.fromEntries(horizons.map(h=>[h,[]])),
@@ -196,7 +255,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       };
       const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
       const year=Number(bar.date.slice(0,4));
-      columns.year.push(year);columns.tickerId.push(tickerId);
+      columns.year.push(year);columns.tickerId.push(tickerId);columns.sessionIndex.push(bar.index);
       for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
       for(const h of horizons){
         const endIndex=i+h;
@@ -243,9 +302,17 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         holdoutTickerClusterBootstrap:bootstrap(split.holdout,1),
         holdoutNonOverlappingTickerClusterBootstrap:bootstrap(split.holdoutNonOverlap,2),
         holdoutEventQuarantinedTickerClusterBootstrap:bootstrap(split.holdoutEventQuarantined,3),
+        holdoutTwoWayBlockBootstrap:twoWayBlockBootstrap(split.holdout,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{blockLength:dateBlockLength,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),seed:(374761393^(horizon*668265263)^(featureNames.indexOf(featureName)*2246822519))>>>0}),
         holdoutAnnual:annual
       });
     }
+  }
+  const tested=results.filter(r=>r.holdoutTwoWayBlockBootstrap.available&&finite(r.holdoutTwoWayBlockBootstrap.pValue)).sort((a,b)=>a.holdoutTwoWayBlockBootstrap.pValue-b.holdoutTwoWayBlockBootstrap.pValue);
+  let runningQ=1;
+  for(let i=tested.length-1;i>=0;i--){
+    const q=Math.min(1,tested[i].holdoutTwoWayBlockBootstrap.pValue*tested.length/(i+1));
+    runningQ=Math.min(runningQ,q);
+    tested[i].holdoutTwoWayBlockBootstrap.qValue=round(runningQ,6);
   }
   const rankingByHorizon={};
   for(const h of horizons){
@@ -256,7 +323,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       holdoutEventQuarantinedSpreadPct:r.holdoutEventQuarantined.topMinusBottomMeanPct,
       holdoutClusterCiLowerPct:r.holdoutTickerClusterBootstrap.ci95LowerPct,
       holdoutClusterCiUpperPct:r.holdoutTickerClusterBootstrap.ci95UpperPct,
-      holdoutClusterProbabilityPositivePct:r.holdoutTickerClusterBootstrap.probabilityPositivePct
+      holdoutClusterProbabilityPositivePct:r.holdoutTickerClusterBootstrap.probabilityPositivePct,
+      twoWayPValue:r.holdoutTwoWayBlockBootstrap.pValue,twoWayBHqValue:r.holdoutTwoWayBlockBootstrap.qValue,
+      twoWayCiLowerPct:r.holdoutTwoWayBlockBootstrap.ci95LowerPct,twoWayCiUpperPct:r.holdoutTwoWayBlockBootstrap.ci95UpperPct
     }));
   }
   return {
@@ -270,12 +339,14 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
+      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
     exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
+    multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
     audit,results,rankingByHorizon,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",
