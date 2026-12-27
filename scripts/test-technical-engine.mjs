@@ -22,18 +22,26 @@ assert.equal(result.rows[3].atr,2);
 assert.equal(result.rows[5].plusDI,50);
 assert.equal(result.rows[5].minusDI,0);
 assert.equal(result.rows[5].adx,100);
+assert.equal(result.rows[2].cci,100);
+assert.equal(result.rows[3].cci,100);
+assert.ok(Math.abs(result.rows[3].relativeVolume-(1003/1001))<1e-12);
+assert.ok(Math.abs(result.rows[4].relativeVolume-(1004/1002))<1e-12);
 
 const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10}));
 const flatResult=engine.calculate(flat,{smaPeriods:[2],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
 assert.equal(flatResult.rows[3].rsi,50);
 assert.equal(flatResult.rows[3].atr,2);
 assert.equal(flatResult.rows[5].adx,0);
+assert.equal(flatResult.rows[3].cci,null);
+assert.equal(flatResult.rows[3].relativeVolume,1);
 
 const short=engine.calculate(bars.slice(0,2),{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
 assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.sma["3"]))),[null,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.rsi))),[null,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.atr))),[null,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.adx))),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.cci))),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.relativeVolume))),[null,null]);
 
 const duplicate=[bars[0],{...bars[1],date:bars[0].date}];
 assert.equal(engine.validateBars(duplicate).valid,false);
@@ -46,6 +54,14 @@ const badVolume=[{...bars[0],volume:-1}];
 assert.ok(engine.validateBars(badVolume).errors.some(e=>e.code==="invalid_volume"));
 const impossibleDate=[{...bars[0],date:"2026-02-30"}];
 assert.ok(engine.validateBars(impossibleDate).errors.some(e=>e.code==="invalid_date"));
+
+const zeroVolume=bars.slice(0,5).map(b=>({...b,volume:0}));
+assert.equal(engine.relativeVolume(zeroVolume,3)[3],null);
+assert.throws(()=>engine.calculate(bars,{smaPeriods:[0]}),/smaPeriods/);
+const cciOnly=engine.cci(bars,3);
+const rvOnly=engine.relativeVolume(bars,3);
+assert.equal(cciOnly[2],100);
+assert.ok(Math.abs(rvOnly[3]-(1003/1001))<1e-12);
 
 const gap=[bars[0],{...bars[1],date:"2026-01-20"}];
 assert.equal(engine.validateBars(gap).valid,true);
