@@ -346,3 +346,33 @@ This addendum records additional dated announcement entries found after the prev
 **Determination:** ongoing disclosure and listing-rule enforcement do not establish normal daily trading, nor do they prove formal delisting. Preserve the current Inactive Board observation as a dated live-page snapshot only. No historical status transition or delisting event is inferred.
 
 No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
+
+
+## Direct EGX / announcement-archive evidence update — 2026-12-27
+
+### BIDI — documented trading halt, later listing-rule enforcement
+
+The BIDI announcement archive identifies the issuer as BIDI.CA / ISIN `EGS3A2Z1C015` and records:
+- **20 July 2026:** a notice that dealings in BIDI shares were suspended until a statement was received from the company.
+- **20 October 2026:** Listing Committee financial-statement compliance penalty under Article 46.
+- **3 November 2026:** a further Article 46 penalty and deadline.
+- **2 December 2026:** a further Article 46 penalty and additional deadline, with the issuer's position to be resubmitted to the Listing Committee if it failed to comply.
+
+Source archive: https://www.mubasher.info/markets/EGX/stocks/BIDI/announcements
+
+**Determination:** the dated suspension notice is stronger evidence than the current dynamic Inactive Board category for explaining why BIDI's archive ends on 20 July 2026. However, a trading suspension pending a company statement is not a final delisting. Later Article 46 penalties do not prove that trading resumed or that the issuer was delisted. Preserve the event as a suspension notice with its own effective date; do not create a delisting event.
+
+### EPPK — EGX-hosted settlement disclosure and separate resumption record
+
+- **7 September 2026:** the announcement archive records an FRA release and resumption of trading in EPPK shares during that session at 10:50 AM. Source: https://english.mubasher.info/markets/EGX/stocks/EPPK/announcements
+- **14 December 2026:** the EGX-hosted company disclosure identifies EPPK.CA / ISIN `EGS360A1C011` and specifically concerns the settlement contract dated 26 November 2026 between QNB and El Ahram Printing and Packing. EGX page: https://beta.egx.com.eg/ar/news/299424
+- **30 November 2026:** EGX-hosted disclosure identifies the same issuer and ISIN in relation to a court case, with a hearing adjourned to 27 December 2026. EGX page: https://beta.egx.com.eg/ar/news/298881
+- **11 November 2026 committee decision, published 12 November:** Article 53 notice to comply with an earlier Listing Committee resolution and respond to EGX inquiries; failure could result in the status being resubmitted for a decision to proceed with delisting procedures. This is a procedural warning, not a final delisting. Reproduced notice: https://eac-finance.com/en/news-en/?egid_news_page=93
+
+**Determination:** EGX's own 14 December disclosure confirms the settlement contract existed and identifies its date and parties. It does not, by itself, prove that trading resumed after the September event or that a later suspension ended. The Article 53 notice is not a final delisting decision. Keep the events separate and do not mark EPPK finally delisted without the final Listing Committee decision and its effective session.
+
+### Regulatory-rule interpretation
+
+The FRA's 2026 listing-rules PDF distinguishes mandatory delisting procedures and other listing-status outcomes; an Article 53 warning or a trading halt is not interchangeable with a final delisting decision. The applicable rule text must be read together with the issuer-specific final EGX decision and effective date: https://www.fra.gov.eg/wp-content/uploads/2026/09/النسخة-النهائية-لقواعد-القيد-اغسطس-2026.pdf
+
+No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed in this documentation update.
