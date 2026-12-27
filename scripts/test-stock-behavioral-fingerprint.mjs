@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildBehavioralFingerprint, detectConfirmedPivots, evaluateTouchOutcomes, summarizeTouchOutcomes } from "./stock-behavioral-fingerprint.mjs";
+import { buildBehavioralFingerprint, detectConfirmedPivots, evaluateTouchOutcomes, summarizeTouchOutcomes, splitChronologicalEvents } from "./stock-behavioral-fingerprint.mjs";
 
 const bars=[];
 for(let i=0;i<150;i++){
@@ -116,3 +116,37 @@ assert.equal(bbb5.completed,0);
 assert.equal(bbb5.censored,1);
 assert.throws(()=>summarizeTouchOutcomes(summaryInput,{minSampleSize:0}),/positive integer/);
 assert.throws(()=>summarizeTouchOutcomes([{side:"support_test",measurements:[{horizon:1,complete:true}]}]),/finite outcome metrics/);
+
+
+// Chronological partition contract: no random shuffling and no forward label
+// may cross a development/validation/holdout boundary.
+const splitEvents = [5, 87, 91, 95, 116, 122, 146].map(index => ({
+  index, date: bars[index].date, side: index % 2 ? "support_test" : "resistance_test"
+}));
+const partitions = splitChronologicalEvents(bars, splitEvents, {
+  developmentFraction: 0.6,
+  validationFraction: 0.2,
+  maxHorizon: 5,
+  embargoBars: 2
+});
+assert.equal(partitions.boundaries.developmentEndExclusive, 90);
+assert.equal(partitions.boundaries.validationEndExclusive, 120);
+assert.equal(partitions.methodology.outcomeWindowsCrossPartitions, false);
+assert.equal(partitions.methodology.randomShuffling, false);
+const [development, validation, holdout] = partitions.splits;
+assert.deepEqual(development.events.map(event => event.index), [5]);
+assert.deepEqual(validation.events.map(event => event.index), [95]);
+assert.deepEqual(holdout.events.map(event => event.index), [122]);
+for (const split of partitions.splits) {
+  for (const event of split.events) {
+    assert.ok(event.index >= split.startIndex);
+    assert.ok(event.index + 5 < split.endIndexExclusive);
+  }
+}
+assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 87 && event.reason === "outcome_window_crosses_partition_boundary"));
+assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 91 && event.reason === "embargo_after_previous_partition"));
+assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 116 && event.reason === "outcome_window_crosses_partition_boundary"));
+assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 146 && event.reason === "outcome_window_crosses_partition_boundary"));
+assert.throws(() => splitChronologicalEvents(bars, splitEvents, { developmentFraction: 0.8, validationFraction: 0.3 }), /sum to less than one/);
+assert.throws(() => splitChronologicalEvents(bars, splitEvents, { maxHorizon: 0 }), /maxHorizon must be positive/);
+assert.throws(() => splitChronologicalEvents(bars, [{ index: 0, side: "BUY" }]), /invalid event/);
