@@ -95,11 +95,12 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         momentum20Pct:i<20?null:(bar.close/bars[i-20].close-1)*100
       };
       const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
-      const returns={},hardPath={},eventPath={},nonOverlap={};
+      const returns={},exitYears={},hardPath={},eventPath={},nonOverlap={};
       for(const h of horizons){
         const endIndex=i+h;
-        if(endIndex>=bars.length){returns[h]=null;hardPath[h]=false;eventPath[h]=false;nonOverlap[h]=false;continue;}
+        if(endIndex>=bars.length){returns[h]=null;exitYears[h]=null;hardPath[h]=false;eventPath[h]=false;nonOverlap[h]=false;continue;}
         const endDate=bars[endIndex].date;
+        exitYears[h]=Number(endDate.slice(0,4));
         const hard=tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
         const soft=tickerEvents.some(e=>!e.hard&&overlaps(bar.date,endDate,e));
         hardPath[h]=hard||hardAtSignal;
@@ -109,7 +110,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         if(hardPath[h])audit.hardExcludedPaths[String(h)]++;
         if(soft)audit.eventQuarantinedPaths[String(h)]++;
       }
-      observations.push({ticker,date:bar.date,year:Number(bar.date.slice(0,4)),barIndex:i,feature,returns,hardPath,eventPath,nonOverlap});
+      observations.push({ticker,date:bar.date,year:Number(bar.date.slice(0,4)),barIndex:i,feature,returns,exitYears,hardPath,eventPath,nonOverlap});
     }
   }
   audit.observations=observations.length;
@@ -117,12 +118,11 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
   const results=[];
   for(const horizon of horizons){
     const horizonRows=observations.filter(r=>finite(r.returns[horizon])&&!r.hardPath[horizon]);
-    const train=horizonRows.filter(r=>r.year>=2019&&r.year<=2022&&Number(r.date.slice(0,4))===Number(barsEndYear(r,horizon,observations))?true:true);
     // Label windows must end inside the same partition; a training label may not cross into validation.
     const splitRows={
-      train:train.filter(r=>exitYear(r,horizon,observations)<=2022),
-      validation:horizonRows.filter(r=>r.year===2023&&exitYear(r,horizon,observations)<=2023),
-      holdout:horizonRows.filter(r=>r.year>=2024&&r.year<=2026&&exitYear(r,horizon,observations)<=2026)
+      train:horizonRows.filter(r=>r.year>=2019&&r.year<=2022&&r.exitYears[horizon]<=2022),
+      validation:horizonRows.filter(r=>r.year===2023&&r.exitYears[horizon]<=2023),
+      holdout:horizonRows.filter(r=>r.year>=2024&&r.year<=2026&&r.exitYears[horizon]<=2026)
     };
     for(const featureName of featureNames){
       const trainValues=splitRows.train.map(r=>r.feature[featureName]).filter(finite);
@@ -196,12 +196,6 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     ]
   };
 }
-
-function barsEndYear(row,horizon,allRows){
-  const next=allRows.find(r=>r.ticker===row.ticker&&r.barIndex===row.barIndex+horizon);
-  return next?.year??9999;
-}
-function exitYear(row,horizon,allRows){return barsEndYear(row,horizon,allRows);}
 
 async function main(){
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
