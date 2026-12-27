@@ -63,5 +63,6 @@ if(profile.operating_cash_before_deductions_code){
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
 assert.deepEqual(audit.counts,{pass:5,review:0,unavailable:0});
+assert.deepEqual(audit.groups[0].unavailable_line_items.map(item=>({code:item.code,value_state:item.value_state,source_page:item.source_page})),[{code:"change_due_from_related_parties",value_state:"missing",source_page:7}],"A source dash must remain visible in audit output, even when excluded from numeric bridge arithmetic");
 for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation","operating_cash_post_subtotal_deductions_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"pass");
 console.log("Bonyan FY2025 audited sample PASS: 3 statements, 7 metrics, 3 reconciliations; valuation gain warning propagated.");
