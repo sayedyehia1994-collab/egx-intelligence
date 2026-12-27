@@ -134,3 +134,11 @@ const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
 assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
 assert.equal(mkitFiltered.excludedBars,2);
 assert.equal(mkitDoc.i.length,3,"MKIT raw source history must remain immutable");
+
+const sparseDates=Array.from({length:180},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+const sparseIndex={dates:sparseDates,asof:sparseDates.at(-1),tickers:["SPARSE"]};
+const sparseDoc={i:sparseDates.map((_,i)=>i),o:sparseDates.map(()=>10),h:sparseDates.map(()=>11),l:sparseDates.map(()=>9),c:sparseDates.map(()=>10),v:sparseDates.map(()=>100)};
+const sparsePortfolio=runPortfolioSimulation(sparseIndex,{SPARSE:sparseDoc},{startingCapital:100000,maxPositions:2,costs:[25]});
+assert.equal(sparsePortfolio.lookbackQualityGate.audit.observations,0);
+assert.equal(sparsePortfolio.lookbackQualityGate.qualityGatedModelSignals,0);
+assert.equal(sparsePortfolio.scenarios[0].qualityGatedLookback.eligibleSignals,0);
