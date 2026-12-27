@@ -69,6 +69,7 @@ function makeIndices(columns,horizon){
 }
 
 function summarizeIndices(indices,featureColumn,returnColumn,cuts){
+  if(cuts.some(value=>!finite(value)))return {overall:stats([]),quintiles:Array.from({length:5},()=>stats([])),topMinusBottomMeanPct:null};
   const overall=[],bins=[[],[],[],[],[]];
   for(const index of indices){
     const value=featureColumn[index],ret=returnColumn[index];
