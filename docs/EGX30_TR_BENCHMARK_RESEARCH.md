@@ -48,8 +48,8 @@ https://www.cbe.org.eg/-/media/project/cbe/listing/research/volumes/2025-2026/%D
 2. Store the untouched source file with retrieval timestamp, URL, byte size and SHA-256.
 3. Parse dates and OHLC values without synthesizing missing sessions.
 4. Validate chronology, duplicates, missing EGX sessions, OHLC consistency and the reported row count.
-5. Reconcile a sample of dates and levels against official EGX monthly reports and methodology documentation, including the CBE month-end reference points above.
-6. Resolve the launch-date discrepancy with EGX rather than silently assuming continuity from the base date.
+5. Reconcile a sample of dates and levels against official EGX publications and methodology documentation, using only material whose data-use terms permit the intended retention and analysis.
+6. Ask EGX to confirm the official launch/publication history and the relationship between the 2009 base date and the 2019 launch announcement; do not infer continuous publication from the base date alone.
 7. Align portfolio returns and benchmark total returns over identical validation dates; explicitly handle dividends and cash distributions so the portfolio and index are compared on compatible bases.
 8. Keep the benchmark marked research-only until EGX confirms the intended data-use and redistribution rights.
 
