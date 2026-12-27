@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { measureLookbackWindow, lookbackQualityReasons, LOOKBACK_QUALITY_GATES } from "./factor-discovery-lab.mjs";
 
 const engine=globalThis.EGXBacktestEngine;
 const mean=(a)=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
@@ -24,12 +25,14 @@ export function candidateSignals(bars,ticker){
     const c=bars[i].close,prev=bars[i-1].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200),mom=rsi(bars,i),a=atr(bars,i),v20=avgVol(bars,i),priorHigh=Math.max(...bars.slice(i-20,i).map(x=>x.high));
     if(![ma20,ma50,ma200,mom,a,v20].every(Number.isFinite))continue;
     // Signal is generated after today's close; only prior bars are used for breakout reference.
+    const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
+    const qualityEligible=lookbackQualityReasons({lookbackQuality}).length===0;
     if(c>ma200&&ma50>ma200&&prev<ma20&&c>=ma20&&mom>=40&&mom<=65&&c>=bars[i-1].close*0.995)
-      out.trend_pullback.push({ticker,index:i});
+      out.trend_pullback.push({ticker,index:i,qualityEligible,lookbackQuality});
     if(c>priorHigh&&bars[i].volume>=1.5*v20&&c>=bars[i].low+0.65*(bars[i].high-bars[i].low)&&c>ma50&&ma50>ma200)
-      out.volume_breakout.push({ticker,index:i});
+      out.volume_breakout.push({ticker,index:i,qualityEligible,lookbackQuality});
     if(c>ma200&&ma50>ma200&&c<=ma20-1.25*a&&mom<40&&bars[i].close>bars[i-1].close)
-      out.trend_reclaim.push({ticker,index:i});
+      out.trend_reclaim.push({ticker,index:i,qualityEligible,lookbackQuality});
   }
   return out;
 }
@@ -46,21 +49,36 @@ function metrics(trades,target,horizon){
 export function runCandidateLab(index,docs,{highWindow=200}={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const byStrategy={trend_pullback:[],volume_breakout:[],trend_reclaim:[]};
+  const qualityByStrategy={trend_pullback:[],volume_breakout:[],trend_reclaim:[]};
+  const qualityGateAudit={signals:0,eligible:0,excluded:0,reasonCounts:{core20_calendar_span:0,core20_interbar_gap:0,sma200_calendar_span:0,sma200_interbar_gap:0}};
   let loaded=0,usableBars=0;const coverage=[];const signalCounts={trend_pullback:0,volume_breakout:0,trend_reclaim:0};
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
     const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
-    for(const [name,signals] of Object.entries(candidates)){signalCounts[name]+=signals.length;for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
-      const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
-      byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
-    }}
+    for(const [name,signals] of Object.entries(candidates)){
+      signalCounts[name]+=signals.length;
+      for(const signal of signals){
+        qualityGateAudit.signals++;
+        if(signal.qualityEligible)qualityGateAudit.eligible++;else qualityGateAudit.excluded++;
+        for(const reason of lookbackQualityReasons({lookbackQuality:signal.lookbackQuality}))qualityGateAudit.reasonCounts[reason]++;
+      }
+      const qualitySignals=signals.filter(signal=>signal.qualityEligible);
+      for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
+        const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+        byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
+        const qualityResult=engine.evaluate({bars,signals:qualitySignals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+        qualityByStrategy[name].push(...qualityResult.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
+      }
+    }
   }
-  const strategies=Object.fromEntries(Object.entries(byStrategy).map(([name,trades])=>[name,[2,3].flatMap(target=>[2,3,4,5].map(horizon=>metrics(trades.filter(t=>t.targetPct===target&&t.horizon===horizon),target,horizon)))]));
+  const summarizeStrategies=source=>Object.fromEntries(Object.entries(source).map(([name,trades])=>[name,[2,3].flatMap(target=>[2,3,4,5].map(horizon=>metrics(trades.filter(t=>t.targetPct===target&&t.horizon===horizon),target,horizon)))]));
+  const strategies=summarizeStrategies(byStrategy);
+  const qualityGated={thresholds:LOOKBACK_QUALITY_GATES,audit:qualityGateAudit,strategies:summarizeStrategies(qualityByStrategy)};
   const sortedCoverage=[...coverage].sort((a,b)=>a.barCount-b.barCount);
   const medianBars=sortedCoverage.length?(sortedCoverage.length%2?sortedCoverage[(sortedCoverage.length-1)/2].barCount:(sortedCoverage[sortedCoverage.length/2-1].barCount+sortedCoverage[sortedCoverage.length/2].barCount)/2):0;
   const historyDepth={under50:coverage.filter(x=>x.barCount<50).length,from50To249:coverage.filter(x=>x.barCount>=50&&x.barCount<250).length,atLeast250:coverage.filter(x=>x.barCount>=250).length,atLeast500:coverage.filter(x=>x.barCount>=500).length,atLeast1000:coverage.filter(x=>x.barCount>=1000).length,atLeast1500:coverage.filter(x=>x.barCount>=1500).length,exactlyOneBar:coverage.filter(x=>x.barCount===1).length};
   const annualBarCoverage={};for(const item of coverage){const doc=docs[item.ticker];const bars=normalizeSeries(index,doc).bars;for(const bar of bars){const year=bar.date.slice(0,4);annualBarCoverage[year]=(annualBarCoverage[year]||0)+1;}}
-  return {schema_version:1,status:"exploratory_candidates_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)}},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","Do not select a winner on this same sample; use separate chronological development and out-of-sample periods."]};
+  return {schema_version:1,status:"exploratory_candidates_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)}},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},qualityGated,candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","Do not select a winner on this same sample; use separate chronological development and out-of-sample periods."]};
 }
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
