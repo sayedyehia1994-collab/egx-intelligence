@@ -24,8 +24,12 @@ for(const id of ["sma_20","sma_50","sma_200","rsi_14","adx_14","atr_10_50","rela
 }
 for(const id of ["supertrend","chandelier","psar","swing_state","ichimoku"]){
   assert.equal(byId[id].engine,"imported_only",id+" must not be presented as independently implemented");
+}
+for(const id of ["supertrend","chandelier","psar","swing_state"]){
   assert.ok(Object.values(byId[id].parameters).every(v=>v===null),id+" unknown parameters must remain null");
 }
+assert.equal(byId.ichimoku.parameters.recentCrossSessions,5);
+assert.ok(byId.ichimoku.parameters.tenkan===null&&byId.ichimoku.parameters.kijun===null&&byId.ichimoku.parameters.senkouB===null&&byId.ichimoku.parameters.displacement===null);
 assert.equal(byId.opportunity_radar.formula.status,"code_available_score_not_forecast");
 assert.equal(byId.probability_model.parameters.target,"+2% within 1 session");
 assert.equal(byId.patterns.coverage.rows,91);
