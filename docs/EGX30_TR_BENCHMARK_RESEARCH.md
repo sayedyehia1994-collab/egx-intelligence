@@ -29,7 +29,7 @@ The Central Bank of Egypt (CBE) monthly statistical bulletin reproduces EGX inde
 
 - CBE, Monthly Statistical Bulletin, August 2026, Stock Market Indices (PDF, page 36):  
   https://www.cbe.org.eg/-/media/project/cbe/listing/monthly-statistical-bulletin/bulletin/august/monthly-statistical-bulletin-353.pdf
-- The table reports EGX 30 TR period-end values of 4,004.8 (June 2021), 3,730.8 (June 2022), 7,395.8 (June 2023), 11,998.5 (June 2024), 14,756.6 (June 2025), 18,? (December 2025 not shown in this August bulletin), and 21,724.3 (January 2026), followed by monthly 2026 values through July.
+- The table reports EGX 30 TR period-end values of 4,004.8 (June 2021), 3,730.8 (June 2022), 7,395.8 (June 2023), 11,998.5 (June 2024), 14,756.6 (June 2025), 21,724.3 (January 2026), and monthly 2026 values through July. The cited August bulletin does not provide a December 2025 EGX 30 TR value.
 - CBE, Monthly Statistical Bulletin, September 2026, Stock Market Indices (PDF, page 36):  
   https://www.cbe.org.eg/-/media/project/cbe/listing/monthly-statistical-bulletin/bulletin/september/monthly-statistical-bulletin-354.pdf
   This later table reports EGX 30 TR values through August 2026, including 25,596.4 for August 2026.
