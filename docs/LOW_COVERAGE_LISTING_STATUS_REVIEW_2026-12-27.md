@@ -216,3 +216,48 @@ This is a current-state exchange classification, not a historical point-in-time 
 4. Reconcile all seven short-coverage series against official activity by exact instrument and venue before considering any data-quality or status changes.
 
 No ticker master aliases, listing-status events, raw archive rows, or trade-eligibility flags were changed by this research addendum.
+
+
+## Classification snapshot correction and RMTV effective-date evidence — 2026-12-27
+
+This correction is important because the EGX company-categories page is live and can change independently of this document.
+
+### Current EGX page re-check
+
+A fresh extraction of the official page at https://beta.egx.com.eg/en/listed/company-categories on 27 December 2026 returned:
+- Most Active Board: 102 instruments.
+- Medium Activity Board: 0 instruments.
+- Inactive Board: 21 instruments.
+- Inactive entries include El Ahram Co. for Printing and Packing — ISIN `EGS360A1C011` (EPPK identity bridge already confirmed from EGX announcement), and El Badr Investment and Development BID — ISIN `EGS3A2Z1C015` (BIDI identity bridge already confirmed from EGX announcement).
+
+**Correction to the earlier addendum above:** the earlier extracted Medium Activity Board list naming SPHT, ICLE, MEGM, NDRL and MLIC is not the current result of this latest live-page read. Do not rely on that list as the present classification. The current page reports zero Medium Activity Board instruments. Because the page is dynamic and does not provide a dated historical classification export in this retrieval, this snapshot cannot be projected backward or treated as proof of the exact status on earlier sessions.
+
+The latest page extraction is a point-in-time web observation, not a preserved official dated classification file. Preserve the retrieval date and re-fetch the source before any future status decision.
+
+### RMTV — effective date corroborated by a reproduced exchange announcement
+
+A more complete announcement record is now available from Mubasher:
+https://english-old.mubasher.info/news/3892037/Final-Mandatory-De-listing-for-the-shares-of-Rowad-Misr-Tourism-Investment/
+
+The record reproduces the Listing Committee decision dated 22 December 2021 and states:
+- Final mandatory delisting of Rowad Misr Tourism Investment.
+- Deletion from the EGX listed-company database effective from the beginning of the trading session on 26 December 2021.
+- Subsequent dealing through the Automated Order Acceptance System for unlisted OTC securities.
+
+This is stronger than an undated secondary status label because it specifies the instrument and effective session. However, the announcement is hosted by a secondary publisher, not retrieved from the original EGX notice archive in this pass.
+
+**Determination:** RMTV / ISIN `EGS70131C015` has a well-specified reported delisting effective date of 2021-12-26, supported by a reproduced exchange announcement. Keep the evidence provenance explicitly marked as secondary reproduction pending retrieval of the original EGX-hosted notice. Do not alias RMTV to Rowad Tourism (Al Rowad), ISIN `EGS70281C018`. Any automated exclusion must retain this evidence-grade limitation and should not silently label the mirror as a primary source.
+
+### MKIT source-evidence distinction
+
+The MKIT decision reproduced by Sigma Capital states that the final mandatory delisting was approved on 12 August 2026, that the company was removed from the EGX listed-company database from the start of the 13 August 2026 session, and that its shares were admitted to the automated order-acceptance system for one month. Mubasher's announcement archive also reproduces the same decision and ISIN `EGS659O1C015`.
+
+Sources:
+- https://sigma-cap.com/main/news_page_exact?newsId=46064160&newsType=EGX
+- https://www.mubasher.info/markets/EGX/stocks/MKIT/announcements
+
+This corroborates the already-coded effective date and explicit ISIN alias in PR44, but neither page is the original EGX-hosted notice. PR44 therefore remains a technically validated research change with an outstanding primary-source provenance limitation.
+
+### No production changes
+
+This correction changes documentation only. It does not change raw OHLCV, ticker aliases, listing-status event JSON, signal eligibility, or trade gates.
