@@ -4,6 +4,12 @@ function statement(type,items){return{schema_version:1,source:{id:"test-source",
 const bs=(a,l,e)=>statement("balance_sheet",[["total_assets",a],["total_liabilities",l],["total_equity",e]]),cf=(o,n,c)=>statement("cash_flow",[["cash_opening_balance",o],["net_change_in_cash",n],["cash_closing_balance",c]]);
 let r=auditFinancialReconciliation([bs(150,90,60),cf(20,15,35)]);assert.equal(r.valid,true);assert.equal(r.counts.pass,2);
 r=auditFinancialReconciliation([bs(150,90,55)]);assert.equal(r.counts.review,1);assert.equal(r.groups[0].checks[0].status,"review");
+const largeBalanceMismatch=bs(21242162558,8000000000,13342162558);
+r=auditFinancialReconciliation([largeBalanceMismatch]);
+assert.equal(r.groups[0].checks[0].status,"review");
+assert.equal(r.groups[0].checks[0].difference,-100000000);
+assert.equal(r.groups[0].checks[0].allowed_difference,1);
+
 r=auditFinancialReconciliation([bs(150,90,null)]);assert.equal(r.counts.unavailable,1);
 r=auditFinancialReconciliation([bs(150,90,60),bs(150,90,60)]);assert.equal(r.valid,false);assert.match(r.errors[0],/duplicate_statement_type/);
 r=auditFinancialReconciliation([bs(150,90,60)],{absolute:-1,relative:0.01});assert.equal(r.valid,false);assert.equal(r.errors[0],"invalid_tolerance");
