@@ -28,6 +28,12 @@ const cashFlow=documents.find(document=>document.statement_type==="cash_flow");
 const profile=cashFlow.operating_cash_reconciliation;
 assert.ok(profile,"Issuer-specific operating-cash profile is required");
 const cashItems=Object.fromEntries(cashFlow.line_items.map(item=>[item.code,item]));
+const undisclosedRelatedPartyChange=cashItems.change_due_from_related_parties;
+assert.ok(undisclosedRelatedPartyChange,"The source-reported dash must be retained as an explicit line item");
+assert.equal(undisclosedRelatedPartyChange.value,null);
+assert.equal(undisclosedRelatedPartyChange.value_state,"missing");
+assert.equal(undisclosedRelatedPartyChange.source_page,7);
+assert.ok(!profile.working_capital_codes.includes("change_due_from_related_parties"),"Do not treat the source dash as a numeric zero in the bridge");
 const referencedCodes=[
   profile.profit_before_tax_code,
   ...profile.adjustment_codes,
