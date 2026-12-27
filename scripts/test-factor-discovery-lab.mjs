@@ -26,8 +26,8 @@ assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays
 const report=runFactorStudy(index,{T:doc});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
-assert.ok(Number.isInteger(report.baseline.holdoutNonOverlapping.n));
-assert.ok(report.factors.every(x=>Number.isInteger(x.holdoutNonOverlapping.overall.n)));
+assert.ok(Number.isInteger(report.baseline.previouslyViewedDiagnosticNonOverlapping.n));
+assert.ok(report.factors.every(x=>Number.isInteger(x.previouslyViewedDiagnosticNonOverlapping.overall.n)));
 assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
@@ -41,5 +41,7 @@ assert.ok(report.qualityGated.ranking.length===12);
 const sparseReport=runFactorStudy(sparseIndex,{SPARSE:sparseDoc});
 assert.ok(sparseReport.qualityGated.audit.excluded>0);
 assert.equal(sparseReport.qualityGated.audit.eligible,0);
+assert.ok(sparseReport.qualityGated.audit.reasonCounts.core20_calendar_span>0);
+assert.ok(sparseReport.qualityGated.audit.reasonCounts.sma200_calendar_span>0);
 assert.equal(report.dataset.audit.observations,built.rows.length);
 console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and separated chronological samples.");
