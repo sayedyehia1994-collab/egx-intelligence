@@ -10,7 +10,12 @@ export function buildPriceDiscontinuityAudit(index,documents,{
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(documents||{});
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const events=[],byTicker={},invalidSamples=[];
-  const registeredByTicker=new Map();\n  for(const action of corporateActions?.events||[]){\n    const ticker=action.instrument?.ticker;if(!ticker)continue;\n    if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);\n    registeredByTicker.get(ticker).push(action);\n  }
+  const registeredByTicker=new Map();
+  for(const action of corporateActions?.events||[]){
+    const ticker=action.instrument?.ticker;if(!ticker)continue;
+    if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);
+    registeredByTicker.get(ticker).push(action);
+  }
   const totals={tickers: names.length,loaded:0,missing:0,invalidBars:0,largeSessionGaps:0,extremeCloseMoves:0,extremeRanges:0};
   for(const ticker of names){
     const doc=documents[ticker];
