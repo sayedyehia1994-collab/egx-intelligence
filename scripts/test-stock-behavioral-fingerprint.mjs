@@ -149,4 +149,5 @@ assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 116 && ev
 assert.ok(partitions.excludedEvents.some(event => event.eventIndex === 146 && event.reason === "outcome_window_crosses_partition_boundary"));
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { developmentFraction: 0.8, validationFraction: 0.3 }), /sum to less than one/);
 assert.throws(() => splitChronologicalEvents(bars, splitEvents, { maxHorizon: 0 }), /maxHorizon must be positive/);
+assert.throws(() => splitChronologicalEvents(bars, splitEvents, { embargoBars: 40 }), /embargo leaves no usable/);
 assert.throws(() => splitChronologicalEvents(bars, [{ index: 0, side: "BUY" }]), /invalid event/);
