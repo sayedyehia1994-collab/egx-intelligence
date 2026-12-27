@@ -99,7 +99,7 @@ function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{rep
   }
   const clusters=[...byTicker.values()].filter(x=>x.lowCount>0&&x.highCount>0);
   if(clusters.length<minClusters)return {available:false,reason:"insufficient_ticker_clusters",clusters:clusters.length,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
-  let state=seed>>>0;
+  let state=(seed>>>0)||0x9e3779b9;
   const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
   const spreads=[];
   for(let b=0;b<replicates;b++){
