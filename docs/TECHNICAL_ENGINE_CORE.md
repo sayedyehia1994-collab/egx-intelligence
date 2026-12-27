@@ -45,6 +45,14 @@ Research-only calculation layer isolated from the UI and imported scanner snapsh
 
 This study is exploratory: the current ticker universe is not point-in-time, corporate-action basis and data rights remain unverified, costs and execution are not modelled, and no multiple-testing correction or independent second holdout is applied. The bootstrap clusters by ticker but not by date, so common-market and serial dependence remain. A positive spread or bootstrap interval is not a calibrated probability or trading edge. It cannot authorize BUY decisions.
 
+## Next research acceptance gates
+1. Add date-block/two-way dependence controls and a multiple-testing correction across the full feature-by-horizon search.
+2. Check whether effects persist across sectors, liquidity bands, individual tickers and market regimes.
+3. Re-test candidates as executable rules with next-session entry, realistic fees, spread/slippage and conservative same-bar stop/target handling.
+4. Preserve a fresh untouched forward period before any candidate is promoted into the decision engine.
+5. Compare against simple baselines and report drawdown, downside tails, turnover, capacity and stability—not only average return spread.
+
+
 ## Validation
 Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, `node scripts/test-technical-engine-audit.mjs`, and `node scripts/test-technical-factor-lab.mjs`.
 
