@@ -31,6 +31,14 @@ The legacy `SOURCE.md` separately describes a hybrid daily-session chain: EGX ma
 
 This repository does not contain evidence of written commercial redistribution rights for the Mubasher history. Public accessibility of the legacy GitHub repository is not proof of a license to copy, redistribute, or commercially display the underlying vendor data.
 
+## Additional archive-integrity risk discovered
+
+The legacy repository's own `scripts/build-archive.py` says the existing `chart-data/*.json` store has no recorded source and reports an audit finding of 14,966 frozen bars (zero-volume bars repeating the prior close) plus missing corporate-action handling. These are source-code comments describing the prior audit; the underlying full rebuild output is not present in the public repository and this count has not been independently reproduced in this migration review.
+
+The same builder's proposed source priority is per session: EGX bulletin first, Mubasher history second from 2019-01-02, then the published session tape. It assigns a source label to each built bar. But `scripts/export-chart-data.py` strips those per-bar source labels and writes only `i/o/h/l/c/v` arrays. The public chart files therefore cannot prove which provider supplied any individual observation or which adjustment basis applied.
+
+The `build-archive.py` / `export-chart-data.py` path is not itself evidence that the currently published chart archive was rebuilt from those sources. The separate `archive-rebuild` branch is documented as unpublished and explicitly excluded from the approved snapshot. Do not treat its proposed outputs as validated production history.
+
 ## Safe migration decision
 
 **Do not bulk-copy the 264 raw ticker histories into this repository yet.** First establish one of:
