@@ -7,7 +7,7 @@ if(!engine)throw new Error("EGXTechnicalEngine was not loaded");
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
 
-export function buildTechnicalEngineAudit(index,documents,{maxMissingIndexSessions=5}={}){
+export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={}){
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||documents||{});
   const tickers={};
@@ -78,8 +78,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxMissingIndexSessio
     };
     for(const [key,value] of Object.entries(coverage))metricCoverage[key]+=value>0?1:0;
     const shortHistory=bars.length<200;
-    const largeGap=maxMissingIndexSessions>maxMissingIndexSessions;
-    const review=shortHistory||maxMissingIndexSessions>5||validation.warnings.length>0;
+    const review=shortHistory||maxMissingIndexSessions>maxGapSessions||validation.warnings.length>0;
     const status=review?"review":"pass";
     totals[status]++;
     totals.totalBars+=bars.length;
@@ -96,7 +95,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxMissingIndexSessio
         plusDI14:round(last.plusDI),minusDI14:round(last.minusDI),adx14:round(last.adx),
         cci20:round(last.cci),relativeVolume30:round(last.relativeVolume)
       },
-      warnings:[...(shortHistory?["less than 200 observed bars; long moving average unavailable"]:[]),...(maxMissingIndexSessions>5?["ticker has a gap exceeding five indexed exchange sessions"]:[]),...validation.warnings.map(w=>w.code)]
+      warnings:[...(shortHistory?["less than 200 observed bars; long moving average unavailable"]:[]),...(maxMissingIndexSessions>maxGapSessions?["ticker has a gap exceeding the configured indexed exchange-session threshold"]:[]),...validation.warnings.map(w=>w.code)]
     };
   }
   return {
