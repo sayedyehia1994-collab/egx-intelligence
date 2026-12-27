@@ -73,7 +73,6 @@
     const length=bars.length,plusDM=Array(length).fill(0),minusDM=Array(length).fill(0),tr=trueRanges(bars);
     const out=Array(length).fill(null),plusDI=Array(length).fill(null),minusDI=Array(length).fill(null);
     for(let i=1;i<length;i++){const up=Number(bars[i].high)-Number(bars[i-1].high),down=Number(bars[i-1].low)-Number(bars[i].low);plusDM[i]=up>down&&up>0?up:0;minusDM[i]=down>up&&down>0?down:0;}
-    if(length<=period*2-1)return {adx:out,plusDI,minusDI};
     let smoothTR=tr.slice(1,period+1).reduce((a,b)=>a+b,0),smoothPlus=plusDM.slice(1,period+1).reduce((a,b)=>a+b,0),smoothMinus=minusDM.slice(1,period+1).reduce((a,b)=>a+b,0);
     const dx=[];
     for(let i=period;i<length;i++){
