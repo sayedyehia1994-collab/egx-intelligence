@@ -24,7 +24,7 @@ function metrics(rows){
   bestObservedReturnPct:r.length?Number(r.reduce((m,x)=>Math.max(m,x),-Infinity).toFixed(4)):null};
 }
 function cutoffs(train,factor){const v=train.map(x=>x.features[factor]).filter(finite);return {q60:quantile(v,.6),q80:quantile(v,.8)};}
-function matches(row,rule,cuts){return rule.factors.every(f=>finite(row.features[f])&&row.features[f]>=cuts[f].q60);}
+export function matches(row,rule,cuts){return rule.factors.every(f=>finite(cuts[f]?.q60)&&finite(row.features[f])&&row.features[f]>=cuts[f].q60);}
 function regime(rows){return {
  aboveSma200:metrics(rows.filter(x=>x.features.distanceSma200>0)),
  atOrBelowSma200:metrics(rows.filter(x=>x.features.distanceSma200<=0))
