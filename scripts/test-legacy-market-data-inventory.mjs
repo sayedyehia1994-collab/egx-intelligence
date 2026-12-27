@@ -50,8 +50,10 @@ const invalidOpen = buildLegacyArchiveInventory(
   { dates: ["2026-12-20"], tickers: { OPEN: {} } },
   [file("OPEN.json", { i: [0], o: [12], h: [11], l: [9], c: [10], v: [1] })]
 );
-assert.equal(invalidOpen.totals.invalidBars, 1);
-assert.ok(invalidOpen.tickers[0].invalidSamples[0].reasons.includes("invalid_ohlcv"));
+assert.equal(invalidOpen.totals.invalidBars, 0);
+assert.equal(invalidOpen.tickers[0].openProxyOutsideRangeCount, 1);
+assert.equal(invalidOpen.totals.openProxyOutsideRangeBars, 1);
+assert.equal(invalidOpen.tickers[0].invalidSamples.length, 0);
 
 const invalidDate = buildLegacyArchiveInventory(
   { dates: ["2026-02-30"], tickers: {} }, []

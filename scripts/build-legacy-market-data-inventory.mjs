@@ -32,6 +32,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
   let totalBytes = 0;
   let totalBars = 0;
   let totalInvalidBars = 0;
+  let totalOpenProxyOutsideRangeBars = 0;
   let totalArrayLengthMismatches = 0;
   let totalMissingIndexSlots = 0;
 
@@ -55,6 +56,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     const issues = [];
     if (arrayLengthMismatch) issues.push("required_array_missing_or_length_mismatch");
     let invalidBars = 0;
+    let openProxyOutsideRangeCount = 0;
     let duplicateOrUnorderedIndexes = 0;
     let outOfRangeIndexes = 0;
     let previousIndex = -1;
@@ -80,9 +82,11 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
         validIndexes.push(idx);
       }
       if (![open, high, low, close, volume].every(finite) || open <= 0 || high <= 0 || low <= 0 ||
-        close <= 0 || volume < 0 || high < low || open < low || open > high ||
-        close < low || close > high) {
+        close <= 0 || volume < 0 || high < low || close < low || close > high) {
         reasons.push("invalid_ohlcv");
+      } else if (open < low || open > high) {
+        // The stored open is a previous-close proxy, not an observed auction open.
+        openProxyOutsideRangeCount++;
       }
       if (reasons.length) {
         invalidBars++;
@@ -124,12 +128,14 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       gapCount: gaps.length, missingIndexSlots,
       maxMissingIndexGap: gaps.length ? Math.max(...gaps.map(gap => gap.count)) : 0,
       largestGapWindows,
-      invalidBars, invalidSamples, arrayLengthMismatch, issues
+      invalidBars, invalidSamples, openProxyOutsideRangeCount,
+      arrayLengthMismatch, issues
     };
     tickers.push(record);
     totalBytes += raw.length;
     totalBars += rowCount;
     totalInvalidBars += invalidBars;
+    totalOpenProxyOutsideRangeBars += openProxyOutsideRangeCount;
     if (arrayLengthMismatch) totalArrayLengthMismatches++;
   }
 
@@ -146,6 +152,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       dataset: "chart-data-index.json + chart-data/*.json",
       indexAsOf: index?.asof ?? null,
       perBarSourceProvenanceEmbedded: false,
+      openBasis: "previous_close_proxy_not_observed_open",
       rawVersusAdjustedBasis: "unknown",
       repositoryLicenseDeclared: false,
       dataUsageRightsVerified: false
@@ -169,6 +176,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
       totalBars: totalBars,
       totalMissingIndexSlots,
       invalidBars: totalInvalidBars,
+      openProxyOutsideRangeBars: totalOpenProxyOutsideRangeBars,
       arrayLengthMismatches: totalArrayLengthMismatches,
       parseFailures
     },
