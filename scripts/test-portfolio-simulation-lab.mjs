@@ -125,7 +125,7 @@ console.log("Portfolio simulation lab PASS: capital accounting, costs, position 
 const mkitIndex={dates:["2026-08-12","2026-08-13","2026-08-14"]};
 const mkitDoc={i:[0,1,2],o:[20,21,22],h:[21,22,23],l:[19,20,21],c:[20,21,22],v:[100,200,300]};
 const mkitEvents=[
- {id:"MKIT-delist",ticker:"MKIT",dataTickers:["EGS659O1C015"],from:"2026-08-13",classification:"reported_final_delisting"}
+ {id:"MKIT-delist",ticker:"MKIT",dataTickers:["EGS659O1C015"],from:"2026-08-13",to:"2026-12-24",classification:"reported_final_delisting"}
 ];
 const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{"EGS659O1C015":mkitDoc},mkitEvents);
 assert.deepEqual(mkitFiltered.documents["EGS659O1C015"].i,[0],"MKIT archived ISIN-keyed bars from the first post-delisting EGX session must be excluded");
