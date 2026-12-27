@@ -124,5 +124,5 @@
     const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
     return {schemaVersion:1,method:"SMA arithmetic rolling mean; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
-  root.EGXTechnicalEngine={validateBars,sma,rsi,atr,adx,calculate};
+  root.EGXTechnicalEngine={validateBars,sma,rsi,atr,adx,cci,relativeVolume,calculate};
 })(typeof window!=="undefined"?window:globalThis);
