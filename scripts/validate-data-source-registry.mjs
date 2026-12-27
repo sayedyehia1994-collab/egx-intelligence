@@ -31,7 +31,7 @@ export function validateSourceRegistry(registry) {
   const free = registry.free_only_policy;
   if (!free || free.no_paid_calls !== true ||
       free.no_automated_ingestion_without_explicit_data_rights !== true ||
-      !/EGP\\s*0/.test(free.user_budget || "")) {
+      !/\\bEGP\\s+0(?:\\s|$|[;,])/.test(free.user_budget || "")) {
     errors.push("free_only_policy must enforce EGP 0, no paid calls and explicit data rights");
   }
 
@@ -67,9 +67,15 @@ export function validateSourceRegistry(registry) {
     if (source.qualification_status && !ADMISSION_STATES.has(source.qualification_status) &&
         !["candidate_primary_evidence", "candidate_primary_macro", "candidate_secondary",
           "quarantined_not_approved", "rejected_for_automated_platform_ingestion",
-          "excluded_from_production_ingestion", "research_only_unverified",
+          "excluded_from_production_ingestion", "excluded_from_platform_ingestion", "research_only_unverified",
           "not_evaluated_no_account_created"].includes(source.qualification_status)) {
       errors.push((id || "source") + ": unknown qualification_status " + source.qualification_status);
+    }
+
+    for (const key of ["production_approved", "allow_automated_ingestion", "allow_redistribution"]) {
+      if (source[key] !== undefined && typeof source[key] !== "boolean") {
+        errors.push((id || "source") + ": " + key + " must be a boolean when present");
+      }
     }
 
     if (source.production_approved === true) {
