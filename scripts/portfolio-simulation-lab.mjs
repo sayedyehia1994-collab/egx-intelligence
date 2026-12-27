@@ -263,9 +263,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
  const qualityGatedListing=applyListingStatusExclusions(qualityGatedData.variants,researchExclusions);
  const qualityGatedEventWindow=excludeResearchQuarantine(qualityGatedListing.variants.baseline,eventWindowEvents);
- const qualityGatedExcludeStale=excludeResearchQuarantine(qualityGatedListing.variants.excludeStale,eventWindowEvents);
- const qualityGatedExcludeExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeExtreme,eventWindowEvents);
- const qualityGatedExcludeStaleAndExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeStaleAndExtreme,eventWindowEvents);
+ const qualityGatedExcludeExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeStaleAndExtreme,eventWindowEvents);
  const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
@@ -279,9 +277,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   }
   const qualityGatedVariants={
    qualityGatedLookback:qualityGatedEventWindow.kept,
-   qualityGatedExcludeStale:qualityGatedExcludeStale.kept,
-   qualityGatedExcludeExtreme:qualityGatedExcludeExtreme.kept,
-   qualityGatedExcludeStaleAndExtreme:qualityGatedExcludeStaleAndExtreme.kept
+   qualityGatedExcludeExtreme:qualityGatedExcludeExtreme.kept
   };
   for(const [variant,signals] of Object.entries(qualityGatedVariants)){
    variants[variant]={eligibleSignals:signals.length,
@@ -312,7 +308,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    qualityGatedDevelopmentCutoffs:qualityPrepared.cuts,
    postListingAndEventWindowEligibleSignals:qualityGatedEventWindow.kept.length,
    signalDataQuality:{signalsAudited:qualityGatedData.signalsAudited,flaggedCounts:qualityGatedData.flaggedCounts,
-    afterSignalStaleAndExtreme:qualityGatedExcludeStaleAndExtreme.kept.length}},
+    afterSignalStaleAndExtreme:qualityGatedExcludeExtreme.kept.length}},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
