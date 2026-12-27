@@ -185,3 +185,35 @@ No provider is production-approved merely because it is official, paid, or widel
 - Do not commit vendor sample payloads or credentials to the public repository unless the license explicitly permits it.
 - A successful internal parity test is not proof of external source accuracy.
 - If data quality or license status is unresolved, fail closed and mark the affected window ineligible.
+
+
+## 10. Free-only source research (2026-12-27)
+
+**Hard budget constraint:** EGX Intelligence must not incur any data-provider subscription, paid API, purchase, or other data-access charge. Evaluate only genuinely free access. If a free source is not legally usable for the intended platform workflow or fails quality checks, retain the legacy snapshot and existing approved sources. Do not request payment approval.
+
+### Findings and disposition
+
+| Candidate | Publicly stated free access | Findings / limitations | Current disposition |
+|---|---|---|---|
+| EGX0 CSV archive — https://www.egx0.com/data | Free CSV downloads, no sign-up; single-stock OHLCV/dividends and ready-made market files | Its terms updated 2026-12-19 restrict use to personal purposes, prohibit automated scraping, and prohibit republishing its data files. The site also says prices may be delayed/incomplete/wrong and are post-session closes. | **Do not ingest, automate, or republish** in EGX Intelligence. It is not a permitted platform data feed under the published terms. |
+| EGXAPI — https://egxapi.com/pricing/ | Claims EGP 0, full API, real-time data and full historical bars | The legal page explicitly labels its Terms of Service a design draft with placeholder wording pending counsel. The docs require account/API key; independent data provenance, exchange authorization, coverage, and usable data licence are not established by the reviewed pages. | **Quarantined / not approved.** A free price claim alone is insufficient; no credentials or integration. |
+| TradeGlob — https://github.com/ibrasonic/TradeGlob | MIT-licensed software; supports EGX symbols through TradingView | The repository documents TradingView-backed fetching and optional account authentication. MIT covers the software code, not the underlying market data. No redistribution/data-use licence was established; upstream access is not an official public API contract. | **Do not use as production ingestion.** Could inspect code as software, but no automated collection or redistribution of upstream data. |
+| egxpy — https://github.com/mmabas77/egxpy | Open-source MIT project and free downloader interface | Project page says it can download intraday/daily/weekly/monthly EGX data, but the reviewed public README does not establish a data-source licence, symbol coverage, historical depth, or provenance guarantees. MIT code licence does not license upstream data. | **Research-only code candidate; not a data source approval.** Inspect source before any execution. |
+| Public GitHub EGX CSV repositories | Public files are viewable/downloadable | Located examples are index series (EGX30/EGX100), not a verified full security-level OHLCV universe. Data origin, completeness, adjustments, timestamps and redistribution rights are not established merely by repository visibility or an MIT code licence. | **Cross-check only after provenance/licence review; not production data.** |
+| Yahoo Finance / yfinance wrappers | Public website and unofficial community wrappers | Yahoo's help page says information from Yahoo Finance must not be redistributed. Third-party wrappers are not an official public finance API; some repositories explicitly warn that Yahoo support is unofficial. | **Exclude from platform data ingestion and redistribution.** |
+| DataCedar free tier — https://datacedar.com/markets/egx | Publicly states free API key, one year of available daily bars and seven days of available minute bars | Requires account/API key; daily start date varies by symbol; minute data is not backfilled. A free tier does not establish permission to redistribute/display data in the platform; terms and licence need review. | **Optional future evaluation only if no payment is involved and terms explicitly permit the intended use.** No account or integration created. |
+| Official EGX disclosures — https://beta.egx.com.eg/en/listed/stocks | Public issuer/exchange information and notices | Strong primary evidence for issuer identity, listing status, announcements and corporate actions; public visibility does not by itself prove a bulk OHLCV API or unrestricted automated reuse. | **Use as primary manual verification evidence; automate only where permitted and technically documented.** |
+| CBE historical data — https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates/historical-data | Public historical FX/macro information | Useful for macro/FX context, not a replacement for stock OHLCV. Preserve observation and publication dates; verify reuse conditions per dataset. | **Free macro-data candidate, separate from market-price feed.** |
+
+### Immediate free-only engineering path
+
+1. Preserve the legacy price and fundamentals snapshots exactly as they are.
+2. Use EGX official disclosures and issuer reports as primary evidence to verify corporate actions, security identity, and financial statement facts, subject to the relevant reuse terms.
+3. Use CBE public historical series only for macro/FX context, with source and date lineage.
+4. Inspect open-source downloader code for implementation ideas only; do not equate an MIT code licence with a data licence.
+5. Do not automate EGX0 downloads, use unofficial Yahoo/TradingView endpoints, or ingest third-party GitHub CSVs until the relevant upstream rights and provenance are established.
+6. If no free source grants sufficient rights and quality, continue using the legacy data. This is an acceptable outcome, not a project failure.
+
+### Qualification rule
+
+A source is not admitted because it is labelled "free", "open source", "official", or "real-time". It must pass all of: (a) no-cost access, (b) explicit permission for the exact intended use (internal analysis, automated retrieval, storage, derived analytics, display, redistribution as applicable), (c) source-level provenance and coverage, (d) reproducible quality checks, and (e) no dependency on paid credentials or a trial that later bills. Unknown rights or provenance mean **not approved**.
