@@ -159,6 +159,95 @@ export function evaluateTouchOutcomes(bars, events, { horizons=[5,10,20] } = {})
         outcomeAvailableAt:bars[end].date
       };
     });
-    return {eventIndex:event.index,eventDate:event.date,side:event.side,anchor:"touch_bar_close_measurement_only",measurements};
+    return {ticker:event.ticker??null,eventIndex:event.index,eventDate:event.date,side:event.side,anchor:"touch_bar_close_measurement_only",measurements};
   });
+}
+
+
+/**
+ * Aggregate descriptive outcome labels by ticker, event side, and horizon.
+ * Only completed horizons enter outcome distributions and the favorable
+ * close-return rate; censored observations remain visible in the denominator
+ * audit but are never treated as zero or as failures.
+ */
+export function summarizeTouchOutcomes(outcomes, { minSampleSize = 5 } = {}) {
+  if (!Array.isArray(outcomes)) throw new TypeError("outcomes must be an array");
+  if (!Number.isInteger(minSampleSize) || minSampleSize < 1) {
+    throw new Error("minSampleSize must be a positive integer");
+  }
+  const groups = new Map();
+  for (const outcome of outcomes) {
+    if (!outcome || typeof outcome.side !== "string" || !Array.isArray(outcome.measurements)) {
+      throw new Error("invalid outcome record");
+    }
+    for (const measurement of outcome.measurements) {
+      if (!measurement || !Number.isInteger(measurement.horizon) || measurement.horizon < 1) {
+        throw new Error("invalid outcome measurement");
+      }
+      const key = JSON.stringify([outcome.ticker ?? null, outcome.side, measurement.horizon]);
+      if (!groups.has(key)) groups.set(key, {
+        ticker: outcome.ticker ?? null,
+        side: outcome.side,
+        horizon: measurement.horizon,
+        visits: 0,
+        completed: 0,
+        censored: 0,
+        favorableCloseCount: 0,
+        closeReturns: [],
+        favorableExcursions: [],
+        adverseExcursions: []
+      });
+      const group = groups.get(key);
+      group.visits++;
+      if (!measurement.complete || measurement.censored) {
+        group.censored++;
+        continue;
+      }
+      const values = [
+        measurement.directionalCloseReturnPct,
+        measurement.favorableExcursionPct,
+        measurement.adverseExcursionPct
+      ];
+      if (!values.every(Number.isFinite)) throw new Error("completed measurement requires finite outcome metrics");
+      group.completed++;
+      if (measurement.directionalCloseReturnPct > 0) group.favorableCloseCount++;
+      group.closeReturns.push(measurement.directionalCloseReturnPct);
+      group.favorableExcursions.push(measurement.favorableExcursionPct);
+      group.adverseExcursions.push(measurement.adverseExcursionPct);
+    }
+  }
+  const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  const medianValue = values => {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  };
+  return [...groups.values()]
+    .sort((a, b) => String(a.ticker).localeCompare(String(b.ticker)) ||
+      a.side.localeCompare(b.side) || a.horizon - b.horizon)
+    .map(group => ({
+      ticker: group.ticker,
+      side: group.side,
+      horizon: group.horizon,
+      visits: group.visits,
+      completed: group.completed,
+      censored: group.censored,
+      favorableCloseRatePct: group.completed
+        ? Number((group.favorableCloseCount / group.completed * 100).toFixed(2))
+        : null,
+      meanDirectionalCloseReturnPct: average(group.closeReturns) === null
+        ? null : Number(average(group.closeReturns).toFixed(4)),
+      medianDirectionalCloseReturnPct: medianValue(group.closeReturns) === null
+        ? null : Number(medianValue(group.closeReturns).toFixed(4)),
+      meanFavorableExcursionPct: average(group.favorableExcursions) === null
+        ? null : Number(average(group.favorableExcursions).toFixed(4)),
+      medianFavorableExcursionPct: medianValue(group.favorableExcursions) === null
+        ? null : Number(medianValue(group.favorableExcursions).toFixed(4)),
+      meanAdverseExcursionPct: average(group.adverseExcursions) === null
+        ? null : Number(average(group.adverseExcursions).toFixed(4)),
+      medianAdverseExcursionPct: medianValue(group.adverseExcursions) === null
+        ? null : Number(medianValue(group.adverseExcursions).toFixed(4)),
+      evidenceStatus: group.completed < minSampleSize ? "insufficient_evidence" : "descriptive_only"
+    }));
 }
