@@ -298,8 +298,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
             holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),
             seed:(2246822519^(horizon*3266489917)^(featureNames.indexOf(featureName)*668265263)^blockLengthSessions)>>>0
           })
-        }))
-        :[];
+        }));
       const annual={};
       for(const year of [2024,2025,2026])annual[year]=summarizeSpreadIndices(split.annual[year],featureColumn,returnColumn,cuts);
       results.push({
