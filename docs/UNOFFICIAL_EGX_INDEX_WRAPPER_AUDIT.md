@@ -122,3 +122,17 @@ This is an explicit **read-time data dependency**, not a merge of the old reposi
 **Do not remove the checkout or silently substitute a partial snapshot:** doing so would break full-universe validation and could create a misleadingly incomplete history. A safe migration requires first inventorying every ticker file and date range, verifying source provenance and permitted use, copying only authorized data into a versioned location inside `egx-intelligence`, comparing file counts and SHA-256 checksums, running byte-level and semantic coverage/reconciliation checks, then changing validation and Pages workflows together. Keep the old source read-only until the new in-repository copy passes all checks. No data was copied, deleted, or re-licensed by this audit.
 
 **Current status:** legacy checkout dependency is documented as an unresolved architecture/data-governance item. The repository should not be described as fully self-contained until migration and rights checks are complete.
+
+
+### Reproducible legacy archive inventory (27 December 2026)
+
+The published `chart-data` archive was inventoried directly from the legacy repository's `main` tree and `chart-data-index.json`:
+
+- 264 indexed tickers and 264 matching per-ticker JSON files; no missing or unindexed ticker file was found in the Git tree.
+- 1,938 indexed sessions, from 2019-01-02 through 2026-12-24 (`asof: 2026-12-24`).
+- 13,147,897 bytes (12.54 MiB) across the 264 chart files.
+- The Git tree was not truncated. Its blob identifiers are Git object SHA values, not SHA-256 file digests; they are not presented as SHA-256 checksums.
+- Sampled chart documents use parallel `i/o/h/l/c/v` arrays, with `i` indexing the shared date array. The index and sampled files expose no per-bar source tag or raw-versus-adjusted declaration.
+- The legacy repository metadata declares no repository license. The README describes this repository as a published build and says its source lives in a private repository; the separate `SOURCE.md` documents a mixed lineage for the current-session bulletin (exchange close/volume plus scanner high/low). These statements do not establish redistribution rights for the archived chart series.
+
+A reproducible CI inventory builder and regression test now calculate each chart file's SHA-256, row count, date coverage, index gaps, OHLCV contract violations, and exact index/file-set differences. Its JSON output is uploaded as `legacy-market-data-inventory`. This is an inventory only: the report hard-codes `migrationDecision.eligible=false` until data-use rights, provenance and raw/adjusted basis are verified. It does not copy or alter any market data.
