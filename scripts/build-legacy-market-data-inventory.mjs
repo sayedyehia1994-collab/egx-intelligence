@@ -13,7 +13,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     : Object.keys(index?.tickers || {});
   const dateErrors = [];
   for (let i = 0; i < dates.length; i++) {
-    if (typeof dates[i] !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dates[i]) ||
+    if (typeof dates[i] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dates[i]) ||
       !Number.isFinite(Date.parse(dates[i])) || (i > 0 && dates[i] <= dates[i - 1])) {
       dateErrors.push({ index: i, value: dates[i] ?? null, reason: "invalid_or_non_ascending_session_date" });
     }
@@ -32,7 +32,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
 
   for (const file of fileRecords.slice().sort((a, b) => a.name.localeCompare(b.name))) {
     const raw = Buffer.isBuffer(file.raw) ? file.raw : Buffer.from(file.raw);
-    const ticker = basename(file.name).replace(/\\.json$/i, "");
+    const ticker = basename(file.name).replace(/\.json$/i, "");
     let document;
     try {
       document = JSON.parse(raw.toString("utf8"));
