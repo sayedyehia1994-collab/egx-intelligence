@@ -68,10 +68,11 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     audit.invalidBars+=normalized.invalidBars||0;
     if(!normalized.valid){audit.blockedTickers++;continue;}
     const bars=normalized.bars;
-    if(bars.length<minimumBars){audit.shortHistoryTickers++;continue;}
     const validation=engine.validateBars(bars);
     if(!validation.valid){audit.blockedTickers++;continue;}
-    audit.usableTickers++;audit.totalValidBars+=bars.length;
+    audit.totalValidBars+=bars.length;
+    if(bars.length<minimumBars){audit.shortHistoryTickers++;continue;}
+    audit.usableTickers++;
 
     const calculated=engine.calculate(bars,{smaPeriods:[20,50,200],rsiPeriod:14,atrPeriod:14,adxPeriod:14,cciPeriod:20,relativeVolumePeriod:30});
     const atr10=engine.atr(bars,10),atr50=engine.atr(bars,50);
