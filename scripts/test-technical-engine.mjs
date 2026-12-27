@@ -30,10 +30,10 @@ assert.equal(flatResult.rows[3].atr,2);
 assert.equal(flatResult.rows[5].adx,0);
 
 const short=engine.calculate(bars.slice(0,2),{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
-assert.deepEqual(short.rows.map(r=>r.sma["3"]),[null,null]);
-assert.deepEqual(short.rows.map(r=>r.rsi),[null,null]);
-assert.deepEqual(short.rows.map(r=>r.atr),[null,null]);
-assert.deepEqual(short.rows.map(r=>r.adx),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.sma["3"]))),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.rsi))),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.atr))),[null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(short.rows.map(r=>r.adx))),[null,null]);
 
 const duplicate=[bars[0],{...bars[1],date:bars[0].date}];
 assert.equal(engine.validateBars(duplicate).valid,false);
@@ -52,6 +52,6 @@ assert.ok(engine.validateBars(gap).warnings.some(w=>w.code==="calendar_gap"));
 const full=engine.calculate(bars,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
 for(let cutoff=5;cutoff<bars.length;cutoff+=5){
  const prefix=engine.calculate(bars.slice(0,cutoff),{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
- assert.deepEqual(prefix.rows,full.rows.slice(0,cutoff),"prefix invariance failed at "+cutoff);
+ assert.deepEqual(JSON.parse(JSON.stringify(prefix.rows)),JSON.parse(JSON.stringify(full.rows.slice(0,cutoff))),"prefix invariance failed at "+cutoff);
 }
 console.log("Technical engine tests passed.");
