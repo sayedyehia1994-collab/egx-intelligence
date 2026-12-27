@@ -2,7 +2,7 @@ name: Validate EGX Intelligence
 
 on:
   push:
-    branches: [main, research/audit-unofficial-egx-index-wrapper]
+    branches: [main, research/egx30-tr-benchmark-source, research/audit-unofficial-egx-index-wrapper]
   pull_request:
   workflow_dispatch:
 
