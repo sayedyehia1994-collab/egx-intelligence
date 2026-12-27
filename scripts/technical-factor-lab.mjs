@@ -366,7 +366,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       "Data redistribution/licensing rights are not certified by this research run.",
       "Outcomes are close-to-close descriptive returns over ticker-traded bars, not executable strategy returns.",
       "No brokerage, slippage, market impact or liquidity execution costs are included.",
-      "Factor rankings are discovery diagnostics; no multiple-testing correction or independent second holdout is applied.",
+      "Training-based factor rankings are discovery diagnostics and are not multiple-testing corrected; the primary holdout two-way bootstrap family uses Benjamini-Hochberg FDR, but no independent second holdout is available.",
       "Ticker-cluster bootstrap is not date-clustered and does not fully remove common-market or serial dependence.",
       "Event quarantines are sensitivity controls, not official corporate-action adjustments.",
       "A positive factor spread does not authorize a BUY decision or establish a profitable strategy."
