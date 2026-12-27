@@ -76,6 +76,21 @@ The 10 bps baseline recorded 29 trades with absolute net returns above 20% (20 p
 
 No verified EGX total-return benchmark series was present in the supplied historical input, so the simulation makes no claim of index outperformance. Cash is the only reference in the simulation report.
 
+
+## Separate stop/target strategy-candidate lab
+
+A separate exploratory lab evaluated three rule families across eight stop/target/horizon combinations each (24 variants total), using 264 ticker files and 396,837 usable chart bars. Signals were close-confirmed; entry was the next available traded-bar close; exits used subsequent ticker-traded bars, a 2% stop, and a stop-first same-bar policy. Returns are gross price-only and exclude fees, slippage and independently verified executable liquidity.
+
+Signal counts were 9,558 for trend-pullback, 5,470 for volume-breakout and 4,445 for trend-reclaim. **All 24 tested variants had negative average trade return and profit factor below 1.** The best variant within each family was still negative:
+
+| Candidate family | Best tested target / stop / horizon | Trades | Average gross return | Profit factor |
+|---|---:|---:|---:|---:|
+| Trend pullback | 3% / 2% / 3 bars | 8,468 | -0.6028% | 0.636 |
+| Volume breakout | 3% / 2% / 3 bars | 4,175 | -0.9003% | 0.543 |
+| Trend reclaim | 3% / 2% / 5 bars | 3,000 | -0.6614% | 0.642 |
+
+This is a useful negative result: the three intuitive rule families do not show positive gross expectancy under the tested stop-first exit assumptions. These variants are not BUY signals and should not be promoted. The lab itself is marked exploratory and warns against selecting a winner on the same sample. Its 2024–2026 observations were previously viewed in related research, so they cannot be treated as a fresh independent holdout. This dataset and protocol differ from the factor-combination and capital-constrained portfolio runs above; do not combine their trade counts or returns as if they were one experiment.
+
 ## Required work before any stronger conclusion
 
 1. Obtain a rights-cleared, source-attributed historical price series and document corporate-action/dividend adjustment treatment.
