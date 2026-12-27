@@ -18,8 +18,7 @@ export function buildLegacyArchiveInventory(index, fileRecords) {
     : Object.keys(index?.tickers || {});
   const dateErrors = [];
   for (let i = 0; i < dates.length; i++) {
-    if (typeof dates[i] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dates[i]) ||
-      !Number.isFinite(Date.parse(dates[i])) || (i > 0 && dates[i] <= dates[i - 1])) {
+    if (!validIsoDate(dates[i]) || (i > 0 && dates[i] <= dates[i - 1])) {
       dateErrors.push({ index: i, value: dates[i] ?? null, reason: "invalid_or_non_ascending_session_date" });
     }
   }
