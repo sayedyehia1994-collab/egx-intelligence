@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildBehavioralFingerprint, detectConfirmedPivots } from "./stock-behavioral-fingerprint.mjs";
+import { buildBehavioralFingerprint, detectConfirmedPivots, evaluateTouchOutcomes, summarizeTouchOutcomes } from "./stock-behavioral-fingerprint.mjs";
 
 const bars=[];
 for(let i=0;i<150;i++){
@@ -76,4 +76,44 @@ assert.equal(measured[0].measurements[1].observedBars,3);
 assert.equal(measured[0].measurements[0].outcomeAvailableAt,"2024-01-03");
 assert.throws(()=>evaluateTouchOutcomes(outcomeBars,[{index:0,side:"BUY"}]),/invalid touch event/);
 
-console.log("Stock behavioral fingerprint PASS: causal pivots, ATR-normalized regions, distinct touches, and append-only future invariance.");
+console.log("Stock behavioral fingerprint PASS: causal pivots, ATR-normalized regions, censored forward outcomes, and per-ticker summaries.");
+
+
+// Summary contract: completed outcomes only determine rates/distributions;
+// censored visits remain counted and are never silently treated as zero.
+assert.deepEqual(summarizeTouchOutcomes([]), []);
+const summaryInput = [
+  {ticker:"AAA",side:"support_test",measurements:[
+    {horizon:5,complete:true,censored:false,directionalCloseReturnPct:2,favorableExcursionPct:4,adverseExcursionPct:-1},
+    {horizon:10,complete:false,censored:true}
+  ]},
+  {ticker:"AAA",side:"support_test",measurements:[
+    {horizon:5,complete:true,censored:false,directionalCloseReturnPct:-1,favorableExcursionPct:3,adverseExcursionPct:-2}
+  ]},
+  {ticker:"BBB",side:"resistance_test",measurements:[
+    {horizon:5,complete:false,censored:true}
+  ]}
+];
+const summary = summarizeTouchOutcomes(summaryInput,{minSampleSize:2});
+assert.equal(summary.length,3);
+const aaa5 = summary.find(row=>row.ticker==="AAA"&&row.horizon===5);
+assert.equal(aaa5.visits,2);
+assert.equal(aaa5.completed,2);
+assert.equal(aaa5.censored,0);
+assert.equal(aaa5.favorableCloseRatePct,50);
+assert.equal(aaa5.meanDirectionalCloseReturnPct,0.5);
+assert.equal(aaa5.medianDirectionalCloseReturnPct,0.5);
+assert.equal(aaa5.medianFavorableExcursionPct,3.5);
+assert.equal(aaa5.medianAdverseExcursionPct,-1.5);
+assert.equal(aaa5.evidenceStatus,"descriptive_only");
+const aaa10 = summary.find(row=>row.ticker==="AAA"&&row.horizon===10);
+assert.equal(aaa10.visits,1);
+assert.equal(aaa10.completed,0);
+assert.equal(aaa10.censored,1);
+assert.equal(aaa10.favorableCloseRatePct,null);
+assert.equal(aaa10.evidenceStatus,"insufficient_evidence");
+const bbb5 = summary.find(row=>row.ticker==="BBB");
+assert.equal(bbb5.completed,0);
+assert.equal(bbb5.censored,1);
+assert.throws(()=>summarizeTouchOutcomes(summaryInput,{minSampleSize:0}),/positive integer/);
+assert.throws(()=>summarizeTouchOutcomes([{side:"support_test",measurements:[{horizon:1,complete:true}]}]),/finite outcome metrics/);
