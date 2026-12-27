@@ -385,3 +385,34 @@ The FRA's official rules updated August 2026 state in Article 53 that delisting 
 Official FRA rules, August 2026, Article 53 and Article 53 bis, PDF pages 55–56: https://www.fra.gov.eg/wp-content/uploads/2026/09/النسخة-النهائية-لقواعد-القيد-اغسطس-2026.pdf
 
 **Research control derived from the rule:** do not encode a final delisting merely from an Article 53 warning, a referral for consideration, a trading suspension, or an Inactive Board category. Require the reasoned Listing Committee delisting decision and its specified effective date. A decision to "proceed with delisting procedures" is a procedural stage, not necessarily the final delisting decision itself.
+
+
+## Additional issuer-specific evidence — SPHT, MLIC, MEGM (27 Dec 2026)
+
+### MLIC — short history is explained by a new trading debut, not missing legacy history
+
+EGX's own 3 December 2026 announcement records the trading debut ceremony for Misr Life Insurance. The EGX notice confirms the shares began trading on 3 December 2026 following the public offering of 750 million shares (15% of capital) at EGP 12.80. EGX source: https://beta.egx.com.eg/ar/news/299076
+
+The 23 November 2026 EGX/FRA prospectus disclosure identifies MLIC.CA and ISIN `EGS632D1C010`: https://beta.egx.com.eg/ar/news/298419
+
+**Determination:** the very short daily-price series for MLIC is consistent with a newly trading security whose first trading session was 3 December 2026. Do not classify its short history as a feed failure, suspension or delisting. Do not backfill pre-listing prices. Its limited sample remains unsuitable for long-window technical or strategy validation.
+
+### SPHT — current issuer disclosure, but no proof of daily trading continuity
+
+EGX's 8 December 2026 disclosure identifies Al Shams Pyramids Hotels and Tourist Projects, Reuters code `SPHT.CA`, ISIN `EGS70H02C014`, and records the company's explanation for delayed submission of its financial statements for the period ended 30 September 2026: https://beta.egx.com.eg/ar/news/299206
+
+EGX also published a 29 November 2026 disclosure concerning use of proceeds from the capital increase for the period ended 30 September 2026: https://beta.egx.com.eg/ar/news/298736
+
+**Determination:** issuer identity and continuing disclosure activity are supported by direct EGX records. These disclosures do not establish that the security traded on each session or explain why the legacy price archive ends on 2 November 2026. Retain the short series as research-only; do not infer delisting or suspension without an effective-dated trading notice.
+
+### MEGM — recent company disclosure despite extremely sparse legacy price history
+
+A 6 October 2026 reproduced issuer disclosure identifies Middle East Glass Manufacturing as `MEGM.CA`, ISIN `EGS3C001C012`, and records submission of a board/shareholder-structure disclosure for the period ended 30 September 2026 under Article 30: https://eac-finance.com/en/news-en/?egid_news_page=179
+
+**Determination:** this is evidence of a recent issuer disclosure, not evidence of daily trading continuity or a listing-status change. The legacy archive still contains only five observations (2019-09-25 to 2022-04-28). Preserve all five raw observations, flag the series as severely incomplete for price-based research, and do not infer delisting from the data gap alone.
+
+### Secondary status feeds — conflicting labels are not sufficient for automated action
+
+A third-party coverage page currently labels some EGX securities (including BIDI, ICLE, MEGM and NDRL) as delisted or withdrawn. This conflicts with direct EGX disclosures and/or the EGX live category/issuer records for some names, and the provider's methodology and source timestamps do not establish the effective legal event. Treat these labels as investigation leads only. They must not override dated EGX/FRA decisions or drive automatic exclusion events: https://sahmmena.com/coverage
+
+No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
