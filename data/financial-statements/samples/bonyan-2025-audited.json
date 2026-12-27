@@ -170,7 +170,7 @@
       "audit_status": "audited"
     },
     "statement_type": "cash_flow",
-    "source_context": "Capex cash outflow is defined as payments for fixed assets (EGP 896,942), prepayments for investment properties (EGP 244,322,700), and payments for investment properties/projects under construction (EGP 107,766,860), totaling EGP 352,986,502. Financial-asset purchases are excluded. Cash bridge includes the separately reported provision no longer required/formed for cash and cash equivalents (EGP 1,355,541).",
+    "source_context": "Capex cash outflow is defined as payments for fixed assets (EGP 896,942), prepayments for investment properties (EGP 244,322,700), and payments for investment properties/projects under construction (EGP 107,766,860), totaling EGP 352,986,502. Financial-asset purchases are excluded. Cash bridge includes the separately reported provision no longer required/formed for cash and cash equivalents (EGP 1,355,541). The reported 'Due from related parties' working-capital line is a dash on printed page 7; it is retained as missing/unavailable and excluded from numeric bridge arithmetic rather than assumed to be zero.",
     "line_items": [
       {
         "code": "cash_opening_balance",
@@ -323,6 +323,14 @@
         "value_state": "value",
         "source_page": 7,
         "source_label": "Trade and other payables"
+      },
+      {
+        "code": "change_due_from_related_parties",
+        "label": "Due from related parties",
+        "value": null,
+        "value_state": "missing",
+        "source_page": 7,
+        "source_label": "Due from related parties"
       },
       {
         "code": "cash_flow_generated_from_operating_activities",
