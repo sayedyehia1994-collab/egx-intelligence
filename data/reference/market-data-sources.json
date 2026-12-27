@@ -46,6 +46,23 @@
       ]
     },
     {
+      "id": "egx30_tr_official_benchmark",
+      "name": "Egyptian Exchange EGX30-TR official total-return index history",
+      "role": "official_large_cap_total_return_benchmark_candidate",
+      "status": "public_history_visible_full_export_and_rights_validation_required",
+      "evidence_url": "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR",
+      "methodology_url": "https://beta.egx.com.eg/en/market/indices/methodology?index=EGX30_TR",
+      "coverage_claims": [
+        "official_daily_index_ohlc_history",
+        "4,331_records_reported_across_87_pages_at_review",
+        "base_date_2009_02_01",
+        "launched_2019_08_22",
+        "total_return_includes_reinvested_declared_dividends",
+        "top_30_liquid_and_active_companies"
+      ],
+      "integration": "Candidate benchmark for large-cap portfolio evaluation, not a broad-market proxy. Retrieve the full official Excel export (or a documented official endpoint), preserve the exact retrieval timestamp and source file, validate the full date range, uniqueness, chronology, missing sessions, OHLC consistency and alignment to EGX sessions, then independently reconcile sampled dates to EGX monthly reports. Do not mark as an ingested/validated benchmark or redistribute/display commercially until EGX data-use terms are confirmed in writing."
+    },
+    {
       "id": "ice",
       "name": "ICE Egyptian Exchange Data",
       "role": "independent_institutional_cross_check",
