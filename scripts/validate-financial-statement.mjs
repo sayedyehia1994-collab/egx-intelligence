@@ -69,6 +69,47 @@ export function validateStatement(doc) {
     if (item.value_state !== "value" && item.value !== null) errors.push(`line_item_${i}_nonvalue_state_must_be_null`);
     if (item.source_page !== null && item.source_page !== undefined && (!Number.isInteger(item.source_page) || item.source_page < 1)) errors.push(`line_item_${i}_invalid_source_page`);
   }
+  if (doc.operating_cash_reconciliation !== undefined) {
+    const profile = doc.operating_cash_reconciliation;
+    if (doc.statement_type !== "cash_flow") errors.push("operating_cash_profile_requires_cash_flow_statement");
+    if (!profile || typeof profile !== "object" || Array.isArray(profile)) errors.push("invalid_operating_cash_reconciliation_profile");
+    else {
+      for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
+        if (profile[key] !== undefined && (typeof profile[key] !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key]))) errors.push("invalid_operating_cash_profile_code:" + key);
+      }
+      for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) {
+        if (profile[key] !== undefined) {
+          if (!Array.isArray(profile[key])) errors.push("invalid_operating_cash_profile_list:" + key);
+          else {
+            const seenCodes = new Set();
+            for (const code of profile[key]) {
+              if (typeof code !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(code)) errors.push("invalid_operating_cash_profile_item:" + key);
+              else if (seenCodes.has(code)) errors.push("duplicate_operating_cash_profile_item:" + key + ":" + code);
+              else seenCodes.add(code);
+            }
+          }
+        }
+      }
+    }
+  }
+  if (doc.operating_cash_reconciliation && typeof doc.operating_cash_reconciliation === "object" && !Array.isArray(doc.operating_cash_reconciliation)) {
+    const profile = doc.operating_cash_reconciliation;
+    for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
+      const code = profile[key];
+      if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
+        errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
+      }
+    }
+    for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) {
+      if (Array.isArray(profile[key])) {
+        for (const code of profile[key]) {
+          if (typeof code === "string" && /^[a-z][a-z0-9_.-]{1,63}$/.test(code) && !seen.has(code)) {
+            errors.push("unknown_operating_cash_profile_reference:" + key + ":" + code);
+          }
+        }
+      }
+    }
+  }
   return { valid:errors.length===0, errors };
 }
 
