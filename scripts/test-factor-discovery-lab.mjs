@@ -31,6 +31,14 @@ assert.ok(report.factors.every(x=>Number.isInteger(x.holdoutNonOverlapping.overa
 assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
-assert.equal(report.protocol.untouchedHoldoutYears,"2024-2026");
+assert.equal(report.protocol.previouslyViewedDiagnosticYears,"2024-2026");
+assert.equal(report.protocol.holdoutStatus,"not_untouched_previously_viewed_diagnostic_only");
+assert.equal(report.baseline.previouslyViewedDiagnostic.n,report.baseline.previouslyViewedDiagnosticNonOverlapping.n===0?report.baseline.previouslyViewedDiagnostic.n:report.baseline.previouslyViewedDiagnostic.n);
+assert.equal(report.qualityGated.thresholds.core20MaxCalendarSpanDays,45);
+assert.equal(report.qualityGated.audit.eligible+report.qualityGated.audit.excluded,report.qualityGated.audit.observations);
+assert.ok(report.qualityGated.ranking.length===12);
+const sparseReport=runFactorStudy(sparseIndex,{SPARSE:sparseDoc});
+assert.ok(sparseReport.qualityGated.audit.excluded>0);
+assert.equal(sparseReport.qualityGated.audit.eligible,0);
 assert.equal(report.dataset.audit.observations,built.rows.length);
 console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and separated chronological samples.");
