@@ -14,7 +14,13 @@
     {
       "source_id": "egid_market_data",
       "name": "Egypt for Information Dissemination (EGID)",
-      "category": ["market_prices", "trades", "indices", "sectors", "reference_data"],
+      "category": [
+        "market_prices",
+        "trades",
+        "indices",
+        "sectors",
+        "reference_data"
+      ],
       "role": "preferred_primary_market_data_candidate",
       "evidence_urls": [
         "https://www.egidegypt.com/",
@@ -37,7 +43,13 @@
     {
       "source_id": "ice_egx",
       "name": "ICE Data Services - Egyptian Exchange",
-      "category": ["market_prices", "trades", "indices", "market_status", "reference_data"],
+      "category": [
+        "market_prices",
+        "trades",
+        "indices",
+        "market_status",
+        "reference_data"
+      ],
       "role": "independent_institutional_market_data_cross_check",
       "evidence_urls": [
         "https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx"
@@ -58,7 +70,14 @@
     {
       "source_id": "mist_financial_disclosures",
       "name": "MIST Information Services & Trading",
-      "category": ["financial_statements", "company_disclosures", "corporate_actions", "insider_activity", "market_news", "market_prices"],
+      "category": [
+        "financial_statements",
+        "company_disclosures",
+        "corporate_actions",
+        "insider_activity",
+        "market_news",
+        "market_prices"
+      ],
       "role": "financial_statement_and_disclosure_candidate",
       "evidence_urls": [
         "https://www.mist-net.com/EGX-Information-Products.aspx"
@@ -79,7 +98,14 @@
     {
       "source_id": "egx_official",
       "name": "Egyptian Exchange official publications",
-      "category": ["issuer_identity", "listing_status", "company_disclosures", "corporate_actions", "index_methodology", "market_reports"],
+      "category": [
+        "issuer_identity",
+        "listing_status",
+        "company_disclosures",
+        "corporate_actions",
+        "index_methodology",
+        "market_reports"
+      ],
       "role": "primary_evidence_and_reference",
       "evidence_urls": [
         "https://beta.egx.com.eg/en/listed/stocks",
@@ -98,7 +124,10 @@
     {
       "source_id": "cbe_macro",
       "name": "Central Bank of Egypt",
-      "category": ["fx_rates", "macroeconomic_series"],
+      "category": [
+        "fx_rates",
+        "macroeconomic_series"
+      ],
       "role": "official_macro_context",
       "evidence_urls": [
         "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates/historical-data"
@@ -115,7 +144,11 @@
     {
       "source_id": "egx_news_secondary",
       "name": "EGX.news",
-      "category": ["market_prices", "historical_data", "market_news"],
+      "category": [
+        "market_prices",
+        "historical_data",
+        "market_news"
+      ],
       "role": "secondary_candidate",
       "evidence_urls": [
         "https://www.egx.news/en/our-data"
@@ -130,7 +163,10 @@
     {
       "source_id": "datacedar_egx",
       "name": "DataCedar EGX",
-      "category": ["market_prices", "historical_ohlcv"],
+      "category": [
+        "market_prices",
+        "historical_ohlcv"
+      ],
       "role": "secondary_candidate",
       "evidence_urls": [
         "https://datacedar.com/markets/egx"
@@ -141,6 +177,121 @@
       "sample_status": "not_requested",
       "qualification_status": "candidate_secondary",
       "next_action": "request_sample_per_symbol_coverage_provenance_adjustment_policy_and_license"
+    },
+    {
+      "source_id": "egx0_free_csv",
+      "name": "EGX0 public CSV archive",
+      "category": [
+        "market_prices",
+        "dividends",
+        "market_summaries"
+      ],
+      "role": "free_candidate_rejected_for_platform_ingestion",
+      "evidence_urls": [
+        "https://www.egx0.com/data",
+        "https://www.egx0.com/terms"
+      ],
+      "publicly_documented_capabilities": [
+        "free_no_signup_csv_download",
+        "single_stock_ohlcv_and_dividends",
+        "ready_made_market_files"
+      ],
+      "license_status": "terms_restrict_to_personal_use_prohibit_automated_scraping_and_republication",
+      "qualification_status": "rejected_for_automated_platform_ingestion",
+      "allow_automated_ingestion": false,
+      "allow_redistribution": false
+    },
+    {
+      "source_id": "egxapi_free_claim",
+      "name": "EGXAPI",
+      "category": [
+        "market_prices",
+        "historical_bars",
+        "streaming"
+      ],
+      "role": "unverified_free_api_candidate",
+      "evidence_urls": [
+        "https://egxapi.com/pricing/",
+        "https://egxapi.com/docs/",
+        "https://egxapi.com/legal/"
+      ],
+      "publicly_documented_capabilities": [
+        "provider_claims_free_api_and_full_history",
+        "account_and_api_key_required"
+      ],
+      "license_status": "terms_page_is_design_draft_with_placeholder_legal_text",
+      "provenance_and_authorization": "not_established",
+      "qualification_status": "quarantined_not_approved"
+    },
+    {
+      "source_id": "tradeglob_tradingview_wrapper",
+      "name": "TradeGlob",
+      "category": [
+        "market_prices",
+        "historical_ohlcv"
+      ],
+      "role": "open_source_software_not_data_license",
+      "evidence_urls": [
+        "https://github.com/ibrasonic/TradeGlob"
+      ],
+      "publicly_documented_capabilities": [
+        "EGX_symbol_fetching_via_TradingView",
+        "MIT_software_license"
+      ],
+      "license_status": "upstream_data_redistribution_rights_not_established",
+      "qualification_status": "excluded_from_production_ingestion"
+    },
+    {
+      "source_id": "egxpy_open_source",
+      "name": "egxpy",
+      "category": [
+        "market_prices",
+        "historical_ohlcv"
+      ],
+      "role": "open_source_downloader_candidate",
+      "evidence_urls": [
+        "https://github.com/mmabas77/egxpy"
+      ],
+      "publicly_documented_capabilities": [
+        "free_open_source_downloader_claims_intraday_daily_weekly_monthly"
+      ],
+      "license_status": "software_MIT_license_does_not_establish_upstream_data_rights",
+      "qualification_status": "research_only_unverified"
+    },
+    {
+      "source_id": "datacedar_free_tier",
+      "name": "DataCedar EGX free tier",
+      "category": [
+        "market_prices",
+        "historical_ohlcv"
+      ],
+      "role": "optional_free_api_evaluation_candidate",
+      "evidence_urls": [
+        "https://datacedar.com/markets/egx"
+      ],
+      "publicly_documented_capabilities": [
+        "free_api_key",
+        "one_year_available_daily_bars",
+        "seven_days_available_minute_bars"
+      ],
+      "license_status": "platform_display_and_redistribution_rights_require_review",
+      "account_required": true,
+      "qualification_status": "not_evaluated_no_account_created"
+    },
+    {
+      "source_id": "yahoo_finance_unofficial_wrappers",
+      "name": "Yahoo Finance and unofficial wrappers",
+      "category": [
+        "market_prices",
+        "historical_ohlcv"
+      ],
+      "role": "excluded_unofficial_data_access",
+      "evidence_urls": [
+        "https://help.yahoo.com/kb/SLN2352.html",
+        "https://github.com/ibrasonic/TradeGlob"
+      ],
+      "license_status": "Yahoo_help_states_no_redistribution; automated_collection_and_API_contract_not_approved",
+      "qualification_status": "excluded_from_platform_ingestion"
     }
   ],
   "non_negotiable_fields": [
@@ -167,5 +318,11 @@
     "research_qualified",
     "production_licensed",
     "rejected_or_limited"
-  ]
+  ],
+  "free_only_policy": {
+    "user_budget": "EGP 0; no paid subscriptions, purchases, or paid API usage",
+    "fallback": "continue with existing legacy data when free sources are not both permitted and quality-qualified",
+    "no_paid_calls": true,
+    "no_automated_ingestion_without_explicit_data_rights": true
+  }
 }
