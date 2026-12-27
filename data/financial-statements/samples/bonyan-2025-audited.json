@@ -261,6 +261,14 @@
         "source_label": "Interest income"
       },
       {
+        "code": "interest_income_on_treasury_bills",
+        "label": "Interest income on treasury bills",
+        "value": null,
+        "value_state": "missing",
+        "source_page": 7,
+        "source_label": "Interest Income on treasury bills"
+      },
+      {
         "code": "impairment_financial_assets",
         "label": "Net formation of impairment of financial assets",
         "value": 1807695,
