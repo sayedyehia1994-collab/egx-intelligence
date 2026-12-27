@@ -40,4 +40,7 @@ for(const p of pivots){
 
 assert.throws(()=>buildBehavioralFingerprint([...bars].reverse(),options),/strictly increasing/);
 assert.throws(()=>buildBehavioralFingerprint([{...bars[0],high:1,low:2}],options),/invalid OHLC range/);
+assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:0}],options),/invalid open/);
+assert.throws(()=>buildBehavioralFingerprint([{...bars[0],volume:undefined}],options),/invalid volume/);
+assert.throws(()=>buildBehavioralFingerprint([{...bars[0],open:bars[0].high+1}],options),/invalid OHLC range/);
 console.log("Stock behavioral fingerprint PASS: causal pivots, ATR-normalized regions, distinct touches, and append-only future invariance.");
