@@ -86,7 +86,7 @@
         "issuerCode": null,
         "ticker": "INEG",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46214566&newsType=EGX"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737"
       },
       "reportedDate": "2026-11-22",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm subscription/ex-right dates against circular",
@@ -109,10 +109,10 @@
       },
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
-      "adjustmentStatus": "pending_primary_circular_ticker_mapping_and_share_count",
+      "adjustmentStatus": "pending_explicit_ex_right_reference_price_and_vendor_basis",
       "notes": "Official EGX disclosure page dated 2026-12-21 confirms INEG.CA, ISIN EGS3E3B1C014, subscription price EGP 0.1025, entitlement through 2026-11-19, reopening 2026-12-20, closing 2026-12-22, 500m shares before, 900m after, 400m increase, 390,398,475 subscribed and 9,601,525 remaining. The report date 2026-11-22 is retained as reported and is consistent with the first session after the entitlement cutoff, but is not promoted to an ex-right date without an explicit dated circular. The 2026-12-23 stage-two coverage disclosure remains secondary-reproduced; no theoretical ex-right price is calculated.",
-      "coverageEvidenceUrl": "https://numbstr.com/disclosures/4a5614a7-f24a-4484-9e7b-d87da36a4074",
-      "coverageEvidenceQuality": "egx_disclosure_reproduced_by_market_information_provider",
+      "coverageEvidenceUrl": "https://numbstr.com/disclosures/9e41ce25-598b-40d5-ad17-120b06e31975",
+      "coverageEvidenceQuality": "secondary_reproduction_of_2026-12-23_stage_two_coverage_disclosure",
       "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737",
       "primaryEvidenceQuality": "official_egx_issuer_disclosure_page"
     },
