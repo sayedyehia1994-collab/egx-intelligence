@@ -25,7 +25,7 @@ const exclusions={events:[
   {ticker:"AAA",from:"2025-01-01",to:"2025-01-31",classification:"confirmed_extreme_market_move_risk_window"},
   {ticker:"BBB",from:"2024-10-01",to:"2026-12-31",classification:"reported_final_delisting"}
 ]};
-const report=buildTechnicalFactorStudy(index,docs,exclusions,{bootstrapReplicates:50,minBootstrapClusters:2});
+const report=buildTechnicalFactorStudy(index,docs,exclusions,{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
 assert.equal(report.status,"exploratory_multihorizon_factor_study_not_validated");
 assert.equal(report.audit.tickersExpected,2);
 assert.equal(report.audit.usableTickers,2);
@@ -46,6 +46,13 @@ assert.equal(rv.holdoutTickerClusterBootstrap.available,true);
 assert.ok(rv.holdoutTickerClusterBootstrap.clusters>=2);
 assert.equal(rv.holdoutTickerClusterBootstrap.replicates,50);
 assert.ok(rv.holdoutTickerClusterBootstrap.ci95LowerPct<=rv.holdoutTickerClusterBootstrap.ci95UpperPct);
+assert.equal(rv.holdoutTwoWayBlockBootstrap.available,true);
+assert.ok(rv.holdoutTwoWayBlockBootstrap.tickerClusters>=2);
+assert.ok(rv.holdoutTwoWayBlockBootstrap.dateBlocks>=2);
+assert.equal(rv.holdoutTwoWayBlockBootstrap.replicates,50);
+assert.ok(rv.holdoutTwoWayBlockBootstrap.pValue>=0&&rv.holdoutTwoWayBlockBootstrap.pValue<=1);
+assert.ok(rv.holdoutTwoWayBlockBootstrap.qValue>=0&&rv.holdoutTwoWayBlockBootstrap.qValue<=1);
+assert.ok(report.multipleTesting.tests>0);
 assert.ok(report.rankingByHorizon["5"].length>0);
 assert.ok(report.limitations.some(x=>x.includes("survivorship bias")));
 console.log("Multi-horizon technical factor lab contract PASS.");
