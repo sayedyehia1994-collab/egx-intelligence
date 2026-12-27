@@ -25,7 +25,7 @@ assert.equal(r.groups[0].tolerance_applied.absolute_base_currency,1);
 const scaledBoundary=bs(150,90,60.001);scaledBoundary.unit_scale=1000;
 const scaledBoundaryReport=auditFinancialReconciliation([scaledBoundary]);
 assert.equal(scaledBoundaryReport.groups[0].checks[0].status,"pass");
-assert.ok(Math.abs(scaledBoundaryReport.groups[0].checks[0].difference_base_currency)<=1.000000000001);
+assert.ok(Math.abs(Math.abs(scaledBoundaryReport.groups[0].checks[0].difference_base_currency)-1)<1e-9);
 const scaledAboveBoundary=bs(150,90,60.0011);scaledAboveBoundary.unit_scale=1000;
 assert.equal(auditFinancialReconciliation([scaledAboveBoundary]).groups[0].checks[0].status,"review");
 const baseBoundary=bs(150000,90000,60001);
