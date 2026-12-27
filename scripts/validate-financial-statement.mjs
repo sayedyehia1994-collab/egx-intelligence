@@ -81,14 +81,16 @@ export function validateStatement(doc) {
       // Empty arrays would otherwise turn a real reconciliation into a subtotal-only tautology.
       for (const key of ["profit_before_tax_code","subtotal_code","net_operating_cash_code","adjustment_codes","working_capital_codes"]) {
         if (!(key in profile)) errors.push("missing_operating_cash_profile_field:" + key);
+        else if (profile[key] === undefined) errors.push("undefined_operating_cash_profile_field:" + key);
       }
       if (Object.keys(profile).length === 0) errors.push("empty_operating_cash_reconciliation_profile");
 
       for (const key of ["profit_before_tax_code","subtotal_code","operating_cash_before_deductions_code","net_operating_cash_code"]) {
-        if (profile[key] !== undefined && (typeof profile[key] !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key]))) errors.push("invalid_operating_cash_profile_code:" + key);
+        if (key in profile && (typeof profile[key] !== "string" || !/^[a-z][a-z0-9_.-]{1,63}$/.test(profile[key]))) errors.push("invalid_operating_cash_profile_code:" + key);
       }
+      if (profile.net_operating_cash_code !== undefined && profile.net_operating_cash_code !== "cash_from_operations") errors.push("operating_cash_profile_net_target_must_match_cash_from_operations");
       for (const key of ["adjustment_codes","working_capital_codes","post_operating_deduction_codes"]) {
-        if (profile[key] !== undefined) {
+        if (key in profile) {
           if (!Array.isArray(profile[key])) errors.push("invalid_operating_cash_profile_list:" + key);
           else {
             if (["adjustment_codes","working_capital_codes"].includes(key) && profile[key].length === 0) errors.push("empty_operating_cash_profile_list:" + key);
