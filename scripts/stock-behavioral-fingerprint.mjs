@@ -6,9 +6,9 @@ function validateBars(bars) {
     const b=bars[i];
     if (!b || typeof b.date!=="string" || !Number.isFinite(Date.parse(b.date))) throw new Error(`invalid date at index ${i}`);
     if (i && !(Date.parse(b.date)>Date.parse(bars[i-1].date))) throw new Error(`dates must be strictly increasing at index ${i}`);
-    for (const key of ["high","low","close"]) if (!finite(Number(b[key])) || Number(b[key])<=0) throw new Error(`invalid ${key} at index ${i}`);
-    if (Number(b.high)<Number(b.low) || Number(b.close)>Number(b.high) || Number(b.close)<Number(b.low)) throw new Error(`invalid OHLC range at index ${i}`);
-    if (b.volume!==undefined && (!finite(Number(b.volume)) || Number(b.volume)<0)) throw new Error(`invalid volume at index ${i}`);
+    for (const key of ["open","high","low","close"]) if (!finite(Number(b[key])) || Number(b[key])<=0) throw new Error(`invalid ${key} at index ${i}`);
+    if (Number(b.high)<Number(b.low) || Number(b.open)>Number(b.high) || Number(b.open)<Number(b.low) || Number(b.close)>Number(b.high) || Number(b.close)<Number(b.low)) throw new Error(`invalid OHLC range at index ${i}`);
+    if (b.volume===undefined || !finite(Number(b.volume)) || Number(b.volume)<0) throw new Error(`invalid volume at index ${i}`);
   }
 }
 
