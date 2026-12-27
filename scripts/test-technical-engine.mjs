@@ -44,6 +44,8 @@ const invalid=[{...bars[0],high:bars[0].close-1}];
 assert.ok(engine.validateBars(invalid).errors.some(e=>e.code==="inconsistent_ohlc"));
 const badVolume=[{...bars[0],volume:-1}];
 assert.ok(engine.validateBars(badVolume).errors.some(e=>e.code==="invalid_volume"));
+const impossibleDate=[{...bars[0],date:"2026-02-30"}];
+assert.ok(engine.validateBars(impossibleDate).errors.some(e=>e.code==="invalid_date"));
 
 const gap=[bars[0],{...bars[1],date:"2026-01-20"}];
 assert.equal(engine.validateBars(gap).valid,true);
