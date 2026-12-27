@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { buildTechnicalEngineAudit } from "./run-technical-engine-audit.mjs";
+
+const dates=Array.from({length:40},(_,i)=>new Date(Date.UTC(2024,0,1+i)).toISOString().slice(0,10));
+const good={i:[],h:[],l:[],c:[],v:[]};
+for(let i=0;i<40;i++){const close=100+i;good.i.push(i);good.h.push(close+1);good.l.push(close-1);good.c.push(close);good.v.push(i===0?0:100);}
+const bad={i:[0],h:[9],l:[10],c:[10],v:[1]};
+const mismatch={i:[0,1],h:[2],l:[1,1],c:[1,1],v:[1,1]};
+const index={asof:dates.at(-1),dates,tickers:["GOOD","BAD","MISMATCH","MISSING"]};
+const report=buildTechnicalEngineAudit(index,{GOOD:good,BAD:bad,MISMATCH:mismatch});
+assert.equal(report.status,"research_only_not_production_approved");
+assert.equal(report.totals.expected,4);
+assert.equal(report.totals.loaded,3);
+assert.equal(report.totals.missingFiles,1);
+assert.equal(report.totals.blocked,3);
+assert.equal(report.totals.arrayLengthMismatches,1);
+assert.equal(report.tickers.GOOD.status,"review","40-bar fixture must be review-only due short history");
+assert.equal(report.tickers.GOOD.calculationStatus,"research_only");
+assert.equal(report.tickers.GOOD.zeroVolumeBars,1,"zero-volume bars must be retained");
+assert.equal(report.tickers.GOOD.coverage.sma20,21);
+assert.equal(report.tickers.GOOD.coverage.sma50,0);
+assert.equal(report.tickers.GOOD.coverage.rsi14,26);
+assert.equal(report.tickers.GOOD.coverage.atr10,31);
+assert.equal(report.tickers.GOOD.coverage.relativeVolume30,10);
+assert.equal(report.tickers.BAD.status,"blocked");
+assert.equal(report.tickers.MISMATCH.status,"blocked");
+assert.equal(report.tickers.MISSING.status,"blocked");
+assert.equal(report.source.rights_verified,false);
+assert.equal(report.source.corporate_action_basis_verified,false);
+assert.equal(report.policy.tradeEligibility,"always_false");
+console.log("Full-history technical engine audit contract PASS.");
