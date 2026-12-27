@@ -136,3 +136,21 @@ The published `chart-data` archive was inventoried directly from the legacy repo
 - The legacy repository metadata declares no repository license. The README describes this repository as a published build and says its source lives in a private repository; the separate `SOURCE.md` documents a mixed lineage for the current-session bulletin (exchange close/volume plus scanner high/low). These statements do not establish redistribution rights for the archived chart series.
 
 A reproducible CI inventory builder and regression test now calculate each chart file's SHA-256, row count, date coverage, index gaps, OHLCV contract violations, and exact index/file-set differences. Its JSON output is uploaded as `legacy-market-data-inventory`. This is an inventory only: the report hard-codes `migrationDecision.eligible=false` until data-use rights, provenance and raw/adjusted basis are verified. It does not copy or alter any market data.
+
+
+### Reproducible inventory result (PR validation, 27 December 2026)
+
+The inventory builder and its regression test completed successfully in PR validation run [52113810826](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52113810826). The uploaded JSON artifact is [17978125708](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52113810826).
+
+Verified artifact results:
+
+- Exact index/file reconciliation: 264 indexed tickers, 264 chart files, zero missing files, zero unindexed files, zero duplicate ticker keys.
+- Index: 1,938 ordered session dates from 2019-01-02 to 2026-12-24; no date-order errors. Index SHA-256: `69bfbad8269077f761855f3fb499fb2b8b9e247b21f233f22355374d57742438`.
+- Chart data: 396,838 rows across 13,147,897 bytes (12.539 MiB); all six required arrays have matching lengths in every file; no parse failures.
+- One invalid OHLCV/index row was found, in BIDI; this agrees with the prior full-universe quality/discontinuity diagnostics.
+- Coverage is uneven: 147 tickers cover at least 90% of the shared date index; 68 cover 50–90%; 32 cover 10–50%; 17 cover less than 10%. The median per-ticker coverage is 94.81%, while aggregate row coverage is 77.56%.
+- Seven tickers end before the final five indexed sessions: RMTV (2021-12-16), MEGM (2022-04-28), BIDI (2026-07-20), EPPK (2026-09-09), NDRL (2026-10-07), SPHT (2026-11-02), and ICLE (2026-12-17). These are stale/coverage flags, not an explanation for why a security stopped trading.
+- Nine files contain fewer than 20 rows. The shortest are RMTV (one row), six five-row series (AIH, EGS30AJ1C016-EGP, EGS3I0S1C019, EGS48271C018-EGP, EGS659O1C015, LKGP), MLIC (16 rows), and MEGM (five rows). These require instrument-identity and listing-history review before inclusion in any broad-universe study.
+- 97 ticker files do not begin at the first shared index date. This is not automatically a defect: listing dates, instrument changes and data coverage must be distinguished.
+
+The artifact contains a SHA-256 digest for every chart file, enabling an exact later comparison after a rights-cleared transfer. The digest proves byte identity only; it does not prove accuracy, source authority, adjustment basis, or permission to redistribute. The inventory builder/test/build/upload steps passed, but the full 108-step workflow was still running when this note was written. No data was copied into this repository, and `migrationDecision.eligible` remains false.
