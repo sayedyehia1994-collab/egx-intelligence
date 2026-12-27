@@ -2,9 +2,8 @@ name: Validate EGX Intelligence
 
 on:
   push:
-    branches: [main]
+    branches: [main, research/audit-unofficial-egx-index-wrapper]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
