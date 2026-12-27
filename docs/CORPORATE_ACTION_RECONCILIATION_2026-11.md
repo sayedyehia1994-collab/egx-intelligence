@@ -54,3 +54,14 @@ For CANA, the underlying legacy chart archive records 34.01 on 2026-11-11 and 34
 5. Obtain the original EGX listing circular for ORAS and reconcile the share-for-share acquisition issuance against licensed vendor price history; do not treat the new shares as a pro-rata bonus issue.
 
 **Release rule:** no price-series mutation, factor approval, or BUY eligibility until instrument identity, primary event terms, effective session, and vendor adjustment basis are independently reconciled and covered by tests.
+
+
+## Additional primary EGX notice links located on 2026-12-27
+
+The following issuer/listing notices were located after the initial reconciliation. These improve the source trail, but do **not** establish the raw-versus-adjusted convention of the legacy chart archive:
+
+- **WKOL:** [EGX issuer-release page, NewsID 296244](https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=296244), published 2026-10-20, is the exchange source page for the release concerning distribution of stock dividends. The archived attachment copy is [available here](https://foudalens.com/disclosures/WKOL.CA/bonus_rights/2026-10-20_296244_1.pdf); it is an EGX-attributed copy, not a direct EGX-hosted download. The EGX November monthly report remains the controlling source for the 1:0.5 ratio and 2026-11-04 reported date. The original page's attachment and date semantics must still be reconciled against the vendor history.
+- **CANA:** [EGX issuer-release page, NewsID 296625](https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=296625), published 2026-10-27, links the bank's stock-dividend distribution release; the [EGX-hosted PDF attachment](https://www.egx.com.eg/downloads/Bulletins/346340_1.pdf) is directly referenced by that page. The browser retrieval of the PDF was unavailable during this review, so its contents were not independently transcribed. The bank's [official H2 2026 press release](https://scbank.com.eg/Press_SCB_H3_2026.aspx) independently confirms 500m bonus shares and a 1.5bn post-increase total effective 2026-11-12. The EGX monthly report confirms the 1:0.5 ratio and 2026-11-12 reported date. The close-ratio divergence and vendor basis remain unresolved.
+- **ORAS:** official EGX pages now retained directly in the register: [29-Nov listing/capital-increase notice](https://beta.egx.com.eg/ar/news/298732) and [8-Dec new-share distribution notice](https://beta.egx.com.eg/ar/news/299232). These establish the official listing/distribution trail for the OCI share-exchange issuance; they do not determine a price-adjustment factor for the legacy vendor series.
+
+These links are evidence-trail additions only. No reported date has been promoted to an inferred ex-date, no price has been altered, and the global adjustment gate remains closed pending vendor-basis reconciliation and any remaining event-specific implementation details.

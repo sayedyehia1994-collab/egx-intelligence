@@ -45,7 +45,10 @@
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
       "notes": "Reproduced EGX Listing Committee decision dated 2026-10-20 states entitlement through 2026-11-03 close and a reference price from the start of 2026-11-04. The original EGX circular and vendor price basis still require reconciliation.",
       "eventEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact_ar?newsId=46159507&newsType=EGX",
-      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_decision"
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_decision",
+      "primaryEvidenceUrl": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=296244",
+      "primaryEvidenceQuality": "official_egx_issuer_release_page_with_egx_attributed_attachment_copy",
+      "primaryAttachmentMirrorUrl": "https://foudalens.com/disclosures/WKOL.CA/bonus_rights/2026-10-20_296244_1.pdf"
     },
     {
       "id": "EGX-2026-11-CANA-stock-dividend",
@@ -76,7 +79,10 @@
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
       "notes": "Issuer notice reproduced by a market-information provider states entitlement through 2026-11-11, trading ex-right from 2026-11-12 and distribution from 2026-11-12. The original EGX circular and raw/adjusted vendor basis still require reconciliation; diagnostic ratio divergence remains unresolved.",
       "eventEvidenceUrl": "https://openstockeg.com/news?page=84",
-      "eventEvidenceQuality": "issuer_notice_reproduced_by_market_information_provider"
+      "eventEvidenceQuality": "issuer_notice_reproduced_by_market_information_provider",
+      "primaryEvidenceUrl": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=296625",
+      "primaryAttachmentUrl": "https://www.egx.com.eg/downloads/Bulletins/346340_1.pdf",
+      "primaryEvidenceQuality": "official_egx_issuer_release_page_and_attachment_link"
     },
     {
       "id": "EGX-2026-11-INEG-right-issue",
@@ -177,7 +183,10 @@
       "adjustmentStatus": "pending_primary_listing_circular_and_vendor_price_basis",
       "notes": "Orascom Construction's 2026-11-30 issuer announcement confirms 97,201,359 new shares admitted to EGX and ADX and total issued shares rising to 207,445,294. The reproduced EGX Listing Committee decision identifies ISIN EGS95001C011, ORAS identity, share-for-share exchange ratio 0.4634 Orascom shares per OCI N.V. share, and trading from 2026-11-30. New shares were allocated to OCI shareholders, not issued pro rata to existing Orascom holders. Keep historical-price adjustment blocked pending original EGX circular and licensed vendor price-basis reconciliation.",
       "eventEvidenceUrl": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2",
-      "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider"
+      "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/298732",
+      "distributionEvidenceUrl": "https://beta.egx.com.eg/ar/news/299232",
+      "primaryEvidenceQuality": "official_egx_listing_and_new_share_distribution_disclosures"
     }
   ]
 }
