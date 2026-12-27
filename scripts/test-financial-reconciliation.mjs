@@ -35,6 +35,18 @@ r=auditFinancialReconciliation([opcf]);
 assert.equal(r.counts.pass,2);
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_pre_working_capital_reconciliation").status,"pass");
 assert.equal(r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation").status,"pass");
+
+// Regression: a 0.4967% CFO understatement previously passed under the unsafe 0.5% default.
+const largeCfoMismatch=structuredClone(opcf);
+for(const item of largeCfoMismatch.line_items) item.value*=30000000;
+largeCfoMismatch.line_items.find(x=>x.code==="cash_from_operations").value=2985100000;
+r=auditFinancialReconciliation([largeCfoMismatch]);
+const cfoCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation");
+assert.equal(cfoCheck.expected,3000000000);
+assert.equal(cfoCheck.actual,2985100000);
+assert.equal(cfoCheck.difference,-14900000);
+assert.equal(cfoCheck.allowed_difference,1);
+assert.equal(cfoCheck.status,"review");
 const incomplete=statement("cash_flow",[["profit_before_tax_and_nci",100],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);
 r=auditFinancialReconciliation([incomplete]);
 assert.equal(r.counts.unavailable,3);assert.equal(r.groups[0].checks.filter(x=>x.code.startsWith("operating_cash_")&&x.status==="unavailable").length,2);
