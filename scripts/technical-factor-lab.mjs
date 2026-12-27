@@ -82,6 +82,26 @@ function summarizeIndices(indices,featureColumn,returnColumn,cuts){
   return {overall:stats(overall),quintiles,topMinusBottomMeanPct:quintiles[4].meanPct===null||quintiles[0].meanPct===null?null:round(quintiles[4].meanPct-quintiles[0].meanPct,4)};
 }
 
+function summarizeSpreadIndices(indices,featureColumn,returnColumn,cuts){
+  if(cuts.some(value=>!finite(value)))return {overall:{n:0,meanPct:null,positiveRatePct:null},quintiles:Array.from({length:5},()=>({n:0,meanPct:null})),topMinusBottomMeanPct:null};
+  const sums=Array(5).fill(0),counts=Array(5).fill(0);
+  let total=0,positive=0,overallSum=0;
+  for(const index of indices){
+    const value=featureColumn[index],ret=returnColumn[index];
+    if(!finite(value)||!finite(ret))continue;
+    let bucket=4;
+    for(let k=0;k<cuts.length;k++){if(value<=cuts[k]){bucket=k;break;}}
+    sums[bucket]+=ret;counts[bucket]++;
+    overallSum+=ret;total++;if(ret>0)positive++;
+  }
+  const quintiles=counts.map((n,k)=>({n,meanPct:n?round(sums[k]/n,4):null}));
+  return {
+    overall:{n:total,meanPct:total?round(overallSum/total,4):null,positiveRatePct:total?round(100*positive/total,2):null},
+    quintiles,
+    topMinusBottomMeanPct:counts[0]&&counts[4]?round(sums[4]/counts[4]-sums[0]/counts[0],4):null
+  };
+}
+
 function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{replicates=500,minClusters=20,seed=1234567}={}){
   if(cuts.some(value=>!finite(value)))return {available:false,reason:"training_cutoffs_unavailable",clusters:0,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
   const byTicker=new Map();
@@ -211,15 +231,15 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
       const bootstrap=(indices,setCode)=>clusterBootstrap(indices,featureColumn,returnColumn,cuts,columns.tickerId,{replicates:bootstrapReplicates,minClusters:minBootstrapClusters,seed:(2166136261^(horizon*16777619)^(featureNames.indexOf(featureName)*374761393)^setCode)>>>0});
       const annual={};
-      for(const year of [2024,2025,2026])annual[year]=summarize(split.annual[year]);
+      for(const year of [2024,2025,2026])annual[year]=summarizeSpreadIndices(split.annual[year],featureColumn,returnColumn,cuts);
       results.push({
         horizonTickerBars:horizon,feature:featureName,
         trainingCutoffs:cuts.map(v=>round(v,8)),
         training:summarize(split.train),
         validation:summarize(split.validation),
         holdout:summarize(split.holdout),
-        holdoutNonOverlapping:summarize(split.holdoutNonOverlap),
-        holdoutEventQuarantined:summarize(split.holdoutEventQuarantined),
+        holdoutNonOverlapping:summarizeSpreadIndices(split.holdoutNonOverlap,featureColumn,returnColumn,cuts),
+        holdoutEventQuarantined:summarizeSpreadIndices(split.holdoutEventQuarantined,featureColumn,returnColumn,cuts),
         holdoutTickerClusterBootstrap:bootstrap(split.holdout,1),
         holdoutNonOverlappingTickerClusterBootstrap:bootstrap(split.holdoutNonOverlap,2),
         holdoutEventQuarantinedTickerClusterBootstrap:bootstrap(split.holdoutEventQuarantined,3),
