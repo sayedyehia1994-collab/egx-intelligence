@@ -9,7 +9,8 @@ export function buildPriceDiscontinuityAudit(index,documents,{
 }={},corporateActions={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(documents||{});
   const dates=Array.isArray(index?.dates)?index.dates:[];
-  const events=[],byTicker={},invalidSamples=[];\n  const registeredByTicker=new Map();\n  for(const action of corporateActions?.events||[]){\n    const ticker=action.instrument?.ticker;if(!ticker)continue;\n    if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);\n    registeredByTicker.get(ticker).push(action);\n  }
+  const events=[],byTicker={},invalidSamples=[];
+  const registeredByTicker=new Map();\n  for(const action of corporateActions?.events||[]){\n    const ticker=action.instrument?.ticker;if(!ticker)continue;\n    if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);\n    registeredByTicker.get(ticker).push(action);\n  }
   const totals={tickers: names.length,loaded:0,missing:0,invalidBars:0,largeSessionGaps:0,extremeCloseMoves:0,extremeRanges:0};
   for(const ticker of names){
     const doc=documents[ticker];
@@ -89,8 +90,10 @@ export function buildPriceDiscontinuityAudit(index,documents,{
 async function main(){
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
-  const out=resolve(value("--out","/tmp/price-discontinuity-audit.json"));\n  const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));
-  const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));\n  const corporateActions=JSON.parse(await readFile(registerPath,"utf8"));
+  const out=resolve(value("--out","/tmp/price-discontinuity-audit.json"));
+  const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));
+  const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
+  const corporateActions=JSON.parse(await readFile(registerPath,"utf8"));
   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});
   const documents={};
   for(let start=0;start<names.length;start+=20){
