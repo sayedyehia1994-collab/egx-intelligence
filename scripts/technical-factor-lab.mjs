@@ -289,8 +289,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       const cuts=[.2,.4,.6,.8].map(q=>quantile(trainValues,q));
       const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
       const bootstrap=(indices,setCode)=>clusterBootstrap(indices,featureColumn,returnColumn,cuts,columns.tickerId,{replicates:bootstrapReplicates,minClusters:minBootstrapClusters,seed:(2166136261^(horizon*16777619)^(featureNames.indexOf(featureName)*374761393)^setCode)>>>0});
-      const blockLengthSensitivity=([1,5].includes(horizon)&&["cci20","relativeVolume30"].includes(featureName))
-        ?[10,40].map(blockLengthSessions=>({
+      // Extend 10/40-session dependence sensitivity across every feature and horizon.
+      // Keep the primary 20-session bootstrap and its FDR family unchanged.
+      const blockLengthSensitivity=[10,40].map(blockLengthSessions=>({
           blockLengthSessions,
           ...twoWayBlockBootstrap(split.holdout,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{
             blockLength:blockLengthSessions,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,
@@ -350,7 +351,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
-      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:["cci20","relativeVolume30"],sensitivityHorizons:[1,5],replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
+      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
