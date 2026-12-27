@@ -107,6 +107,10 @@ assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must
 assert.equal(postDelistFiltered.excludedBars,3);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
+assert.ok(report.lookbackQualityGate.audit.observations>0);
+assert.equal(report.lookbackQualityGate.audit.eligible+report.lookbackQualityGate.audit.excluded,report.lookbackQualityGate.audit.observations);
+assert.ok(report.lookbackQualityGate.thresholds.core20MaxCalendarSpanDays===45);
+assert.ok(report.scenarios.every(s=>s.qualityGatedLookback&&s.qualityGatedLookback.validation2023&&s.qualityGatedLookback.previouslyViewedDiagnostic2024to2026));
 assert.equal(report.scenarios.length,3);
 assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
