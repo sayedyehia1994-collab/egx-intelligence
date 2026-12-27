@@ -127,7 +127,7 @@ const requiredMissingCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_p
 assert.equal(requiredMissingCheck.status,"unavailable");
 assert.equal(requiredMissingCheck.required,true);
 assert.equal(r.required_unavailable,1);
-assert.equal(r.counts.unavailable,1);
+assert.equal(r.counts.unavailable,2); // Includes the unrelated unavailable cash-balance bridge, which is not profile-required.
 const ordinaryPartialStatement=auditFinancialReconciliation([cf(20,null,35)]);
 assert.equal(ordinaryPartialStatement.required_unavailable,0);
 
