@@ -416,3 +416,25 @@ A 6 October 2026 reproduced issuer disclosure identifies Middle East Glass Manuf
 A third-party coverage page currently labels some EGX securities (including BIDI, ICLE, MEGM and NDRL) as delisted or withdrawn. This conflicts with direct EGX disclosures and/or the EGX live category/issuer records for some names, and the provider's methodology and source timestamps do not establish the effective legal event. Treat these labels as investigation leads only. They must not override dated EGX/FRA decisions or drive automatic exclusion events: https://sahmmena.com/coverage
 
 No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
+
+
+## Additional issuer-specific evidence — ICLE and NDRL (27 Dec 2026)
+
+### ICLE — continuing issuer / regulatory activity
+
+- EGX's live company-categories page includes International Company For Leasing (IncoLEASE), ISIN `EGS67001C015`, in its current company directory: https://beta.egx.com.eg/en/listed/company-categories
+- A 15 December 2026 announcement reproduced with source attribution to EGX identifies ICLE.CA / ISIN `EGS67001C015` and concerns the Board of Directors and Executive Managers: https://english.mubasher.info/news/eg/now/announcements/4198359/Release-from-International-Company-For-Leasing-IncoLEASE-ICLE-CA-Concerning-the-Board-of-Directors-the-Executive-Managers
+- The same date has a separate Board decisions disclosure: https://sigma-cap.com/main/news_page_exact?newsId=46213990&newsType=EGX
+- FRA Decision 3670/2026 dated 10 November 2026 grants IncoLEASE a real-estate-finance activity license: https://fra.gov.eg/wp-content/uploads/2026/11/3670.pdf
+
+**Determination:** company identity and ongoing issuer/regulatory activity are corroborated. These records do not establish the reason the legacy daily-price archive ends on 17 December 2026 or prove that every session traded. No suspension/delisting event is inferred from the sparse archive.
+
+### NDRL — current EGX directory identity and continuing filings; compliance notices are not delisting
+
+- EGX's live company-categories page includes National Drilling, ISIN `EGS735N2C012`: https://beta.egx.com.eg/en/listed/company-categories
+- 2026 filings include 9M 2026 financial results (12 November), H1 2026 results (13 August), and board/shareholder disclosure forms (including 11 October and 16 July): https://financialfilings.com/companies/national-drilling/2026/
+- Listing Committee decisions dated 22 July and 29 July 2026, reproduced with issuer identity `NDRL.CA.` / ISIN `EGS735N2C012`, record warnings to comply with Articles 31, 6, 18, 34 and 47 bis of the Listing Rules / executive regulations: https://eac-finance.com/news/?egid_news_page=348 and https://eac-finance.com/news/?egid_news_page=322
+
+**Determination:** NDRL has current directory presence and 2026 filing/compliance activity. The cited committee notices are compliance warnings, not final delisting decisions. The archive's 55 observations ending 7 October 2026 remain a price-feed coverage issue; do not infer suspension or delisting without a dated EGX trading-status decision.
+
+No production code, raw market data, ticker aliases, listing-status event records, or trade gates were changed.
