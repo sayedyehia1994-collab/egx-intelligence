@@ -119,10 +119,11 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
   samples,diagnosticBreakdown};
 }
+const eventMatchesTicker=(event,ticker)=>event.ticker===ticker||(Array.isArray(event.dataTickers)&&event.dataTickers.includes(ticker));
 export function excludeResearchQuarantine(signals,events=[]){
  const quarantined=[],kept=[];
  for(const signal of signals){
-  const hit=events.filter(event=>event.ticker===signal.ticker&&
+  const hit=events.filter(event=>eventMatchesTicker(event,signal.ticker)&&
    signal.path.some(bar=>bar.date>=event.from&&bar.date<=event.to));
   if(hit.length)quarantined.push({ticker:signal.ticker,entryDate:signal.entryDate,exitDate:signal.exitDate,eventIds:hit.map(x=>x.id)});
   else kept.push(signal);
@@ -133,8 +134,11 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
  const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
  const cutoffByTicker=new Map();
  for(const event of delistingEvents){
-  const current=cutoffByTicker.get(event.ticker);
-  if(!current||event.from<current.from)cutoffByTicker.set(event.ticker,event);
+  const dataTickers=[event.ticker,...(Array.isArray(event.dataTickers)?event.dataTickers:[])];
+  for(const ticker of new Set(dataTickers)){
+   const current=cutoffByTicker.get(ticker);
+   if(!current||event.from<current.from)cutoffByTicker.set(ticker,event);
+  }
  }
  const filteredDocuments={...documents},excludedBarsByTicker={};
  let excludedBars=0;
