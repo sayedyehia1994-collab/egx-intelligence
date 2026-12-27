@@ -42,6 +42,12 @@ It then parses the date and sorts rows ascending.
 6. **Package license is not data license:** the package's MIT license covers the wrapper code; it does not grant rights to EGX market data, storage, public display, or commercial redistribution.
 7. **No package provenance attestation was shown on the reviewed PyPI release page.** This is an additional supply-chain verification gap, not evidence of malicious behavior.
 
+## Cross-check against the official benchmark candidate
+
+The repository separately registers EGX30-TR as an official benchmark **candidate** in `data/reference/market-data-sources.json` under `egx30_tr_official_benchmark`, with its source assessment in `docs/EGX30_TR_BENCHMARK_RESEARCH.md`.
+
+That assessment keeps the official series research-only until the complete official export (or a documented official endpoint) is obtained, validated, and cleared for the intended data use. The wrapper audited here is not a substitute: its inspected output is date/value-only, and its endpoint authorization and history completeness are unresolved. Do not use wrapper output to populate, reconcile, or mark the official benchmark candidate as ingested.
+
 ## Research conclusion
 
 The wrapper may be useful as a **discovery lead for a date/value-only index series**, subject to endpoint and rights verification. It is not suitable as the production benchmark ingestion path in its current form and must not be used to claim that the full 4,331-row official OHLC history has been acquired or validated.
