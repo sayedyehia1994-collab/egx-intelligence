@@ -133,7 +133,7 @@ The two indirect-CFO reconciliation stages now accept an explicit profile on an 
 
 EGYTRANS FY2025 (consolidated, printed page 186) maps its eleven pre-working-capital adjustments and six working-capital movements. The EGP 77,548,645 cash flow from operating activities is reconciled separately from EGP 38,465,837 income tax paid and EGP 12,112,635 employee dividends, arriving at net operating cash flow of EGP 26,970,173. All three arithmetic bridges are expected to pass.
 
-Bonyan FY2025 (standalone, printed page 7) maps its seven pre-working-capital adjustments and five disclosed numeric working-capital movements. The printed dash for due from related parties is not converted into an invented numeric value or required in the bridge. The EGP 615,154,590 cash flows generated from operating activities less EGP 37,146,067 income tax paid reconcile to net operating cash flow of EGP 578,008,523. All three arithmetic bridges are expected to pass.
+Bonyan FY2025 (standalone, printed page 7) maps its six pre-working-capital adjustments and five disclosed numeric working-capital movements. The printed dash for due from related parties is not converted into an invented numeric value or required in the bridge. The EGP 615,154,590 cash flows generated from operating activities less EGP 37,146,067 income tax paid reconcile to net operating cash flow of EGP 578,008,523. All three arithmetic bridges are expected to pass.
 
 These issuer-specific results remain arithmetic diagnostics, not cash-quality ratings or investment signals. Bonyan's large non-cash fair-value investment-property gain remains flagged elsewhere in the financial metrics engine.
 
