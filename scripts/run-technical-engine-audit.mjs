@@ -29,7 +29,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
       tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:0,arrayLengthMismatch:true,reasons:["i/h/l/c/v arrays missing or unequal in length"]};
       continue;
     }
-    const bars=[];let invalidBars=0,invalidIndices=0,previousIndex=-1,maxMissingIndexSessions=0;
+    const bars=[],invalidSamples=[];let invalidBars=0,invalidIndices=0,previousIndex=-1,maxMissingIndexSessions=0;
     const gaps=[];
     for(let j=0;j<lengths[0];j++){
       const idx=doc.i[j];
@@ -42,8 +42,14 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
       }
       previousIndex=idx;
       const bar={date:dates[idx],high:doc.h[j],low:doc.l[j],close:doc.c[j],volume:doc.v[j]};
-      if(![bar.high,bar.low,bar.close].every(finite)||bar.high<=0||bar.low<=0||bar.close<=0||bar.high<bar.low||bar.close>bar.high||bar.close<bar.low||!(bar.volume===null||bar.volume===undefined||(finite(bar.volume)&&bar.volume>=0))){
-        invalidBars++;continue;
+      const invalidReasons=[];
+      if(![bar.high,bar.low,bar.close].every(finite)||bar.high<=0||bar.low<=0||bar.close<=0)invalidReasons.push("nonpositive_or_nonfinite_ohlc");
+      if(finite(bar.high)&&finite(bar.low)&&finite(bar.close)&&(bar.high<bar.low||bar.close>bar.high||bar.close<bar.low))invalidReasons.push("inconsistent_ohlc");
+      if(!(bar.volume===null||bar.volume===undefined||(finite(bar.volume)&&bar.volume>=0)))invalidReasons.push("invalid_volume");
+      if(invalidReasons.length){
+        invalidBars++;
+        if(invalidSamples.length<10)invalidSamples.push({row:j,index:idx,date:bar.date,high:bar.high,low:bar.low,close:bar.close,volume:bar.volume,reasons:invalidReasons});
+        continue;
       }
       bars.push(bar);
     }
@@ -56,7 +62,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
     const hardBlocked=invalidIndices>0||invalidBars>0||!validation.valid||bars.length===0;
     if(hardBlocked){
       totals.blocked++;
-      tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,invalidBars,invalidIndices,maxMissingIndexSessions,validation,reasons};
+      tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,invalidBars,invalidIndices,invalidSamples,maxMissingIndexSessions,validation,reasons};
       continue;
     }
     const result=engine.calculate(bars,{smaPeriods:[20,50,200],rsiPeriod:14,atrPeriod:14,adxPeriod:14,cciPeriod:20,relativeVolumePeriod:30});
