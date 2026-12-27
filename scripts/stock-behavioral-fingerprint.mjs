@@ -116,3 +116,49 @@ export function buildBehavioralFingerprint(bars,{ticker=null,left=3,right=3,atrP
     limitations:["Descriptive region/touch research only; no reaction outcome or predictive probability is inferred.","No corporate-action adjustment is performed; callers must gate input series by verified identity and price basis.","Greedy clustering is a candidate method and requires pre-registered parameter comparison and chronological holdout validation.","A bar-range touch does not prove an executable fill or a support/resistance reaction."]
   };
 }
+
+
+/**
+ * Descriptive, forward-only outcome labels for already-detected region touches.
+ * The event close is a measurement anchor, not an assumed executable fill.
+ * Horizons count complete bars strictly after the touch bar; incomplete
+ * horizons are explicitly censored rather than treated as zero returns.
+ */
+export function evaluateTouchOutcomes(bars, events, { horizons=[5,10,20] } = {}) {
+  validateBars(bars);
+  if (!Array.isArray(events)) throw new TypeError("events must be an array");
+  if (!Array.isArray(horizons) || !horizons.length ||
+      horizons.some(h => !Number.isInteger(h) || h<1) ||
+      new Set(horizons).size!==horizons.length) {
+    throw new Error("horizons must be unique positive integers");
+  }
+  return events.map(event => {
+    if (!event || !Number.isInteger(event.index) || event.index<0 ||
+        event.index>=bars.length || !["support_test","resistance_test"].includes(event.side)) {
+      throw new Error("invalid touch event");
+    }
+    const anchor=Number(bars[event.index].close);
+    const direction=event.side==="support_test"?1:-1;
+    const measurements=horizons.map(horizon => {
+      const end=Math.min(bars.length-1,event.index+horizon);
+      const observedBars=end-event.index;
+      const complete=observedBars===horizon;
+      if (!observedBars) return {horizon,observedBars,complete:false,censored:true,outcomeAvailableAt:null};
+      let favorable=-Infinity,adverse=Infinity;
+      for(let i=event.index+1;i<=end;i++){
+        const high=Number(bars[i].high),low=Number(bars[i].low);
+        if(direction===1){favorable=Math.max(favorable,(high/anchor-1)*100);adverse=Math.min(adverse,(low/anchor-1)*100);}
+        else {favorable=Math.max(favorable,(anchor/low-1)*100);adverse=Math.min(adverse,(anchor/high-1)*100);}
+      }
+      const terminal=(Number(bars[end].close)/anchor-1)*100*direction;
+      return {
+        horizon,observedBars,complete,censored:!complete,
+        favorableExcursionPct:Number(favorable.toFixed(4)),
+        adverseExcursionPct:Number(adverse.toFixed(4)),
+        directionalCloseReturnPct:Number(terminal.toFixed(4)),
+        outcomeAvailableAt:bars[end].date
+      };
+    });
+    return {eventIndex:event.index,eventDate:event.date,side:event.side,anchor:"touch_bar_close_measurement_only",measurements};
+  });
+}
