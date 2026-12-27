@@ -289,6 +289,16 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       const cuts=[.2,.4,.6,.8].map(q=>quantile(trainValues,q));
       const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
       const bootstrap=(indices,setCode)=>clusterBootstrap(indices,featureColumn,returnColumn,cuts,columns.tickerId,{replicates:bootstrapReplicates,minClusters:minBootstrapClusters,seed:(2166136261^(horizon*16777619)^(featureNames.indexOf(featureName)*374761393)^setCode)>>>0});
+      const blockLengthSensitivity=([1,5].includes(horizon)&&["cci20","relativeVolume30"].includes(featureName))
+        ?[10,40].map(blockLengthSessions=>({
+          blockLengthSessions,
+          ...twoWayBlockBootstrap(split.holdout,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{
+            blockLength:blockLengthSessions,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,
+            holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),
+            seed:(2246822519^(horizon*3266489917)^(featureNames.indexOf(featureName)*668265263)^blockLengthSessions)>>>0
+          })
+        }))
+        :[];
       const annual={};
       for(const year of [2024,2025,2026])annual[year]=summarizeSpreadIndices(split.annual[year],featureColumn,returnColumn,cuts);
       results.push({
@@ -303,6 +313,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         holdoutNonOverlappingTickerClusterBootstrap:bootstrap(split.holdoutNonOverlap,2),
         holdoutEventQuarantinedTickerClusterBootstrap:bootstrap(split.holdoutEventQuarantined,3),
         holdoutTwoWayBlockBootstrap:twoWayBlockBootstrap(split.holdout,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{blockLength:dateBlockLength,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),seed:(374761393^(horizon*668265263)^(featureNames.indexOf(featureName)*2246822519))>>>0}),
+        holdoutBlockLengthSensitivity:blockLengthSensitivity,
         holdoutAnnual:annual
       });
     }
@@ -339,7 +350,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
-      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
+      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:["cci20","relativeVolume30"],sensitivityHorizons:[1,5],replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
