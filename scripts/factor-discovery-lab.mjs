@@ -8,7 +8,7 @@ const sma=(b,i,n)=>i+1<n?null:mean(b.slice(i-n+1,i+1).map(x=>x.close));
 const rsi=(b,i,n=14)=>{ if(i<n)return null; let up=0,dn=0; for(let k=i-n+1;k<=i;k++){const d=b[k].close-b[k-1].close;if(d>0)up+=d;else dn-=d;} return dn===0?100:100/(1+dn/up); };
 const finite=Number.isFinite;
 
-function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
+export function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
  const window=bars.slice(endIndex-windowBars+1,endIndex+1);
  let maxInterbarGapDays=0;
  for(let i=1;i<window.length;i++)maxInterbarGapDays=Math.max(maxInterbarGapDays,(Date.parse(window[i].date)-Date.parse(window[i-1].date))/86400000);
@@ -67,7 +67,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
 export const LOOKBACK_QUALITY_GATES={core20MaxCalendarSpanDays:45,core20MaxInterbarGapDays:10,sma200MaxCalendarSpanDays:365,sma200MaxInterbarGapDays:10};
-function lookbackQualityReasons(row,gates=LOOKBACK_QUALITY_GATES){
+export function lookbackQualityReasons(row,gates=LOOKBACK_QUALITY_GATES){
  const q=row.lookbackQuality,reasons=[];
  if(q.core20BarWindow.calendarSpanDays>gates.core20MaxCalendarSpanDays)reasons.push("core20_calendar_span");
  if(q.core20BarWindow.maxInterbarGapDays>gates.core20MaxInterbarGapDays)reasons.push("core20_interbar_gap");
