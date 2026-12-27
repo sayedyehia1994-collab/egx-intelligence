@@ -63,3 +63,8 @@ The wrapper may be useful as a **discovery lead for a date/value-only index seri
 ## Decision
 
 **Do not integrate the package into production or treat it as a validated data source.** Continue pursuing the official EGX Excel history export or an explicitly documented/licensed source. The official EGX30-TR benchmark remains a candidate only.
+
+
+## Market-data quality baseline dependency (27 December 2026)
+
+The first CI artifact for this audit (run [52110063897](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52110063897)) was generated from a base that predated the market-data status correction and therefore reported 0 pass / 240 review / 24 blocked. A direct artifact comparison against PR #29 confirmed that 96 tickers with no review reasons were mislabeled as review. The corrected full-universe baseline is PR #29 workflow [52028399704](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52028399704): **96 pass / 144 review / 24 blocked**, 1 invalid OHLCV bar, and 0 trade-eligible tickers. The PR is now based on the PR #29 correction branch so its next CI run can validate the wrapper audit against that corrected code. This audit remains documentation-only; it does not ingest wrapper data or authorize the unofficial endpoint.
