@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
-import { buildObservations } from "./factor-discovery-lab.mjs";
+import { buildObservations, filterLookbackQualityRows, LOOKBACK_QUALITY_GATES } from "./factor-discovery-lab.mjs";
 
 const RULES=[
  {id:"momentum_volume",factors:["momentum20","volumeAcceleration5v20"]},
@@ -58,6 +58,29 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
   .sort((a,b)=>(b.validation.selected.avgReturnPct??-Infinity)-(a.validation.selected.avgReturnPct??-Infinity))
   .map((x,i)=>({rank:i+1,id:x.id,factors:x.factors,validation:x.validation.selected,
    validationNonOverlap:x.validation.nonOverlappingEverySixthSignal}));
+ const qualityAudit=filterLookbackQualityRows(rows),qualityRows=qualityAudit.eligibleRows;
+ const qTrain=qualityRows.filter(x=>x.year>=2019&&x.year<=2022);
+ const qValidation=qualityRows.filter(x=>x.year===2023);
+ const qDiagnostic=qualityRows.filter(x=>x.year>=2024&&x.year<=2026);
+ const qualityCandidates=RULES.map(rule=>{
+  const cuts=Object.fromEntries(rule.factors.map(f=>[f,cutoffs(qTrain,f)]));
+  const tr=summarize(qTrain,rule,cuts),va=summarize(qValidation,rule,cuts),ho=summarize(qDiagnostic,rule,cuts);
+  return {id:rule.id,factors:rule.factors,cutoffs:cuts,training:tr,validation:va,
+   previouslyViewedPeriodDiagnostic:ho,
+   validationEligible:va.selected.n>=minValidationN&&va.nonOverlappingEverySixthSignal.n>=20};
+ });
+ const qualityRanking=[...qualityCandidates].filter(x=>x.validationEligible)
+  .sort((a,b)=>(b.validation.selected.avgReturnPct??-Infinity)-(a.validation.selected.avgReturnPct??-Infinity))
+  .map((x,i)=>({rank:i+1,id:x.id,factors:x.factors,validation:x.validation.selected,
+   validationNonOverlap:x.validation.nonOverlappingEverySixthSignal}));
+ const qualityGated={thresholds:LOOKBACK_QUALITY_GATES,
+  audit:{observations:qualityAudit.observations,eligible:qualityAudit.eligible,excluded:qualityAudit.excluded,
+   reasonCounts:qualityAudit.reasonCounts,byYear:qualityAudit.byYear},
+  baseline:{training:metrics(qTrain),validation:metrics(qValidation),
+   previouslyViewedPeriodDiagnostic:metrics(qDiagnostic),
+   validationNonOverlap:metrics(qValidation.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0)),
+   diagnosticNonOverlap:metrics(qDiagnostic.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0))},
+  candidates:qualityCandidates,validationRanking:qualityRanking};
  return {schema_version:1,status:"exploratory_multi_factor_robustness_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -71,7 +94,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    nonOverlap:"one observation per six ticker signal bars; deterministic ticker-local spacing",
    selection:"rank eligible candidates on 2023 validation only; do not select using 2024-2026 diagnostic results",
    outcome:"forward gross price return, before fees and slippage"},
-  baseline,candidates,validationRanking:ranked,
+  baseline,candidates,validationRanking:ranked,qualityGated,
   decision:"No candidate is approved as a BUY signal or production forecast.",
   limitations:[
    "Exploratory research only; the 2024-2026 period was inspected in prior work and is not an untouched holdout.",
