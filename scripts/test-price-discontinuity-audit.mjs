@@ -10,7 +10,7 @@ const mismatch={i:[7,8,9],h:[101,102],l:[99,100,101],c:[100,101,102],v:[100,100,
 const empty={i:[],h:[],l:[],c:[],v:[]};
 const missingArrays={i:[],h:[],l:[],c:[]};
 const report=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISMATCH:mismatch,EMPTY:empty,MISSING_ARRAYS:missingArrays,MISSING:null});
-assert.equal(report.totals.tickers,6);
+assert.equal(report.totals.tickers,8);
 assert.equal(report.totals.loaded,7);
 assert.equal(report.totals.missing,1);
 assert.ok(report.totals.extremeCloseMoves>=1);
