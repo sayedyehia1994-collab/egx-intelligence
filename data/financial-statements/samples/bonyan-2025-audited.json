@@ -170,7 +170,7 @@
       "audit_status": "audited"
     },
     "statement_type": "cash_flow",
-    "source_context": "Capex cash outflow is defined as payments for fixed assets (EGP 896,942), prepayments for investment properties (EGP 244,322,700), and payments for investment properties/projects under construction (EGP 107,766,860), totaling EGP 352,986,502. Financial-asset purchases are excluded. Cash bridge includes the separately reported provision no longer required/formed for cash and cash equivalents (EGP 1,355,541).",
+    "source_context": "Capex cash outflow is defined as payments for fixed assets (EGP 896,942), prepayments for investment properties (EGP 244,322,700), and payments for investment properties/projects under construction (EGP 107,766,860), totaling EGP 352,986,502. Financial-asset purchases are excluded. Cash bridge includes the separately reported provision no longer required/formed for cash and cash equivalents (EGP 1,355,541). The reported 'Due from related parties' working-capital line is a dash on printed page 7; it is retained as missing/unavailable and excluded from numeric bridge arithmetic rather than assumed to be zero.",
     "line_items": [
       {
         "code": "cash_opening_balance",
@@ -219,7 +219,167 @@
         "value_state": "value",
         "source_page": 7,
         "source_label": "Calculated from payments for fixed assets, prepayments for investment properties, and investment properties/projects under construction"
+      },
+      {
+        "code": "profit_before_tax",
+        "label": "Net profit for the year before tax",
+        "value": 2463418012,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net profit for the year before tax"
+      },
+      {
+        "code": "depreciation_fixed_assets",
+        "label": "Depreciation of fixed assets",
+        "value": 5500460,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Depreciation of fixed assets"
+      },
+      {
+        "code": "fair_value_investment_property_gain_reversal",
+        "label": "Gain from changes in fair value of investment properties",
+        "value": -2230308010,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Gain from changes in fair value of investment properties"
+      },
+      {
+        "code": "interest_receivable_on_loans",
+        "label": "Interest receivable on loans",
+        "value": 293752443,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Interest receivable on loans"
+      },
+      {
+        "code": "interest_income_reversal",
+        "label": "Interest income",
+        "value": -19217463,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Interest income"
+      },
+      {
+        "code": "interest_income_on_treasury_bills",
+        "label": "Interest income on treasury bills",
+        "value": null,
+        "value_state": "missing",
+        "source_page": 7,
+        "source_label": "Interest Income on treasury bills"
+      },
+      {
+        "code": "impairment_financial_assets",
+        "label": "Net formation of impairment of financial assets",
+        "value": 1807695,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Net formation of impairment of financial assets"
+      },
+      {
+        "code": "fvtpl_financial_asset_gain_reversal",
+        "label": "Gain from changes in fair value of financial assets through profit or loss",
+        "value": -16783575,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Gain from changes in fair value of financial assets through profit or loss"
+      },
+      {
+        "code": "cash_flow_subtotal_before_working_capital",
+        "label": "Operating profits before change in assets and working capital",
+        "value": 498169562,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Operating profits before change in assets and working capital"
+      },
+      {
+        "code": "change_units_available_for_sale",
+        "label": "Units available for sale",
+        "value": -194256,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Units available for sale"
+      },
+      {
+        "code": "change_loans_due_from_sales",
+        "label": "Loans due from sales",
+        "value": 164526747,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Loans due from sales"
+      },
+      {
+        "code": "change_trade_receivables_prepayments",
+        "label": "Trade and other receivables and prepayments",
+        "value": -108600810,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Trade and other receivables and prepayments"
+      },
+      {
+        "code": "change_maintenance_and_refundable_deposits",
+        "label": "Deposits related to maintenance expenses and refundable deposits with others",
+        "value": 32298770,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Deposits related to maintenance expenses and refundable deposits with others"
+      },
+      {
+        "code": "change_trade_other_payables",
+        "label": "Trade and other payables",
+        "value": 28954577,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Trade and other payables"
+      },
+      {
+        "code": "change_due_from_related_parties",
+        "label": "Due from related parties",
+        "value": null,
+        "value_state": "missing",
+        "source_page": 7,
+        "source_label": "Due from related parties"
+      },
+      {
+        "code": "cash_flow_generated_from_operating_activities",
+        "label": "Cash flows generated from operating activities",
+        "value": 615154590,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Cash flows generated from operating activities"
+      },
+      {
+        "code": "income_tax_paid",
+        "label": "Income tax paid",
+        "value": -37146067,
+        "value_state": "value",
+        "source_page": 7,
+        "source_label": "Income tax paid"
       }
-    ]
+    ],
+    "operating_cash_reconciliation": {
+      "profit_before_tax_code": "profit_before_tax",
+      "adjustment_codes": [
+        "depreciation_fixed_assets",
+        "fair_value_investment_property_gain_reversal",
+        "interest_receivable_on_loans",
+        "interest_income_reversal",
+        "impairment_financial_assets",
+        "fvtpl_financial_asset_gain_reversal"
+      ],
+      "subtotal_code": "cash_flow_subtotal_before_working_capital",
+      "working_capital_codes": [
+        "change_units_available_for_sale",
+        "change_loans_due_from_sales",
+        "change_trade_receivables_prepayments",
+        "change_maintenance_and_refundable_deposits",
+        "change_trade_other_payables"
+      ],
+      "operating_cash_before_deductions_code": "cash_flow_generated_from_operating_activities",
+      "net_operating_cash_code": "cash_from_operations",
+      "post_operating_deduction_codes": [
+        "income_tax_paid"
+      ]
+    }
   }
 ]

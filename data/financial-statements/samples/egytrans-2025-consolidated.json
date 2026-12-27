@@ -170,6 +170,182 @@
         "value_state": "value",
         "source_page": 186,
         "source_label": "Net cash flow provided from operating activities"
+      },
+      {
+        "code": "profit_before_tax",
+        "label": "Net profit for the year before tax",
+        "value": 144982243,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Net profit for the year before tax"
+      },
+      {
+        "code": "ppe_depreciation",
+        "label": "Property, plant and equipment depreciation",
+        "value": 36477185,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Property, plant and equipment depreciation"
+      },
+      {
+        "code": "intangible_amortization",
+        "label": "Intangible assets amortization",
+        "value": 185593,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Intangible assets amortization"
+      },
+      {
+        "code": "right_of_use_amortization",
+        "label": "Right-of-use assets amortization",
+        "value": 6276021,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Right-of-use assets amortization"
+      },
+      {
+        "code": "interest_income_reversal",
+        "label": "Interest income",
+        "value": -13988160,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Interest income"
+      },
+      {
+        "code": "equity_method_income_reversal",
+        "label": "Group share in income of investment with equity method",
+        "value": -19160774,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Group share in income of investment with equity method"
+      },
+      {
+        "code": "finance_cost",
+        "label": "Finance expense",
+        "value": 16687971,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Finance expense"
+      },
+      {
+        "code": "fvtpl_net_change",
+        "label": "Net change in investment at fair value through profit or loss",
+        "value": -3692916,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Net change in investment at fair value through profit or loss"
+      },
+      {
+        "code": "listed_notes_trading_gain_reversal",
+        "label": "Gains from trading in listed financial notes",
+        "value": -99602,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Gains from trading in listed financial notes"
+      },
+      {
+        "code": "capital_gain_reversal",
+        "label": "Capital gain",
+        "value": -155978,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Capital gain"
+      },
+      {
+        "code": "foreign_currency_translation_difference",
+        "label": "Foreign currencies translation difference",
+        "value": 20474317,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Foreign currencies translation difference"
+      },
+      {
+        "code": "bargain_purchase_gain_reversal",
+        "label": "Gain from a bargain purchase",
+        "value": -70952999,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Gain from a bargain purchase"
+      },
+      {
+        "code": "cash_flow_subtotal_before_working_capital",
+        "label": "Subtotal",
+        "value": 117032901,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Subtotal"
+      },
+      {
+        "code": "change_inventory",
+        "label": "Inventory",
+        "value": -10950737,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Inventory"
+      },
+      {
+        "code": "change_trade_receivables_and_debtors",
+        "label": "Trade, notes receivables, debtors and other debit balances",
+        "value": 14951890,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Trade, notes receivables, debtors and other debit balances"
+      },
+      {
+        "code": "change_due_from_related_parties",
+        "label": "Due from related parties",
+        "value": -1605701,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Due from related parties"
+      },
+      {
+        "code": "change_trade_other_payables",
+        "label": "Trade and other payables",
+        "value": -42161577,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Trade and other payables"
+      },
+      {
+        "code": "change_due_to_related_parties",
+        "label": "Due to related parties",
+        "value": 165384,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Due to related parties"
+      },
+      {
+        "code": "change_provisions",
+        "label": "Provisions",
+        "value": 116485,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Provisions"
+      },
+      {
+        "code": "cash_flow_from_operating_activities",
+        "label": "Cash flow from operating activities",
+        "value": 77548645,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Cash flow from operating activities"
+      },
+      {
+        "code": "income_tax_paid",
+        "label": "Paid tax",
+        "value": -38465837,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Paid tax"
+      },
+      {
+        "code": "employee_dividends_paid",
+        "label": "Employee dividends",
+        "value": -12112635,
+        "value_state": "value",
+        "source_page": 186,
+        "source_label": "Employee dividends"
       }
     ],
     "quality_flags": [
@@ -181,7 +357,38 @@
       "capex_cash_paid_unverified",
       "non_recurring_bargain_purchase_gain"
     ],
-    "source_context": "The consolidated cash-flow statement (printed page 187) displays the line '(Payments) to acquire property, plant and equipment, Projects under construction and intangible assets' with no legible amount in the published report. The next distinct line is 'Proceeds from Sale of property plant and equipment' and the displayed 2025 amount is (EGP 86,280,847), which is sign-inconsistent with proceeds and cannot be reassigned to the preceding capex line. Accordingly no capex_outflow is admitted and free cash flow remains unavailable; this is an explicit source ambiguity, not a zero capex assumption."
+    "source_context": "The consolidated cash-flow statement (printed page 187) displays the line '(Payments) to acquire property, plant and equipment, Projects under construction and intangible assets' with no legible amount in the published report. The next distinct line is 'Proceeds from Sale of property plant and equipment' and the displayed 2025 amount is (EGP 86,280,847), which is sign-inconsistent with proceeds and cannot be reassigned to the preceding capex line. Accordingly no capex_outflow is admitted and free cash flow remains unavailable; this is an explicit source ambiguity, not a zero capex assumption.",
+    "operating_cash_reconciliation": {
+      "profit_before_tax_code": "profit_before_tax",
+      "adjustment_codes": [
+        "ppe_depreciation",
+        "intangible_amortization",
+        "right_of_use_amortization",
+        "interest_income_reversal",
+        "equity_method_income_reversal",
+        "finance_cost",
+        "fvtpl_net_change",
+        "listed_notes_trading_gain_reversal",
+        "capital_gain_reversal",
+        "foreign_currency_translation_difference",
+        "bargain_purchase_gain_reversal"
+      ],
+      "subtotal_code": "cash_flow_subtotal_before_working_capital",
+      "working_capital_codes": [
+        "change_inventory",
+        "change_trade_receivables_and_debtors",
+        "change_due_from_related_parties",
+        "change_trade_other_payables",
+        "change_due_to_related_parties",
+        "change_provisions"
+      ],
+      "operating_cash_before_deductions_code": "cash_flow_from_operating_activities",
+      "net_operating_cash_code": "cash_from_operations",
+      "post_operating_deduction_codes": [
+        "income_tax_paid",
+        "employee_dividends_paid"
+      ]
+    }
   },
   {
     "schema_version": 1,

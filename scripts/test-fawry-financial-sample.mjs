@@ -36,6 +36,38 @@ assert.ok(metric("return_on_assets_pct").warnings.includes("net_profit_includes_
 assert.ok(metric("operating_cash_to_net_profit").warnings.includes("net_profit_includes_non_controlling_interest"));
 const audit=auditFinancialReconciliation(documents);
 assert.equal(audit.valid,true);
-assert.deepEqual(audit.counts,{pass:2,review:0,unavailable:2});
-for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"unavailable");
-console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 reconciliations.");
+assert.deepEqual(audit.counts,{pass:4,review:0,unavailable:0});
+for (const code of ["operating_cash_pre_working_capital_reconciliation","operating_cash_working_capital_and_post_deductions_reconciliation"]) assert.equal(audit.groups[0].checks.find(item => item.code === code).status,"pass");
+console.log("Fawry FY2025 source-sample PASS: 3 audited statements, 9 metrics, 2 operating-cash reconciliations plus the cash-balance bridge.");
+
+
+// Verify the source-grounded Fawry cash-flow profile itself, not only the audit status.
+const cashFlow=documents.find(document=>document.statement_type==="cash_flow");
+const profile=cashFlow.operating_cash_reconciliation;
+assert.ok(profile,"Fawry cash-flow statement must expose its issuer-specific reconciliation profile");
+const cashItems=Object.fromEntries(cashFlow.line_items.map(item=>[item.code,item]));
+const referencedCodes=[
+  profile.profit_before_tax_code,
+  ...profile.adjustment_codes,
+  profile.subtotal_code,
+  ...profile.working_capital_codes,
+  ...profile.post_operating_deduction_codes,
+  profile.net_operating_cash_code
+];
+for(const code of referencedCodes){
+  assert.ok(cashItems[code],`Missing source-mapped Fawry cash-flow item: ${code}`);
+  assert.equal(cashItems[code].source_page,7,`Unexpected source page for ${code}`);
+  assert.equal(cashItems[code].value_state,"value",`Fawry source item is not a reported numeric value: ${code}`);
+  assert.ok(Number.isFinite(cashItems[code].value),`Fawry source item is not finite: ${code}`);
+}
+const adjustmentSum=profile.adjustment_codes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(cashItems[profile.profit_before_tax_code].value+adjustmentSum,cashItems[profile.subtotal_code].value);
+const workingCapitalSum=profile.working_capital_codes.reduce((sum,code)=>sum+cashItems[code].value,0);
+const postDeductionSum=profile.post_operating_deduction_codes.reduce((sum,code)=>sum+cashItems[code].value,0);
+assert.equal(cashItems[profile.subtotal_code].value+workingCapitalSum+postDeductionSum,cashItems[profile.net_operating_cash_code].value);
+assert.equal(cashItems[profile.net_operating_cash_code].value,2994948320);
+// The printed dash for due from related parties must remain explicitly unavailable, not absent or fabricated as zero.
+assert.equal(cashItems.change_due_from_related_parties.value,null);
+assert.equal(cashItems.change_due_from_related_parties.value_state,"missing");
+assert.equal(cashItems.change_due_from_related_parties.source_page,7);
+assert.ok(audit.groups[0].unavailable_line_items.some(item=>item.code==="change_due_from_related_parties"&&item.value_state==="missing"));
