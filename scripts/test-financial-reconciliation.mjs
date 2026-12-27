@@ -64,3 +64,24 @@ const noDeduction=statement("cash_flow",[["profit_before_tax",100],["adjustment"
 // Profile keys must be recognized, and a source line may belong to only one bridge role.
 const typoProfile=statement("cash_flow",[["profit_before_tax",100],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);typoProfile.operating_cash_reconciliation={net_operating_cash_cod:"cash_from_operations"};assert.ok(validateStatement(typoProfile).errors.some(x=>x.startsWith("unknown_operating_cash_profile_key:")));
 const overlapProfile=statement("cash_flow",[["profit_before_tax",100],["shared_adjustment",0],["cash_flow_subtotal_before_working_capital",100],["cash_from_operations",100]]);overlapProfile.operating_cash_reconciliation={profit_before_tax_code:"profit_before_tax",adjustment_codes:["shared_adjustment"],working_capital_codes:["shared_adjustment"],subtotal_code:"cash_flow_subtotal_before_working_capital",net_operating_cash_code:"cash_from_operations"};assert.ok(validateStatement(overlapProfile).errors.some(x=>x.startsWith("duplicate_operating_cash_profile_reference:shared_adjustment:")));
+
+
+// Large balance-sheet discrepancies below the former 0.5% threshold must not pass.
+const largeBalanceMismatch=bs(21242162558,8000000000,13342162558);
+r=auditFinancialReconciliation([largeBalanceMismatch]);
+assert.equal(r.groups[0].checks[0].status,"review");
+assert.equal(r.groups[0].checks[0].difference,-100000000);
+assert.equal(r.groups[0].checks[0].allowed_difference,1);
+
+// A CFO mismatch of EGP 14.9m was within the former 0.5% allowance (EGP 15m).
+// The interim default must now flag it for review.
+const largeCfoMismatch=structuredClone(opcf);
+for(const item of largeCfoMismatch.line_items) item.value*=30000000;
+largeCfoMismatch.line_items.find(x=>x.code==="cash_from_operations").value=2985100000;
+r=auditFinancialReconciliation([largeCfoMismatch]);
+const cfoCheck=r.groups[0].checks.find(x=>x.code==="operating_cash_working_capital_reconciliation");
+assert.equal(cfoCheck.expected,3000000000);
+assert.equal(cfoCheck.actual,2985100000);
+assert.equal(cfoCheck.difference,-14900000);
+assert.equal(cfoCheck.allowed_difference,1);
+assert.equal(cfoCheck.status,"review");
