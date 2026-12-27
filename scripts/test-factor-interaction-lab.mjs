@@ -23,4 +23,10 @@ assert.ok(report.qualityGated.pairs.every(p=>p.trainingCutoffs&&p.validation.cel
 assert.equal(report.qualityGated.thresholds.core20MaxCalendarSpanDays,45);
 assert.ok(report.validationResearchRanking.every((x,i)=>x.rank===i+1));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
+const sparseDates=dates.slice(0,180);
+const sparseIndex={dates:sparseDates,asof:sparseDates.at(-1),tickers:["SPARSE"]};
+const sparseDoc={i:sparseDates.map((_,i)=>i),o:doc.o.slice(0,180),h:doc.h.slice(0,180),l:doc.l.slice(0,180),c:doc.c.slice(0,180),v:doc.v.slice(0,180)};
+const sparseReport=runFactorInteractionStudy(sparseIndex,{SPARSE:sparseDoc},{minCellN:1});
+assert.equal(sparseReport.qualityGated.audit.observations,0);
+assert.ok(sparseReport.qualityGated.pairs.every(pair=>pair.validation.overall.n===0&&!pair.validationEligible));
 console.log("Factor interaction lab PASS: frozen development cutoffs, validation-only ranking, and explicitly non-independent diagnostic period.");
