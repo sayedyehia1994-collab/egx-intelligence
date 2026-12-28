@@ -28,7 +28,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Earnings/financial disclosure | period/vintage, audited vs reviewed, standalone vs consolidated, restatements, budgets; timestamp-aware event study | Partial |
 | Governance/board/EGM | appointments/resignations, auditor change, quorum, resolutions; proposal vs approval vs implementation | Partial |
 | Market regimes | main/Tamayuz/inactive/OTC/OPR, suspension/resumption/delisting, special order acceptance, price bands; point-in-time regime segmentation | Partial |
-| Intraday microstructure | opening/closing auctions, order book, spread/depth, tick size, VWAP/MVWAP, block trades, queue and slippage; run only with intraday data | Gap |
+| Intraday microstructure | DirectFN delayed best bid/ask prices and quantities plus EGX aggregate market totals documented; full Level 2 depth, historical snapshots, auction imbalance, queue and slippage history not verified free | Partial source coverage only; no historical depth or executable-liquidity evidence |
 | Short selling/securities lending | official 17-Dec-2026 launch and initial 80-security eligible names/limits recorded; borrow availability, fees, recalls and actual short activity remain unavailable | pre/post regime study; eligible vs matched ineligible cohort; separate short activity from ordinary turnover | Partial |
 | Margin/T+0/settlement | FRA Decision 76/2014 amended through 2023-11-08; MCDR T+0 through T+4 settlement descriptions; current combined EGX T+0/T+1/margin category snapshot of 102 companies | Partial regulatory/current-snapshot coverage; dated per-security eligibility, broker/client positions, margin calls, forced sales and settlement-failure history unavailable |
 | Indices/passive flows | EGX30, EGX70 EWI, EGX100 EWI, EGX33 Shariah, EGX35-LV, EGX30 CAP/TR, sectors and Tamayuz; point-in-time constituents/weights/rebalances | Partial |
@@ -50,6 +50,10 @@ PR [#70](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/70) adds
 ## Investor-flow evidence added after the baseline snapshot
 
 PR [#71](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/71) transcribes three official EGX monthly reports (September–November 2026), preserving both listed-stock scopes (including deals and excluding deals), split by institutions/retail and Egyptians/Arabs/Foreigners. Exact PR head `85c0e667fc8583115377a4bd6ec9ec0603399ae3` passed workflow run `52311060863`; the source audit artifact reports 57 successful source/accounting checks. Coverage remains **Partial**: only three monthly market-level snapshots are present; no daily/weekly or per-security flows are inferred. PR #71 remains a separate Draft branch and is not merged into `main`.
+
+## Microstructure source evidence added after the baseline snapshot
+
+PR [#75](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/75) passed complete validation and independent safety jobs on head `ce3b8548e51b9843fcd9aafa80906a76f3bdd692`, workflow run `52314479963`. Its `egx-microstructure-source-audit` artifact confirms four source contracts: public delayed top-of-book fields, EGX aggregate market totals, EGID's distinction between Level 1 and Level 2, and commercial-only Level 2/MBO catalog evidence. Full free Level 2 access, historical depth snapshots and redistribution rights are not verified. Coverage is **Partial**: do not infer historical spread, depth imbalance, queue priority, cancellation rates, auction imbalance or market impact from daily OHLCV. PR #75 remains Draft and is not merged into `main`.
 
 ## Margin and settlement evidence added after the baseline snapshot
 
