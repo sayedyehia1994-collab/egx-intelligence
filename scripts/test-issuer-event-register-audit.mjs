@@ -5,6 +5,11 @@ const ok = auditIssuerEventRegister({asOf:"2026-12-29",events:[base]});
 assert.equal(ok.ok,true);
 assert.equal(ok.summary.eventCount,1);
 assert.equal(ok.summary.missingByteVerifiedEvidence,1);
+const timestamped = auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryPagePublishedAt:"2026-12-01T10:30:00+02:00",primaryPageTimestampBasis:"EGX_page_display_local_time"}]});
+assert.equal(timestamped.ok,true);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryPagePublishedAt:"2026-12-01T10:30:00",primaryPageTimestampBasis:"EGX_page_display_local_time"}]}).ok,false);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryPagePublishedAt:"2026-12-02T10:30:00+02:00",primaryPageTimestampBasis:"EGX_page_display_local_time"}]}).ok,false);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryPagePublishedAt:"2026-12-01T10:30:00+02:00",primaryPageTimestampBasis:"unknown"}]}).ok,false);
 assert.ok(ok.warnings.some(x=>x.includes("byte-level source verification record")));
 const verified = auditIssuerEventRegister({asOf:"2026-12-29",events:[{
   ...base,
