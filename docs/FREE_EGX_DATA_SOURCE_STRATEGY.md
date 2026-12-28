@@ -105,3 +105,11 @@ node scripts/compare-market-source-snapshots.mjs path/to/source-a.json path/to/s
 The comparator is deliberately offline and does not download data. It requires two distinct source IDs and the same snapshot date, rejects adjusted/raw mixing, duplicate instrument-session keys and invalid OHLCV, then reports matched bars, instrument coverage, missing bars and per-field differences. A missing bar is a coverage discrepancy, not an inferred zero-price observation.
 
 DataCedar's public documentation describes the free Explorer tier as one year of daily history and seven days of minute history, with a free key, 3 symbols per request and 1 request/second. Its EGX coverage note says historical start dates vary by symbol and that minute capture is not backfilled. Those are provider-published claims, not our measured coverage. Record the returned `sid`, currency, timezone, adjustment, pagination, timestamps and response metadata for every test; use server-side secrets for API keys and never commit keys or sample credentials. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
+
+
+## 9. Corporate-action and event evidence admission
+The normalized corporate-event contract is enforced by `scripts/validate-corporate-event.mjs` and its fixtures in `scripts/test-corporate-event-validator.mjs`. It preserves a staged lifecycle (`discovered` → `source_verified` → `extracted` → `instrument_mapped` → `reviewed` → `admitted`, with `disputed` and `rejected` terminal review outcomes).
+
+An admitted event requires primary EGX/FRA/MCDR/issuer evidence, a source document hash, canonical instrument identity and reviewer/time. News discovery cannot directly admit an event. For capital increases, regulatory approval, subscription opening/closing, allocation, capital registration and new-share listing remain separate milestones; each incomplete step produces an explicit warning rather than being inferred. Price adjustments remain disabled unless an evidence hash, adjustment factor and effective date are all present.
+
+Run `node scripts/test-corporate-event-validator.mjs` to exercise the lifecycle gates. This validates the event contract; it does not yet collect or verify live event documents.
