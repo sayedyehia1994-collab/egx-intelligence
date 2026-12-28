@@ -39,6 +39,18 @@ A surviving-ticker-only universe is not a point-in-time universe. Until historic
 7. Apply family-wise research controls: Benjamini–Hochberg FDR where appropriate, a selection-bias diagnostic such as CSCV/PBO across the recorded trial family, and a Deflated Sharpe Ratio or equivalent adjustment where a Sharpe-based claim is made.
 8. Use ticker-cluster and calendar-block resampling; ordinary IID standard errors are not sufficient for overlapping cross-sectional time-series observations.
 
+### Confirmatory evaluation window and stopping rule
+
+This protocol uses a prospective paper-evaluation window; the previously viewed 2024–2026 sample is not reused as confirmatory evidence.
+
+- **Protocol freeze deadline:** 2027-01-31 23:59 Africa/Cairo. Before this deadline, freeze and version the exact candidate strategy, universe, feature definitions, thresholds, horizons, entry/exit logic, costs, execution assumptions, risk limits, data gates, minimum evidence thresholds, and trial ledger.
+- **Fixed evaluation window:** 2027-02-01 through 2028-01-31 inclusive, using every eligible EGX trading session in that calendar interval.
+- **Single evaluation:** evaluate performance once, after the final session and the complete source archive for the window are frozen. No interim Sharpe, expectancy, win-rate, drawdown, equity-curve, or strategy-ranking review is permitted during the window.
+- **Permitted monitoring:** data integrity, source availability, corporate actions, listing/trading status, operational safety, and system health may be monitored without exposing or using interim performance outcomes to change the strategy.
+- **No early stopping or extension:** do not stop early because results look favorable or unfavorable, and do not extend the window to improve sample size or rescue a weak result. If a required data/safety gate fails, or a pre-registered minimum evidence threshold is not met at the fixed end date, report **inconclusive / no validated edge established**.
+- **Protocol changes:** any post-freeze change to the strategy, features, universe, thresholds, costs, execution assumptions, or risk controls invalidates this confirmatory test. A changed strategy requires a new protocol version and a later fixed evaluation window registered before that window begins.
+- **Missed freeze deadline:** if the complete protocol is not frozen by 2027-01-31, the 2027-02-01 window cannot be called confirmatory; define a new prospective window before collecting its first session.
+
 ## Portfolio and execution admission
 
 The final candidate must be tested as a capital-constrained, long-only portfolio with:
