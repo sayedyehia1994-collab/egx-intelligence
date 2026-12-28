@@ -121,11 +121,11 @@
         "sector_snapshots"
       ],
       "access": "public_pages_and_csv_downloads",
-      "automation_status": "not_verified",
-      "storage_rights": "personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified",
+      "automation_status": "blocked_by_published_terms",
+      "storage_rights": "no_automated_scraping_or_data_republication_per_published_terms",
       "display_rights": "not_verified",
       "priority": 2,
-      "admission": "cross_check_and_research_only_until_automated_use_and_redistribution_terms_are_confirmed",
+      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms",
       "url": "https://www.egx0.com/data"
     },
     {
@@ -223,6 +223,7 @@
     "public_view_does_not_imply_storage_or_redistribution_rights",
     "official_disclosure_and_regulatory_approval_are_distinct_from_completed_corporate_action",
     "third_party_news_is_discovery_not_primary_evidence",
-    "no_source_is_production_approved_by_this_registry_alone"
+    "no_source_is_production_approved_by_this_registry_alone",
+    "egx0_terms_prohibit_automated_scraping_and_data_republication"
   ]
 }
