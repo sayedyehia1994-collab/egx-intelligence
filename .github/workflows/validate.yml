@@ -250,6 +250,18 @@ jobs:
           name: egx-multifactor-robustness-report
           path: /tmp/egx-multifactor-robustness.json
           if-no-files-found: error
+      - name: Check lookback coverage sensitivity lab
+        run: node --check scripts/coverage-sensitivity-lab.mjs
+      - name: Test lookback coverage sensitivity lab
+        run: node scripts/test-coverage-sensitivity-lab.mjs
+      - name: Run full-universe lookback coverage sensitivity
+        run: node scripts/coverage-sensitivity-lab.mjs --input-dir legacy-data --out /tmp/egx-coverage-sensitivity.json
+      - name: Upload lookback coverage sensitivity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-coverage-sensitivity-report
+          path: /tmp/egx-coverage-sensitivity.json
+          if-no-files-found: error
       - name: Check portfolio simulation lab
         run: node --check scripts/portfolio-simulation-lab.mjs
       - name: Test portfolio simulation lab
