@@ -290,23 +290,27 @@
     {
       "id": "debt-funds",
       "domain": "Debt, funds, GDR and carbon instruments",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
         "instrument-class pricing contracts",
         "block accidental equity-engine ingestion",
         "FRA fund register, daily NAV reporting contract and selected fund-manager NAV snapshots with explicit historical-completeness limits",
-        "keep fund NAV, listed debt securities, GDRs, carbon instruments and cash equities in separate price contracts"
+        "keep fund NAV, listed debt securities, GDRs, carbon instruments and cash equities in separate price contracts",
+        "separate primary T-bill auction results from secondary-market yield/turnover aggregates",
+        "preserve all-issue tenor aggregates separately from the on-the-run issue subset",
+        "treat CBE historical query pages as unverified until historical rows and export are reproducibly retrieved"
       ],
       "primarySources": [
         "EGX",
-        "FRA"
+        "FRA",
+        "CBE"
       ],
       "evidence": {
         "pullRequest": 77,
-        "headCommit": "f6dd4c855b4655559359754cf6dc43ace50be34a",
-        "workflowRun": 52316212937,
+        "headCommit": "47766d5658e4410c1cf61b1ec96f4028bcbcb524",
+        "workflowRun": 52325261045,
         "workflowConclusion": "success",
-        "sourceCount": 7,
+        "sourceCount": 11,
         "reportedFunds": 187,
         "reportedTotalNavEgpBn": 410.6,
         "moneyMarketNavEgpBn": 276.5,
@@ -315,8 +319,16 @@
           "EFG Finance",
           "CI Capital"
         ],
-        "coverage": "official_registry_reporting_contract_and_selected_public_nav_snapshots",
-        "limitations": "No complete point-in-time fund universe or uniform public historical NAV series verified; FRA aggregate totals are not fund-level time series; listed debt-security prices, GDR and carbon-instrument coverage remain unverified."
+        "sovereignTbillSecondaryMarketObserved": true,
+        "sovereignTbillSecondaryMarketTradeDate": "2026-12-24",
+        "sovereignTbillSecondaryMarketValueEgpMillion": 124041.75,
+        "onTheRunSubsetValueEgpMillion": 12402.65,
+        "primaryTbillAuctionResultCount": 4,
+        "primaryTbillAuctionAcceptedEgpMillion": 422839.725,
+        "historicalQueryAccessVerified": false,
+        "individualDebtSecurityHistoryVerified": false,
+        "coverage": "partial_fund_register_NAV_snapshots_sovereign_Tbill_primary_auction_results_and_secondary_tenor_aggregates",
+        "limitations": "No complete point-in-time fund universe or uniform public historical NAV series verified; CBE date-range query pages were discovered but automated retrieval/export and historical continuity were not validated; individual-ISIN secondary-market prices/trades, corporate debt price series, GDR and carbon-instrument coverage remain unverified."
       }
     },
     {
