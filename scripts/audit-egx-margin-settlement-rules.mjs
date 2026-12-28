@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 const d = JSON.parse(await readFile("data/reference/egx-margin-settlement-rules.json", "utf8"));
-const margin = d.sources.find((x) => x.id === "fra_margin_decision_67_2014_amended_2023");
+const margin = d.sources.find((x) => x.id === "fra_margin_decision_76_2014_amended_2023");
 const mcdr = d.sources.find((x) => x.id === "mcdr_clearing_settlement");
 const ccp = d.sources.find((x) => x.id === "fra_ccp_decree_68_2024");
 const output = {
