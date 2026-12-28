@@ -6,13 +6,14 @@ assert.equal(register.schemaVersion, 1);
 assert.ok(Array.isArray(register.events));
 const ids = register.events.map(event => event.id);
 assert.equal(new Set(ids).size, ids.length, "issuer event IDs must be unique");
-assert.ok(register.events.length >= 20, "curated register must retain the expanded event sample");
+assert.ok(register.events.length >= 23, "curated register must retain the expanded event sample");
 
 const required = [
   ["COMI-board-approved-bonus-capital-increase-2025-05-12", "COMI", "2025-05-12"],
   ["COMI-ESOP-16th-tranche-capital-increase-2025-06-01", "COMI", "2025-06-01"],
   ["COMI-bonus-share-capital-increase-effective-2025-12-17", "COMI", "2025-12-17"],
-  ["SKPC-board-approved-bonus-capital-increase-2025-05-07", "SKPC", "2025-05-07"]
+  ["SKPC-board-approved-bonus-capital-increase-2025-05-07", "SKPC", "2025-05-07"],
+  ["VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19", "VALU", "2026-04-19"]
 ];
 for (const [id, ticker, date] of required) {
   const event = register.events.find(item => item.id === id);
@@ -31,5 +32,8 @@ const cibEffective = register.events.find(item => item.id === required[2][0]);
 assert.equal(cibEffective.eventTerms.bonusRatio, "1 free share for every 10 shares");
 const sidpec = register.events.find(item => item.id === required[3][0]);
 assert.equal(sidpec.eventTerms.approvalStatus, "board_approved_disclosure_report_for_required_procedures");
+const valuAbb = register.events.find(item => item.id === required[4][0]);
+assert.equal(valuAbb.eventTerms.transactionType, "secondary_share_sale");
+assert.equal(valuAbb.eventTerms.sharesPlaced, 53800000);
 
-console.log(`Issuer event register PASS: ${register.events.length} unique events; CIB and Sidpec official capital-action records retained.`);
+console.log(`Issuer event register PASS: ${register.events.length} unique events; CIB, Sidpec and Valu official capital-market events retained.`);
