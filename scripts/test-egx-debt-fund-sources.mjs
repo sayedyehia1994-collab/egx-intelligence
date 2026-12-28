@@ -22,6 +22,13 @@ assert.equal(audit.findings.sovereignTbillSecondaryMarket.totalValueEgpMillion, 
 assert.ok(audit.findings.sovereignTbillSecondaryMarket.limitations.some(x => x.includes("not individual ISIN")));
 assert.ok(audit.findings.sovereignTbillSecondaryMarket.historicalDataPage.limitation.includes("rejected"));
 assert.ok(audit.scope.partiallyCoveredClasses.includes("sovereign_tbill_secondary_market_aggregate_yields_and_turnover"));
+assert.ok(audit.scope.partiallyCoveredClasses.includes("sovereign_tbill_primary_auction_results_by_issue"));
+assert.equal(audit.findings.sovereignTbillPrimaryAuctions.status, "official_primary_auction_issue_level_results_observed_historical_query_access_unverified");
+assert.equal(audit.findings.sovereignTbillPrimaryAuctions.results.length, 4);
+assert.deepEqual(audit.findings.sovereignTbillPrimaryAuctions.results.map(x => x.isin), ["EGT9980SCR19", "EGT9980T6R10", "EGT9980Y3R13", "EGT9980S9R19"]);
+assert.equal(audit.findings.sovereignTbillPrimaryAuctions.results.reduce((sum, row) => sum + row.acceptedAmountEgpMillion, 0), 422839.725);
+assert.ok(audit.findings.sovereignTbillPrimaryAuctions.limitations.some(x => x.includes("not secondary-market")));
+assert.equal(audit.findings.historicalAuctionPages.status, "official_historical_query_pages_discovered_automated_retrieval_unverified");
 assert.ok(audit.engineControls.some(x => x.includes("Never ingest fund NAV as EGX equity OHLCV")));
 assert.ok(audit.engineControls.some(x => x.includes("personal unit-holder identifiers")));
 assert.ok(audit.sources.every(x => x.url.startsWith("https://")));
