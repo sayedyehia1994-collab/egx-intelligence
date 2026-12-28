@@ -48,5 +48,14 @@ for(const item of invalidCases){
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[]},pagination:{next_cursor:"loop"},meta:{timezone:"Africa/Cairo",currency:"EGP"}})})}),/repeated pagination cursor/);
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[{sid:"egx:COMI",ts_ms:"1796076000000",open:1,high:2,low:1,close:2,volume:10}]},pagination:{next_cursor:null},meta:{timezone:"Not/A_Timezone",currency:"EGP"}})})}),/valid IANA timezone/);
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[]},pagination:{next_cursor:null},meta:{timezone:"Africa/Cairo",currency:"USD"}})})}),/currency must be EGP/);
+
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[]},pagination:{next_cursor:null},meta:{timezone:"Africa/Cairo",currency:"USD"}})})}),/currency must be EGP/);
+
+const driftPages=[
+ {data:{"egx:COMI":[]},pagination:{next_cursor:"p2"},meta:{currency:"EGP",timezone:"Africa/Cairo"}},
+ {data:{"egx:COMI":[]},pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"UTC"}}
+];
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify(driftPages.shift())})}),/timezone metadata changed/);
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=> "x".repeat(5*1024*1024+1)})}),/5 MiB per-page/);
 Date.now=originalNow;
 console.log("DataCedar adapter fixture PASS: rights/auth gates, bounded batches, raw OHLCV validation, cursor pagination, metadata, checksums and rate limit.");
