@@ -14,8 +14,7 @@ const hasByteVerifiedEvidence = event => {
     Number.isInteger(evidence.byteLength) && evidence.byteLength > 0 &&
     typeof evidence.sourceId === "string" &&
     evidence.sourceUrl === (event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl) &&
-    typeof evidence.publicationAt === "string" && Number.isFinite(Date.parse(evidence.publicationAt)) &&
-    typeof evidence.retrievedAt === "string" && Number.isFinite(Date.parse(evidence.retrievedAt)) &&
+    isTimestamp(evidence.publicationAt) && isTimestamp(evidence.retrievedAt) &&
     Date.parse(evidence.retrievedAt) >= Date.parse(evidence.publicationAt);
 };
 
