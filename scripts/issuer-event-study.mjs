@@ -124,6 +124,30 @@ function eventConfounders(event, start, end, exclusions, registeredEvents) {
   return [...quarantines, ...overlappingEvents, ...priceBasisConfounder];
 }
 
+function summarizePostDebutWindow(offset, eventPosition, dates, stockBars, benchmark) {
+  const endPosition = eventPosition + offset;
+  if (endPosition >= dates.length) return { offsetSessionsAfterDebut: offset, available: false, reason: "benchmark_window_out_of_range" };
+  const baseDate = dates[eventPosition];
+  const endDate = dates[endPosition];
+  const stockBase = stockBars.get(baseDate);
+  const stockEnd = stockBars.get(endDate);
+  const marketBase = benchmark.get(baseDate);
+  const marketEnd = benchmark.get(endDate);
+  if (!stockBase || !stockEnd) return { offsetSessionsAfterDebut: offset, from: baseDate, to: endDate, available: false, reason: "missing_exact_ticker_session" };
+  if (!finite(marketBase) || !finite(marketEnd)) return { offsetSessionsAfterDebut: offset, from: baseDate, to: endDate, available: false, reason: "missing_exact_benchmark_session" };
+  const stockReturnPct = (stockEnd.close / stockBase.close - 1) * 100;
+  const marketReturnPct = (marketEnd / marketBase - 1) * 100;
+  return {
+    offsetSessionsAfterDebut: offset,
+    from: baseDate,
+    to: endDate,
+    available: true,
+    stockReturnPct: round(stockReturnPct),
+    egx30PriceReturnPct: round(marketReturnPct),
+    marketAdjustedReturnPct: round(stockReturnPct - marketReturnPct)
+  };
+}
+
 function summarizeWindow(event, offset, eventPosition, dates, stockBars, benchmark) {
   const endPosition = eventPosition + offset;
   const basePosition = offset < 0 ? eventPosition + offset : eventPosition - 1;
@@ -182,6 +206,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     eventDateField: resolved.field,
     eventDateSemantics: event?.studyDateSemantics || event?.dateSemantics || null,
     adjustmentStatus: event?.adjustmentStatus || null,
+    referencePrice: event?.referencePrice || null,
     announcementTiming: event?.announcementTiming || "unknown",
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
     tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
@@ -191,19 +216,42 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
   if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
   if (!resolved.date) return { ...base, status: "unavailable", reason: "no_explicit_event_date_no_reported_date_fallback" };
   const eventPosition = index.dates.indexOf(resolved.date);
-  if (eventPosition < 1) return { ...base, status: "unavailable", reason: "event_date_not_in_exchange_session_calendar" };
+  if (eventPosition < 0) return { ...base, status: "unavailable", reason: "event_date_not_in_exchange_session_calendar" };
   if (!benchmark.has(resolved.date)) return { ...base, status: "unavailable", reason: "event_date_not_in_benchmark_series" };
-  if (!benchmark.has(index.dates[eventPosition - 1])) return { ...base, status: "unavailable", reason: "missing_exact_benchmark_pre_event_baseline" };
   const tickerDocument = documents[base.ticker];
   if (!tickerDocument) return { ...base, status: "unavailable", reason: "missing_ticker_history" };
   const normalized = normalizeTicker(index, tickerDocument);
   if (!normalized.valid) return { ...base, status: "unavailable", reason: normalized.reason };
   const stockBars = new Map(normalized.bars.map(bar => [bar.date, bar]));
   if (!stockBars.has(resolved.date)) return { ...base, status: "unavailable", reason: "missing_exact_ticker_event_session" };
-  if (!stockBars.has(index.dates[eventPosition - 1])) return { ...base, status: "unavailable", reason: "missing_exact_ticker_pre_event_baseline" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
   const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents);
+  const eventBar = stockBars.get(resolved.date);
+  const referencePrice = event?.referencePrice;
+  const hasReferencePrice = finite(referencePrice?.value) && referencePrice.value > 0;
+  const hasTickerBaseline = eventPosition > 0 && stockBars.has(index.dates[eventPosition - 1]);
+  const hasBenchmarkBaseline = eventPosition > 0 && benchmark.has(index.dates[eventPosition - 1]);
+  if (!hasTickerBaseline || !hasBenchmarkBaseline) {
+    if (hasReferencePrice) {
+      return {
+        ...base,
+        status: "reference_price_only",
+        confounders,
+        debutClose: round(eventBar.close),
+        debutCloseVsReferencePricePct: round((eventBar.close / referencePrice.value - 1) * 100),
+        postDebutWindows: [1, 5, 20].map(offset =>
+          summarizePostDebutWindow(offset, eventPosition, index.dates, stockBars, benchmark)
+        ),
+        interpretationLimit: "IPO/reference-price performance is not a market-adjusted pre-event close-to-close return and is excluded from event-type aggregates."
+      };
+    }
+    return {
+      ...base,
+      status: "unavailable",
+      reason: !hasTickerBaseline ? "missing_exact_ticker_pre_event_baseline" : "missing_exact_benchmark_pre_event_baseline"
+    };
+  }
   const windows = [-20, -5, -1, 0, 1, 5, 20].map(offset =>
     summarizeWindow(event, offset, eventPosition, index.dates, stockBars, benchmark)
   );
@@ -212,7 +260,6 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     const bar = stockBars.get(index.dates[position]);
     if (bar && finite(bar.volume) && bar.volume > 0) priorVolumes.push(bar.volume);
   }
-  const eventBar = stockBars.get(resolved.date);
   const volumeMedian = median(priorVolumes);
   const preVolatility = eventVolatility(eventPosition, index.dates, stockBars, "pre");
   const postVolatility = eventVolatility(eventPosition, index.dates, stockBars, "post");
@@ -286,12 +333,14 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       timing: "Unknown announcement timing is preserved; event-session response must not be interpreted as a post-announcement reaction when timing is unknown.",
       confounders: "Any same-ticker research-exclusion window overlapping the +/-20-session event window quarantines the event from clean descriptive aggregation.",
       inference: "No p-values, confidence intervals, event-category rankings or predictive claims are generated; current register is too small and selectively curated.",
+      ipoReferencePrice: "If no pre-event ticker close exists, a verified IPO/block-trade reference price may be compared with debut close; this is not market-adjusted and is kept separate from close-to-close event aggregates.",
       productionEligibility: "always false"
     },
     audit: {
       eventsRegistered: results.length,
       eventsWithExplicitDates: results.filter(event => event.eventDate).length,
       analyzableEvents: analyzable.length,
+      referencePriceOnlyEvents: results.filter(event => event.status === "reference_price_only").length,
       unavailableEvents: results.filter(event => event.status === "unavailable").length,
       quarantinedEvents: results.filter(event => event.status === "quarantined_confounded_window").length,
       unresolvedPriceBasisEvents: results.filter(event =>
@@ -314,6 +363,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       "The EGX30 price index is not a total-return benchmark and does not remove sector-specific or size effects.",
       "The historical ticker universe may contain survivorship and identity bias; ticker histories and price-adjustment bases are not fully certified.",
       "Daily OHLCV cannot identify intraday announcement timing, execution prices or causal effects.",
+      "IPO debut close versus offer/block-trade reference price is not a market-adjusted close-to-close return; post-debut windows are reported separately and are excluded from event-type aggregates.",
       "Results are descriptive research diagnostics only; no trading signal, factor promotion or production eligibility is created."
     ]
   };
