@@ -37,7 +37,8 @@ assert.equal(quarantinedReport.dataset.audit.observations,quarantined.rows.lengt
 assert.deepEqual(quarantinedReport.protocol.hardRegimeExclusionClassifications,[
  "inactive_market_mandatory_delisting_process","reported_final_delisting","special_trading_mechanism_review"
 ]);
-assert.ok(quarantinedReport.protocol.hardRegimeExclusionPath.includes("signal-to-exit"));
+assert.ok(quarantinedReport.protocol.hardRegimeExclusionPath.includes("200-bar feature-lookback"));
+assert.ok(quarantinedReport.protocol.hardRegimeExclusionPath.includes("exit interval"));
 
 const sparseBars=Array.from({length:280},(_,i)=>{const c=100+i*.2;return {date:new Date(Date.UTC(2019,0,1+i*10)).toISOString().slice(0,10),open:c,high:c+1,low:c-1,close:c,volume:1000+i};});
 const sparseIndex={dates:sparseBars.map(x=>x.date),asof:sparseBars.at(-1).date,tickers:["SPARSE"]};
