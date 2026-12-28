@@ -59,6 +59,24 @@ Evidence:
 - EGX listing-committee approval reproduced by Mubasher: https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change
 - Issuer demerger-plan press release (corroboration only): https://s3.amazonaws.com/resources.inktankir.com/pioh/Press-Release-english-version-3.edited.docx.pdf
 
+## Additional post-delisting archive cases: IRAX, GTHE, and DCRC
+
+Three more high-priority archive jumps are now classified as non-EGX trading-regime observations:
+
+- **IRAX:** the EGX Listing Committee's 4 October 2023 final-delisting notice states that data would be removed after the 8 October session and shares transferred to OTC order acceptance from 9 October. Ezz Steel's 1H 2024 interim report independently corroborates the delisting and Orders Market inclusion date. The 2024-12 archive jump is post-delisting.
+- **GTHE:** VEON's 9 September 2019 parent-company release states that EGX published the final delisting decree and the shares were to be delisted at that session's end. The earlier 28 August notice was a suspension pending the final decree, not the final-delisting date. The 2020 and 2021 archive jumps are post-delisting.
+- **DCRC:** the EGX Listing Committee's 29 November 2023 final-delisting notice states that data would be removed after 30 November and shares moved to OTC order acceptance from 3 December. An EGX Information Center monthly report copy for October 2026 still lists DCRC in OTC Orders. The 2025 and 2026 archive jumps are therefore OTC-regime observations.
+
+These records carry explicit secondary-source quality labels; the original EGX delisting decrees were not retrieved. They are hard-regime quarantines only.
+
+## MAAL: bonus-share context around the January 2022 discontinuity
+
+The MAAL 109.88% transition ending 2022-01-12 falls immediately before a secondary-vendor split-history date of 2022-01-13. Marseilia's financial statements confirm a bonus issue of two shares for every five existing shares, with the FRA approval and commercial-register steps recorded in late 2021. This is a 1.4x share-count event, but that ratio alone does not explain a 109.88% price jump. The event is therefore linked only as context; no price factor is inferred pending the original EGX adjusted-data notice and vendor-series reconciliation.
+
+Evidence:
+- Marseilia issuer financial statements: https://marseilia.com/wp-content/uploads/2024/12/%D9%85%D8%B1%D8%B3%D9%8A%D9%84%D9%8A%D8%A7-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%82%D9%84%D9%87-31-3-2022.pdf#page=40
+- Secondary 7-for-5 split-history date: https://6ix.com/stock/egx-maal/marseilla-al-masreia-al-khalegeya-for-holding-investment
+
 ## FTNS: proposed rights issue later rejected
 
 The priority list also surfaced a 109.56% FTNS transition on 2025-08-31. The board's 2025-08-03 proposal, reported on 2025-08-04, sought to increase paid capital from EGP 82.15 million to EGP 232.15 million through a cash rights issue of approximately 1.82 new shares per existing share. The FRA later rejected publication of the capital-increase disclosure report on 2025-10-15; the EGX then moved FTNS to the inactive market effective 2025-10-16.
