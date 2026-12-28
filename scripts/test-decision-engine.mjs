@@ -67,7 +67,7 @@ assert.deepEqual(fullyIntegrated.fundamentalBlockingFlags,[]);
 assert.equal(fullyIntegrated.fundamentalMetricCount,8);
 const foreignCurrencyFundamentals={TEST:{...validFundamentals.TEST,currency:"USD"}};
 const [foreignCurrencyIntegrated]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,foreignCurrencyFundamentals);
-assert.equal(foreignCurrencyIntegrated.fundamentalGate,true,"valid ISO currency metadata must not be restricted to EGP issuers");
+assert.equal(foreignCurrencyIntegrated.fundamentalGate,true,"three-letter uppercase currency codes must not be restricted to EGP issuers");
 assert.equal(foreignCurrencyIntegrated.tradable,true);
 
 const staleFundamentals={TEST:{...validFundamentals.TEST,publicationDate:"2026-12-25"}};
