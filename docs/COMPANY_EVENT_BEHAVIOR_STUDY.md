@@ -45,7 +45,7 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 - Preserve first-public timestamp separately from event date, approval date, completion date, and first tradable session.
 - Do not use a later confirmation as if it had been known earlier. Do not backfill events into earlier model states.
 - Require stable ISIN-to-ticker identity mapping.
-- Require a reconciled split-adjusted or total-return-adjusted series. The legacy chart archive's raw-versus-adjusted convention is currently unknown for ORAS and EFIH; both are therefore blocked from return estimation.
+- Require a reconciled split-adjusted or total-return-adjusted series. The legacy chart archive's raw-versus-adjusted convention is currently unknown for all seven registered tickers (ORAS, EFIH, TMGH, MILS, ORHD, GPIM and CIRA); all remain blocked from market-model return estimation until their price bases are reconciled.
 - Corporate-action price adjustment remains a separate gate. Event studies do not repair or overwrite raw prices.
 - Do not infer positive/negative impact from event category or headline wording. Estimate realised abnormal returns only after the event.
 - A company/category profile with fewer than five clean, non-overlapping events is labelled insufficient history.
@@ -64,7 +64,7 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 
 ## Current status
 
-The event register contains two source-grounded event-stage examples (ORAS and EFIH), but both price bases are unknown, so the engine must block abnormal-return calculation. EFIH's first-public history and ORAS's earlier transaction stages need a fuller disclosure timeline. The first implementation is a transparent diagnostic engine and a guarded data contract, not a finished prediction factor.
+The event register now contains seven source-traceable events across acquisition/listing, strategic partnership, management change, subsidiary financing, governance and cash-dividend categories. Five have directly verified primary sources; ORHD and GPIM remain explicitly unverified at source level. All seven ticker price bases remain unknown, so the engine correctly reports zero eligible market-model events and blocks every abnormal-return estimate. The first implementation is a transparent diagnostic engine and guarded data contract, not a finished prediction factor.
 
 
 ## Multi-stage event chronology research (28-Dec-2026)
@@ -91,5 +91,6 @@ The register now includes four dated events with first-public timestamps and fir
 - MILS / CEO resignation and interim assignment: official EGX disclosure at 18:43 on 2-Dec; first tradable session 3-Dec.
 - ORHD / Makadi Heights EGP 500m loan facility: EGX-distributed issuer disclosure at 18:51 on 20-Dec; first tradable session 21-Dec. The underlying EGX page is represented through a disclosure provider and is not marked as directly verified.
 - GPIM / failed-quorum EGM: EGX-distributed issuer disclosure at 19:03 on 20-Dec about the 19-Dec meeting; first tradable session 21-Dec. The underlying EGX page is not marked as directly verified.
+- CIRA / cash dividend coupon 30: official EGX disclosure at 12:37 on 9-Dec during the trading session; first tradable session is 9-Dec. The coupon is EGP 0.5353554899/share, entitlement runs through 21-Dec, the ex-dividend/price-limit date is 22-Dec and payment is 24-Dec. The separate ex-date price window is recorded, but the ticker price basis remains unknown and the event is blocked from market-model estimation.
 
 All four ticker price bases remain `unknown`. The two republished disclosures (ORHD and GPIM) also fail the direct-primary-source gate. They are therefore retained as source-traceable research records but cannot generate abnormal-return estimates or company profiles. No historical price adjustment is inferred from their event descriptions.
