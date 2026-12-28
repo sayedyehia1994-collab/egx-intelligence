@@ -89,6 +89,13 @@ assert.equal(tailTwoWay.highTailTickerClusters,2);
 const fiveRsi=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="rsi14");
 assert.deepEqual(fiveRsi.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(report.rankingByHorizon["5"].length>0);
+assert.equal(report.crossHorizonStability.length,report.protocol.features.length);
+const rsiStability=report.crossHorizonStability.find(item=>item.feature==="rsi14");
+assert.equal(rsiStability.horizonsAvailable,report.protocol.horizonsTickerTradedBars.length);
+assert.deepEqual(rsiStability.byHorizon.map(item=>item.horizonTickerBars),report.protocol.horizonsTickerTradedBars);
+assert.ok(rsiStability.primaryFdrPassHorizons<=rsiStability.horizonsAvailable);
+assert.ok(rsiStability.eventQuarantinedFdrPassHorizons<=rsiStability.horizonsAvailable);
+assert.ok(rsiStability.byHorizon.every(item=>item.primaryTwoWayQValue===null||Number.isFinite(item.primaryTwoWayQValue)));
 assert.ok(report.limitations.some(x=>x.includes("survivorship bias")));
 // Exact-session common-support preflight: one missing source feature value
 // removes that ticker/offset from every target block, not just the missing date.
