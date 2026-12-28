@@ -117,6 +117,20 @@ same-session technical parity is unavailable, ticker membership is not point-in-
 market-data rights are not certified. The bundle's completeness means all configured reports
 were assembled; it does not mean the platform is production-ready.
 
+
+## Audited financial-statement arithmetic samples
+
+The central bundle also produced four source-grounded FY2025 audited-statement reconciliation
+samples: BONY (standalone), ETRS, FWRY and TMGH (consolidated). The dashboard index reports
+18 arithmetic checks passed, with zero review items, zero unavailable items, and no reported
+errors. The checks cover the balance-sheet equation, cash-flow cash bridge, and selected
+operating-cash-flow reconciliations.
+
+This is a useful validation of the accounting extraction/reconciliation path for these four
+issuer-period samples only. It is not a full audit of the companies, a fraud screen, a valuation,
+or proof that every disclosed figure is economically correct. The dashboard itself explicitly
+treats the results as arithmetic diagnostics.
+
 ## Overall operating gate
 
 Keep all outputs in research-only mode. Do not promote factor rankings, interaction rankings,
