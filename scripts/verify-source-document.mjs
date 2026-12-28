@@ -23,7 +23,7 @@ export function verifySourceDocument({ bytes, expectedSha256, sourceId, sourceUr
       if (allowedHosts && !allowedHosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
         errors.push("sourceUrl host is not an approved domain for sourceId");
       }
-      if (sourceId === "issuer_ir" && /(^|\\.)(arabfinance|mubasher|ent|foudalens)\\./i.test(url.hostname)) {
+      if (sourceId === "issuer_ir" && url.hostname.split(".").some(label => ["arabfinance", "mubasher", "ent", "foudalens"].includes(label.toLowerCase()))) {
         errors.push("issuer_ir cannot use a known republished or secondary-news domain");
       }
     } catch { errors.push("sourceUrl must be a valid URL"); }
