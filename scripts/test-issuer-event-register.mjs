@@ -6,7 +6,7 @@ assert.equal(register.schemaVersion, 1);
 assert.ok(Array.isArray(register.events));
 const ids = register.events.map(event => event.id);
 assert.equal(new Set(ids).size, ids.length, "issuer event IDs must be unique");
-assert.ok(register.events.length >= 23, "curated register must retain the expanded event sample");
+assert.ok(register.events.length >= 25, "curated register must retain the expanded event sample");
 
 const required = [
   ["COMI-board-approved-bonus-capital-increase-2025-05-12", "COMI", "2025-05-12"],
@@ -36,4 +36,14 @@ const valuAbb = register.events.find(item => item.id === required[4][0]);
 assert.equal(valuAbb.eventTerms.transactionType, "secondary_share_sale");
 assert.equal(valuAbb.eventTerms.sharesPlaced, 53800000);
 
-console.log(`Issuer event register PASS: ${register.events.length} unique events; CIB, Sidpec and Valu official capital-market events retained.`);
+const atLeaseApproval = register.events.find(item => item.id === "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17");
+const atLeaseExecution = register.events.find(item => item.id === "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21");
+assert.ok(atLeaseApproval && atLeaseExecution, "both tender-offer phases must remain registered");
+assert.equal(atLeaseApproval.ticker, "ATLC");
+assert.equal(atLeaseApproval.primarySourceVerified, false);
+assert.ok(atLeaseApproval.primaryEvidenceQuality.includes("not_directly_verified"));
+assert.equal(atLeaseExecution.eventTerms.sharesTendered, 273722117);
+assert.equal(atLeaseExecution.primarySourceVerified, false);
+assert.ok(atLeaseExecution.primaryEvidenceQuality.includes("republished"));
+
+console.log(`Issuer event register PASS: ${register.events.length} unique events; CIB, Sidpec, Valu and AT Lease capital-market events retained with evidence grades.`);
