@@ -78,6 +78,7 @@ const report=runExcursionDiagnostics(index,{TEST:doc},{exclusions:{events:[{id:"
 assert.equal(report.status,"exploratory_excursion_diagnostics_not_validated");
 assert.equal(report.hardRegimeExclusionAudit.eventsLoaded,1);
 assert.ok(report.hardRegimeExclusionAudit.excludedSignalsByHorizon);
+assert.ok(report.hardRegimeExclusionAudit.incompleteOutcomeSignalsByHorizon);
 assert.ok(report.strategies.trend_pullback);
 for(const strategy of Object.values(report.strategies)) for(const row of Object.values(strategy)) {
   assert.ok(row.all.sampleSize>=0);
