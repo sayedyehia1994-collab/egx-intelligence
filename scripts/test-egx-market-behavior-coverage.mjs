@@ -22,6 +22,7 @@ const it=new Set(issuer.events.map(x=>x.type));
 for(const t of ["ipo_trading_debut","cash_capital_increase_subscription","bonus_share_capital_increase_board_approval","acquisition_announcement","acquisition_completion_announcement","merger_share_issuance","mandatory_tender_offer_approval","earnings_release","cash_dividend_announcement","market_segment_transition","mandatory_delisting_notice"]) assert.ok(it.has(t),`missing issuer event family: ${t}`);
 const at=new Set(actions.events.map(x=>x.type));
 for(const t of ["stock_dividend","right_issue","stock_split","capital_increase_unclassified","cash_dividend"]) assert.ok(at.has(t),`missing corporate action family: ${t}`);
+assert.equal(actions.asOf,"2026-12-28","corporate-action register as-of must cover the latest included event");
 assert.ok(actions.events.every(x=>x.sourceUrl?.startsWith("https://")&&x.adjustmentStatus&&x.adjustmentStatus!=="approved"&&x.instrument?.isin&&x.instrument?.mappingStatus));
 assert.ok(exclusions.events.length>=46);
 assert.equal(regimes.schemaVersion,1);
