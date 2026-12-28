@@ -164,6 +164,7 @@ assert.equal(interactions.freshnessSensitivity[0].gate.id, "strict_35d_7d_gap");
 assert.equal(interactions.freshnessSensitivity[0].pairs[0].validationSpreadForResearchOnly, 0.771);
 assert.equal(interactions.freshnessSensitivity[0].pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("not performance-admissible until primary-source and vendor-series reconciliation")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("2147 flagged price transitions")));
