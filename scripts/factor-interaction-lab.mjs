@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
-import { buildObservations } from "./factor-discovery-lab.mjs";
+import { buildObservations, filterLookbackQualityRows, LOOKBACK_QUALITY_GATES } from "./factor-discovery-lab.mjs";
 
 const PAIRS = [
   ["momentum20","volumeAcceleration5v20"],
@@ -19,8 +19,8 @@ const stats = rows => {
   hit3RatePct:r.length?Number((100*rows.filter(x=>x.hit3Pct).length/r.length).toFixed(2)):null};
 };
 const finite=Number.isFinite;
-function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return [.2,.4,.6,.8].map(q=>quantile(v,q));}
-function bucket(v,cuts){return !finite(v)?-1:cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);}
+function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return v.length?[.2,.4,.6,.8].map(q=>quantile(v,q)):[];}
+function bucket(v,cuts){if(!finite(v)||!Array.isArray(cuts)||cuts.length!==4||!cuts.every(finite))return -1;const found=cuts.findIndex(c=>v<=c);return found===-1?4:found;}
 function summarizePair(rows,a,b,ca,cb){
  const cells=[];
  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
@@ -54,6 +54,28 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
   .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly,
     validationHighHigh:x.validation.highHigh,validationLowLow:x.validation.lowLow}));
+ const qualityAudit=filterLookbackQualityRows(rows),qualityRows=qualityAudit.eligibleRows;
+ const qTrain=qualityRows.filter(x=>x.year>=2019&&x.year<=2022);
+ const qValidation=qualityRows.filter(x=>x.year===2023);
+ const qDiagnostic=qualityRows.filter(x=>x.year>=2024&&x.year<=2026);
+ const qualityPairs=PAIRS.map(([a,b])=>{
+  const cutsA=makeCuts(qTrain,a),cutsB=makeCuts(qTrain,b);
+  const summarize=set=>summarizePair(set,a,b,cutsA,cutsB);
+  const v=summarize(qValidation),d=summarize(qDiagnostic);
+  const eligible=v.highHigh.n>=minCellN&&v.lowLow.n>=minCellN;
+  return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},training:summarize(qTrain),
+   validation:v,previouslyViewedHoldoutDiagnostic:d,validationEligible:eligible,
+   validationSpreadForResearchOnly:eligible?v.highHighMinusLowLowAvgPct:null};
+ });
+ const qualityRanking=[...qualityPairs].filter(x=>x.validationEligible)
+  .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+  .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly,
+   validationHighHigh:x.validation.highHigh,validationLowLow:x.validation.lowLow}));
+ const qualityGated={thresholds:LOOKBACK_QUALITY_GATES,
+  audit:{observations:qualityAudit.observations,eligible:qualityAudit.eligible,excluded:qualityAudit.excluded,
+   reasonCounts:qualityAudit.reasonCounts,byYear:qualityAudit.byYear},
+  baseline:{training:stats(qTrain),validation:stats(qValidation),previouslyViewedHoldoutDiagnostic:stats(qDiagnostic)},
+  pairs:qualityPairs,validationResearchRanking:qualityRanking};
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -68,7 +90,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   baseline:{training:stats(train),validation:stats(validation),previouslyViewedHoldoutDiagnostic:stats(previouslyViewedHoldout)},
-  pairs:reports,validationResearchRanking:ranked,
+  pairs:reports,validationResearchRanking:ranked,qualityGated,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",

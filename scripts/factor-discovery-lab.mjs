@@ -8,7 +8,7 @@ const sma=(b,i,n)=>i+1<n?null:mean(b.slice(i-n+1,i+1).map(x=>x.close));
 const rsi=(b,i,n=14)=>{ if(i<n)return null; let up=0,dn=0; for(let k=i-n+1;k<=i;k++){const d=b[k].close-b[k-1].close;if(d>0)up+=d;else dn-=d;} return dn===0?100:100/(1+dn/up); };
 const finite=Number.isFinite;
 
-function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
+export function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
  const window=bars.slice(endIndex-windowBars+1,endIndex+1);
  let maxInterbarGapDays=0;
  for(let i=1;i<window.length;i++)maxInterbarGapDays=Math.max(maxInterbarGapDays,(Date.parse(window[i].date)-Date.parse(window[i-1].date))/86400000);
@@ -66,21 +66,45 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
-function evaluateFeature(train,validation,test,name,nonOverlap){
- const vals=train.map(x=>x.features[name]).filter(finite);
- const cuts=[.2,.4,.6,.8].map(q=>quantile(vals,q));
- const bucket=x=>{const v=x.features[name];if(!finite(v))return -1;return cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);};
- const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
- return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),holdout:summarizeSet(test),holdoutNonOverlapping:summarizeSet(nonOverlap)};
+export const LOOKBACK_QUALITY_GATES={core20MaxCalendarSpanDays:45,core20MaxInterbarGapDays:10,sma200MaxCalendarSpanDays:365,sma200MaxInterbarGapDays:10};
+export function lookbackQualityReasons(row,gates=LOOKBACK_QUALITY_GATES){
+ const q=row.lookbackQuality,reasons=[];
+ if(q.core20BarWindow.calendarSpanDays>gates.core20MaxCalendarSpanDays)reasons.push("core20_calendar_span");
+ if(q.core20BarWindow.maxInterbarGapDays>gates.core20MaxInterbarGapDays)reasons.push("core20_interbar_gap");
+ if(q.sma200BarWindow.calendarSpanDays>gates.sma200MaxCalendarSpanDays)reasons.push("sma200_calendar_span");
+ if(q.sma200BarWindow.maxInterbarGapDays>gates.sma200MaxInterbarGapDays)reasons.push("sma200_interbar_gap");
+ return reasons;
 }
+export function filterLookbackQualityRows(rows,gates=LOOKBACK_QUALITY_GATES){
+ const reasonsByRow=rows.map(row=>({row,reasons:lookbackQualityReasons(row,gates)}));
+ const eligible=reasonsByRow.filter(x=>x.reasons.length===0).map(x=>x.row);
+ const reasonCounts={core20_calendar_span:0,core20_interbar_gap:0,sma200_calendar_span:0,sma200_interbar_gap:0};
+ for(const x of reasonsByRow)for(const reason of x.reasons)reasonCounts[reason]++;
+ const byYear={};
+ for(const x of reasonsByRow){const y=String(x.row.year);const item=byYear[y]??={observations:0,eligible:0,excluded:0};item.observations++;if(x.reasons.length)item.excluded++;else item.eligible++;}
+ return {observations:rows.length,eligible:eligible.length,excluded:rows.length-eligible.length,reasonCounts,byYear,eligibleRows:eligible};
+}
+function evaluateFeature(train,validation,diagnostic,name,nonOverlap){
+ const vals=train.map(x=>x.features[name]).filter(finite);
+ const cuts=vals.length?[.2,.4,.6,.8].map(q=>quantile(vals,q)):[];
+ const bucket=x=>{const v=x.features[name];if(!finite(v)||cuts.length!==4||!cuts.every(finite))return -1;const found=cuts.findIndex(c=>v<=c);return found===-1?4:found;};
+ const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
+ return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),previouslyViewedDiagnostic:summarizeSet(diagnostic),previouslyViewedDiagnosticNonOverlapping:summarizeSet(nonOverlap)};
+}
+function rankFactors(factors){return [...factors].sort((a,b)=>(b.training.topMinusBottomAvgPct??-Infinity)-(a.training.topMinusBottomAvgPct??-Infinity)).map((x,i)=>({rank:i+1,feature:x.feature,trainingSpreadPct:x.training.topMinusBottomAvgPct,validationSpreadPct:x.validation.topMinusBottomAvgPct,previouslyViewedDiagnosticSpreadPct:x.previouslyViewedDiagnostic.topMinusBottomAvgPct,diagnosticTopQuintile:x.previouslyViewedDiagnostic.quintiles[4],diagnosticBottomQuintile:x.previouslyViewedDiagnostic.quintiles[0]}));}
 export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
  const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
- const train=rows.filter(x=>x.year>=2019&&x.year<=2022),validation=rows.filter(x=>x.year===2023),holdout=rows.filter(x=>x.year>=2024&&x.year<=2026);
- const nonOverlap=holdout.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
- const factors=featureNames.map(name=>evaluateFeature(train,validation,holdout,name,nonOverlap));
- const baseline={training:stats(train),validation:stats(validation),holdout:stats(holdout),holdoutNonOverlapping:stats(nonOverlap)};
- const ranked=[...factors].sort((a,b)=>(b.training.topMinusBottomAvgPct??-Infinity)-(a.training.topMinusBottomAvgPct??-Infinity)).map((x,i)=>({rank:i+1,feature:x.feature,trainingSpreadPct:x.training.topMinusBottomAvgPct,validationSpreadPct:x.validation.topMinusBottomAvgPct,holdoutSpreadPct:x.holdout.topMinusBottomAvgPct,holdoutTopQuintile:x.holdout.quintiles[4],holdoutBottomQuintile:x.holdout.quintiles[0]}));
- return {schema_version:1,status:"exploratory_factor_discovery_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,developmentYears:"2019-2022",validationYear:2023,untouchedHoldoutYears:"2024-2026",binning:"quintile cutoffs learned on development data only and frozen for validation/holdout",outcome:"forward gross price return; positive means >0%; hit3 means >=3%",features:featureNames},baseline,factors,ranking:ranked,limitations:["This is factor discovery, not a trading strategy or BUY signal.","Holdout is not used for feature selection or cutoff fitting; repeated future research iterations can still contaminate it, so treat it as one-time holdout.","Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.","Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.","Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.","Turnover is only close multiplied by volume, not verified traded value.","Historical open is a previous-close proxy and is not used.","No multiple-testing correction is applied; apparent winners require a second untouched period or a pre-registered follow-up."]};
+ const train=rows.filter(x=>x.year>=2019&&x.year<=2022),validation=rows.filter(x=>x.year===2023),diagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
+ const diagnosticNonOverlap=diagnostic.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
+ const factors=featureNames.map(name=>evaluateFeature(train,validation,diagnostic,name,diagnosticNonOverlap));
+ const baseline={training:stats(train),validation:stats(validation),previouslyViewedDiagnostic:stats(diagnostic),previouslyViewedDiagnosticNonOverlapping:stats(diagnosticNonOverlap)};
+ const ranking=rankFactors(factors);
+ const qualityAudit=filterLookbackQualityRows(rows,LOOKBACK_QUALITY_GATES),qualityRows=qualityAudit.eligibleRows;
+ const qTrain=qualityRows.filter(x=>x.year>=2019&&x.year<=2022),qValidation=qualityRows.filter(x=>x.year===2023),qDiagnostic=qualityRows.filter(x=>x.year>=2024&&x.year<=2026);
+ const qDiagnosticNonOverlap=qDiagnostic.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
+ const qualityFactors=featureNames.map(name=>evaluateFeature(qTrain,qValidation,qDiagnostic,name,qDiagnosticNonOverlap));
+ const qualityGated={thresholds:LOOKBACK_QUALITY_GATES,audit:{observations:qualityAudit.observations,eligible:qualityAudit.eligible,excluded:qualityAudit.excluded,reasonCounts:qualityAudit.reasonCounts,byYear:qualityAudit.byYear},baseline:{training:stats(qTrain),validation:stats(qValidation),previouslyViewedDiagnostic:stats(qDiagnostic),previouslyViewedDiagnosticNonOverlapping:stats(qDiagnosticNonOverlap)},factors:qualityFactors,ranking:rankFactors(qualityFactors)};
+ return {schema_version:1,status:"exploratory_factor_discovery_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,developmentYears:"2019-2022",validationYear:2023,previouslyViewedDiagnosticYears:"2024-2026",holdoutStatus:"not_untouched_previously_viewed_diagnostic_only",binning:"quintile cutoffs learned on development data only and frozen for validation/diagnostic",lookbackQualityGate:"separate sensitivity only; source observations remain unchanged",outcome:"forward gross price return; positive means >0%; hit3 means >=3%",features:featureNames},baseline,factors,ranking,qualityGated,limitations:["This is factor discovery, not a trading strategy or BUY signal.","2024-2026 was already inspected in prior strategy research and is diagnostic only, not an untouched holdout.","The quality-gated result is a sensitivity variant with explicit calendar-span and interbar-gap thresholds; the unfiltered baseline remains visible and no raw observations are changed.","Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.","Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.","Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.","Turnover is only close multiplied by volume, not verified traded value.","Historical open is a previous-close proxy and is not used.","No multiple-testing correction is applied; apparent winners require a genuinely untouched future period or a pre-registered follow-up."]};
 }
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};

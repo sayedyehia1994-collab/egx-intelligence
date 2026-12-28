@@ -107,6 +107,14 @@ assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must
 assert.equal(postDelistFiltered.excludedBars,3);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
+assert.ok(report.lookbackQualityGate.audit.observations>0);
+assert.equal(report.lookbackQualityGate.audit.eligible+report.lookbackQualityGate.audit.excluded,report.lookbackQualityGate.audit.observations);
+assert.ok(report.lookbackQualityGate.thresholds.core20MaxCalendarSpanDays===45);
+assert.ok(report.scenarios.every(s=>s.qualityGatedLookback&&s.qualityGatedLookback.validation2023&&s.qualityGatedLookback.previouslyViewedDiagnostic2024to2026));
+assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeExtreme),
+ "quality-gated portfolio must expose an extreme-move sensitivity after applying the same signal-freshness baseline");
+assert.ok(report.scenarios.every(s=>s.qualityGatedExcludeExtreme.eligibleSignals<=s.qualityGatedLookback.eligibleSignals));
+assert.ok(report.lookbackQualityGate.signalDataQuality&&report.lookbackQualityGate.signalDataQuality.signalsAudited>=0);
 assert.equal(report.scenarios.length,3);
 assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
@@ -130,3 +138,11 @@ const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
 assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
 assert.equal(mkitFiltered.excludedBars,2);
 assert.equal(mkitDoc.i.length,3,"MKIT raw source history must remain immutable");
+
+const sparseDates=Array.from({length:180},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+const sparseIndex={dates:sparseDates,asof:sparseDates.at(-1),tickers:["SPARSE"]};
+const sparseDoc={i:sparseDates.map((_,i)=>i),o:sparseDates.map(()=>10),h:sparseDates.map(()=>11),l:sparseDates.map(()=>9),c:sparseDates.map(()=>10),v:sparseDates.map(()=>100)};
+const sparsePortfolio=runPortfolioSimulation(sparseIndex,{SPARSE:sparseDoc},{startingCapital:100000,maxPositions:2,costs:[25]});
+assert.equal(sparsePortfolio.lookbackQualityGate.audit.observations,0);
+assert.equal(sparsePortfolio.lookbackQualityGate.qualityGatedModelSignals,0);
+assert.equal(sparsePortfolio.scenarios[0].qualityGatedLookback.eligibleSignals,0);

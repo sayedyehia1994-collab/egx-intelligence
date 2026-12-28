@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
-import { buildObservations } from "./factor-discovery-lab.mjs";
+import { buildObservations, filterLookbackQualityRows, LOOKBACK_QUALITY_GATES } from "./factor-discovery-lab.mjs";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
 
 const MODEL={id:"momentum_rsi_volume",factors:["momentum20","rsi14","volumeAcceleration5v20"]};
@@ -19,7 +19,7 @@ function prepareSignals(rows,barsByTicker){
  const cuts=Object.fromEntries(MODEL.factors.map(f=>[f,percentile(train.map(x=>x.features[f]).filter(finite),.6)]));
  const selected=[];
  for(const row of rows){
-  if(!MODEL.factors.every(f=>finite(row.features[f])&&row.features[f]>=cuts[f]))continue;
+  if(!MODEL.factors.every(f=>finite(cuts[f])&&finite(row.features[f])&&row.features[f]>=cuts[f]))continue;
   const bars=barsByTicker[row.ticker];if(!bars)continue;
   const entryIndex=row.signalIndex+1,exitIndex=entryIndex+5;
   if(exitIndex>=bars.length)continue;
@@ -255,16 +255,31 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   if(bars.length<206)audit.shortHistoryTickers++;
  }
  const built=buildObservations(index,researchDocs,{horizon:5,minIndex:200});
+ const lookbackQuality=filterLookbackQualityRows(built.rows);
  const prepared=prepareSignals(built.rows,barsByTicker);
+ const qualityPrepared=prepareSignals(lookbackQuality.eligibleRows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
- const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
+ const qualityGatedData=auditSignalDataQuality(qualityPrepared.selected);
  const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
+ const qualityGatedListing=applyListingStatusExclusions(qualityGatedData.variants,researchExclusions);
+ const qualityGatedEventWindow=excludeResearchQuarantine(qualityGatedListing.variants.baseline,eventWindowEvents);
+ const qualityGatedExcludeExtreme=excludeResearchQuarantine(qualityGatedListing.variants.excludeStaleAndExtreme,eventWindowEvents);
+ const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
  for(const cost of costs){
   const variants={};
   const allVariants={...listingStatus.variants,excludeFlaggedEventWindows:quarantine.kept};
   for(const [variant,signals] of Object.entries(allVariants)){
+   variants[variant]={eligibleSignals:signals.length,
+    validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
+    previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
+  }
+  const qualityGatedVariants={
+   qualityGatedLookback:qualityGatedEventWindow.kept,
+   qualityGatedExcludeExtreme:qualityGatedExcludeExtreme.kept
+  };
+  for(const [variant,signals] of Object.entries(qualityGatedVariants)){
    variants[variant]={eligibleSignals:signals.length,
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
     previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
@@ -286,6 +301,14 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    cashInterestPct:0,shortSelling:false,leverage:false,
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
+  lookbackQualityGate:{thresholds:LOOKBACK_QUALITY_GATES,
+   audit:{observations:lookbackQuality.observations,eligible:lookbackQuality.eligible,excluded:lookbackQuality.excluded,
+    reasonCounts:lookbackQuality.reasonCounts,byYear:lookbackQuality.byYear},
+   qualityGatedModelSignals:qualityPrepared.selected.length,
+   qualityGatedDevelopmentCutoffs:qualityPrepared.cuts,
+   postListingAndEventWindowEligibleSignals:qualityGatedEventWindow.kept.length,
+   signalDataQuality:{signalsAudited:qualityGatedData.signalsAudited,flaggedCounts:qualityGatedData.flaggedCounts,
+    afterSignalStaleAndExtreme:qualityGatedExcludeExtreme.kept.length}},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
