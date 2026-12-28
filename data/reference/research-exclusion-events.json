@@ -274,6 +274,20 @@
       "source": "https://beta.egx.com.eg/ar/news/299264",
       "primarySourceVerified": true,
       "reason": "EGX states trading resumed from 2026-12-09 while DGTZ shares were traded in the inactive market and mandatory delisting proceedings had commenced. Quarantine this regime separately from the broader event-study window."
+    },
+    {
+      "id": "BONY-cash-capital-increase-listing-2025-11-17-study-window",
+      "ticker": "BONY",
+      "from": "2025-10-20",
+      "to": "2025-12-15",
+      "classification": "issuer_event_study_window",
+      "eventId": "BONY-cash-capital-increase-listing-2025-11-17",
+      "eventType": "cash_capital_increase_subscription",
+      "eventDate": "2025-11-17",
+      "confidence": "official_egx_listing_committee_disclosure",
+      "source": "https://beta.egx.com.eg/en/news/279036",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Capital-increase share-count/price basis remains unverified; this is a soft sensitivity, not an official price adjustment."
     }
   ]
 }
