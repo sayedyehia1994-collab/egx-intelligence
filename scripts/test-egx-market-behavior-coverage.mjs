@@ -67,7 +67,7 @@ assert.equal(treasuryAudit.status,"treasury_share_notice_metadata_only_capital_r
 assert.equal(treasuryAudit.noticeCount,12);
 assert.equal(treasuryAudit.verifiedCapitalReductionEvents,0);
 assert.equal(treasuryAudit.noticesWithUnverifiedQuantities,12);
-assert.ok(capital.evidence.limitations.includes("opening/accumulated balances"));
+assert.ok(capital.evidence.limitations.includes("no opening balance"));
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
 assert.ok(issuer.events.length>=31);
 assert.ok(issuer.events.every(x=>x.primaryEvidenceUrl?.startsWith("https://")&&x.announcementDate&&x.studyDate&&x.primaryEvidenceQuality));
