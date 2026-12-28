@@ -4,6 +4,12 @@ const d = JSON.parse(await readFile("data/reference/egx-margin-settlement-rules.
 assert.equal(d.schemaVersion, 1);
 assert.equal(d.asOf, "2026-12-28");
 assert.equal(d.status, "regulatory_contract_verified_operational_time_series_unavailable");
+assert.equal(d.sources.length, 4);
+const egxBoard = d.sources.find((x) => x.id === "egx_current_most_active_board_t0_t1_margin");
+assert.equal(egxBoard.displayedCount, 102);
+assert.equal(egxBoard.historicalEligibilitySeriesVerified, false);
+assert.ok(egxBoard.sourceUrl.startsWith("https://"));
+assert.ok(egxBoard.policy.includes("Do not backfill historical eligibility"));
 const margin = d.sources.find((x) => x.id === "fra_margin_decision_76_2014_amended_2023");
 assert.equal(margin.decision, "76/2014");
 assert.equal(margin.lastAmended, "2023-11-08");
