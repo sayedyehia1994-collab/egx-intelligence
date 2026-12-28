@@ -91,8 +91,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
         await wait(delay);
       }
       if(!response.ok) throw new Error("DataCedar HTTP "+response.status+" for "+batch.join(",")+" (request "+(pages+1)+")");
-      const rawBody=await response.text();
-      if(typeof rawBody!=="string"||rawBody.length>5*1024*1024) throw new Error("DataCedar response exceeds the 5 MiB per-page safety limit");
+      const rawBody=await readResponseTextBounded(response,5*1024*1024);
       totalRawBytes+=Buffer.byteLength(rawBody,"utf8");
       if(totalRawBytes>25*1024*1024) throw new Error("DataCedar run exceeds the 25 MiB aggregate raw-response safety limit");
       let parsed;
