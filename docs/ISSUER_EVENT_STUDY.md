@@ -4,11 +4,11 @@
 
 This module measures how a listed company's observed price and volume behave around explicitly dated issuer events, while separating the broad-market move using the EGX30 price index. It is intended to test the user's research hypothesis that company-specific events (for example, mergers, acquisitions, rights issues, tender offers, capital changes, IPOs, earnings releases and major contracts) can change a stock's behaviour independently of its chart pattern.
 
-The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It combines the corporate-actions register with a separate issuer-events register containing a small number of official EGX disclosures (acquisition announcements, acquisition-related share issuance, employee-incentive share issuance, IPO debuts, a market-segment transition, a mandatory-delisting notice and a 2025 cash capital increase). These records are a curated sample, not a complete census of issuer announcements, so the initial run cannot establish general event effects.
+The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It combines the corporate-actions register with a separate issuer-events register containing a small number of official EGX disclosures (acquisition announcements, acquisition-related share issuance, employee-incentive share issuance, IPO debuts, a market-segment transition, a mandatory-delisting notice and a 2025 cash capital increase, CIB's 2025 bonus/ESOP capital actions and Sidpec's board-approved bonus issue). These records are a curated sample, not a complete census of issuer announcements, so the initial run cannot establish general event effects.
 
 ## Event-date admission
 
-The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut/Amazon block trade and first listed-company earnings release, Fawry 1H25 and 9M25 and EFG Holding 2Q25 earnings releases, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
+The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut/Amazon block trade and first listed-company earnings release, Fawry 1H25 and 9M25 and EFG Holding 2Q25 earnings releases, Bonyan cash capital increase, CIB's 12 May 2025 bonus-issue board approval, its 1 June ESOP 16th-tranche issuance and 17 December bonus-share capital increase, Sidpec's 7 May 2025 board-approved bonus-issue disclosure, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
 
 It accepts:
 - an explicit `studyDate` supplied by a future curated issuer-event record;
@@ -65,4 +65,4 @@ node scripts/issuer-event-study.mjs \
   --out /tmp/issuer-event-study.json
 ```
 
-CI uploads the resulting JSON as `issuer-event-study-report`. Inspect each event's admission status, event-date field, evidence quality, exact-session availability and confounders before interpreting the descriptive output.
+CI validates the curated event register separately from the event-study calculation and uploads the resulting JSON as `issuer-event-study-report`. Inspect each event's admission status, event-date field, evidence quality, exact-session availability and confounders before interpreting the descriptive output.
