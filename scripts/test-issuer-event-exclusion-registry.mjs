@@ -31,6 +31,7 @@ const expectedWindows = [
   "COMI-bonus-share-capital-increase-effective-2025-12-17-study-window",
   "SKPC-board-approved-bonus-capital-increase-2025-05-07-study-window",
   "ORAS-OCI-proposed-combination-shareholder-approval-2026-01-22-study-window",
+  "ORAS-OCI-combination-completion-2026-11-25-study-window",
   "POUL-five-subsidiary-merger-share-issuance-2026-09-27-study-window",
   "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19-study-window",
   "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17-study-window",
