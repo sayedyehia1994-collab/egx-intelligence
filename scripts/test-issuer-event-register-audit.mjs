@@ -16,6 +16,8 @@ const verified = auditIssuerEventRegister({asOf:"2026-12-29",events:[{
   sourceVerification:{sourceId:"egx_official",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}
 }]});
 assert.equal(verified.summary.missingByteVerifiedEvidence,0);
+const unregisteredIssuerDomain = {...base,primaryEvidenceUrl:"https://example.com/ir",sourceVerification:{sourceId:"issuer_ir",sourceUrl:"https://example.com/ir",publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}};
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[unregisteredIssuerDomain]}).summary.missingByteVerifiedEvidence,1);
 const naiveEvidence = {...base,sourceVerification:{sourceId:"egx_official",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00",retrievedAt:"2026-12-01T08:05:00",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}};
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[naiveEvidence]}).summary.missingByteVerifiedEvidence,1);
 const spoofedEvidence = {...base,sourceVerification:{sourceId:"news_discovery",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}};
