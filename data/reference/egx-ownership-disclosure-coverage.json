@@ -27,7 +27,7 @@
       "authority": "FRA",
       "scope": "issuer_level_register_obligation",
       "sourceType": "regulatory_amendment_announcement",
-      "sourceUrl": "https://fra.gov.eg/fra_news/نقلة-نوعية-الرقابة-المالية-تقر-تطوير-شامل/",
+      "sourceUrl": "https://fra.gov.eg/fra_news/نقلة-نوعية-الرقابة-المالية-تقر-تطوير/",
       "effectiveContext": "2026 listing-rule amendments",
       "requirements": [
         "insider_register",
