@@ -67,6 +67,17 @@ assert.equal(dgtzProceedings.from, "2026-12-09");
 assert.equal(dgtzProceedings.to, "2026-12-27");
 assert.equal(dgtzProceedings.classification, "inactive_market_mandatory_delisting_process");
 assert.equal(dgtzProceedings.primarySourceVerified, true);
+const suceDelisting = byId.get("SUCE-reported-final-delisting-2021");
+assert.ok(suceDelisting);
+assert.equal(suceDelisting.ticker, "SUCE");
+assert.equal(suceDelisting.from, "2021-02-08");
+assert.equal(suceDelisting.to, "2026-12-24");
+assert.equal(suceDelisting.classification, "reported_final_delisting");
+assert.equal(suceDelisting.primarySourceVerified, false);
+assert.equal(suceDelisting.sourceQuality, "secondary_reproduction_of_egx_listing_committee_final_delisting_decision");
+assert.ok(suceDelisting.source.includes("/news/3759818/"));
+assert.ok(suceDelisting.note.includes("/news/3835894/"));
+
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
 assert.equal(ciraPriceBasis.ticker, "CIRA");
