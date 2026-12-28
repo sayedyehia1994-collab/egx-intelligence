@@ -140,7 +140,7 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
     source: "corporate_action_register"
   }] : [];
   const verification = event?.sourceVerification;
-  const hasByteVerifiedEvidence = verification && verification.algorithm === "sha256" &&
+  const hasByteVerifiedEvidence = event?.primarySourceVerified !== false && verification && verification.algorithm === "sha256" &&
     typeof verification.sha256 === "string" && /^[a-f0-9]{64}$/i.test(verification.sha256) &&
     Number.isInteger(verification.byteLength) && verification.byteLength > 0 &&
     typeof verification.sourceId === "string" &&
