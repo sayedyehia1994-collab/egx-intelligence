@@ -14,7 +14,10 @@
       "GDR_market_data",
       "carbon_instrument_market_data"
     ],
-    "note": "The existing coverage family bundles funds, debt instruments, GDRs and carbon instruments; this audit does not close the whole family."
+    "note": "The existing coverage family bundles funds, debt instruments, GDRs and carbon instruments; this audit does not close the whole family.",
+    "partiallyCoveredClasses": [
+      "sovereign_tbill_secondary_market_aggregate_yields_and_turnover"
+    ]
   },
   "findings": {
     "fraFundRegister": {
@@ -125,6 +128,84 @@
         "Fund NAV data must not be used as bond/sukuk market prices or yields.",
         "No free historical listed-debt-security trade/quote series was verified in this audit."
       ]
+    },
+    "sovereignTbillSecondaryMarket": {
+      "status": "official_daily_secondary_market_aggregate_data_observed_historical_export_unverified",
+      "source": "Central Bank of Egypt — EGP T-Bills Secondary Market",
+      "observedTradeDate": "2026-12-24",
+      "tenorBuckets": [
+        {
+          "tenor": "1 Month (Up to 30 Days)",
+          "weightedAverageYieldPct": 22.468,
+          "minRatePct": 21.232,
+          "maxRatePct": 24.751,
+          "tradeCount": 48,
+          "valueEgpMillion": 16144.875
+        },
+        {
+          "tenor": "2 Months (31–60 Days)",
+          "weightedAverageYieldPct": 24.016,
+          "minRatePct": 22.296,
+          "maxRatePct": 24.83,
+          "tradeCount": 42,
+          "valueEgpMillion": 6932.175
+        },
+        {
+          "tenor": "3 Months (61–91 Days)",
+          "weightedAverageYieldPct": 24.813,
+          "minRatePct": 23.203,
+          "maxRatePct": 25.517,
+          "tradeCount": 70,
+          "valueEgpMillion": 4301.825
+        },
+        {
+          "tenor": "6 Months (92–182 Days)",
+          "weightedAverageYieldPct": 25.695,
+          "minRatePct": 24.041,
+          "maxRatePct": 26.4,
+          "tradeCount": 84,
+          "valueEgpMillion": 48501.475
+        },
+        {
+          "tenor": "9 Months (183–273 Days)",
+          "weightedAverageYieldPct": 25.632,
+          "minRatePct": 24.015,
+          "maxRatePct": 26.551,
+          "tradeCount": 30,
+          "valueEgpMillion": 11099.925
+        },
+        {
+          "tenor": "12 Months (274–365 Days)",
+          "weightedAverageYieldPct": 26.38,
+          "minRatePct": 25.289,
+          "maxRatePct": 26.999,
+          "tradeCount": 78,
+          "valueEgpMillion": 37061.475
+        }
+      ],
+      "totalValueEgpMillion": 124041.75,
+      "additionalFields": [
+        "trade date",
+        "tenor",
+        "weighted average yield",
+        "minimum rate",
+        "maximum rate",
+        "execution count",
+        "executed value"
+      ],
+      "onTheRunIssueTable": "A separate on-the-run issue view reports issue maturity, weighted average/min/max yield, execution count and value.",
+      "historicalDataPage": {
+        "status": "interactive_date_range_page_discovered_but_automated_retrieval_not_verified",
+        "url": "https://www.cbe.org.eg/en/economic-research/statistics/egp-t-bills-secondary-market/historical-data",
+        "limitation": "Search indexing exposed the date-range query page, but direct page retrieval was rejected; no historical rows were downloaded or validated."
+      },
+      "limitations": [
+        "The observed table is aggregated by tenor, not individual ISIN, execution or executable quote.",
+        "One observation date does not establish historical continuity, completeness, downloadable access or redistribution rights.",
+        "The historical date-range page is visible in search but automated retrieval/export was not verified.",
+        "T-bill secondary-market aggregates do not represent listed corporate-bond prices or cash-equity OHLCV.",
+        "Repo transactions are excluded from the published rate calculation."
+      ]
     }
   },
   "engineControls": [
@@ -208,6 +289,27 @@
       "evidence": "FRA announced intended real-time public fund-price access through I Invest after electronic linkage.",
       "limitations": [
         "Automated public access and historical export not verified in this audit"
+      ]
+    },
+    {
+      "id": "cbe_tbill_secondary_market_daily",
+      "url": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/EGPTBills.aspx",
+      "authority": "Central Bank of Egypt",
+      "observedTradeDate": "2026-12-24",
+      "evidence": "Official daily secondary-market execution aggregates by tenor: weighted-average/minimum/maximum yield, count and executed value; repo transactions excluded from rate calculation.",
+      "limitations": [
+        "Tenor aggregates, not individual security prices or trade-level records",
+        "A single date does not establish historical series completeness"
+      ]
+    },
+    {
+      "id": "cbe_tbill_secondary_market_historical_query",
+      "url": "https://www.cbe.org.eg/en/economic-research/statistics/egp-t-bills-secondary-market/historical-data",
+      "authority": "Central Bank of Egypt",
+      "evidence": "Official historical-data page with from/to date selection and a show-data action.",
+      "limitations": [
+        "Direct retrieval rejected during this audit",
+        "No automated query contract, historical rows or export validated"
       ]
     }
   ]
