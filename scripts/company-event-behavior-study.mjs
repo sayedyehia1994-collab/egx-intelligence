@@ -108,11 +108,11 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     if(eventPosition===undefined){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:["first_tradable_session_not_in_price_series"],study:null});continue;}
     const byDate=new Map(series.observations.map(row=>[row.date,row]));
     const estimation=[];
-    for(let pos=Math.max(1,eventPosition-120);pos<=eventPosition-21;pos++){
+    for(let pos=estimationStart;pos<=estimationEnd;pos++){
       const row=byDate.get(series.dates[pos]);
       if(row) estimation.push(row);
     }
-    const estimationSessionCount=Math.max(0,Math.min(120,eventPosition-1)-Math.max(1,eventPosition-120)+1);
+    const estimationStart=Math.max(1,eventPosition-120);\n    const estimationEnd=eventPosition-21;\n    const estimationSessionCount=Math.max(0,estimationEnd-estimationStart+1);
     const estimationCoverage=estimationSessionCount?estimation.length/estimationSessionCount:0;
     const model=estimateMarketModel(estimation,minEstimationObservations);
     if(!model.ok||model.n<minEstimationObservations||estimationCoverage<minEstimationCoverage){
