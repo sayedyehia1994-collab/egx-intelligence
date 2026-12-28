@@ -32,3 +32,14 @@ Its purpose is to prioritize source reconciliation work, not to resolve it autom
 The report records per-transition context links and aggregate counts for effective-date matches, supporting-date matches, issuer-event matches, exclusion-window overlaps, and unmatched transitions. It also emits a priority list of the 100 highest-impact unmatched transitions, sorted by absolute close move and then missing sessions.
 
 This is a research triage artifact. It does not replace the official EGX circular, issuer disclosure, vendor raw-versus-adjusted methodology, or independent price-series reconciliation required before a transition can enter validated performance research.
+
+## Initial case study: FERC merger/resumption transition
+
+The 2025-09-10 FERC transition is now linked to a registered merger-related capital increase and trading resumption. The EGX listing-committee notice reproduced by Sigma states that issued capital increased from EGP 35.1 million to EGP 800 million, with 382.45 million new shares added from 2025-06-22. A separate Operations Committee notice reproduced by Mubasher states that trading resumed on 2025-09-10 and that the opening reference price was EGP 45.61.
+
+The historical discontinuity ledger flags the 2025-09-10 transition as a 493.60% close-to-close move after a 109-session gap. This is consistent with a structural price-basis break across the merger suspension and reference-price reset, not a comparable ordinary-session return. The original EGX Operations Committee notice and vendor raw-versus-adjusted methodology have not yet been retrieved, so the event remains pending reconciliation and adjustment-ineligible.
+
+Evidence:
+- EGX listing-committee notice reproduced by Sigma: https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX
+- Operations Committee notice reproduced by Mubasher: https://old.mubasher.info/news/4496221/
+- Ferchem company profile confirming EGX:FERC: https://ferchem.com.eg/corporate-profile/
