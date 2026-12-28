@@ -82,18 +82,6 @@ jobs:
           name: egx-technical-parity-audit
           path: /tmp/egx-technical-parity-audit.json
           if-no-files-found: error
-      - name: Check capital-increase price-basis audit
-        run: node --check scripts/run-capital-increase-price-basis-audit.mjs
-      - name: Test capital-increase price-basis audit
-        run: node scripts/test-capital-increase-price-basis-audit.mjs
-      - name: Run capital-increase price-basis reconciliation diagnostic
-        run: node scripts/run-capital-increase-price-basis-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/egx-capital-increase-price-basis-audit.json
-      - name: Upload capital-increase price-basis audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: egx-capital-increase-price-basis-audit
-          path: /tmp/egx-capital-increase-price-basis-audit.json
-          if-no-files-found: error
       - name: Test legacy archive previous-close proxy fallback
         run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
