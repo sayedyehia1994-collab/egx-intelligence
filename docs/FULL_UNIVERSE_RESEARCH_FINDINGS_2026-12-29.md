@@ -1,0 +1,92 @@
+# Full-universe research findings — 29 December 2026
+
+This review inspects completed GitHub Actions artifacts from the full validation run on
+`a666b8e6535f66b5ea9a12b282640c1a3413f02e`. The reports are research diagnostics from the
+legacy reference dataset (`egx-screener-site`), not live or licensed production data. The
+results are not recommendations or approved trading rules.
+
+## Technical factor study
+
+- 264 ticker files loaded; 246 usable tickers; 17 short histories; 1 blocked ticker.
+- 395,775 valid bars; 346,033 factor observations; 1 invalid bar.
+- 66 feature × horizon primary holdout two-way ticker/date-block bootstrap tests were available.
+  Fourteen nominal p-values were below 0.05, but **zero** survived the Benjamini–Hochberg
+  false-discovery-rate correction.
+- The separate event-quarantined robustness family also had 66 available tests and zero
+  FDR passes. It is a changed sample and cannot replace primary inference.
+- The temporal-block permutation diagnostic is explicitly retrospective/method-comparison
+  only: 33 tests available and 33 unavailable under the configured feasibility gates. It is
+  not accepted as confirmatory evidence.
+- No independent untouched second holdout exists; 2024–2026 had already been inspected.
+
+**Decision:** no individual technical factor is statistically cleared for a production signal.
+
+## Multi-factor and interaction diagnostics
+
+The multi-factor robustness report explicitly returns:
+`No candidate is approved as a BUY signal or production forecast.`
+
+The top validation-ranked three-factor candidate (momentum20 + RSI14 + volume acceleration)
+has a gross average return of 1.6159% across 8,529 observations, but only 47.53% positive
+observations, a 10th-percentile return of -7.0194%, and a worst observed return of -46.6292%.
+The diagnostic period was previously viewed, candidate selection remains exploratory, and
+costs, point-in-time universe, corporate-action basis and execution are not certified.
+
+The top factor-interaction diagnostic (ATR% × 20-bar volatility) shows a 1.4204 percentage-point
+validation high-high versus low-low spread, but this is still exploratory and comes from a
+previously inspected period. It does not override the factor study's zero FDR discoveries or
+the explicit no-approval decision.
+
+## Long-only strategy candidate lab
+
+The strategy candidate lab evaluated 24 configurations across three long-only candidate
+families. Every configuration had negative gross price-only expectancy and profit factor below
+1:
+
+| Candidate family | Configurations | Expectancy range | Best profit factor |
+|---|---:|---:|---:|
+| Trend pullback | 8 | -0.7303% to -0.6024% | 0.644 |
+| Volume breakout | 8 | -1.1051% to -0.9003% | 0.549 |
+| Trend reclaim | 8 | -0.7803% to -0.6603% | 0.643 |
+
+The simulation uses next available traded-bar close entry, stop-first same-bar handling, one
+position per ticker, and gross price-only returns without brokerage or platform fees. These
+results reject the current candidate definitions; they do not prove every possible long-only
+strategy is unprofitable. No short-selling strategy is included or permitted.
+
+## Event study and corporate actions
+
+The issuer event-study artifact reports 38 registered events, 37 with explicit dates, **zero
+analyzable events**, 33 quarantined events, 5 unavailable events, 4 reference-price-only
+quarantined events, 8 unresolved price-basis events, and 11 overlapping registered event
+windows. Aggregate event-study results are empty. The principal blockers remain byte-level
+primary evidence provenance, event timing, confounders and price-basis reconciliation.
+
+The independent corporate-actions audit reports 7 events, 0 adjustment-ready events, and
+automatic adjustment disabled. A separate capital-increase basis audit has no same-session
+price archive for its two reviewed cases (archive ends 2026-12-27 while required session is
+2026-12-28).
+
+## Technical parity and freshness
+
+The technical parity artifact compares 299 screener rows for 2026-12-28 against a chart archive
+whose last date is 2026-12-27:
+- 262 histories are stale relative to the required session.
+- 36 ticker files are missing; 1 history is blocked.
+- 0 rows have same-as-of source prices, so there are no valid indicator parity comparisons.
+- Indicator MAE/correlation statistics are therefore unavailable, not zero-error results.
+
+**Decision:** do not claim technical indicator parity until same-session source prices are
+available and matched. The archive's 2026-12-27 data cannot certify a 2026-12-28 screener
+snapshot.
+
+## Overall operating gate
+
+Keep all outputs in research-only mode. Do not promote factor rankings, interaction rankings,
+strategy candidates, event studies, or technical parity into BUY signals, forecasts, automatic
+corporate-action adjustments, or production claims. The next material blockers are:
+1. licensed same-session market prices and a point-in-time ticker universe;
+2. original issuer/EGX document bytes and independently reproducible SHA-256 evidence;
+3. official session-calendar and event-time resolution;
+4. corporate-action price and volume basis reconciliation;
+5. a genuinely untouched forward validation period with realistic costs and capacity limits.
