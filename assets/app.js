@@ -190,7 +190,7 @@ function probability(){
 }
 function decisionRadar(){
  const allRows=getRows();
- const ranked=window.EGXDecisionEngine?.evaluate(allRows,state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry,state.data.dataQuality,state.data.fundamentalAssessmentRegistry)||[];
+ const ranked=window.EGXDecisionEngine?.evaluate(allRows,state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry,state.data.dataQuality,state.data.fundamentalAssessmentRegistry?.records||{})||[];
  const top=ranked.slice(0,50);
  const leaders=ranked.slice(0,8);
  const asof=state.data.screener?.session||state.data.status?.session||"—";
