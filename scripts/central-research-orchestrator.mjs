@@ -14,6 +14,7 @@ export const REQUIRED_ARTIFACTS = [
   ["capitalIncreasePriceBasis", "capital-increase-price-basis", "/tmp/egx-capital-increase-price-basis-audit.json"],
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
+  ["factorInteractions", "factor-interaction", "/tmp/egx-factor-interactions.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
@@ -34,7 +35,7 @@ function summarizeArtifact(id, label, path, report) {
     audit: pick(report.audit, ["expectedTickers", "loadedTickers", "missingFiles", "invalidBars", "invalidIndices", "shortHistory", "usableTickers", "totalValidBars"]),
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
-      "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
+      "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions", "pairs", "freshnessSensitivity", "validationResearchRanking",
       "totals", "policy", "events", "unmatchedPriority", "protocol", "priceBasisDiscrimination",
       "limitations", "decision"
     ].includes(key))
@@ -160,7 +161,25 @@ function summarizeArtifact(id, label, path, report) {
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
+  if (report.validationResearchRanking !== undefined) summary.validationResearchRanking = report.validationResearchRanking;
   if (report.ranking !== undefined) summary.ranking = report.ranking;
+  if (id === "factorInteractions" && Array.isArray(report.pairs)) {
+    summary.pairs = report.pairs.map(pair => ({
+      factors: pair.factors,
+      validationEligible: pair.validationEligible,
+      validationSpreadForResearchOnly: pair.validationSpreadForResearchOnly,
+      validation: {
+        highHigh: pick(pair.validation?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        lowLow: pick(pair.validation?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"])
+      },
+      previouslyViewedHoldoutDiagnostic: {
+        highHigh: pick(pair.previouslyViewedHoldoutDiagnostic?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        lowLow: pick(pair.previouslyViewedHoldoutDiagnostic?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        highHighMinusLowLowAvgPct: pair.previouslyViewedHoldoutDiagnostic?.highHighMinusLowLowAvgPct ?? null
+      }
+    }));
+    summary.freshnessSensitivity = report.freshnessSensitivity ?? [];
+  }
   if (report.strategies !== undefined) summary.strategies = report.strategies;
   if (report.scenarios !== undefined) {
     summary.scenarios = report.scenarios.map(scenario => ({
