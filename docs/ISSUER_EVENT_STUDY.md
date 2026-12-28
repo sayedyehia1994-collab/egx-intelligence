@@ -19,7 +19,7 @@ It accepts:
 
 A rights issue without an explicit ex-right date remains unavailable even if the register contains an entitlement cutoff or subscription dates. Do not infer the market-reaction date from those fields. Add exact dates only when the underlying official disclosure supports the date semantics.
 
-For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, separate `announcementDate`, `studyDateSemantics`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. If the issuer has no verified ticker/ISIN mapping in the legacy archive, keep ticker null and report the event as unmapped rather than guessing. Earnings releases without consensus estimates are event-date studies only; do not label them earnings surprises. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
+For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, separate `announcementDate`, `studyDateSemantics`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. If the issuer has no verified ticker/ISIN mapping in the legacy archive, keep ticker null and report the event as unmapped rather than guessing. Tender-offer approval and execution phases are separate registered events, but overlapping +/-20-session windows are quarantined rather than treated as independent reactions. Earnings releases without consensus estimates are event-date studies only; do not label them earnings surprises. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
 
 ## Calculations
 
@@ -48,7 +48,7 @@ If a same-ticker research-exclusion event or another registered issuer event ove
 - The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
 - The legacy universe is not certified point-in-time; survivorship and ticker-identity bias remain.
 - Daily bars cannot resolve intraday announcement timing or prove causality.
-- IPO debut close versus offer/block-trade reference price is not a market-adjusted close-to-close return; post-debut windows are reported separately and excluded from event-type aggregates.
+- IPO or merger-adjusted reference price versus the first tradable close is not a market-adjusted close-to-close return; post-debut windows are reported separately and excluded from event-type aggregates.
 - The engine is not connected to the decision engine, scanner, portfolio rules or BUY logic. Production eligibility is always false.
 
 ## Run
