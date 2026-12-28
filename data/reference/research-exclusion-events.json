@@ -783,6 +783,38 @@
       "source": "https://www.concretefashiongroup.com/wp-content/uploads/CFG-First-day-of-trading-press-release_EN-final.pdf#page=2",
       "reason": "Concrete Fashion Group's issuer press release states that the demerger concluded and trading under ticker CFGH began on 24 March 2024. The issuer's 17 March release states that AIVC trading was suspended from that date pending the demerger; Mubasher's corporate-action page records the AIVC-to-CFGH symbol change effective 24 March. The flagged CFGH price transition spanning 14-24 March is linked only as demerger/ticker-change context.",
       "note": "Ticker-change cross-check: https://english-old.mubasher.info/markets/EGX/stocks/CFGH/corporate-action. AIVC suspension notice: https://www.concretefashiongroup.com/wp-content/uploads/Press-Release-CFG-Board-17_3_24-EN-Mr.-Hassan-El-Khatib.pdf#page=2. No pre-demerger price history is assumed comparable to CFGH and no adjustment factor is inferred."
+    },
+    {
+      "id": "EGX-2022-auction-price-discovery-COSG",
+      "ticker": "COSG",
+      "from": "2022-11-06",
+      "to": "2022-11-10",
+      "eventDate": "2022-11-06",
+      "eventId": "EGX-2022-auction-price-discovery-low-liquidity-stocks",
+      "eventType": "auction_session_for_low_liquidity_price_discovery",
+      "classification": "special_trading_mechanism_review",
+      "confidence": "official_egx_annual_report_2022",
+      "sourceQuality": "official_egx_annual_report_copy_auction_session_price_discovery",
+      "primarySourceVerified": true,
+      "source": "https://enterprise.press/wp-content/uploads/2023/02/EGX-annual-report-2022.pdf#page=10",
+      "reason": "The EGX Annual Report 2022 states that auction-session criteria were applied for the first time on 6 November 2022 to COSG and the other low-liquidity security, to establish prices more representative of value where liquidity and turnover were weak. The COSG 3-10 November transition overlaps this special price-discovery mechanism and is not treated as ordinary continuous-trading performance.",
+      "note": "This is a trading-mechanism regime event, not a corporate action. No price-adjustment factor is inferred."
+    },
+    {
+      "id": "EGX-2022-auction-price-discovery-REAC",
+      "ticker": "REAC",
+      "from": "2022-11-06",
+      "to": "2022-11-10",
+      "eventDate": "2022-11-06",
+      "eventId": "EGX-2022-auction-price-discovery-low-liquidity-stocks",
+      "eventType": "auction_session_for_low_liquidity_price_discovery",
+      "classification": "special_trading_mechanism_review",
+      "confidence": "official_egx_annual_report_2022",
+      "sourceQuality": "official_egx_annual_report_copy_auction_session_price_discovery",
+      "primarySourceVerified": true,
+      "source": "https://enterprise.press/wp-content/uploads/2023/02/EGX-annual-report-2022.pdf#page=10",
+      "reason": "The EGX Annual Report 2022 states that auction-session criteria were applied for the first time on 6 November 2022 to REAC and the other low-liquidity security, to establish prices more representative of value where liquidity and turnover were weak. The COSG 3-10 November transition overlaps this special price-discovery mechanism and is not treated as ordinary continuous-trading performance.",
+      "note": "This is a trading-mechanism regime event, not a corporate action. No price-adjustment factor is inferred."
     }
   ]
 }
