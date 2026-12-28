@@ -396,7 +396,8 @@
         "tranche": "ESOP 16th tranche",
         "approvalDate": "2025-03-23"
       },
-      "notes": "CIB's 2025 audited annual report states that issued and paid-in capital increased on 1 June 2025 by EGP 276.93m through the 16th ESOP tranche approved by the ordinary general assembly on 23 March 2025. The date is taken from the issuer's audited report, not inferred from a secondary article."
+      "notes": "CIB's 2025 audited annual report states that issued and paid-in capital increased on 1 June 2025 by EGP 276.93m through the 16th ESOP tranche approved by the ordinary general assembly on 23 March 2025. The date is taken from the issuer's audited report, not inferred from a secondary article.",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation"
     },
     {
       "id": "COMI-bonus-share-capital-increase-effective-2025-12-17",
@@ -417,7 +418,8 @@
         "funding": "general reserve",
         "generalAssemblyApprovalDate": "2025-09-25"
       },
-      "notes": "CIB's audited annual report states that capital increased by EGP 3.070851bn on 17 December 2025 following the 25 September 2025 ordinary general assembly decision, through one bonus share for every ten outstanding shares."
+      "notes": "CIB's audited annual report states that capital increased by EGP 3.070851bn on 17 December 2025 following the 25 September 2025 ordinary general assembly decision, through one bonus share for every ten outstanding shares.",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation"
     },
     {
       "id": "SKPC-board-approved-bonus-capital-increase-2025-05-07",
