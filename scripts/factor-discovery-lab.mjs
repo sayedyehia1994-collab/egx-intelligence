@@ -31,7 +31,7 @@ function summarizeLookbackQuality(rows){
    observationsWithSpanOver60Days:spans.filter(x=>x>60).length,observationsWithInterbarGapOver5Days:gaps.filter(x=>x>5).length,
    observationsWithInterbarGapOver10Days:gaps.filter(x=>x>10).length,observationsWithInterbarGapOver20Days:gaps.filter(x=>x>20).length};
  };
- return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
+ return {observations:rows.length,policy:"hard_regime_signal_to_exit_paths_excluded",core20BarWindow:summarize("core20BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
 }
 const avg=(b,i,n,key)=>mean(b.slice(i-n+1,i+1).map(x=>x[key]));
 const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
@@ -45,7 +45,10 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200,exclusions=
  let loaded=0,invalid=0,tooShort=0;
  for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
   const bars=normalizeSeries(index,doc).bars;if(bars.length<minIndex+horizon+1){tooShort++;continue;}
+  const tickerHardEvents=hardEventsByTicker.get(ticker)||[];
   for(let i=minIndex;i+horizon+1<bars.length;i++){
+   const signalDate=bars[i].date,exitDate=bars[i+1+horizon].date;
+   if(overlapsHardRegime(signalDate,exitDate,tickerHardEvents)){hardRegimeExcludedObservations++;continue;}
    const c=bars[i].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200);
    const r=rsi(bars,i),vol20=avg(bars,i,20,"volume"),vol5=avg(bars,i,5,"volume");
    const ranges=bars.slice(i-19,i+1).map(x=>x.high-x.low);
@@ -88,14 +91,16 @@ function evaluateFeature(train,validation,test,name,nonOverlap){
  const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
  return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),holdout:summarizeSet(test),holdoutNonOverlapping:summarizeSet(nonOverlap)};
 }
-export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runFactorStudy(index,docs,{horizon=5,minIndex=200,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const train=rows.filter(x=>x.year>=2019&&x.year<=2022),validation=rows.filter(x=>x.year===2023),holdout=rows.filter(x=>x.year>=2024&&x.year<=2026);
  const nonOverlap=holdout.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
  const factors=featureNames.map(name=>evaluateFeature(train,validation,holdout,name,nonOverlap));
  const baseline={training:stats(train),validation:stats(validation),holdout:stats(holdout),holdoutNonOverlapping:stats(nonOverlap)};
  const ranked=[...factors].sort((a,b)=>(b.training.topMinusBottomAvgPct??-Infinity)-(a.training.topMinusBottomAvgPct??-Infinity)).map((x,i)=>({rank:i+1,feature:x.feature,trainingSpreadPct:x.training.topMinusBottomAvgPct,validationSpreadPct:x.validation.topMinusBottomAvgPct,holdoutSpreadPct:x.holdout.topMinusBottomAvgPct,holdoutTopQuintile:x.holdout.quintiles[4],holdoutBottomQuintile:x.holdout.quintiles[0]}));
- return {schema_version:1,status:"exploratory_factor_discovery_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,developmentYears:"2019-2022",validationYear:2023,untouchedHoldoutYears:"2024-2026",binning:"quintile cutoffs learned on development data only and frozen for validation/holdout",outcome:"forward gross price return; positive means >0%; hit3 means >=3%",features:featureNames},baseline,factors,ranking:ranked,limitations:["This is factor discovery, not a trading strategy or BUY signal.","Holdout is not used for feature selection or cutoff fitting; repeated future research iterations can still contaminate it, so treat it as one-time holdout.","Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.","Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.","Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.","Turnover is only close multiplied by volume, not verified traded value.","Historical open is a previous-close proxy and is not used.","No multiple-testing correction is applied; apparent winners require a second untouched period or a pre-registered follow-up."]};
+ return {schema_version:1,status:"exploratory_factor_discovery_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
+ hardRegimeExclusionClassifications:[...HARD_REGIME_CLASSIFICATIONS].sort(),
+ hardRegimeExclusionPath:"exclude any signal-to-exit interval overlapping a ticker-matched hard-regime quarantine",developmentYears:"2019-2022",validationYear:2023,untouchedHoldoutYears:"2024-2026",binning:"quintile cutoffs learned on development data only and frozen for validation/holdout",outcome:"forward gross price return; positive means >0%; hit3 means >=3%",features:featureNames},baseline,factors,ranking:ranked,limitations:["This is factor discovery, not a trading strategy or BUY signal.","Holdout is not used for feature selection or cutoff fitting; repeated future research iterations can still contaminate it, so treat it as one-time holdout.","Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.","Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.","Signal-to-exit paths overlapping registered final-delisting, inactive-market mandatory-delisting, or special-trading-mechanism regimes are excluded; unregistered historical regimes may remain.","Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.","Turnover is only close multiplied by volume, not verified traded value.","Historical open is a previous-close proxy and is not used.","No multiple-testing correction is applied; apparent winners require a second untouched period or a pre-registered follow-up."]};
 }
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
