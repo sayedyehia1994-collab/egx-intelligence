@@ -36,6 +36,19 @@ Evidence:
 - EGX final-delisting decision reproduced by Mubasher: https://www.mubasher.info/news/3759818/
 - EGX 2021-08-01 trading-mechanism notice reproduced by Mubasher: https://www.mubasher.info/news/3835894/
 
+## Additional final-delisting cases: PACH and WATP
+
+Two more high-priority archive jumps were traced to post-delisting records:
+
+- **PACH:** the EGX Listing Committee's 15 November 2023 final-delisting decision, reproduced by Mubasher, states that company data would be removed from the EGX database by the end of 16 November and shares transferred to the OTC ownership-transfer system from 19 November. The 2025-07-07 price discontinuity is therefore post-delisting archive data, not a normal EGX session return.
+- **WATP:** the EGX Listing Committee's 2 December 2020 final-delisting decision, reproduced by Mubasher, states that company data would be removed from the EGX database at the end of that session and shares transferred to the unlisted-securities ownership-transfer system. The 2024-12 price discontinuities are therefore post-delisting archive data.
+
+Both records are explicitly marked as secondary reproductions because the original EGX PDFs were not retrieved. They are hard-regime quarantine classifications only; they do not establish price-adjustment factors or validate individual OTC prints.
+
+Evidence:
+- PACH final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/4215774/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market-/
+- WATP final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/eg/now/announcements/1277216/
+
 This crosswalk never upgrades the source ledger's corporate-action status or disposition.
 - No price adjustment, performance admission, BUY/SELL signal, or production eligibility is authorized.
 - Unmatched transitions remain quarantined until primary-source and vendor-methodology reconciliation.
