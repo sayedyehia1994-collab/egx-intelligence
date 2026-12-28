@@ -55,6 +55,32 @@ export function summarizeStopExecution(trades,stopPct=2) {
   };
 }
 
+export function summarizeSameBarResolution(trades) {
+  const valid=trades.filter(t=>Number.isFinite(t.priceReturnPct));
+  const ambiguous=valid.filter(t=>t.outcome==="stop"&&t.sameBarTargetStopAmbiguous===true);
+  const targetFirstReturns=valid.map(t=>t.outcome==="stop"&&t.sameBarTargetStopAmbiguous===true?Number(t.targetPct):t.priceReturnPct);
+  const metrics=returns=>{
+    const wins=returns.filter(x=>x>0),losses=returns.filter(x=>x<0);
+    const grossWins=wins.reduce((s,x)=>s+x,0),grossLoss=-losses.reduce((s,x)=>s+x,0);
+    return {
+      sampleSize:returns.length,
+      averageReturnPct:returns.length?Number(mean(returns).toFixed(4)):null,
+      positiveReturnRatePct:returns.length?Number((100*wins.length/returns.length).toFixed(4)):null,
+      profitFactor:grossLoss?Number((grossWins/grossLoss).toFixed(4)):null
+    };
+  };
+  const stopFirst=metrics(valid.map(t=>t.priceReturnPct));
+  const targetFirstUpperBound=metrics(targetFirstReturns);
+  return {
+    ambiguousStopTradeCount:ambiguous.length,
+    ambiguousStopTradeRatePct:valid.filter(t=>t.outcome==="stop").length?Number((100*ambiguous.length/valid.filter(t=>t.outcome==="stop").length).toFixed(4)):null,
+    stopFirst,
+    targetFirstUpperBound,
+    averageReturnDeltaPct:stopFirst.averageReturnPct===null||targetFirstUpperBound.averageReturnPct===null?null:Number((targetFirstUpperBound.averageReturnPct-stopFirst.averageReturnPct).toFixed(4)),
+    interpretation:"Target-first is an optimistic OHLC ordering sensitivity: each ambiguous stop is hypothetically filled at its target price. It is not an observed path, executable fill, forecast, or alternative engine result; stop-first remains the primary convention."
+  };
+}
+
 function summarize(trades,stopPct=2) {
   const mfe=trades.map(t=>t.mfePct), mae=trades.map(t=>t.maePct);
   const byOutcome={};
@@ -76,6 +102,7 @@ function summarize(trades,stopPct=2) {
     maeP25Pct:trades.length?Number(percentile(mae,.25).toFixed(4)):null,
     maeP75Pct:trades.length?Number(percentile(mae,.75).toFixed(4)):null,
     stopExecution:summarizeStopExecution(trades,stopPct),
+    sameBarResolutionSensitivity:summarizeSameBarResolution(trades),
     outcomeStats
   };
 }
