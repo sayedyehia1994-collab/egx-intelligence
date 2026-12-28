@@ -41,5 +41,5 @@ The historical discontinuity ledger flags the 2025-09-10 transition as a 493.60%
 
 Evidence:
 - EGX listing-committee notice reproduced by Sigma: https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX
-- Operations Committee notice reproduced by Mubasher: https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2
+- Operations Committee notice reproduced by Okaz Invest: https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2
 - Ferchem company profile confirming EGX:FERC: https://ferchem.com.eg/corporate-profile/
