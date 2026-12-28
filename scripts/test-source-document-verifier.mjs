@@ -8,7 +8,7 @@ const base = {
   bytes, expectedSha256: sha256, sourceId: "egx_official",
   sourceUrl: "https://beta.egx.com.eg/ar/news/fixture",
   publicationAt: "2026-12-28T10:00:00Z",
-  retrievedAt: "2026-12-28T10:05:00+02:00"
+  retrievedAt: "2026-12-28T12:05:00+02:00"
 };
 const valid = verifySourceDocument(base);
 assert.equal(valid.ok, true);
