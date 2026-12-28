@@ -69,7 +69,10 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     if(!event.announcementTimestamp||!Number.isFinite(Date.parse(event.announcementTimestamp))) reasons.push("missing_valid_first_public_timestamp");
     if(!DATE_RE.test(event.firstTradableSession||"")) reasons.push("missing_first_tradable_session");
     if(!event.sourceUrl||!event.sourceUrl.startsWith("https://")) reasons.push("missing_source_url");
+    if(event.primarySourceVerified!==true) reasons.push("primary_source_not_verified");
+    if(!event.tickerMappingEvidenceUrl||!event.tickerMappingEvidenceUrl.startsWith("https://")) reasons.push("missing_ticker_mapping_evidence");
     if(!event.ticker) reasons.push("missing_ticker");
+    if(event.announcementTimestamp&&DATE_RE.test(event.firstTradableSession||"")&&event.firstTradableSession<event.announcementTimestamp.slice(0,10)) reasons.push("first_tradable_session_precedes_public_disclosure");
     const priceSeries=pricesByTicker[event.ticker];
     const basis=register.priceBasisByTicker?.[event.ticker]||"unknown";
     if(!priceSeries) reasons.push("missing_price_series");

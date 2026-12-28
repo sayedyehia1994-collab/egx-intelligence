@@ -29,7 +29,8 @@
       "sourceUrl": "https://beta.egx.com.eg/ar/news/298732",
       "corroboratingSourceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
       "tickerMappingEvidenceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
-      "sourceQuality": "official_egx_listing_committee_notice"
+      "sourceQuality": "official_egx_listing_committee_notice",
+      "primarySourceVerified": true
     },
     {
       "id": "EFIH-TAMWEELY-2026-share-issuance",
@@ -44,12 +45,14 @@
       "headline": "e-finance capital increase through subsidiary acquisition of 99.32% of Tamweely Financial Services using share exchange",
       "sourceUrl": "https://beta.egx.com.eg/ar/news/299392",
       "tickerMappingEvidenceUrl": "https://eac-finance.com/sectors/",
-      "sourceQuality": "official_egx_listing_committee_notice_ticker_cross_checked"
+      "sourceQuality": "official_egx_listing_committee_notice_ticker_cross_checked",
+      "primarySourceVerified": true
     }
   ],
   "notes": [
     "ORAS is a multi-stage transaction: proposal/timetable, shareholder approvals, completion, new-share listing, and distribution. These are distinct information stages in one transaction, not independent events; overlapping windows must be flagged.",
     "EFIH's registered disclosure is the formal listing/capital-increase stage, not necessarily the first public disclosure of the acquisition. Earlier issuer/EGX disclosures must be searched before treating it as the first-information event.",
-    "Both price series remain basis=unknown. No event-study return is computed until historical price adjustment conventions and corporate actions are reconciled."
+    "Both price series remain basis=unknown. No event-study return is computed until historical price adjustment conventions and corporate actions are reconciled.",
+    "The official EGX disclosure page itself is the event evidence; ticker mapping is separately evidenced. First-tradable session cannot precede the first-public disclosure date."
   ]
 }
