@@ -85,6 +85,14 @@ const register = {
       primaryEvidenceUrl: "https://example.com/ipo-debut"
     },
     {
+      id: "MLIC-split-overlap-01",
+      issuerName: "Misr Life Insurance",
+      ticker: "MLIC",
+      type: "stock_split",
+      studyDate: dates[55],
+      adjustmentStatus: "pending_price_basis_reconciliation"
+    },
+    {
       id: "MNT-IPO-01",
       issuerName: "MNT-Halan",
       ticker: null,
@@ -154,7 +162,8 @@ const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
 assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
 const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
-assert.equal(debutWithoutBaseline.status, "reference_price_only");
+assert.equal(debutWithoutBaseline.status, "reference_price_only_quarantined");
+assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event"));
 assert.equal(debutWithoutBaseline.debutCloseVsReferencePricePct, 20);
 assert.equal(debutWithoutBaseline.postDebutWindows.find(window => window.offsetSessionsAfterDebut === 1).available, true);
 const unmappedIpo = report.events.find(event => event.id === "MNT-IPO-01");
