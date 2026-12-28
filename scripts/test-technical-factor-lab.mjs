@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildTechnicalFactorStudy, clusterBootstrap, twoWayBlockBootstrap } from "./technical-factor-lab.mjs";
+import { buildTechnicalFactorStudy, buildTemporalPermutationPreflight, clusterBootstrap, twoWayBlockBootstrap } from "./technical-factor-lab.mjs";
 
 const dates=[];
 for(let year=2019;year<=2026;year++){
@@ -77,4 +77,37 @@ const fiveRsi=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="rsi14
 assert.deepEqual(fiveRsi.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(report.rankingByHorizon["5"].length>0);
 assert.ok(report.limitations.some(x=>x.includes("survivorship bias")));
+// Exact-session common-support preflight: one missing source feature value
+// removes that ticker/offset from every target block, not just the missing date.
+const supportDates=[];
+for(let year=2024;year<=2026;year++){
+  for(let k=0;k<200;k++)supportDates.push(`${year}-${String(Math.floor(k/28)+1).padStart(2,"0")}-${String((k%28)+1).padStart(2,"0")}`);
+}
+const supportColumns={year:[],tickerId:[],sessionIndex:[],features:{probe:[]},returns:{1:[]},exitYears:{1:[]},hardPath:{1:[]}};
+for(let ticker=0;ticker<20;ticker++){
+  for(let session=0;session<supportDates.length;session++){
+    const year=Number(supportDates[session].slice(0,4));
+    supportColumns.year.push(year);
+    supportColumns.tickerId.push(ticker);
+    supportColumns.sessionIndex.push(session);
+    supportColumns.features.probe.push(ticker===0&&year===2024&&session===3?NaN:ticker+session/1000);
+    supportColumns.returns[1].push(1);
+    supportColumns.exitYears[1].push(year);
+    supportColumns.hardPath[1].push(0);
+  }
+}
+const supportIndex={dates:supportDates};
+const support=buildTemporalPermutationPreflight(supportIndex,supportColumns,{horizons:[1],years:[2024,2025,2026]});
+assert.equal(support.status,"preflight_only_no_permutations_run");
+assert.equal(support.results.length,3);
+const support2024=support.results.find(x=>x.year===2024);
+assert.equal(support2024.completeBlocks,10);
+assert.equal(support2024.rawEligibleObservations,4000);
+assert.equal(support2024.commonSupportObservations,3990);
+assert.equal(support2024.retentionPct,99.75);
+assert.equal(support2024.supportedTickers,20);
+assert.equal(support2024.available,true);
+const tooFewBlocks=buildTemporalPermutationPreflight(supportIndex,supportColumns,{horizons:[1],years:[2024],minimumBlocks:11});
+assert.equal(tooFewBlocks.results[0].available,false);
+assert.ok(tooFewBlocks.results[0].unavailableReasons.includes("insufficient_complete_blocks"));
 console.log("Multi-horizon technical factor lab contract PASS.");
