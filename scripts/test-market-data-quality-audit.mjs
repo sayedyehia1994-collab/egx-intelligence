@@ -17,6 +17,7 @@ const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","H
  CLEAN:clean,HISTORICAL:historical,STALE:stale,JUMP:jump,GAP:gap,INVALID:invalid,NULL_OHLC:nullOhlc,EXTRA_INDEX:extraIndex,SHORT_CLOSE:shortClose,MISSING:null
 });
 assert.equal(report.totals.tickerCount,10);
+assert.equal(report.source.openFieldUsed,true,"audit metadata must confirm open-price validation is active");
 assert.equal(report.totals.arrayLengthMismatches,2);
 assert.equal(report.tickers.CLEAN.technicalStatus,"pass");
 assert.equal(report.tickers.CLEAN.status,"pass","clean data should pass the data-quality classification");
