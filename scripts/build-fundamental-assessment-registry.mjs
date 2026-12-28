@@ -29,6 +29,7 @@ export function buildFundamentalAssessmentRegistry(documentSets,metricsIndex){
    if(!validDate(doc.publication?.published_at)||!validDate(doc.period?.end)||!validDate(doc.period?.start)){
     errors.push("invalid_fundamental_period_or_publication_date:"+doc.instrument.canonical_id);continue;
    }
+   if(doc.period.end>doc.publication.published_at){errors.push("publication_precedes_reporting_period:"+doc.instrument.canonical_id);continue;}
    if(!doc.source?.url?.startsWith("https://")){errors.push("original_https_source_required:"+doc.instrument.canonical_id);continue;}
    const key=keyOf(doc);
    if(!groups.has(key))groups.set(key,[]);
