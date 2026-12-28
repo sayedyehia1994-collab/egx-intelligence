@@ -78,6 +78,23 @@ Benjamini-Hochberg correction is applied across the full set of available featur
 
 Synthetic contract tests cover a deliberately aligned feature/return panel (the observed spread must be unusual under block displacement), an orthogonal null panel (observed spread zero), deterministic repeatability, and identical permutation-plan digests across features. These tests validate implementation mechanics, not the economic validity of any factor.
 
+### First full-universe permutation diagnostic (retrospective only)
+
+The first full-universe permutation artifact was generated in CI run #700 using 5,000 unique non-identity permutations per year for each available feature/horizon test. The artifact contained 33 available tests (11 features × 1/5/20 bars) and 33 unavailable tests (11 features × 60/120/250 bars), with unavailable cases blocked by the predeclared annual block-count gate. The three-year permutation plans were shared across all tickers and features at a given horizon; the plan digest was identical across features within each horizon.
+
+The median-centered primary p-values produced 12 Benjamini-Hochberg q-values below 0.05 among 33 available tests. However, the uncentered tail-area sensitivity produced only 2 q-values below 0.05 (CCI20 and RelativeVolume30 at the 1-bar horizon), and the existing two-way ticker/date-block bootstrap produced zero q-values below 0.05 across the same available tests. The difference is important: several centered results are driven by a placebo distribution whose median is far from zero, consistent with substantial regime/time dependence.
+
+| Feature / horizon | Observed spread | Placebo median | Centered p | Centered q | Uncentered p |
+|---|---:|---:|---:|---:|---:|
+| CCI20 / 1 bar | +0.307434% | +0.000803% | 0.0002 | 0.0011 | 0.0002 |
+| RelativeVolume30 / 1 bar | +0.315147% | -0.026427% | 0.0002 | 0.0011 | 0.0002 |
+| DistanceSMA200 / 20 bars | -1.850212% | +7.609081% | 0.0002 | 0.0011 | 0.996201 |
+| ATR14% / 20 bars | -3.674859% | +3.882545% | 0.0002 | 0.0011 | 0.537293 |
+
+The first two rows are the only tests that also remain below 0.05 after BH correction of the uncentered sensitivity p-values (uncentered q=0.0033 each). Even these do not converge with the two-way bootstrap FDR result (q=0.102461 for each), and they come from a previously inspected period. Therefore, this is a method-comparison diagnostic, not factor validation: no factor is approved, no BUY logic is changed, and no production decision is authorized. The centered-q findings must not be presented without the placebo medians and uncentered sensitivity.
+
+The current design does not have a feasible longer-block sensitivity while preserving its minimum block count: 40-session blocks yield only six complete blocks in a typical 242-session year, below the required eight; 10-session blocks violate the minimum 20-session block length. This limitation is explicitly retained rather than weakening the primary design.
+
 ### Full-archive common-support preflight results (retrospective)
 
 The full-universe preflight artifact from CI run #693 used the existing archive (264 ticker files; 246 usable, 17 short-history and 1 blocked; 346,033 observations). The report generated 198 year/feature/horizon rows. All 11 features passed all three common-support gates for each of the 1-, 5- and 20-bar horizons in each of 2024, 2025 and 2026 (99 available year/feature/horizon rows). Horizons 60, 120 and 250 were unavailable in all three years solely because their complete-block counts were below eight (99 unavailable rows); no horizon was rescued by shortening its block.
