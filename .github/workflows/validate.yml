@@ -134,6 +134,18 @@ jobs:
           name: issuer-event-study-report
           path: /tmp/issuer-event-study.json
           if-no-files-found: error
+      - name: Check issuer event date-shift falsification audit
+        run: node --check scripts/issuer-event-falsification.mjs
+      - name: Test issuer event date-shift falsification controls
+        run: node scripts/test-issuer-event-falsification.mjs
+      - name: Build same-ticker issuer event date-shift placebo audit
+        run: node scripts/issuer-event-falsification.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-falsification.json
+      - name: Upload issuer event date-shift placebo audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-date-shift-placebo-audit
+          path: /tmp/issuer-event-falsification.json
+          if-no-files-found: error
       - name: Check full-history market data quality audit
         run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit

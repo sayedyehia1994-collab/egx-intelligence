@@ -398,6 +398,176 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
   };
 }
 
+
+export function buildIssuerEventFalsification(index, benchmarkDocument, documents, register, exclusions = {}) {
+  const eventReport = buildIssuerEventStudy(index, benchmarkDocument, documents, register, exclusions);
+  if (eventReport.status !== "descriptive_issuer_event_study_not_predictive") {
+    return { schemaVersion: 1, status: "unavailable", reason: eventReport.reason || "issuer_event_study_unavailable", events: [] };
+  }
+  const benchmark = normalizeBenchmark(benchmarkDocument);
+  const registeredEvents = register?.events || [];
+  const placeboShifts = [-60, -45, 45, 60];
+  const outcomeOffsets = [0, 1, 5, 20];
+  const events = [];
+  const skipped = [];
+  for (const actual of eventReport.events.filter(item => item.status === "descriptive_only")) {
+    const ticker = actual.ticker;
+    const document = documents?.[ticker];
+    if (!document) {
+      skipped.push({ eventId: actual.id, reason: "missing_ticker_history" });
+      continue;
+    }
+    const normalized = normalizeTicker(index, document);
+    if (!normalized.valid) {
+      skipped.push({ eventId: actual.id, reason: normalized.reason });
+      continue;
+    }
+    const stockBars = new Map(normalized.bars.map(bar => [bar.date, bar]));
+    const actualPosition = index.dates.indexOf(actual.eventDate);
+    const controls = [];
+    for (const shift of placeboShifts) {
+      const placeboPosition = actualPosition + shift;
+      if (placeboPosition < 1 || placeboPosition >= index.dates.length) {
+        skipped.push({ eventId: actual.id, shiftSessions: shift, reason: "outside_exchange_calendar" });
+        continue;
+      }
+      const placeboDate = index.dates[placeboPosition];
+      if (placeboDate.slice(0, 4) !== actual.eventDate.slice(0, 4)) {
+        skipped.push({ eventId: actual.id, shiftSessions: shift, placeboDate, reason: "cross_year_control_not_matched" });
+        continue;
+      }
+      if (!stockBars.has(placeboDate)) {
+        skipped.push({ eventId: actual.id, shiftSessions: shift, placeboDate, reason: "missing_exact_ticker_session" });
+        continue;
+      }
+      if (!benchmark.map.has(placeboDate)) {
+        skipped.push({ eventId: actual.id, shiftSessions: shift, placeboDate, reason: "missing_exact_benchmark_session" });
+        continue;
+      }
+      const placeboEvent = {
+        id: String(actual.id || "event") + "::date_shift_placebo::" + String(shift),
+        ticker,
+        studyDate: placeboDate,
+        primarySourceVerified: true,
+        primaryEvidenceQuality: "synthetic_date_shift_negative_control"
+      };
+      const startDate = index.dates[Math.max(0, placeboPosition - 20)];
+      const endDate = index.dates[Math.min(index.dates.length - 1, placeboPosition + 20)];
+      const confounders = eventConfounders(
+        placeboEvent, startDate, endDate, exclusions, registeredEvents, index.dates
+      );
+      if (confounders.length) {
+        skipped.push({
+          eventId: actual.id,
+          shiftSessions: shift,
+          placeboDate,
+          reason: "placebo_window_confounded",
+          confounders
+        });
+        continue;
+      }
+      const windows = outcomeOffsets.map(offset =>
+        summarizeWindow(placeboEvent, offset, placeboPosition, index.dates, stockBars, benchmark.map)
+      );
+      controls.push({
+        shiftSessions: shift,
+        placeboDate,
+        windows
+      });
+    }
+    const actualWindows = outcomeOffsets.map(offset => {
+      const window = actual.windows.find(item => item.offsetSessions === offset);
+      return {
+        offsetSessions: offset,
+        available: Boolean(window?.available),
+        marketAdjustedReturnPct: window?.available ? window.marketAdjustedReturnPct : null
+      };
+    });
+    const comparisons = outcomeOffsets.map(offset => {
+      const actualWindow = actualWindows.find(item => item.offsetSessions === offset);
+      const placeboValues = controls.map(control =>
+        control.windows.find(item => item.offsetSessions === offset)
+      ).filter(item => item?.available && finite(item.marketAdjustedReturnPct))
+        .map(item => item.marketAdjustedReturnPct);
+      const placeboMean = mean(placeboValues);
+      const placeboMedian = median(placeboValues);
+      const actualValue = actualWindow?.available ? actualWindow.marketAdjustedReturnPct : null;
+      return {
+        offsetSessions: offset,
+        actualMarketAdjustedReturnPct: actualValue,
+        placeboCount: placeboValues.length,
+        placeboMeanMarketAdjustedReturnPct: round(placeboMean),
+        placeboMedianMarketAdjustedReturnPct: round(placeboMedian),
+        actualMinusPlaceboMeanPct: finite(actualValue) && finite(placeboMean) ? round(actualValue - placeboMean) : null,
+        empiricalUpperTailFraction: finite(actualValue) && placeboValues.length
+          ? round(placeboValues.filter(value => value >= actualValue).length / placeboValues.length, 4)
+          : null,
+        inferenceStatus: "descriptive_negative_control_not_a_p_value"
+      };
+    });
+    events.push({
+      eventId: actual.id,
+      ticker,
+      type: actual.type,
+      eventDate: actual.eventDate,
+      actualStatus: actual.status,
+      controlsRequested: placeboShifts.length,
+      controlsRetained: controls.length,
+      comparisons
+    });
+  }
+  const eligibleEvents = events.filter(event => event.controlsRetained >= 2);
+  const aggregate = outcomeOffsets.map(offset => {
+    const rows = eligibleEvents.map(event => event.comparisons.find(item => item.offsetSessions === offset))
+      .filter(item => item.placeboCount >= 2 &&
+        finite(item.actualMarketAdjustedReturnPct) &&
+        finite(item.placeboMeanMarketAdjustedReturnPct));
+    const actualValues = rows.map(item => item.actualMarketAdjustedReturnPct);
+    const placeboValues = rows.map(item => item.placeboMeanMarketAdjustedReturnPct);
+    return {
+      offsetSessions: offset,
+      eventCount: rows.length,
+      meanActualMarketAdjustedReturnPct: round(mean(actualValues)),
+      meanEventLevelPlaceboReturnPct: round(mean(placeboValues)),
+      meanActualMinusPlaceboPct: rows.length ? round(mean(rows.map(item => item.actualMinusPlaceboMeanPct))) : null,
+      inferenceStatus: "descriptive_only_no_p_value_or_causal_claim"
+    };
+  });
+  return {
+    schemaVersion: 1,
+    status: "exploratory_issuer_event_date_shift_placebo_audit_not_inferential",
+    asOf: index.asof || null,
+    protocol: {
+      controlOffsetsTickerSessions: placeboShifts,
+      controlDateRule: "same ticker, exact traded session, same calendar year as the real event",
+      controlWindow: "same -1 baseline and +0/+5/+20 market-adjusted close windows as the event study",
+      confounders: "exclude date-shift controls whose +/-20-session window overlaps any registered same-ticker event or research-exclusion window",
+      eligibleRealEvents: "only events admitted as descriptive_only by the existing source, date, price-basis and confounder gates",
+      interpretation: "date-shifted negative controls diagnose background ticker-specific movement; they do not estimate causal effects or produce p-values"
+    },
+    audit: {
+      registeredEvents: eventReport.audit.eventsRegistered,
+      descriptiveEventsEligibleForControls: eventReport.audit.analyzableEvents,
+      eventsWithAtLeastTwoControls: eligibleEvents.length,
+      retainedPlaceboControls: events.reduce((sum, event) => sum + event.controlsRetained, 0),
+      skippedControls: skipped.length,
+      skippedReasons: Object.fromEntries([...new Set(skipped.map(item => item.reason))]
+        .sort().map(reason => [reason, skipped.filter(item => item.reason === reason).length]))
+    },
+    aggregate,
+    events,
+    skipped,
+    limitations: [
+      "The event register is manually curated and small; date-shift controls do not repair selection bias or incomplete event capture.",
+      "Controls are deterministic same-year shifts, not randomized assignments; the empirical upper-tail fraction is not a p-value.",
+      "Same-ticker controls can still differ in market regime, liquidity, volatility and unobserved news despite event-window quarantine.",
+      "The EGX30 benchmark is a price index, not a total-return benchmark.",
+      "Daily OHLCV cannot establish intraday announcement timing or causal attribution.",
+      "No control result can promote a BUY signal, forecast or production eligibility."
+    ]
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const value = name => {
