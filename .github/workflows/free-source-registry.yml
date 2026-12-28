@@ -30,6 +30,8 @@ jobs:
         run: node scripts/test-datacedar-client.mjs
       - name: Test first affected exchange session resolver
         run: node scripts/test-first-affected-session.mjs
+      - name: Test issuer event study timing and look-ahead boundaries
+        run: node scripts/test-issuer-event-study.mjs
       - name: Test primary source document integrity
         run: node scripts/test-source-document-verifier.mjs
       - name: Audit issuer event register
@@ -44,6 +46,7 @@ jobs:
           node --check scripts/verify-source-document.mjs
           node --check scripts/resolve-first-affected-session.mjs
           node --check scripts/issuer-event-study.mjs
+          node --check scripts/test-issuer-event-study.mjs
           node --check scripts/audit-issuer-event-register.mjs
       - name: Confirm bounded research-only policy is documented
         run: grep -q 'not an ingestion source for the EGX Intelligence platform' docs/FREE_EGX_DATA_SOURCE_STRATEGY.md
