@@ -8,7 +8,7 @@ The first implementation is deliberately a measurement framework, not an event-d
 
 ## Event-date admission
 
-The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut and Amazon block trade, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
+The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut/Amazon block trade and first listed-company earnings release, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
 
 It accepts:
 - an explicit `studyDate` supplied by a future curated issuer-event record;
@@ -19,7 +19,7 @@ It accepts:
 
 A rights issue without an explicit ex-right date remains unavailable even if the register contains an entitlement cutoff or subscription dates. Do not infer the market-reaction date from those fields. Add exact dates only when the underlying official disclosure supports the date semantics.
 
-For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, separate `announcementDate`, `studyDateSemantics`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. If the issuer has no verified ticker/ISIN mapping in the legacy archive, keep ticker null and report the event as unmapped rather than guessing. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
+For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, separate `announcementDate`, `studyDateSemantics`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. If the issuer has no verified ticker/ISIN mapping in the legacy archive, keep ticker null and report the event as unmapped rather than guessing. Earnings releases without consensus estimates are event-date studies only; do not label them earnings surprises. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
 
 ## Calculations
 
