@@ -10,6 +10,15 @@ assert.equal(isValidEgyptianIsin("EGS12345C010"), false);
 assert.equal(isValidEgyptianIsin("EGS1234C010"), false);
 assert.equal(isValidEgyptianIsin("EGS38191C01A"), false);
 
+// Official EGX All Listed Securities page-one examples (2026-12-28).
+for (const isin of [
+  "EGS21171C011", "EGS01071C017", "EGS69081C023", "EGS69082C013",
+  "EGS30451C016", "EGS38161C013", "EGS65061C011", "EGS505Z1C018",
+  "EGS67331C016", "EGS79072C012", "EGS600M1C017", "EGS729F1C012",
+  "EGS3E1Z2C016", "EGS65861C014", "EGS30221C013", "EGS3C151C015",
+  "EGS381B1C015", "EGS48031C016", "EGS7D231C010", "EGS490S1C014"
+]) assert.equal(isValidEgyptianIsin(isin), true, "Official EGX ISIN should pass checksum: " + isin);
+
 const master = { instruments: [
   { source_ticker: "ABUK", source_name: "Abou Kir Fertilizers" },
   { source_ticker: "OLDX", source_name: "Name intentionally similar to another issuer" },
