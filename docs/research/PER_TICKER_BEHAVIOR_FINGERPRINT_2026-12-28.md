@@ -29,7 +29,7 @@ These are research labels, not assertions that a price level is fundamental supp
 - Event paths are non-overlapping within each ticker, label, and horizon, with a minimum signal separation of horizon + 2 ticker bars.
 - Each ticker's event returns are compared with a within-ticker baseline sampled every horizon + 1 bars. This comparison is descriptive and not causal.
 - Results are split into development (2019–2022), validation (2023), and retrospective (2024–2026). The last period has already been inspected in prior work and is not an untouched holdout.
-- Reported-final-delisting windows are hard-excluded. Other registered issuer/corporate-action windows remain in the baseline and are separately removed in a soft-quarantine sensitivity.
+- Reported-final-delisting and inactive-market mandatory-delisting regime windows are hard-excluded. Other registered issuer/corporate-action windows remain in the baseline and are separately removed in a soft-quarantine sensitivity.
 - Outputs report sample sizes, mean/median returns, positive-return frequency, and p10/p90; they do not emit inferential p-values.
 
 ## Safety and interpretation
