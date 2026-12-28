@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_regulatory_disclosure_contract_no_historical_owner_ledger",
+  "policy": "Source-availability audit only. Legal disclosure obligations and aggregate investor statistics do not constitute a verified point-in-time beneficial-owner ledger or ownership transaction history.",
+  "sources": [
+    {
+      "id": "fra_article_30",
+      "authority": "FRA",
+      "scope": "issuer_level_quarterly",
+      "sourceType": "listing_rule",
+      "sourceUrl": "https://fra.gov.eg/wp-content/uploads/2026/11/النسخة-النهائية-لقواعد-القيد-اغسطس-2026-.pdf",
+      "article": "30",
+      "requirements": [
+        "shareholder_structure",
+        "shareholder_count",
+        "board_structure",
+        "treasury_share_position",
+        "quarterly_changes"
+      ],
+      "deadlineDaysAfterPeriodEnd": 10,
+      "publication": "EGX publishes the received quarterly disclosure on its website",
+      "historicalMachineReadableSeriesVerified": false
+    },
+    {
+      "id": "fra_major_holder_register_2026",
+      "authority": "FRA",
+      "scope": "issuer_level_register_obligation",
+      "sourceType": "regulatory_amendment_announcement",
+      "sourceUrl": "https://fra.gov.eg/fra_news/نقلة-نوعية-الرقابة-المالية-تقر-تطوير-شامل/",
+      "effectiveContext": "2026 listing-rule amendments",
+      "requirements": [
+        "insider_register",
+        "shareholders_owning_20_percent_or_more",
+        "periodic_updates_in_EGX_system"
+      ],
+      "historicalMachineReadableSeriesVerified": false
+    },
+    {
+      "id": "egx_investor_statistics",
+      "authority": "EGX",
+      "scope": "market_aggregate",
+      "sourceType": "public_dashboard",
+      "sourceUrl": "https://beta.egx.com.eg/ar/market/investors",
+      "requirements": [
+        "buy_sell_net_by_nationality",
+        "individual_vs_institutional_aggregate",
+        "aggregate_market_share"
+      ],
+      "issuerLevelOwnership": false,
+      "historicalMachineReadableSeriesVerified": false
+    }
+  ],
+  "requiredTests": [
+    "quarterly issuer ownership snapshot with effective date",
+    "holder identity and percentage changes with source timestamp",
+    "major-holder and insider register version history",
+    "reconcile ownership changes against disclosed transactions and capital actions",
+    "distinguish market-level investor flows from issuer-level ownership"
+  ],
+  "unavailable": [
+    "complete historical quarterly issuer disclosures across all listed tickers",
+    "verified holder-level names and balances with effective dates",
+    "ownership transaction quantities and prices",
+    "machine-readable historic version archive of insider/20-percent holder register"
+  ],
+  "guardrails": [
+    "Do not infer ownership from investor-flow aggregates.",
+    "Do not treat a quarterly structure disclosure as a daily transaction ledger.",
+    "Do not backfill missing holders or dates from current ownership.",
+    "No trading signal or insider inference from unavailable data."
+  ]
+}
