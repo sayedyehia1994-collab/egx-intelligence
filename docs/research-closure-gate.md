@@ -51,6 +51,10 @@ This protocol uses a prospective paper-evaluation window; the previously viewed 
 - **Protocol changes:** any post-freeze change to the strategy, features, universe, thresholds, costs, execution assumptions, or risk controls invalidates this confirmatory test. A changed strategy requires a new protocol version and a later fixed evaluation window registered before that window begins.
 - **Missed freeze deadline:** if the complete protocol is not frozen by 2027-01-31, the 2027-02-01 window cannot be called confirmatory; define a new prospective window before collecting its first session.
 
+### Bounded price-event context review
+
+For this closure pass, manually review no more than the first **15** entries in the final frozen `unmatchedPriority` snapshot, in its published rank order. Each reviewed item must end in one of two states: source-backed event context/hard-regime quarantine, or explicitly unresolved and still excluded from performance claims. Do not recursively expand the list or repeatedly re-rank it after each discovery. All remaining unlinked transitions stay quarantined. Any broader event-research pass requires a new dated scope and a separately versioned protocol.
+
 ## Portfolio and execution admission
 
 The final candidate must be tested as a capital-constrained, long-only portfolio with:
