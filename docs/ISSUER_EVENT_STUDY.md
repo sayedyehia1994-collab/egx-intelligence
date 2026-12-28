@@ -36,7 +36,7 @@ The report also measures event-session volume against the median volume in the p
 
 ## Confounder handling
 
-If a same-ticker research-exclusion event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. The confounder IDs and classifications are retained.
+If a same-ticker research-exclusion event or another registered issuer event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. Corporate-action records whose `adjustmentStatus` contains pending, unclassified, research-only or unverified price-basis language are also quarantined. This prevents mechanical ex-dividend/split/capital-change price discontinuities from being misread as ordinary announcement reactions. The confounder IDs and classifications are retained.
 
 ## Statistical and production boundaries
 
