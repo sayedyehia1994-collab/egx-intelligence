@@ -5,6 +5,7 @@ const manifest=JSON.parse(await readFile("data/reference/egx-market-behavior-cov
 const issuer=JSON.parse(await readFile("data/reference/issuer-events-register.json","utf8"));
 const actions=JSON.parse(await readFile("data/reference/corporate-actions-register.json","utf8"));
 const exclusions=JSON.parse(await readFile("data/reference/research-exclusion-events.json","utf8"));
+const regimes=JSON.parse(await readFile("data/reference/market-regime-events.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -21,6 +22,18 @@ const at=new Set(actions.events.map(x=>x.type));
 for(const t of ["stock_dividend","right_issue","stock_split","capital_increase_unclassified","cash_dividend"]) assert.ok(at.has(t),`missing corporate action family: ${t}`);
 assert.ok(actions.events.every(x=>x.sourceUrl?.startsWith("https://")&&x.adjustmentStatus&&x.adjustmentStatus!=="approved"&&x.instrument?.isin&&x.instrument?.mappingStatus));
 assert.ok(exclusions.events.length>=46);
+assert.equal(regimes.schemaVersion,1);
+const shortSelling=regimes.events.find(x=>x.id==="EGX-short-selling-launch-2026-12-17");
+assert.ok(shortSelling,"official short-selling launch must be represented as a market regime");
+assert.equal(shortSelling.effectiveDate,"2026-12-17");
+assert.equal(shortSelling.eligibleSecurities.length,80);
+assert.equal(new Set(shortSelling.eligibleSecurities.map(x=>x.name)).size,80);
+assert.equal(shortSelling.limits.maximumAggregateLendingPctOfFreeFloat,40);
+assert.equal(shortSelling.limits.directContractAllocationPctOfFreeFloat,5);
+assert.equal(shortSelling.limits.maximumSingleBorrowerAndRelatedPartiesPctOfFreeFloat,2);
+assert.ok(shortSelling.sourceUrl?.startsWith("https://")&&shortSelling.eligibilitySourceUrl?.startsWith("https://"));
+assert.ok(shortSelling.eligibleSecurities.every(x=>x.exchangeTicker===null&&x.mappingStatus==="pending_instrument_master_reconciliation"),
+  "do not invent ticker mappings from issuer names or regulator display labels");
 const report={asOf:manifest.asOf,summary:{families:manifest.families.length,existing:manifest.families.filter(x=>x.status==="existing").length,partial:manifest.families.filter(x=>x.status==="partial").length,gaps:manifest.families.filter(x=>x.status==="gap").length},repositorySnapshot:{issuerEvents:issuer.events.length,issuerEventTypes:[...it].sort(),corporateActions:actions.events.length,corporateActionTypes:[...at].sort(),researchExclusions:exclusions.events.length},policy:"coverage_audit_only_no_signal_authority"};
 const oi=process.argv.indexOf("--out");if(oi>=0)await writeFile(resolve(process.argv[oi+1]),JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify(report,null,2));
