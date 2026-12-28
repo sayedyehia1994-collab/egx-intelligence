@@ -19,9 +19,11 @@ assert.equal(built.rows[0].lookbackQuality.sma50BarWindow.windowBars, 50);
 assert.equal(built.rows[0].lookbackQuality.sma50BarWindow.calendarSpanDays, 49);
 assert.equal(built.rows[0].lookbackQuality.sma200BarWindow.windowBars, 200);
 assert.equal(classifyLookbackFreshness(built.rows[0], "momentum20"), "fresh");
-assert.equal(classifyLookbackFreshness(built.rows.at(-1), "momentum20"), "stale");
-assert.equal(classifyLookbackFreshness(built.rows.at(-1), "distanceSma50"), "stale");
-assert.equal(classifyLookbackFreshness(built.rows.at(-1), "distanceSma200"), "stale");
+const postGap = built.rows.find(row => row.signalIndex === 260);
+assert.ok(postGap, "expected an observation immediately after the synthetic 25-day gap");
+assert.equal(classifyLookbackFreshness(postGap, "momentum20"), "stale");
+assert.equal(classifyLookbackFreshness(postGap, "distanceSma50"), "stale");
+assert.equal(classifyLookbackFreshness(postGap, "distanceSma200"), "stale");
 assert.throws(() => classifyLookbackFreshness(built.rows[0], "unknownFeature"), /Unknown feature/);
 
 const report = runFactorFreshnessAudit(index, { T: doc });
