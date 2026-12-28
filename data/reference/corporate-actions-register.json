@@ -229,6 +229,36 @@
         "adjustmentReady": false,
         "automaticAdjustmentEnabled": false
       }
+    },
+    {
+      "id": "EGX-2026-12-CIRA-cash-dividend",
+      "instrument": {
+        "name": "Cairo for Investment and Real Estate Development - CIRA Education",
+        "isin": "EGS65541C012",
+        "issuerCode": null,
+        "ticker": "CIRA",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299"
+      },
+      "reportedDate": "2026-12-22",
+      "dateSemantics": "Official EGX dividend notice published 2026-12-09 states entitlement through 2026-12-21 and price-limit movement from 2026-12-22; the latter is treated as the ex-dividend/price-adjustment session.",
+      "type": "cash_dividend",
+      "terms": {
+        "couponNumber": 30,
+        "currency": "EGP",
+        "entitlementEndDate": "2026-12-21",
+        "exDividendDate": "2026-12-22",
+        "priceAdjustmentDate": "2026-12-22",
+        "paymentDate": "2026-12-24",
+        "cashPerShareEgp": 0.5353554899
+      },
+      "sourcePage": null,
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "adjustmentStatus": "pending_total_return_price_basis_reconciliation",
+      "notes": "Official EGX issuer disclosure confirms coupon amount, entitlement cutoff, price-limit movement date and payment date. The cash dividend is recorded as a corporate action; no historical price or volume adjustment is performed until the legacy archive's total-return/cash-dividend convention is reconciled.",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true
     }
   ]
 }
