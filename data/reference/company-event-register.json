@@ -53,6 +53,92 @@
     "ORAS is a multi-stage transaction: proposal/timetable, shareholder approvals, completion, new-share listing, and distribution. These are distinct information stages in one transaction, not independent events; overlapping windows must be flagged.",
     "EFIH's registered disclosure is the formal listing/capital-increase stage, not necessarily the first public disclosure of the acquisition. Earlier issuer/EGX disclosures must be searched before treating it as the first-information event.",
     "Both price series remain basis=unknown. No event-study return is computed until historical price adjustment conventions and corporate actions are reconciled.",
-    "The official EGX disclosure page itself is the event evidence; ticker mapping is separately evidenced. First-tradable session cannot precede the first-public disclosure date."
+    "The official EGX disclosure page itself is the event evidence; ticker mapping is separately evidenced. First-tradable session cannot precede the first-public disclosure date.",
+    "Transaction timelines preserve date-only milestones separately from model-eligible first-public timestamp + first-tradable-session event records. Do not manufacture a time or infer a session for date-only sources."
+  ],
+  "transactionTimelines": [
+    {
+      "transactionId": "ORAS-OCI-combination",
+      "ticker": "ORAS",
+      "isin": "EGS95001C011",
+      "stages": [
+        {
+          "stage": "shareholder_approval",
+          "publicDate": "2026-01-22",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/forecast-timetable-for-completion-of-the-proposed-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "updated_completion_timetable",
+          "publicDate": "2026-11-01",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/forecast-timetable-for-completion-of-the-proposed-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "transaction_completion",
+          "publicDate": "2026-11-25",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "new_shares_listed",
+          "publicDate": "2026-11-29",
+          "announcementTimestamp": "2026-11-29T15:38:00+02:00",
+          "firstTradableSession": "2026-11-30",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298732",
+          "eligibility": "registered_event"
+        }
+      ]
+    },
+    {
+      "transactionId": "EFIH-Tamweely-acquisition",
+      "ticker": "EFIH",
+      "isin": "EGS743O1C013",
+      "stages": [
+        {
+          "stage": "proposed_full_acquisition_public_announcement",
+          "publicDate": "2026-08-13",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://efgholding.com/en/media/news/EFGHermesxeFinance",
+          "sourceRole": "transaction_adviser_public_announcement",
+          "eligibility": "timeline_only_first_public_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "FRA_approval_reported",
+          "publicDate": "2026-08-20",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://www.arabfinance.com/en/news/newdetails/fra-allows-e-finance-to-move-forward-with-tamweely-acquisition",
+          "sourceRole": "secondary_report_of_regulatory_approval",
+          "eligibility": "discovery_only_primary_EGX_or_FRA_notice_needed"
+        },
+        {
+          "stage": "EGM_shareholder_approval",
+          "publicDate": "2026-09-17",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://irfiles.technologyverse.com/ef/EFIG-Consolidated-FS-Q3-2026.pdf",
+          "sourceRole": "issuer_financial_statement_recording_approval",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "near_completion_update",
+          "publicDate": "2026-11-12",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://irfiles.technologyverse.com/ef/eFinance-9M2026-ER-v8.pdf",
+          "sourceRole": "issuer_results_release",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "capital_increase_listing_approval",
+          "publicDate": "2026-12-13",
+          "announcementTimestamp": "2026-12-13T16:01:00+02:00",
+          "firstTradableSession": "2026-12-14",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299392",
+          "eligibility": "registered_event"
+        }
+      ]
+    }
   ]
 }

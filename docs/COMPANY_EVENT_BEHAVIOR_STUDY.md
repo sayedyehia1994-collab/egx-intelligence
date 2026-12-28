@@ -65,3 +65,20 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 ## Current status
 
 The event register contains two source-grounded event-stage examples (ORAS and EFIH), but both price bases are unknown, so the engine must block abnormal-return calculation. EFIH's first-public history and ORAS's earlier transaction stages need a fuller disclosure timeline. The first implementation is a transparent diagnostic engine and a guarded data contract, not a finished prediction factor.
+
+
+## Multi-stage event chronology research (28-Dec-2026)
+
+A deeper source search shows why one headline cannot represent an entire transaction:
+- **ORAS / OCI**: shareholder approval is recorded as 22-Jan-2026; an updated timetable was published 01-Nov; transaction completion was announced 25-Nov; the EGX listing committee's notice was published 29-Nov at 15:38 and specifies listing from the 30-Nov session. The last stage is the currently registered event. Earlier date-only stages are preserved in transactionTimelines but are not backdated into the event-study engine because exact first-public timestamps and first tradable sessions were not reconstructed.
+- **EFIH / Tamweely**: EFG Hermes publicly announced the proposed acquisition on 13-Aug-2026; a secondary report described FRA approval on 20-Aug; issuer Q3 statements record EGM approval on 17-Sep; the 9M results release on 12-Nov said closing was near; the EGX's formal share-issuance/listing notice was published 13-Dec at 16:01 and specified 14-Dec listing. Thus 13-Dec is a formal capital/listing milestone, not the first known public mention of the acquisition. The earliest adviser announcement is retained as a timeline lead, not treated as a verified EGX issuer disclosure.
+- These multiple milestones share one transaction ID. They must be treated as a transaction path and event cluster, not as independent samples of a repeatable "acquisition rally".
+
+Sources:
+- ORAS timetable: https://orascom.com/updates/forecast-timetable-for-the-proposed-combination-with-oci-n-v/
+- ORAS completion: https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/
+- ORAS EGX listing notice: https://beta.egx.com.eg/ar/news/298732
+- EFIH transaction-adviser announcement: https://efgholding.com/en/media/news/EFGHermesxeFinance
+- EFIH Q3 statements: https://irfiles.technologyverse.com/ef/EFIG-Consolidated-FS-Q3-2026.pdf
+- EFIH 9M release: https://irfiles.technologyverse.com/ef/eFinance-9M2026-ER-v8.pdf
+- EFIH EGX listing notice: https://beta.egx.com.eg/ar/news/299392
