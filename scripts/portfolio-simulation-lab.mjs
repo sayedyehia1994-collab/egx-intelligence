@@ -201,7 +201,7 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
  return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
 }
 export function applyListingStatusExclusions(variants,events=[]){
- const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
+ const delistingEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
  const filtered={};
  for(const [name,signals] of Object.entries(variants)){
   filtered[name]=name==="rawUnscreened"?signals:excludeResearchQuarantine(signals,delistingEvents).kept;
