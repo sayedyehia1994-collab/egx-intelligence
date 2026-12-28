@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const d=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle.json","utf8"));
+assert.equal(d.schemaVersion,1);
+assert.equal(d.asOf,"2026-12-28");
+assert.equal(d.regulatorySource.consolidatedVersionDate,"2026-08");
+assert.equal(d.regulatorySource.rules.minimumHoldingMonths,3);
+assert.equal(d.regulatorySource.rules.maximumHoldingMonths,12);
+assert.equal(d.regulatorySource.rules.maximumTreasurySharesPctOfListedShares,10);
+assert.equal(d.regulatorySource.rules.openMarket.maximumExecutionWindowDays,30);
+assert.equal(d.regulatorySource.rules.openMarket.minimumCompletionPctForRepeatRequest,50);
+assert.equal(d.regulatorySource.rules.openMarket.repeatRequestCoolingOffMonths,3);
+assert.equal(d.regulatorySource.rules.specialDeals.maximumExecutionWindowBusinessDays,5);
+assert.equal(d.regulatorySource.rules.funding,"Company own resources only; borrowing is prohibited for treasury-share purchases.");
+assert.equal(d.regulatorySource.rules.quarterlyDisclosureDeadlineDaysAfterPeriodEnd,10);
+assert.equal(d.regulatorySource.rules.capitalReductionRegistrationDeadlineMonthsAfterExtraordinaryGeneralAssembly,3);
+assert.equal(d.notices.length,12);
+assert.equal(new Set(d.notices.map(x=>x.id)).size,d.notices.length);
+assert.equal(new Set(d.notices.map(x=>x.issuer)).size,6);
+for(const n of d.notices){
+ assert.ok(n.sourceUrl.startsWith("https://beta.egx.com.eg/ar/news/"));
+ assert.match(n.isin,/^EGS[A-Z0-9]{9}$/);
+ assert.ok(n.executionSessionDate<=n.publishedDate);
+ assert.equal(n.noticeType,"treasury_share_purchase_execution_disclosure");
+ assert.equal(n.transactionDetails.quantity,null);
+ assert.equal(n.transactionDetails.executionPrice,null);
+ assert.equal(n.transactionDetails.totalValue,null);
+ assert.equal(n.transactionDetails.cumulativeHolding,null);
+ assert.equal(n.transactionDetails.percentOfListedShares,null);
+ assert.equal(n.transactionDetails.verificationStatus,"attachment_not_transcribed");
+}
+assert.deepEqual(d.capitalReductionEvents,[]);
+assert.ok(d.limitations.some(x=>x.includes("attachments were not accessible")));
+console.log("EGX treasury-share regulatory and notice metadata contract PASS");
