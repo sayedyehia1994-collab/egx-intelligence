@@ -78,3 +78,12 @@ The regression suite covers rising/flat hand-checkable fixtures, warm-up, invali
 ## Market-data quality audit: invalid-bar evidence
 
 The full-universe market-data quality report records the first 20 invalid OHLCV observations per ticker in `invalidBarSamples`. Each sample includes the source-array row, exchange-session index/date, observed OHLCV values, and explicit validation reason codes (for example, non-finite high/low/close/volume, non-positive prices, negative volume, or inconsistent OHLC ordering). The ticker-level `invalidBars` count remains the complete count; `invalidBarSamplesTruncated` is true when more than 20 invalid observations exist. This is diagnostic evidence only: malformed observations remain excluded from the valid-bar series, and the audit does not interpolate, forward-fill, or rewrite source prices. The global corporate-action, data-rights, point-in-time-universe and automated-trade gates remain closed.
+
+
+## Issuer-event-aware factor sensitivity
+
+The technical factor study now receives a curated issuer-event and corporate-action sensitivity register through `data/reference/research-exclusion-events.json`. It includes exact +/-20-exchange-session windows around the currently source-verified 2026 events for WKOL, CANA, MLIC, ORAS, RAYA, EFIH, DGTZ, BONY and BQDC, plus a separate DGTZ inactive-market regime window. The source event metadata is retained in `data/reference/issuer-events-register.json`.
+
+These event windows are soft quarantines: they do not remove observations from the primary holdout or change the production engine. They only define the `holdoutEventQuarantined` robustness sensitivity, which asks whether technical-factor results persist after event-affected ticker paths are excluded. Only reported final delistings remain hard exclusions. Events with unresolved price basis, missing ticker history, missing pre-event baselines or unverified date semantics remain review/unavailable states; no missing dates or prices are inferred.
+
+This event sensitivity is not an event-driven alpha model. It does not assign positive/negative event scores, does not assume that an acquisition or IPO is bullish, and does not authorize BUY logic. The separate issuer event study reports exact-date market-adjusted descriptive windows and explicitly quarantines unresolved corporate-action price bases.
