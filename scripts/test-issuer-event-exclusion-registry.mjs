@@ -78,6 +78,25 @@ assert.equal(suceDelisting.sourceQuality, "secondary_reproduction_of_egx_listing
 assert.ok(suceDelisting.source.includes("/news/3759818/"));
 assert.ok(suceDelisting.note.includes("/news/3835894/"));
 
+const pachDelisting = byId.get("PACH-reported-final-delisting-2023");
+assert.ok(pachDelisting);
+assert.equal(pachDelisting.ticker, "PACH");
+assert.equal(pachDelisting.from, "2023-11-17");
+assert.equal(pachDelisting.classification, "reported_final_delisting");
+assert.equal(pachDelisting.primarySourceVerified, false);
+assert.equal(pachDelisting.sourceQuality, "secondary_reproduction_of_egx_listing_committee_final_delisting_decision");
+assert.ok(pachDelisting.source.includes("/news/4215774/"));
+assert.ok(pachDelisting.reason.includes("19 November 2023"));
+
+const watpDelisting = byId.get("WATP-reported-final-delisting-2020");
+assert.ok(watpDelisting);
+assert.equal(watpDelisting.ticker, "WATP");
+assert.equal(watpDelisting.from, "2020-12-03");
+assert.equal(watpDelisting.classification, "reported_final_delisting");
+assert.equal(watpDelisting.primarySourceVerified, false);
+assert.equal(watpDelisting.sourceQuality, "secondary_reproduction_of_egx_listing_committee_final_delisting_decision");
+assert.ok(watpDelisting.source.includes("/announcements/1277216/"));
+
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
 assert.equal(ciraPriceBasis.ticker, "CIRA");
