@@ -1,0 +1,167 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const REQUIRED_ARTIFACTS = [
+  ["technicalFactors", "technical-factor-lab", "/tmp/egx-technical-factor-lab.json"],
+  ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
+  ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
+  ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
+  ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
+  ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
+  ["tickerBehavior", "per-ticker-behavior", "/tmp/egx-per-ticker-behavior.json"],
+  ["marketDataQuality", "market-data-quality", "/tmp/market-data-quality.json"]
+];
+
+const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const pick = (obj, keys) => Object.fromEntries(keys.filter(key => obj?.[key] !== undefined).map(key => [key, obj[key]]));
+const finite = value => typeof value === "number" && Number.isFinite(value);
+
+function summarizeArtifact(id, label, path, report) {
+  const summary = {
+    id, label, sourcePath: path,
+    status: report.status ?? "status_not_reported",
+    dataset: pick(report.dataset, ["asof", "source", "tickers", "loadedTickers", "usableTickers", "observations", "totalValidBars", "validBars", "rawBars", "usableBars"]),
+    audit: pick(report.audit, ["expectedTickers", "loadedTickers", "missingFiles", "invalidBars", "invalidIndices", "shortHistory", "usableTickers", "totalValidBars"]),
+    keySections: Object.keys(report).filter(key => [
+      "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
+      "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
+      "limitations", "decision"
+    ].includes(key))
+  };
+  if (Array.isArray(report.rankingByHorizon)) {
+    summary.inference = report.rankingByHorizon.map(item => ({
+      horizon: item.horizon ?? item.horizonBars ?? null,
+      primaryFdrPassCount: item.primaryFdrPassCount ?? item.primaryFdrPasses ?? null
+    }));
+  }
+  if (report.decision !== undefined) summary.decision = report.decision;
+  if (report.asof !== undefined) summary.asof = report.asof;
+  if (report.global !== undefined) summary.global = report.global;
+  if (report.totals !== undefined) summary.totals = report.totals;
+  if (report.thresholds !== undefined) summary.thresholds = report.thresholds;
+  if (report.source !== undefined) summary.source = report.source;
+  if (report.audit !== undefined) summary.audit = report.audit;
+  if (report.crossHorizonStability !== undefined) summary.crossHorizonStability = report.crossHorizonStability;
+  if (report.rankingByHorizon !== undefined) {
+    summary.rankingByHorizon = Object.fromEntries(Object.entries(report.rankingByHorizon).map(([horizon, rows]) => [
+      horizon, Array.isArray(rows) ? rows.map(row => pick(row, [
+        "trainingRank", "feature", "trainingSpreadPct", "validationSpreadPct",
+        "holdoutSpreadPct", "holdoutNonOverlappingSpreadPct", "holdoutEventQuarantinedSpreadPct",
+        "twoWayPValue", "twoWayBHqValue", "twoWayCiLowerPct", "twoWayCiUpperPct",
+        "eventQuarantinedTwoWayPValue", "eventQuarantinedTwoWayBHqValue"
+      ])) : rows
+    ]));
+  }
+  if (report.model !== undefined) summary.model = report.model;
+  if (report.portfolioRules !== undefined) summary.portfolioRules = report.portfolioRules;
+  if (report.signalAudit !== undefined) summary.signalAudit = report.signalAudit;
+  if (report.benchmarkStatus !== undefined) summary.benchmarkStatus = report.benchmarkStatus;
+  if (report.limitations !== undefined) summary.limitations = report.limitations;
+  if (report.dataQualityAudit !== undefined) {
+    summary.dataQualityAudit = {
+      thresholds: report.dataQualityAudit.thresholds,
+      flaggedCounts: report.dataQualityAudit.flaggedCounts,
+      lookbackFreshness: report.dataQualityAudit.lookbackFreshness,
+      diagnosticBreakdown: report.dataQualityAudit.diagnosticBreakdown
+    };
+  }
+  if (report.listingStatusAudit !== undefined) summary.listingStatusAudit = pick(report.listingStatusAudit, ["events", "excludedBars", "excludedSignals", "status"]);
+  if (report.flaggedEventWindowSensitivity !== undefined) summary.flaggedEventWindowSensitivity = pick(report.flaggedEventWindowSensitivity, ["events", "excludedSignals", "status"]);
+  if (report.crossTickerSummary !== undefined) summary.crossTickerSummary = report.crossTickerSummary;
+  if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
+  if (report.baseline !== undefined) summary.baseline = report.baseline;
+  if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
+  if (report.ranking !== undefined) summary.ranking = report.ranking;
+  if (report.strategies !== undefined) summary.strategies = report.strategies;
+  if (report.scenarios !== undefined) {
+    summary.scenarios = report.scenarios.map(scenario => ({
+      costBpsPerSide: scenario.costBpsPerSide ?? null,
+      signalCounts: Object.fromEntries(Object.entries(scenario).filter(([key, value]) => key !== "costBpsPerSide" && key !== "freshnessSensitivity" && isObject(value)).map(([key, value]) => [key, value.eligibleSignals ?? null])),
+      freshnessSensitivity: (scenario.freshnessSensitivity ?? []).map(item => ({
+        gate: item.gate,
+        eligibleSignals: item.eligibleSignals,
+        retentionPct: item.retentionPct,
+        validation2023: pick(item.validation2023, [
+          "startingCapital", "endingEquity", "totalReturnPct", "cagrPct", "maxDrawdownPct",
+          "tradeCount", "openPositionsAtEnd", "winRatePct", "averageNetTradeReturnPct",
+          "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"
+        ]),
+        previouslyViewedDiagnostic2024to2026: pick(item.previouslyViewedDiagnostic2024to2026, [
+          "startingCapital", "endingEquity", "totalReturnPct", "cagrPct", "maxDrawdownPct",
+          "tradeCount", "openPositionsAtEnd", "winRatePct", "averageNetTradeReturnPct",
+          "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"
+        ]),
+        robustnessVariants: (item.robustnessVariants ?? []).map(variant => ({
+          id: variant.id, eligibleSignals: variant.eligibleSignals, retentionOfFreshPct: variant.retentionOfFreshPct,
+          validation2023: pick(variant.validation2023, ["totalReturnPct", "maxDrawdownPct", "tradeCount", "winRatePct", "averageNetTradeReturnPct", "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"]),
+          previouslyViewedDiagnostic2024to2026: pick(variant.previouslyViewedDiagnostic2024to2026, ["totalReturnPct", "maxDrawdownPct", "tradeCount", "winRatePct", "averageNetTradeReturnPct", "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"])
+        }))
+      }))
+    }));
+  }
+  return summary;
+}
+
+export function buildResearchBundle(reports, { generatedAt = new Date().toISOString() } = {}) {
+  const artifacts = REQUIRED_ARTIFACTS.map(([id, label, path]) => {
+    const report = reports[id];
+    return report ? summarizeArtifact(id, label, path, report) : { id, label, sourcePath: path, status: "missing" };
+  });
+  const missing = artifacts.filter(item => item.status === "missing").map(item => item.id);
+  const observedStatuses = artifacts.filter(item => item.status !== "missing").map(item => item.status);
+  const qualityWarnings = [];
+  if (missing.length) qualityWarnings.push("One or more required research reports are missing; this bundle is incomplete.");
+  qualityWarnings.push("2024-2026 is previously viewed diagnostic data, not an untouched holdout.");
+  qualityWarnings.push("Legacy close-price basis and corporate-action adjustments are not fully verified.");
+  qualityWarnings.push("Current surviving-ticker universe has survivorship bias; point-in-time membership is unavailable.");
+  qualityWarnings.push("Price-only returns do not establish executable net performance or total returns.");
+  qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
+  return {
+    schemaVersion: 1,
+    generatedAt,
+    status: missing.length ? "incomplete_required_artifacts_missing" : "complete_research_bundle_not_strategy_approval",
+    coverage: { requiredArtifacts: REQUIRED_ARTIFACTS.length, loadedArtifacts: artifacts.length - missing.length, missingArtifacts: missing },
+    decision: {
+      productionEligible: false,
+      buySignalsAuthorized: false,
+      shortSellingAuthorized: false,
+      leverageAuthorized: false,
+      automationAuthorized: false,
+      classification: "research_only",
+      reason: "The bundle consolidates diagnostics; it does not replace each lab's statistical, data-quality, cost, and independent out-of-sample gates."
+    },
+    periodPolicy: {
+      development: "2019-2022",
+      validation: "2023",
+      previouslyViewedDiagnostic: "2024-2026",
+      untouchedHoldoutAvailable: false
+    },
+    artifacts,
+    observedStatuses,
+    qualityWarnings
+  };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const value = (key, fallback) => { const index = args.indexOf(key); return index >= 0 ? args[index + 1] : fallback; };
+  const output = resolve(value("--out", "/tmp/egx-central-research-bundle.json"));
+  const reports = {};
+  for (const [id, , defaultPath] of REQUIRED_ARTIFACTS) {
+    const path = resolve(value(`--${id}`, defaultPath));
+    try { reports[id] = JSON.parse(await readFile(path, "utf8")); }
+    catch (error) {
+      if (error.code !== "ENOENT") throw new Error(`Unable to parse ${id} at ${path}: ${error.message}`);
+    }
+  }
+  const bundle = buildResearchBundle(reports);
+  await mkdir(dirname(output), { recursive: true });
+  await writeFile(output, JSON.stringify(bundle, null, 2) + "\n");
+  console.log(JSON.stringify({ output, status: bundle.status, coverage: bundle.coverage, decision: bundle.decision, artifacts: bundle.artifacts.map(({id,status}) => ({id,status})) }, null, 2));
+  if (bundle.coverage.missingArtifacts.length) process.exitCode = 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch(error => { console.error(error); process.exitCode = 1; });
+}

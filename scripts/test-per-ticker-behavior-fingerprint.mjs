@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { buildTickerBehaviorStudy, detectTickerBehaviorEvents } from "./per-ticker-behavior-fingerprint.mjs";
+
+function fixtureBars(count = 900) {
+  const bars = [];
+  let close = 100;
+  const start = Date.UTC(2019, 0, 2);
+  for (let i = 0; i < count; i++) {
+    close = 100 + i * 0.025 + Math.sin(i / 9) * 3 + Math.sin(i / 37) * 5;
+    bars.push({
+      date: new Date(start + i * 3 * 86400000).toISOString().slice(0, 10),
+      high: close + 1.5,
+      low: close - 1.5,
+      close,
+      volume: 1000 + (i % 17) * 10
+    });
+  }
+  // A low-zone observation, a sharp rise followed by a pullback, and a failed breakout.
+  const lowIndex = 320;
+  bars[lowIndex].close = 60;
+  bars[lowIndex].high = 62;
+  bars[lowIndex].low = 59;
+  for (let i = 330; i < 350; i++) {
+    bars[i].close = 100 + (i - 330) * 1.2;
+    bars[i].high = bars[i].close + 2;
+    bars[i].low = bars[i].close - 1;
+  }
+  bars[350].close = 112;
+  bars[350].high = 113;
+  bars[350].low = 110;
+  const breakoutIndex = 420;
+  for (let i = breakoutIndex - 20; i < breakoutIndex; i++) {
+    bars[i].close = 100 + (i - (breakoutIndex - 20)) * 0.2;
+    bars[i].high = 130;
+    bars[i].low = bars[i].close - 1;
+  }
+  bars[breakoutIndex].high = 132;
+  bars[breakoutIndex].close = 125;
+  bars[breakoutIndex].low = 124;
+  const lateLowIndex = 800;
+  bars[lateLowIndex].close = 50;
+  bars[lateLowIndex].high = 52;
+  bars[lateLowIndex].low = 49;
+  return bars;
+}
+
+const bars = fixtureBars();
+const detected = detectTickerBehaviorEvents(bars);
+assert.ok(detected.low_price_zone.includes(320));
+assert.ok(detected.surge_then_pullback.includes(350));
+assert.ok(detected.failed_20bar_high_breakout.includes(420));
+
+// Future bars must not change a historical event label.
+const changedFuture = bars.map(bar => ({ ...bar }));
+for (let i = 351; i < changedFuture.length; i++) {
+  changedFuture[i].close *= 3;
+  changedFuture[i].high *= 3;
+  changedFuture[i].low *= 3;
+}
+const changedLabels = detectTickerBehaviorEvents(changedFuture);
+for (const key of Object.keys(detected)) {
+  assert.equal(changedLabels[key].includes(350), detected[key].includes(350));
+  assert.equal(changedLabels[key].includes(320), detected[key].includes(320));
+}
+
+const dates = bars.map(bar => bar.date);
+const index = { asof: dates.at(-1), dates, tickers: ["AAA", "MISSING"] };
+const doc = { i: [], o: [], h: [], l: [], c: [], v: [] };
+for (let i = 0; i < bars.length; i++) {
+  doc.i.push(i);
+  doc.o.push(i ? bars[i - 1].close : bars[i].close);
+  doc.h.push(bars[i].high);
+  doc.l.push(bars[i].low);
+  doc.c.push(bars[i].close);
+  doc.v.push(bars[i].volume);
+}
+const exclusions = {
+  events: [
+    { ticker: "AAA", from: "2025-01-01", to: "2025-02-01", classification: "issuer_event_study_window" },
+    { ticker: "AAA", from: "2025-03-01", to: "2025-04-01", classification: "reported_final_delisting" },
+    { ticker: "AAA", from: "2025-05-01", to: "2025-05-20", classification: "inactive_market_mandatory_delisting_process" }
+  ]
+};
+const report = buildTickerBehaviorStudy(index, { AAA: doc }, exclusions);
+assert.equal(report.status, "exploratory_per_ticker_behavior_fingerprint_not_validated");
+assert.equal(report.audit.tickerFilesExpected, 2);
+assert.equal(report.audit.tickerFilesLoaded, 1);
+assert.equal(report.audit.tickerFilesMissing, 1);
+assert.equal(report.audit.tickersWithMinimumHistory, 1);
+assert.equal(report.tickers.length, 1);
+assert.equal(report.tickers[0].ticker, "AAA");
+assert.equal(report.tickers[0].status, "measured_research_only");
+assert.equal(report.tickers[0].eventWindows.hard, 2);
+assert.equal(report.tickers[0].eventWindows.soft, 1);
+assert.deepEqual(Object.keys(report.tickers[0].patterns), [
+  "low_price_zone", "surge_then_pullback", "failed_20bar_high_breakout"
+]);
+assert.deepEqual(report.protocol.horizonsTickerTradedBars, [5, 20, 60]);
+assert.equal(report.tickers[0].patterns.low_price_zone["5"].minimumSignalSeparationTickerBars, 7);
+assert.equal(report.protocol.productionEligibility, "always false");
+assert.ok(Number.isFinite(report.crossTickerSummary.low_price_zone["60"].medianEventsPerTicker));
+assert.ok(report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline > 0);
+assert.equal(report.crossTickerSummary.low_price_zone["60"].tickersWithEvents, report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline);
+assert.equal(report.dataset.openFieldUsed, false);
+assert.ok(report.limitations.some(item => item.includes("survivorship bias")));
+assert.ok(report.limitations.some(item => item.includes("corporate-action basis")));
+assert.ok(report.limitations.some(item => item.includes("not an untouched holdout")));
+assert.ok(!("signals" in report));
+assert.ok(!("shortSignals" in report));
+console.log("Per-ticker behavior fingerprint contract PASS.");

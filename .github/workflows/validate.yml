@@ -64,6 +64,10 @@ jobs:
         run: node scripts/test-technical-factor-lab.mjs
       - name: Test issuer event exclusion registry
         run: node scripts/test-issuer-event-exclusion-registry.mjs
+      - name: Check per-ticker behavior fingerprint
+        run: node --check scripts/per-ticker-behavior-fingerprint.mjs
+      - name: Test per-ticker behavior fingerprint contract
+        run: node scripts/test-per-ticker-behavior-fingerprint.mjs
       - name: Run full-universe multi-horizon technical factor research
         run: node scripts/technical-factor-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-technical-factor-lab.json
       - name: Upload multi-horizon technical factor research
@@ -71,6 +75,14 @@ jobs:
         with:
           name: egx-technical-factor-lab
           path: /tmp/egx-technical-factor-lab.json
+          if-no-files-found: error
+      - name: Run full-universe per-ticker behavior fingerprint
+        run: node scripts/per-ticker-behavior-fingerprint.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-per-ticker-behavior.json
+      - name: Upload per-ticker behavior fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-per-ticker-behavior-fingerprint
+          path: /tmp/egx-per-ticker-behavior.json
           if-no-files-found: error
       - name: Check technical scanner-reference parity audit
         run: node --check scripts/run-technical-parity-audit.mjs
@@ -356,6 +368,30 @@ jobs:
             /tmp/bonyan-2025-validation.json
             /tmp/bonyan-2025-metrics.json
             /tmp/bonyan-2025-reconciliation.json
+          if-no-files-found: error
+
+
+      - name: Check central research orchestrator
+        run: node --check scripts/central-research-orchestrator.mjs
+      - name: Test central research orchestrator completeness and safety gates
+        run: node scripts/test-central-research-orchestrator.mjs
+      - name: Build unified full-universe research bundle
+        run: >-
+          node scripts/central-research-orchestrator.mjs
+          --technicalFactors /tmp/egx-technical-factor-lab.json
+          --factorDiscovery /tmp/egx-factor-discovery.json
+          --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --portfolioSimulation /tmp/egx-portfolio-simulation.json
+          --strategyCandidates /tmp/strategy-candidate-lab.json
+          --strategyExcursions /tmp/strategy-excursion-diagnostics.json
+          --tickerBehavior /tmp/egx-per-ticker-behavior.json
+          --marketDataQuality /tmp/market-data-quality.json
+          --out /tmp/egx-central-research-bundle.json
+      - name: Upload unified research bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-central-research-bundle
+          path: /tmp/egx-central-research-bundle.json
           if-no-files-found: error
 
   safety_controls:

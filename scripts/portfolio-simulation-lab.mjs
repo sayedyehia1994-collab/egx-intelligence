@@ -306,11 +306,26 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
     previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
   }
   const freshnessByCost=CORE20_FRESHNESS_GATES.map(gate=>{
-   const freshSignals=baselineSignals.filter(signal=>core20LookbackFresh(signal,gate));
+   const isFresh=signal=>core20LookbackFresh(signal,gate);
+   const freshSignals=baselineSignals.filter(isFresh);
+   const freshExcludeExtreme=listingStatus.variants.excludeStaleAndExtreme.filter(isFresh);
+   const freshExcludeEventWindows=quarantine.kept.filter(isFresh);
+   const extremeAndEventQuarantined=excludeResearchQuarantine(
+    listingStatus.variants.excludeStaleAndExtreme,eventWindowEvents).kept.filter(isFresh);
+   const summarizeFreshnessVariant=(id,signals)=>({id,eligibleSignals:signals.length,
+    retentionOfFreshPct:freshSignals.length?round(100*signals.length/freshSignals.length,2):null,
+    validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false}),
+    previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false})});
    return {gate,eligibleSignals:freshSignals.length,
     retentionPct:baselineSignals.length?round(100*freshSignals.length/baselineSignals.length,2):null,
     validation2023:runPeriod(freshSignals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false}),
-    previouslyViewedDiagnostic2024to2026:runPeriod(freshSignals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false})};
+    previouslyViewedDiagnostic2024to2026:runPeriod(freshSignals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false}),
+    robustnessVariants:[
+     summarizeFreshnessVariant("fresh_only",freshSignals),
+     summarizeFreshnessVariant("fresh_excluding_extreme_moves",freshExcludeExtreme),
+     summarizeFreshnessVariant("fresh_excluding_flagged_event_windows",freshExcludeEventWindows),
+     summarizeFreshnessVariant("fresh_excluding_extreme_and_flagged_events",extremeAndEventQuarantined)
+    ]};
   });
   scenarios.push({costBpsPerSide:cost,...variants,freshnessSensitivity:freshnessByCost});
  }
