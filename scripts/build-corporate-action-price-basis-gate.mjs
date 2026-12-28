@@ -60,8 +60,10 @@ function blockersFor(event, anchor, priceEvent, officialPrimary, parity) {
     : "explicit_effective_or_ex_date_missing");
   if (anchor && anchor.explicit === false) blockers.push("date_is_a_candidate_anchor_pending_circular_confirmation");
   if (!priceEvent?.seriesAvailable) blockers.push("event_price_series_missing");
-  const anchorWindow = priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor && item.anchorDate === anchor?.date)
-    || priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor);
+  const anchorWindow = anchor?.priceAdjustmentEligible
+    ? (priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor && item.anchorDate === anchor.date)
+      || priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor))
+    : null;
   if (anchor?.priceAdjustmentEligible && (!anchorWindow || anchorWindow.observationStatus === "insufficient_window" || !finite(anchorWindow.priorClose))) {
     blockers.push("pre_event_price_history_missing_at_adjustment_anchor");
   }
@@ -121,8 +123,10 @@ export function buildCorporateActionPriceBasisGate(register, priceWindows) {
     const anchor = adjustmentAnchorFor(event);
     const officialPrimary = isOfficialEgxUrl(event.primaryEvidenceUrl);
     const parity = event.vendorParityDiagnostic || null;
-    const anchorWindow = priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor && item.anchorDate === anchor?.date)
-      || priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor) || null;
+    const anchorWindow = anchor?.priceAdjustmentEligible
+      ? (priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor && item.anchorDate === anchor.date)
+        || priceEvent?.anchors?.find(item => item.eligibleAdjustmentAnchor) || null)
+      : null;
     const blockers = blockersFor(event, anchor, priceEvent, officialPrimary, parity);
     return {
       eventId: event.id,
