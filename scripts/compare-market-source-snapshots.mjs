@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+
+function key(row){ return row.instrumentId + "|" + row.date; }
+function validate(snapshot,label){
+  const errors=[];
+  if(!snapshot||typeof snapshot!=="object") return ["snapshot must be an object"];
+  for(const field of ["sourceId","snapshotDate","adjustmentBasis","bars"]) if(snapshot[field]===undefined) errors.push(label+": missing "+field);
+  if(snapshot.adjustmentBasis!=="unadjusted") errors.push(label+": comparison requires unadjusted/raw prices; adjusted series must be compared separately");
+  if(!Array.isArray(snapshot.bars)||snapshot.bars.length===0) errors.push(label+": bars must be non-empty");
+  const seen=new Set();
+  for(const row of snapshot.bars||[]){
+    if(!row.instrumentId||!row.ticker||!/^\d{4}-\d{2}-\d{2}$/.test(row.date||"")){errors.push(label+": invalid instrument identity or date");continue;}
+    const k=key(row); if(seen.has(k)) errors.push(label+": duplicate "+k); seen.add(k);
+    for(const field of ["open","high","low","close","volume"]) if(typeof row[field]!=="number"||!Number.isFinite(row[field])) errors.push(label+": non-numeric "+field+" for "+k);
+    if(["open","high","low","close","volume"].every(f=>typeof row[f]==="number"&&Number.isFinite(row[f]))){
+      if(row.open<=0||row.high<=0||row.low<=0||row.close<=0||row.volume<0||row.high<Math.max(row.open,row.close,row.low)||row.low>Math.min(row.open,row.close,row.high)) errors.push(label+": invalid OHLCV range for "+k);
+    }
+  }
+  return errors;
+}
+export function compareSnapshots(a,b,{absoluteTolerance=0.0001,relativeTolerance=0.0001}={}){
+  const errors=[...validate(a,"A"),...validate(b,"B")];
+  if(a?.sourceId===b?.sourceId) errors.push("snapshots must come from different sources");
+  if(a?.snapshotDate!==b?.snapshotDate) errors.push("snapshots must cover the same market snapshot date");
+  if(errors.length) return {ok:false,errors,summary:null,discrepancies:[]};
+  const mapA=new Map(a.bars.map(x=>[key(x),x])), mapB=new Map(b.bars.map(x=>[key(x),x]));
+  const keys=new Set([...mapA.keys(),...mapB.keys()]);
+  const discrepancies=[]; let matched=0;
+  for(const k of keys){
+    const x=mapA.get(k),y=mapB.get(k);
+    if(!x||!y){discrepancies.push({key:k,type:x?"missing_in_B":"missing_in_A"});continue;}
+    matched++;
+    for(const field of ["open","high","low","close","volume"]){
+      const av=x[field],bv=y[field],delta=Math.abs(av-bv),rel=delta/Math.max(Math.abs(av),Math.abs(bv),1e-12);
+      if(delta>absoluteTolerance&&rel>relativeTolerance) discrepancies.push({key:k,field,a:av,b:bv,absoluteDifference:delta,relativeDifference:rel});
+    }
+  }
+  const symbolsA=new Set(a.bars.map(x=>x.instrumentId)),symbolsB=new Set(b.bars.map(x=>x.instrumentId));
+  return {ok:true,errors:[],summary:{sourceA:a.sourceId,sourceB:b.sourceId,snapshotDate:a.snapshotDate,barsA:a.bars.length,barsB:b.bars.length,matchedBars:matched,coverageA:symbolsA.size,coverageB:symbolsB.size,commonInstruments:[...symbolsA].filter(x=>symbolsB.has(x)).length,missingBars:discrepancies.filter(x=>x.type).length,fieldDiscrepancies:discrepancies.filter(x=>x.field).length,absoluteTolerance,relativeTolerance},discrepancies};
+}
+async function main(){
+ const [fileA,fileB]=process.argv.slice(2);
+ if(!fileA||!fileB){console.error("Usage: node scripts/compare-market-source-snapshots.mjs <source-a.json> <source-b.json>");process.exitCode=2;return;}
+ const [a,b]=await Promise.all([readFile(fileA,"utf8"),readFile(fileB,"utf8")]).then(v=>v.map(JSON.parse));
+ const result=compareSnapshots(a,b); console.log(JSON.stringify(result,null,2)); if(!result.ok)process.exitCode=1;
+}
+if(process.argv[1]&&new URL(import.meta.url).pathname.endsWith(process.argv[1].split("/").at(-1))) main().catch(e=>{console.error(e);process.exitCode=1;});
