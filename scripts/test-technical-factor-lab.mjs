@@ -23,6 +23,8 @@ for(const ticker of ["AAA","BBB"]){
 const index={asof:dates.at(-1),dates,tickers:["AAA","BBB"]};
 const exclusions={events:[
   {ticker:"AAA",from:"2025-01-01",to:"2025-01-31",classification:"confirmed_extreme_market_move_risk_window"},
+  {ticker:"AAA",from:"2025-02-01",to:"2025-02-28",classification:"inactive_market_mandatory_delisting_process"},
+  {ticker:"AAA",from:"2025-03-01",to:"2025-03-31",classification:"special_trading_mechanism_review"},
   {ticker:"BBB",from:"2024-10-01",to:"2026-12-31",classification:"reported_final_delisting"}
 ]};
 const report=buildTechnicalFactorStudy(index,docs,exclusions,{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
@@ -43,6 +45,10 @@ assert.ok(five.validation.overall.n>0);
 assert.ok(five.holdout.overall.n>0);
 assert.ok(five.holdoutNonOverlapping.overall.n>0);
 assert.ok(report.audit.hardExcludedPaths["5"]>0);
+assert.equal(report.exclusions.hardEvents,3);
+const finalDelistingOnly=buildTechnicalFactorStudy(index,docs,{events:exclusions.events.filter(e=>e.classification==="reported_final_delisting")},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
+assert.ok(report.audit.hardExcludedPaths["5"]>finalDelistingOnly.audit.hardExcludedPaths["5"],
+  "inactive-market and special-trading regime windows must add hard-excluded paths");
 assert.ok(report.audit.eventQuarantinedPaths["5"]>0);
 assert.ok(five.holdoutEventQuarantined.overall.n<=five.holdout.overall.n);
 const rv=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="relativeVolume30");
