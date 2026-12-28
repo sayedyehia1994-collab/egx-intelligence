@@ -4,11 +4,11 @@ import { validateStatement } from "./validate-financial-statement.mjs";
 
 const TYPES=["income_statement","balance_sheet","cash_flow"];
 const validDate=value=>{
- if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
  const parsed=new Date(value+"T00:00:00Z");
  return !Number.isNaN(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;
 };
-const tickerOf=doc=>String(doc.instrument.source_ticker||"").replace(/\.CA$/i,"");
+const tickerOf=doc=>String(doc.instrument.source_ticker||"").replace(/\\.CA$/i,"");
 const keyOf=doc=>[
  doc.instrument.canonical_id,doc.period.start,doc.period.end,doc.period.kind,
  doc.reporting_basis,doc.currency,doc.unit_scale
@@ -25,7 +25,7 @@ export function buildFundamentalAssessmentRegistry(documentSets,metricsIndex){
    const admission=validateStatement(doc);
    if(!admission.valid){errors.push(...admission.errors.map(e=>"document_"+setIndex+"_"+docIndex+":"+e));continue;}
    if(!TYPES.includes(doc.statement_type)){errors.push("unsupported_statement_type:"+doc.statement_type);continue;}
-   if(doc.publication?.audit_status!=="audited"){errors.push("unaudited_statement_not_admitted:"+doc.instrument.canonical_id);continue;}
+   if(!["audited","reviewed"].includes(doc.publication?.audit_status)){errors.push("unaudited_statement_not_admitted:"+doc.instrument.canonical_id);continue;}
    if(!validDate(doc.publication?.published_at)||!validDate(doc.period?.end)||!validDate(doc.period?.start)){
     errors.push("invalid_fundamental_period_or_publication_date:"+doc.instrument.canonical_id);continue;
    }
@@ -81,6 +81,6 @@ if(process.argv[1]&&import.meta.url===new URL(process.argv[1],"file:").href){
  const sets=args.inputs.split(",").map(file=>JSON.parse(fs.readFileSync(file,"utf8")));
  const metrics=JSON.parse(fs.readFileSync(args.metrics,"utf8"));
  const result=buildFundamentalAssessmentRegistry(sets,metrics);
- if(!result.valid){console.error(result.errors.join("\n"));process.exit(1);}
- fs.writeFileSync(args.out,JSON.stringify({schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},null,2)+"\n");
+ if(!result.valid){console.error(result.errors.join("\\n"));process.exit(1);}
+ fs.writeFileSync(args.out,JSON.stringify({schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},null,2)+"\\n");
 }
