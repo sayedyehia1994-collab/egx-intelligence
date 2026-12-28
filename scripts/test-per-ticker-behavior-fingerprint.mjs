@@ -120,6 +120,35 @@ assert.equal(report.dataset.openFieldUsed, false);
 assert.ok(report.limitations.some(item => item.includes("survivorship bias")));
 assert.ok(report.limitations.some(item => item.includes("corporate-action basis")));
 assert.ok(report.limitations.some(item => item.includes("not an untouched holdout")));
+
+// Tickers with enough history for 5 bars, but not 20/60, must still enter the 5-bar
+// cross-ticker summary rather than being discarded by a global 60-bar status gate.
+const shortBars = Array.from({ length: 259 }, (_, i) => ({
+  date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10),
+  high: 101, low: 99, close: 100, volume: 1000
+}));
+const shortDates = shortBars.map(bar => bar.date);
+const shortDoc = { i: [], o: [], h: [], l: [], c: [], v: [] };
+for (let i = 0; i < shortBars.length; i++) {
+  shortDoc.i.push(i);
+  shortDoc.o.push(100);
+  shortDoc.h.push(shortBars[i].high);
+  shortDoc.l.push(shortBars[i].low);
+  shortDoc.c.push(shortBars[i].close);
+  shortDoc.v.push(shortBars[i].volume);
+}
+const shortStudy = buildTickerBehaviorStudy(
+  { asof: shortDates.at(-1), dates: shortDates, tickers: ["SHORT"] },
+  { SHORT: shortDoc },
+  { events: [] }
+);
+assert.equal(shortStudy.tickers[0].status, "partial_history_research_only");
+assert.deepEqual(shortStudy.tickers[0].coverage.eligibleHorizonsTickerBars, [5]);
+assert.equal(shortStudy.audit.tickersWithPartialHorizonHistory, 1);
+assert.equal(shortStudy.crossTickerSummary.low_price_zone["5"].tickersWithEvents, 1);
+assert.equal(shortStudy.crossTickerSummary.low_price_zone["5"].eventObservations, 1);
+assert.equal(shortStudy.crossTickerSummary.low_price_zone["20"].tickersWithEvents, 0);
+assert.equal(shortStudy.crossTickerSummary.low_price_zone["60"].tickersWithEvents, 0);
 assert.ok(!("signals" in report));
 assert.ok(!("shortSignals" in report));
 console.log("Per-ticker behavior fingerprint contract PASS.");
