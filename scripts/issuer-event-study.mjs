@@ -103,12 +103,13 @@ function eventConfounders(event, start, end, exclusions) {
 
 function summarizeWindow(event, offset, eventPosition, dates, stockBars, benchmark) {
   const endPosition = eventPosition + offset;
-  const basePosition = eventPosition - 1;
-  if (basePosition < 0 || endPosition < 0 || endPosition >= dates.length) {
+  const basePosition = offset < 0 ? eventPosition + offset : eventPosition - 1;
+  const effectiveEndPosition = offset < 0 ? eventPosition - 1 : endPosition;
+  if (basePosition < 0 || effectiveEndPosition < 0 || effectiveEndPosition >= dates.length) {
     return { offsetSessions: offset, available: false, reason: "benchmark_window_out_of_range" };
   }
   const baseDate = dates[basePosition];
-  const endDate = dates[endPosition];
+  const endDate = dates[effectiveEndPosition];
   const stockBase = stockBars.get(baseDate);
   const stockEnd = stockBars.get(endDate);
   const marketBase = benchmark.get(baseDate);
@@ -135,8 +136,8 @@ function summarizeWindow(event, offset, eventPosition, dates, stockBars, benchma
 function eventVolatility(eventPosition, dates, stockBars, direction, window = 20) {
   const returns = [];
   for (let step = 1; step <= window; step++) {
-    const endPosition = direction === "pre" ? eventPosition - step + 1 : eventPosition + step;
-    const basePosition = direction === "pre" ? endPosition - 1 : endPosition - 1;
+    const endPosition = direction === "pre" ? eventPosition - step : eventPosition + step;
+    const basePosition = endPosition - 1;
     if (basePosition < 0 || endPosition >= dates.length) continue;
     const base = stockBars.get(dates[basePosition]);
     const end = stockBars.get(dates[endPosition]);
@@ -161,7 +162,8 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
   if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
   if (!resolved.date) return { ...base, status: "unavailable", reason: "no_explicit_event_date_no_reported_date_fallback" };
   const eventPosition = index.dates.indexOf(resolved.date);
-  if (eventPosition < 1) return { ...base, status: "unavailable", reason: "event_date_not_in_benchmark_session_calendar" };
+  if (eventPosition < 1) return { ...base, status: "unavailable", reason: "event_date_not_in_exchange_session_calendar" };
+  if (!benchmark.has(resolved.date)) return { ...base, status: "unavailable", reason: "event_date_not_in_benchmark_series" };
   const tickerDocument = documents[base.ticker];
   if (!tickerDocument) return { ...base, status: "unavailable", reason: "missing_ticker_history" };
   const normalized = normalizeTicker(index, tickerDocument);
@@ -244,7 +246,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
     protocol: {
       eventDates: "Only explicit studyDate or event-type-specific effective/ex-date fields are used; reportedDate is never used as a fallback.",
       windows: [-20, -5, -1, 0, 1, 5, 20],
-      returnDefinition: "Close-to-close from the session before the event date to the exact offset session; no forward-fill or nearest-session substitution.",
+      returnDefinition: "For offsets -20/-5, cumulative close-to-close return from that offset session to event-session -1; offset -1 is the zero baseline; offsets 0/+1/+5/+20 run from event-session -1 to the exact offset session. No forward-fill or nearest-session substitution.",
       marketAdjustment: "Ticker close-to-close return minus EGX30 price-index close-to-close return.",
       timing: "Unknown announcement timing is preserved; event-session response must not be interpreted as a post-announcement reaction when timing is unknown.",
       confounders: "Any same-ticker research-exclusion window overlapping the +/-20-session event window quarantines the event from clean descriptive aggregation.",
