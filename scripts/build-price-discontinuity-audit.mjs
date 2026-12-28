@@ -12,7 +12,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
   const events=[],byTicker={},invalidSamples=[];
   const registeredByTicker=new Map();
   for(const action of corporateActions?.events||[]){
-    const ticker=action.instrument?.ticker;if(!ticker)continue;
+    const ticker=action.instrument?.ticker;if(!ticker||action.instrument?.mappingStatus!=="verified")continue;
     if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);
     registeredByTicker.get(ticker).push(action);
   }
