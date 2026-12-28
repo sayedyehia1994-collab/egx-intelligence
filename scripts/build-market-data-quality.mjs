@@ -20,7 +20,7 @@ export function buildMarketDataQuality(index, documents, {
   for(const ticker of names){
     const doc=documents[ticker];
     if(!doc){totals.missingSeries++;tickers[ticker]={status:"blocked",technicalStatus:"blocked",tradeEligible:false,observationCount:0,reasons:["السلسلة التاريخية غير موجودة"]};totals.blocked++;continue;}
-    const arrays=["i","h","l","c","v"];
+    const arrays=["i","o","h","l","c","v"];
     const lengths=arrays.map(k=>Array.isArray(doc[k])?doc[k].length:0);
     const arrayLengthMismatch=new Set(lengths).size>1;
     const n=Math.min(...lengths);
@@ -29,22 +29,25 @@ export function buildMarketDataQuality(index, documents, {
     const invalidBarSamples=[];
     let previousIndex=-1;
     for(let j=0;j<n;j++){
-      const idx=doc.i[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
+      const idx=doc.i[j],open=doc.o[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previousIndex){duplicateOrOutOfOrder++;continue;}
       previousIndex=idx;
       const invalidReasons=[];
+      if(!finite(open))invalidReasons.push("open_not_finite");else if(open<=0)invalidReasons.push("open_not_positive");
       if(!finite(high))invalidReasons.push("high_not_finite");else if(high<=0)invalidReasons.push("high_not_positive");
       if(!finite(low))invalidReasons.push("low_not_finite");else if(low<=0)invalidReasons.push("low_not_positive");
       if(!finite(close))invalidReasons.push("close_not_finite");else if(close<=0)invalidReasons.push("close_not_positive");
       if(!finite(volume))invalidReasons.push("volume_not_finite");else if(volume<0)invalidReasons.push("volume_negative");
       if(finite(high)&&finite(low)&&high<low)invalidReasons.push("high_below_low");
+      if(finite(high)&&finite(open)&&high<open)invalidReasons.push("high_below_open");
       if(finite(high)&&finite(close)&&high<close)invalidReasons.push("high_below_close");
+      if(finite(low)&&finite(open)&&low>open)invalidReasons.push("low_above_open");
       if(finite(low)&&finite(close)&&low>close)invalidReasons.push("low_above_close");
       if(invalidReasons.length){
         invalidBars++;
         if(invalidBarSamples.length<20)invalidBarSamples.push({
           row:j,index:idx,date:dates[idx],
-          values:{high:high??null,low:low??null,close:close??null,volume:volume??null},
+          values:{open:open??null,high:high??null,low:low??null,close:close??null,volume:volume??null},
           reasons:invalidReasons
         });
         continue;
