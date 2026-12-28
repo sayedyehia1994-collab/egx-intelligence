@@ -106,6 +106,10 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     const series=buildEventSeries(priceSeries,benchmarkSeries);
     const eventPosition=series.dateToPosition.get(event.firstTradableSession);
     if(eventPosition===undefined){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:["first_tradable_session_not_in_price_series"],study:null});continue;}
+    if(!series.closes.has(event.firstTradableSession)){
+      eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",
+        blockingReasons:["first_tradable_session_missing_stock_close"],study:null});continue;
+    }
     const byDate=new Map(series.observations.map(row=>[row.date,row]));
     const estimationStart=Math.max(1,eventPosition-120);
     const estimationEnd=eventPosition-21;
