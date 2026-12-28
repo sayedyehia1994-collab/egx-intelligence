@@ -13,7 +13,7 @@ const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/fu
 
 const result=buildFundamentalAssessmentRegistry(sets,metrics);
 assert.equal(result.valid,true,result.errors.join(","));
-assert.deepEqual(committed,{schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},"committed fundamental assessment registry must rebuild exactly from admitted statements");
+assert.deepEqual(committed,{schema_version:1,generated_from:"admitted_issuer_statement_samples",records:result.records},"committed fundamental assessment registry must rebuild exactly from admitted statements");
 
 assert.deepEqual(Object.keys(result.records).sort(),["BONY","ETRS","FWRY","TMGH"]);
 for(const [ticker,record] of Object.entries(result.records)){
