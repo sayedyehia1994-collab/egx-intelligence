@@ -8,12 +8,12 @@ const ids=registry.sources.map(s=>s.id);
 assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
- assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review"].includes(source.automation_status),"unknown automation status must not be silently approved");
- assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication"].includes(source.storage_rights),"unexpected storage-rights state");
+ assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review", "bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
+ assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication", "no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms"].includes(source.storage_rights),"unexpected storage-rights state");
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
  else assert.equal(source.display_rights,"not_verified");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));
@@ -29,5 +29,5 @@ assert.equal(datacedar.display_rights,"raw_data_redistribution_prohibited");
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
 assert.ok(registry.invariants.includes("datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion"));
-assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_and_data_republication"));
+assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_and_data_republication"));\nconst egxMcp=registry.sources.find(s=>s.id==="egx_mcp_unofficial");\nassert.equal(egxMcp.automation_status,"bounded_research_only_terms_prohibit_bulk_copy");\nassert.ok(registry.invariants.includes("egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
