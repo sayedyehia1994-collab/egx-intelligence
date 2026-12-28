@@ -584,18 +584,6 @@
       "reason": "Research-only +/-20-session sensitivity window for extraordinary_general_meeting_failed_quorum; event study date is aligned to the next EGX session after the disclosed timing. No hard trading exclusion or causal claim."
     },
     {
-      "id": "DGTZ-mandatory-delisting-proceedings-2026",
-      "ticker": "DGTZ",
-      "from": "2026-12-09",
-      "to": "2026-12-27",
-      "classification": "inactive_market_mandatory_delisting_process",
-      "confidence": "official_egx_disclosure",
-      "reason": "The EGX disclosure states that DGTZ trading resumed from 2026-12-09 while the shares were traded in the inactive market and the issuer had been notified of mandatory delisting proceedings for failure to remedy listing violations. Do not mix this period with ordinary continuous-trading event or strategy samples.",
-      "source": "https://beta.egx.com.eg/ar/news/299264",
-      "primarySourceVerified": true,
-      "note": "This is a research-regime quarantine only; it does not rewrite prices or assert that every individual print is invalid."
-    },
-    {
       "id": "CIRA-cash-dividend-ex-date-2026-12-22-price-basis",
       "ticker": "CIRA",
       "from": "2026-12-22",
