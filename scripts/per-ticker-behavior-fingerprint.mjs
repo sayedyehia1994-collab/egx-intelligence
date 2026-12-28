@@ -53,21 +53,31 @@ export function detectTickerBehaviorEvents(bars, { lookbackBars = 252 } = {}) {
   };
   if (!Array.isArray(bars) || bars.length <= lookbackBars + 61) return events;
 
+  // Monotonic deque keeps the trailing-low feature O(n) across the full universe.
+  const lowDeque = [];
+  let dequeHead = 0;
+  for (let j = 0; j < lookbackBars; j++) {
+    while (lowDeque.length > dequeHead && bars[lowDeque.at(-1)].close >= bars[j].close) lowDeque.pop();
+    lowDeque.push(j);
+  }
   for (let i = lookbackBars; i + 61 < bars.length; i++) {
-    const prior = bars.slice(i - lookbackBars, i);
-    const priorCloses = prior.map(bar => bar.close);
+    while (dequeHead < lowDeque.length && lowDeque[dequeHead] < i - lookbackBars) dequeHead++;
+    const priorLow = bars[lowDeque[dequeHead]].close;
     const prior20 = bars.slice(i - 20, i);
     const close = bars[i].close;
-    const lowThreshold = quantile(priorCloses, 0.1);
     const prior20High = max(prior20.map(bar => bar.high));
     const prior20CloseHigh = max(prior20.map(bar => bar.close));
     const momentum20Pct = (close / bars[i - 20].close - 1) * 100;
 
-    if (finite(lowThreshold) && close <= lowThreshold) events.low_price_zone.push(i);
+    if (finite(priorLow) && close <= priorLow * 1.05) events.low_price_zone.push(i);
     if (momentum20Pct >= 8 && close <= prior20CloseHigh * 0.95) events.surge_then_pullback.push(i);
     if (finite(prior20High) && bars[i].high >= prior20High * 1.01 && close < prior20High) {
       events.failed_20bar_high_breakout.push(i);
     }
+
+    const nextIndex = i;
+    while (lowDeque.length > dequeHead && bars[lowDeque.at(-1)].close >= bars[nextIndex].close) lowDeque.pop();
+    lowDeque.push(nextIndex);
   }
   return events;
 }
@@ -228,7 +238,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
       lookbackBars,
       horizonsTickerTradedBars: horizons,
       eventDefinitions: {
-        low_price_zone: "signal close at or below the 10th percentile of the preceding 252 ticker-traded closes; current close is excluded from the threshold",
+        low_price_zone: "signal close within 5% of the minimum close across the preceding 252 ticker-traded bars; current close is excluded from the threshold",
         surge_then_pullback: "preceding 20-bar close-to-close momentum at least +8%, while signal close is at least 5% below the preceding 20-bar closing high",
         failed_20bar_high_breakout: "signal high at least 1% above the preceding 20-bar high, while signal close finishes below that prior high"
       },
