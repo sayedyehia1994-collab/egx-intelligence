@@ -4,6 +4,13 @@ const base = { id:"E1",issuerName:"Issuer",ticker:"TEST",type:"cash_dividend",an
 const ok = auditIssuerEventRegister({asOf:"2026-12-29",events:[base]});
 assert.equal(ok.ok,true);
 assert.equal(ok.summary.eventCount,1);
+assert.equal(ok.summary.missingByteVerifiedEvidence,1);
+assert.ok(ok.warnings.some(x=>x.includes("byte-level source verification record")));
+const verified = auditIssuerEventRegister({asOf:"2026-12-29",events:[{
+  ...base,
+  sourceVerification:{sourceId:"issuer_ir",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}
+}]});
+assert.equal(verified.summary.missingByteVerifiedEvidence,0);
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[base,base]}).ok,false);
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,studyDate:"2026-11-30"}]}).ok,false);
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryEvidenceUrl:"http://example.com"}]}).ok,false);
