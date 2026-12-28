@@ -34,7 +34,7 @@ assert.equal(report.tickers.GAP.technicalStatus,"blocked");
 assert.ok(report.tickers.GAP.maxGapSessionsRecent>5);
 assert.equal(report.tickers.INVALID.technicalStatus,"blocked");
 assert.equal(report.tickers.INVALID.invalidBars,1);
-assert.deepEqual(report.tickers.INVALID.invalidBarSamples[0].reasons,["high_below_low"]);
+assert.deepEqual(report.tickers.INVALID.invalidBarSamples[0].reasons,["high_below_low","high_below_close"]);
 assert.equal(report.tickers.INVALID.invalidBarSamples[0].date,dates[35]);
 assert.equal(report.tickers.NULL_OHLC.technicalStatus,"blocked");
 assert.equal(report.tickers.NULL_OHLC.invalidBarSamples[0].values.high,null);
