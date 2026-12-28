@@ -4,8 +4,8 @@ const d = JSON.parse(await readFile("data/reference/egx-margin-settlement-rules.
 assert.equal(d.schemaVersion, 1);
 assert.equal(d.asOf, "2026-12-28");
 assert.equal(d.status, "regulatory_contract_verified_operational_time_series_unavailable");
-const margin = d.sources.find((x) => x.id === "fra_margin_decision_76_2014_amended_2023");
-assert.equal(margin.decision, "76/2014");
+const margin = d.sources.find((x) => x.id === "fra_margin_decision_67_2014_amended_2023");
+assert.equal(margin.decision, "67/2014");
 assert.equal(margin.lastAmended, "2023-11-08");
 assert.equal(margin.rules.licensedProviderApprovalRequired, true);
 assert.equal(margin.rules.minimumClientCashOrCollateralPct.equities, 50);
