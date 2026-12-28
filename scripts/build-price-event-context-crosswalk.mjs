@@ -194,7 +194,7 @@ async function main() {
   ]);
   const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerEvents, exclusions);
   await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\\n");
+  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ outputPath, asof: report.asof, totals: report.totals, policy: report.policy }, null, 2));
 }
 
