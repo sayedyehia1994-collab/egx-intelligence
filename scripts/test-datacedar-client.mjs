@@ -12,6 +12,8 @@ const pages=[
 ];
 const result=await fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only",wait,fetchImpl:async(url,opts)=>{calls.push({url,opts});return {ok:true,status:200,text:async()=>JSON.stringify(pages.shift())};}});
 assert.equal(calls.length,2);
+assert.equal(calls[0].opts.redirect,"error","API-key requests must not follow redirects");
+assert.ok(calls[0].opts.signal,"API-key requests must have a bounded timeout signal");
 assert.match(calls[0].url,/adjustment=raw/);
 assert.match(calls[1].url,/cursor=page-2/);
 assert.equal(result.batches[0].barsBySymbol["egx:COMI"].length,2);
