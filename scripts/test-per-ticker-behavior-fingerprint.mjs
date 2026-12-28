@@ -188,9 +188,16 @@ for (const boundary of [
   assert.deepEqual(boundaryStudy.tickers[0].coverage.eligibleHorizonsTickerBars, boundary.eligible,
     `unexpected eligible horizons at ${boundary.bars} bars`);
   for (const horizon of [5, 20, 60]) {
-    const expected = boundary.eligible.includes(horizon) ? 1 : 0;
-    assert.equal(boundaryStudy.crossTickerSummary.low_price_zone[String(horizon)].eventObservations, expected,
-      `unexpected ${horizon}-bar event inclusion at ${boundary.bars} bars`);
+    const expectedEvents = boundary.eligible.includes(horizon) ? 1 : 0;
+    const lastObservableSignalIndex = boundary.bars - horizon - 2;
+    const expectedObservations = lastObservableSignalIndex < 252
+      ? 0
+      : Math.floor((lastObservableSignalIndex - 252) / (horizon + 2)) + 1;
+    const summary = boundaryStudy.crossTickerSummary.low_price_zone[String(horizon)];
+    assert.equal(summary.tickersWithEvents, expectedEvents,
+      `unexpected ${horizon}-bar ticker inclusion at ${boundary.bars} bars`);
+    assert.equal(summary.eventObservations, expectedObservations,
+      `unexpected ${horizon}-bar observation count at ${boundary.bars} bars`);
   }
 }
 assert.ok(!("signals" in report));
