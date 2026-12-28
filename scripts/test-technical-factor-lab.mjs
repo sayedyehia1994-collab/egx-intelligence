@@ -147,16 +147,20 @@ assert.equal(alignedResult.replicates,5000);
 assert.equal(alignedResult.uniquePermutationsByYear[2024],5000);
 assert.equal(alignedResult.observedSpreadPct,2);
 assert.ok(alignedResult.empiricalTwoSidedP<0.05);
+assert.ok(alignedResult.equalTailTwoSidedP<0.05);
+assert.ok(Number.isFinite(alignedResult.equalTailQValue)===false);
 const alignedRepeat=runTemporalBlockPermutation(permutationIndex,permutationColumns,"aligned",1,[2,4,6,8],{
   years:[2024],preflightResults:permutationPreflight.results.filter(x=>x.feature==="aligned"),replicates:5000,seed:12345
 });
 assert.equal(alignedRepeat.permutationPlanDigest,alignedResult.permutationPlanDigest);
 assert.equal(alignedRepeat.empiricalTwoSidedP,alignedResult.empiricalTwoSidedP);
+assert.equal(alignedRepeat.equalTailTwoSidedP,alignedResult.equalTailTwoSidedP);
 const orthogonalResult=runTemporalBlockPermutation(permutationIndex,permutationColumns,"orthogonal",1,[2,4,6,8],{
   years:[2024],preflightResults:permutationPreflight.results.filter(x=>x.feature==="orthogonal"),replicates:5000,seed:12345
 });
 assert.equal(orthogonalResult.available,true);
 assert.equal(orthogonalResult.observedSpreadPct,0);
 assert.equal(orthogonalResult.empiricalTwoSidedP,1);
+assert.equal(orthogonalResult.equalTailTwoSidedP,1);
 assert.equal(orthogonalResult.permutationPlanDigest,alignedResult.permutationPlanDigest);
 console.log("Multi-horizon technical factor lab contract PASS.");
