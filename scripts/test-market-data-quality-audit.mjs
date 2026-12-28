@@ -3,6 +3,8 @@ import { buildMarketDataQuality } from "./build-market-data-quality.mjs";
 
 const dates=Array.from({length:40},(_,i)=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10));
 const clean={i:[34,35,36,37,38,39],o:[98,105,102,110,101,120],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const nullOpen={i:[34,35,36,37,38,39],o:[100,null,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const missingOpen={i:[34,35,36,37,38,39],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
 const stale={i:[10,11,12,13,14,15],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
 const jump={i:[34,35,36,37,38,39],o:[100,101,102,103,125,130],h:[101,102,103,104,130,132],l:[99,100,101,102,120,125],c:[100,101,102,103,125,130],v:[1000,1100,1200,1300,1400,1500]};
 const gap={i:[34,35,36,37,38,39],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
@@ -13,18 +15,23 @@ const invalid={i:[34,35,36],o:[100,101,0],h:[101,99,100],l:[99,100,100],c:[100,1
 const nullOhlc={i:[34,35],o:[100,100],h:[101,null],l:[99,null],c:[100,100],v:[1000,1000]};
 const extraIndex={i:[34,35,36,37,38,39,40],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
 const shortClose={i:[34,35,36,37,38,39],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104],v:[1000,1100,1200,1300,1400,1500]};
-const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","HISTORICAL","STALE","JUMP","GAP","INVALID","NULL_OHLC","EXTRA_INDEX","SHORT_CLOSE","MISSING"]},{
- CLEAN:clean,HISTORICAL:historical,STALE:stale,JUMP:jump,GAP:gap,INVALID:invalid,NULL_OHLC:nullOhlc,EXTRA_INDEX:extraIndex,SHORT_CLOSE:shortClose,MISSING:null
+const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","NULL_OPEN","MISSING_OPEN","HISTORICAL","STALE","JUMP","GAP","INVALID","NULL_OHLC","EXTRA_INDEX","SHORT_CLOSE","MISSING"]},{
+ CLEAN:clean,NULL_OPEN:nullOpen,MISSING_OPEN:missingOpen,HISTORICAL:historical,STALE:stale,JUMP:jump,GAP:gap,INVALID:invalid,NULL_OHLC:nullOhlc,EXTRA_INDEX:extraIndex,SHORT_CLOSE:shortClose,MISSING:null
 });
-assert.equal(report.totals.tickerCount,10);
+assert.equal(report.totals.tickerCount,12);
 assert.equal(report.source.openFieldUsedForShapeValidation,true);
 assert.equal(report.source.openFieldUsedForRangeValidation,false);
 assert.match(report.source.openFieldSemantics,/previous_close_proxy/);
-assert.equal(report.totals.arrayLengthMismatches,2);
+assert.equal(report.totals.arrayLengthMismatches,3);
 assert.equal(report.tickers.CLEAN.technicalStatus,"pass");
 assert.equal(report.tickers.CLEAN.status,"pass","positive open proxies outside the daily range must not be treated as OHLC violations");
 assert.equal(report.tickers.CLEAN.invalidBars,0);
-assert.equal(report.totals.pass,1,"the pass counter must include clean tickers");
+assert.equal(report.tickers.NULL_OPEN.technicalStatus,"pass","null source opens are permitted");
+assert.equal(report.tickers.NULL_OPEN.invalidBars,0);
+assert.equal(report.tickers.MISSING_OPEN.technicalStatus,"blocked","missing open array must fail the series-shape gate");
+assert.equal(report.tickers.MISSING_OPEN.arrayLengthMismatch,true);
+assert.equal(report.tickers.MISSING_OPEN.arrayLengths.o,0);
+assert.equal(report.totals.pass,2,"clean and null-open tickers must pass the technical data-shape screen");
 assert.equal(report.totals.review,1,"only the ticker with a historical anomaly should be counted as review");
 assert.equal(report.tickers.HISTORICAL.technicalStatus,"pass");
 assert.equal(report.tickers.HISTORICAL.status,"review");
