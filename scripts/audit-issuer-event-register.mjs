@@ -5,6 +5,18 @@ const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(
   Number.isFinite(Date.parse(value + "T00:00:00Z")) &&
   new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 
+const hasByteVerifiedEvidence = event => {
+  const evidence = event?.sourceVerification;
+  return event?.primarySourceVerified !== false && evidence && evidence.algorithm === "sha256" &&
+    typeof evidence.sha256 === "string" && /^[a-f0-9]{64}$/i.test(evidence.sha256) &&
+    Number.isInteger(evidence.byteLength) && evidence.byteLength > 0 &&
+    typeof evidence.sourceId === "string" &&
+    evidence.sourceUrl === (event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl) &&
+    typeof evidence.publicationAt === "string" && Number.isFinite(Date.parse(evidence.publicationAt)) &&
+    typeof evidence.retrievedAt === "string" && Number.isFinite(Date.parse(evidence.retrievedAt)) &&
+    Date.parse(evidence.retrievedAt) >= Date.parse(evidence.publicationAt);
+};
+
 export function auditIssuerEventRegister(register) {
   const errors = [], warnings = [];
   if (!register || !Array.isArray(register.events)) return { ok: false, errors: ["events must be an array"], warnings, summary: null };
@@ -32,6 +44,7 @@ export function auditIssuerEventRegister(register) {
         if (url.protocol !== "https:") errors.push(label + ": evidence URL must use HTTPS");
       } catch { errors.push(label + ": evidence URL must be valid"); }
     }
+    if (!hasByteVerifiedEvidence(event)) warnings.push(label + ": original primary document lacks a valid byte-level source verification record; quarantine from clean event-study aggregates");
     if (!event.ticker) warnings.push(label + ": ticker/ canonical instrument mapping unavailable; exclude from ticker return calculations");
     if (/republished|market_news_service|market_data_provider/i.test(event.primaryEvidenceQuality || "")) {
       warnings.push(label + ": evidence is republished or mediated; require original primary document before production admission");
@@ -50,7 +63,8 @@ export function auditIssuerEventRegister(register) {
     summary: { eventCount: register.events.length, uniqueIds: ids.size, tickers: byTicker.size,
       republishedEvidence: warnings.filter(x => x.includes("republished or mediated")).length,
       unmappedEvents: warnings.filter(x => x.includes("mapping unavailable")).length,
-      pendingAdjustmentEvents: warnings.filter(x => x.includes("price basis pending")).length }
+      pendingAdjustmentEvents: warnings.filter(x => x.includes("price basis pending")).length,
+      missingByteVerifiedEvidence: warnings.filter(x => x.includes("lacks a valid byte-level source verification record")).length }
   };
 }
 
