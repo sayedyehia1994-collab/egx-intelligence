@@ -33,9 +33,14 @@ const sparseReport=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST
 assert.equal(sparseReport.events[0].status,"computed");
 assert.ok(sparseReport.events[0].windows.some(window=>window.window==="[0,+5]"&&window.status==="blocked_missing_aligned_return"));
 assert.ok(Number.isFinite(sparseReport.events[0].reactionProfile.realizedReturn0to5Pct));
-assert.equal(sparseReport.events[0].reactionProfile.postEventSessionsAvailable,18);
+assert.equal(sparseReport.events[0].reactionProfile.postEventSessionsAvailable,16);
 assert.equal(sparseReport.events[0].reactionProfile.maxFavorableExcursion20Pct,null);
 assert.equal(sparseReport.events[0].reactionProfile.postEventDailyVolatility20Pct,null);
+const noEventSessionBar={dates:stock.dates.filter((_,i)=>i!==160),
+  closes:stock.closes.filter((_,i)=>i!==160),volumes:stock.volumes.filter((_,i)=>i!==160)};
+const missingEventClose=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:noEventSessionBar},benchmarkSeries:market});
+assert.equal(missingEventClose.events[0].status,"blocked");
+assert.ok(missingEventClose.events[0].blockingReasons.includes("first_tradable_session_missing_stock_close"));
 const sparseEstimation={dates:stock.dates.filter((_,i)=>!(i>=40&&i<70)),
   closes:stock.closes.filter((_,i)=>!(i>=40&&i<70)),
   volumes:stock.volumes.filter((_,i)=>!(i>=40&&i<70))};
