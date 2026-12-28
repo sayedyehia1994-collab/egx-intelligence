@@ -5,6 +5,15 @@ const round = value => Number.isFinite(value) ? Number(value.toFixed(6)) : null;
 export function buildFinancialMetricsIndex(documentSets) {
  const records={};
  for(const documents of documentSets){
+  const auditGroups=new Map();
+  for(const [index,doc] of documents.entries()){
+   const status=doc.publication?.audit_status;
+   if(!["audited","reviewed"].includes(status))throw new Error("unaudited_statement_not_admitted:"+doc.instrument?.canonical_id+":"+status);
+   const key=[doc.instrument?.canonical_id,doc.period?.start,doc.period?.end,doc.period?.kind,doc.reporting_basis,doc.currency,doc.unit_scale].join("|");
+   if(!auditGroups.has(key))auditGroups.set(key,new Set());
+   auditGroups.get(key).add(status);
+  }
+  for(const [key,statuses] of auditGroups)if(statuses.size!==1)throw new Error("inconsistent_statement_audit_status:"+key+":"+[...statuses].sort().join(","));
   const result=buildFinancialMetrics(documents);
   if(!result.valid)throw new Error("financial_metrics_build_failed:"+result.errors.join(","));
   for(const group of result.groups){
