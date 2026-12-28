@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { auditIssuerEventRegister } from "./audit-issuer-event-register.mjs";
+const base = { id:"E1",issuerName:"Issuer",ticker:"TEST",type:"cash_dividend",announcementDate:"2026-12-01",studyDate:"2026-12-02",primaryEvidenceUrl:"https://beta.egx.com.eg/ar/news/1",primaryEvidenceQuality:"official_egx_disclosure" };
+const ok = auditIssuerEventRegister({asOf:"2026-12-29",events:[base]});
+assert.equal(ok.ok,true);
+assert.equal(ok.summary.eventCount,1);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[base,base]}).ok,false);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,studyDate:"2026-11-30"}]}).ok,false);
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryEvidenceUrl:"http://example.com"}]}).ok,false);
+const mediated = auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryEvidenceQuality:"exchange_disclosure_republished_by_market_news_service",ticker:null,announcementTiming:"unknown",adjustmentStatus:"price_basis_pending"}]});
+assert.equal(mediated.ok,true);
+assert.ok(mediated.warnings.some(x=>x.includes("republished or mediated")));
+assert.ok(mediated.warnings.some(x=>x.includes("mapping unavailable")));
+assert.ok(mediated.warnings.some(x=>x.includes("timing unknown")));
+assert.ok(mediated.warnings.some(x=>x.includes("price basis pending")));
+console.log("Issuer event register audit PASS: identity, dates, URLs, duplicate detection, and research quarantine warnings.");
