@@ -178,7 +178,24 @@ function summarizeArtifact(id, label, path, report) {
         highHighMinusLowLowAvgPct: pair.previouslyViewedHoldoutDiagnostic?.highHighMinusLowLowAvgPct ?? null
       }
     }));
-    summary.freshnessSensitivity = report.freshnessSensitivity ?? [];
+    summary.freshnessSensitivity = (report.freshnessSensitivity ?? []).map(item => ({
+      gate: item.gate,
+      sampleCounts: item.sampleCounts,
+      pairs: (item.pairs ?? []).map(pair => ({
+        factors: pair.factors,
+        validationEligible: pair.validationEligible,
+        validationSpreadForResearchOnly: pair.validationSpreadForResearchOnly,
+        validation: {
+          highHigh: pick(pair.validation?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          lowLow: pick(pair.validation?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"])
+        },
+        previouslyViewedHoldoutDiagnostic: {
+          highHigh: pick(pair.previouslyViewedHoldoutDiagnostic?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          lowLow: pick(pair.previouslyViewedHoldoutDiagnostic?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          highHighMinusLowLowAvgPct: pair.previouslyViewedHoldoutDiagnostic?.highHighMinusLowLowAvgPct ?? null
+        }
+      }))
+    }));
   }
   if (report.strategies !== undefined) summary.strategies = report.strategies;
   if (report.scenarios !== undefined) {
