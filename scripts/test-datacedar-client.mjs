@@ -34,6 +34,7 @@ assert.ok(waits.some(ms=>ms>=1000),"rate limit must be enforced between separate
 await assert.rejects(()=>fetchDailyBars({symbols:Array.from({length:10},(_,i)=>"egx:S"+i),start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only"}),/at most 9 symbols/);
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-01-01",end:"2026-12-31",apiKey:"fixture-only"}),/must not exceed 90 days/);
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-02-31",end:"2026-03-01",apiKey:"fixture-only"}),/real calendar dates/);
+await fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-01",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[{sid:"egx:COMI",ts_ms:"1796076000000",open:1,high:2,low:1,close:2,volume:10,adjustment:"raw"}]},pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"Africa/Cairo"}})})});
 const invalidCases=[
  {name:"wrong symbol",row:{sid:"egx:OTHER",ts_ms:"1798452000000",open:1,high:2,low:1,close:2,volume:10}},
  {name:"invalid OHLC",row:{sid:"egx:COMI",ts_ms:"1798452000000",open:1,high:1,low:1,close:2,volume:10}},
@@ -44,6 +45,7 @@ const invalidCases=[
 for(const item of invalidCases){
  await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[item.row]},pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"Africa/Cairo"}})})}),/bar validation/ ,item.name);
 }
-await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[]},pagination:{next_cursor:"loop"},meta:{}})})}),/repeated pagination cursor/);
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[]},pagination:{next_cursor:"loop"},meta:{timezone:"Africa/Cairo"}})})}),/repeated pagination cursor/);
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify({data:{"egx:COMI":[{sid:"egx:COMI",ts_ms:"1796076000000",open:1,high:2,low:1,close:2,volume:10}]},pagination:{next_cursor:null},meta:{timezone:"Not/A_Timezone"}})})}),/valid IANA timezone/);
 Date.now=originalNow;
 console.log("DataCedar adapter fixture PASS: rights/auth gates, bounded batches, raw OHLCV validation, cursor pagination, metadata, checksums and rate limit.");
