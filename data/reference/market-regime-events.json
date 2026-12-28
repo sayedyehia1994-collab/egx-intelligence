@@ -12,7 +12,7 @@
       "decision": "FRA Board Decision No. 155 of 2026",
       "scope": "Initial 80 eligible securities listed on EGX100; eligibility is a dated regime attribute, not a permanent security property.",
       "sourceUrl": "https://fra.gov.eg/en/fra_news/%D8%A8%D8%AD%D8%B6%D9%88%D8%B1-%D9%86%D8%A7%D8%A6%D8%A8-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D9%88%D9%88%D8%B2%D9%8A%D8%B1%D9%8A-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB/",
-      "eligibilitySourceUrl": "https://fra.gov.eg/en/fra_news/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF-80-%D9%88%D8%B1%D9%82%D8%A9-%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%85%D9%86-%D9%85%Dؤ%D8%B4%D8%B1-egx100-%D9%85%D8%B3%D9%85%D9%88%D8%AD-%D8%A8%D8%A5%D9%82%D8%B1%D8%A7/",
+      "eligibilitySourceUrl": "https://fra.gov.eg/en/fra_news/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF-80-%D9%88%D8%B1%D9%82%D8%A9-%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%85%D9%86-%D9%85%D8%A4%D8%B4%D8%B1-egx100-%D9%85%D8%B3%D9%85%D9%88%D8%AD-%D8%A8%D8%A5%D9%82%D8%B1%D8%A7/",
       "limits": {
         "maximumAggregateLendingPctOfFreeFloat": 40,
         "directContractAllocationPctOfFreeFloat": 5,
