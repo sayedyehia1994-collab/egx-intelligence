@@ -44,6 +44,7 @@ If a same-ticker research-exclusion event (excluding the current event's own lin
 
 - No p-values, confidence intervals, category rankings or predictive claims are produced.
 - Event-type aggregates are descriptive only. The current register is too small, selectively curated and concentrated in corporate actions for inferential claims.
+- Events explicitly marked `primarySourceVerified=false` remain visible for audit but are quarantined from clean event-type aggregates until the underlying primary EGX/FRA or issuer source is directly verified. A republished disclosure is not silently promoted to primary evidence.
 - A category should not be considered for inferential research until a preregistered, source-complete event sample covers multiple issuers and years, with event overlap, announcement timing, sector effects, liquidity and price-basis controls.
 - The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
 - The legacy universe is not certified point-in-time; survivorship and ticker-identity bias remain.
