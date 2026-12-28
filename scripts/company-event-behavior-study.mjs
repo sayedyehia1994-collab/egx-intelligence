@@ -23,6 +23,13 @@ function validIsin(value) {
   for(let i=expanded.length-1;i>=0;i--){let digit=Number(expanded[i]);if(doubleDigit){digit*=2;if(digit>9)digit-=9;}sum+=digit;doubleDigit=!doubleDigit;}
   return sum%10===0;
 }
+function cairoDisclosureClock(timestamp) {
+  const date=new Date(timestamp);
+  if(!Number.isFinite(date.getTime())) return null;
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return {date:`${values.year}-${values.month}-${values.day}`,minutes:Number(values.hour)*60+Number(values.minute)};
+}
 function logReturns(series) {
   const closes = new Map();
   for (let i=0;i<Math.min(series?.dates?.length||0,series?.closes?.length||0);i++) {
@@ -109,11 +116,12 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     if(!event.tickerMappingEvidenceUrl||!event.tickerMappingEvidenceUrl.startsWith("https://")) reasons.push("missing_ticker_mapping_evidence");
     if(!event.ticker) reasons.push("missing_ticker");
     if(timestampValid&&DATE_RE.test(event.firstTradableSession||"")){
-      const disclosureDate=event.announcementTimestamp.slice(0,10);
-      const disclosureMinutes=Number(event.announcementTimestamp.slice(11,13))*60+Number(event.announcementTimestamp.slice(14,16));
-      if(event.firstTradableSession<disclosureDate) reasons.push("first_tradable_session_precedes_public_disclosure");
-      else if(event.firstTradableSession===disclosureDate&&disclosureMinutes>=EGX_SESSION_CLOSE_MINUTES)
-        reasons.push("first_tradable_session_precedes_public_trading_session");
+      const disclosureClock=cairoDisclosureClock(event.announcementTimestamp);
+      if(disclosureClock){
+        if(event.firstTradableSession<disclosureClock.date) reasons.push("first_tradable_session_precedes_public_disclosure");
+        else if(event.firstTradableSession===disclosureClock.date&&disclosureClock.minutes>=EGX_SESSION_CLOSE_MINUTES)
+          reasons.push("first_tradable_session_precedes_public_trading_session");
+      }
     }
     const priceSeries=pricesByTicker[event.ticker];
     const basis=register.priceBasisByTicker?.[event.ticker]||"unknown";
