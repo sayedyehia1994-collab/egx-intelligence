@@ -15,14 +15,14 @@ A ticker passes only when its record includes:
 - `status: "validated"` and `qualityStatus: "pass"`;
 - `sourceBacked: true`, meaning the assessment is based on admitted issuer statements, not scanner-only ratios;
 - `canonicalInstrumentId` matching the separately verified ticker-master identity;
-- all three primary statement types (income statement, balance sheet and cash flow), an audited/reviewed status, and at least one HTTPS source URL;
+- all three primary statement types (income statement, balance sheet and cash flow), a consistent audited or independently reviewed status across every contributing statement, and at least one HTTPS source URL;
 - `publicationDate` and `periodEnd` in ISO date form, with `periodEnd <= publicationDate <= decision session`;
 - `reportingBasis` equal to `consolidated` or `standalone`, plus a supported annual/interim `periodKind`;
-- `currency: "EGP"`;
+- `currency` as a valid three-letter uppercase ISO currency code (for example, `EGP` or `USD`);
 - a positive integer `metricCount`;
 - an explicit empty `blockingFlags` array.
 
-Missing registry entries, post-decision disclosures, scanner-only data, unvalidated assessments, or unresolved blocking flags fail closed. The registry's `validated` status means the source-document bundle passed structural admission; it does not mean the financial assessment passed quality review.
+Mixed audited/reviewed/management statement bundles are rejected before metric calculation; every statement contributing to the metrics overlay must be admitted, and all statements in a bundle must carry the same assurance status. The dashboard labels audited and independently reviewed packages separately and never counts reviewed packages as audited. Missing registry entries, post-decision disclosures, scanner-only data, unvalidated assessments, or unresolved blocking flags fail closed. The registry's `validated` status means the source-document bundle passed structural admission; it does not mean the financial assessment passed quality review.
 
 ## Identity and current coverage
 
@@ -45,4 +45,4 @@ All are required for eligibility. A pass in one dimension cannot compensate for 
 
 ## Validation
 
-`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision and impossible publication dates, incomplete statement sets, identity mismatches, unaudited inputs, blocking accounting flags, and the fully passing integrated case. `scripts/test-fundamental-assessment-registry.mjs` verifies the four committed statement bundles, reproducible registry output, original source URLs, statement completeness, audit status, and review-only handling of unresolved quality flags. Existing long-only and no-short-selling policy remains unchanged.
+`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision and impossible publication dates, incomplete statement sets, identity mismatches, unaudited inputs, blocking accounting flags, and the fully passing integrated case. `scripts/test-fundamental-assessment-registry.mjs` verifies the four committed statement bundles, reproducible registry output, original source URLs, statement completeness, audit status, and review-only handling of unresolved quality flags. `scripts/test-financial-metrics-index.mjs` also rejects management-only and mixed-assurance statement bundles while preserving uniformly reviewed packages. Existing long-only and no-short-selling policy remains unchanged.
