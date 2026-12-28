@@ -93,7 +93,10 @@ function overlaps(start, end, event) {
 function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates) {
   const ticker = event?.ticker || event?.instrument?.ticker;
   const quarantines = (exclusions?.events || []).filter(candidate =>
-    candidate?.ticker === ticker && overlaps(start, end, candidate)
+    candidate?.ticker === ticker &&
+    candidate?.eventId !== event?.id &&
+    candidate?.id !== event?.id &&
+    overlaps(start, end, candidate)
   ).map(candidate => ({
     id: candidate.id || null,
     classification: candidate.classification || "unclassified",
