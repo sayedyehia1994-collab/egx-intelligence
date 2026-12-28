@@ -8,7 +8,9 @@ This change adds a mandatory fundamental-evidence gate to the existing research 
 
 ## Fundamental registry input
 
-The eighth argument to `EGXDecisionEngine.evaluate(...)` is a ticker-keyed registry. A ticker passes only when its record includes:
+The eighth argument to `EGXDecisionEngine.evaluate(...)` is loaded from `data/financial-statements/derived/fundamental-assessment-registry.json`. It is built reproducibly by `scripts/build-fundamental-assessment-registry.mjs` from the admitted issuer statement samples and the audited metrics index. The committed registry currently contains four source-backed FY2025 statement bundles: ETRS, TMGH, FWRY and BONY. All four are explicitly `qualityStatus: "review"` because unresolved quality/comparability flags remain; none is promoted to an approved fundamental assessment.
+
+A ticker passes only when its record includes:
 
 - `status: "validated"` and `qualityStatus: "pass"`;
 - `sourceBacked: true`, meaning the assessment is based on admitted issuer statements, not scanner-only ratios;
@@ -20,7 +22,11 @@ The eighth argument to `EGXDecisionEngine.evaluate(...)` is a ticker-keyed regis
 - a positive integer `metricCount`;
 - an explicit empty `blockingFlags` array.
 
-Missing registry entries, post-decision disclosures, scanner-only data, unvalidated assessments, or unresolved blocking flags fail closed.
+Missing registry entries, post-decision disclosures, scanner-only data, unvalidated assessments, or unresolved blocking flags fail closed. The registry's `validated` status means the source-document bundle passed structural admission; it does not mean the financial assessment passed quality review.
+
+## Identity and current coverage
+
+The current ticker master has 299 imported source symbols and zero verified canonical instrument IDs. The official EGX directory capture and exact Reuters-code/ISIN reconciliation are still prerequisites; the engine must not infer identity from issuer names. Consequently the four financial statement bundles are visible as coverage, but none can currently satisfy the investment decision gate. This is an intentional fail-closed state, not a missing-data workaround.
 
 ## Why this is a gate, not a weighted score
 
@@ -39,4 +45,4 @@ All are required for eligibility. A pass in one dimension cannot compensate for 
 
 ## Validation
 
-`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision and impossible publication dates, incomplete statement sets, identity mismatches, unaudited inputs, blocking accounting flags, and the fully passing integrated case. Existing long-only and no-short-selling policy remains unchanged.
+`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision and impossible publication dates, incomplete statement sets, identity mismatches, unaudited inputs, blocking accounting flags, and the fully passing integrated case. `scripts/test-fundamental-assessment-registry.mjs` verifies the four committed statement bundles, reproducible registry output, original source URLs, statement completeness, audit status, and review-only handling of unresolved quality flags. Existing long-only and no-short-selling policy remains unchanged.
