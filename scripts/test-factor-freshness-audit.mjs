@@ -63,7 +63,7 @@ assert.equal(matched.unmatchedFreshRows,2);
 assert.equal(matched.unmatchedStaleRows,1);
 assert.equal(matched.freshAvgReturnPct,4.5);
 assert.equal(matched.staleAvgReturnPct,1);
-assert.equal(matched.freshMinusStaleAvgReturnPct,3);
+assert.equal(matched.freshMinusStaleAvgReturnPct,3.5);
 assert.equal(matched.byCalendarDuration[0].calendarDays,7);
 assert.match(report.decision, /no BUY/i);
 console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, forward holding-duration diagnostics, frozen cutoffs, and no data deletion.");
