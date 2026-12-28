@@ -630,6 +630,32 @@
       "primarySourceVerified": false,
       "reason": "The EGX Listing Committee decision of 7 February 2021, reproduced by Mubasher, approved final delisting and removal of SUCE from the EGX database effective 8 February 2021. A separate EGX notice reproduced by Mubasher moved the shares from the unlisted-securities ownership-transfer mechanism to automated order acceptance for unlisted securities for three years from 3 August 2021. Subsequent chart bars therefore belong to a non-EGX trading regime and must not be treated as ordinary EGX continuous-trading performance.",
       "note": "Secondary reproductions of the EGX notices: final delisting https://www.mubasher.info/news/3759818/ and 1 August 2021 transfer to automated order acceptance https://www.mubasher.info/news/3835894/. Original EGX PDFs were not retrieved in this review; this is a research quarantine classification, not a price-adjustment event."
+    },
+    {
+      "id": "PACH-reported-final-delisting-2023",
+      "ticker": "PACH",
+      "from": "2023-11-17",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_listing_committee_decision_reproduced_by_secondary_source",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision",
+      "primarySourceVerified": false,
+      "reason": "The EGX Listing Committee decision of 15 November 2023, reproduced by Mubasher, approved final delisting of Paint & Chemicals Industries (Pachin). The notice states that company data would be removed from the EGX database by the end of 16 November 2023 and shares added to the unlisted-securities ownership-transfer (OTC) system from 19 November 2023. Subsequent chart bars belong to a non-EGX trading regime and must not be treated as ordinary EGX continuous-trading performance.",
+      "source": "https://www.mubasher.info/news/4215774/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market-/",
+      "note": "The original EGX Listing Committee PDF was not retrieved in this review; this is a secondary-source hard-regime quarantine classification, not a price-adjustment event."
+    },
+    {
+      "id": "WATP-reported-final-delisting-2020",
+      "ticker": "WATP",
+      "from": "2020-12-03",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_listing_committee_decision_reproduced_by_secondary_source",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision",
+      "primarySourceVerified": false,
+      "reason": "The EGX Listing Committee decision of 2 December 2020, reproduced by Mubasher, approved final delisting of Modern Waterproofing (Bitumode) and removal of the company's data from the EGX database at the end of that trading session, with shares transferred to the unlisted-securities ownership-transfer system. Subsequent chart bars belong to a non-EGX trading regime and must not be treated as ordinary EGX continuous-trading performance.",
+      "source": "https://www.mubasher.info/news/eg/now/announcements/1277216/",
+      "note": "The original EGX Listing Committee PDF was not retrieved in this review; Sika's 2020 acquisition announcement is corroborating company-side context only and is not used as the delisting decision. This is a research quarantine classification, not a price-adjustment event."
     }
   ]
 }
