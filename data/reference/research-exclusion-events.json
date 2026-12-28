@@ -344,6 +344,34 @@
       "source": "https://securitization.efghermes.com/en/media/news/Valu1H25",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exchange-session window around Valu's first listed-company earnings release; soft event-path sensitivity only."
+    },
+    {
+      "id": "FWRY-1H25-earnings-release-2025-08-14-study-window",
+      "ticker": "FWRY",
+      "from": "2025-07-16",
+      "to": "2025-09-14",
+      "classification": "issuer_event_study_window",
+      "eventId": "FWRY-1H25-earnings-release-2025-08-14",
+      "eventType": "earnings_release",
+      "eventDate": "2025-08-14",
+      "confidence": "issuer_official_earnings_release",
+      "source": "https://www.fawry.com/wp-content/uploads/2025/08/Fawry-ER-2Q25-E-final.pdf#page=6",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session window around the issuer earnings release; soft event-path sensitivity only, not an earnings-surprise or production exclusion."
+    },
+    {
+      "id": "HRHO-2Q25-earnings-release-2025-08-14-study-window",
+      "ticker": "HRHO",
+      "from": "2025-07-16",
+      "to": "2025-09-14",
+      "classification": "issuer_event_study_window",
+      "eventId": "HRHO-2Q25-earnings-release-2025-08-14",
+      "eventType": "earnings_release",
+      "eventDate": "2025-08-14",
+      "confidence": "issuer_official_earnings_release",
+      "source": "https://beta1.efghermes.com/uploads/EFG_Holding_2_Q25_Earnings_Release_e3ed22b8e7.pdf#page=1",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session window around the issuer earnings release; soft event-path sensitivity only, not an earnings-surprise or production exclusion."
     }
   ]
 }
