@@ -18,6 +18,25 @@ assert.equal(new Set(manifest.families.map(x=>x.id)).size,manifest.families.leng
 assert.ok(manifest.families.every(x=>["existing","partial","gap"].includes(x.status)));
 assert.ok(manifest.families.every(x=>x.requiredTests?.length>=2&&x.primarySources?.length>=1));
 for(const id of ["capital-reductions","investor-flows","derivatives","short-selling","macro"]) assert.ok(manifest.families.some(x=>x.id===id),`missing EGX behavior family: ${id}`);
+
+const debtFunds=manifest.families.find(x=>x.id==="debt-funds");
+const debtFundAudit=JSON.parse(await readFile("data/reference/egx-debt-fund-source-audit.json","utf8"));
+assert.equal(debtFunds.status,"gap","selected fund NAV snapshots do not close listed debt, GDR and carbon coverage");
+assert.equal(debtFunds.evidence.pullRequest,77);
+assert.equal(debtFunds.evidence.headCommit,"f6dd4c855b4655559359754cf6dc43ace50be34a");
+assert.equal(debtFunds.evidence.workflowRun,52316212937);
+assert.equal(debtFunds.evidence.workflowConclusion,"success");
+assert.equal(debtFunds.evidence.sourceCount,7);
+assert.equal(debtFunds.evidence.reportedFunds,187);
+assert.equal(debtFunds.evidence.reportedTotalNavEgpBn,410.6);
+assert.equal(debtFunds.evidence.moneyMarketNavEgpBn,276.5);
+assert.deepEqual(debtFunds.evidence.publicSnapshotProviders,["PFI Asset Management","EFG Finance","CI Capital"]);
+assert.equal(debtFundAudit.status,"partial_fund_registry_and_nav_reporting_contract_public_snapshots_history_and_debt_market_series_unverified");
+assert.equal(debtFundAudit.findings.fraAggregateReport.reportedFunds,187);
+assert.equal(debtFundAudit.findings.publicNavSnapshots.examples.length,3);
+assert.ok(debtFundAudit.engineControls.some(x=>x.includes("Never ingest fund NAV as EGX equity OHLCV")));
+assert.ok(debtFunds.evidence.limitations.includes("No complete point-in-time fund universe"));
+
 const falsification=manifest.families.find(x=>x.id==="falsification");
 assert.equal(falsification.status,"partial","date-shift placebo evidence must not imply full falsification coverage");
 assert.equal(falsification.evidence.pullRequest,70);
