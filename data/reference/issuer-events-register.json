@@ -21,7 +21,9 @@
         "announcedValueUsdMillions": 145,
         "approvalStatus": "preliminary_approval"
       },
-      "notes": "EGX-hosted issuer disclosure reports preliminary approval for Raya Data Centers to acquire 100% of GPX Egypt for USD 145 million. This is a preliminary transaction announcement, not evidence of closing."
+      "notes": "EGX-hosted issuer disclosure reports preliminary approval for Raya Data Centers to acquire 100% of GPX Egypt for USD 145 million. This is a preliminary transaction announcement, not evidence of closing.",
+      "primaryPagePublishedAt": "2026-11-29T11:53:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     },
     {
       "id": "EFIH-Tamweely-acquisition-share-issuance-2026-12-14",
@@ -41,7 +43,9 @@
         "exchangeRatioEFinanceSharesPerTamweelyShare": 65,
         "newShareListingDate": "2026-12-14"
       },
-      "notes": "EGX disclosure dated 2026-12-13 states that eFinance's capital increase was in consideration for the indirect acquisition of 99.32% of Tamweely through a subsidiary; new shares were added from the beginning of the 2026-12-14 session."
+      "notes": "EGX disclosure dated 2026-12-13 states that eFinance's capital increase was in consideration for the indirect acquisition of 99.32% of Tamweely through a subsidiary; new shares were added from the beginning of the 2026-12-14 session.",
+      "primaryPagePublishedAt": "2026-12-13T16:01:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     },
     {
       "id": "DGTZ-mandatory-delisting-proceedings-notice-2026-12-09",
@@ -60,7 +64,9 @@
         "proceeding": "mandatory_delisting_process",
         "tradingRegime": "inactive_market"
       },
-      "notes": "EGX states that trading resumed from 2026-12-09 while the company was notified of mandatory delisting proceedings for failure to remedy listing violations; the disclosure says the shares trade in the inactive market. This event must not be mixed with ordinary continuous-trading samples."
+      "notes": "EGX states that trading resumed from 2026-12-09 while the company was notified of mandatory delisting proceedings for failure to remedy listing violations; the disclosure says the shares trade in the inactive market. This event must not be mixed with ordinary continuous-trading samples.",
+      "primaryPagePublishedAt": "2026-12-08T15:59:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     },
     {
       "id": "MLIC-ipo-trading-debut-2026-12-03",
@@ -88,7 +94,9 @@
         "type": "final_ipo_offer_price",
         "sourceUrl": "https://beta.egx.com.eg/en/news/299076",
         "sourceQuality": "official_egx_disclosure"
-      }
+      },
+      "primaryPagePublishedAt": "2026-12-03T15:48:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     },
     {
       "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
@@ -627,7 +635,9 @@
         "interimResponsibleExecutive": "Salama Sultan Mustafa Sultan",
         "interimRole": "Managing Director for Finance and Administration assigned to oversee CEO duties"
       },
-      "notes": "EGX published the resignation and interim management assignment after the 2 December session. The study date is the next EGX session, 3 December. This is a management/governance event; the disclosure does not quantify financial impact."
+      "notes": "EGX published the resignation and interim management assignment after the 2 December session. The study date is the next EGX session, 3 December. This is a management/governance event; the disclosure does not quantify financial impact.",
+      "primaryPagePublishedAt": "2026-12-02T18:43:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     },
     {
       "id": "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21",
@@ -690,7 +700,9 @@
         "paymentDate": "2026-12-24"
       },
       "relatedCorporateActionId": "EGX-2026-12-CIRA-cash-dividend",
-      "notes": "The EGX disclosure published at 12:37 PM on 9 December announces coupon 30 of EGP 0.5353554899 per share, with entitlement through 21 December, price-limit movement from 22 December and payment on 24 December. Daily bars cannot isolate the intraday response. The separate 22 December ex-dividend price event is registered and quarantined from this announcement window; no price adjustment is applied."
+      "notes": "The EGX disclosure published at 12:37 PM on 9 December announces coupon 30 of EGP 0.5353554899 per share, with entitlement through 21 December, price-limit movement from 22 December and payment on 24 December. Daily bars cannot isolate the intraday response. The separate 22 December ex-dividend price event is registered and quarantined from this announcement window; no price adjustment is applied.",
+      "primaryPagePublishedAt": "2026-12-09T12:37:00+02:00",
+      "primaryPageTimestampBasis": "EGX_page_display_local_time"
     }
   ]
 }
