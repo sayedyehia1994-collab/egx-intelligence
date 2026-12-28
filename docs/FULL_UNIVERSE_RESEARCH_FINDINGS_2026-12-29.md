@@ -80,6 +80,43 @@ whose last date is 2026-12-27:
 available and matched. The archive's 2026-12-27 data cannot certify a 2026-12-28 screener
 snapshot.
 
+
+## Capital-constrained portfolio simulation sensitivity
+
+The central portfolio simulation is long-only, unlevered, and uses a hypothetical EGP 1,000,000
+starting capital, up to 10 positions, 10% target slots, next available traded-bar close entries,
+and five subsequent ticker-traded bars for exits. It does not include dividends or a verified
+EGX total-return benchmark.
+
+On the 2023 validation year, the baseline at 25 basis points per side reports +19.5576% return,
+-22.267% maximum drawdown, and 1.1218 profit factor. But the same run changes materially under
+data-quality sensitivities:
+- Excluding extreme-move windows: -2.6150% return and 0.9824 profit factor.
+- Excluding both stale paths and extreme-move windows: +0.3316% return and 1.0022 profit factor.
+- At 50 basis points per side, the baseline is -4.4640%; excluding extreme windows is -22.0078%.
+
+The 2024–2026 diagnostic return is not an independent holdout and is unusually sensitive to
+large individual ticker moves. At 25 basis points, its baseline is +139.2470%, but the
+extreme-window exclusion variant is +37.8906%; at 50 basis points, the combined stale-plus-
+extreme exclusion variant is -32.2087%. These are sensitivity results, not evidence of
+reproducible forward performance.
+
+## Central research orchestrator
+
+The central bundle loaded all 15 required research artifacts and completed with
+`complete_research_bundle_not_strategy_approval`. Its explicit decision fields are:
+- production eligible: false;
+- BUY signals authorized: false;
+- short selling authorized: false;
+- leverage authorized: false;
+- automation authorized: false;
+- untouched holdout available: false.
+
+The orchestrator repeats the unresolved blockers: corporate-action adjustment readiness is zero,
+same-session technical parity is unavailable, ticker membership is not point-in-time, and
+market-data rights are not certified. The bundle's completeness means all configured reports
+were assembled; it does not mean the platform is production-ready.
+
 ## Overall operating gate
 
 Keep all outputs in research-only mode. Do not promote factor rankings, interaction rankings,
