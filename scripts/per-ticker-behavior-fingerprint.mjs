@@ -42,7 +42,7 @@ function overlaps(start, end, event) {
 function eventWindowsForTicker(exclusions, ticker) {
   return (exclusions?.events || [])
     .filter(event => event?.ticker === ticker && typeof event.from === "string" && typeof event.to === "string")
-    .map(event => ({ ...event, hard: event.classification === "reported_final_delisting" }));
+    .map(event => ({ ...event, hard: ["reported_final_delisting", "inactive_market_mandatory_delisting_process"].includes(event.classification) }));
 }
 
 export function detectTickerBehaviorEvents(bars, { lookbackBars = 252 } = {}) {
