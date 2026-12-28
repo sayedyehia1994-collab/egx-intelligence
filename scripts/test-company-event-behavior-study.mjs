@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { buildCompanyEventBehaviorStudy } from "./company-event-behavior-study.mjs";
 
 const sourceRegister = JSON.parse(await readFile("data/reference/company-event-register.json", "utf8"));
-assert.equal(sourceRegister.events.length, 6);
+assert.equal(sourceRegister.events.length, 7);
 const sourceById = new Map(sourceRegister.events.map(event => [event.id, event]));
 for (const [id, ticker, timestamp, firstSession] of [
   ["TMGH-ICON-Sovereign-Fund-partnership-2026-12-03", "TMGH", "2026-12-02T22:05:00+02:00", "2026-12-03"],
@@ -25,6 +25,14 @@ assert.equal(sourceById.get("TMGH-ICON-Sovereign-Fund-partnership-2026-12-03").p
 assert.equal(sourceById.get("MILS-CEO-resignation-2026-12-03").primarySourceVerified, true);
 assert.equal(sourceById.get("ORHD-Makadi-Heights-loan-facility-2026-12-21").primarySourceVerified, false);
 assert.equal(sourceById.get("GPIM-EGM-failed-quorum-2026-12-21").primarySourceVerified, false);
+const ciraDividend = sourceById.get("CIRA-cash-dividend-announcement-2026-12-09");
+assert.ok(ciraDividend);
+assert.equal(ciraDividend.ticker, "CIRA");
+assert.equal(ciraDividend.category, "cash_dividend_announcement");
+assert.equal(ciraDividend.announcementTimestamp, "2026-12-09T12:37:00+02:00");
+assert.equal(ciraDividend.firstTradableSession, "2026-12-09");
+assert.equal(ciraDividend.primarySourceVerified, true);
+assert.equal(sourceRegister.priceBasisByTicker.CIRA, "unknown");
 const dates=[];
 let close=100;
 for(let i=0;i<220;i++){
