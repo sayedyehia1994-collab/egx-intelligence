@@ -191,6 +191,20 @@
       "source": "https://sidpec.com/PDFHandler.ashx?FileID=6524#page=1",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exact EGX exchange-session event window; soft event-path sensitivity only. This is not a production exclusion, a price adjustment or a causal claim."
+    },
+    {
+      "id": "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19-study-window",
+      "ticker": "VALU",
+      "from": "2026-03-15",
+      "to": "2026-05-18",
+      "classification": "issuer_event_study_window",
+      "eventId": "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19",
+      "eventType": "accelerated_bookbuild_secondary_share_sale",
+      "eventDate": "2026-04-19",
+      "confidence": "parent_company_official_transaction_announcement",
+      "source": "https://efgholding.com/en/media/news/ValuABB",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exact EGX exchange-session window around Valu's secondary share placement announcement; soft sensitivity only, not a production exclusion or causal claim."
     }
   ]
 }
