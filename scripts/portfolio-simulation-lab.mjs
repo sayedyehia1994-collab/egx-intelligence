@@ -119,10 +119,11 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    excludeStaleAndExtreme:audited.filter(s=>!stale.includes(s)&&!extreme.includes(s))},
   samples,diagnosticBreakdown};
 }
+const eventMatchesTicker=(event,ticker)=>event.ticker===ticker||(Array.isArray(event.dataTickers)&&event.dataTickers.includes(ticker));
 export function excludeResearchQuarantine(signals,events=[]){
  const quarantined=[],kept=[];
  for(const signal of signals){
-  const hit=events.filter(event=>event.ticker===signal.ticker&&
+  const hit=events.filter(event=>eventMatchesTicker(event,signal.ticker)&&
    signal.path.some(bar=>bar.date>=event.from&&bar.date<=event.to));
   if(hit.length)quarantined.push({ticker:signal.ticker,entryDate:signal.entryDate,exitDate:signal.exitDate,eventIds:hit.map(x=>x.id)});
   else kept.push(signal);
@@ -133,8 +134,11 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
  const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
  const cutoffByTicker=new Map();
  for(const event of delistingEvents){
-  const current=cutoffByTicker.get(event.ticker);
-  if(!current||event.from<current.from)cutoffByTicker.set(event.ticker,event);
+  const dataTickers=[event.ticker,...(Array.isArray(event.dataTickers)?event.dataTickers:[])];
+  for(const ticker of new Set(dataTickers)){
+   const current=cutoffByTicker.get(ticker);
+   if(!current||event.from<current.from)cutoffByTicker.set(ticker,event);
+  }
  }
  const filteredDocuments={...documents},excludedBarsByTicker={};
  let excludedBars=0;
@@ -158,7 +162,11 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
    firstRemovedDate:removed.find(x=>x.date)?.date||null,lastRemovedDate:removed.filter(x=>x.date).at(-1)?.date||null,
    lastRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null})).filter(x=>keepPositions.has(x.i)).at(-1)?.date||null};
  }
- return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
+ const unmatchedEvents=delistingEvents.filter(event=>{
+  const targets=[event.ticker,...(Array.isArray(event.dataTickers)?event.dataTickers:[])];
+  return !targets.some(ticker=>documents[ticker]&&Array.isArray(documents[ticker].i));
+ }).map(event=>({id:event.id,ticker:event.ticker,dataTickers:Array.isArray(event.dataTickers)?event.dataTickers:[]}));
+ return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker,unmatchedEvents};
 }
 export function applyListingStatusExclusions(variants,events=[]){
  const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
@@ -287,7 +295,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
-  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
+  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,unmatchedEvents:listingData.unmatchedEvents,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:listingData.unmatchedEvents.length?"reported_final_delistings_applied_with_unmatched_events_review_required":"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",

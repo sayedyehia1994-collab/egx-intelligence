@@ -124,9 +124,20 @@ console.log("Portfolio simulation lab PASS: capital accounting, costs, position 
 
 const mkitIndex={dates:["2026-08-12","2026-08-13","2026-08-14"]};
 const mkitDoc={i:[0,1,2],o:[20,21,22],h:[21,22,23],l:[19,20,21],c:[20,21,22],v:[100,200,300]};
-const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
- {id:"MKIT-delist",ticker:"MKIT",from:"2026-08-13",classification:"reported_final_delisting"}
-]);
-assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
+const mkitEvents=[
+ {id:"MKIT-delist",ticker:"MKIT",dataTickers:["EGS659O1C015"],from:"2026-08-13",to:"2026-12-24",classification:"reported_final_delisting"}
+];
+const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{"EGS659O1C015":mkitDoc},mkitEvents);
+assert.deepEqual(mkitFiltered.documents["EGS659O1C015"].i,[0],"MKIT archived ISIN-keyed bars from the first post-delisting EGX session must be excluded");
 assert.equal(mkitFiltered.excludedBars,2);
+assert.equal(mkitFiltered.excludedBarsByTicker["EGS659O1C015"].effectiveDate,"2026-08-13");
 assert.equal(mkitDoc.i.length,3,"MKIT raw source history must remain immutable");
+const mkitSignal={ticker:"EGS659O1C015",entryDate:"2026-08-13",exitDate:"2026-08-14",path:[{date:"2026-08-13"},{date:"2026-08-14"}]};
+const mkitQuarantine=excludeResearchQuarantine([mkitSignal],mkitEvents);
+assert.equal(mkitQuarantine.excludedCount,1,"delisting quarantine must match the explicit data ticker alias");
+assert.equal(mkitQuarantine.quarantined[0].eventIds[0],"MKIT-delist");
+assert.equal(mkitFiltered.unmatchedEvents.length,0,"an explicit ISIN alias must count as a matched delisting event");
+const unmatchedDelisting=filterDocumentsAfterDelisting(mkitIndex,{AAA:mkitDoc},[
+ {id:"unmatched-delist",ticker:"MISSING_SERIES",from:"2026-08-13",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(unmatchedDelisting.unmatchedEvents,[{id:"unmatched-delist",ticker:"MISSING_SERIES",dataTickers:[]}],"unmatched delisting events must be surfaced rather than silently ignored");

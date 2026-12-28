@@ -102,6 +102,7 @@
     {
       "id": "MKIT-reported-final-mandatory-delisting-2026",
       "ticker": "MKIT",
+      "dataTickers": ["EGS659O1C015"],
       "from": "2026-08-13",
       "to": "2026-12-24",
       "classification": "reported_final_delisting",
