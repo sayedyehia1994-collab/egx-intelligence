@@ -23,11 +23,23 @@ const ledger = {
       previousDate: "2026-01-10", date: "2026-01-11",
       flags: ["extreme_close_move"], absoluteCloseMovePct: 75,
       corporateActionStatus: "unverified"
-    }
-    , {
+    },
+    {
       id: "DDD:2026-01-07:2026-01-08", ticker: "DDD",
       previousDate: "2026-01-07", date: "2026-01-08",
       flags: ["large_session_gap"], absoluteCloseMovePct: 125,
+      corporateActionStatus: "unverified"
+    },
+    {
+      id: "EEE:2026-01-07:2026-01-08", ticker: "EEE",
+      previousDate: "2026-01-07", date: "2026-01-08",
+      flags: ["large_session_gap"], absoluteCloseMovePct: 95,
+      corporateActionStatus: "unverified"
+    },
+    {
+      id: "FFF:2026-01-07:2026-01-08", ticker: "FFF",
+      previousDate: "2026-01-07", date: "2026-01-08",
+      flags: ["large_session_gap"], absoluteCloseMovePct: 85,
       corporateActionStatus: "unverified"
     }
   ]
@@ -82,23 +94,40 @@ const exclusions = {
     to: "2026-12-31",
     classification: "reported_final_delisting",
     source: "https://example.invalid/delisting"
+  }, {
+    id: "EEE-inactive-market-delisting",
+    ticker: "EEE",
+    from: "2026-01-08",
+    to: "2026-01-31",
+    classification: "inactive_market_mandatory_delisting_process",
+    source: "https://example.invalid/inactive-market"
+  }, {
+    id: "FFF-special-trading-mechanism",
+    ticker: "FFF",
+    from: "2026-01-08",
+    to: "2026-01-31",
+    classification: "special_trading_mechanism_review",
+    source: "https://example.invalid/special-regime"
   }]
 };
 
 const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerEvents, exclusions);
 assert.equal(report.status, "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence");
-assert.equal(report.totals.priceTransitions, 4);
+assert.equal(report.totals.priceTransitions, 6);
 assert.equal(report.totals.transitionsWithContext, 2);
-assert.equal(report.totals.transitionsWithPersistentQuarantine, 1);
-assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 3);
+assert.equal(report.totals.transitionsWithPersistentQuarantine, 3);
+assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 5);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 1);
 assert.equal(report.totals.corporateActionEffectiveDateMatches, 1);
 assert.equal(report.totals.issuerEventDateMatches, 1);
-assert.equal(report.totals.exclusionWindowOverlaps, 2);
+assert.equal(report.totals.exclusionWindowOverlaps, 4);
 assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
 assert.equal(report.totals.persistentDelistingQuarantineOverlaps, 1);
+assert.equal(report.totals.inactiveMarketQuarantineOverlaps, 1);
+assert.equal(report.totals.specialTradingRegimeQuarantineOverlaps, 1);
+assert.equal(report.totals.hardRegimeQuarantineOverlaps, 3);
 assert.equal(report.totals.totalContextLinks, 3);
-assert.equal(report.totals.totalQuarantineLinks, 1);
+assert.equal(report.totals.totalQuarantineLinks, 3);
 
 const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
@@ -127,6 +156,15 @@ assert.equal(ddd.quarantineOverlaps[0].relation,
 assert.equal(report.unmatchedPriority.some(row => row.ticker === "DDD"), false,
   "persistently quarantined observations must not be prioritized as unexplained events");
 assert.equal(report.policy.persistentDelistingQuarantineIsNotEventContext, true);
+const eee = report.events.find(row => row.ticker === "EEE");
+assert.equal(eee.contextMatchCount, 0);
+assert.equal(eee.quarantineOverlapCount, 1);
+assert.equal(eee.quarantineOverlaps[0].relation, "inactive_market_delisting_regime_overlap_not_event_context");
+const fff = report.events.find(row => row.ticker === "FFF");
+assert.equal(fff.contextMatchCount, 0);
+assert.equal(fff.quarantineOverlapCount, 1);
+assert.equal(fff.quarantineOverlaps[0].relation, "special_trading_mechanism_regime_overlap_not_event_context");
+
 assert.equal(report.policy.eventMatchDoesNotProvePriceCause, true);
 assert.equal(report.policy.noAutomaticPriceAdjustment, true);
 assert.equal(report.policy.noPerformanceAdmission, true);
