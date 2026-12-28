@@ -179,6 +179,13 @@ assert.ok(overlappingEvent.confounders.some(item => item.classification === "ove
 assert.equal(quarantined.confounders.some(item => item.id === "AAA-board-change-duplicate-window"), false);
 assert.equal(quarantined.confounders.filter(item => item.id === "AAA-board-change-overlap").length, 1);
 
+const unverifiedSourceReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [{ ...register.events[1], primarySourceVerified: false, primaryEvidenceQuality: "republished_exchange_disclosure_not_directly_verified" }]
+});
+assert.equal(unverifiedSourceReport.events[0].status, "quarantined_confounded_window");
+assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_not_directly_verified"));
+assert.equal(unverifiedSourceReport.aggregates.length, 0);
+
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
