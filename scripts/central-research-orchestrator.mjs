@@ -3,7 +3,14 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REQUIRED_ARTIFACTS = [
+  ["technicalEngineAudit", "technical-engine-audit", "/tmp/egx-technical-engine-audit.json"],
   ["technicalFactors", "technical-factor-lab", "/tmp/egx-technical-factor-lab.json"],
+  ["technicalParity", "technical-parity-audit", "/tmp/egx-technical-parity-audit.json"],
+  ["overlappingMarketData", "overlapping-market-data-audit", "/tmp/overlap-data-audit.json"],
+  ["corporateActions", "corporate-actions-audit", "/tmp/egx-corporate-actions-audit.json"],
+  ["corporateActionPriceWindows", "corporate-action-price-windows", "/tmp/corporate-action-price-windows.json"],
+  ["priceDiscontinuity", "price-discontinuity-audit", "/tmp/egx-price-discontinuity-audit.json"],
+  ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
@@ -37,7 +44,24 @@ function summarizeArtifact(id, label, path, report) {
   }
   if (report.decision !== undefined) summary.decision = report.decision;
   if (report.asof !== undefined) summary.asof = report.asof;
+  if (report.asOf !== undefined) summary.asOf = report.asOf;
+  if (report.schema_version !== undefined) summary.schemaVersion = report.schema_version;
   if (report.global !== undefined) summary.global = report.global;
+  if (report.policy !== undefined) summary.policy = report.policy;
+  if (report.metricTickerCoverage !== undefined) summary.metricTickerCoverage = report.metricTickerCoverage;
+  if (report.metricStats !== undefined) summary.metricStats = report.metricStats;
+  if (report.coverage !== undefined) summary.coverage = report.coverage;
+  if (report.comparisonPolicy !== undefined) summary.comparisonPolicy = report.comparisonPolicy;
+  if (report.fieldParity !== undefined) summary.fieldParity = report.fieldParity;
+  if (report.openFieldDiagnostics !== undefined) summary.openFieldDiagnostics = report.openFieldDiagnostics;
+  if (report.parityPass !== undefined) summary.parityPass = report.parityPass;
+  if (report.longHistoryCohort !== undefined) {
+    summary.longHistoryCohort = {
+      policy: report.longHistoryCohort.policy,
+      counts: report.longHistoryCohort.counts,
+      metricStats: report.longHistoryCohort.metricStats
+    };
+  }
   if (report.totals !== undefined) summary.totals = report.totals;
   if (report.thresholds !== undefined) summary.thresholds = report.thresholds;
   if (report.source !== undefined) summary.source = report.source;
@@ -69,6 +93,43 @@ function summarizeArtifact(id, label, path, report) {
   if (report.listingStatusAudit !== undefined) summary.listingStatusAudit = pick(report.listingStatusAudit, ["events", "excludedBars", "excludedSignals", "status"]);
   if (report.flaggedEventWindowSensitivity !== undefined) summary.flaggedEventWindowSensitivity = pick(report.flaggedEventWindowSensitivity, ["events", "excludedSignals", "status"]);
   if (report.crossTickerSummary !== undefined) summary.crossTickerSummary = report.crossTickerSummary;
+  if (report.eventsByType !== undefined) summary.eventsByType = report.eventsByType;
+  if (report.errors !== undefined) summary.errors = report.errors;
+  if (report.aggregates !== undefined) summary.aggregates = report.aggregates;
+  if (Array.isArray(report.events) && id === "corporateActions") {
+    summary.events = report.events.map(event => pick(event, [
+      "id", "name", "ticker", "isin", "reportedDate", "type", "adjustmentStatus",
+      "mappingStatus", "primaryEvidenceQuality", "primarySourceVerified"
+    ]));
+  }
+  if (Array.isArray(report.events) && id === "corporateActionPriceWindows") {
+    summary.events = report.events.map(event => ({
+      ...pick(event, ["eventId", "ticker", "company", "eventType", "reportedDate", "mappingStatus", "seriesAvailable", "barCount"]),
+      anchors: (event.anchors ?? []).map(anchor => pick(anchor, [
+        "anchor", "anchorDate", "priorClose", "firstCloseOnOrAfter", "observedCloseRatio",
+        "eligibleAdjustmentAnchor", "mechanicalComparison", "observationStatus"
+      ]))
+    }));
+  }
+  if (Array.isArray(report.events) && id === "priceDiscontinuity") {
+    summary.largestDiscontinuities = [...report.events]
+      .sort((a, b) => (b.absoluteCloseMovePct ?? 0) - (a.absoluteCloseMovePct ?? 0))
+      .slice(0, 12)
+      .map(event => pick(event, [
+        "id", "ticker", "previousDate", "date", "previousClose", "close",
+        "absoluteCloseMovePct", "intradayRangePct", "missingSessions", "flags",
+        "corporateActionStatus", "disposition"
+      ]));
+  }
+  if (Array.isArray(report.diagnostics) && id === "technicalParity") {
+    summary.diagnosticCounts = Object.fromEntries(
+      report.diagnostics.reduce((counts, item) => {
+        counts[item.status] = (counts[item.status] ?? 0) + 1;
+        return counts;
+      }, {})
+    );
+  }
+  if (report.audit !== undefined && id === "issuerEventStudy") summary.audit = report.audit;
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
@@ -117,6 +178,22 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   qualityWarnings.push("Current surviving-ticker universe has survivorship bias; point-in-time membership is unavailable.");
   qualityWarnings.push("Price-only returns do not establish executable net performance or total returns.");
   qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
+  const corporateActions = reports.corporateActions;
+  if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
+    qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");
+  }
+  const parity = reports.technicalParity;
+  if (parity && (parity.totals?.sameAsOf ?? 0) === 0) {
+    qualityWarnings.push("Technical scanner parity has no same-session comparable histories; formula parity is not certified by this run.");
+  }
+  const discontinuities = reports.priceDiscontinuity;
+  if (discontinuities && (discontinuities.totals?.flaggedTransitions ?? 0) > 0) {
+    qualityWarnings.push("Historical price discontinuities remain flagged for primary-source reconciliation; flags do not prove bad prints or corporate actions.");
+  }
+  const issuerEvents = reports.issuerEventStudy;
+  if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
+    qualityWarnings.push("Issuer-event aggregates exclude confounded windows and remain descriptive; quarantined event counts are surfaced separately.");
+  }
   return {
     schemaVersion: 1,
     generatedAt,
