@@ -27,7 +27,25 @@ export function measureExcursion(bars, trade) {
   return {mfePct:(high/entry-1)*100,maePct:(low/entry-1)*100,excursionBars:window.length};
 }
 
-function summarize(trades) {
+export function summarizeStopExecution(trades,stopPct=2) {
+  const stops=trades.filter(t=>t.outcome==="stop"&&Number.isFinite(t.priceReturnPct));
+  const overshoots=stops.map(t=>Math.max(0,-stopPct-t.priceReturnPct));
+  const through=stops.filter(t=>t.priceReturnPct < -stopPct-1e-9);
+  return {
+    nominalStopPct:stopPct,
+    stopTradeCount:stops.length,
+    closeThroughStopCount:through.length,
+    closeThroughStopRatePct:stops.length?Number((100*through.length/stops.length).toFixed(4)):null,
+    averageStopExitReturnPct:stops.length?Number(mean(stops.map(t=>t.priceReturnPct)).toFixed(4)):null,
+    averageOvershootPct:stops.length?Number(mean(overshoots).toFixed(4)):null,
+    medianOvershootPct:stops.length?Number(median(overshoots).toFixed(4)):null,
+    overshootP90Pct:stops.length?Number(percentile(overshoots,.9).toFixed(4)):null,
+    maximumOvershootPct:stops.length?Number(Math.max(...overshoots).toFixed(4)):null,
+    interpretation:"For next_close simulation, excess loss below the nominal stop is caused by a close below the stop threshold in the available OHLC path; the legacy open field is not used, so this is not a verified overnight gap fill or executable slippage estimate."
+  };
+}
+
+function summarize(trades,stopPct=2) {
   const mfe=trades.map(t=>t.mfePct), mae=trades.map(t=>t.maePct);
   const byOutcome={};
   for (const t of trades) (byOutcome[t.outcome]??=[]).push(t);
@@ -47,6 +65,7 @@ function summarize(trades) {
     medianMaePct:trades.length?Number(median(mae).toFixed(4)):null,
     maeP25Pct:trades.length?Number(percentile(mae,.25).toFixed(4)):null,
     maeP75Pct:trades.length?Number(percentile(mae,.75).toFixed(4)):null,
+    stopExecution:summarizeStopExecution(trades,stopPct),
     outcomeStats
   };
 }
@@ -80,9 +99,9 @@ export function runExcursionDiagnostics(index, docs) {
     const [strategy,target,horizon]=key.split("|");
     strategies[strategy]??={};
     strategies[strategy][`target_${target}_horizon_${horizon}`]={
-      all:summarize(rows),
-      development_2019_2023:summarize(rows.filter(x=>x.year>=2019&&x.year<=2023)),
-      holdout_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026))
+      all:summarize(rows,2),
+      development_2019_2023:summarize(rows.filter(x=>x.year>=2019&&x.year<=2023),2),
+      holdout_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026),2)
     };
   }
   return {
@@ -94,7 +113,8 @@ export function runExcursionDiagnostics(index, docs) {
       mfe:"maximum subsequent high relative to entry price",
       mae:"minimum subsequent low relative to entry price; negative values indicate adverse movement",
       execution:"same candidate signals, target/stop/horizon, stop-first and one-position-per-ticker rules as strategy candidate lab",
-      returnBasis:"gross price-only; no fees or slippage"
+      returnBasis:"gross price-only; no fees or slippage",
+      stopExecution:"reports close-through-stop overshoot versus the nominal 2% stop; next_close uses min(stop,close), while open is unavailable/untrusted and no executable gap fill is claimed"
     },
     dataset:{tickerCount:names.length,asof:index.asof||null,from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
     skipped,
