@@ -82,3 +82,11 @@ A source is not considered complete because it lists a symbol or returns one suc
 ## 7. Current implementation boundary
 
 This increment adds a versioned source registry, this strategy, and CI checks for registry integrity. It does not fetch market data, create credentials, certify legal rights, or enable a production adapter. The existing normalized market-batch validator continues to require explicit approved display licensing, canonical instrument IDs, valid OHLCV, chronology and freshness.
+
+
+## Source terms correction and comparison harness — 2026-12-29
+EGX0's published terms prohibit automated scraping and republication of its data files. It is therefore blocked from automated platform ingestion and limited to manual personal reference; it must not be used as an automated comparison feed. See the current terms at https://www.egx0.com/terms. The registry now encodes this restriction and CI asserts it.
+
+A reproducible offline comparison harness is available at `scripts/compare-market-source-snapshots.mjs`. It compares two normalized source snapshots only when they share a snapshot date and both are explicitly unadjusted. It reports instrument/bar coverage gaps and OHLCV deltas, rejects duplicate identities and malformed ranges, and keeps adjusted-price series out of raw comparisons. Run its fixture tests with `node scripts/test-market-source-comparison.mjs`.
+
+This harness does not call DataCedar or any external API. Actual provider comparison still requires a legitimately issued free API key, terms review, and captured snapshots; no credentials were available in this implementation increment.
