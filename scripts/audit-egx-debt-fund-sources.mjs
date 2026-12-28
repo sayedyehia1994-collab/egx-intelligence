@@ -13,5 +13,5 @@ if (audit.findings.iInvestPlatform.status !== "official_platform_announced_publi
 if (audit.findings.sovereignTbillSecondaryMarket.status !== "official_daily_secondary_market_aggregate_data_observed_historical_export_unverified") throw new Error("Do not overstate CBE T-bill historical data access");
 if (audit.findings.sovereignTbillSecondaryMarket.tenorBuckets.length !== 6) throw new Error("Expected six observed CBE T-bill tenor buckets");
 const result = { schemaVersion: 1, asOf: audit.asOf, status: audit.status, sourceCount: audit.sources.length, coveredClasses: audit.scope.coveredClasses, unverifiedClasses: audit.scope.notCoveredOrUnverified, partiallyCoveredClasses: audit.scope.partiallyCoveredClasses, findings: Object.fromEntries(required.map(key => [key, audit.findings[key].status])), publicSnapshotProviders: audit.findings.publicNavSnapshots.examples.map(x => x.provider), reportedFunds: audit.findings.fraAggregateReport.reportedFunds, reportedTotalNavEgpBn: audit.findings.fraAggregateReport.reportedTotalNavEgpBn, moneyMarketNavEgpBn: audit.findings.fraAggregateReport.moneyMarketNavEgpBn, policy: audit.policy, engineControls: audit.engineControls };
-if (out) await writeFile(out, JSON.stringify(result, null, 2) + "\\n");
-else process.stdout.write(JSON.stringify(result, null, 2) + "\\n");
+if (out) await writeFile(out, JSON.stringify(result, null, 2) + "\n");
+else process.stdout.write(JSON.stringify(result, null, 2) + "\n");
