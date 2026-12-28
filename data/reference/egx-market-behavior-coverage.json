@@ -196,7 +196,7 @@
     {
       "id": "margin-settlement",
       "domain": "Margin, T+0 and settlement",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
         "dated eligibility and settlement calendar",
         "financing and forced-sale sensitivity"
@@ -205,7 +205,31 @@
         "FRA",
         "MCDR",
         "EGX"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 74,
+        "headCommit": "7f8573db83b4c163168d1f53d87af614f96ac4c4",
+        "workflowRun": 52314132813,
+        "workflowConclusion": "success",
+        "sourceCount": 4,
+        "currentCombinedT0T1MarginBoardCount": 102,
+        "historicalEligibilitySeriesVerified": false,
+        "marginRuleVersion": "2023-11-08",
+        "settlementCycles": [
+          "T0",
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "minimumEquityClientContributionPct": 50,
+        "equityMarginCallDebtPct": 60,
+        "equityForcedLiquidationDebtPct": 70,
+        "ccpSettlementCapacityMultiple": 6,
+        "unavailableDataClasses": 5,
+        "coverage": "regulatory_contract_and_current_combined_category_snapshot",
+        "limitations": "Official margin and settlement rules and a current combined 102-company category snapshot are documented; no dated per-security historical eligibility ledger, client/broker margin positions, margin-call outcomes, forced sales, or settlement-failure time series verified. Do not infer retail leverage from CCP member capacity."
+      }
     },
     {
       "id": "indices",
