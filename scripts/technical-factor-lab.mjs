@@ -465,7 +465,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     eventPath:Object.fromEntries(horizons.map(h=>[h,[]])),
     nonOverlap:Object.fromEntries(horizons.map(h=>[h,[]]))
   };
-  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
+  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
 
   for(let tickerId=0;tickerId<names.length;tickerId++){
     const ticker=names[tickerId];
@@ -504,7 +504,8 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         atr10To50:atr10[i]===null||atr50[i]===null||atr50[i]===0?null:atr10[i]/atr50[i],
         momentum20Pct:i<20?null:(bar.close/bars[i-20].close-1)*100
       };
-      const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
+      const featureStartDate=bars[Math.max(0,i-199)].date;
+      const hardLookbackAtSignal=tickerEvents.some(e=>e.hard&&overlaps(featureStartDate,bar.date,e));
       const year=Number(bar.date.slice(0,4));
       columns.year.push(year);columns.tickerId.push(tickerId);columns.sessionIndex.push(bar.index);
       for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
@@ -516,7 +517,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
           continue;
         }
         const endDate=bars[endIndex].date;
-        const hard=hardAtSignal||tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
+        const hard=hardLookbackAtSignal||tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
         const soft=tickerEvents.some(e=>!e.hard&&overlaps(bar.date,endDate,e));
         columns.returns[h].push((bars[endIndex].close/bar.close-1)*100);
         columns.exitYears[h].push(Number(endDate.slice(0,4)));
@@ -524,6 +525,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         columns.eventPath[h].push(soft?1:0);
         columns.nonOverlap[h].push(((i-firstEligible)%(h+1))===0?1:0);
         if(hard)audit.hardExcludedPaths[String(h)]++;
+        if(hardLookbackAtSignal)audit.hardLookbackExcludedPaths[String(h)]++;
         if(soft)audit.eventQuarantinedPaths[String(h)]++;
       }
     }
@@ -706,7 +708,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
       crossHorizonStability:"descriptive sign/median consistency across all available horizons; not a factor ranking, selection rule or inferential test",
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
-      eventPolicy:"reported-final-delisting, inactive-market mandatory-delisting, and special-trading-mechanism windows are hard regime exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
+      eventPolicy:"reported-final-delisting, inactive-market mandatory-delisting, and special-trading-mechanism windows are hard exclusions across the 200-bar feature lookback and forward outcome path; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
