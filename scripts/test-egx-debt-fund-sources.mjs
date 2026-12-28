@@ -18,6 +18,9 @@ assert.equal(audit.findings.iInvestPlatform.status, "official_platform_announced
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.status, "official_daily_secondary_market_aggregate_data_observed_historical_export_unverified");
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.observedTradeDate, "2026-12-24");
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.tenorBuckets.length, 6);
+assert.equal(audit.findings.sovereignTbillSecondaryMarket.onTheRunIssueRows.length, 4);
+assert.equal(audit.findings.sovereignTbillSecondaryMarket.onTheRunTotalValueEgpMillion, 12402.650);
+assert.ok(audit.findings.sovereignTbillSecondaryMarket.limitations.some(x => x.includes("separate subset")));
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.totalValueEgpMillion, 124041.750);
 assert.ok(audit.findings.sovereignTbillSecondaryMarket.limitations.some(x => x.includes("not individual ISIN")));
 assert.ok(audit.findings.sovereignTbillSecondaryMarket.historicalDataPage.limitation.includes("rejected"));
