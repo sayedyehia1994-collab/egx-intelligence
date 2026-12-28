@@ -65,6 +65,8 @@ The excursion artifact measures subsequent highs/lows after entry, not executabl
 
 These path statistics are descriptive gross excursions. They do not establish that a 2% target or stop can be filled, and the 2024–2026 sample is not an untouched holdout. Stop-through overshoot, intraday sequencing, corporate actions, and costs require separate verification.
 
+Across the tested variants, the primary stop-first profit factor remained below 1 (approximately 0.42–0.64). Same-bar target/stop ambiguity reached 42.61% for the volume-breakout 2% target / 2-bar variant. The target-first sensitivity can lift some volume-breakout variants above 1, but it assumes the favorable ordering on ambiguous bars and is only an optimistic OHLC upper bound, not an observed path. Mean stop overshoot was about 0.91–1.28 percentage points in representative variants, with extreme maxima up to 60.5 points; this is another reason not to treat a nominal stop as a guaranteed loss cap. The legacy `open` field is a previous-close proxy and is not used to infer overnight gap fills.
+
 ## Required next research gates
 
 1. Obtain a defensible point-in-time instrument/listing-status universe and independently verify delisting dates against original EGX notices.
