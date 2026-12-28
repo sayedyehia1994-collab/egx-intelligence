@@ -131,3 +131,11 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added `docs/FREE_EGX_DATA_SOURCE_STRATEGY.md` describing the free acquisition sequence, price coverage experiment, corporate-action evidence chain and non-goals.
 - Added `scripts/test-free-source-registry.mjs` and a dedicated GitHub Actions workflow to reject duplicate/incomplete source records and accidental promotion of unverified rights.
 - This is source-policy and registry implementation only. No live price collector, free API connection, event scraper, credentials, redistribution rights or production freshness state is enabled.
+
+
+## Free-source validation and corporate-event admission — 2026-12-29
+- Added offline two-source daily OHLCV snapshot comparator; raw/unadjusted series only, same-session matching, explicit instrument/bar coverage gaps and field-level discrepancy output.
+- Added corporate-event lifecycle validator requiring primary-source evidence, document hash, canonical instrument mapping and reviewer evidence before admission.
+- Added staged capital-increase milestones so regulatory approval, subscription, allocation, capital registration and new-share listing cannot be conflated.
+- Added CI tests for source registry policy, comparison harness and corporate-event lifecycle. Current PR checks are pending/completing; no live provider credentials or real market snapshots are present.
+- EGX0 automation is blocked by its published no-scraping/no-republication terms. DataCedar remains a free-tier research candidate only; actual coverage and storage/display rights are unverified.
