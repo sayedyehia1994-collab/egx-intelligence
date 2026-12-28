@@ -116,10 +116,8 @@ const missingBenchmark = {
 const missingBenchmarkReport = buildIssuerEventStudy(index, missingBenchmark, documents, {
   events: [register.events[1]]
 });
-assert.equal(
-  missingBenchmarkReport.events[0].windows.find(window => window.offsetSessions === 0).reason,
-  "missing_exact_benchmark_session"
-);
+assert.equal(missingBenchmarkReport.events[0].status, "unavailable");
+assert.equal(missingBenchmarkReport.events[0].reason, "event_date_not_in_benchmark_series");
 
 const invalidDocument = { ...documents.AAA, c: [...documents.AAA.c] };
 invalidDocument.c[10] = null;
