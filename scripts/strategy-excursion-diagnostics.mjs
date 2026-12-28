@@ -130,6 +130,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
   const hardEvents=(exclusions?.events||[]).filter(event=>hardClasses.has(event.classification)&&event.ticker&&event.from&&event.to);
   const hardEventsByTicker=new Map();for(const event of hardEvents){if(!hardEventsByTicker.has(event.ticker))hardEventsByTicker.set(event.ticker,[]);hardEventsByTicker.get(event.ticker).push(event);}
   const hardRegimeExcludedSignalsByHorizon={2:0,3:0,4:0,5:0};
+  const incompleteOutcomeSignalsByHorizon={2:0,3:0,4:0,5:0};
   for (const ticker of names) {
     const doc=docs[ticker];
     if (!doc) { skipped.missingSeries++; continue; }
@@ -140,6 +141,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
       for (const horizon of [2,3,4,5]) {
         const filtered=filterHardRegimeSignals(bars,signals,horizon,hardEventsByTicker.get(ticker)||[]);
         hardRegimeExcludedSignalsByHorizon[horizon]+=filtered.excluded.length;
+        incompleteOutcomeSignalsByHorizon[horizon]+=filtered.incomplete.length;
         for (const targetPct of [2,3]) {
         const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
         const key=[strategy,targetPct,horizon].join("|");
@@ -168,7 +170,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
   return {
     schema_version:1,
     status:"exploratory_excursion_diagnostics_not_validated",
-    hardRegimeExclusionAudit:{eventsLoaded:hardEvents.length,excludedSignalsByHorizon:hardRegimeExcludedSignalsByHorizon,policy:"exclude full SMA200 feature-lookback through exit paths overlapping hard trading-regime windows"},
+    hardRegimeExclusionAudit:{eventsLoaded:hardEvents.length,excludedSignalsByHorizon:hardRegimeExcludedSignalsByHorizon,incompleteOutcomeSignalsByHorizon,policy:"exclude full SMA200 feature-lookback through exit paths overlapping hard trading-regime windows"},
     methodology:{
       entry:"next available traded-bar close",
       excursionWindow:"bars strictly after entry bar through exit bar; entry-day intraday range excluded because entry is at close",
