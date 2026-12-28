@@ -44,7 +44,7 @@ If a same-ticker research-exclusion event (excluding the current event's own lin
 
 - No p-values, confidence intervals, category rankings or predictive claims are produced.
 - Event-type aggregates are descriptive only. The current register is too small, selectively curated and concentrated in corporate actions for inferential claims.
-- Events explicitly marked `primarySourceVerified=false` remain visible for audit but are quarantined from clean event-type aggregates until the underlying primary EGX/FRA or issuer source is directly verified.
+- Events remain visible for audit but are quarantined from clean event-type aggregates unless they carry a valid `sourceVerification` record emitted by the byte-level verifier (SHA-256, byte length, source ID/URL and timezone-aware publication/retrieval timestamps). A legacy `primarySourceVerified=true` boolean alone is not sufficient. Original document bytes must be passed to `validate-corporate-event.mjs` before the verifier record is stored; the event-study module checks the recorded attestation shape and matching URL but does not independently possess or re-fetch every original document.
 - Corporate-action event dates use explicit term fields such as `exDividendDate`, `priceAdjustmentDate`, `exRightDate` or `splitEffectiveDate`; generic monthly-report `reportedDate` and subscription deadlines are not substituted for an ex-date.
 - A category should not be considered for inferential research until a preregistered, source-complete event sample covers multiple issuers and years, with event overlap, announcement timing, sector effects, liquidity and price-basis controls.
 - The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
