@@ -68,6 +68,7 @@ const register = {
       id: "MNA-BBB-01",
       ticker: "BBB",
       type: "merger_acquisition",
+      announcementDate: dates[70],
       studyDate: dates[70],
       announcementTiming: "unknown",
       primaryEvidenceUrl: "https://example.com/official-disclosure",
