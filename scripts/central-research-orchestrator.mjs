@@ -219,6 +219,15 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
     qualityWarnings.push("Issuer-event aggregates exclude confounded windows and remain descriptive; quarantined event counts are surfaced separately.");
   }
+  const eventCrosswalk = reports.priceEventContextCrosswalk;
+  if (eventCrosswalk && (eventCrosswalk.totals?.transitionsWithoutRegisteredDisposition ?? 0) > 0) {
+    qualityWarnings.push(`${eventCrosswalk.totals.transitionsWithoutRegisteredDisposition} flagged price transitions have neither registered event context nor a hard-regime quarantine; they remain unexplained and are not performance-admissible.`);
+  }
+  const capitalBasis = reports.capitalIncreasePriceBasis;
+  if (capitalBasis && Array.isArray(capitalBasis.events) &&
+      capitalBasis.events.some(event => event.adjustmentReady !== true || event.automaticAdjustmentEnabled !== true)) {
+    qualityWarnings.push("Capital-increase price-basis diagnostics remain research-only; secondary evidence or non-discriminating histories do not authorize price adjustment.");
+  }
   return {
     schemaVersion: 1,
     generatedAt,
