@@ -45,6 +45,10 @@ assert.ok(five.validation.overall.n>0);
 assert.ok(five.holdout.overall.n>0);
 assert.ok(five.holdoutNonOverlapping.overall.n>0);
 assert.ok(report.audit.hardExcludedPaths["5"]>0);
+assert.equal(report.exclusions.hardEvents,3);
+const finalDelistingOnly=buildTechnicalFactorStudy(index,docs,{events:exclusions.events.filter(e=>e.classification==="reported_final_delisting")},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
+assert.ok(report.audit.hardExcludedPaths["5"]>finalDelistingOnly.audit.hardExcludedPaths["5"],
+ "inactive-market and special-trading feature/path windows must add hard exclusions");
 assert.ok(report.audit.hardLookbackExcludedPaths["5"]>0,
   "hard-regime windows must exclude technical observations whose 200-bar feature lookback overlaps the regime");
 assert.equal(report.exclusions.hardEvents,3);
