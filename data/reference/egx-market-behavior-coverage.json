@@ -365,13 +365,34 @@
       "domain": "Execution realism and transaction costs",
       "status": "gap",
       "requiredTests": [
-        "dated fees and gross/net returns",
-        "spread/impact/partial-fill/auction simulation"
+        "dated statutory and exchange/broker fee components with explicit payer, side, cap and fee basis",
+        "gross/net return reconciliation with order-versus-executed-transaction treatment and partial-fill effects",
+        "historical spread, market impact, partial-fill and auction simulation only from timestamped order/trade data"
       ],
       "primarySources": [
         "FRA",
         "EGX"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 79,
+        "headCommit": "8578c3f353e4fe6cfe850472910749bf9196dd93",
+        "workflowRun": 52317071853,
+        "workflowConclusion": "success",
+        "sourceCount": 5,
+        "mcdrDvpPdfRatePct": 0.01,
+        "mcdrClearingSettlementRatePct": 0.0125,
+        "mcdrPublishedCapEgp": 5000,
+        "brokerSpecificExample": "Thndr Securities Brokerage",
+        "brokerTariffPublished": "2026-08-18",
+        "brokerFixedEgpPerOrder": 2,
+        "brokerVariablePct": 0.1,
+        "historicalSpreadVerified": false,
+        "historicalMarketImpactVerified": false,
+        "historicalPartialFillSeriesVerified": false,
+        "historicalAuctionExecutionVerified": false,
+        "coverage": "published_fee_components_and_one_broker_specific_tariff_historical_execution_data_unavailable",
+        "limitations": "MCDR DVP PDF and clearing/settlement page differ in rate and payer wording, with effective dates/scope unreconciled; do not combine or substitute them. Thndr tariff is broker-specific and fee bases differ per order versus per executed transaction. No historical order book, spread, market impact, queue, partial-fill, auction or slippage series verified."
+      }
     },
     {
       "id": "falsification",
