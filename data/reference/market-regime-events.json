@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "official_market_regime_event_research_only",
+  "events": [
+    {
+      "id": "EGX-short-selling-launch-2026-12-17",
+      "type": "short_selling_launch",
+      "effectiveDate": "2026-12-17",
+      "announcementDate": "2026-12-17",
+      "authority": "Financial Regulatory Authority",
+      "decision": "FRA Board Decision No. 155 of 2026",
+      "scope": "Initial 80 eligible securities listed on EGX100; eligibility is a dated regime attribute, not a permanent security property.",
+      "sourceUrl": "https://fra.gov.eg/en/fra_news/%D8%A8%D8%AD%D8%B6%D9%88%D8%B1-%D9%86%D8%A7%D8%A6%D8%A8-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D9%88%D9%88%D8%B2%D9%8A%D8%B1%D9%8A-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB/",
+      "eligibilitySourceUrl": "https://fra.gov.eg/en/fra_news/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF-80-%D9%88%D8%B1%D9%82%D8%A9-%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%85%D9%86-%D9%85%D8%A4%D8%B4%D8%B1-egx100-%D9%85%D8%B3%D9%85%D9%88%D8%AD-%D8%A8%D8%A5%D9%82%D8%B1%D8%A7/",
+      "limits": {
+        "maximumAggregateLendingPctOfFreeFloat": 40,
+        "directContractAllocationPctOfFreeFloat": 5,
+        "maximumSingleBorrowerAndRelatedPartiesPctOfFreeFloat": 2
+      },
+      "operationalModel": "Central securities lending system connecting licensed brokers, MCDR and EGX; borrow availability and offers are distinct from traded volume.",
+      "researchPolicy": "Use point-in-time eligible list versions. Do not infer actual short sales, open short interest, borrow fees or recalls from ordinary OHLCV/turnover. Compare eligible and matched ineligible securities only with documented confounders and sufficient pre/post observations.",
+      "eligibleSecurities": [
+        {
+          "sequence": 1,
+          "name": "Abu Qir Fertilizers and Chemical Industries",
+          "sourceCode": "ABUK",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 2,
+          "name": "Ibnsina Pharma",
+          "sourceCode": "ISPH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 3,
+          "name": "Aspire Capital Holding for Financial Investments",
+          "sourceCode": "ASPI",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 4,
+          "name": "Sinai Cement",
+          "sourceCode": "SCEM",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 5,
+          "name": "Alexandria Container and Cargo Handling",
+          "sourceCode": "ALCN",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 6,
+          "name": "Alexandria Mineral Oils Company",
+          "sourceCode": "AMOC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 7,
+          "name": "Ismailia Misr Poultry",
+          "sourceCode": "ISMA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 8,
+          "name": "Act Financial Consulting",
+          "sourceCode": "ACTF",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 9,
+          "name": "Emaar Misr for Development",
+          "sourceCode": "EMFD",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 10,
+          "name": "MM Group for Industry and International Trade",
+          "sourceCode": "MTIE",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 11,
+          "name": "Edita Food Industries",
+          "sourceCode": "EFID",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 12,
+          "name": "e-finance for Digital and Financial Investments",
+          "sourceCode": "EFIH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 13,
+          "name": "OB Financial Holding",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 14,
+          "name": "Orascom Investment Holding",
+          "sourceCode": "OIH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 15,
+          "name": "Orascom Development Egypt",
+          "sourceCode": "ORHD",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 16,
+          "name": "Orascom Construction PLC",
+          "sourceCode": "ORAS",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 17,
+          "name": "Commercial International Bank – Egypt",
+          "sourceCode": "CIB",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 18,
+          "name": "Export Development Bank of Egypt",
+          "sourceCode": "EBank",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 19,
+          "name": "Iron and Steel for Mines and Quarries",
+          "sourceCode": "ISMQ",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 20,
+          "name": "International Co. for Fertilizers & Chemicals",
+          "sourceCode": "ICFC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 21,
+          "name": "Sixth of October Development and Investment – SODIC",
+          "sourceCode": "OCDI",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 22,
+          "name": "Elsewedy Electric",
+          "sourceCode": "SWDY",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 23,
+          "name": "Eastern Company",
+          "sourceCode": "EAST",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 24,
+          "name": "Upper Egypt Contracting and Real Estate Investment",
+          "sourceCode": "SCCD",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 25,
+          "name": "Egyptian Chemical Industries – KIMA",
+          "sourceCode": "EGCH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 26,
+          "name": "Engineering Industries – ICON",
+          "sourceCode": "ENGC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 27,
+          "name": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic Reagents – Rameda",
+          "sourceCode": "RMDA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 28,
+          "name": "Arabian Cement Company",
+          "sourceCode": "ARCC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 29,
+          "name": "Egyptian International Pharmaceutical Industries – EIPICO",
+          "sourceCode": "PHAR",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 30,
+          "name": "Telecom Egypt",
+          "sourceCode": "ETEL",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 31,
+          "name": "Egyptian Resorts Company",
+          "sourceCode": "EGTS",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 32,
+          "name": "Egyptian Media Production City",
+          "sourceCode": "MPRC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 33,
+          "name": "Arab Developers Holding",
+          "sourceCode": "ARAB",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 34,
+          "name": "Al Multaqa Al Arabi for Investments",
+          "sourceCode": "AMIA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 35,
+          "name": "El Nasr / Egyptians for Housing, Development & Reconstruction",
+          "sourceCode": "EHDR",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 36,
+          "name": "Oriental Weavers Carpet",
+          "sourceCode": "ORWE",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 37,
+          "name": "El Nile Co. for Pharmaceuticals and Chemical Industries",
+          "sourceCode": "NIPH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 38,
+          "name": "Al Tawfeek Leasing Company – A.T.LEASE",
+          "sourceCode": "ATLC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 39,
+          "name": "Cairo Housing and Development",
+          "sourceCode": "ELKA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 40,
+          "name": "Cairo Poultry",
+          "sourceCode": "POUL",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 41,
+          "name": "Qalaa Holdings",
+          "sourceCode": "CCAP",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 42,
+          "name": "Canal Shipping Agencies",
+          "sourceCode": "CSAG",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 43,
+          "name": "EFG Holding",
+          "sourceCode": "HRHO",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 44,
+          "name": "Pioneers Properties for Urban Development – PRE Group",
+          "sourceCode": "PRDC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 45,
+          "name": "Palm Hills Developments",
+          "sourceCode": "PHDC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 46,
+          "name": "Beltone Holding",
+          "sourceCode": "BTFH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 47,
+          "name": "Housing and Development Bank",
+          "sourceCode": "HDBK",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 48,
+          "name": "Crédit Agricole Egypt",
+          "sourceCode": "CIEB",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 49,
+          "name": "Bonyan for Development and Trade",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 50,
+          "name": "Gadwa for Industrial Development",
+          "sourceCode": "GDWA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 51,
+          "name": "South Valley Cement",
+          "sourceCode": "SVCE",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 52,
+          "name": "Juhayna Food Industries",
+          "sourceCode": "JUFO",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 53,
+          "name": "Gourmet Egypt.com Foods",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 54,
+          "name": "GB Urban Development",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 55,
+          "name": "GB Corp",
+          "sourceCode": "GBCO",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 56,
+          "name": "Dice Sport & Casual Wear",
+          "sourceCode": "DSCW",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 57,
+          "name": "Raya Holding for Financial Investments",
+          "sourceCode": "RAYA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 58,
+          "name": "Zahraa Maadi Investment & Development",
+          "sourceCode": "ZMID",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 59,
+          "name": "Sidi Kerir Petrochemicals – Sidpec",
+          "sourceCode": "SKPC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 60,
+          "name": "Sharm Dreams Co. for Tourism Investment",
+          "sourceCode": "SDTI",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 61,
+          "name": "Cleopatra Hospital Company",
+          "sourceCode": "CLHO",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 62,
+          "name": "Taqa Arabia",
+          "sourceCode": "TAQA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 63,
+          "name": "Talaat Moustafa Group Holding",
+          "sourceCode": "TMGH",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 64,
+          "name": "Amer Group Holding",
+          "sourceCode": "AMER",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 65,
+          "name": "Valmore Holding for Investment (USD)",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 66,
+          "name": "Valmore Holding for Investment (EGP)",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 67,
+          "name": "Fawry for Banking Technology and Electronic Payment",
+          "sourceCode": "FWRY",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 68,
+          "name": "Contact Financial Holding",
+          "sourceCode": "CNFN",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 69,
+          "name": "Lecico Egypt",
+          "sourceCode": "LCSW",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 70,
+          "name": "Macro Group Pharmaceuticals – Macro Capital",
+          "sourceCode": "MCRO",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 71,
+          "name": "Madinet Masr for Housing and Development",
+          "sourceCode": "MASR",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 72,
+          "name": "Heliopolis Housing and Development",
+          "sourceCode": "HELI",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 73,
+          "name": "Misr Cement – Qena",
+          "sourceCode": "MCQE",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 74,
+          "name": "Misr Fertilizers Production Company – MOPCO",
+          "sourceCode": "MFPC",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 75,
+          "name": "Misr National Steel – Ataqa",
+          "sourceCode": "ATQA",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 76,
+          "name": "Egypt Aluminum",
+          "sourceCode": "EGAL",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 77,
+          "name": "Abu Dhabi Islamic Bank – Egypt",
+          "sourceCode": "ADIB",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 78,
+          "name": "Memphis Pharmaceuticals & Chemical Industries",
+          "sourceCode": "MPCI",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 79,
+          "name": "U Consumer Finance (Valu)",
+          "sourceCode": null,
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        },
+        {
+          "sequence": 80,
+          "name": "Universal for Paper and Packaging Materials – Unipack",
+          "sourceCode": "UNIP",
+          "exchangeTicker": null,
+          "mappingStatus": "pending_instrument_master_reconciliation"
+        }
+      ]
+    }
+  ]
+}
