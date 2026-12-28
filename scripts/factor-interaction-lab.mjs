@@ -30,7 +30,11 @@ function compareRankings(reference,candidate){
  const common=[...ref.keys()].filter(key=>next.has(key));
  const n=common.length;
  if(n<2)return {comparedPairCount:n,spearmanRho:null,kendallTau:null};
- const d2=common.reduce((sum,key)=>sum+(ref.get(key)-next.get(key))**2,0);
+ const refOrder=[...common].sort((a,b)=>ref.get(a)-ref.get(b));
+ const nextOrder=[...common].sort((a,b)=>next.get(a)-next.get(b));
+ const refCommon=new Map(refOrder.map((key,i)=>[key,i+1]));
+ const nextCommon=new Map(nextOrder.map((key,i)=>[key,i+1]));
+ const d2=common.reduce((sum,key)=>sum+(refCommon.get(key)-nextCommon.get(key))**2,0);
  const spearman=1-(6*d2)/(n*(n*n-1));
  let concordant=0,discordant=0;
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
