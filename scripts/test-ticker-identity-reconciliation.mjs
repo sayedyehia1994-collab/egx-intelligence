@@ -47,7 +47,7 @@ assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { 
 assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { ...directory.pagination, reported_total: 6 } }), /reported_total/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { ...directory.pagination, page_row_counts: [4] } }), /page_row_counts/);
 assert.throws(() => reconcileTickerMaster(master, { securities: [] }), /securities_required/);
-assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [{ isin: "EGS38191C010" }] }), /requires_reuters_code/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [{ isin: "EGS38191C010" }, ...directory.securities.slice(1)] }), /requires_reuters_code/);
 
 assert.throws(() => reconcileTickerMaster({ instruments: [{ source_ticker: "ABUK" }, { source_ticker: "ABUK.CA" }] }, directory), /Duplicate source ticker after normalization/);
 console.log("Ticker identity reconciliation contract PASS: official HTTPS source, timezone-aware capture, complete pagination and exact-code matching are mandatory; security class remains unclassified.");
