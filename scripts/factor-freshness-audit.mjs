@@ -51,6 +51,46 @@ function metrics(rows) {
     p90ForwardCalendarDays: forwardCalendarDays.length ? Number(quantile(forwardCalendarDays, .9).toFixed(1)) : null
   };
 }
+export function compareMatchedCalendarDuration(rows, feature, bucketForRow) {
+  if (typeof bucketForRow !== "function") throw new Error("bucketForRow must be a function");
+  const cells = new Map();
+  let freshEligible = 0, staleEligible = 0;
+  for (const row of rows) {
+    const state = classifyLookbackFreshness(row, feature);
+    if (state === "unknown") continue;
+    if (state === "fresh") freshEligible++; else staleEligible++;
+    const durationDays = (Date.parse(`${row.exitDate}T00:00:00Z`) - Date.parse(`${row.entryDate}T00:00:00Z`)) / 86400000;
+    const quintile = bucketForRow(row);
+    if (!finite(durationDays) || durationDays < 0 || !Number.isInteger(durationDays) || !Number.isInteger(quintile) || quintile < 0 || !row.ticker) continue;
+    const key = JSON.stringify([row.ticker, durationDays, quintile]);
+    if (!cells.has(key)) cells.set(key, { ticker: row.ticker, durationDays, fresh: [], stale: [] });
+    cells.get(key)[state].push(row.forwardReturnPct);
+  }
+  const matched = [...cells.values()].filter(cell => cell.fresh.length && cell.stale.length);
+  const weighted = matched.map(cell => ({ ...cell, weight: Math.min(cell.fresh.length, cell.stale.length), freshMean: mean(cell.fresh), staleMean: mean(cell.stale) }));
+  const totalWeight = weighted.reduce((sum, cell) => sum + cell.weight, 0);
+  const weightedMean = key => totalWeight ? weighted.reduce((sum, cell) => sum + cell[key] * cell.weight, 0) / totalWeight : null;
+  const byDuration = new Map();
+  for (const cell of weighted) { if (!byDuration.has(cell.durationDays)) byDuration.set(cell.durationDays, []); byDuration.get(cell.durationDays).push(cell); }
+  const round = value => value === null ? null : Number(value.toFixed(4));
+  const durationSummaries = [...byDuration.entries()].sort((a,b)=>a[0]-b[0]).map(([days,group])=>{
+    const weight=group.reduce((sum,cell)=>sum+cell.weight,0);
+    const freshMean=group.reduce((sum,cell)=>sum+cell.freshMean*cell.weight,0)/weight;
+    const staleMean=group.reduce((sum,cell)=>sum+cell.staleMean*cell.weight,0)/weight;
+    return {calendarDays:days,matchedTickerQuintileCells:group.length,matchedTickers:new Set(group.map(cell=>cell.ticker)).size,
+      balancedCellWeightN:weight,freshAvgReturnPct:round(freshMean),staleAvgReturnPct:round(staleMean),freshMinusStaleAvgReturnPct:round(freshMean-staleMean)};
+  });
+  const freshAvg=weightedMean("freshMean"),staleAvg=weightedMean("staleMean");
+  const matchedFreshRows=weighted.reduce((sum,cell)=>sum+cell.fresh.length,0),matchedStaleRows=weighted.reduce((sum,cell)=>sum+cell.stale.length,0);
+  return {method:"exact ticker × integer entry-to-exit calendar days × frozen feature quintile; common cells weighted by min(fresh_n, stale_n)",
+    freshEligibleRows:freshEligible,staleEligibleRows:staleEligible,matchedTickerQuintileCells:matched.length,
+    matchedTickers:new Set(matched.map(cell=>cell.ticker)).size,matchedCalendarDurationDays:durationSummaries.map(item=>item.calendarDays),
+    balancedCellWeightN:totalWeight,freshRowsInMatchedCells:matchedFreshRows,staleRowsInMatchedCells:matchedStaleRows,
+    unmatchedFreshRows:freshEligible-matchedFreshRows,unmatchedStaleRows:staleEligible-matchedStaleRows,
+    freshAvgReturnPct:round(freshAvg),staleAvgReturnPct:round(staleAvg),
+    freshMinusStaleAvgReturnPct:freshAvg===null||staleAvg===null?null:round(freshAvg-staleAvg),byCalendarDuration:durationSummaries};
+}
+
 function evaluateFeature(train, validation, diagnostic, nonOverlap, feature) {
   const cutoffs = [.2, .4, .6, .8].map(q => quantile(train.map(row => row.features[feature]).filter(finite), q));
   const bucket = row => {
@@ -71,7 +111,8 @@ function evaluateFeature(train, validation, diagnostic, nonOverlap, feature) {
   const split = rows => ({
     fresh: summarize(rows.filter(row => classifyLookbackFreshness(row, feature) === "fresh")),
     stale: summarize(rows.filter(row => classifyLookbackFreshness(row, feature) === "stale")),
-    unknown: metrics(rows.filter(row => classifyLookbackFreshness(row, feature) === "unknown"))
+    unknown: metrics(rows.filter(row => classifyLookbackFreshness(row, feature) === "unknown")),
+    matchedCalendarDurationFreshVsStale: compareMatchedCalendarDuration(rows, feature, bucket)
   });
   return {
     feature, lookbackWindow: FEATURE_WINDOWS[feature], thresholds: WINDOW_THRESHOLDS[FEATURE_WINDOWS[feature]],

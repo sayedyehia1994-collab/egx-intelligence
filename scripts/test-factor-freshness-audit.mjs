@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { buildObservations } from "./factor-discovery-lab.mjs";
-import { classifyLookbackFreshness, runFactorFreshnessAudit } from "./factor-freshness-audit.mjs";
+import { classifyLookbackFreshness, compareMatchedCalendarDuration, runFactorFreshnessAudit } from "./factor-freshness-audit.mjs";
 
 const bars = [];
 for (let i = 0; i < 320; i++) {
@@ -41,5 +41,27 @@ assert.ok(report.factors.every(factor =>
   factor.training.stale.overall.medianForwardCalendarDays > 0 &&
   factor.training.stale.overall.p90ForwardCalendarDays >= factor.training.stale.overall.medianForwardCalendarDays
 ), "fresh and stale groups must report forward calendar holding-duration diagnostics");
+const matchRows = [
+ {ticker:"A",entryDate:"2024-01-01",exitDate:"2024-01-08",forwardReturnPct:2,q:0,lookbackQuality:{core20BarWindow:{calendarSpanDays:20,maxInterbarGapDays:2}}},
+ {ticker:"A",entryDate:"2024-02-01",exitDate:"2024-02-08",forwardReturnPct:4,q:0,lookbackQuality:{core20BarWindow:{calendarSpanDays:20,maxInterbarGapDays:2}}},
+ {ticker:"A",entryDate:"2024-03-01",exitDate:"2024-03-08",forwardReturnPct:0,q:0,lookbackQuality:{core20BarWindow:{calendarSpanDays:36,maxInterbarGapDays:2}}},
+ {ticker:"A",entryDate:"2024-04-01",exitDate:"2024-04-15",forwardReturnPct:100,q:0,lookbackQuality:{core20BarWindow:{calendarSpanDays:36,maxInterbarGapDays:2}}},
+ {ticker:"B",entryDate:"2024-01-01",exitDate:"2024-01-08",forwardReturnPct:6,q:1,lookbackQuality:{core20BarWindow:{calendarSpanDays:20,maxInterbarGapDays:2}}},
+ {ticker:"B",entryDate:"2024-02-01",exitDate:"2024-02-08",forwardReturnPct:2,q:1,lookbackQuality:{core20BarWindow:{calendarSpanDays:36,maxInterbarGapDays:2}}},
+ {ticker:"C",entryDate:"2024-01-01",exitDate:"2024-01-08",forwardReturnPct:50,q:1,lookbackQuality:{core20BarWindow:{calendarSpanDays:20,maxInterbarGapDays:2}}}
+];
+const matched=compareMatchedCalendarDuration(matchRows,"momentum20",row=>row.q);
+assert.equal(matched.matchedTickerQuintileCells,2);
+assert.equal(matched.matchedTickers,2);
+assert.deepEqual(matched.matchedCalendarDurationDays,[7]);
+assert.equal(matched.balancedCellWeightN,2);
+assert.equal(matched.freshRowsInMatchedCells,3);
+assert.equal(matched.staleRowsInMatchedCells,2);
+assert.equal(matched.unmatchedFreshRows,1);
+assert.equal(matched.unmatchedStaleRows,1);
+assert.equal(matched.freshAvgReturnPct,4.5);
+assert.equal(matched.staleAvgReturnPct,1.5);
+assert.equal(matched.freshMinusStaleAvgReturnPct,3);
+assert.equal(matched.byCalendarDuration[0].calendarDays,7);
 assert.match(report.decision, /no BUY/i);
 console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, forward holding-duration diagnostics, frozen cutoffs, and no data deletion.");
