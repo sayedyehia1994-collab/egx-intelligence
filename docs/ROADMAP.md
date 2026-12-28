@@ -147,3 +147,5 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Corrected EGX0 source classification: its published terms prohibit automated scraping and data-file republication; manual personal reference only.
 - Hardened corporate-event admission: strict timezone-aware timestamps, valid HTTPS source URL, canonical EGX instrument ID, SHA-256 source document hash, reviewer evidence and valid calendar dates for capital-action milestones.
 - DataCedar's free one-year daily window is insufficient to reconstruct the platform's 2019–2026 historical gap; it can only support recent-session coverage checks after approval and key provisioning.
+
+- Tightened event validator after review: impossible calendar dates, timezone-less review timestamps, non-SHA256 evidence identifiers and non-canonical EGX instrument IDs are rejected; CI fixture covers each failure mode.
