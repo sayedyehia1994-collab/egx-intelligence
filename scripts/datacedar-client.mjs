@@ -8,17 +8,33 @@ export function chunkSymbols(symbols, size=3) {
   if(!Number.isInteger(size)||size<1) throw new Error("batch size must be a positive integer");
   const out=[]; for(let i=0;i<symbols.length;i+=size) out.push(symbols.slice(i,i+size)); return out;
 }
+const numeric = value => (typeof value==="number" || (typeof value==="string" && value.trim()!=="")) && Number.isFinite(Number(value));
 function validateEnvelope(json, requested) {
-  if(!json||typeof json!=="object"||!json.data||typeof json.data!=="object"||!json.pagination||!json.meta) throw new Error("invalid DataCedar response envelope");
-  if(Array.isArray(json.data)||typeof json.data!=="object") throw new Error("invalid DataCedar batch data payload");
+  if(!json||typeof json!=="object"||Array.isArray(json)||!json.data||typeof json.data!=="object"||Array.isArray(json.data)||!json.pagination||typeof json.pagination!=="object"||!json.meta||typeof json.meta!=="object"||Array.isArray(json.meta)) throw new Error("invalid DataCedar response envelope");
   for(const sid of requested) if(!Array.isArray(json.data[sid])) throw new Error("missing batch series for "+sid);
   if(json.pagination.next_cursor!==null && typeof json.pagination.next_cursor!=="string") throw new Error("invalid pagination cursor");
   return json;
 }
+function validateBars(rows,sid,{startMs,endMs,lastTimestamp}) {
+  const seen=new Set(); let previous=lastTimestamp;
+  for(const row of rows){
+    if(!row||typeof row!=="object"||Array.isArray(row)||row.sid!==sid) throw new Error("bar validation: response contains an invalid or mismatched symbol row for "+sid);
+    const timestamp=Number(row.ts_ms);
+    if(!Number.isSafeInteger(timestamp)||timestamp<=0) throw new Error("bar validation: ts_ms must be a positive millisecond timestamp for "+sid);
+    if(timestamp<startMs||timestamp>=endMs+86400000) throw new Error("bar validation: timestamp falls outside requested date range for "+sid);
+    if(seen.has(timestamp)||previous!==null&&timestamp<=previous) throw new Error("bar validation: duplicate or non-chronological timestamp for "+sid);
+    seen.add(timestamp); previous=timestamp;
+    for(const field of ["open","high","low","close","volume"]) if(!numeric(row[field])) throw new Error("bar validation: "+field+" must be finite numeric data for "+sid);
+    const open=Number(row.open),high=Number(row.high),low=Number(row.low),close=Number(row.close),volume=Number(row.volume);
+    if(open<=0||high<=0||low<=0||close<=0||volume<0||high<Math.max(open,close,low)||low>Math.min(open,close,high)) throw new Error("bar validation: invalid OHLCV range for "+sid);
+    if(row.adjustment!==undefined&&row.adjustment!=="raw") throw new Error("bar validation: non-raw adjustment basis returned for "+sid);
+  }
+  return rows.length?Number(rows.at(-1).ts_ms):lastTimestamp;
+}
 export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,wait=sleep,maxRetries=4}) {
   if(!apiKey) throw new Error("DATACEDAR_KEY is required; no anonymous or credential bypass is supported");
   if(process.env.DATACEDAR_TERMS_REVIEWED!=="true"||process.env.DATACEDAR_INTERNAL_RESEARCH_ONLY!=="true") throw new Error("DATACEDAR_TERMS_REVIEWED=true and DATACEDAR_INTERNAL_RESEARCH_ONLY=true are required; this adapter is internal research only, not platform ingestion or redistribution");
-  if(!Array.isArray(symbols)||symbols.length===0||symbols.some(s=>typeof s!=="string"||!s.includes(":"))) throw new Error("symbols must be non-empty canonical exchange-qualified ids");
+  if(!Array.isArray(symbols)||symbols.length===0||symbols.some(s=>typeof s!=="string"||!/^egx:[A-Z0-9._-]+$/i.test(s))) throw new Error("symbols must be non-empty canonical exchange-qualified ids");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) throw new Error("start/end must be valid YYYY-MM-DD dates with start <= end");
   const unique=[...new Set(symbols)];
   if(unique.length!==symbols.length) throw new Error("duplicate symbol IDs are not allowed");
@@ -29,12 +45,13 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
   const snapshots=[];
   let lastRequestAt=0;
   for(const batch of chunkSymbols(unique,3)){
-    let cursor=null, pages=0, rows={}, pageMeta=[], rawPages=[];
+    let cursor=null,pages=0,rows={},pageMeta=[],rawPages=[],lastTimestamps=Object.fromEntries(batch.map(sid=>[sid,null]));
+    const seenCursors=new Set();
     do {
       const params=new URLSearchParams({symbols:batch.join(","),timeframe:"1d",adjustment:"raw",order:"asc",start,end});
       if(cursor) params.set("cursor",cursor);
       const elapsed=Date.now()-lastRequestAt;
-      if(lastRequestAt && elapsed<1000) await wait(1000-elapsed);
+      if(lastRequestAt&&elapsed<1000) await wait(1000-elapsed);
       let response;
       for(let attempt=0;;attempt++){
         lastRequestAt=Date.now();
@@ -46,13 +63,22 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       }
       if(!response.ok) throw new Error("DataCedar HTTP "+response.status+" for "+batch.join(",")+" (request "+(pages+1)+")");
       const rawBody=await response.text();
+      if(typeof rawBody!=="string"||rawBody.length>25*1024*1024) throw new Error("DataCedar response exceeds the 25 MiB safety limit");
       let parsed;
       try { parsed=JSON.parse(rawBody); } catch { throw new Error("DataCedar returned invalid JSON for "+batch.join(",")); }
       const json=validateEnvelope(parsed,batch);
+      for(const sid of batch){
+        lastTimestamps[sid]=validateBars(json.data[sid],sid,{startMs,endMs,lastTimestamp:lastTimestamps[sid]});
+        rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
+      }
       rawPages.push({retrievedAt:new Date().toISOString(),sha256:createHash("sha256").update(rawBody).digest("hex"),body:rawBody});
-      for(const sid of batch) rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
       pageMeta.push(json.meta);
-      cursor=json.pagination.next_cursor; pages++;
+      const next=json.pagination.next_cursor;
+      if(next!==null){
+        if(!next||seenCursors.has(next)) throw new Error("repeated pagination cursor detected; refusing an infinite or cyclic page sequence");
+        seenCursors.add(next);
+      }
+      cursor=next; pages++;
       if(pages>1000) throw new Error("pagination safety limit exceeded");
     } while(cursor);
     snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},pageMeta,rawPages,barsBySymbol:rows});
