@@ -81,6 +81,7 @@ const register = {
       ticker: "MLIC",
       type: "ipo_trading_debut",
       studyDate: dates[50],
+      referencePrice: { value: 10, currency: "EGP", type: "ipo_offer_price" },
       primaryEvidenceUrl: "https://example.com/ipo-debut"
     },
     {
@@ -123,7 +124,8 @@ assert.equal(report.audit.eventsRegistered, 7);
 assert.equal(report.audit.eventsWithExplicitDates, 6);
 assert.equal(report.audit.analyzableEvents, 1);
 assert.equal(report.audit.quarantinedEvents, 3);
-assert.equal(report.audit.unavailableEvents, 3);
+assert.equal(report.audit.unavailableEvents, 2);
+assert.equal(report.audit.referencePriceOnlyEvents, 1);
 assert.equal(report.audit.unresolvedPriceBasisEvents, 1);
 assert.equal(report.audit.overlappingRegisteredEventWindows, 2);
 
@@ -152,8 +154,9 @@ const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
 assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
 const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
-assert.equal(debutWithoutBaseline.status, "unavailable");
-assert.equal(debutWithoutBaseline.reason, "missing_exact_ticker_pre_event_baseline");
+assert.equal(debutWithoutBaseline.status, "reference_price_only");
+assert.equal(debutWithoutBaseline.debutCloseVsReferencePricePct, 20);
+assert.equal(debutWithoutBaseline.postDebutWindows.find(window => window.offsetSessionsAfterDebut === 1).available, true);
 const unmappedIpo = report.events.find(event => event.id === "MNT-IPO-01");
 assert.equal(unmappedIpo.status, "unavailable");
 assert.equal(unmappedIpo.reason, "missing_ticker");
