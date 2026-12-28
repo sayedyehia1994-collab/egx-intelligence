@@ -4,7 +4,7 @@ import { buildIssuerEventStudy, resolveEventDate } from "./issuer-event-study.mj
 const dates = Array.from({ length: 100 }, (_, index) =>
   new Date(Date.UTC(2025, 0, 1 + index)).toISOString().slice(0, 10)
 );
-const index = { asof: dates.at(-1), dates, tickers: ["AAA", "BBB"] };
+const index = { asof: dates.at(-1), dates, tickers: ["AAA", "BBB", "VALU"] };
 const benchmark = {
   symbol: "EGX30",
   sessions: dates.map((date, position) => ({ d: date, c: 1000 + position * 2 }))
@@ -112,6 +112,18 @@ const register = {
       ticker: "AAA",
       type: "board_change",
       studyDate: dates[90]
+    },
+    {
+      id: "VALU-IPO-01",
+      ticker: "VALU",
+      type: "ipo_trading_debut",
+      studyDate: dates[10]
+    },
+    {
+      id: "VALU-earnings-01",
+      ticker: "VALU",
+      type: "earnings_release",
+      studyDate: dates[40]
     }
   ]
 };
@@ -128,15 +140,15 @@ const exclusions = {
 };
 const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
 assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
-assert.equal(report.audit.eventsRegistered, 8);
-assert.equal(report.audit.eventsWithExplicitDates, 7);
+assert.equal(report.audit.eventsRegistered, 10);
+assert.equal(report.audit.eventsWithExplicitDates, 9);
 assert.equal(report.audit.analyzableEvents, 1);
-assert.equal(report.audit.quarantinedEvents, 5);
+assert.equal(report.audit.quarantinedEvents, 7);
 assert.equal(report.audit.unavailableEvents, 2);
 assert.equal(report.audit.referencePriceOnlyEvents, 1);
 assert.equal(report.audit.referencePriceOnlyQuarantinedEvents, 1);
 assert.equal(report.audit.unresolvedPriceBasisEvents, 2);
-assert.equal(report.audit.overlappingRegisteredEventWindows, 4);
+assert.equal(report.audit.overlappingRegisteredEventWindows, 6);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
@@ -147,7 +159,7 @@ assert.equal(unresolvedBasis.status, "quarantined_confounded_window");
 assert.ok(unresolvedBasis.confounders.some(item => item.classification === "unresolved_corporate_action_price_basis"));
 const overlappingEvent = report.events.find(event => event.id === "AAA-board-change-overlap");
 assert.equal(overlappingEvent.status, "quarantined_confounded_window");
-assert.ok(overlappingEvent.confounders.some(item => item.classification === "overlapping_registered_issuer_event"));
+assert.ok(overlappingEvent.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
@@ -164,9 +176,16 @@ assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
 const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
 assert.equal(debutWithoutBaseline.status, "reference_price_only_quarantined");
-assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event"));
+assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
 assert.equal(debutWithoutBaseline.debutCloseVsReferencePricePct, 20);
 assert.equal(debutWithoutBaseline.postDebutWindows.find(window => window.offsetSessionsAfterDebut === 1).available, true);
+const valuIpo = report.events.find(event => event.id === "VALU-IPO-01");
+const valuEarnings = report.events.find(event => event.id === "VALU-earnings-01");
+assert.equal(valuIpo.status, "quarantined_confounded_window");
+assert.equal(valuEarnings.status, "quarantined_confounded_window");
+assert.ok(valuIpo.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
+assert.ok(valuEarnings.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
+
 const unmappedIpo = report.events.find(event => event.id === "MNT-IPO-01");
 assert.equal(unmappedIpo.status, "unavailable");
 assert.equal(unmappedIpo.reason, "missing_ticker");
