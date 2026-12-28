@@ -603,12 +603,19 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     permutationRunningQ=Math.min(permutationRunningQ,q);
     permutationTested[i].qValue=round(permutationRunningQ,6);
   }
+  const uncenteredPermutationTested=temporalBlockPermutationResults.filter(item=>item.available&&finite(item.uncenteredTwoSidedP)).sort((a,b)=>a.uncenteredTwoSidedP-b.uncenteredTwoSidedP);
+  let uncenteredRunningQ=1;
+  for(let i=uncenteredPermutationTested.length-1;i>=0;i--){
+    const q=Math.min(1,uncenteredPermutationTested[i].uncenteredTwoSidedP*uncenteredPermutationTested.length/(i+1));
+    uncenteredRunningQ=Math.min(uncenteredRunningQ,q);
+    uncenteredPermutationTested[i].uncenteredQValue=round(uncenteredRunningQ,6);
+  }
   const temporalBlockPermutation={
     status:"retrospective_diagnostic_only_not_independent_validation",
     method:"shared within-year calendar-session feature-block permutation; returns remain fixed; one shared block mapping across tickers and features per replicate",
     requestedReplicates:5000,minimumCompleteBlocksPerYear:8,
     testingFamily:"all available feature x horizon combinations; Benjamini-Hochberg correction across available permutation p-values",
-    tests:permutationTested.length,unavailableTests:temporalBlockPermutationResults.length-permutationTested.length,alpha:0.05,
+    tests:permutationTested.length,uncenteredSensitivityTests:uncenteredPermutationTested.length,unavailableTests:temporalBlockPermutationResults.length-permutationTested.length,alpha:0.05,uncenteredQValueRole:"secondary sensitivity only; primary inference uses median-centered empirical p-values",
     results:temporalBlockPermutationResults
   };
   return {
