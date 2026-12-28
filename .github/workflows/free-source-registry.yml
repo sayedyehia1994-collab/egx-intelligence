@@ -1,0 +1,24 @@
+name: Validate free EGX source registry
+
+on:
+  push:
+    branches: [main, 'feat/**', 'research/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  free-source-registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate free-source registry syntax
+        run: node -e "JSON.parse(require('node:fs').readFileSync('data/reference/free-market-data-sources.json','utf8'))"
+      - name: Test free-source registry policy
+        run: node scripts/test-free-source-registry.mjs
