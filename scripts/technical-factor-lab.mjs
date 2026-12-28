@@ -626,9 +626,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       positiveEventQuarantinedHorizons:eventQuarantined.filter(value=>value>0).length,
       primaryFdrPassHorizons:rows.filter(row=>finite(row.holdoutTwoWayBlockBootstrap.qValue)&&row.holdoutTwoWayBlockBootstrap.qValue<=0.05).length,
       eventQuarantinedFdrPassHorizons:rows.filter(row=>finite(row.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue)&&row.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue<=0.05).length,
-      medianValidationSpreadPct:round(median(validation),4),
-      medianHoldoutSpreadPct:round(median(holdout),4),
-      medianEventQuarantinedSpreadPct:round(median(eventQuarantined),4),
+      medianValidationSpreadPct:round(quantile(validation,0.5),4),
+      medianHoldoutSpreadPct:round(quantile(holdout,0.5),4),
+      medianEventQuarantinedSpreadPct:round(quantile(eventQuarantined,0.5),4),
       byHorizon:rows.map(row=>({
         horizonTickerBars:row.horizonTickerBars,
         validationSpreadPct:row.validation.topMinusBottomMeanPct,
