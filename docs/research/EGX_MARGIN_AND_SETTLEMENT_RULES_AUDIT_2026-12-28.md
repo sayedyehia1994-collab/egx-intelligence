@@ -3,7 +3,7 @@
 **As of:** 2026-12-28  
 **Status:** regulatory rules mapped; dated security eligibility and operational position histories remain unavailable.
 
-## Margin buying — FRA Decision 76/2014, amended through 8 November 2023
+## Margin buying — FRA Decision 67/2014, amended through 8 November 2023
 
 - Only brokers/custodians approved by FRA may conduct margin buying, and only in securities meeting EGX/FRA eligibility criteria.
 - The client must contribute at least 50% of the purchase price for equities (20% for government bonds), or provide qualifying collateral under the decision.
@@ -37,7 +37,7 @@ The portfolio research remains cash-only, long-only, unlevered, and does not sim
 
 ## Primary sources
 
-- FRA, Decision 76/2014 on margin buying, amended through 2023-11-08: https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf#page=5
+- FRA, Decision 67/2014 on margin buying, amended through 2023-11-08: https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf#page=5
 - MCDR, Clearing & Settlement: https://mcdr.com.eg/en/activities-services/clearing-settlement
 - FRA, CCP settlement mechanism update (23-Mar-2025): https://fra.gov.eg/en/fra_news/%D8%AA%D9%81%D8%B9%D9%8A%D9%84%D8%A7%D9%8B-%D9%84%D9%82%D8%B1%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%A8%D8%B4%D8%A3%D9%86/
 
