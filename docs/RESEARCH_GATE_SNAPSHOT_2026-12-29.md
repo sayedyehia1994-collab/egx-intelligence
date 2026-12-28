@@ -11,7 +11,7 @@ The generated evidence-classification artifact covers 31 registered events (regi
 
 | Evidence class / gate | Events |
 |---|---:|
-| Byte-verified primary evidence | 0 |
+| Byte-verification provenance record present | 0 |
 | Primary-source candidates awaiting original bytes | 24 |
 | Republished or mediated / unverified | 7 |
 | Secondary discovery only | 0 |
@@ -23,9 +23,13 @@ Independent quality flags:
 - 4 events have pending adjustment / price-basis work.
 
 The 24 primary candidates are not yet admitted to clean event-study aggregates. A URL or a
-legacy `primarySourceVerified` boolean is not byte-level verification. Admission requires the
-original document bytes to pass the SHA-256 source-document verifier and the resulting
-provenance record to match the event evidence URL. The seven republished/mediated records
+legacy `primarySourceVerified` boolean is not byte-level verification. The verifier computes a
+SHA-256 record from supplied original bytes and checks the source and timestamps. The stored
+record is not a cryptographic signature, and the current event register does not retain the
+original document bytes for independent re-hashing; therefore the record is a necessary
+provenance condition, not standalone proof against manual alteration. Keep the event quarantined
+until the original bytes can be independently retrieved or retained under approved rights and
+re-verified in a controlled run. The seven republished/mediated records
 remain quarantined until the original primary disclosure is acquired and verified.
 
 ## Corporate-action adjustment gate
