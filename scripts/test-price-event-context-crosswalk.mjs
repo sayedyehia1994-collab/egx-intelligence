@@ -81,11 +81,11 @@ const issuerEvents = {
 const exclusions = {
   status: "manual_research_quarantine_not_official_corporate_action_adjustment",
   events: [{
-    id: "BBB-inactive-market-window",
+    id: "BBB-issuer-event-window",
     ticker: "BBB",
     from: "2026-01-08",
     to: "2026-01-12",
-    classification: "inactive_market_mandatory_delisting_process",
+    classification: "issuer_event_study_window",
     source: "https://example.invalid/window"
   }, {
     id: "DDD-reported-final-delisting",
