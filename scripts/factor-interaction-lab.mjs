@@ -24,6 +24,27 @@ const stats = rows => {
   hit3RatePct:r.length?Number((100*rows.filter(x=>x.hit3Pct).length/r.length).toFixed(2)):null};
 };
 const finite=Number.isFinite;
+function compareRankings(reference,candidate){
+ const ref=new Map(reference.map(x=>[x.factors.join("|"),x.rank]));
+ const next=new Map(candidate.map(x=>[x.factors.join("|"),x.rank]));
+ const common=[...ref.keys()].filter(key=>next.has(key));
+ const n=common.length;
+ if(n<2)return {comparedPairCount:n,spearmanRho:null,kendallTau:null};
+ const d2=common.reduce((sum,key)=>sum+(ref.get(key)-next.get(key))**2,0);
+ const spearman=1-(6*d2)/(n*(n*n-1));
+ let concordant=0,discordant=0;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const a=common[i],b=common[j];
+  const refOrder=Math.sign(ref.get(a)-ref.get(b));
+  const nextOrder=Math.sign(next.get(a)-next.get(b));
+  if(refOrder===nextOrder)concordant++;else discordant++;
+ }
+ const pairs=concordant+discordant;
+ return {comparedPairCount:n,spearmanRho:Number(spearman.toFixed(4)),
+  kendallTau:pairs?Number(((concordant-discordant)/pairs).toFixed(4)):null};
+}
+const rankPair=(a,b)=>(b.validationSpreadForResearchOnly-a.validationSpreadForResearchOnly)||
+ a.factors.join("|").localeCompare(b.factors.join("|"));
 function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return [.2,.4,.6,.8].map(q=>quantile(v,q));}
 function bucket(v,cuts){return !finite(v)?-1:cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);}
 function summarizePair(rows,a,b,ca,cb){
@@ -56,7 +77,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    validationSpreadForResearchOnly:eligible?v.highHighMinusLowLowAvgPct:null};
  });
  const ranked=[...reports].filter(x=>x.validationEligible)
-  .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+  .sort(rankPair)
   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly,
     validationHighHigh:x.validation.highHigh,validationLowLow:x.validation.lowLow}));
  const freshnessSensitivity=FRESHNESS_GATES.map(gate=>{
@@ -81,17 +102,18 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
  });
 
  const baselineRanking=[...reports].filter(x=>x.validationEligible)
-  .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+  .sort(rankPair)
   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
  const baselineWinner=baselineRanking[0]||null;
  const freshnessRankStability={baselineWinner,gates:freshnessSensitivity.map(({gate,sampleCounts,pairs})=>{
   const rankedPairs=[...pairs].filter(x=>x.validationEligible)
-   .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+   .sort(rankPair)
    .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
   const freshWinner=rankedPairs[0]||null;
   const baselineWinnerFreshRank=baselineWinner
    ?rankedPairs.find(x=>x.factors.join("|")===baselineWinner.factors.join("|"))?.rank??null:null;
   return {gate,sampleCounts,eligiblePairCount:rankedPairs.length,rankedPairs,
+   rankAgreement:compareRankings(baselineRanking,rankedPairs),
    baselineWinnerFactors:baselineWinner?.factors||null,
    freshWinnerFactors:freshWinner?.factors||null,
    baselineWinnerFreshRank,
@@ -125,7 +147,8 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "No multiple-testing correction or portfolio-level simulation is applied.",
    "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
    "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample.",
-   "Freshness filters can reorder pair rankings; rank stability is reported separately and is not a basis for selecting a production factor."
+   "Freshness filters can reorder pair rankings; winner retention and Spearman/Kendall rank agreement are reported separately and are not a basis for selecting a production factor.",
+   "Rank correlations compare only pairs eligible in both the baseline and each freshness gate; correlations are null when fewer than two common pairs remain."
   ]};
 }
 async function main(){
