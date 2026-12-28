@@ -207,7 +207,7 @@ jobs:
       - name: Test factor discovery lab
         run: node scripts/test-factor-discovery-lab.mjs
       - name: Run full-universe chronological factor discovery
-        run: node scripts/factor-discovery-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-discovery.json
+        run: node scripts/factor-discovery-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-factor-discovery.json
       - name: Upload factor discovery research report
         uses: actions/upload-artifact@v4
         with:
@@ -219,7 +219,7 @@ jobs:
       - name: Test factor interaction lab
         run: node scripts/test-factor-interaction-lab.mjs
       - name: Run full-universe factor interaction diagnostics
-        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
+        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-factor-interactions.json
       - name: Upload factor interaction research report
         uses: actions/upload-artifact@v4
         with:
@@ -231,7 +231,7 @@ jobs:
       - name: Test multi-factor robustness lab
         run: node scripts/test-multi-factor-robustness-lab.mjs
       - name: Run full-universe multi-factor robustness research
-        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --out /tmp/egx-multifactor-robustness.json
+        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-multifactor-robustness.json
       - name: Upload multi-factor robustness report
         uses: actions/upload-artifact@v4
         with:
