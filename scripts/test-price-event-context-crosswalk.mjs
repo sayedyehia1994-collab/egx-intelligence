@@ -85,7 +85,7 @@ const corporateActions = {
     }
 ,    {
       id: "ASPI-horizontal-demerger-capital-reduction",
-      type: "horizontal_demerger_capital_reduction",
+      type: "demerger",
       instrument: { ticker: "ASPI", mappingStatus: "verified" },
       terms: { priceAdjustmentDate: "2021-10-11" },
       primaryEvidenceUrl: null,
