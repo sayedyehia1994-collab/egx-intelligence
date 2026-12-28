@@ -84,3 +84,7 @@ The per-ticker quality report uses three distinct research statuses:
 - `blocked`: current technical/freshness checks fail, including stale last trades, recent gaps, invalid bars or recent extreme moves.
 
 A `pass` is not a trading approval. `tradeEligible` remains false while the global gate is closed for unverified corporate-action basis, point-in-time universe, licensing/redistribution rights and model validation. A technically clean series must not bypass those independent gates.
+
+
+## Free-first source policy — 2026-12-29
+The active source strategy is now free-first and is documented in `docs/FREE_EGX_DATA_SOURCE_STRATEGY.md`, with a machine-readable registry at `data/reference/free-market-data-sources.json`. This policy supersedes the earlier EGID/ICE-first procurement recommendation above: paid EGID and ICE products are excluded from the initial implementation path. EGX, FRA, MCDR and issuer IR are the official public-document evidence lane; EGX0 and DataCedar are comparison candidates subject to terms and coverage checks; yfinance and Arab Finance are diagnostic/discovery only; EGXAPI remains blocked pending independent operator, data-lineage and rights review. No source is production-approved by the registry alone, and no live collector is claimed.
