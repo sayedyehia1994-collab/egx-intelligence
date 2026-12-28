@@ -120,13 +120,15 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-multifactor-robustness.json"));
+ const exclusionsPath=resolve(val("--exclusions","data/reference/research-exclusion-events.json"));
+ const exclusions={events:JSON.parse(await readFile(exclusionsPath,"utf8")).events||[]};
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){
   const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
   for(const [t,d] of batch)docs[t]=d;
  }
- const report=runMultiFactorRobustness(index,docs);
+ const report=runMultiFactorRobustness(index,docs,{exclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,baseline:report.baseline,ranking:report.validationRanking},null,2));
 }
