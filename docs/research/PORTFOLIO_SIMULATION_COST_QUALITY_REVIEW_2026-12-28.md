@@ -43,6 +43,16 @@ The 2024–2026 period is explicitly labelled previously viewed diagnostic data,
 - Entries and exits at ticker close are not proven executable; no order-book, partial-fill, queue, market-impact, tax, price-limit, or actual liquidity-capacity model is present.
 - No dividends or corporate-action cash flows are included, and current chart-data adjustment basis is not independently certified.
 
+## Factor discovery and robustness diagnostics
+
+The same completed validation run produced factor-discovery, interaction, and multi-factor robustness artifacts. All three remain explicitly exploratory; the multi-factor artifact's decision is: no candidate is approved as a BUY signal or production forecast.
+
+- The factor-discovery ranking is not stable across chronological slices. `volatility20Pct` had a top-minus-bottom spread of +1.4249% in development and +1.5501% in validation, but -0.0234% in the previously viewed diagnostic period. `momentum20` moved from +0.9088% in development to -2.2281% in validation, then +0.3784% in the diagnostic period. These reversals argue against selecting a factor from one window.
+- The best pre-registered interaction in 2023 validation was `atrPct` + `volatility20Pct`, with a +1.4505% high-high versus low-low spread. Under the strict 35-day / 7-day lookback freshness gate, the spread remained +0.8933%; this is still a diagnostic result, not independent confirmation or a strategy.
+- The top multi-factor validation candidate (`momentum20` + `rsi14` + `volumeAcceleration5v20`) had 8,684 selected observations, +1.6555% average return and +1.8366% on the non-overlapping subset. Its 10th-percentile return was -6.9663%, and its worst observed return was -46.6292%. A positive average does not remove tail risk or selection bias.
+- Lookback freshness is material. The strict 35-day / 7-day gap filter retained 78.83% of validation observations in the factor diagnostics; the moderate 45-day / 10-day filter retained 95.67%. The full-universe 20-bar lookback had a 95th-percentile calendar span of 40 days and a maximum of 1,440 days; 70,102 observations had an interbar gap over five days. SMA200 windows are even longer by construction and require explicit freshness/regime qualification.
+- The 2024–2026 diagnostic period was previously viewed in earlier research and is not an untouched holdout. No factor, interaction, or candidate should be promoted based on it.
+
 ## Excursion diagnostics (gross price-only)
 
 The excursion artifact measures subsequent highs/lows after entry, not executable fills and not net returns. For the 2% target / 2-bar horizon variant in the previously viewed 2024–2026 period:
