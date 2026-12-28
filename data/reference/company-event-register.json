@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "research_only_events_require_point_in_time_source_and_reconciled_prices",
+  "sourcePolicy": {
+    "primary": "EGX issuer disclosures and FRA publications",
+    "secondary": "Issuer investor-relations releases for corroboration; secondary media only as discovery leads",
+    "requireFirstPublicTimestamp": true,
+    "requireFirstTradableSession": true,
+    "requireStableTickerAndISINMapping": true,
+    "neverBackdateRumorsOrUseLaterConfirmationAsEarlierKnowledge": true
+  },
+  "priceBasisByTicker": {
+    "ORAS": "unknown",
+    "EFIH": "unknown",
+    "TMGH": "unknown",
+    "MILS": "unknown",
+    "ORHD": "unknown",
+    "GPIM": "unknown",
+    "CIRA": "unknown"
+  },
+  "events": [
+    {
+      "id": "ORAS-OCI-2026-listing",
+      "transactionId": "ORAS-OCI-combination",
+      "ticker": "ORAS",
+      "isin": "EGS95001C011",
+      "category": "merger_acquisition",
+      "stage": "new_shares_listed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-11-29T15:38:00+02:00",
+      "firstTradableSession": "2026-11-30",
+      "headline": "Orascom Construction capital increase and new shares listing following OCI share exchange",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298732",
+      "corroboratingSourceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
+      "tickerMappingEvidenceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
+      "sourceQuality": "official_egx_listing_committee_notice",
+      "primarySourceVerified": true
+    },
+    {
+      "id": "EFIH-TAMWEELY-2026-share-issuance",
+      "transactionId": "EFIH-Tamweely-acquisition",
+      "ticker": "EFIH",
+      "isin": "EGS743O1C013",
+      "category": "merger_acquisition",
+      "stage": "acquisition_consideration_shares_listed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-13T16:01:00+02:00",
+      "firstTradableSession": "2026-12-14",
+      "headline": "e-finance capital increase through subsidiary acquisition of 99.32% of Tamweely Financial Services using share exchange",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299392",
+      "tickerMappingEvidenceUrl": "https://eac-finance.com/sectors/",
+      "sourceQuality": "official_egx_listing_committee_notice_ticker_cross_checked",
+      "primarySourceVerified": true
+    },
+    {
+      "id": "TMGH-ICON-Sovereign-Fund-partnership-2026-12-03",
+      "transactionId": "TMGH-TSFE-Tahrir-hospitality-project",
+      "ticker": "TMGH",
+      "isin": "EGS691S1C011",
+      "category": "strategic_partnership",
+      "stage": "agreement_signed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-02T22:05:00+02:00",
+      "firstTradableSession": "2026-12-03",
+      "headline": "TMG's ICON and the Sovereign Fund of Egypt sign strategic partnership for a major Nile-fronting hospitality project",
+      "sourceUrl": "https://sis.gov.eg/en/media-center/news/pm-witnesses-signing-of-2-strategic-investment-partnerships-worth-over-1bn/",
+      "corroboratingSourceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=43",
+      "tickerMappingEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=43",
+      "sourceQuality": "official_government_announcement_cross_checked_against_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "subsidiary": "Arab Company for Tourism and Hotels Investments (ICON)",
+        "counterparty": "The Sovereign Fund of Egypt",
+        "plannedHotels": 3,
+        "plannedHotelRooms": 1800,
+        "plannedResidentialUnits": 350,
+        "plannedRetailOfficeAreaSqm": 8000,
+        "plannedInvestmentUsd": ">1 billion"
+      },
+      "notes": "The government announcement was published after the 2 December session; the first EGX tradable session was 3 December. Planned project figures are not realized financial results. Price basis remains unknown and blocks event-return calculation."
+    },
+    {
+      "id": "MILS-CEO-resignation-2026-12-03",
+      "transactionId": "MILS-management-transition-2026-12",
+      "ticker": "MILS",
+      "isin": "EGS30361C017",
+      "category": "management_change",
+      "stage": "ceo_resignation_and_interim_appointment",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-02T18:43:00+02:00",
+      "firstTradableSession": "2026-12-03",
+      "headline": "North Cairo Mills discloses CEO resignation and interim assignment",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299003",
+      "corroboratingSourceUrl": "https://beta.egx.com.eg/ar/news/299003",
+      "tickerMappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299003",
+      "sourceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "resigningChiefExecutive": "Ali Abdel Aziz Sayed Ahmed",
+        "interimResponsibleExecutive": "Salama Sultan Mustafa Sultan",
+        "interimRole": "Managing Director for Finance and Administration assigned to oversee CEO duties"
+      },
+      "notes": "EGX disclosure was published after close on 2 December; the first tradable session is 3 December. Price basis remains unknown and blocks event-return calculation."
+    },
+    {
+      "id": "ORHD-Makadi-Heights-loan-facility-2026-12-21",
+      "transactionId": "ORHD-Makadi-Heights-financing-2026-12",
+      "ticker": "ORHD",
+      "isin": "EGS70321C012",
+      "category": "subsidiary_financing",
+      "stage": "loan_facility_signed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-20T18:51:00+02:00",
+      "firstTradableSession": "2026-12-21",
+      "headline": "Makadi Heights, a 95%-owned Orascom Development subsidiary, signs EGP 500m loan facility",
+      "sourceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "corroboratingSourceUrl": "https://english.mubasher.info/news/sa/now/announcements/4199263/Release-from-Orascom-Development-Egypt-ORHD-CA-Concerning-the-Signing-of-an-Agreement",
+      "tickerMappingEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "sourceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "subsidiary": "Makadi Heights for Tourism Development S.A.E.",
+        "parentOwnershipPct": 95,
+        "facilityAmountEgp": 500000000,
+        "facilityType": "loan facility"
+      },
+      "notes": "Republished EGX disclosure page links the original company PDF. Primary EGX page is not directly verified; the event is blocked on primary-source verification and unknown price basis."
+    },
+    {
+      "id": "GPIM-EGM-failed-quorum-2026-12-21",
+      "transactionId": "GPIM-EGM-2026-12",
+      "ticker": "GPIM",
+      "isin": "EGS213S1C010",
+      "category": "governance_meeting",
+      "stage": "egm_failed_quorum",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-20T19:03:00+02:00",
+      "firstTradableSession": "2026-12-21",
+      "headline": "GPI For Urban Growth reports failure to achieve legal quorum at its EGM",
+      "sourceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "corroboratingSourceUrl": "https://analystbro.janatawifi.com/markets/EGX/announcements",
+      "tickerMappingEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "sourceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "meetingDate": "2026-12-19",
+        "meetingType": "extraordinary_general_meeting",
+        "outcome": "legal_quorum_not_achieved"
+      },
+      "notes": "Republished EGX disclosure page links the original company PDF. Primary EGX page is not directly verified; no substantive resolution passed. Event is blocked on primary-source verification and unknown price basis."
+    },
+    {
+      "id": "CIRA-cash-dividend-announcement-2026-12-09",
+      "transactionId": "CIRA-cash-dividend-coupon-30-2026",
+      "ticker": "CIRA",
+      "isin": "EGS65541C012",
+      "category": "cash_dividend_announcement",
+      "stage": "cash_dividend_declared",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-09T12:37:00+02:00",
+      "firstTradableSession": "2026-12-09",
+      "headline": "CIRA announces cash dividend coupon 30",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "tickerMappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "sourceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "couponNumber": 30,
+        "cashPerShareEgp": 0.5353554899,
+        "entitlementEndDate": "2026-12-21",
+        "exDividendDate": "2026-12-22",
+        "paymentDate": "2026-12-24"
+      },
+      "notes": "Official EGX disclosure published during the 9 December session. First tradable session is the same date. The 22 December ex-dividend price-basis event is separately registered in the issuer/corporate-action research; CIRA's price basis remains unknown and blocks market-model event-return calculation."
+    }
+  ],
+  "notes": [
+    "ORAS is a multi-stage transaction: proposal/timetable, shareholder approvals, completion, new-share listing, and distribution. These are distinct information stages in one transaction, not independent events; overlapping windows must be flagged.",
+    "EFIH's registered disclosure is the formal listing/capital-increase stage, not necessarily the first public disclosure of the acquisition. Earlier issuer/EGX disclosures must be searched before treating it as the first-information event.",
+    "Both price series remain basis=unknown. No event-study return is computed until historical price adjustment conventions and corporate actions are reconciled.",
+    "The official EGX disclosure page itself is the event evidence; ticker mapping is separately evidenced. First-tradable session cannot precede the first-public disclosure date.",
+    "Transaction timelines preserve date-only milestones separately from model-eligible first-public timestamp + first-tradable-session event records. Do not manufacture a time or infer a session for date-only sources."
+  ],
+  "transactionTimelines": [
+    {
+      "transactionId": "ORAS-OCI-combination",
+      "ticker": "ORAS",
+      "isin": "EGS95001C011",
+      "stages": [
+        {
+          "stage": "shareholder_approval",
+          "publicDate": "2026-01-22",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/forecast-timetable-for-completion-of-the-proposed-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "updated_completion_timetable",
+          "publicDate": "2026-11-01",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/forecast-timetable-for-completion-of-the-proposed-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "transaction_completion",
+          "publicDate": "2026-11-25",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "new_shares_listed",
+          "publicDate": "2026-11-29",
+          "announcementTimestamp": "2026-11-29T15:38:00+02:00",
+          "firstTradableSession": "2026-11-30",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298732",
+          "eligibility": "registered_event"
+        }
+      ]
+    },
+    {
+      "transactionId": "EFIH-Tamweely-acquisition",
+      "ticker": "EFIH",
+      "isin": "EGS743O1C013",
+      "stages": [
+        {
+          "stage": "proposed_full_acquisition_public_announcement",
+          "publicDate": "2026-08-13",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://efgholding.com/en/media/news/EFGHermesxeFinance",
+          "sourceRole": "transaction_adviser_public_announcement",
+          "eligibility": "timeline_only_first_public_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "FRA_approval_reported",
+          "publicDate": "2026-08-20",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://www.arabfinance.com/en/news/newdetails/fra-allows-e-finance-to-move-forward-with-tamweely-acquisition",
+          "sourceRole": "secondary_report_of_regulatory_approval",
+          "eligibility": "discovery_only_primary_EGX_or_FRA_notice_needed"
+        },
+        {
+          "stage": "EGM_shareholder_approval",
+          "publicDate": "2026-09-17",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://irfiles.technologyverse.com/ef/EFIG-Consolidated-FS-Q3-2026.pdf",
+          "sourceRole": "issuer_financial_statement_recording_approval",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "near_completion_update",
+          "publicDate": "2026-11-12",
+          "timestampPrecision": "date_only",
+          "sourceUrl": "https://irfiles.technologyverse.com/ef/eFinance-9M2026-ER-v8.pdf",
+          "sourceRole": "issuer_results_release",
+          "eligibility": "timeline_only_timestamp_and_first_tradable_session_not_reconstructed"
+        },
+        {
+          "stage": "capital_increase_listing_approval",
+          "publicDate": "2026-12-13",
+          "announcementTimestamp": "2026-12-13T16:01:00+02:00",
+          "firstTradableSession": "2026-12-14",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299392",
+          "eligibility": "registered_event"
+        }
+      ]
+    }
+  ]
+}
