@@ -60,7 +60,7 @@ export function compareMatchedCalendarDuration(rows, feature, bucketForRow) {
     if (state === "unknown") continue;
     const durationDays = (Date.parse(`${row.exitDate}T00:00:00Z`) - Date.parse(`${row.entryDate}T00:00:00Z`)) / 86400000;
     const quintile = bucketForRow(row);
-    if (!finite(durationDays) || durationDays < 0 || !Number.isInteger(durationDays) || !Number.isInteger(quintile) || quintile < 0 || !row.ticker) continue;
+    if (!finite(durationDays) || durationDays < 0 || !Number.isInteger(durationDays) || !Number.isInteger(quintile) || quintile < 0 || quintile > 4 || !finite(row.forwardReturnPct) || !row.ticker) continue;
     if (state === "fresh") freshEligible++; else staleEligible++;
     const key = JSON.stringify([row.ticker, durationDays, quintile]);
     if (!cells.has(key)) cells.set(key, { ticker: row.ticker, durationDays, fresh: [], stale: [] });
@@ -86,7 +86,8 @@ export function compareMatchedCalendarDuration(rows, feature, bucketForRow) {
     freshEligibleRows:freshEligible,staleEligibleRows:staleEligible,matchedTickerQuintileCells:matched.length,
     matchedTickers:new Set(matched.map(cell=>cell.ticker)).size,matchedCalendarDurationDays:durationSummaries.map(item=>item.calendarDays),
     balancedCellWeightN:totalWeight,freshRowsInMatchedCells:matchedFreshRows,staleRowsInMatchedCells:matchedStaleRows,
-    unmatchedFreshRows:freshEligible-matchedFreshRows,unmatchedStaleRows:staleEligible-matchedStaleRows,
+    freshRowsUsedInBalancedEstimate:totalWeight,staleRowsUsedInBalancedEstimate:totalWeight,
+    unmatchedFreshRows:freshEligible-totalWeight,unmatchedStaleRows:staleEligible-totalWeight,
     freshAvgReturnPct:round(freshAvg),staleAvgReturnPct:round(staleAvg),
     freshMinusStaleAvgReturnPct:freshAvg===null||staleAvg===null?null:round(freshAvg-staleAvg),byCalendarDuration:durationSummaries};
 }
