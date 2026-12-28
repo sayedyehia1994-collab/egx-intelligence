@@ -417,6 +417,11 @@ export function runTemporalBlockPermutation(index,columns,featureName,horizon,cu
   const centeredDistance=Math.abs(observed-placeboMedian);
   const centeredExtreme=valid.filter(value=>Math.abs(value-placeboMedian)>=centeredDistance).length;
   const uncenteredExtreme=valid.filter(value=>Math.abs(value)>=Math.abs(observed)).length;
+  // Equal-tail randomization p-value does not assume a symmetric placebo
+  // distribution: double the smaller empirical tail around the observed statistic.
+  const lowerTail=(1+valid.filter(value=>value<=observed).length)/(valid.length+1);
+  const upperTail=(1+valid.filter(value=>value>=observed).length)/(valid.length+1);
+  const equalTailPValue=Math.min(1,2*Math.min(lowerTail,upperTail));
   const pValue=(1+centeredExtreme)/(valid.length+1);
   const uncenteredPValue=(1+uncenteredExtreme)/(valid.length+1);
   const planDigest=yearData.map(y=>y.year+":"+y.plan.digest).join("|");
@@ -426,6 +431,7 @@ export function runTemporalBlockPermutation(index,columns,featureName,horizon,cu
     observedSpreadPct:round(observed,6),placeboMedianPct:round(placeboMedian,6),
     placeboP02_5Pct:round(quantile(valid,.025),6),placeboP97_5Pct:round(quantile(valid,.975),6),
     empiricalTwoSidedP:round(pValue,6),uncenteredTwoSidedP:round(uncenteredPValue,6),
+    equalTailTwoSidedP:round(equalTailPValue,6),
     monteCarloResolution:round(1/(valid.length+1),6),replicates:valid.length,seed:seed>>>0,
     effectiveSeedsByYear:Object.fromEntries(yearData.map(y=>[y.year,y.effectiveSeed])),
     randomGenerator:"xorshift32-seeded Fisher-Yates; unique non-identity permutations sampled without replacement",
@@ -612,12 +618,22 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     uncenteredRunningQ=Math.min(uncenteredRunningQ,q);
     uncenteredPermutationTested[i].uncenteredQValue=round(uncenteredRunningQ,6);
   }
+  const equalTailPermutationTested=temporalBlockPermutationResults.filter(item=>item.available&&finite(item.equalTailTwoSidedP)).sort((a,b)=>a.equalTailTwoSidedP-b.equalTailTwoSidedP);
+  let equalTailRunningQ=1;
+  for(let i=equalTailPermutationTested.length-1;i>=0;i--){
+    const q=Math.min(1,equalTailPermutationTested[i].equalTailTwoSidedP*equalTailPermutationTested.length/(i+1));
+    equalTailRunningQ=Math.min(equalTailRunningQ,q);
+    equalTailPermutationTested[i].equalTailQValue=round(equalTailRunningQ,6);
+  }
   const temporalBlockPermutation={
     status:"retrospective_diagnostic_only_not_independent_validation",
     method:"shared within-year calendar-session feature-block permutation; returns remain fixed; one shared block mapping across tickers and features per replicate",
     requestedReplicates:5000,minimumCompleteBlocksPerYear:8,
     testingFamily:"all available feature x horizon combinations; Benjamini-Hochberg correction across available permutation p-values",
-    tests:permutationTested.length,uncenteredSensitivityTests:uncenteredPermutationTested.length,unavailableTests:temporalBlockPermutationResults.length-permutationTested.length,alpha:0.05,uncenteredQValueRole:"secondary sensitivity only; primary inference uses median-centered empirical p-values",
+    tests:permutationTested.length,uncenteredSensitivityTests:uncenteredPermutationTested.length,equalTailSensitivityTests:equalTailPermutationTested.length,unavailableTests:temporalBlockPermutationResults.length-permutationTested.length,alpha:0.05,
+    uncenteredQValueRole:"secondary zero-centered sensitivity only",
+    equalTailQValueRole:"asymmetry-robust empirical equal-tail sensitivity; doubles the smaller observed-statistic tail",
+    primaryInferenceStatus:"method comparison only; no permutation p-value family is accepted as confirmatory without independent validation",
     results:temporalBlockPermutationResults
   };
   return {
