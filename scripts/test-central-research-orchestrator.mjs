@@ -145,7 +145,8 @@ assert.equal(complete.artifacts.find(x => x.id === "corporateActions").adjustmen
 assert.equal(complete.artifacts.find(x => x.id === "corporateActionPriceWindows").events[0].anchors[0].eligibleAdjustmentAnchor, false);
 assert.equal(complete.artifacts.find(x => x.id === "priceDiscontinuity").largestDiscontinuities[0].ticker, "ALEX");
 const crosswalk = complete.artifacts.find(x => x.id === "priceEventContextCrosswalk");
-assert.equal(crosswalk.eventCount, 2584);
+assert.equal(crosswalk.eventCount, 1);
+assert.equal(crosswalk.contextTotals.priceTransitions, 2584);
 assert.equal(crosswalk.contextTotals.transitionsWithHardRegimeQuarantine, 431);
 assert.equal(crosswalk.contextTotals.transitionsWithoutRegisteredDisposition, 2147);
 assert.equal(crosswalk.unmatchedPriority[0].ticker, "TORA");
