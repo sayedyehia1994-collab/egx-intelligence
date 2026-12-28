@@ -8,6 +8,7 @@ assert.equal(isValidEgyptianIsin("EGS38191C010"), true);
 assert.equal(isValidEgyptianIsin("EGS12346C010"), true);
 assert.equal(isValidEgyptianIsin("EGS12345C010"), false);
 assert.equal(isValidEgyptianIsin("EGS1234C010"), false);
+assert.equal(isValidEgyptianIsin("EGS38191C01A"), false);
 
 const master = { instruments: [
   { source_ticker: "ABUK", source_name: "Abou Kir Fertilizers" },
