@@ -22,7 +22,7 @@ reports.technicalEngineAudit = {
 reports.technicalParity = {
   status: "research_only_reference_comparison_not_formula_certification",
   source: { sessionDate: "2026-12-28", chartArchiveAsOf: "2026-12-27" },
-  totals: { screenerRows: 299, sameAsOf: 0, priceMatched: 0, staleHistories: 262 },
+  totals: { screenerRows: 299, sameAsOf: 1, priceMatched: 0, priceMismatched: 1, staleHistories: 262 },
   metricStats: { sma20: { n: 0, mae: null } },
   longHistoryCohort: { counts: { priceMatchedHistories: 0, eligibleHistories: 0 }, metricStats: {} },
   diagnostics: [{ status: "not_same_session" }, { status: "not_same_session" }, { status: "blocked_history" }]
@@ -83,7 +83,8 @@ assert.equal(complete.decision.leverageAuthorized, false);
 assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
 assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
-assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.sameAsOf, 0);
+assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.sameAsOf, 1);
+assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.priceMatched, 0);
 assert.deepEqual(complete.artifacts.find(x => x.id === "technicalParity").diagnosticCounts, {
   not_same_session: 2, blocked_history: 1
 });
