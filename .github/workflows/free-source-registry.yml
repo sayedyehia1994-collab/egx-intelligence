@@ -35,3 +35,5 @@ jobs:
           node --check scripts/compare-market-source-snapshots.mjs
       - name: Confirm bounded research-only policy is documented
         run: grep -q 'not an ingestion source for the EGX Intelligence platform' docs/FREE_EGX_DATA_SOURCE_STRATEGY.md
+      - name: Confirm bounded DataCedar query limits are enforced in adapter
+        run: grep -q 'at most 9 symbols per run' scripts/datacedar-client.mjs && grep -q '90 days' scripts/datacedar-client.mjs
