@@ -16,7 +16,8 @@ const required = [
   ["VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19", "VALU", "2026-04-19"],
   ["ORAS-OCI-combination-completion-2026-11-25", "ORAS", "2026-11-25"],
   ["TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03", "TMGH", "2026-12-03"],
-  ["MILS-CEO-resignation-and-interim-appointment-2026-12-03", "MILS", "2026-12-03"]
+  ["MILS-CEO-resignation-and-interim-appointment-2026-12-03", "MILS", "2026-12-03"],
+  ["CIRA-cash-dividend-announcement-2026-12-09", "CIRA", "2026-12-09"]
 ];
 for (const [id, ticker, date] of required) {
   const event = register.events.find(item => item.id === id);
@@ -41,6 +42,13 @@ assert.equal(valuAbb.eventTerms.sharesPlaced, 53800000);
 const orasCompletion = register.events.find(item => item.id === required[5][0]);
 assert.equal(orasCompletion.eventTerms.newSharesIssued, 97201359);
 assert.equal(orasCompletion.eventTerms.transactionStatus, "principal_combination_step_completed");
+
+const cira = register.events.find(item => item.id === "CIRA-cash-dividend-announcement-2026-12-09");
+assert.equal(cira.eventTerms.couponNumber, 30);
+assert.equal(cira.eventTerms.cashPerShareEgp, 0.5353554899);
+assert.equal(cira.eventTerms.exDividendDate, "2026-12-22");
+assert.equal(cira.announcementTiming, "during_session");
+assert.equal(cira.primarySourceVerified, true);
 
 const tmg = register.events.find(item => item.id === "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03");
 assert.equal(tmg.eventTerms.counterparty, "The Sovereign Fund of Egypt");
