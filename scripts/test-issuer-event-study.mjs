@@ -70,6 +70,17 @@ const register = {
       type: "merger_acquisition",
       announcementDate: dates[70],
       studyDate: dates[70],
+      primaryEvidenceUrl: "https://example.com/official-disclosure",
+      primarySourceVerified: true,
+      sourceVerification: {
+        sourceId: "issuer_ir",
+        sourceUrl: "https://example.com/official-disclosure",
+        publicationAt: "2025-03-12T08:00:00Z",
+        retrievedAt: "2025-03-12T08:05:00Z",
+        algorithm: "sha256",
+        sha256: "a".repeat(64),
+        byteLength: 128
+      },
       announcementTiming: "unknown",
       primaryEvidenceUrl: "https://example.com/official-disclosure",
       primaryEvidenceQuality: "official_exchange_disclosure"
@@ -189,7 +200,7 @@ const unverifiedSourceReport = buildIssuerEventStudy(index, benchmark, documents
   events: [{ ...register.events[1], primarySourceVerified: false, primaryEvidenceQuality: "republished_exchange_disclosure_not_directly_verified" }]
 });
 assert.equal(unverifiedSourceReport.events[0].status, "quarantined_confounded_window");
-assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_not_directly_verified"));
+assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_byte_verification_missing_or_invalid"));
 assert.equal(unverifiedSourceReport.aggregates.length, 0);
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
