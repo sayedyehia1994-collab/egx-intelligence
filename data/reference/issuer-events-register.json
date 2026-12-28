@@ -562,6 +562,27 @@
         "transactionStatus": "reported_as_executed"
       },
       "notes": "Arab Finance reports that EGX announced execution of the mandatory purchase offer for 273.722m AT Lease shares through a share swap. This is recorded as a republished exchange disclosure; the underlying EGX filing is not directly linked here. Its +/-20-session window overlaps the August approval window, so neither phase should be treated as an independent clean event."
+    },
+    {
+      "id": "ORAS-OCI-combination-completion-2026-11-25",
+      "issuerName": "Orascom Construction PLC",
+      "ticker": "ORAS",
+      "type": "acquisition_completion_announcement",
+      "announcementDate": "2026-11-25",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-11-25",
+      "studyDateSemantics": "issuer_announcement_of_completion_of_principal_acquisition_step",
+      "primaryEvidenceUrl": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
+      "primaryEvidenceQuality": "issuer_official_completion_announcement",
+      "eventTerms": {
+        "acquiredEntity": "OCI Rembrandt Holdings B.V.",
+        "transactionStatus": "principal_combination_step_completed",
+        "newSharesIssued": 97201359,
+        "sharesBefore": 110243935,
+        "sharesAfter": 207445294,
+        "EGXListingStatus": "subject_to_required_approvals_and_procedures"
+      },
+      "notes": "Orascom announced completion of the acquisition of OCI Rembrandt Holdings B.V. on 2026-11-25 and issuance/allotment of 97,201,359 new shares. The admission of the new shares to EGX listing/trading remained subject to regulatory procedures; this completion announcement overlaps the separate 2026-11-30 capital-increase/listing event window."
     }
   ]
 }
