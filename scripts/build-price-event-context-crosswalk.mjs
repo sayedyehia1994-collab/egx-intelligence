@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 
-const isDate = value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const effectiveDateFields = [
   "listingAndTradingEffectiveDate", "splitEffectiveDate", "priceAdjustmentDate", "exDividendDate"
 ];
