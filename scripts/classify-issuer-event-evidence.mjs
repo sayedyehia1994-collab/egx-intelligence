@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const REPUBLISHED = /republished|market_news_service|market_data_provider|machine_translation|attachment_referenced_not_directly_verified/i;
 const PRIMARY_CANDIDATE = /official|issuer|parent_company|government/i;
-const isValidTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isValidTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 const hasByteVerifiedEvidence = event => {
   const evidence = event?.sourceVerification;
   return event?.primarySourceVerified !== false && evidence && evidence.algorithm === "sha256" &&
