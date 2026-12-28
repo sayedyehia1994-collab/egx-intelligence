@@ -152,11 +152,14 @@ assert.equal(report.totals.totalRegimeQuarantineLinks, 3);
 
 const aspi = report.events.find(row => row.ticker === "ASPI");
 assert.equal(aspi.contextMatchCount, 1);
-assert.equal(aspi.corporateActionStatus, "registered_secondary_event_context_only");
-assert.equal(aspi.corporateActionEvidence.primaryEvidenceAvailable, false);
-assert.equal(aspi.corporateActionEvidence.eventEvidenceQuality,
+assert.equal(aspi.corporateActionStatus, "unverified",
+  "context matching must not promote the price-ledger corporate-action status");
+assert.equal(aspi.contextMatches[0].primaryEvidenceAvailable, false);
+assert.equal(aspi.contextMatches[0].eventEvidenceQuality,
   "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date");
-assert.equal(aspi.corporateActionEvidence.effectiveDate, "2021-10-11");
+assert.equal(aspi.contextMatches[0].matchedDate, "2021-10-11");
+assert.equal(aspi.contextMatches[0].dateField, "priceAdjustmentDate");
+assert.equal(aspi.contextMatches[0].issuerCorroborationUrl, "https://example.invalid/issuer-plan");
 
 const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
