@@ -10,7 +10,7 @@ for(let i=0;i<220;i++){
 const market={dates,closes:dates.map((_,i)=>1000+i*1.7+(i%5)*0.8)};
 const stock={dates,closes:dates.map((_,i)=>100+i*0.12+(i%4)*0.07),volumes:dates.map((_,i)=>1000+i*2)};
 const event={id:"evt-1",ticker:"TEST",category:"major_contract",stage:"award",status:"confirmed",
-  announcementTimestamp:"2025-07-01T15:30:00+02:00",firstTradableSession:dates[160],
+  announcementTimestamp:dates[159]+"T15:30:00+02:00",firstTradableSession:dates[160],
   sourceUrl:"https://example.org/official-disclosure",primarySourceVerified:true,tickerMappingEvidenceUrl:"https://example.org/ticker-mapping"};
 const register={schemaVersion:1,asOf:dates.at(-1),priceBasisByTicker:{TEST:"split_adjusted"},events:[event]};
 const report=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:stock},benchmarkSeries:market});
