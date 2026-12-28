@@ -49,6 +49,16 @@ Evidence:
 - PACH final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/4215774/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market-/
 - WATP final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/eg/now/announcements/1277216/
 
+## ASPI: horizontal demerger and capital reduction
+
+The priority list also surfaced a 99.71% ASPI transition ending 2021-10-11. The EGX Listing Committee notice reproduced by Mubasher states that adjusted ASPI data would be registered from 2021-10-11 after issued capital was reduced from EGP 5.274bn to EGP 210.96m and nominal value from EGP 5 to EGP 0.20 as part of a horizontal demerger into the continuing financial-services company and two separately listed entities.
+
+The event is registered as secondary-only context because the original EGX listing-committee price-basis bulletin was not retrieved. The issuer's June 2021 press release corroborates the demerger plan but is not the missing listing-committee price-basis notice. No 0.04 adjustment factor is inferred from the nominal-value ratio: the spin-off distribution and vendor adjusted-series basis must be reconciled first.
+
+Evidence:
+- EGX listing-committee approval reproduced by Mubasher: https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change
+- Issuer demerger-plan press release (corroboration only): https://s3.amazonaws.com/resources.inktankir.com/pioh/Press-Release-english-version-3.edited.docx.pdf
+
 ## FTNS: proposed rights issue later rejected
 
 The priority list also surfaced a 109.56% FTNS transition on 2025-08-31. The board's 2025-08-03 proposal, reported on 2025-08-04, sought to increase paid capital from EGP 82.15 million to EGP 232.15 million through a cash rights issue of approximately 1.82 new shares per existing share. The FRA later rejected publication of the capital-increase disclosure report on 2025-10-15; the EGX then moved FTNS to the inactive market effective 2025-10-16.
