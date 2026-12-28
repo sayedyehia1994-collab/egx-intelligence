@@ -92,6 +92,10 @@ const unaudited={TEST:{...validFundamentals.TEST,auditStatus:"management"}};
 const [unauditedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,unaudited);
 assert.equal(unauditedBlocked.fundamentalGate,false,"management-only accounts cannot satisfy the validated fundamental gate");
 
+const missingSourceUrl={TEST:{...validFundamentals.TEST,sourceUrls:[]}};
+const [missingSourceBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,missingSourceUrl);
+assert.equal(missingSourceBlocked.fundamentalGate,false,"source-backed assessment must retain at least one original report URL");
+
 // A net-only legacy field must not silently satisfy the explicitly gross-return gate.
 const netOnlyForecast = {TEST:{swing:{status:"validated",netExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
 const [netOnlyBlocked] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,netOnlyForecast,cleanQuality);
