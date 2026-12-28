@@ -6,16 +6,16 @@ Reconcile imported source symbols against a complete, explicitly captured Egypti
 ## Input contract
 Provide a UTF-8 JSON capture with this shape:
 
-\`\`\`json
+```json
 {
   "source_url": "https://beta.egx.com.eg/en/listed/stocks",
   "retrieved_at": "2026-12-26T10:00:00+02:00",
   "pagination": {
-    "total_pages": 14,
-    "captured_pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+    "total_pages": 1,
+    "captured_pages": [1],
     "rows_per_page": 20,
-    "page_row_counts": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 8],
-    "reported_total": 268
+    "page_row_counts": [1],
+    "reported_total": 1
   },
   "securities": [
     {
@@ -25,34 +25,31 @@ Provide a UTF-8 JSON capture with this shape:
     }
   ]
 }
-\`\`\`
+```
 
-The example pagination values describe the directory snapshot observed on 2026-12-28; capture-time values must come from the live official page and must not be copied blindly. The sum of page row counts and the number of captured security rows must both equal the directory's reported total.
+The one-row example is a valid minimal fixture. The official directory snapshot observed on 2026-12-28 reported 268 securities across 14 pages; capture-time values must be read from the live official page and must not be copied blindly. The sum of page row counts and the number of captured security rows must both equal the directory reported total.
 
-Every Egyptian ISIN must pass its ISO 6166 Luhn check digit and be unique within the captured directory. A syntactically plausible ISIN is not sufficient.
+Every Egyptian ISIN must pass its ISO 6166 Luhn check digit, have a numeric final check digit, and be unique within the captured directory. A syntactically plausible ISIN is not sufficient.
 
 The capture must use HTTPS on beta.egx.com.eg and the official English or Arabic listed-stocks path. It must preserve a timezone-aware retrieval timestamp and record every numbered page and its row count in order. A partial first-page extract, third-party mirror, manually assembled name list, or count mismatch is rejected before reconciliation.
 
 ## Run
 
-\`\`\`sh
-node scripts/reconcile-ticker-identities.mjs \\
-  --master data/reference/ticker-master.json \\
-  --directory /path/to/egx-listed-securities.json \\
-  --out /path/to/ticker-identity-reconciliation.json
-\`\`\`
+```sh
+node scripts/reconcile-ticker-identities.mjs --master data/reference/ticker-master.json --directory /path/to/egx-listed-securities.json --out /path/to/ticker-identity-reconciliation.json
+```
 
 ## Status meanings
-- \`verified_exact_reuters_and_isin\`: exact Reuters code plus checksum-valid, unique EGS ISIN in the official capture. This is an identity candidate only; security type and common-share status remain unclassified until independently verified.
-- \`exact_code_missing_valid_isin\`: exact code exists but ISIN is absent, malformed, or fails the ISO 6166 Luhn check digit; blocked.
-- \`ambiguous_duplicate_official_code\`: official capture repeats a Reuters code; blocked.
-- \`ambiguous_duplicate_official_isin\`: multiple Reuters codes share the same checksum-valid ISIN in the official capture; blocked.
-- \`not_in_current_official_directory\`: no exact code match; could be delisted, stale, alternate security class or a source alias. Never infer from company name.
+- `verified_exact_reuters_and_isin`: exact Reuters code plus checksum-valid, unique EGS ISIN in the official capture. This is an identity candidate only; security type and common-share status remain unclassified until independently verified.
+- `exact_code_missing_valid_isin`: exact code exists but ISIN is absent, malformed, has a non-numeric check digit, or fails the ISO 6166 Luhn check digit; blocked.
+- `ambiguous_duplicate_official_code`: official capture repeats a Reuters code; blocked.
+- `ambiguous_duplicate_official_isin`: multiple Reuters codes share the same checksum-valid ISIN in the official capture; blocked.
+- `not_in_current_official_directory`: no exact code match; could be delisted, stale, alternate security class or a source alias. Never infer from company name.
 
-Official securities not represented in the imported source master are listed separately in \`unlinked_official_reuters_codes\`.
+Official securities not represented in the imported source master are listed separately in `unlinked_official_reuters_codes`.
 
 ## Instrument classification
-The EGX page is titled **All Listed Securities**, even though its route is \`/listed/stocks\`. Its reported total of 268 is not proof that all rows are ordinary common shares; fund/ETF units and other security types may appear. This reconciler therefore marks exact matches as \`unclassified_official_listed_security\`. Do not promote them to common-share identities or production eligibility until security type, market segment, issuer, share class and effective listing status are checked against official evidence.
+The EGX page is titled **All Listed Securities**, even though its route is `/listed/stocks`. Its reported total of 268 is not proof that all rows are ordinary common shares; fund/ETF units and other security types may appear. This reconciler therefore marks exact matches as `unclassified_official_listed_security`. Do not promote them to common-share identities or production eligibility until security type, market segment, issuer, share class and effective listing status are checked against official evidence.
 
 ## Safety
 This tool does not update the ticker master or open trading eligibility. It creates an auditable reconciliation report only. The imported scanner master has 299 source symbols, so its count is not expected to match the official directory one-for-one. Even a successful exact Reuters/ISIN match does not prove historical listing continuity, point-in-time universe membership, data rights or corporate-action-adjusted price basis.
