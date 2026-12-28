@@ -139,10 +139,21 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
     adjustmentStatus,
     source: "corporate_action_register"
   }] : [];
-  const sourceVerificationConfounder = event?.primarySourceVerified === false ? [{
+  const verification = event?.sourceVerification;
+  const hasByteVerifiedEvidence = verification && verification.algorithm === "sha256" &&
+    typeof verification.sha256 === "string" && /^[a-f0-9]{64}$/i.test(verification.sha256) &&
+    Number.isInteger(verification.byteLength) && verification.byteLength > 0 &&
+    typeof verification.sourceId === "string" &&
+    typeof verification.sourceUrl === "string" &&
+    verification.sourceUrl === (event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl) &&
+    typeof verification.publicationAt === "string" && Number.isFinite(Date.parse(verification.publicationAt)) &&
+    typeof verification.retrievedAt === "string" && Number.isFinite(Date.parse(verification.retrievedAt)) &&
+    Date.parse(verification.retrievedAt) >= Date.parse(verification.publicationAt);
+  const sourceVerificationConfounder = !hasByteVerifiedEvidence ? [{
     id: event.id || null,
-    classification: "primary_source_not_directly_verified",
+    classification: "primary_source_byte_verification_missing_or_invalid",
     evidenceQuality: event?.primaryEvidenceQuality || "not_recorded",
+    recordedBoolean: event?.primarySourceVerified ?? null,
     source: "issuer_event_register"
   }] : [];
   return [...quarantines, ...overlappingEvents, ...priceBasisConfounder, ...sourceVerificationConfounder];
