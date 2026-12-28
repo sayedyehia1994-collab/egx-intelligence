@@ -53,6 +53,21 @@ Treat all feature/horizon combinations that pass the predeclared feasibility gat
 
 Keep this permutation family separate from the existing two-way ticker-by-date-block bootstrap family. Do not select whichever method produces the smallest p-value, and do not merge p-values across methods. Report agreement and disagreement between the methods. The existing 10/20/40-session bootstrap sensitivity remains a sensitivity analysis, not an alternative primary result.
 
+## Implemented preflight (research code only)
+
+The first executable stage is implemented in `scripts/technical-factor-lab.mjs` as `buildTemporalPermutationPreflight`. It runs as part of the existing factor-lab report and writes a `temporalPermutationPreflight` section. It does not generate permutations or p-values.
+
+For each year, feature and horizon it:
+- builds complete non-overlapping calendar-session blocks using the frozen block length;
+- considers only target observations with a valid forward return whose exit remains in the same calendar year and which are not hard-excluded;
+- retains a target ticker/session only if that ticker has a finite feature value at the exact same within-block offset in every complete source block;
+- reports raw and common-support observations, retention, eligible/supported ticker counts, complete blocks, trailing dropped sessions, and per-ticker attrition;
+- marks a case unavailable if any of the 8-block, 80%-retention or 20-ticker gates fail.
+
+The preflight's common-support sample is invariant to the later shared block assignment because every possible source block is checked before any permutation is drawn. Missing ticker bars or missing feature values are not filled or replaced. The current 2024-2026 sample remains retrospective diagnostic data, not independent validation.
+
+The synthetic regression fixture verifies the cross-block offset rule: a single missing feature value for one ticker/offset removes that offset for that ticker across every target block, while preserving the other ticker/session rows. It also verifies the minimum-block failure gate. Full-universe output must be inspected before implementing any permutation statistic.
+
 ## Required regression tests before full-universe execution
 
 1. A deterministic synthetic panel where feature and return blocks are deliberately aligned must show a larger absolute observed spread than most displaced permutations.
