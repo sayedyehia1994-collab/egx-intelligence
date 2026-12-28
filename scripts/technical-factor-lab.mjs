@@ -613,6 +613,32 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       eventQuarantinedTwoWayBHqValue:r.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue
     }));
   }
+  const crossHorizonStability=featureNames.map(feature=>{
+    const rows=results.filter(result=>result.feature===feature).sort((a,b)=>a.horizonTickerBars-b.horizonTickerBars);
+    const holdout=rows.map(row=>row.holdout.topMinusBottomMeanPct).filter(finite);
+    const validation=rows.map(row=>row.validation.topMinusBottomMeanPct).filter(finite);
+    const eventQuarantined=rows.map(row=>row.holdoutEventQuarantined.topMinusBottomMeanPct).filter(finite);
+    return {
+      feature,
+      horizonsAvailable:rows.length,
+      positiveValidationHorizons:validation.filter(value=>value>0).length,
+      positiveHoldoutHorizons:holdout.filter(value=>value>0).length,
+      positiveEventQuarantinedHorizons:eventQuarantined.filter(value=>value>0).length,
+      primaryFdrPassHorizons:rows.filter(row=>finite(row.holdoutTwoWayBlockBootstrap.qValue)&&row.holdoutTwoWayBlockBootstrap.qValue<=0.05).length,
+      eventQuarantinedFdrPassHorizons:rows.filter(row=>finite(row.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue)&&row.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue<=0.05).length,
+      medianValidationSpreadPct:round(median(validation),4),
+      medianHoldoutSpreadPct:round(median(holdout),4),
+      medianEventQuarantinedSpreadPct:round(median(eventQuarantined),4),
+      byHorizon:rows.map(row=>({
+        horizonTickerBars:row.horizonTickerBars,
+        validationSpreadPct:row.validation.topMinusBottomMeanPct,
+        holdoutSpreadPct:row.holdout.topMinusBottomMeanPct,
+        eventQuarantinedSpreadPct:row.holdoutEventQuarantined.topMinusBottomMeanPct,
+        primaryTwoWayQValue:row.holdoutTwoWayBlockBootstrap.qValue,
+        eventQuarantinedTwoWayQValue:row.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue
+      }))
+    };
+  });
   const temporalBlockPermutationResults=[];
   for(const horizon of horizons){
     for(const featureName of featureNames){
@@ -670,6 +696,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,blockLengthSensitivity:"40-session blocks fail the 8-block annual feasibility gate; 10-session blocks violate the 20-session minimum",periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
       twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
+      crossHorizonStability:"descriptive sign/median consistency across all available horizons; not a factor ranking, selection rule or inferential test",
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
@@ -677,7 +704,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     },
     exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
-    audit,results,rankingByHorizon,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
+    audit,results,rankingByHorizon,crossHorizonStability,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",
       "Historical price adjustment and corporate-action basis are not certified.",
