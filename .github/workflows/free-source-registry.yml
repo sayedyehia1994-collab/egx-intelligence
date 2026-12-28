@@ -28,3 +28,8 @@ jobs:
         run: node scripts/test-corporate-event-validator.mjs
       - name: Test DataCedar credential and rights-gated adapter
         run: node scripts/test-datacedar-client.mjs
+      - name: Syntax-check ingestion and validator modules
+        run: |
+          node --check scripts/datacedar-client.mjs
+          node --check scripts/validate-corporate-event.mjs
+          node --check scripts/compare-market-source-snapshots.mjs
