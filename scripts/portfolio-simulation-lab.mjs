@@ -370,8 +370,18 @@ async function main(){
  }
  const report=runPortfolioSimulation(index,docs,{researchExclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ const periodSummary=p=>({startingCapital:p.startingCapital,endingEquity:p.endingEquity,totalReturnPct:p.totalReturnPct,
+  maxDrawdownPct:p.maxDrawdownPct,tradeCount:p.tradeCount,winRatePct:p.winRatePct,profitFactor:p.profitFactor});
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,model:report.model,
   dataQualityAudit:report.dataQualityAudit,flaggedEventWindowSensitivity:report.flaggedEventWindowSensitivity,
-  scenarios:report.scenarios.map(s=>({costBpsPerSide:s.costBpsPerSide,variants:Object.fromEntries(Object.entries(s).filter(([k])=>k!=="costBpsPerSide").map(([k,v])=>[k,{eligibleSignals:v.eligibleSignals,validation2023:{startingCapital:v.validation2023.startingCapital,endingEquity:v.validation2023.endingEquity,totalReturnPct:v.validation2023.totalReturnPct,maxDrawdownPct:v.validation2023.maxDrawdownPct,tradeCount:v.validation2023.tradeCount,winRatePct:v.validation2023.winRatePct,profitFactor:v.validation2023.profitFactor},diagnostic2024to2026:{startingCapital:v.previouslyViewedDiagnostic2024to2026.startingCapital,endingEquity:v.previouslyViewedDiagnostic2024to2026.endingEquity,totalReturnPct:v.previouslyViewedDiagnostic2024to2026.totalReturnPct,maxDrawdownPct:v.previouslyViewedDiagnostic2024to2026.maxDrawdownPct,tradeCount:v.previouslyViewedDiagnostic2024to2026.tradeCount,winRatePct:v.previouslyViewedDiagnostic2024to2026.winRatePct,profitFactor:v.previouslyViewedDiagnostic2024to2026.profitFactor}}]))}))},null,2));
+  scenarios:report.scenarios.map(s=>({
+   costBpsPerSide:s.costBpsPerSide,
+   variants:Object.fromEntries(Object.entries(s).filter(([k])=>k!=="costBpsPerSide"&&k!=="freshnessSensitivity").map(([k,v])=>[k,{
+    eligibleSignals:v.eligibleSignals,validation2023:periodSummary(v.validation2023),
+    diagnostic2024to2026:periodSummary(v.previouslyViewedDiagnostic2024to2026)}])),
+   freshnessSensitivity:s.freshnessSensitivity.map(v=>({gate:v.gate,eligibleSignals:v.eligibleSignals,retentionPct:v.retentionPct,
+    validation2023:periodSummary(v.validation2023),diagnostic2024to2026:periodSummary(v.previouslyViewedDiagnostic2024to2026)}))
+  }))
+ },null,2));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
