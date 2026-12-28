@@ -618,6 +618,18 @@
       "source": "https://beta.egx.com.eg/ar/news/299299",
       "primarySourceVerified": true,
       "reason": "Research-only -20/+20 exchange-session window around the official EGX cash-dividend announcement; the post-event side is truncated at the 2026-12-27 archive cutoff (12 post-event sessions available). The 22 December ex-dividend/price-limit session is separately quarantined until total-return price basis is reconciled; no price adjustment is applied."
+    },
+    {
+      "id": "SUCE-reported-final-delisting-2021",
+      "ticker": "SUCE",
+      "from": "2021-02-08",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_listing_committee_decision_reproduced_by_secondary_source",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision",
+      "primarySourceVerified": false,
+      "reason": "The EGX Listing Committee decision of 7 February 2021, reproduced by Mubasher, approved final delisting and removal of SUCE from the EGX database effective 8 February 2021. A separate EGX notice reproduced by Mubasher moved the shares from the unlisted-securities ownership-transfer mechanism to automated order acceptance for unlisted securities for three years from 3 August 2021. Subsequent chart bars therefore belong to a non-EGX trading regime and must not be treated as ordinary EGX continuous-trading performance.",
+      "note": "Secondary reproductions of the EGX notices: final delisting https://www.mubasher.info/news/3759818/ and 1 August 2021 transfer to automated order acceptance https://www.mubasher.info/news/3835894/. Original EGX PDFs were not retrieved in this review; this is a research quarantine classification, not a price-adjustment event."
     }
   ]
 }
