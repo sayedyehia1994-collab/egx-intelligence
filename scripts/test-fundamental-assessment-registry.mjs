@@ -8,8 +8,12 @@ const sets=[
  JSON.parse(fs.readFileSync("data/financial-statements/samples/bonyan-2025-audited.json","utf8"))
 ];
 const metrics=JSON.parse(fs.readFileSync("data/financial-statements/derived/financial-metrics-index.json","utf8"));
+const committed=JSON.parse(fs.readFileSync("data/financial-statements/derived/fundamental-assessment-registry.json","utf8"));
+
 const result=buildFundamentalAssessmentRegistry(sets,metrics);
 assert.equal(result.valid,true,result.errors.join(","));
+assert.deepEqual(committed,{schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},"committed fundamental assessment registry must rebuild exactly from admitted statements");
+
 assert.deepEqual(Object.keys(result.records).sort(),["BONY","ETRS","FWRY","TMGH"]);
 for(const [ticker,record] of Object.entries(result.records)){
  assert.equal(record.status,"validated");
