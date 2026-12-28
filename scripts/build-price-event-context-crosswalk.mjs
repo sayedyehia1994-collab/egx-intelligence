@@ -37,6 +37,7 @@ export function buildPriceEventContextCrosswalk(
     transitionsWithHardRegimeQuarantine: 0,
     transitionsWithAnyRegisteredDisposition: 0,
     transitionsWithoutRegisteredContext: 0,
+    transitionsWithoutRegisteredDisposition: 0,
     corporateActionEffectiveDateMatches: 0,
     corporateActionSupportingDateMatches: 0,
     issuerEventDateMatches: 0,
@@ -150,9 +151,10 @@ export function buildPriceEventContextCrosswalk(
     const hasContext = matches.length > 0;
     const hasHardRegimeQuarantine = regimeQuarantineOverlaps.length > 0;
     if (hasContext) totals.transitionsWithContext++;
+    else totals.transitionsWithoutRegisteredContext++;
     if (hasHardRegimeQuarantine) totals.transitionsWithHardRegimeQuarantine++;
     if (hasContext || hasHardRegimeQuarantine) totals.transitionsWithAnyRegisteredDisposition++;
-    else totals.transitionsWithoutRegisteredContext++;
+    else totals.transitionsWithoutRegisteredDisposition++;
     totals.totalContextLinks += matches.length;
     totals.totalRegimeQuarantineLinks += regimeQuarantineOverlaps.length;
     totals.corporateActionEffectiveDateMatches += matches.filter(m =>
