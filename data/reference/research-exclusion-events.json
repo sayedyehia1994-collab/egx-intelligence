@@ -12,7 +12,9 @@
       "confidence": "source_confirmed_mechanism",
       "reason": "A published market announcement states that trading was moved to the automated order-acceptance system for unlisted securities for three months. Treat these prices as a different trading regime; do not mix them into ordinary continuous-trading strategy tests without separate validation.",
       "source": "https://www.mubasher.info/markets/EGX/stocks/SUCE/announcements",
-      "note": "This is not proof that the 2026-09-09 608.16% observation is valid or invalid; the observation remains quarantined pending official price/corporate-action reconciliation."
+      "note": "This is not proof that the 2026-09-09 608.16% observation is valid or invalid; the observation remains quarantined pending official price/corporate-action reconciliation.",
+      "sourceQuality": "secondary_listing_of_egx_announcement_feed_not_original_notice",
+      "primarySourceVerified": false
     },
     {
       "id": "WATP-extreme-price-discontinuity-2026-11",
@@ -35,7 +37,8 @@
       "reason": "A reproduced EGX Listing Committee notice states final voluntary delisting and removal from the EGX database after the 2021-06-10 session; subsequent trading is described as OTC. Historical chart data contains bars beginning 2022-04-18, so these post-delisting bars must not be treated as ordinary EGX trades.",
       "source": "https://english.mubasher.info/news/3819278/Approving-the-Final-Voluntary-Deli-sting-for-Nile-Cotton-Ginning-Co-NCGC-CA-//news",
       "primarySourceVerified": false,
-      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification.",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision"
     },
     {
       "id": "SMPP-reported-final-delisting-2021",
@@ -47,7 +50,8 @@
       "reason": "A reproduced EGX Listing Committee notice states that SMPP was removed from the EGX database from the beginning of the 2021-12-09 session and moved to OTC ownership-transfer dealing. Historical chart data contains later bars, including 2022-05-30.",
       "source": "https://english-old.mubasher.info/news/3886400/Approving-the-Final-Voluntary-De-listing-for-Shorouk-For-Modern-Printing-Packaging-SMPP-CA-//news",
       "primarySourceVerified": false,
-      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification.",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision"
     },
     {
       "id": "NBKE-reported-final-delisting-2022",
@@ -59,7 +63,8 @@
       "reason": "A reproduced EGX Listing Committee notice states that NBKE was removed from the EGX database from the beginning of the 2022-02-10 session and that subsequent dealings moved to OTC. Historical chart data includes a bar dated 2022-02-10 and later observations through 2026-12-24.",
       "source": "https://english.mubasher.info/news/3909032/Approving-the-Final-Voluntary-De-listing-of-the-National-Bank-of-Kuwait-Egypt-NBK-NBKE-CA-/",
       "primarySourceVerified": false,
-      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification."
+      "note": "Hard research exclusion from the effective date; obtain the original EGX notice and vendor status history before production certification.",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_committee_final_delisting_decision"
     },
     {
       "id": "ALEX-reported-final-delisting-2020",
@@ -72,7 +77,8 @@
       "source": "https://www.mubasher.com/news/eg/now/announcements/1251924/",
       "secondarySource": "https://titancementegypt.com/download/350/?tmstv=1755875514#page=29",
       "primarySourceVerified": false,
-      "note": "Exclude all post-2020-09-09 chart bars from EGX model universe; reconcile raw OTC archive and source vendor instrument-status records before certification."
+      "note": "Exclude all post-2020-09-09 chart bars from EGX model universe; reconcile raw OTC archive and source vendor instrument-status records before certification.",
+      "sourceQuality": "secondary_egx_delisting_notice_with_issuer_sustainability_report_corroboration"
     },
     {
       "id": "EITP-reported-final-delisting-2020",
@@ -85,7 +91,8 @@
       "source": "https://english.mubasher.com/news/3704156/EGX-delists-Americana-Egypt-s-shares/",
       "secondarySource": "https://www.mubasher.com/news/eg/now/announcements/1253663/",
       "primarySourceVerified": false,
-      "note": "Exclude all post-2020-10-06 chart bars from EGX model universe; OTC/OPR history must not be treated as continuous EGX trading."
+      "note": "Exclude all post-2020-10-06 chart bars from EGX model universe; OTC/OPR history must not be treated as continuous EGX trading.",
+      "sourceQuality": "secondary_reproduction_of_egx_final_delisting_notice"
     },
     {
       "id": "ALEX-removed-violation-sale-2022-12-14",
@@ -110,7 +117,8 @@
       "source": "https://www.sigma-cap.com/main/news_page_exact?newsId=46064160&newsType=EGX",
       "secondarySource": "https://ent.news/2026/10/25.pdf#page=10",
       "primarySourceVerified": false,
-      "note": "Use 2026-08-13 as the first excluded EGX session, not the committee decision date 2026-08-12. The notice is an EGX announcement reproduced by a market-information provider; retrieve the original EGX notice and vendor status history before formal certification."
+      "note": "Use 2026-08-13 as the first excluded EGX session, not the committee decision date 2026-08-12. The notice is an EGX announcement reproduced by a market-information provider; retrieve the original EGX notice and vendor status history before formal certification.",
+      "sourceQuality": "secondary_reproduction_of_egx_mandatory_delisting_notice"
     },
     {
       "id": "ORAS-share-issuance-extreme-price-window-2026-11-30",
@@ -273,7 +281,8 @@
       "confidence": "official_egx_disclosure",
       "source": "https://beta.egx.com.eg/ar/news/299264",
       "primarySourceVerified": true,
-      "reason": "EGX states trading resumed from 2026-12-09 while DGTZ shares were traded in the inactive market and mandatory delisting proceedings had commenced. Quarantine this regime separately from the broader event-study window."
+      "reason": "EGX states trading resumed from 2026-12-09 while DGTZ shares were traded in the inactive market and mandatory delisting proceedings had commenced. Quarantine this regime separately from the broader event-study window.",
+      "sourceQuality": "official_egx_primary_notice"
     },
     {
       "id": "BONY-cash-capital-increase-listing-2025-11-17-study-window",
@@ -593,7 +602,8 @@
       "reason": "The EGX disclosure states that DGTZ trading resumed from 2026-12-09 while the shares were traded in the inactive market and the issuer had been notified of mandatory delisting proceedings for failure to remedy listing violations. Do not mix this period with ordinary continuous-trading event or strategy samples.",
       "source": "https://beta.egx.com.eg/ar/news/299264",
       "primarySourceVerified": true,
-      "note": "This is a research-regime quarantine only; it does not rewrite prices or assert that every individual print is invalid."
+      "note": "This is a research-regime quarantine only; it does not rewrite prices or assert that every individual print is invalid.",
+      "sourceQuality": "official_egx_primary_notice"
     },
     {
       "id": "CIRA-cash-dividend-ex-date-2026-12-22-price-basis",
