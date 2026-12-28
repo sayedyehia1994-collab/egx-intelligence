@@ -10,7 +10,7 @@
     {id:"position",label:"ممتد",range:"3–6 أشهر"},
     {id:"long",label:"طويل",range:"أكثر من 6 أشهر"}
   ];
-  function evaluate(rows,signals,levels,status,tickerMaster,forecastRegistry,dataQualityRegistry){
+  function evaluate(rows,signals,levels,status,tickerMaster,forecastRegistry,dataQualityRegistry,fundamentalRegistry){
     const liquid=rows.map(r=>num(r.turnover)).filter(v=>v!==null).sort((a,b)=>a-b);
     const p60=liquid.length?liquid[Math.floor((liquid.length-1)*.60)]:null;
     const freshnessOk=Boolean(status?.freshness?.ok===true && status?.last_attempt_status==="success");
@@ -61,6 +61,30 @@
         return {id:h.id,label:h.label,range:h.range,status:calibrated?"validated":"not_calibrated",probabilityPositiveReturnPct:calibrated?num(f.probabilityPositiveReturnPct):null,grossExpectancyPct:calibrated?num(f.grossExpectancyPct):null,stopFirstProbabilityPct:calibrated?num(f.stopFirstProbabilityPct):null};
       });
       const forecastGate=horizonForecasts.some(h=>h.status==="validated");
+      // A technical setup and a return forecast are insufficient without point-in-time,
+      // source-backed fundamental evidence. This gate consumes an explicit upstream
+      // assessment; it deliberately does not invent a financial-health score here.
+      const fundamental=fundamentalRegistry?.[t]||null;
+      const decisionDate=String(status?.session||"");
+      const publicationDate=String(fundamental?.publicationDate||"");
+      const periodEnd=String(fundamental?.periodEnd||"");
+      const validIsoDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"));
+      const fundamentalGate=Boolean(
+        fundamental?.status==="validated" &&
+        fundamental?.qualityStatus==="pass" &&
+        fundamental?.sourceBacked===true &&
+        validIsoDate(decisionDate) &&
+        validIsoDate(publicationDate) &&
+        validIsoDate(periodEnd) &&
+        periodEnd<=publicationDate &&
+        publicationDate<=decisionDate &&
+        ["consolidated","standalone"].includes(fundamental?.reportingBasis) &&
+        fundamental?.currency==="EGP" &&
+        Number.isInteger(fundamental?.metricCount) &&
+        fundamental.metricCount>0 &&
+        Array.isArray(fundamental?.blockingFlags) &&
+        fundamental.blockingFlags.length===0
+      );
       const tradeEligibilityReasons=[];
       if(!dataQuality)tradeEligibilityReasons.push("تدقيق جودة السجل التاريخي غير متاح لهذا السهم");
       else if(dataQualityTechnicalStatus!=="pass")tradeEligibilityReasons.push(dataQualityTechnicalStatus==="blocked"?"بوابة جودة البيانات أوقفت السهم بسبب مشكلة في السلسلة التاريخية":"السلسلة التاريخية تحتاج مراجعة قبل اعتمادها");
@@ -68,13 +92,15 @@
       if(!corporateActionBasisVerified)tradeEligibilityReasons.push("أساس تعديل الأسعار والإجراءات الرأسمالية غير معتمد بعد");
       if(!freshnessOk)tradeEligibilityReasons.push("البيانات غير مؤكدة الحداثة");
       if(!identityVerified)tradeEligibilityReasons.push("هوية السهم غير معتمدة");
+      if(!fundamental)tradeEligibilityReasons.push("لا يوجد تقييم أساسي موثق لهذا السهم");
+      else if(!fundamentalGate)tradeEligibilityReasons.push("بوابة التحليل الأساسي لم تجتز التحقق من المصدر والتوقيت وجودة القوائم وقابلية المقارنة");
       if(evidence<75)tradeEligibilityReasons.push("تغطية الأدلة أقل من 75%");
       if(score<70)tradeEligibilityReasons.push("قوة الإعداد الفني أقل من الحد الأدنى");
       if(risks.length)tradeEligibilityReasons.push("توجد مخاطر فنية مسجلة");
       if(!forecastGate)tradeEligibilityReasons.push("لا يوجد نموذج أفق زمني معاير يثبت أفضلية عائد سعري إجمالي موجب");
-      const tradable=Boolean(freshnessOk&&identityVerified&&dataQualityEligible&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
+      const tradable=Boolean(freshnessOk&&identityVerified&&fundamentalGate&&dataQualityEligible&&evidence>=75&&score>=70&&risks.length===0&&forecastGate);
       const grade=score>=75?"قوي فنيًا":score>=60?"تحت المراقبة":"ضعيف/غير مكتمل";
-      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,dataQualityStatus:dataQuality?.status||"unavailable",dataQualityTechnicalStatus,dataQualityReasons,dataQualityEligible,corporateActionBasisVerified,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
+      return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,dataQualityStatus:dataQuality?.status||"unavailable",dataQualityTechnicalStatus,dataQualityReasons,dataQualityEligible,corporateActionBasisVerified,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",fundamentalGate,fundamentalStatus:fundamental?.status||"unavailable",fundamentalPublicationDate:fundamental?.publicationDate||null,fundamentalPeriodEnd:fundamental?.periodEnd||null,fundamentalReportingBasis:fundamental?.reportingBasis||null,forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
     }).sort((a,b)=>b.score-a.score||((b.turnover||0)-(a.turnover||0)));
   }
   global.EGXDecisionEngine={evaluate};
