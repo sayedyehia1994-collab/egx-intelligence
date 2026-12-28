@@ -10,6 +10,8 @@ export const REQUIRED_ARTIFACTS = [
   ["corporateActions", "corporate-actions-audit", "/tmp/egx-corporate-actions-audit.json"],
   ["corporateActionPriceWindows", "corporate-action-price-windows", "/tmp/corporate-action-price-windows.json"],
   ["priceDiscontinuity", "price-discontinuity-audit", "/tmp/price-discontinuity-audit.json"],
+  ["priceEventContextCrosswalk", "price-event-context-crosswalk", "/tmp/price-event-context-crosswalk.json"],
+  ["capitalIncreasePriceBasis", "capital-increase-price-basis", "/tmp/egx-capital-increase-price-basis-audit.json"],
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
@@ -125,6 +127,26 @@ function summarizeArtifact(id, label, path, report) {
         "absoluteCloseMovePct", "intradayRangePct", "missingSessions", "flags",
         "corporateActionStatus", "disposition"
       ]));
+  }
+  if (id === "priceEventContextCrosswalk") {
+    summary.eventCount = Array.isArray(report.events) ? report.events.length : 0;
+    summary.unmatchedPriorityCount = Array.isArray(report.unmatchedPriority) ? report.unmatchedPriority.length : 0;
+    summary.unmatchedPriority = (report.unmatchedPriority ?? []).slice(0, 10).map(event => pick(event, [
+      "id", "ticker", "previousDate", "date", "absoluteCloseMovePct", "missingSessions", "flags"
+    ]));
+    summary.contextTotals = report.totals ?? {};
+    summary.contextPolicy = pick(report.policy, [
+      "automaticPriceAdjustment", "hardRegimeQuarantineIsNotEventContext",
+      "eventWindowDoesNotProveCorporateAction", "unmatchedTransitionsRemainQuarantined"
+    ]);
+  }
+  if (id === "capitalIncreasePriceBasis") {
+    summary.eventCount = Array.isArray(report.events) ? report.events.length : 0;
+    summary.events = (report.events ?? []).map(event => ({
+      ...pick(event, ["eventId", "ticker", "company", "reportedDate", "effectiveDate", "status", "adjustmentReady", "automaticAdjustmentEnabled"]),
+      priceBasisDiscrimination: event.priceBasisDiscrimination ?? null,
+      sourceEvidence: event.sourceEvidence ?? null
+    }));
   }
   if (Array.isArray(report.diagnostics) && id === "technicalParity") {
     summary.diagnosticCounts = report.diagnostics.reduce((counts, item) => {
