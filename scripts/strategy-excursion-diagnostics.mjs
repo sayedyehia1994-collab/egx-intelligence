@@ -31,9 +31,12 @@ export function summarizeStopExecution(trades,stopPct=2) {
   const stops=trades.filter(t=>t.outcome==="stop"&&Number.isFinite(t.priceReturnPct));
   const overshoots=stops.map(t=>Math.max(0,-stopPct-t.priceReturnPct));
   const through=stops.filter(t=>t.priceReturnPct < -stopPct-1e-9);
+  const ambiguous=stops.filter(t=>t.sameBarTargetStopAmbiguous===true);
   return {
     nominalStopPct:stopPct,
     stopTradeCount:stops.length,
+    sameBarTargetStopAmbiguityCount:ambiguous.length,
+    sameBarTargetStopAmbiguityRatePct:stops.length?Number((100*ambiguous.length/stops.length).toFixed(4)):null,
     closeThroughStopCount:through.length,
     closeThroughStopRatePct:stops.length?Number((100*through.length/stops.length).toFixed(4)):null,
     averageStopExitReturnPct:stops.length?Number(mean(stops.map(t=>t.priceReturnPct)).toFixed(4)):null,
@@ -88,7 +91,10 @@ export function runExcursionDiagnostics(index, docs) {
         for (const trade of result.results) {
           const excursion=measureExcursion(bars,trade);
           if (!excursion) { skipped.invalidExcursion++; continue; }
-          rows.push({...trade,...excursion,ticker,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
+          const exitBar=bars[trade.exitIndex];
+          const stopPrice=trade.entryPrice*(1-2/100),targetPrice=trade.entryPrice*(1+targetPct/100);
+          const sameBarTargetStopAmbiguous=trade.outcome==="stop"&&Number(exitBar?.low)<=stopPrice&&Number(exitBar?.high)>=targetPrice;
+          rows.push({...trade,...excursion,ticker,targetPct,stopPct:2,sameBarTargetStopAmbiguous,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
         }
         tradesByKey.set(key,rows);
       }
