@@ -33,15 +33,13 @@ export function buildMarketDataQuality(index, documents, {
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previousIndex){duplicateOrOutOfOrder++;continue;}
       previousIndex=idx;
       const invalidReasons=[];
-      if(!finite(open))invalidReasons.push("open_not_finite");else if(open<=0)invalidReasons.push("open_not_positive");
+      if(open!==null&&open!==undefined){if(!finite(open))invalidReasons.push("open_not_finite");else if(open<=0)invalidReasons.push("open_not_positive");}
       if(!finite(high))invalidReasons.push("high_not_finite");else if(high<=0)invalidReasons.push("high_not_positive");
       if(!finite(low))invalidReasons.push("low_not_finite");else if(low<=0)invalidReasons.push("low_not_positive");
       if(!finite(close))invalidReasons.push("close_not_finite");else if(close<=0)invalidReasons.push("close_not_positive");
       if(!finite(volume))invalidReasons.push("volume_not_finite");else if(volume<0)invalidReasons.push("volume_negative");
       if(finite(high)&&finite(low)&&high<low)invalidReasons.push("high_below_low");
-      if(finite(high)&&finite(open)&&high<open)invalidReasons.push("high_below_open");
       if(finite(high)&&finite(close)&&high<close)invalidReasons.push("high_below_close");
-      if(finite(low)&&finite(open)&&low>open)invalidReasons.push("low_above_open");
       if(finite(low)&&finite(close)&&low>close)invalidReasons.push("low_above_close");
       if(invalidReasons.length){
         invalidBars++;
@@ -109,7 +107,7 @@ export function buildMarketDataQuality(index, documents, {
   return {
     schemaVersion:1,status:"research_data_quality_audit_not_corporate_action_certified",
     generatedAt:new Date().toISOString(),asof:index?.asof||dates.at(-1)||null,
-    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsed:true},
+    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsedForShapeValidation:true,openFieldUsedForRangeValidation:false,openFieldSemantics:"previous_close_proxy_or_unverified_source_open_not_a_verified_session_open"},
     thresholds:{maxStaleSessions,maxGapSessions,recentBars,maxRecentCloseMovePct,maxRecentIntradayRangePct},
     global:{corporateActionBasisVerified:false,pointInTimeUniverseAvailable:false,licensedForAutomatedTradeDecision:false,
       tradeGate:"blocked_until_corporate_actions_data_rights_and_models_are_verified"},
