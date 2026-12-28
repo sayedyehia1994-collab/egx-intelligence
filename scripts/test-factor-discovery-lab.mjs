@@ -4,6 +4,13 @@ const bars=[];for(let i=0;i<280;i++){const c=100+i*.2+Math.sin(i/5);bars.push({d
 const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
 const built=buildObservations(index,{T:doc});
+const hardRegimeExclusions={events:[{id:"T-inactive-regime",ticker:"T",from:bars[205].date,to:bars[205].date,classification:"inactive_market_mandatory_delisting_process"}]};
+const hardRegimeBuilt=buildObservations(index,{T:doc},{exclusions:hardRegimeExclusions});
+assert.equal(hardRegimeBuilt.audit.hardRegimeEventsLoaded,1);
+assert.ok(hardRegimeBuilt.audit.hardRegimeExcludedObservations>0);
+assert.ok(hardRegimeBuilt.rows.every(row=>!(row.date<=bars[205].date&&row.exitDate>=bars[205].date)),
+ "forward observations overlapping an inactive-market regime must be excluded");
+
 assert.ok(built.rows.length>0);
 assert.equal(built.rows[0].entryDate,bars[201].date);
 assert.equal(built.rows[0].exitDate,bars[206].date);
@@ -23,7 +30,7 @@ assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithIn
 const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
 assert.equal(empty.audit.featureLookbackQuality.observations,0);
 assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays.p50,null);
-const report=runFactorStudy(index,{T:doc});
+const report=runFactorStudy(index,{T:doc},{exclusions:hardRegimeExclusions});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
 assert.ok(Number.isInteger(report.baseline.holdoutNonOverlapping.n));
@@ -32,5 +39,7 @@ assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
 assert.equal(report.protocol.untouchedHoldoutYears,"2024-2026");
-assert.equal(report.dataset.audit.observations,built.rows.length);
+assert.equal(report.dataset.audit.observations,hardRegimeBuilt.rows.length);
+assert.equal(report.dataset.audit.hardRegimeEventsLoaded,1);
+assert.ok(report.dataset.audit.hardRegimeExcludedObservations>0);
 console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and separated chronological samples.");
