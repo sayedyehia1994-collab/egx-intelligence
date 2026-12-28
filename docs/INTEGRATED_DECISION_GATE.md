@@ -12,8 +12,10 @@ The eighth argument to `EGXDecisionEngine.evaluate(...)` is a ticker-keyed regis
 
 - `status: "validated"` and `qualityStatus: "pass"`;
 - `sourceBacked: true`, meaning the assessment is based on admitted issuer statements, not scanner-only ratios;
+- `canonicalInstrumentId` matching the separately verified ticker-master identity;
+- all three primary statement types (income statement, balance sheet and cash flow), an audited/reviewed status, and at least one HTTPS source URL;
 - `publicationDate` and `periodEnd` in ISO date form, with `periodEnd <= publicationDate <= decision session`;
-- `reportingBasis` equal to `consolidated` or `standalone`;
+- `reportingBasis` equal to `consolidated` or `standalone`, plus a supported annual/interim `periodKind`;
 - `currency: "EGP"`;
 - a positive integer `metricCount`;
 - an explicit empty `blockingFlags` array.
@@ -37,4 +39,4 @@ All are required for eligibility. A pass in one dimension cannot compensate for 
 
 ## Validation
 
-`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision publication dates, blocking accounting flags, and the fully passing integrated case. Existing long-only and no-short-selling policy remains unchanged.
+`scripts/test-decision-engine.mjs` covers missing fundamentals, scanner-only inputs, post-decision and impossible publication dates, incomplete statement sets, identity mismatches, unaudited inputs, blocking accounting flags, and the fully passing integrated case. Existing long-only and no-short-selling policy remains unchanged.
