@@ -27,6 +27,8 @@ Provide a UTF-8 JSON capture with this shape:
 
 The example pagination values describe the directory snapshot observed on 2026-12-28; capture-time values must come from the live official page and must not be copied blindly. The sum of page row counts and the number of captured security rows must both equal the directory's reported total.
 
+Every Egyptian ISIN must pass its ISO 6166 Luhn check digit and be unique within the captured directory. A syntactically plausible ISIN is not sufficient.
+
 The capture must use HTTPS on beta.egx.com.eg and the official English or Arabic listed-stocks path. It must preserve a timezone-aware retrieval timestamp and prove that every numbered page was captured in order. A partial first-page extract, third-party mirror, manually assembled name list, or count mismatch is rejected before reconciliation.
 
 ## Run
@@ -37,9 +39,10 @@ The capture must use HTTPS on beta.egx.com.eg and the official English or Arabic
       --out /path/to/ticker-identity-reconciliation.json
 
 ## Status meanings
-- verified_exact_reuters_and_isin: exact Reuters code plus syntactically valid EGS ISIN in the official capture. This is an identity candidate only; security type, common-share status and ISIN/share-class uniqueness remain unclassified until independently verified.
-- exact_code_missing_valid_isin: exact code exists but ISIN is absent or malformed; blocked.
+- verified_exact_reuters_and_isin: exact Reuters code plus checksum-valid, unique EGS ISIN in the official capture. This is an identity candidate only; security type and common-share status remain unclassified until independently verified.
+- exact_code_missing_valid_isin: exact code exists but ISIN is absent, malformed, or fails the ISO 6166 Luhn check digit; blocked.
 - ambiguous_duplicate_official_code: official capture repeats a Reuters code; blocked.
+- ambiguous_duplicate_official_isin: multiple Reuters codes share the same checksum-valid ISIN in the official capture; blocked.
 - not_in_current_official_directory: no exact code match; could be delisted, stale, alternate security class or a source alias. Never infer from company name.
 
 Official securities not represented in the imported source master are listed separately in unlinked_official_reuters_codes.
