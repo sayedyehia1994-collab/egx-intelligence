@@ -32,6 +32,11 @@ assert.deepEqual(
   { date: dates[41], field: "terms.listingAndTradingEffectiveDate" }
 );
 assert.deepEqual(
+  resolveEventDate({ type: "cash_dividend", reportedDate: dates[40], terms: { exDividendDate: dates[41] } }),
+  { date: dates[41], field: "terms.exDividendDate" },
+  "Cash-dividend studies must use an explicit ex-dividend date, never a generic reported date."
+);
+assert.deepEqual(
   resolveEventDate({ type: "right_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
   { date: null, field: null },
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
@@ -179,6 +184,13 @@ assert.ok(overlappingEvent.confounders.some(item => item.classification === "ove
 assert.equal(quarantined.confounders.some(item => item.id === "AAA-board-change-duplicate-window"), false);
 assert.equal(quarantined.confounders.filter(item => item.id === "AAA-board-change-overlap").length, 1);
 
+const unverifiedSourceReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [{ ...register.events[1], primarySourceVerified: false, primaryEvidenceQuality: "republished_exchange_disclosure_not_directly_verified" }]
+});
+assert.equal(unverifiedSourceReport.events[0].status, "quarantined_confounded_window");
+assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_not_directly_verified"));
+assert.equal(unverifiedSourceReport.aggregates.length, 0);
+
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
@@ -194,6 +206,7 @@ assert.ok(Number.isFinite(clean.postToPreVolatilityRatio));
 const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
 assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
+assert.equal(missingDate.eventTerms.subscriptionEndDate, dates[42]);
 const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
 assert.equal(debutWithoutBaseline.status, "reference_price_only_quarantined");
 assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));

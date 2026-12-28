@@ -233,6 +233,16 @@
       "source": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
       "primarySourceVerified": false,
       "reason": "Research-only +/-20 exact-session window around a republished EGX/FRA tender-offer disclosure; lower evidence grade, soft sensitivity only, and no causal or production claim."
+    },
+    {
+      "id": "CIRA-cash-dividend-ex-date-2026-12-22-price-basis",
+      "ticker": "CIRA",
+      "from": "2026-12-22",
+      "to": "2026-12-22",
+      "classification": "unverified_corporate_action_price_discontinuity",
+      "source": "https://beta.egx.com.eg/ar/news/299299",
+      "primarySourceVerified": true,
+      "reason": "Confirmed cash-dividend ex-date/price-limit movement; quarantine the mechanical ex-dividend session until total-return price basis is reconciled. This is a research-only price-basis guard, not a price adjustment."
     }
   ]
 }
