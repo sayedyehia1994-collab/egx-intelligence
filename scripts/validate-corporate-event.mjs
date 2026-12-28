@@ -2,30 +2,38 @@
 import { readFile } from "node:fs/promises";
 const stages=["discovered","source_verified","extracted","instrument_mapped","reviewed","admitted","disputed","rejected"];
 const primary=["egx_official","fra_official","mcdr_official","issuer_ir"];
-const dateFields=["announcedAt","retrievedAt","eventDate","recordDate","exDate","subscriptionOpen","subscriptionClose","allocationDate","capitalRegisteredAt","newSharesListedAt","effectiveDate","completionDate"];
+const dateFields=["eventDate","recordDate","exDate","subscriptionOpen","subscriptionClose","allocationDate","capitalRegisteredAt","newSharesListedAt","effectiveDate","completionDate"];
+const isDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"));
+const isTimestamp=v=>typeof v==="string"&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
 export function validateCorporateEvent(event){
  const errors=[],warnings=[];
- if(!event||typeof event!=="object")return {ok:false,errors:["event must be an object"],warnings};
+ if(!event||typeof event!=="object"||Array.isArray(event))return {ok:false,errors:["event must be an object"],warnings};
  for(const f of ["eventId","eventType","issuerId","sourceId","sourceClass","sourceUrl","publicationAt","retrievedAt","stage"])if(!event[f])errors.push("missing "+f);
  if(!stages.includes(event.stage))errors.push("invalid stage");
- for(const f of ["publicationAt","retrievedAt"])if(event[f]&&!Number.isFinite(Date.parse(event[f])))errors.push(f+" must be an ISO timestamp");
- for(const f of dateFields.slice(2))if(event[f]!==undefined&&event[f]!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(event[f]))errors.push(f+" must be YYYY-MM-DD");
+ for(const f of ["publicationAt","retrievedAt","announcedAt","reviewedAt"])if(event[f]!==undefined&&event[f]!==null&&!isTimestamp(event[f]))errors.push(f+" must be an ISO timestamp with timezone");
+ if(event.sourceUrl){try{const u=new URL(event.sourceUrl);if(u.protocol!=="https:")errors.push("sourceUrl must use HTTPS");}catch{errors.push("sourceUrl must be a valid URL");}}
+ for(const f of dateFields)if(event[f]!==undefined&&event[f]!==null&&!isDate(event[f]))errors.push(f+" must be a valid YYYY-MM-DD date");
  if(event.publicationAt&&event.retrievedAt&&Date.parse(event.retrievedAt)<Date.parse(event.publicationAt))warnings.push("retrievedAt precedes publicationAt; verify source clock/timezone");
  if(event.stage==="admitted"){
   if(!primary.includes(event.sourceId))errors.push("admitted events require primary EGX/FRA/MCDR/issuer evidence");
-  if(!event.sourceDocumentHash)errors.push("admitted events require sourceDocumentHash");
-  if(!event.instrumentId)errors.push("admitted events require canonical instrumentId");
-  if(!event.reviewedBy||!event.reviewedAt)errors.push("admitted events require reviewer identity and timestamp");
+  if(!/^sha256:[a-f0-9]{64}$/i.test(event.sourceDocumentHash||""))errors.push("admitted events require a SHA-256 sourceDocumentHash");
+  if(!/^EGX:[A-Z0-9._-]+$/.test(event.instrumentId||""))errors.push("admitted events require a canonical EGX instrumentId");
+  if(!event.reviewedBy||!isTimestamp(event.reviewedAt))errors.push("admitted events require reviewer identity and timezone-aware timestamp");
  }
  if(event.eventType==="capital_increase"){
-  if(!event.milestones||typeof event.milestones!=="object")errors.push("capital_increase requires milestones object");
+  if(!event.milestones||typeof event.milestones!=="object"||Array.isArray(event.milestones))errors.push("capital_increase requires milestones object");
+  for(const [name,value] of Object.entries(event.milestones||{}))if(value!==null&&value!==undefined&&!isDate(value))errors.push("milestones."+name+" must be YYYY-MM-DD");
   if(event.milestones?.regulatoryApproval&&!event.milestones?.subscriptionOpen)warnings.push("regulatory approval does not prove subscription has opened");
   if(event.milestones?.subscriptionClosed&&!event.milestones?.allocationCompleted)warnings.push("subscription closure does not prove allocation completion");
   if(event.milestones?.allocationCompleted&&!event.milestones?.capitalRegistered)warnings.push("allocation does not prove capital registration");
   if(event.milestones?.capitalRegistered&&!event.milestones?.newSharesListed)warnings.push("capital registration does not prove new shares are listed and tradable");
  }
  if(event.sourceClass==="news_discovery"&&event.stage==="admitted")errors.push("news discovery sources cannot directly admit a corporate event");
- if(event.priceAdjustmentEnabled===true&&(!event.adjustmentFactor||!event.adjustmentEvidenceHash||!event.effectiveDate))errors.push("price adjustment requires factor, evidence hash and effective date");
+ if(event.priceAdjustmentEnabled===true){
+  if(typeof event.adjustmentFactor!=="number"||!Number.isFinite(event.adjustmentFactor)||event.adjustmentFactor<=0)errors.push("price adjustment requires a positive numeric adjustmentFactor");
+  if(!/^sha256:[a-f0-9]{64}$/i.test(event.adjustmentEvidenceHash||""))errors.push("price adjustment requires a SHA-256 adjustmentEvidenceHash");
+  if(!isDate(event.effectiveDate))errors.push("price adjustment requires a valid effectiveDate");
+ }
  return {ok:errors.length===0,errors,warnings,summary:{eventId:event.eventId||null,eventType:event.eventType||null,stage:event.stage||null,sourceId:event.sourceId||null}};
 }
 async function main(){const file=process.argv[2];if(!file){console.error("Usage: node scripts/validate-corporate-event.mjs <event.json>");process.exitCode=2;return;}const e=JSON.parse(await readFile(file,"utf8"));const r=validateCorporateEvent(e);console.log(JSON.stringify(r,null,2));if(!r.ok)process.exitCode=1;}
