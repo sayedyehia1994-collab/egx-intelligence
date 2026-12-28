@@ -702,11 +702,13 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
       crossHorizonStability:"descriptive sign/median consistency across all available horizons; not a factor ranking, selection rule or inferential test",
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
-      eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
+      eventPolicy:"reported-final-delisting and inactive-market mandatory-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
-    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
+    exclusions:{eventsLoaded:(exclusions?.events||[]).length,
+      hardEvents:(exclusions?.events||[]).filter(e=>HARD_REGIME_CLASSIFICATIONS.has(e.classification)).length,
+      hardEventsByClassification:Object.fromEntries([...HARD_REGIME_CLASSIFICATIONS].map(classification=>[classification,(exclusions?.events||[]).filter(e=>e.classification===classification).length]))},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
     audit,results,rankingByHorizon,crossHorizonStability,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
