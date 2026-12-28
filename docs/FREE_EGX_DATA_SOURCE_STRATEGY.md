@@ -90,3 +90,18 @@ EGX0's published terms prohibit automated scraping and republication of its data
 A reproducible offline comparison harness is available at `scripts/compare-market-source-snapshots.mjs`. It compares two normalized source snapshots only when they share a snapshot date and both are explicitly unadjusted. It reports instrument/bar coverage gaps and OHLCV deltas, rejects duplicate identities and malformed ranges, and keeps adjusted-price series out of raw comparisons. Run its fixture tests with `node scripts/test-market-source-comparison.mjs`.
 
 This harness does not call DataCedar or any external API. Actual provider comparison still requires a legitimately issued free API key, terms review, and captured snapshots; no credentials were available in this implementation increment.
+
+
+## 8. Reproducible snapshot comparison
+The offline harness accepts two normalized JSON snapshots. Each file must contain `sourceId`, `snapshotDate`, `adjustmentBasis: "unadjusted"`, and `bars`; each bar must contain `instrumentId`, `ticker`, `date`, `open`, `high`, `low`, `close` and `volume`.
+
+Run:
+
+```sh
+node scripts/test-market-source-comparison.mjs
+node scripts/compare-market-source-snapshots.mjs path/to/source-a.json path/to/source-b.json
+```
+
+The comparator is deliberately offline and does not download data. It requires two distinct source IDs and the same snapshot date, rejects adjusted/raw mixing, duplicate instrument-session keys and invalid OHLCV, then reports matched bars, instrument coverage, missing bars and per-field differences. A missing bar is a coverage discrepancy, not an inferred zero-price observation.
+
+DataCedar's public documentation describes the free Explorer tier as one year of daily history and seven days of minute history, with a free key, 3 symbols per request and 1 request/second. Its EGX coverage note says historical start dates vary by symbol and that minute capture is not backfilled. Those are provider-published claims, not our measured coverage. Record the returned `sid`, currency, timezone, adjustment, pagination, timestamps and response metadata for every test; use server-side secrets for API keys and never commit keys or sample credentials. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
