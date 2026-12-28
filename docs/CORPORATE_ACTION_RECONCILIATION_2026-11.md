@@ -65,3 +65,8 @@ The following issuer/listing notices were located after the initial reconciliati
 - **ORAS:** official EGX pages now retained directly in the register: [29-Nov listing/capital-increase notice](https://beta.egx.com.eg/ar/news/298732) and [8-Dec new-share distribution notice](https://beta.egx.com.eg/ar/news/299232). These establish the official listing/distribution trail for the OCI share-exchange issuance; they do not determine a price-adjustment factor for the legacy vendor series.
 
 These links are evidence-trail additions only. No reported date has been promoted to an inferred ex-date, no price has been altered, and the global adjustment gate remains closed pending vendor-basis reconciliation and any remaining event-specific implementation details.
+
+
+## CIRA cash-dividend mechanical reference (28-Dec-2026)
+
+The official EGX CIRA notice records EGP 0.5353554899 cash per share and a 22-Dec price-limit movement date. The price-window diagnostic now calculates a *theoretical mechanical reference ratio* for an eligible cash-dividend ex-date as (prior close - cash per share) / prior close. Using the 21-Dec close of EGP 36.95 gives a theoretical ratio of approximately 0.98551; the observed 22-Dec close ratio is 36.12 / 36.95 = 0.977537. The observed ratio is below the theoretical reference, but this difference is not evidence of an incorrect price series: ordinary market movement, vendor pre-adjustment, liquidity and other information can all contribute. The calculation is a comparison diagnostic only; it does not modify prices or approve a total-return adjustment.
