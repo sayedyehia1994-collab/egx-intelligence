@@ -9,7 +9,7 @@ const ids = registry.sources.map(source => source.id);
 assert.equal(new Set(ids).size, ids.length, "source IDs must be unique");
 for (const source of registry.sources) {
   assert.ok(source.id && source.name && source.class && source.access && source.admission, "each source needs identity, access and admission policy");
-  assert.ok(["not_verified", "candidate_for_sandbox_test_only", "experimental_only", "blocked_pending_identity_and_contract_review", "blocked_by_published_terms"].includes(source.automation_status), "unknown automation status must not be silently approved");
+  assert.ok(["not_verified", "candidate_for_sandbox_test_only", "experimental_only", "blocked_pending_identity_and_contract_review", "blocked_by_published_terms", "blocked_pending_api_key_and_rights_approval"].includes(source.automation_status), "unknown automation status must not be silently approved");
   assert.ok(["not_verified", "personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified", "personal_use_terms_must_be_reviewed", "no_automated_scraping_or_data_republication_per_published_terms"].includes(source.storage_rights), "unexpected storage-rights state");
   assert.ok(source.display_rights === "not_verified", "display rights must remain explicitly unverified");
 }
@@ -24,5 +24,10 @@ const egxapi = registry.sources.find(source => source.id === "egxapi_unverified"
 assert.equal(egxapi.automation_status, "blocked_pending_identity_and_contract_review");
 const egx0 = registry.sources.find(source => source.id === "egx0_eod");
 assert.equal(egx0.automation_status, "blocked_by_published_terms");
+const datacedar = registry.sources.find(source => source.id === "datacedar_free");
+assert.equal(datacedar.automation_status, "blocked_pending_api_key_and_rights_approval");
+assert.equal(datacedar.storage_rights, "not_verified");
+assert.equal(datacedar.display_rights, "not_verified");
+assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_and_data_republication"));
 console.log("Free-source registry PASS: unique IDs, required official/free candidates, conservative rights and automation gates.");
