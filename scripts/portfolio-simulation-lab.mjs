@@ -281,6 +281,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
+ const baselineSignals=listingStatus.variants.baseline;
  for(const cost of costs){
   const variants={};
   const allVariants={...listingStatus.variants,excludeFlaggedEventWindows:quarantine.kept};
