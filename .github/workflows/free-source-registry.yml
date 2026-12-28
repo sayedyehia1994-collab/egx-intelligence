@@ -38,6 +38,10 @@ jobs:
         run: node scripts/audit-issuer-event-register.mjs
       - name: Test issuer event register audit
         run: node scripts/test-issuer-event-register-audit.mjs
+      - name: Test issuer event evidence classification
+        run: node scripts/test-classify-issuer-event-evidence.mjs
+      - name: Build issuer event evidence classification report
+        run: node scripts/classify-issuer-event-evidence.mjs --out /tmp/issuer-event-evidence-classification.json
       - name: Syntax-check ingestion and validator modules
         run: |
           node --check scripts/datacedar-client.mjs
@@ -48,6 +52,8 @@ jobs:
           node --check scripts/issuer-event-study.mjs
           node --check scripts/test-issuer-event-study.mjs
           node --check scripts/audit-issuer-event-register.mjs
+          node --check scripts/classify-issuer-event-evidence.mjs
+          node --check scripts/test-classify-issuer-event-evidence.mjs
       - name: Confirm bounded research-only policy is documented
         run: grep -q 'not an ingestion source for the EGX Intelligence platform' docs/FREE_EGX_DATA_SOURCE_STRATEGY.md
       - name: Confirm bounded DataCedar query limits are enforced in adapter
