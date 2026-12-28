@@ -657,6 +657,22 @@
       "reason": "The EGX Listing Committee decision of 2 December 2020, reproduced by Mubasher, approved final delisting of Modern Waterproofing (Bitumode) and removal of the company's data from the EGX database at the end of that trading session, with shares transferred to the unlisted-securities ownership-transfer system. Subsequent chart bars belong to a non-EGX trading regime and must not be treated as ordinary EGX continuous-trading performance.",
       "source": "https://www.mubasher.info/news/eg/now/announcements/1277216/%D9%85%D9%88%D8%B6%D9%88%D8%B9-%D8%A7%D9%84%D8%A7%D8%B9%D9%84%D8%A7%D9%86-%D8%B4%D8%B7%D8%A8-%D8%A7%D9%84%D9%82%D9%8A%D8%AF-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%89%D8%A7%D8%B3%D9%85-%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D8%A7%D8%B2%D9%84%D8%A9-%D9%85%D9%88%D8%AF%D8%B1%D9%86-%D8%A8%D9%8A%D8%AA%D9%88%D9%85%D9%88%D8%AF-%D9%82%D8%B1%D8%B1%D8%AA-%D9%84%D8%AC%D9%86%D8%A9-%D9%82%D9%8A%D8%AF-%D8%A7%D9%84%D8%A7%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
       "note": "The original EGX Listing Committee PDF was not retrieved in this review; Sika's 2020 acquisition announcement is corroborating company-side context only and is not used as the delisting decision. This is a research quarantine classification, not a price-adjustment event."
+    },
+    {
+      "id": "FTNS-proposed-rights-issue-2025-08-study-window",
+      "ticker": "FTNS",
+      "from": "2025-08-04",
+      "to": "2025-08-31",
+      "eventDate": "2025-08-04",
+      "eventId": "FTNS-2025-proposed-cash-capital-increase",
+      "eventType": "proposed_cash_rights_issue_later_rejected",
+      "classification": "issuer_event_study_window",
+      "confidence": "secondary_reproduction_of_issuer_and_EGX_announcements",
+      "sourceQuality": "secondary_reproduction_of_company_and_EGX_disclosures",
+      "primarySourceVerified": false,
+      "source": "https://www.arabfinance.com/en/news/newdetails/27093",
+      "reason": "Fitness Prime's board approved a proposal to raise issued and paid-up capital from EGP 82.15 million to EGP 232.15 million through a cash rights issue, approximately 1.82 new shares per existing share. The 2025-08-31 FTNS discontinuity falls within the initial proposal window. This is event context only: the FRA later rejected publication of the capital-increase disclosure report on 2025-10-15, so the proposed increase must not be treated as executed or used to derive an adjustment factor.",
+      "note": "Later rejection and inactive-market transfer reproduced by Mubasher: https://old.mubasher.info/news/4509515/. The original EGX/FRA PDFs were not retrieved; no completed capital increase or price adjustment is asserted."
     }
   ]
 }
