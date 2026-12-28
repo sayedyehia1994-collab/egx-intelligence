@@ -42,8 +42,8 @@ for(let i=0;i<220;i++){
 }
 const market={dates,closes:dates.map((_,i)=>1000+i*1.7+(i%5)*0.8)};
 const stock={dates,closes:dates.map((_,i)=>100+i*0.12+(i%4)*0.07),volumes:dates.map((_,i)=>1000+i*2)};
-const event={id:"evt-1",ticker:"TEST",category:"major_contract",stage:"award",status:"confirmed",
-  announcementTimestamp:dates[159]+"T15:30:00+02:00",firstTradableSession:dates[160],
+const event={id:"evt-1",ticker:"TEST",isin:"EGS95001C011",category:"major_contract",stage:"award",status:"confirmed",
+  transactionId:"TEST-contract-transaction",announcementTimestamp:dates[159]+"T15:30:00+02:00",firstTradableSession:dates[160],
   sourceUrl:"https://example.org/official-disclosure",primarySourceVerified:true,tickerMappingEvidenceUrl:"https://example.org/ticker-mapping"};
 const register={schemaVersion:1,asOf:dates.at(-1),priceBasisByTicker:{TEST:"split_adjusted"},events:[event]};
 const report=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:stock},benchmarkSeries:market});
@@ -56,6 +56,8 @@ assert.ok(report.events[0].reactionProfile.eventDayRelativeVolume>0);
 assert.ok(Number.isFinite(report.events[0].reactionProfile.realizedReturn0to20Pct));
 assert.ok(Number.isFinite(report.events[0].reactionProfile.maxFavorableExcursion20Pct));
 assert.ok(Number.isFinite(report.events[0].reactionProfile.maxAdverseExcursion20Pct));
+assert.equal(report.events[0].reactionProfile.maxAdverseExcursion20Pct,0,"a rising-only path must have zero adverse excursion");
+assert.ok(report.events[0].reactionProfile.maxFavorableExcursion20Pct>0);
 assert.ok(report.events[0].windows.every(window=>window.status==="diagnostic"));
 assert.equal(report.companyProfiles.length,4);
 assert.ok(report.companyProfiles.every(profile=>profile.evidenceStatus==="insufficient_company_event_history"));
@@ -93,6 +95,29 @@ assert.equal(report.policy.factorPromotionAllowed,false);
 const badTiming=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[161]+"T10:00:00+02:00"}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
 assert.equal(badTiming.events[0].status,"blocked");
 assert.ok(badTiming.events[0].blockingReasons.includes("first_tradable_session_precedes_public_disclosure"));
+const dateOnly=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[159]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(dateOnly.events[0].blockingReasons.includes("missing_valid_first_public_timestamp"));
+const noTimezone=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[159]+"T12:00:00"}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(noTimezone.events[0].blockingReasons.includes("missing_valid_first_public_timestamp"));
+const invalidIsin=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,isin:"EGS000000000"}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(invalidIsin.events[0].blockingReasons.includes("missing_or_invalid_isin_identity"));
+const missingIsin=buildCompanyEventBehaviorStudy({register:{...register,events:[(({isin,...rest})=>rest)(event)]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(missingIsin.events[0].blockingReasons.includes("missing_or_invalid_isin_identity"));
+const afterCloseSameDay=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[160]+"T15:30:00+02:00",firstTradableSession:dates[160]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(afterCloseSameDay.events[0].blockingReasons.includes("first_tradable_session_precedes_public_trading_session"));
+const beforeCloseSameDay=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[160]+"T12:00:00+02:00",firstTradableSession:dates[160]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(beforeCloseSameDay.events[0].status,"computed");
+const truncatedHistory=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[99]+"T12:00:00+02:00",firstTradableSession:dates[100]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(truncatedHistory.events[0].status,"blocked");
+assert.ok(truncatedHistory.events[0].blockingReasons.includes("insufficient_estimation_coverage"));
+assert.equal(truncatedHistory.events[0].estimationSessionCount,100);
+const secondStage={...event,id:"evt-2",transactionId:event.transactionId,stage:"final_listing",announcementTimestamp:dates[189]+"T12:00:00+02:00",firstTradableSession:dates[190]};
+const stagedTransaction=buildCompanyEventBehaviorStudy({register:{...register,events:[event,secondStage]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(stagedTransaction.events.length,2);
+assert.equal(stagedTransaction.events[0].confoundedByNearbyEvents,false);
+assert.equal(stagedTransaction.events[1].confoundedByNearbyEvents,false);
+assert.equal(stagedTransaction.companyProfiles.length,4);
+assert.ok(stagedTransaction.companyProfiles.every(profile=>profile.eventCount===1),"distant stages of one transaction count once per profile");
 const shortHistory={dates:dates.slice(0,216),closes:stock.closes.slice(0,216),volumes:stock.volumes.slice(0,216)};
 const shortEvent=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,firstTradableSession:dates[210]}]},pricesByTicker:{TEST:shortHistory},benchmarkSeries:market});
 assert.equal(shortEvent.events[0].status,"computed");
