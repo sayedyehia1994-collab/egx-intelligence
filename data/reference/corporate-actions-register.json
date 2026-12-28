@@ -404,7 +404,8 @@
         "demergedCompanyIssuedCapitalEgp": 158080000,
         "demergedCompanyShares": 104000000,
         "demergedCompanyNominalValueEgp": 1.52,
-        "demergedCompanyListingDate": "2021-12-05"
+        "demergedCompanyListingDate": "2021-12-05",
+        "priceAdjustmentDate": "2021-12-05"
       },
       "primaryEvidenceUrl": null,
       "issuerReleaseUrl": null,
