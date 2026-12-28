@@ -17,7 +17,7 @@ assert.equal(built.rows[0].exitDate,bars[206].date);
 assert.equal(built.rows[0].lookbackQuality.core20BarWindow.calendarSpanDays,20);
 assert.equal(built.rows[0].lookbackQuality.core20BarWindow.maxInterbarGapDays,1);
 assert.equal(built.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days,0);
-assert.equal(built.audit.featureLookbackQuality.policy,"hard_regime_signal_to_exit_paths_excluded");
+assert.equal(built.audit.featureLookbackQuality.policy,"hard_regime_200_bar_feature_lookback_and_signal_to_exit_paths_excluded");
 const hardRegimeEvents={events:[
  {ticker:"T",classification:"reported_final_delisting",from:bars[230].date,to:bars[235].date},
  {ticker:"T",classification:"special_trading_mechanism_review",from:bars[232].date,to:bars[233].date},
