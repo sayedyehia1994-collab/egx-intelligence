@@ -370,6 +370,30 @@ jobs:
             /tmp/bonyan-2025-reconciliation.json
           if-no-files-found: error
 
+
+      - name: Check central research orchestrator
+        run: node --check scripts/central-research-orchestrator.mjs
+      - name: Test central research orchestrator completeness and safety gates
+        run: node scripts/test-central-research-orchestrator.mjs
+      - name: Build unified full-universe research bundle
+        run: >-
+          node scripts/central-research-orchestrator.mjs
+          --technicalFactors /tmp/egx-technical-factor-lab.json
+          --factorDiscovery /tmp/egx-factor-discovery.json
+          --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --portfolioSimulation /tmp/egx-portfolio-simulation.json
+          --strategyCandidates /tmp/strategy-candidate-lab.json
+          --strategyExcursions /tmp/strategy-excursion-diagnostics.json
+          --tickerBehavior /tmp/egx-per-ticker-behavior.json
+          --marketDataQuality /tmp/market-data-quality.json
+          --out /tmp/egx-central-research-bundle.json
+      - name: Upload unified research bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-central-research-bundle
+          path: /tmp/egx-central-research-bundle.json
+          if-no-files-found: error
+
   safety_controls:
     name: Independent data and decision safety gates
     runs-on: ubuntu-latest
