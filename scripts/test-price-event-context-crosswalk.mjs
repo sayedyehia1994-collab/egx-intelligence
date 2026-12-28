@@ -108,9 +108,9 @@ const corporateActions = {
     },
     {
       id: "ODIN-stock-split-demerger",
-      type: "split",
+      type: "demerger",
       instrument: { ticker: "ODIN", mappingStatus: "verified" },
-      terms: { splitEffectiveDate: "2021-12-05" },
+      terms: { priceAdjustmentDate: "2021-12-05" },
       primaryEvidenceUrl: null,
       issuerReleaseUrl: null,
       eventEvidenceUrl: "https://example.invalid/odin-egx-secondary",
@@ -195,7 +195,7 @@ const odin = report.events.find(row => row.ticker === "ODIN");
 assert.equal(odin.contextMatchCount, 1);
 assert.equal(odin.corporateActionStatus, "unverified");
 assert.equal(odin.contextMatches[0].matchedDate, "2021-12-05");
-assert.equal(odin.contextMatches[0].dateField, "splitEffectiveDate");
+assert.equal(odin.contextMatches[0].dateField, "priceAdjustmentDate");
 assert.equal(odin.contextMatches[0].primaryEvidenceAvailable, false);
 
 const aspi = report.events.find(row => row.ticker === "ASPI");
