@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {compareSnapshots} from "./compare-market-source-snapshots.mjs";
+const a={sourceId:"A",snapshotDate:"2026-12-28",adjustmentBasis:"unadjusted",bars:[
+ {instrumentId:"EGX:COMI",ticker:"COMI",date:"2026-12-28",open:10,high:12,low:9,close:11,volume:100},
+ {instrumentId:"EGX:ETEL",ticker:"ETEL",date:"2026-12-28",open:20,high:22,low:19,close:21,volume:200}
+]};
+const b={sourceId:"B",snapshotDate:"2026-12-28",adjustmentBasis:"unadjusted",bars:[
+ {instrumentId:"EGX:COMI",ticker:"COMI",date:"2026-12-28",open:10,high:12,low:9,close:11,volume:100},
+ {instrumentId:"EGX:TMGH",ticker:"TMGH",date:"2026-12-28",open:5,high:6,low:4,close:5.5,volume:300}
+]};
+const r=compareSnapshots(a,b);
+assert.equal(r.ok,true);
+assert.equal(r.summary.matchedBars,1);
+assert.equal(r.summary.missingBars,2);
+assert.equal(r.summary.commonInstruments,1);
+assert.equal(compareSnapshots(a,{...b,sourceId:"A"}).ok,false);
+assert.equal(compareSnapshots(a,{...b,snapshotDate:"2026-12-27"}).ok,false);
+assert.equal(compareSnapshots(a,{...b,adjustmentBasis:"split_adjusted"}).ok,false);
+assert.equal(compareSnapshots(a,{...b,bars:[...b.bars,b.bars[0]]}).ok,false);
+const mismatch={...b,bars:[{...b.bars[0],close:11.5},b.bars[1]]};
+assert.equal(compareSnapshots(a,mismatch).discrepancies.some(x=>x.field==="close"),true);
+console.log("Market source comparison PASS: source/date separation, raw-only comparisons, identity, coverage, duplicates and OHLCV deltas.");
