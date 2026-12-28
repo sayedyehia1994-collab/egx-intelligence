@@ -24,6 +24,12 @@ const ledger = {
       flags: ["extreme_close_move"], absoluteCloseMovePct: 75,
       corporateActionStatus: "unverified"
     }
+,    {
+      id: "DDD:2026-01-07:2026-01-08", ticker: "DDD",
+      previousDate: "2026-01-07", date: "2026-01-08",
+      flags: ["large_session_gap"], absoluteCloseMovePct: 125,
+      corporateActionStatus: "unverified"
+    }
   ]
 };
 const corporateActions = {
@@ -69,18 +75,30 @@ const exclusions = {
     to: "2026-01-12",
     classification: "inactive_market_mandatory_delisting_process",
     source: "https://example.invalid/window"
+  }, {
+    id: "DDD-reported-final-delisting",
+    ticker: "DDD",
+    from: "2026-01-08",
+    to: "2026-12-31",
+    classification: "reported_final_delisting",
+    source: "https://example.invalid/delisting"
   }]
 };
 
 const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerEvents, exclusions);
 assert.equal(report.status, "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence");
-assert.equal(report.totals.priceTransitions, 3);
+assert.equal(report.totals.priceTransitions, 4);
 assert.equal(report.totals.transitionsWithContext, 2);
+assert.equal(report.totals.transitionsWithPersistentQuarantine, 1);
+assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 3);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 1);
 assert.equal(report.totals.corporateActionEffectiveDateMatches, 1);
 assert.equal(report.totals.issuerEventDateMatches, 1);
-assert.equal(report.totals.exclusionWindowOverlaps, 1);
+assert.equal(report.totals.exclusionWindowOverlaps, 2);
+assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
+assert.equal(report.totals.persistentDelistingQuarantineOverlaps, 1);
 assert.equal(report.totals.totalContextLinks, 3);
+assert.equal(report.totals.totalQuarantineLinks, 1);
 
 const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
@@ -99,6 +117,16 @@ assert.ok(bbb.contextMatches.some(match => match.sourceRegistry === "research_ex
 const ccc = report.events.find(row => row.ticker === "CCC");
 assert.equal(ccc.contextMatchCount, 0, "unverified ticker mappings must not create context matches");
 assert.equal(report.unmatchedPriority[0].ticker, "CCC");
+
+const ddd = report.events.find(row => row.ticker === "DDD");
+assert.equal(ddd.contextMatchCount, 0,
+  "persistent post-delisting quarantine must not be presented as event context");
+assert.equal(ddd.quarantineOverlapCount, 1);
+assert.equal(ddd.quarantineOverlaps[0].relation,
+  "post_delisting_bar_interval_overlaps_persistent_otc_quarantine_not_event_context");
+assert.equal(report.unmatchedPriority.some(row => row.ticker === "DDD"), false,
+  "persistently quarantined observations must not be prioritized as unexplained events");
+assert.equal(report.policy.persistentDelistingQuarantineIsNotEventContext, true);
 assert.equal(report.policy.eventMatchDoesNotProvePriceCause, true);
 assert.equal(report.policy.noAutomaticPriceAdjustment, true);
 assert.equal(report.policy.noPerformanceAdmission, true);
