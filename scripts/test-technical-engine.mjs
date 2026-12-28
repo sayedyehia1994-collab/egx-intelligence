@@ -33,6 +33,10 @@ assert.equal(flatResult.rows[3].rsi,50);
 assert.equal(flatResult.rows[3].atr,2);
 assert.equal(flatResult.rows[5].adx,0);
 assert.equal(flatResult.rows[3].cci,null);
+const flatDecimal=bars.map(b=>({...b,open:10.1,high:10.1,low:10.1,close:10.1,volume:100}));
+assert.equal(engine.cci(flatDecimal,20)[19],null);
+const malformedOpen=[{...bars[0],open:"bad"}];
+assert.ok(engine.validateBars(malformedOpen).errors.some(e=>e.code==="invalid_open"));
 assert.equal(flatResult.rows[3].relativeVolume,1);
 
 const short=engine.calculate(bars.slice(0,2),{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
