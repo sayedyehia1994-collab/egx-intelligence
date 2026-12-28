@@ -135,6 +135,14 @@ const exclusions = {
       from: dates[49],
       to: dates[51],
       classification: "unverified_corporate_action_price_discontinuity"
+    },
+    {
+      id: "BBB-self-event-window",
+      eventId: "MNA-BBB-01",
+      ticker: "BBB",
+      from: dates[69],
+      to: dates[71],
+      classification: "issuer_event_study_window"
     }
   ]
 };
@@ -163,6 +171,8 @@ assert.ok(overlappingEvent.confounders.some(item => item.classification === "ove
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
+assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
+assert.equal(clean.confounders.some(item => item.id === "MNA-BBB-01"), false);
 assert.equal(clean.announcementTiming, "unknown");
 assert.equal(clean.eventVolumeVsPriorMedian, 3);
 assert.equal(clean.windows.find(window => window.offsetSessions === -1).marketAdjustedReturnPct, 0);
