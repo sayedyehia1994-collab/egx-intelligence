@@ -28,6 +28,9 @@ assert.throws(()=>buildFinancialMetricsIndex([mixedAssuranceDocuments]),/inconsi
 const managementDocuments=JSON.parse(JSON.stringify(documents));
 for(const doc of managementDocuments[0])doc.publication.audit_status="management";
 assert.throws(()=>buildFinancialMetricsIndex([managementDocuments[0]]),/unaudited_statement_not_admitted/);
+const unknownDocuments=JSON.parse(JSON.stringify(documents[0]));
+unknownDocuments[2].publication.audit_status="unknown";
+assert.throws(()=>buildFinancialMetricsIndex([unknownDocuments]),/unaudited_statement_not_admitted/,"unknown assurance status must not contribute to financial metrics");
 const metric=(record,code)=>record.metrics.find(item=>item.code===code);
 assert.equal(metric(committed.records.ETRS,"gross_margin_pct").value,20.672289);
 assert.equal(metric(committed.records.ETRS,"free_cash_flow").value,null);
