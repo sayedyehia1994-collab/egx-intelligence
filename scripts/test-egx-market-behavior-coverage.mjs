@@ -22,12 +22,12 @@ for(const id of ["capital-reductions","investor-flows","derivatives","short-sell
 
 const debtFunds=manifest.families.find(x=>x.id==="debt-funds");
 const debtFundAudit=JSON.parse(await readFile("data/reference/egx-debt-fund-source-audit.json","utf8"));
-assert.equal(debtFunds.status,"gap","selected fund NAV snapshots do not close listed debt, GDR and carbon coverage");
+assert.equal(debtFunds.status,"partial","official fund and sovereign T-bill sources now provide partial coverage; individual debt/GDR/carbon history remains unavailable");
 assert.equal(debtFunds.evidence.pullRequest,77);
-assert.equal(debtFunds.evidence.headCommit,"f6dd4c855b4655559359754cf6dc43ace50be34a");
-assert.equal(debtFunds.evidence.workflowRun,52316212937);
+assert.equal(debtFunds.evidence.headCommit,"47766d5658e4410c1cf61b1ec96f4028bcbcb524");
+assert.equal(debtFunds.evidence.workflowRun,52325261045);
 assert.equal(debtFunds.evidence.workflowConclusion,"success");
-assert.equal(debtFunds.evidence.sourceCount,7);
+assert.equal(debtFunds.evidence.sourceCount,11);
 assert.equal(debtFunds.evidence.reportedFunds,187);
 assert.equal(debtFunds.evidence.reportedTotalNavEgpBn,410.6);
 assert.equal(debtFunds.evidence.moneyMarketNavEgpBn,276.5);
@@ -35,6 +35,14 @@ assert.deepEqual(debtFunds.evidence.publicSnapshotProviders,["PFI Asset Manageme
 assert.equal(debtFundAudit.status,"partial_fund_registry_and_nav_reporting_contract_public_snapshots_history_and_debt_market_series_unverified");
 assert.equal(debtFundAudit.findings.fraAggregateReport.reportedFunds,187);
 assert.equal(debtFundAudit.findings.publicNavSnapshots.examples.length,3);
+assert.equal(debtFundAudit.findings.sovereignTbillSecondaryMarket.totalValueEgpMillion,124041.750);
+assert.equal(debtFundAudit.findings.sovereignTbillSecondaryMarket.onTheRunTotalValueEgpMillion,12402.650);
+assert.equal(debtFundAudit.findings.sovereignTbillPrimaryAuctions.results.length,4);
+assert.equal(debtFunds.evidence.sovereignTbillSecondaryMarketValueEgpMillion,124041.75);
+assert.equal(debtFunds.evidence.primaryTbillAuctionAcceptedEgpMillion,422839.725);
+assert.equal(debtFunds.evidence.historicalQueryAccessVerified,false);
+assert.equal(debtFunds.evidence.individualDebtSecurityHistoryVerified,false);
+assert.ok(debtFunds.primarySources.includes("CBE"));
 assert.ok(debtFundAudit.engineControls.some(x=>x.includes("Never ingest fund NAV as EGX equity OHLCV")));
 assert.ok(debtFunds.evidence.limitations.includes("No complete point-in-time fund universe"));
 
