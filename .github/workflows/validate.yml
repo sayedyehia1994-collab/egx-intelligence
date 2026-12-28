@@ -384,7 +384,7 @@ jobs:
           --overlappingMarketData /tmp/overlap-data-audit.json
           --corporateActions /tmp/egx-corporate-actions-audit.json
           --corporateActionPriceWindows /tmp/corporate-action-price-windows.json
-          --priceDiscontinuity /tmp/egx-price-discontinuity-audit.json
+          --priceDiscontinuity /tmp/price-discontinuity-audit.json
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
