@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const PRIMARY_SOURCES = new Set(["egx_official", "fra_official", "mcdr_official", "issuer_ir"]);
+const APPROVED_ISSUER_IR_HOSTS = new Set([]); // Fail closed until each issuer domain is independently verified and explicitly registered.
 const OFFICIAL_HOSTS = {
   egx_official: ["beta.egx.com.eg", "egx.com.eg"],
   fra_official: ["fra.gov.eg"],
@@ -22,6 +23,9 @@ export function verifySourceDocument({ bytes, expectedSha256, sourceId, sourceUr
       const allowedHosts = OFFICIAL_HOSTS[sourceId];
       if (allowedHosts && !allowedHosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
         errors.push("sourceUrl host is not an approved domain for sourceId");
+      }
+      if (sourceId === "issuer_ir" && !APPROVED_ISSUER_IR_HOSTS.has(url.hostname)) {
+        errors.push("issuer_ir host is not in the independently verified exact-domain allowlist");
       }
       if (sourceId === "issuer_ir" && url.hostname.split(".").some(label => ["arabfinance", "mubasher", "ent", "foudalens"].includes(label.toLowerCase()))) {
         errors.push("issuer_ir cannot use a known republished or secondary-news domain");
