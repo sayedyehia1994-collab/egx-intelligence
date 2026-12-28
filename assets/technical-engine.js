@@ -26,8 +26,9 @@
         }
         if(previousDate===null||date>previousDate)previousDate=date;
       }
-      const high=number(bar.high),low=number(bar.low),close=number(bar.close),open=bar.open===undefined||bar.open===null?null:number(bar.open);
+      const high=number(bar.high),low=number(bar.low),close=number(bar.close),hasOpen=bar.open!==undefined&&bar.open!==null,open=hasOpen?number(bar.open):null;
       if(high===null||low===null||close===null||high<=0||low<=0||close<=0)errors.push({index:i,code:"invalid_ohlc",message:"high, low and close must be finite positive numbers"});
+      if(hasOpen&&open===null)errors.push({index:i,code:"invalid_open",message:"supplied open must be a finite positive number"});
       else{
         if(high<low||close>high||close<low)errors.push({index:i,code:"inconsistent_ohlc",message:"high/low must contain close"});
         if(open!==null&&(open<=0||open>high||open<low))errors.push({index:i,code:"inconsistent_open",message:"open must be positive and inside high/low"});
@@ -62,6 +63,7 @@
     const out=Array(bars.length).fill(null);
     for(let i=period-1;i<bars.length;i++){
       const window=typical.slice(i-period+1,i+1);
+      if(window.every(value=>value===window[0])){out[i]=null;continue;}
       const mean=window.reduce((a,b)=>a+b,0)/period;
       const meanDeviation=window.reduce((s,v)=>s+Math.abs(v-mean),0)/period;
       out[i]=meanDeviation===0?null:(typical[i]-mean)/(0.015*meanDeviation);
