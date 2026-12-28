@@ -10,13 +10,14 @@ const HARD_REGIME_CLASSIFICATIONS=new Set([
  "special_trading_mechanism_review"
 ]);
 export function filterHardRegimeSignals(bars,signals,horizon,events=[]){
- const kept=[],excluded=[];
+ const kept=[],excluded=[],incomplete=[];
  for(const signal of signals){
   const start=bars[Math.max(0,signal.index-199)]?.date,end=bars[signal.index+horizon+1]?.date;
-  const blocked=!!start&&!!end&&events.some(event=>start<=event.to&&end>=event.from);
+  if(!start||!end){incomplete.push(signal);continue;}
+  const blocked=events.some(event=>start<=event.to&&end>=event.from);
   (blocked?excluded:kept).push(signal);
  }
- return {kept,excluded};
+ return {kept,excluded,incomplete};
 }
 const mean=(a)=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sma=(b,i,n)=>i+1<n?null:mean(b.slice(i-n+1,i+1).map(x=>x.close));
@@ -64,6 +65,7 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
  const hardEvents=(exclusions?.events||[]).filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification)&&event.ticker&&event.from&&event.to);
  const hardEventsByTicker=new Map();for(const event of hardEvents){if(!hardEventsByTicker.has(event.ticker))hardEventsByTicker.set(event.ticker,[]);hardEventsByTicker.get(event.ticker).push(event);}
  const hardRegimeExcludedSignalsByHorizon={2:0,3:0,4:0,5:0};
+  const incompleteOutcomeSignalsByHorizon={2:0,3:0,4:0,5:0};
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
     const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
@@ -72,6 +74,7 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
       for(const horizon of [2,3,4,5]){
         const filtered=filterHardRegimeSignals(bars,signals,horizon,hardEventsByTicker.get(ticker)||[]);
         hardRegimeExcludedSignalsByHorizon[horizon]+=filtered.excluded.length;
+        incompleteOutcomeSignalsByHorizon[horizon]+=filtered.incomplete.length;
         for(const targetPct of [2,3]){
           const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
           byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
@@ -84,7 +87,7 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
   const medianBars=sortedCoverage.length?(sortedCoverage.length%2?sortedCoverage[(sortedCoverage.length-1)/2].barCount:(sortedCoverage[sortedCoverage.length/2-1].barCount+sortedCoverage[sortedCoverage.length/2].barCount)/2):0;
   const historyDepth={under50:coverage.filter(x=>x.barCount<50).length,from50To249:coverage.filter(x=>x.barCount>=50&&x.barCount<250).length,atLeast250:coverage.filter(x=>x.barCount>=250).length,atLeast500:coverage.filter(x=>x.barCount>=500).length,atLeast1000:coverage.filter(x=>x.barCount>=1000).length,atLeast1500:coverage.filter(x=>x.barCount>=1500).length,exactlyOneBar:coverage.filter(x=>x.barCount===1).length};
   const annualBarCoverage={};for(const item of coverage){const doc=docs[item.ticker];const bars=normalizeSeries(index,doc).bars;for(const bar of bars){const year=bar.date.slice(0,4);annualBarCoverage[year]=(annualBarCoverage[year]||0)+1;}}
-  return {schema_version:1,status:"exploratory_candidates_not_validated",hardRegimeExclusionAudit:{eventsLoaded:hardEvents.length,excludedSignalsByHorizon:hardRegimeExcludedSignalsByHorizon,policy:"exclude full SMA200 feature-lookback through exit paths overlapping final-delisting, inactive-market mandatory-delisting, or special-trading-mechanism windows"},dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)}},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","2024-2026 is previously viewed diagnostic data, not an untouched holdout; no winner can be declared validated from this period. A frozen protocol must be evaluated on future unseen data."]};
+  return {schema_version:1,status:"exploratory_candidates_not_validated",hardRegimeExclusionAudit:{eventsLoaded:hardEvents.length,excludedSignalsByHorizon:hardRegimeExcludedSignalsByHorizon,incompleteOutcomeSignalsByHorizon,policy:"exclude full SMA200 feature-lookback through exit paths overlapping final-delisting, inactive-market mandatory-delisting, or special-trading-mechanism windows"},dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)}},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","2024-2026 is previously viewed diagnostic data, not an untouched holdout; no winner can be declared validated from this period. A frozen protocol must be evaluated on future unseen data."]};
 }
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
