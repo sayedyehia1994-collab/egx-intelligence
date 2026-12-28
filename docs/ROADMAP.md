@@ -155,3 +155,5 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Reviewed DataCedar Terms of Service (2026-12-23): internal research query rights only; archive-scale mirroring and raw-data redistribution are prohibited. Re-scoped the adapter to at most 9 symbols and 90 days per run, with explicit internal-research-only gates; it is not a platform ingestion/display source.
 
 - Added EGX MCP as an unofficial, bounded research/discovery candidate only; provider terms state EGX has not authorized redistribution and prohibit bulk copying/resale. It is not a platform feed.
+
+- Added `docs/EGX_OFFICIAL_DATA_ACCESS_CHECKLIST.md`: an unsent Arabic request template and explicit checklist covering free/non-commercial API access, delayed-display rules, archival storage, derived analytics, disclosures and corporate-action lifecycle coverage. This is preparation only; no request has been sent.
