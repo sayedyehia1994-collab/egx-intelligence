@@ -31,7 +31,7 @@ The orchestrator preserves each report's status and key audit fields, surfaces e
 ## Interpretation and safety
 
 - A complete bundle means all required source reports were produced and parsed. It does not mean every report passed a quality gate.
-- Corporate-action adjustment remains disabled unless primary source, effective date, action terms, vendor price basis, and independent series reconciliation are all established.
+- Registered corporate-action windows remain research-only and are not performance-admissible until primary source, effective date, action terms, vendor price basis, and independent series reconciliation are all established; automatic price adjustment remains disabled.
 - Price discontinuities remain research flags until reconciled; no automatic adjustment is inferred from price jumps.
 - The surviving ticker universe is not point-in-time and has survivorship bias.
 - The 2024–2026 interval is previously viewed diagnostic data, not an untouched holdout.
