@@ -60,6 +60,13 @@ assert.equal(dgtzRegime.ticker, "DGTZ");
 assert.equal(dgtzRegime.from, "2026-12-09");
 assert.equal(dgtzRegime.to, "2026-12-27");
 assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
+const dgtzProceedings = byId.get("DGTZ-mandatory-delisting-proceedings-2026");
+assert.ok(dgtzProceedings);
+assert.equal(dgtzProceedings.ticker, "DGTZ");
+assert.equal(dgtzProceedings.from, "2026-12-09");
+assert.equal(dgtzProceedings.to, "2026-12-27");
+assert.equal(dgtzProceedings.classification, "inactive_market_mandatory_delisting_process");
+assert.equal(dgtzProceedings.primarySourceVerified, true);
 
 const eventWindows = events.filter(event => /-study-window$/.test(event.id));
 assert.ok(eventWindows.length >= expectedWindows.length);
