@@ -16,7 +16,8 @@
     "TMGH": "unknown",
     "MILS": "unknown",
     "ORHD": "unknown",
-    "GPIM": "unknown"
+    "GPIM": "unknown",
+    "CIRA": "unknown"
   },
   "events": [
     {
@@ -148,6 +149,30 @@
         "outcome": "legal_quorum_not_achieved"
       },
       "notes": "Republished EGX disclosure page links the original company PDF. Primary EGX page is not directly verified; no substantive resolution passed. Event is blocked on primary-source verification and unknown price basis."
+    },
+    {
+      "id": "CIRA-cash-dividend-announcement-2026-12-09",
+      "transactionId": "CIRA-cash-dividend-coupon-30-2026",
+      "ticker": "CIRA",
+      "isin": "EGS65541C012",
+      "category": "cash_dividend_announcement",
+      "stage": "cash_dividend_declared",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-09T12:37:00+02:00",
+      "firstTradableSession": "2026-12-09",
+      "headline": "CIRA announces cash dividend coupon 30",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "tickerMappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "sourceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "couponNumber": 30,
+        "cashPerShareEgp": 0.5353554899,
+        "entitlementEndDate": "2026-12-21",
+        "exDividendDate": "2026-12-22",
+        "paymentDate": "2026-12-24"
+      },
+      "notes": "Official EGX disclosure published during the 9 December session. First tradable session is the same date. The 22 December ex-dividend price-basis event is separately registered in the issuer/corporate-action research; CIRA's price basis remains unknown and blocks market-model event-return calculation."
     }
   ],
   "notes": [
