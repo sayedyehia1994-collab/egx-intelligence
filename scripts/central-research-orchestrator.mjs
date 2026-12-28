@@ -137,8 +137,9 @@ function summarizeArtifact(id, label, path, report) {
     ]));
     summary.contextTotals = report.totals ?? {};
     summary.contextPolicy = pick(report.policy, [
-      "automaticPriceAdjustment", "hardRegimeQuarantineIsNotEventContext",
-      "eventWindowDoesNotProveCorporateAction", "unmatchedTransitionsRemainQuarantined"
+      "noAutomaticPriceAdjustment", "noPerformanceAdmission", "hardRegimeQuarantineIsNotEventContext",
+      "eventMatchDoesNotProvePriceCause", "eventWindowDoesNotProveCorporateAction",
+      "unmatchedTransitionsRemainQuarantined"
     ]);
   }
   if (id === "capitalIncreasePriceBasis") {
