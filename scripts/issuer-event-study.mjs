@@ -152,9 +152,12 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
   const base = {
     id: event?.id || null,
     ticker: event?.ticker || event?.instrument?.ticker || null,
+    issuerName: event?.issuerName || event?.instrument?.name || null,
     type: event?.type || "unclassified",
+    announcementDate: event?.announcementDate || null,
     eventDate: resolved.date,
     eventDateField: resolved.field,
+    eventDateSemantics: event?.studyDateSemantics || event?.dateSemantics || null,
     announcementTiming: event?.announcementTiming || "unknown",
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
     evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded"
@@ -164,12 +167,14 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
   const eventPosition = index.dates.indexOf(resolved.date);
   if (eventPosition < 1) return { ...base, status: "unavailable", reason: "event_date_not_in_exchange_session_calendar" };
   if (!benchmark.has(resolved.date)) return { ...base, status: "unavailable", reason: "event_date_not_in_benchmark_series" };
+  if (!benchmark.has(index.dates[eventPosition - 1])) return { ...base, status: "unavailable", reason: "missing_exact_benchmark_pre_event_baseline" };
   const tickerDocument = documents[base.ticker];
   if (!tickerDocument) return { ...base, status: "unavailable", reason: "missing_ticker_history" };
   const normalized = normalizeTicker(index, tickerDocument);
   if (!normalized.valid) return { ...base, status: "unavailable", reason: normalized.reason };
   const stockBars = new Map(normalized.bars.map(bar => [bar.date, bar]));
   if (!stockBars.has(resolved.date)) return { ...base, status: "unavailable", reason: "missing_exact_ticker_event_session" };
+  if (!stockBars.has(index.dates[eventPosition - 1])) return { ...base, status: "unavailable", reason: "missing_exact_ticker_pre_event_baseline" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
   const confounders = eventConfounders(event, startDate, endDate, exclusions);
@@ -285,23 +290,29 @@ async function main() {
   const inputDir = resolve(value("--input-dir") || "legacy-data");
   const registerPath = resolve(value("--events") || "data/reference/corporate-actions-register.json");
   const exclusionsPath = resolve(value("--exclusions") || "data/reference/research-exclusion-events.json");
+  const additionalEventsPath = value("--additional-events") ? resolve(value("--additional-events")) : null;
   const benchmarkPath = resolve(value("--benchmark") || join(inputDir, "index_series.json"));
   const outPath = resolve(value("--out") || "/tmp/issuer-event-study.json");
-  const [index, register, exclusions, benchmark] = await Promise.all([
+  const [index, register, exclusions, benchmark, additionalEvents] = await Promise.all([
     readFile(join(inputDir, "chart-data-index.json"), "utf8").then(JSON.parse),
     readFile(registerPath, "utf8").then(JSON.parse),
     readFile(exclusionsPath, "utf8").then(JSON.parse),
-    readFile(benchmarkPath, "utf8").then(JSON.parse)
+    readFile(benchmarkPath, "utf8").then(JSON.parse),
+    additionalEventsPath ? readFile(additionalEventsPath, "utf8").then(JSON.parse) : Promise.resolve({ events: [] })
   ]);
+  const combinedRegister = {
+    ...register,
+    events: [...(register.events || []), ...(additionalEvents.events || [])]
+  };
   const documents = {};
-  for (const ticker of register.events || []) {
+  for (const ticker of combinedRegister.events || []) {
     const symbol = ticker?.ticker || ticker?.instrument?.ticker;
     if (!symbol || documents[symbol]) continue;
     try {
       documents[symbol] = JSON.parse(await readFile(join(inputDir, "chart-data", `${symbol}.json`), "utf8"));
     } catch {}
   }
-  const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
+  const report = buildIssuerEventStudy(index, benchmark, documents, combinedRegister, exclusions);
   await writeFile(outPath, JSON.stringify(report, null, 2) + "\n");
   process.stdout.write(JSON.stringify({ status: report.status, audit: report.audit, output: outPath }, null, 2) + "\n");
 }
