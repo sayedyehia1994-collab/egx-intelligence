@@ -5,6 +5,11 @@ import { normalizeSeries } from "./run-historical-backtest.mjs";
 
 const MODEL={id:"momentum_rsi_volume",factors:["momentum20","rsi14","volumeAcceleration5v20"]};
 const COSTS_BPS_PER_SIDE=[10,25,50];
+const CORE20_FRESHNESS_GATES=[
+ {id:"strict_35d_7d_gap",maxCalendarSpanDays:35,maxInterbarGapDays:7},
+ {id:"moderate_45d_10d_gap",maxCalendarSpanDays:45,maxInterbarGapDays:10},
+ {id:"relaxed_60d_20d_gap",maxCalendarSpanDays:60,maxInterbarGapDays:20}
+];
 const STARTING_CAPITAL=1_000_000;
 const MAX_POSITIONS=10;
 const SLOT_FRACTION=0.10;
@@ -14,6 +19,11 @@ const round=(x,n=4)=>x===null||!Number.isFinite(x)?null:Number(x.toFixed(n));
 const finite=Number.isFinite;
 
 function percentile(values,q){return quantile(values,q);}
+function core20LookbackFresh(signal,gate){
+ const window=signal.lookbackQuality?.core20BarWindow;
+ return !!window&&finite(window.calendarSpanDays)&&finite(window.maxInterbarGapDays)&&
+  window.calendarSpanDays<=gate.maxCalendarSpanDays&&window.maxInterbarGapDays<=gate.maxInterbarGapDays;
+}
 function prepareSignals(rows,barsByTicker){
  const train=rows.filter(x=>x.year>=2019&&x.year<=2022);
  const cuts=Object.fromEntries(MODEL.factors.map(f=>[f,percentile(train.map(x=>x.features[f]).filter(finite),.6)]));
@@ -28,7 +38,7 @@ function prepareSignals(rows,barsByTicker){
   selected.push({ticker:row.ticker,signalDate:row.date,entryDate:path[0].date,exitDate:path.at(-1).date,
    entryPrice:path[0].close,exitPrice:path.at(-1).close,path,
    rankMomentum:row.features.momentum20,rankVolume:row.features.volumeAcceleration5v20,
-   rankRsi:row.features.rsi14,signalYear:row.year});
+   rankRsi:row.features.rsi14,signalYear:row.year,lookbackQuality:row.lookbackQuality});
  }
  return {selected,cuts};
 }
@@ -43,13 +53,17 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    if(prev.close>0)maxAbsoluteDailyCloseMovePctObserved=Math.max(maxAbsoluteDailyCloseMovePctObserved,Math.abs((cur.close/prev.close-1)*100));
    if(prev.close>0)maxIntradayRangePctObserved=Math.max(maxIntradayRangePctObserved,((cur.high-cur.low)/prev.close)*100);
   }
+  const core20= s.lookbackQuality?.core20BarWindow;
+  const core20SpanDays=finite(core20?.calendarSpanDays)?core20.calendarSpanDays:null;
+  const core20MaxGapDays=finite(core20?.maxInterbarGapDays)?core20.maxInterbarGapDays:null;
   const flags=[];
+  if(!finite(core20SpanDays)||!finite(core20MaxGapDays))flags.push("feature_lookback_quality_missing");
   if(spanDays>maxHoldingCalendarDays)flags.push("holding_period_calendar_gap");
   if(maxGapDays>maxInterbarGapDays)flags.push("interbar_calendar_gap");
   if(maxAbsoluteDailyCloseMovePctObserved>=maxAbsoluteDailyCloseMovePct)flags.push("extreme_close_to_close_move");
   if(maxIntradayRangePctObserved>=maxIntradayRangePct)flags.push("extreme_intraday_range");
   if(invalidOpenProxyBars>0)flags.push("invalid_open_proxy");
-  return {...s,dataQuality:{spanDays,maxGapDays,maxAbsoluteDailyCloseMovePct:round(maxAbsoluteDailyCloseMovePctObserved,2),maxIntradayRangePct:round(maxIntradayRangePctObserved,2),invalidOpenProxyBars,flags}};
+  return {...s,dataQuality:{spanDays,maxGapDays,maxAbsoluteDailyCloseMovePct:round(maxAbsoluteDailyCloseMovePctObserved,2),maxIntradayRangePct:round(maxIntradayRangePctObserved,2),invalidOpenProxyBars,core20LookbackCalendarSpanDays:core20SpanDays,core20LookbackMaxInterbarGapDays:core20MaxGapDays,flags}};
  });
  const count=flag=>audited.filter(s=>s.dataQuality.flags.includes(flag)).length;
  const samples=audited.filter(s=>s.dataQuality.flags.length).sort((a,b)=>b.dataQuality.spanDays-a.dataQuality.spanDays).slice(0,30)
@@ -98,6 +112,11 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
    spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
    maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
    maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,invalidOpenProxyBars:s.dataQuality.invalidOpenProxyBars,flags:s.dataQuality.flags}));
+ const lookbackFreshness=CORE20_FRESHNESS_GATES.map(gate=>{
+  const fresh=audited.filter(signal=>core20LookbackFresh(signal,gate));
+  return {gate,freshSignals:fresh.length,excludedSignals:audited.length-fresh.length,
+   retentionPct:audited.length?round(100*fresh.length/audited.length,2):null};
+ });
  const diagnosticBreakdown={
   flaggedSignalsByTicker:summarize(flagged),
   flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
@@ -113,6 +132,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
    invalidOpenProxySignals:count("invalid_open_proxy"),anyFlag:flagged.length},
+  lookbackFreshness,
   variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
    excludeStale:audited.filter(s=>!stale.includes(s)),
    excludeExtreme:audited.filter(s=>!extreme.includes(s)),
@@ -169,7 +189,7 @@ export function applyListingStatusExclusions(variants,events=[]){
  const audit=excludeResearchQuarantine(variants.baseline||[],delistingEvents);
  return {variants:filtered,events:delistingEvents,audit};
 }
-function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS}={}){
+function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,includeDetails=true}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
  const byEntryDate=new Map();
  for(const s of eligible){if(!byEntryDate.has(s.entryDate))byEntryDate.set(s.entryDate,[]);byEntryDate.get(s.entryDate).push(s);}
@@ -238,9 +258,9 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
   totalEntryAndExitCosts:round(closed.reduce((s,x)=>s+x.entryFee+x.exitFee,0),2),
   concentrationAudit,
   timeInMarketPct:round(100*exposureDays/curve.length,2),
-  equityCurve:curve,
-  closedTrades:closed.map(x=>({ticker:x.ticker,signalDate:x.signalDate,entryDate:x.entryDate,exitDate:x.exitDate,
-   entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))
+  ...(includeDetails?{equityCurve:curve,
+   closedTrades:closed.map(x=>({ticker:x.ticker,signalDate:x.signalDate,entryDate:x.entryDate,exitDate:x.exitDate,
+    entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))}:{})
  };
 }
 export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE,researchExclusions=[]}={}){
@@ -269,7 +289,14 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
     validation2023:runPeriod(signals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions}),
     previouslyViewedDiagnostic2024to2026:runPeriod(signals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions})};
   }
-  scenarios.push({costBpsPerSide:cost,...variants});
+  const freshnessByCost=CORE20_FRESHNESS_GATES.map(gate=>{
+   const freshSignals=baselineSignals.filter(signal=>core20LookbackFresh(signal,gate));
+   return {gate,eligibleSignals:freshSignals.length,
+    retentionPct:baselineSignals.length?round(100*freshSignals.length/baselineSignals.length,2):null,
+    validation2023:runPeriod(freshSignals,{fromYear:2023,toYear:2023,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false}),
+    previouslyViewedDiagnostic2024to2026:runPeriod(freshSignals,{fromYear:2024,toYear:2026,costBpsPerSide:cost,marketDates:index.dates||[],startingCapital,maxPositions,includeDetails:false})};
+  });
+  scenarios.push({costBpsPerSide:cost,...variants,freshnessSensitivity:freshnessByCost});
  }
  return {schema_version:1,status:"exploratory_portfolio_simulation_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
@@ -286,7 +313,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    cashInterestPct:0,shortSelling:false,leverage:false,
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
-  dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
+  dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,lookbackFreshness:quality.lookbackFreshness,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
@@ -298,6 +325,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
    "All model features and signals are built after removing reported post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE; rawUnscreened is raw only with respect to stale-path and extreme-move screening, not listing-status exclusions.",
    "The primary baseline also excludes five-bar paths spanning more than 14 calendar days or containing an interbar gap over 5 calendar days.",
+   "The primary baseline does not exclude stale core-20 feature lookbacks; strict/moderate/relaxed lookback freshness results are reported as sensitivity variants only and do not select a production threshold.",
    "The ALEX, EITP, NCGC, SMPP and NBKE delisting dates are based on reproduced exchange-committee notices (ALEX also corroborated by the issuer's sustainability report), not yet matched to original EGX notice files and vendor instrument-status history; their post-delisting bars are quarantined from the primary EGX baseline.",
    "The known delisting register is not a complete point-in-time listing history. Unknown delisted or suspended instruments may remain in the historical dataset.",
    "Extreme-move sensitivity uses 20% close-to-close and 30% intraday-range thresholds; these flag suspicious windows but do not prove a corporate action or data error.",
