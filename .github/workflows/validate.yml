@@ -2,7 +2,7 @@ name: Validate EGX Intelligence
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'research/**']
   pull_request:
     branches: [main, feat/technical-engine-core-final-validation-2026-12-27]
   workflow_dispatch:
@@ -169,6 +169,18 @@ jobs:
         with:
           name: egx-price-discontinuity-audit
           path: /tmp/price-discontinuity-audit.json
+          if-no-files-found: error
+      - name: Check price event context crosswalk
+        run: node --check scripts/build-price-event-context-crosswalk.mjs
+      - name: Test price event context crosswalk
+        run: node scripts/test-price-event-context-crosswalk.mjs
+      - name: Build price event context crosswalk
+        run: node scripts/build-price-event-context-crosswalk.mjs --ledger /tmp/price-discontinuity-audit.json --corporate-actions data/reference/corporate-actions-register.json --issuer-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --out /tmp/price-event-context-crosswalk.json
+      - name: Upload price event context crosswalk
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-event-context-crosswalk
+          path: /tmp/price-event-context-crosswalk.json
           if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
