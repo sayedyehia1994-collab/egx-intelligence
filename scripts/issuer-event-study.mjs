@@ -169,6 +169,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
   const normalized = normalizeTicker(index, tickerDocument);
   if (!normalized.valid) return { ...base, status: "unavailable", reason: normalized.reason };
   const stockBars = new Map(normalized.bars.map(bar => [bar.date, bar]));
+  if (!stockBars.has(resolved.date)) return { ...base, status: "unavailable", reason: "missing_exact_ticker_event_session" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
   const confounders = eventConfounders(event, startDate, endDate, exclusions);
