@@ -16,7 +16,8 @@
     ],
     "note": "The existing coverage family bundles funds, debt instruments, GDRs and carbon instruments; this audit does not close the whole family.",
     "partiallyCoveredClasses": [
-      "sovereign_tbill_secondary_market_aggregate_yields_and_turnover"
+      "sovereign_tbill_secondary_market_aggregate_yields_and_turnover",
+      "sovereign_tbill_primary_auction_results_by_issue"
     ]
   },
   "findings": {
@@ -206,6 +207,95 @@
         "T-bill secondary-market aggregates do not represent listed corporate-bond prices or cash-equity OHLCV.",
         "Repo transactions are excluded from the published rate calculation."
       ]
+    },
+    "sovereignTbillPrimaryAuctions": {
+      "status": "official_primary_auction_issue_level_results_observed_historical_query_access_unverified",
+      "source": "Central Bank of Egypt — EGP T-Bills auction results",
+      "observedPageUpdated": "2026-12-27",
+      "results": [
+        {
+          "auctionDate": "2026-12-24",
+          "tenorDays": 364,
+          "isin": "EGT9980SCR19",
+          "requiredAmountEgpMillion": 80000,
+          "submittedAmountEgpMillion": 289187.1,
+          "submittedBids": 1148,
+          "submittedWeightedAvgYieldPct": 26.706,
+          "acceptedAmountEgpMillion": 202365.3,
+          "acceptedBids": 1041,
+          "acceptedWeightedAvgYieldPct": 26.517,
+          "acceptedMinYieldPct": 26,
+          "acceptedMaxYieldPct": 26.549
+        },
+        {
+          "auctionDate": "2026-12-24",
+          "tenorDays": 182,
+          "isin": "EGT9980T6R10",
+          "requiredAmountEgpMillion": 50000,
+          "submittedAmountEgpMillion": 145042.725,
+          "submittedBids": 1346,
+          "submittedWeightedAvgYieldPct": 26.208,
+          "acceptedAmountEgpMillion": 57185.175,
+          "acceptedBids": 1151,
+          "acceptedWeightedAvgYieldPct": 25.806,
+          "acceptedMinYieldPct": 24.499,
+          "acceptedMaxYieldPct": 25.891
+        },
+        {
+          "auctionDate": "2026-12-27",
+          "tenorDays": 91,
+          "isin": "EGT9980Y3R13",
+          "requiredAmountEgpMillion": 50000,
+          "submittedAmountEgpMillion": 133170.25,
+          "submittedBids": 2979,
+          "submittedWeightedAvgYieldPct": 25.217,
+          "acceptedAmountEgpMillion": 76732.725,
+          "acceptedBids": 2824,
+          "acceptedWeightedAvgYieldPct": 24.96,
+          "acceptedMinYieldPct": 24.502,
+          "acceptedMaxYieldPct": 25.04
+        },
+        {
+          "auctionDate": "2026-12-27",
+          "tenorDays": 273,
+          "isin": "EGT9980S9R19",
+          "requiredAmountEgpMillion": 80000,
+          "submittedAmountEgpMillion": 162294.025,
+          "submittedBids": 480,
+          "submittedWeightedAvgYieldPct": 26.537,
+          "acceptedAmountEgpMillion": 86556.525,
+          "acceptedBids": 345,
+          "acceptedWeightedAvgYieldPct": 26.249,
+          "acceptedMinYieldPct": 25,
+          "acceptedMaxYieldPct": 26.289
+        }
+      ],
+      "limitations": [
+        "Primary auction accepted yields and issue amounts are not secondary-market yields or executable quotes.",
+        "The page reports selected auction observations; no complete downloadable machine-readable history was verified.",
+        "Submitted bids and accepted allocations describe auction demand and allocation, not subsequent market liquidity or security performance."
+      ]
+    },
+    "historicalAuctionPages": {
+      "status": "official_historical_query_pages_discovered_automated_retrieval_unverified",
+      "pages": [
+        {
+          "instrument": "EGP Treasury Bills auctions",
+          "url": "https://www.cbe.org.eg/en/auctions/egp-t-bills/historical-data",
+          "lastIndexedUpdate": "2026-12-24"
+        },
+        {
+          "instrument": "EGP fixed-coupon Treasury Bonds auctions",
+          "url": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-fixed-coupon/historical-data",
+          "lastIndexedUpdate": "2026-12-23"
+        },
+        {
+          "instrument": "EGP T-Bills secondary market",
+          "url": "https://www.cbe.org.eg/en/economic-research/statistics/egp-t-bills-secondary-market/historical-data",
+          "lastIndexedUpdate": "2026-12-27"
+        }
+      ],
+      "limitation": "Pages expose date-range selection in indexed content, but direct retrieval was rejected; no historical result rows or export contract validated."
     }
   },
   "engineControls": [
@@ -310,6 +400,30 @@
       "limitations": [
         "Direct retrieval rejected during this audit",
         "No automated query contract, historical rows or export validated"
+      ]
+    },
+    {
+      "id": "cbe_egp_tbill_primary_auction_results",
+      "url": "https://www.cbe.org.eg/en/auctions/egp-t-bills?lang=en",
+      "authority": "Central Bank of Egypt",
+      "observedAuctions": [
+        "2026-12-24",
+        "2026-12-27"
+      ],
+      "evidence": "Official issue-level auction results expose ISIN, tenor, required amount, submitted and accepted nominal values, bid counts and weighted-average/minimum/maximum yields.",
+      "limitations": [
+        "Primary issuance auction data only; not secondary market execution prices",
+        "Historical export not verified"
+      ]
+    },
+    {
+      "id": "cbe_tbill_and_tbond_historical_query_pages",
+      "url": "https://www.cbe.org.eg/en/auctions/egp-t-bills/historical-data",
+      "authority": "Central Bank of Egypt",
+      "evidence": "Official date-range historical query page for EGP T-bill auctions; related official fixed-coupon T-bond and T-bill secondary-market historical query pages also discovered.",
+      "limitations": [
+        "Direct retrieval rejected",
+        "No historical rows or machine-readable export contract validated"
       ]
     }
   ]
