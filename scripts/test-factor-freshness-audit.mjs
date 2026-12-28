@@ -35,5 +35,11 @@ assert.equal(report.factors[0].lookbackWindow, "core20BarWindow");
 assert.ok(report.freshnessCounts.momentum20.training.fresh > 0);
 assert.ok(report.factors.every(factor => factor.training.fresh.overall.n > 0));
 assert.ok(report.factors.every(factor => factor.training.stale.overall.n > 0));
+assert.ok(report.factors.every(factor =>
+  factor.training.fresh.overall.medianForwardCalendarDays > 0 &&
+  factor.training.fresh.overall.p90ForwardCalendarDays >= factor.training.fresh.overall.medianForwardCalendarDays &&
+  factor.training.stale.overall.medianForwardCalendarDays > 0 &&
+  factor.training.stale.overall.p90ForwardCalendarDays >= factor.training.stale.overall.medianForwardCalendarDays
+), "fresh and stale groups must report forward calendar holding-duration diagnostics");
 assert.match(report.decision, /no BUY/i);
-console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, frozen cutoffs, and no data deletion.");
+console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, forward holding-duration diagnostics, frozen cutoffs, and no data deletion.");
