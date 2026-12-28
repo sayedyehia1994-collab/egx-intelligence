@@ -1,0 +1,84 @@
+# Free-first EGX market data source strategy
+
+**Decision date:** 2026-12-29  
+**Policy:** free sources first; no paid data subscriptions in the initial platform data plan.  
+**Status:** source registry and admission policy only. No provider adapter, automated fetcher, or production feed is claimed to be connected.
+
+This policy supersedes the earlier EGID/ICE-first procurement recommendation in this document's history. EGID and ICE are excluded from the initial free-source implementation path because their relevant products are commercial. They may only be reconsidered after an explicit change to the no-paid-sources requirement.
+
+## 1. Source tiers and intended use
+
+| Source | Tier | Free access currently described | Intended use | Current gate |
+|---|---|---|---|---|
+| EGX official website | Official primary | Public pages and published reports/disclosures | Exchange notices, listed-company identity, session context, official disclosures | Manual/public retrieval first; API and automated rights unverified |
+| FRA | Official regulator | Public website and published documents | Offering documents, subscription and capital-increase regulatory approvals | Approval is not proof of subscription completion |
+| MCDR | Official market infrastructure | Public service descriptions and published documents | Corporate-action procedures, distribution and implementation evidence where published | Event-specific primary evidence required |
+| Issuer investor-relations sites | Official issuer primary | Public announcements and financial reports | Issuer statements, board/assembly resolutions, financial statements | Verify issuer identity, publication time and document authenticity |
+| EGX0 | Independent EOD secondary source | Public pages and CSV downloads; its site states personal-use limits | EOD OHLCV cross-check, market breadth and dividend-calendar discovery | Do not automate, store or redistribute until terms explicitly permit it |
+| DataCedar free tier | Third-party data candidate | Provider describes free API key with limited daily/minute history | Controlled coverage experiment and secondary comparison | API key, terms, per-symbol history and rights must be checked; not primary |
+| Yahoo Finance / yfinance | Unofficial secondary | Community library; Yahoo data terms apply | Optional diagnostic only where symbols resolve | Personal-use terms and unstable unofficial endpoints; never primary |
+| Arab Finance | Secondary news discovery | Public company pages and news | Discover company/event leads and locate original issuer/exchange source | Discovery only; never final proof of corporate action |
+| EGXAPI | Unverified third-party claim | Provider claims free real-time API | None until due diligence is complete | Blocked: operator, terms, data lineage, quality and redistribution rights unverified |
+
+The machine-readable registry is `data/reference/free-market-data-sources.json`. Its statuses are deliberately conservative and are not a statement that any source is currently connected.
+
+## 2. Free source acquisition sequence
+
+1. Build the official EGX listed-instrument and disclosure capture process from public pages/documents, retaining exact URLs and retrieval timestamps.
+2. Capture FRA and MCDR documents as separate evidence types. Model regulatory approval, subscription window, allocation, registration and listing as distinct milestones.
+3. Capture issuer IR announcements and statements as primary issuer evidence, linked to verified issuer/instrument identities.
+4. Use EGX0 EOD CSV as a comparison candidate only after reviewing its personal-use and download terms. Its own published explanation says it focuses on end-of-day data rather than live quotes.
+5. Evaluate DataCedar's free API tier with a small, non-production coverage matrix: symbol, earliest daily date, latest session, missing dates, null/zero-volume handling, raw versus adjusted basis, and request limits. Do not assume its directory count means complete bar coverage.
+6. Use yfinance and news directories only as diagnostics/discovery, never as authoritative evidence.
+
+## 3. Admission gates
+
+A source can be publicly viewable and still fail the production admission gate. Before automated collection or platform display, record:
+
+- operator/publisher identity and canonical domain;
+- exact access method (public document, downloadable file, documented API, or unofficial endpoint);
+- authentication and rate limits;
+- terms covering automated retrieval, storage/retention, derived data, internal research, display and redistribution;
+- instrument and historical coverage measured by symbol and session;
+- publication time, retrieval time, timezone and session date;
+- raw payload checksum, parser/schema version and immutable raw archive reference;
+- adjustment basis, currency, units, instrument identity and corporate-action lineage.
+
+Unknown permissions remain `not_verified`; they are not converted to approval by a successful HTTP response. Do not bypass authentication, rate limits, robots controls or contractual restrictions.
+
+## 4. Price comparison experiment
+
+The first comparison should use a fixed sample spanning liquid and less-liquid instruments, plus EGX indices. For each source and symbol, record:
+
+- exact ticker mapping and any exchange suffix;
+- first and last available daily bar;
+- count of expected versus received EGX sessions;
+- duplicate and missing session dates;
+- OHLC validity and volume semantics;
+- exact-session close agreement and absolute/relative differences;
+- whether zero volume means no trade or missing data;
+- whether bars are raw, split-adjusted, dividend-adjusted or vendor-adjusted;
+- whether delisted and suspended instruments are retained.
+
+A source is not considered complete because it lists a symbol or returns one successful sample. No provider is promoted to primary until full-universe coverage and rights are proven.
+
+## 5. Corporate actions and news
+
+- EGX disclosure is the first exchange-side evidence.
+- FRA confirms regulatory process milestones, not necessarily completion.
+- MCDR and issuer documents help verify implementation, record dates, distribution, new-share registration and listing.
+- News sites are discovery inputs. A headline never becomes an admitted corporate action without primary evidence.
+- Keep announcement, approval, subscription opening/closing, allocation, capital registration, effective date and first tradable session separate.
+- Do not adjust historical prices automatically until event terms, instrument mapping, effective session and raw/adjusted vendor basis are verified.
+
+## 6. Explicit non-goals
+
+- No paid EGID or ICE feed in this free-first phase.
+- No claim of real-time pricing from public EOD files.
+- No unauthorised scraping or hidden/private endpoint use.
+- No automatic trade execution, short selling or leverage.
+- No production freshness status until a complete session batch passes all admission gates.
+
+## 7. Current implementation boundary
+
+This increment adds a versioned source registry, this strategy, and CI checks for registry integrity. It does not fetch market data, create credentials, certify legal rights, or enable a production adapter. The existing normalized market-batch validator continues to require explicit approved display licensing, canonical instrument IDs, valid OHLCV, chronology and freshness.
