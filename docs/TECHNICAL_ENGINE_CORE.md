@@ -73,3 +73,8 @@ The strategy excursion report now separates the nominal 2% stop from observed cl
 Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, `node scripts/test-technical-engine-audit.mjs`, `node scripts/test-technical-factor-lab.mjs`, and `node scripts/test-technical-parity-audit.mjs`.
 
 The regression suite covers rising/flat hand-checkable fixtures, warm-up, invalid dates/OHLCV, duplicate/out-of-order sessions, zero-volume behavior, calendar-gap warnings, prefix invariance, full-history audit admission and multi-horizon factor partitions/event sensitivity/ticker-cluster bootstrap.
+
+
+## Market-data quality audit: invalid-bar evidence
+
+The full-universe market-data quality report records the first 20 invalid OHLCV observations per ticker in `invalidBarSamples`. Each sample includes the source-array row, exchange-session index/date, observed OHLCV values, and explicit validation reason codes (for example, non-finite high/low/close/volume, non-positive prices, negative volume, or inconsistent OHLC ordering). The ticker-level `invalidBars` count remains the complete count; `invalidBarSamplesTruncated` is true when more than 20 invalid observations exist. This is diagnostic evidence only: malformed observations remain excluded from the valid-bar series, and the audit does not interpolate, forward-fill, or rewrite source prices. The global corporate-action, data-rights, point-in-time-universe and automated-trade gates remain closed.
