@@ -19,6 +19,11 @@ const cccBars=ccc.i.map((ix,i)=>({date:dates[ix],high:ccc.h[i],low:ccc.l[i],clos
 const cccLast=globalThis.EGXTechnicalEngine.calculate(cccBars,{smaPeriods:[20,50,200],rsiPeriod:14,adxPeriod:14,relativeVolumePeriod:30}).rows.at(-1);
 const fields=["ticker","price","sma20","sma50","sma200","rsi","adx","relvol"];
 const row=(ticker,price,values)=>[ticker,price,values.sma20,values.sma50,values.sma200,values.rsi,values.adx,values.relativeVolume];
+function parityRow(ticker,doc,sessionDates){
+ const series=doc.i.map((ix,i)=>({date:sessionDates[ix],high:doc.h[i],low:doc.l[i],close:doc.c[i],volume:doc.v[i]}));
+ const value=globalThis.EGXTechnicalEngine.calculate(series,{smaPeriods:[20,50,200],rsiPeriod:14,adxPeriod:14,relativeVolumePeriod:30}).rows.at(-1);
+ return row(ticker,doc.c.at(-1),{sma20:value.sma["20"],sma50:value.sma["50"],sma200:value.sma["200"],rsi:value.rsi,adx:value.adx,relativeVolume:value.relativeVolume});
+}
 const screener={source:"TradingView scanner (egypt)",market:"egypt",currency:"EGP",session_date:"2026-12-27",asof:"2026-12-27T17:36:38+02:00",fields,rows:[
  row("AAA",aaa.c.at(-1),{sma20:last.sma["20"],sma50:last.sma["50"],sma200:last.sma["200"],rsi:last.rsi,adx:last.adx,relativeVolume:last.relativeVolume}),
  row("BBB",bbb.c.at(-1),{sma20:1,sma50:1,sma200:1,rsi:1,adx:1,relativeVolume:1}),
@@ -43,4 +48,20 @@ assert.equal(report.longHistoryCohort.counts.insufficientHistory,1);
 assert.equal(report.longHistoryCohort.counts.calendarSpanExceeded,0);
 assert.equal(report.longHistoryCohort.counts.interbarGapExceeded,0);
 assert.equal(report.diagnostics.find(x=>x.ticker==="CCC").longHistoryQuality.reason,"insufficient_history");
+
+const calendarStart=Date.UTC(2025,0,1),calendarEnd=Date.UTC(2026,11,27);
+const calendarDates=Array.from({length:210},(_,i)=>new Date(calendarStart+Math.round((calendarEnd-calendarStart)*i/209)).toISOString().slice(0,10));
+const calendarDoc=makeDoc(209);
+const calendarIndex={asof:"2026-12-27",dates:calendarDates,tickers:["CALENDAR"]};
+const calendarReport=buildTechnicalParityAudit(calendarIndex,{CALENDAR:calendarDoc},{...screener,rows:[parityRow("CALENDAR",calendarDoc,calendarDates)]});
+assert.equal(calendarReport.longHistoryCohort.counts.calendarSpanExceeded,1);
+assert.equal(calendarReport.diagnostics[0].longHistoryQuality.reason,"calendar_span_exceeded");
+
+const gapEnd=Date.UTC(2026,11,27),gapStart=gapEnd-234*86400000;
+const gapDates=Array.from({length:210},(_,i)=>new Date(gapStart+(i+(i>=100?25:0))*86400000).toISOString().slice(0,10));
+const gapDoc=makeDoc(209);
+const gapIndex={asof:"2026-12-27",dates:gapDates,tickers:["GAP"]};
+const gapReport=buildTechnicalParityAudit(gapIndex,{GAP:gapDoc},{...screener,rows:[parityRow("GAP",gapDoc,gapDates)]});
+assert.equal(gapReport.longHistoryCohort.counts.interbarGapExceeded,1);
+assert.equal(gapReport.diagnostics[0].longHistoryQuality.reason,"interbar_gap_exceeded");
 console.log("Technical scanner-reference parity audit contract PASS.");
