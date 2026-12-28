@@ -26,12 +26,29 @@ export function buildMarketDataQuality(index, documents, {
     const n=Math.min(...lengths);
     const bars=[];
     let invalidBars=0,duplicateOrOutOfOrder=0;
+    const invalidBarSamples=[];
     let previousIndex=-1;
     for(let j=0;j<n;j++){
       const idx=doc.i[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previousIndex){duplicateOrOutOfOrder++;continue;}
       previousIndex=idx;
-      if(!finite(high)||!finite(low)||!finite(close)||!finite(volume)||high<=0||low<=0||close<=0||volume<0||high<low||high<close||low>close){invalidBars++;continue;}
+      const invalidReasons=[];
+      if(!finite(high))invalidReasons.push("high_not_finite");else if(high<=0)invalidReasons.push("high_not_positive");
+      if(!finite(low))invalidReasons.push("low_not_finite");else if(low<=0)invalidReasons.push("low_not_positive");
+      if(!finite(close))invalidReasons.push("close_not_finite");else if(close<=0)invalidReasons.push("close_not_positive");
+      if(!finite(volume))invalidReasons.push("volume_not_finite");else if(volume<0)invalidReasons.push("volume_negative");
+      if(finite(high)&&finite(low)&&high<low)invalidReasons.push("high_below_low");
+      if(finite(high)&&finite(close)&&high<close)invalidReasons.push("high_below_close");
+      if(finite(low)&&finite(close)&&low>close)invalidReasons.push("low_above_close");
+      if(invalidReasons.length){
+        invalidBars++;
+        if(invalidBarSamples.length<20)invalidBarSamples.push({
+          row:j,index:idx,date:dates[idx],
+          values:{high:high??null,low:low??null,close:close??null,volume:volume??null},
+          reasons:invalidReasons
+        });
+        continue;
+      }
       bars.push({index:idx,date:dates[idx],high,low,close,volume});
     }
     const reasons=[];
@@ -81,7 +98,8 @@ export function buildMarketDataQuality(index, documents, {
       maxCloseMovePctAll:round(maxCloseMoveAll),maxCloseMovePctRecent:round(maxCloseMoveRecent),
       maxIntradayRangePctAll:round(maxIntradayRangeAll),maxIntradayRangePctRecent:round(maxIntradayRangeRecent),
       arrayLengthMismatch,arrayLengths:Object.fromEntries(arrays.map((key,i)=>[key,lengths[i]])),
-      invalidBars,duplicateOrOutOfOrder,historicalReview,reasons:[...reasons,...historicalReview],
+      invalidBars,invalidBarSamples,invalidBarSamplesTruncated:invalidBars>invalidBarSamples.length,
+      duplicateOrOutOfOrder,historicalReview,reasons:[...reasons,...historicalReview],
       suspiciousEvents:events.slice(-20)
     };
   }
