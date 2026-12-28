@@ -45,7 +45,12 @@ function eventMap(exclusions){
   for(const event of exclusions?.events||[]){
     if(!event?.ticker||!event?.from||!event?.to)continue;
     if(!map.has(event.ticker))map.set(event.ticker,[]);
-    map.get(event.ticker).push({...event,hard:event.classification==="reported_final_delisting"});
+    const hardRegimeClassifications = new Set([
+      "reported_final_delisting",
+      "inactive_market_mandatory_delisting_process",
+      "special_trading_mechanism_review"
+    ]);
+    map.get(event.ticker).push({...event,hard:hardRegimeClassifications.has(event.classification)});
   }
   return map;
 }
@@ -701,11 +706,11 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
       crossHorizonStability:"descriptive sign/median consistency across all available horizons; not a factor ranking, selection rule or inferential test",
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
-      eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
+      eventPolicy:"reported-final-delisting, inactive-market mandatory-delisting, and special-trading-mechanism windows are hard regime exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
-    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
+    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>["reported_final_delisting","inactive_market_mandatory_delisting_process","special_trading_mechanism_review"].includes(e.classification)).length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
     audit,results,rankingByHorizon,crossHorizonStability,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
