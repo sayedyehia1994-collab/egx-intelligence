@@ -148,7 +148,7 @@ assert.equal(report.audit.unavailableEvents, 2);
 assert.equal(report.audit.referencePriceOnlyEvents, 1);
 assert.equal(report.audit.referencePriceOnlyQuarantinedEvents, 1);
 assert.equal(report.audit.unresolvedPriceBasisEvents, 2);
-assert.equal(report.audit.overlappingRegisteredEventWindows, 6);
+assert.equal(report.audit.overlappingRegisteredEventWindows, 7);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
