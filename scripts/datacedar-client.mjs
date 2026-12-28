@@ -61,7 +61,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       let response;
       for(let attempt=0;;attempt++){
         lastRequestAt=Date.now();
-        response=await fetchImpl(BASE+"/stocks/bars?"+params.toString(),{headers:{"X-API-Key":apiKey,"Accept":"application/json"}});
+        response=await fetchImpl(BASE+"/stocks/bars?"+params.toString(),{headers:{"X-API-Key":apiKey,"Accept":"application/json"},redirect:"error",signal:AbortSignal.timeout(30000)});
         if(response.status!==429||attempt>=maxRetries) break;
         const retryHeader=Number(response.headers?.get?.("Retry-After"));
         const delay=Number.isFinite(retryHeader)&&retryHeader>0?retryHeader*1000:Math.min(1000*2**attempt,15000);
