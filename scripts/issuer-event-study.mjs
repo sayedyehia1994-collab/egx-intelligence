@@ -519,7 +519,8 @@ export function buildIssuerEventFalsification(index, benchmarkDocument, document
   const eligibleEvents = events.filter(event => event.controlsRetained >= 2);
   const aggregate = outcomeOffsets.map(offset => {
     const rows = eligibleEvents.map(event => event.comparisons.find(item => item.offsetSessions === offset))
-      .filter(item => finite(item.actualMarketAdjustedReturnPct) &&
+      .filter(item => item.placeboCount >= 2 &&
+        finite(item.actualMarketAdjustedReturnPct) &&
         finite(item.placeboMeanMarketAdjustedReturnPct));
     const actualValues = rows.map(item => item.actualMarketAdjustedReturnPct);
     const placeboValues = rows.map(item => item.placeboMeanMarketAdjustedReturnPct);
