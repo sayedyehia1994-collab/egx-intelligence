@@ -73,7 +73,8 @@ for (let i = 0; i < bars.length; i++) {
 const exclusions = {
   events: [
     { ticker: "AAA", from: "2025-01-01", to: "2025-02-01", classification: "issuer_event_study_window" },
-    { ticker: "AAA", from: "2025-03-01", to: "2025-04-01", classification: "reported_final_delisting" }
+    { ticker: "AAA", from: "2025-03-01", to: "2025-04-01", classification: "reported_final_delisting" },
+    { ticker: "AAA", from: "2025-05-01", to: "2025-05-20", classification: "inactive_market_mandatory_delisting_process" }
   ]
 };
 const report = buildTickerBehaviorStudy(index, { AAA: doc }, exclusions);
@@ -85,7 +86,7 @@ assert.equal(report.audit.tickersWithMinimumHistory, 1);
 assert.equal(report.tickers.length, 1);
 assert.equal(report.tickers[0].ticker, "AAA");
 assert.equal(report.tickers[0].status, "measured_research_only");
-assert.equal(report.tickers[0].eventWindows.hard, 1);
+assert.equal(report.tickers[0].eventWindows.hard, 2);
 assert.equal(report.tickers[0].eventWindows.soft, 1);
 assert.deepEqual(Object.keys(report.tickers[0].patterns), [
   "low_price_zone", "surge_then_pullback", "failed_20bar_high_breakout"
