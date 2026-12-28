@@ -43,6 +43,9 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         theoreticalRatio=1/event.terms.ratio2;
       if(eligibleAdjustmentAnchor&&event.type==="stock_dividend"&&finite(event.terms?.ratio1)&&finite(event.terms?.ratio2)&&event.terms.ratio1>0)
         theoreticalRatio=event.terms.ratio1/(event.terms.ratio1+event.terms.ratio2);
+      if(eligibleAdjustmentAnchor&&event.type==="cash_dividend"&&finite(event.terms?.cashPerShareEgp)&&
+        before?.close>0&&event.terms.cashPerShareEgp>=0&&event.terms.cashPerShareEgp<before.close)
+        theoreticalRatio=(before.close-event.terms.cashPerShareEgp)/before.close;
       const mechanicalComparison=observedRatio===null||theoreticalRatio===null
         ?"not_comparable"
         :observedRatio>theoreticalRatio?"observed_above_theoretical"
