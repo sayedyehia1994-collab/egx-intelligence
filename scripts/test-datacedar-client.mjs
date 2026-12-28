@@ -9,20 +9,23 @@ const pages=[
  {data:{"egx:COMI":[{sid:"egx:COMI",ts_ms:"1798452000000",open:1,high:2,low:1,close:2,volume:"10",adjustment:"raw"}]},pagination:{next_cursor:"page-2"},meta:{currency:"EGP",timezone:"Africa/Cairo"}},
  {data:{"egx:COMI":[{sid:"egx:COMI",ts_ms:"1798538400000",open:2,high:3,low:2,close:3,volume:"20",adjustment:"raw"}]},pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"Africa/Cairo"}}
 ];
-const result=await fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only",wait,fetchImpl:async(url,opts)=>{calls.push({url,opts});return {ok:true,status:200,json:async()=>pages.shift()};}});
+const result=await fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only",wait,fetchImpl:async(url,opts)=>{calls.push({url,opts});return {ok:true,status:200,text:async()=>JSON.stringify(pages.shift())};}});
 assert.equal(calls.length,2);
 assert.match(calls[0].url,/adjustment=raw/);
 assert.match(calls[1].url,/cursor=page-2/);
 assert.equal(result.batches[0].barsBySymbol["egx:COMI"].length,2);
 assert.equal(result.adjustmentBasis,"unadjusted");
 assert.equal(result.batches[0].pageMeta.length,2);
+assert.equal(result.batches[0].rawPages.length,2);
+assert.match(result.batches[0].rawPages[0].sha256,/^[a-f0-9]{64}$/);
+assert.equal(JSON.parse(result.batches[0].rawPages[0].body).meta.currency,"EGP");
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31"}),/DATACEDAR_KEY/);
 process.env.DATACEDAR_TERMS_APPROVED="false";
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only"}),/TERMS_APPROVED/);
 process.env.DATACEDAR_TERMS_APPROVED="true";
 await assert.rejects(()=>fetchDailyBars({symbols:["COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x"}),/exchange-qualified/);
 const waits=[],batchCalls=[];
-const multi=await fetchDailyBars({symbols:["egx:A","egx:B","egx:C","egx:D"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only",wait:async(ms)=>{waits.push(ms);fakeTime+=ms;},fetchImpl:async(url)=>{batchCalls.push(url);const u=new URL(url);const ids=u.searchParams.get("symbols").split(",");return {ok:true,status:200,json:async()=>({data:Object.fromEntries(ids.map(sid=>[sid,[]])),pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"Africa/Cairo"}})};}});
+const multi=await fetchDailyBars({symbols:["egx:A","egx:B","egx:C","egx:D"],start:"2026-12-01",end:"2026-12-31",apiKey:"fixture-only",wait:async(ms)=>{waits.push(ms);fakeTime+=ms;},fetchImpl:async(url)=>{batchCalls.push(url);const u=new URL(url);const ids=u.searchParams.get("symbols").split(",");return {ok:true,status:200,text:async()=>JSON.stringify({data:Object.fromEntries(ids.map(sid=>[sid,[]])),pagination:{next_cursor:null},meta:{currency:"EGP",timezone:"Africa/Cairo"}})};}});
 assert.equal(multi.batches.length,2);
 assert.equal(batchCalls.length,2);
 assert.ok(waits.some(ms=>ms>=1000),"rate limit must be enforced between separate batches");
