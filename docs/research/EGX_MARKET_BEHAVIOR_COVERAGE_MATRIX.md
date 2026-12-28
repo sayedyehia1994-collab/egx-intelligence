@@ -30,7 +30,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Market regimes | main/Tamayuz/inactive/OTC/OPR, suspension/resumption/delisting, special order acceptance, price bands; point-in-time regime segmentation | Partial |
 | Intraday microstructure | opening/closing auctions, order book, spread/depth, tick size, VWAP/MVWAP, block trades, queue and slippage; run only with intraday data | Gap |
 | Short selling/securities lending | official 17-Dec-2026 launch and initial 80-security eligible names/limits recorded; borrow availability, fees, recalls and actual short activity remain unavailable | pre/post regime study; eligible vs matched ineligible cohort; separate short activity from ordinary turnover | Partial |
-| Margin/T+0/settlement | dated eligibility, settlement calendar, funding costs, margin/forced-sale and failed-settlement controls | Gap |
+| Margin/T+0/settlement | FRA Decision 76/2014 amended through 2023-11-08; MCDR T+0 through T+4 settlement descriptions; current combined EGX T+0/T+1/margin category snapshot of 102 companies | Partial regulatory/current-snapshot coverage; dated per-security eligibility, broker/client positions, margin calls, forced sales and settlement-failure history unavailable |
 | Indices/passive flows | EGX30, EGX70 EWI, EGX100 EWI, EGX33 Shariah, EGX35-LV, EGX30 CAP/TR, sectors and Tamayuz; point-in-time constituents/weights/rebalances | Partial |
 | Breadth/sectors | advancers/decliners, turnover breadth, concentration, sector-relative strength, large-vs-small divergence | Partial |
 | Debt/funds/GDR/carbon | instrument type, yield/duration/coupon/NAV/underlying; prevent accidental equity-engine ingestion | Gap |
@@ -50,6 +50,10 @@ PR [#70](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/70) adds
 ## Investor-flow evidence added after the baseline snapshot
 
 PR [#71](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/71) transcribes three official EGX monthly reports (September–November 2026), preserving both listed-stock scopes (including deals and excluding deals), split by institutions/retail and Egyptians/Arabs/Foreigners. Exact PR head `85c0e667fc8583115377a4bd6ec9ec0603399ae3` passed workflow run `52311060863`; the source audit artifact reports 57 successful source/accounting checks. Coverage remains **Partial**: only three monthly market-level snapshots are present; no daily/weekly or per-security flows are inferred. PR #71 remains a separate Draft branch and is not merged into `main`.
+
+## Margin and settlement evidence added after the baseline snapshot
+
+PR [#74](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/74) passed its complete validation and independent safety jobs on head `7f8573db83b4c163168d1f53d87af614f96ac4c4`, workflow run `52314132813`. The `egx-margin-settlement-rules-audit` artifact confirms four source contracts, the current combined EGX T+0/T+1/margin category snapshot (102 companies), the FRA equity margin thresholds, and MCDR settlement descriptions T+0 through T+4. The source audit distinguishes FRA Decision 76/2014 (amended through 2023-11-08) from the misleading “67” in the PDF filename. Coverage is **Partial**: there is no historical per-security eligibility ledger, client/broker margin-position history, actual margin-call/forced-sale outcomes, or settlement-failure time series. CCP member settlement capacity is not retail-client leverage. PR #74 remains Draft and is not merged into `main`.
 
 ## Ownership and treasury-share evidence added after the baseline snapshot
 
