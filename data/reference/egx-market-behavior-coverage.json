@@ -294,6 +294,50 @@
         "internal tests",
         "EGX registers"
       ]
+    },
+    {
+      "id": "capital-reductions",
+      "domain": "Capital reductions, buybacks and treasury shares",
+      "status": "gap",
+      "requiredTests": [
+        "capital reduction and cancellation lifecycle with share-count reconciliation",
+        "treasury-share and buyback disclosure/holding/resale timeline",
+        "free-float and market-cap effects without look-ahead"
+      ],
+      "primarySources": [
+        "EGX corporate disclosures",
+        "FRA decisions",
+        "issuer general assemblies"
+      ]
+    },
+    {
+      "id": "investor-flows",
+      "domain": "Investor flows and participant categories",
+      "status": "gap",
+      "requiredTests": [
+        "daily/weekly retail, institutional, foreign and local net-flow series",
+        "flow concentration and price/volume response by participant type",
+        "published-time and category-definition consistency across EGX monthly reports"
+      ],
+      "primarySources": [
+        "EGX monthly reports",
+        "EGX market watch"
+      ]
+    },
+    {
+      "id": "derivatives",
+      "domain": "Derivatives and structured market products",
+      "status": "gap",
+      "requiredTests": [
+        "contract specification, underlying, expiry and settlement calendar",
+        "open interest, volume, margin and price discovery where published",
+        "prevent mixing derivative contracts with cash-equity OHLCV"
+      ],
+      "primarySources": [
+        "EGX product notices",
+        "FRA product regulations",
+        "MCDR/clearing rules"
+      ]
     }
   ]
 }
