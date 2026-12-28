@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {validateCorporateEvent} from "./validate-corporate-event.mjs";
-const base={eventId:"fixture-1",eventType:"capital_increase",issuerId:"EGX:TEST",sourceId:"fra_official",sourceClass:"official_regulatory",sourceUrl:"https://example.invalid/filing",publicationAt:"2026-12-28T10:00:00Z",retrievedAt:"2026-12-28T10:05:00Z",stage:"source_verified",eventDate:"2026-12-28",milestones:{regulatoryApproval:"2026-12-28"}};
+const base={eventId:"fixture-1",eventType:"capital_increase",issuerId:"EGX:TEST",sourceId:"fra_official",sourceClass:"official_regulatory",sourceUrl:"https://beta.egx.com.eg/ar/news/fixture",publicationAt:"2026-12-28T10:00:00Z",retrievedAt:"2026-12-28T10:05:00Z",stage:"source_verified",eventDate:"2026-12-28",milestones:{regulatoryApproval:"2026-12-28"}};
 const pending=validateCorporateEvent(base);
 assert.equal(pending.ok,true);
 assert.ok(pending.warnings.some(x=>x.includes("does not prove subscription has opened")));
@@ -12,7 +12,7 @@ const admitted={...base,sourceId:"egx_official",stage:"admitted",instrumentId:"E
 assert.equal(validateCorporateEvent(admitted,evidenceBytes).ok,true);
 assert.equal(validateCorporateEvent(admitted).ok,false);
 assert.equal(validateCorporateEvent({...admitted,sourceDocumentHash:"sha256:"+"a".repeat(64)},evidenceBytes).ok,false);
-assert.equal(validateCorporateEvent({...admitted,sourceUrl:"https://example.invalid/other"},evidenceBytes).ok,false);
+assert.equal(validateCorporateEvent({...admitted,sourceUrl:"https://example.com/other"},evidenceBytes).ok,false);
 assert.equal(validateCorporateEvent({...admitted,sourceClass:"news_discovery"}).ok,false);
 assert.equal(validateCorporateEvent({...admitted,priceAdjustmentEnabled:true}).ok,false);
 assert.equal(validateCorporateEvent({...admitted,reviewedAt:"2026-12-29"}).ok,false);
