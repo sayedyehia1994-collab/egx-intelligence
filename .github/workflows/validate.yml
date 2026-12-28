@@ -146,6 +146,18 @@ jobs:
           name: issuer-event-study-report
           path: /tmp/issuer-event-study.json
           if-no-files-found: error
+      - name: Check company event behavior study
+        run: node --check scripts/company-event-behavior-study.mjs
+      - name: Test company event behavior study
+        run: node scripts/test-company-event-behavior-study.mjs
+      - name: Build company event behavior research report
+        run: node scripts/company-event-behavior-study.mjs --input-dir legacy-data --register data/reference/company-event-register.json --out /tmp/company-event-behavior-study.json
+      - name: Upload company event behavior research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-company-event-behavior-study
+          path: /tmp/company-event-behavior-study.json
+          if-no-files-found: error
       - name: Check full-history market data quality audit
         run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit
