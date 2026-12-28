@@ -407,7 +407,7 @@ export function buildIssuerEventFalsification(index, benchmarkDocument, document
   const benchmark = normalizeBenchmark(benchmarkDocument);
   const registeredEvents = register?.events || [];
   const placeboShifts = [-60, -45, 45, 60];
-  const outcomeOffsets = [0, 5, 20];
+  const outcomeOffsets = [0, 1, 5, 20];
   const events = [];
   const skipped = [];
   for (const actual of eventReport.events.filter(item => item.status === "descriptive_only")) {
