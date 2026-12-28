@@ -134,6 +134,12 @@ assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.every(g=>
  g.robustnessVariants.every(v=>v.validation2023&&v.previouslyViewedDiagnostic2024to2026&&
  !Object.hasOwn(v.validation2023,"closedTrades"))
 )));
+assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.every(g=>{
+ const variants=Object.fromEntries(g.robustnessVariants.map(v=>[v.id,v]));
+ return variants.fresh_excluding_extreme_moves.eligibleSignals<=variants.fresh_only.eligibleSignals&&
+  variants.fresh_excluding_flagged_event_windows.eligibleSignals<=variants.fresh_only.eligibleSignals&&
+  variants.fresh_excluding_extreme_and_flagged_events.eligibleSignals<=variants.fresh_only.eligibleSignals;
+})),"freshness robustness variants must be subsets of the fresh-only signal set");
 
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap").eligibleSignals<=s.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_gap").eligibleSignals));
 assert.ok(report.scenarios.every(s=>!Object.hasOwn(s.freshnessSensitivity[0].validation2023,"closedTrades")));
