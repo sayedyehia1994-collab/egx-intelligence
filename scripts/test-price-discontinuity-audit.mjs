@@ -43,6 +43,7 @@ const secondaryOnly=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GA
   terms:{listingAndTradingEffectiveDate:dates[11],openingReferencePriceEgp:45.61},
   adjustmentStatus:"pending_original_primary_notice",
   primaryEvidenceUrl:null,
+  issuerCorroborationUrl:"https://example.invalid/issuer-corroboration",
   eventEvidenceUrl:"https://example.invalid/secondary",
   eventEvidenceQuality:"secondary_reproduction_of_exchange_notice",
   primaryEvidenceQuality:"original_exchange_notice_not_retrieved",
@@ -53,6 +54,7 @@ const secondary=secondaryOnly.events.find(e=>e.ticker==="JUMP"&&e.date===dates[1
 assert.equal(secondary.corporateActionStatus,"registered_secondary_event_context_only");
 assert.equal(secondary.corporateActionEvidence.primaryEvidenceAvailable,false);
 assert.equal(secondary.corporateActionEvidence.eventEvidenceUrl,"https://example.invalid/secondary");
+assert.equal(secondary.corporateActionEvidence.issuerCorroborationUrl,"https://example.invalid/issuer-corroboration");
 assert.equal(secondary.corporateActionEvidence.referencePriceEgp,45.61);
 assert.equal(secondary.disposition,"quarantine_from_validated_performance_until_primary_source_reconciliation");
 assert.equal(secondaryOnly.policy.automaticPriceAdjustment,false);
