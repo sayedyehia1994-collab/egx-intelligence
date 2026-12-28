@@ -143,6 +143,14 @@ const exclusions = {
       from: dates[69],
       to: dates[71],
       classification: "issuer_event_study_window"
+    },
+    {
+      id: "AAA-board-change-duplicate-window",
+      eventId: "AAA-board-change-overlap",
+      ticker: "AAA",
+      from: dates[70],
+      to: dates[99],
+      classification: "issuer_event_study_window"
     }
   ]
 };
@@ -168,6 +176,8 @@ assert.ok(unresolvedBasis.confounders.some(item => item.classification === "unre
 const overlappingEvent = report.events.find(event => event.id === "AAA-board-change-overlap");
 assert.equal(overlappingEvent.status, "quarantined_confounded_window");
 assert.ok(overlappingEvent.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
+assert.equal(quarantined.confounders.some(item => item.id === "AAA-board-change-duplicate-window"), false);
+assert.equal(quarantined.confounders.filter(item => item.id === "AAA-board-change-overlap").length, 1);
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
