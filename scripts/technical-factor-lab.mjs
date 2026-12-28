@@ -387,8 +387,9 @@ export function runTemporalBlockPermutation(index,columns,featureName,horizon,cu
         }
       }
     }
-    const plan=permutationPlan(blockCount,replicates,(seed^(horizon*2246822519)^(year*3266489917))>>>0);
-    yearData.push({year,item,blocks,matrix,plan});
+    const effectiveSeed=(seed^(blockLength*2246822519)^(year*3266489917))>>>0;
+    const plan=permutationPlan(blockCount,replicates,effectiveSeed);
+    yearData.push({year,item,blocks,matrix,plan,effectiveSeed});
   }
   const aggregate=assignment=>{
     let lowSum=0,lowCount=0,highSum=0,highCount=0;
@@ -426,6 +427,7 @@ export function runTemporalBlockPermutation(index,columns,featureName,horizon,cu
     placeboP02_5Pct:round(quantile(valid,.025),6),placeboP97_5Pct:round(quantile(valid,.975),6),
     empiricalTwoSidedP:round(pValue,6),uncenteredTwoSidedP:round(uncenteredPValue,6),
     monteCarloResolution:round(1/(valid.length+1),6),replicates:valid.length,seed:seed>>>0,
+    effectiveSeedsByYear:Object.fromEntries(yearData.map(y=>[y.year,y.effectiveSeed])),
     randomGenerator:"xorshift32-seeded Fisher-Yates; unique non-identity permutations sampled without replacement",
     uniquePermutationsByYear:Object.fromEntries(yearData.map(y=>[y.year,y.plan.unique])),
     permutationPlanDigest:planDigest,
@@ -592,7 +594,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       temporalBlockPermutationResults.push(runTemporalBlockPermutation(
         index,columns,featureName,horizon,trainingCutoffsByKey.get(horizon+":"+featureName),
         {years:[2024,2025,2026],preflightResults:supportRows,replicates:5000,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,
-          seed:(20261228^(horizon*2246822519))>>>0}
+          seed:20261228}
       ));
     }
   }
