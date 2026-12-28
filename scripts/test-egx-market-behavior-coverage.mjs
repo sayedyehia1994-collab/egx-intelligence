@@ -7,8 +7,8 @@ const actions=JSON.parse(await readFile("data/reference/corporate-actions-regist
 const exclusions=JSON.parse(await readFile("data/reference/research-exclusion-events.json","utf8"));
 const regimes=JSON.parse(await readFile("data/reference/market-regime-events.json","utf8"));
 const macro=JSON.parse(await readFile("data/reference/macro-events-register.json","utf8"));
-const ownershipAudit=JSON.parse(await readFile("data/reference/egx-ownership-disclosure-coverage.json","utf8"));
-const treasuryAudit=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle-audit.json","utf8"));
+const ownershipAudit=JSON.parse(await readFile("data/reference/egx-ownership-disclosure-coverage-evidence.json","utf8"));
+const treasuryAudit=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle-evidence.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -67,7 +67,7 @@ assert.equal(treasuryAudit.status,"treasury_share_notice_metadata_only_capital_r
 assert.equal(treasuryAudit.noticeCount,12);
 assert.equal(treasuryAudit.verifiedCapitalReductionEvents,0);
 assert.equal(treasuryAudit.noticesWithUnverifiedQuantities,12);
-assert.ok(capital.evidence.limitations.includes("no opening balance"));
+assert.ok(capital.evidence.limitations.includes("opening/accumulated balances"));
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
 assert.ok(issuer.events.length>=31);
 assert.ok(issuer.events.every(x=>x.primaryEvidenceUrl?.startsWith("https://")&&x.announcementDate&&x.studyDate&&x.primaryEvidenceQuality));
