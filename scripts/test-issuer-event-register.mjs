@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const register = JSON.parse(await readFile("data/reference/issuer-events-register.json", "utf8"));
+assert.equal(register.schemaVersion, 1);
+assert.ok(Array.isArray(register.events));
+const ids = register.events.map(event => event.id);
+assert.equal(new Set(ids).size, ids.length, "issuer event IDs must be unique");
+assert.ok(register.events.length >= 20, "curated register must retain the expanded event sample");
+
+const required = [
+  ["COMI-board-approved-bonus-capital-increase-2025-05-12", "COMI", "2025-05-12"],
+  ["COMI-ESOP-16th-tranche-capital-increase-2025-06-01", "COMI", "2025-06-01"],
+  ["COMI-bonus-share-capital-increase-effective-2025-12-17", "COMI", "2025-12-17"],
+  ["SKPC-board-approved-bonus-capital-increase-2025-05-07", "SKPC", "2025-05-07"]
+];
+for (const [id, ticker, date] of required) {
+  const event = register.events.find(item => item.id === id);
+  assert.ok(event, `missing required issuer event: ${id}`);
+  assert.equal(event.ticker, ticker);
+  assert.equal(event.studyDate, date);
+  assert.match(event.primaryEvidenceUrl, /^https:\/\//);
+  assert.ok(event.primaryEvidenceQuality?.startsWith("official_"));
+  assert.ok(["before_open", "during_session", "after_close", "unknown"].includes(event.announcementTiming));
+}
+const cibApproval = register.events.find(item => item.id === required[0][0]);
+assert.equal(cibApproval.eventTerms.approvalStatus, "board_approved_subject_to_CBE_approval");
+const cibEsop = register.events.find(item => item.id === required[1][0]);
+assert.equal(cibEsop.eventTerms.tranche, "ESOP 16th tranche");
+const cibEffective = register.events.find(item => item.id === required[2][0]);
+assert.equal(cibEffective.eventTerms.bonusRatio, "1 free share for every 10 shares");
+const sidpec = register.events.find(item => item.id === required[3][0]);
+assert.equal(sidpec.eventTerms.approvalStatus, "board_approved_disclosure_report_for_required_procedures");
+
+console.log(`Issuer event register PASS: ${register.events.length} unique events; CIB and Sidpec official capital-action records retained.`);
