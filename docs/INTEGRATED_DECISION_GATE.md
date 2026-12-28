@@ -8,7 +8,7 @@ This change adds a mandatory fundamental-evidence gate to the existing research 
 
 ## Fundamental registry input
 
-The eighth argument to `EGXDecisionEngine.evaluate(...)` is loaded from `data/financial-statements/derived/fundamental-assessment-registry.json`. It is built reproducibly by `scripts/build-fundamental-assessment-registry.mjs` from the admitted issuer statement samples and the audited metrics index. The committed registry currently contains four source-backed FY2025 statement bundles: ETRS, TMGH, FWRY and BONY. All four are explicitly `qualityStatus: "review"` because unresolved quality/comparability flags remain; none is promoted to an approved fundamental assessment.
+The eighth argument to `EGXDecisionEngine.evaluate(...)` is loaded from `data/financial-statements/derived/fundamental-assessment-registry.json`. It is built reproducibly by `scripts/build-fundamental-assessment-registry.mjs` from the admitted issuer statement samples and the admitted metrics index. The committed registry currently contains four source-backed FY2025 statement bundles: ETRS, TMGH, FWRY and BONY. All four are explicitly `qualityStatus: "review"` because unresolved quality/comparability flags remain; none is promoted to an approved fundamental assessment.
 
 A ticker passes only when its record includes:
 
