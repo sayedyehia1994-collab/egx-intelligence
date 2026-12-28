@@ -68,7 +68,7 @@ reports.priceEventContextCrosswalk = {
     transitionsWithoutRegisteredContext: 2576, transitionsWithoutRegisteredDisposition: 2147,
     exclusionWindowOverlaps: 440, totalContextLinks: 11, totalRegimeQuarantineLinks: 431
   },
-  policy: { automaticPriceAdjustment: false, hardRegimeQuarantineIsNotEventContext: true },
+  policy: { noAutomaticPriceAdjustment: true, noPerformanceAdmission: true, hardRegimeQuarantineIsNotEventContext: true, eventMatchDoesNotProvePriceCause: true },
   events: [{ ticker: "ASPI", date: "2021-10-11", contextMatchCount: 1 }],
   unmatchedPriority: [{ ticker: "TORA", previousDate: "2026-01-09", date: "2026-01-12", absoluteCloseMovePct: 138.93, missingSessions: 0, flags: ["extreme_close_move"] }]
 };
@@ -136,7 +136,8 @@ assert.equal(crosswalk.eventCount, 2584);
 assert.equal(crosswalk.contextTotals.transitionsWithHardRegimeQuarantine, 431);
 assert.equal(crosswalk.contextTotals.transitionsWithoutRegisteredDisposition, 2147);
 assert.equal(crosswalk.unmatchedPriority[0].ticker, "TORA");
-assert.equal(crosswalk.contextPolicy.automaticPriceAdjustment, false);
+assert.equal(crosswalk.contextPolicy.noAutomaticPriceAdjustment, true);
+assert.equal(crosswalk.contextPolicy.noPerformanceAdmission, true);
 const capitalBasis = complete.artifacts.find(x => x.id === "capitalIncreasePriceBasis");
 assert.equal(capitalBasis.events[0].status, "secondary_source_context_only_not_price_basis_verified");
 assert.equal(capitalBasis.events[0].adjustmentReady, false);
