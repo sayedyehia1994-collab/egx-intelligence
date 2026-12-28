@@ -62,6 +62,8 @@ jobs:
         run: node --check scripts/technical-factor-lab.mjs
       - name: Test multi-horizon technical factor lab
         run: node scripts/test-technical-factor-lab.mjs
+      - name: Test issuer event exclusion registry
+        run: node scripts/test-issuer-event-exclusion-registry.mjs
       - name: Run full-universe multi-horizon technical factor research
         run: node scripts/technical-factor-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-technical-factor-lab.json
       - name: Upload multi-horizon technical factor research
