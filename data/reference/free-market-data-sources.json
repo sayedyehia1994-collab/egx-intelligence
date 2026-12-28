@@ -138,16 +138,18 @@
       ],
       "free_access": "free_api_key_required; published_free_window_one_year_daily_and_seven_days_minute_where_available",
       "coverage": [
-        "daily_bars_where_available",
-        "minute_bars_where_available",
-        "261_symbol_directory_claimed_by_provider"
+        "daily_bars_provider_claims_one_year_free_window_where_available",
+        "minute_bars_provider_claims_seven_days_free_window_where_available",
+        "provider_claims_261_symbol_directory_not_measured_full_bar_coverage",
+        "daily_and_intraday_feeds_are_separate_and_may_differ",
+        "intraday_may_omit_auction_executions"
       ],
       "access": "documented_REST_API_with_free_key",
-      "automation_status": "candidate_for_sandbox_test_only",
+      "automation_status": "blocked_pending_api_key_and_rights_approval",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 2,
-      "admission": "candidate_for_coverage_and_terms_review; per_symbol_history_and_missing_data_must_be_measured",
+      "admission": "adapter_scaffold_only; no_live_fetch_until_api_key_and_explicit_storage_display_rights_approval; secondary_research_data_not_official_feed",
       "url": "https://datacedar.com/markets/egx"
     },
     {
@@ -224,6 +226,7 @@
     "official_disclosure_and_regulatory_approval_are_distinct_from_completed_corporate_action",
     "third_party_news_is_discovery_not_primary_evidence",
     "no_source_is_production_approved_by_this_registry_alone",
-    "egx0_terms_prohibit_automated_scraping_and_data_republication"
+    "egx0_terms_prohibit_automated_scraping_and_data_republication",
+    "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"
   ]
 }
