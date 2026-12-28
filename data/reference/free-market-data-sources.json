@@ -145,11 +145,11 @@
         "intraday_may_omit_auction_executions"
       ],
       "access": "documented_REST_API_with_free_key",
-      "automation_status": "blocked_pending_api_key_and_rights_approval",
-      "storage_rights": "not_verified",
-      "display_rights": "not_verified",
+      "automation_status": "bounded_internal_research_only_after_terms_review",
+      "storage_rights": "reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication",
+      "display_rights": "raw_data_redistribution_prohibited",
       "priority": 2,
-      "admission": "adapter_scaffold_only; no_live_fetch_until_api_key_and_explicit_storage_display_rights_approval; secondary_research_data_not_official_feed",
+      "admission": "bounded_research_only; max_9_symbols_and_90_days_per_run; terms_review_required; not_approved_for_platform_ingestion_or_customer_display",
       "url": "https://datacedar.com/markets/egx"
     },
     {
@@ -227,6 +227,8 @@
     "third_party_news_is_discovery_not_primary_evidence",
     "no_source_is_production_approved_by_this_registry_alone",
     "egx0_terms_prohibit_automated_scraping_and_data_republication",
-    "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"
+    "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed",
+    "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
+    "datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion"
   ]
 }
