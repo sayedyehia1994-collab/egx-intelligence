@@ -10,7 +10,7 @@ export function buildFinancialMetricsIndex(documentSets) {
   for(const group of result.groups){
    const sourceDoc=documents.find(doc=>doc.instrument?.canonical_id===group.canonical_id);
    if(!sourceDoc)throw new Error("source_document_missing:"+group.canonical_id);
-   if(sourceDoc.publication?.audit_status!=="audited")throw new Error("unaudited_statement_not_admitted:"+group.canonical_id);
+   if(!["audited","reviewed"].includes(sourceDoc.publication?.audit_status))throw new Error("unaudited_statement_not_admitted:"+group.canonical_id);
    const ticker=sourceDoc.instrument.source_ticker.replace(/\.CA$/i,"");
    if(records[ticker])throw new Error("duplicate_financial_metrics_ticker:"+ticker);
    records[ticker]={ticker,canonical_id:group.canonical_id,issuer:group.issuer,period:group.period,reporting_basis:group.reporting_basis,currency:group.currency,unit_scale:group.unit_scale,audit_status:sourceDoc.publication.audit_status,source_urls:[...new Set(documents.map(doc=>doc.source.url))],quality_flags:[...group.quality_flags].sort(),comparability_warning:group.comparability_warning,metrics:group.metrics.map(item=>({code:item.code,value:round(item.value),status:item.status,warnings:[...item.warnings].sort(),comparability_warning:item.comparability_warning,comparability_flags:[...item.comparability_flags].sort()}))};
