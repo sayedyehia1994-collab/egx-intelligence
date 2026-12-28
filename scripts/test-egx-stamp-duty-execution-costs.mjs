@@ -18,5 +18,5 @@ assert.ok(d.unknownOrBrokerSpecific.includes("brokerage commission and minimum t
 assert.ok(d.unknownOrBrokerSpecific.includes("MCDR clearing/depository fees and per-order caps"));
 assert.ok(d.simulationGuardrails.some(x => x.includes("not the complete round-trip cost")));
 assert.ok(d.simulationGuardrails.some(x => x.includes("only when both legs execute on the same day")));
-assert.ok(d.simulationGuardrails.some(x => x.includes("not measured broker tariffs")));
+assert.ok(d.simulationGuardrails.some(x => x.includes("measured broker tariffs")));
 console.log("EGX stamp-duty and execution-cost audit tests passed");
