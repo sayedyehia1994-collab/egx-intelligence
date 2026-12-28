@@ -48,6 +48,18 @@ const ledger = {
       flags: ["extreme_close_move"], absoluteCloseMovePct: 99.71,
       corporateActionStatus: "unverified"
     }
+,    {
+      id: "OIH:2021-02-10:2021-02-17", ticker: "OIH",
+      previousDate: "2021-02-10", date: "2021-02-17",
+      flags: ["extreme_close_move"], absoluteCloseMovePct: 89.64,
+      corporateActionStatus: "unverified"
+    },
+    {
+      id: "ODIN:2021-11-24:2021-12-05", ticker: "ODIN",
+      previousDate: "2021-11-24", date: "2021-12-05",
+      flags: ["large_session_gap"], absoluteCloseMovePct: 80.23,
+      corporateActionStatus: "unverified"
+    }
   ]
 };
 const corporateActions = {
@@ -82,6 +94,27 @@ const corporateActions = {
       eventEvidenceUrl: "https://example.invalid/aspi-egx-secondary",
       eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date",
       primaryEvidenceQuality: "original_egx_listing_committee_notice_not_retrieved"
+    }
+,    {
+      id: "OIH-horizontal-demerger",
+      type: "demerger",
+      instrument: { ticker: "OIH", mappingStatus: "verified" },
+      terms: { priceAdjustmentDate: "2021-02-17" },
+      primaryEvidenceUrl: null,
+      issuerReleaseUrl: null,
+      issuerCorroborationUrl: "https://example.invalid/oih-issuer-report",
+      eventEvidenceUrl: "https://example.invalid/oih-egx-secondary",
+      eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_approval_and_trading_resumption"
+    },
+    {
+      id: "ODIN-stock-split-demerger",
+      type: "split",
+      instrument: { ticker: "ODIN", mappingStatus: "verified" },
+      terms: { splitEffectiveDate: "2021-12-05" },
+      primaryEvidenceUrl: null,
+      issuerReleaseUrl: null,
+      eventEvidenceUrl: "https://example.invalid/odin-egx-secondary",
+      eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_split_approval"
     }
   ]
 };
@@ -133,13 +166,13 @@ const exclusions = {
 
 const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerEvents, exclusions);
 assert.equal(report.status, "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence");
-assert.equal(report.totals.priceTransitions, 7);
-assert.equal(report.totals.transitionsWithContext, 3);
+assert.equal(report.totals.priceTransitions, 9);
+assert.equal(report.totals.transitionsWithContext, 5);
 assert.equal(report.totals.transitionsWithHardRegimeQuarantine, 3);
-assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 6);
+assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 8);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 4);
 assert.equal(report.totals.transitionsWithoutRegisteredDisposition, 1);
-assert.equal(report.totals.corporateActionEffectiveDateMatches, 2);
+assert.equal(report.totals.corporateActionEffectiveDateMatches, 4);
 assert.equal(report.totals.issuerEventDateMatches, 1);
 assert.equal(report.totals.exclusionWindowOverlaps, 4);
 assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
@@ -147,8 +180,23 @@ assert.equal(report.totals.persistentDelistingQuarantineOverlaps, 1);
 assert.equal(report.totals.inactiveMarketQuarantineOverlaps, 1);
 assert.equal(report.totals.specialTradingRegimeQuarantineOverlaps, 1);
 assert.equal(report.totals.hardRegimeQuarantineOverlaps, 3);
-assert.equal(report.totals.totalContextLinks, 4);
+assert.equal(report.totals.totalContextLinks, 6);
 assert.equal(report.totals.totalRegimeQuarantineLinks, 3);
+
+const oih = report.events.find(row => row.ticker === "OIH");
+assert.equal(oih.contextMatchCount, 1);
+assert.equal(oih.corporateActionStatus, "unverified");
+assert.equal(oih.contextMatches[0].matchedDate, "2021-02-17");
+assert.equal(oih.contextMatches[0].dateField, "priceAdjustmentDate");
+assert.equal(oih.contextMatches[0].primaryEvidenceAvailable, false);
+assert.equal(oih.contextMatches[0].issuerCorroborationUrl, "https://example.invalid/oih-issuer-report");
+
+const odin = report.events.find(row => row.ticker === "ODIN");
+assert.equal(odin.contextMatchCount, 1);
+assert.equal(odin.corporateActionStatus, "unverified");
+assert.equal(odin.contextMatches[0].matchedDate, "2021-12-05");
+assert.equal(odin.contextMatches[0].dateField, "splitEffectiveDate");
+assert.equal(odin.contextMatches[0].primaryEvidenceAvailable, false);
 
 const aspi = report.events.find(row => row.ticker === "ASPI");
 assert.equal(aspi.contextMatchCount, 1);
