@@ -62,6 +62,7 @@ assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
 assert.equal(report.protocol.previouslyViewedDiagnosticYears,"2024-2026");
 assert.equal(report.protocol.untouchedHoldoutAvailable,false);
+assert.ok(report.protocol.binning.includes("previously viewed retrospective diagnostics"));
 assert.equal(report.dataset.audit.observations,hardRegimeBuilt.rows.length);
 assert.equal(report.dataset.audit.hardRegimeEventsLoaded,1);
 assert.ok(report.dataset.audit.hardRegimeExcludedObservations>0);
