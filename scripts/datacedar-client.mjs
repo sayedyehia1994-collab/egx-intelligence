@@ -15,13 +15,18 @@ function validateEnvelope(json, requested) {
   if(json.pagination.next_cursor!==null && typeof json.pagination.next_cursor!=="string") throw new Error("invalid pagination cursor");
   return json;
 }
-function validateBars(rows,sid,{startMs,endMs,lastTimestamp}) {
+function validateBars(rows,sid,{start,end,timezone,lastTimestamp}) {
+  let formatter;
+  try { formatter=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}); }
+  catch { throw new Error("bar validation: provider metadata must include a valid IANA timezone"); }
   const seen=new Set(); let previous=lastTimestamp;
   for(const row of rows){
     if(!row||typeof row!=="object"||Array.isArray(row)||row.sid!==sid) throw new Error("bar validation: response contains an invalid or mismatched symbol row for "+sid);
     const timestamp=Number(row.ts_ms);
     if(!Number.isSafeInteger(timestamp)||timestamp<=0) throw new Error("bar validation: ts_ms must be a positive millisecond timestamp for "+sid);
-    if(timestamp<startMs||timestamp>=endMs+86400000) throw new Error("bar validation: timestamp falls outside requested date range for "+sid);
+    const localDate=Object.fromEntries(formatter.formatToParts(new Date(timestamp)).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+    const sessionDate=localDate.year+"-"+localDate.month+"-"+localDate.day;
+    if(sessionDate<start||sessionDate>end) throw new Error("bar validation: timestamp falls outside requested exchange-local date range for "+sid);
     if(seen.has(timestamp)||previous!==null&&timestamp<=previous) throw new Error("bar validation: duplicate or non-chronological timestamp for "+sid);
     seen.add(timestamp); previous=timestamp;
     for(const field of ["open","high","low","close","volume"]) if(!numeric(row[field])) throw new Error("bar validation: "+field+" must be finite numeric data for "+sid);
@@ -68,7 +73,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       try { parsed=JSON.parse(rawBody); } catch { throw new Error("DataCedar returned invalid JSON for "+batch.join(",")); }
       const json=validateEnvelope(parsed,batch);
       for(const sid of batch){
-        lastTimestamps[sid]=validateBars(json.data[sid],sid,{startMs,endMs,lastTimestamp:lastTimestamps[sid]});
+        lastTimestamps[sid]=validateBars(json.data[sid],sid,{start,end,timezone:json.meta.timezone,lastTimestamp:lastTimestamps[sid]});
         rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
       }
       rawPages.push({retrievedAt:new Date().toISOString(),sha256:createHash("sha256").update(rawBody).digest("hex"),body:rawBody});
