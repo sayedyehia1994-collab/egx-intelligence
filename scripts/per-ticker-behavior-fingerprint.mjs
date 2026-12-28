@@ -124,26 +124,32 @@ function buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, hori
   const patterns = {};
   for (const horizon of horizons) {
     const baselineIndices = [];
-    for (let i = lookbackBars; i + horizon + 1 < bars.length; i += horizon + 1) baselineIndices.push(i);
+    // A signal consumes its signal bar plus entry and horizon outcome bars.
+    for (let i = lookbackBars; i + horizon + 1 < bars.length; i += horizon + 2) baselineIndices.push(i);
     for (const eventType of eventTypes) {
-      const selected = [];
-      let lastExitIndex = -1;
-      for (const index of eventSignals[eventType]) {
-        const exitIndex = index + horizon + 1;
-        if (index <= lastExitIndex || exitIndex >= bars.length) continue;
-        selected.push(index);
-        lastExitIndex = exitIndex;
-      }
       patterns[eventType] ??= {};
       const periods = {};
       for (const periodName of ["development_2019_2022", "validation_2023", "retrospective_2024_2026"]) {
+        const candidates = eventSignals[eventType].filter(index => {
+          const exitIndex = index + horizon + 1;
+          return exitIndex < bars.length &&
+            periodFor(Number(bars[index].date.slice(0, 4)), Number(bars[exitIndex].date.slice(0, 4))) === periodName;
+        });
+        const selected = [];
+        let lastExitIndex = -1;
+        for (const index of candidates) {
+          const exitIndex = index + horizon + 1;
+          if (index <= lastExitIndex) continue;
+          selected.push(index);
+          lastExitIndex = exitIndex;
+        }
         periods[periodName] = summarizeTickerEvent(bars, selected, baselineIndices, windows, horizon, periodName);
       }
       patterns[eventType][String(horizon)] = {
         horizonTickerBars: horizon,
         eventDefinition: eventType,
         nonOverlappingEvents: true,
-        cooldownTickerBars: horizon + 1,
+        minimumSignalSeparationTickerBars: horizon + 2,
         periods
       };
     }
@@ -245,7 +251,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
       signalTiming: "all event labels use information available through signal close only",
       entry: "next available ticker-traded-bar close",
       exit: "close after 5, 20 or 60 subsequent ticker-traded bars",
-      sampling: "non-overlapping event paths per ticker, event type and horizon; baseline observations sampled every horizon+1 ticker bars",
+      sampling: "non-overlapping event paths per ticker, event type and horizon; baseline observations sampled every horizon+2 ticker bars",
       partitions: {
         development: "signal and exit years both within 2019-2022",
         validation: "signal and exit year both 2023",
