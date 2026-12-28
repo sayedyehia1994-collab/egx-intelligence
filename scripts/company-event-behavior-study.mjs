@@ -3,6 +3,9 @@ import { dirname, join, resolve } from "node:path";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/;
+const ESTIMATION_WINDOW_SESSIONS = 100;
+const EGX_SESSION_CLOSE_MINUTES = 14 * 60 + 30;
 const WINDOWS = [{label:"[-1,+1]",from:-1,to:1},{label:"[-3,+3]",from:-3,to:3},{label:"[0,+5]",from:0,to:5},{label:"[0,+20]",from:0,to:20}];
 const APPROVED_PRICE_BASES = new Set(["split_adjusted","total_return_adjusted"]);
 
@@ -13,6 +16,13 @@ function quantile(values, probability) {
   return sorted[lower]+(sorted[upper]-sorted[lower])*(position-lower);
 }
 function round(value, digits=6) { return finite(value) ? Number(value.toFixed(digits)) : null; }
+function validIsin(value) {
+  if(typeof value!=="string"||! /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(value)) return false;
+  const expanded=[...value].map(char=>/[A-Z]/.test(char)?String(char.charCodeAt(0)-55):char).join("");
+  let sum=0,doubleDigit=false;
+  for(let i=expanded.length-1;i>=0;i--){let digit=Number(expanded[i]);if(doubleDigit){digit*=2;if(digit>9)digit-=9;}sum+=digit;doubleDigit=!doubleDigit;}
+  return sum%10===0;
+}
 function logReturns(series) {
   const closes = new Map();
   for (let i=0;i<Math.min(series?.dates?.length||0,series?.closes?.length||0);i++) {
@@ -90,13 +100,21 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
   for(const event of register.events){
     const reasons=[];
     if(event.status!=="confirmed") reasons.push("event_not_confirmed");
-    if(!event.announcementTimestamp||!Number.isFinite(Date.parse(event.announcementTimestamp))) reasons.push("missing_valid_first_public_timestamp");
+    const timestampValid=typeof event.announcementTimestamp==="string"&&TIMESTAMP_RE.test(event.announcementTimestamp)&&Number.isFinite(Date.parse(event.announcementTimestamp));
+    if(!timestampValid) reasons.push("missing_valid_first_public_timestamp");
+    if(!validIsin(event.isin)) reasons.push("missing_or_invalid_isin_identity");
     if(!DATE_RE.test(event.firstTradableSession||"")) reasons.push("missing_first_tradable_session");
     if(!event.sourceUrl||!event.sourceUrl.startsWith("https://")) reasons.push("missing_source_url");
     if(event.primarySourceVerified!==true) reasons.push("primary_source_not_verified");
     if(!event.tickerMappingEvidenceUrl||!event.tickerMappingEvidenceUrl.startsWith("https://")) reasons.push("missing_ticker_mapping_evidence");
     if(!event.ticker) reasons.push("missing_ticker");
-    if(event.announcementTimestamp&&DATE_RE.test(event.firstTradableSession||"")&&event.firstTradableSession<event.announcementTimestamp.slice(0,10)) reasons.push("first_tradable_session_precedes_public_disclosure");
+    if(timestampValid&&DATE_RE.test(event.firstTradableSession||"")){
+      const disclosureDate=event.announcementTimestamp.slice(0,10);
+      const disclosureMinutes=Number(event.announcementTimestamp.slice(11,13))*60+Number(event.announcementTimestamp.slice(14,16));
+      if(event.firstTradableSession<disclosureDate) reasons.push("first_tradable_session_precedes_public_disclosure");
+      else if(event.firstTradableSession===disclosureDate&&disclosureMinutes>=EGX_SESSION_CLOSE_MINUTES)
+        reasons.push("first_tradable_session_precedes_public_trading_session");
+    }
     const priceSeries=pricesByTicker[event.ticker];
     const basis=register.priceBasisByTicker?.[event.ticker]||"unknown";
     if(!priceSeries) reasons.push("missing_price_series");
@@ -113,7 +131,8 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     const byDate=new Map(series.observations.map(row=>[row.date,row]));
     const estimationStart=Math.max(1,eventPosition-120);
     const estimationEnd=eventPosition-21;
-    const estimationSessionCount=Math.max(0,estimationEnd-estimationStart+1);
+    // Keep the full requested -120 through -21 interval as the denominator.
+    const estimationSessionCount=ESTIMATION_WINDOW_SESSIONS;
     const estimation=[];
     for(let pos=estimationStart;pos<=estimationEnd;pos++){
       const row=byDate.get(series.dates[pos]);
@@ -127,6 +146,8 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
         blockingReasons:[reason],estimationObservations:model.n,estimationSessionCount,
         estimationCoverage:round(estimationCoverage,4),study:null});continue;
     }
+    const relatedTransactionStages=(byTicker.get(event.ticker)||[])
+      .filter(other=>other.id!==event.id&&event.transactionId&&other.transactionId===event.transactionId).map(other=>other.id);
     const nearby=(byTicker.get(event.ticker)||[]).filter(other=>other.id!==event.id).map(other=>({
       eventId:other.id,session:other.firstTradableSession,
       distanceSessions:series.dateToPosition.has(other.firstTradableSession)?series.dateToPosition.get(other.firstTradableSession)-eventPosition:null
@@ -173,8 +194,8 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       realizedReturn0to20Pct:realizedReturn(0,20),
       followThroughDay5to20Pct:realizedReturn(5,20),
       postEventSessionsAvailable:postReturns.length,
-      maxFavorableExcursion20Pct:futureCloses.length===20?round(Math.max(...futureCloses)*100):null,
-      maxAdverseExcursion20Pct:futureCloses.length===20?round(Math.min(...futureCloses)*100):null,
+      maxFavorableExcursion20Pct:futureCloses.length===20?round(Math.max(0,...futureCloses)*100):null,
+      maxAdverseExcursion20Pct:futureCloses.length===20?round(Math.min(0,...futureCloses)*100):null,
       postEventDailyVolatility20Pct:postReturns.length===20?round(postVolatility,6):null,
       eventDayRelativeVolume:priorVolumes.length>=10&&finite(eventVolume)?round(eventVolume/quantile(priorVolumes,0.5),4):null,
       priorVolumeObservations:priorVolumes.length
@@ -184,7 +205,8 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       transactionId:event.transactionId||null,announcementTimestamp:event.announcementTimestamp,
       firstTradableSession:event.firstTradableSession,status:"computed",blockingReasons:[],
       estimationObservations:model.n,estimationSessionCount,estimationCoverage:round(estimationCoverage,4),alpha:round(model.alpha,9),beta:round(model.beta,6),
-      nearbySameTickerEvents:nearby,confoundedByNearbyEvents:nearby.length>0,
+      nearbySameTickerEvents:nearby,relatedTransactionStageIds:relatedTransactionStages,
+      confoundedByNearbyEvents:nearby.length>0,
       reactionProfile,windows:windowResults,
       limitations:["EGX30 market-model benchmark only; sector and size controls are not included.",
         "Event-study association is not proof of causation or a forward-return forecast.",
@@ -198,8 +220,12 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
   for(const event of clean) for(const window of event.windows||[]){
     if(window.status!=="diagnostic"||!finite(window.carPct)) continue;
     const key=[event.ticker,event.category,window.window].join("|");
-    if(!groups.has(key)) groups.set(key,{ticker:event.ticker,category:event.category,window:window.window,values:[],reaction:[]});
+    if(!groups.has(key)) groups.set(key,{ticker:event.ticker,category:event.category,window:window.window,values:[],reaction:[],transactionIds:new Set()});
     const group=groups.get(key);
+    // Retain stage diagnostics, but count each transaction once per company/category/window.
+    const transactionKey=event.transactionId||event.eventId;
+    if(group.transactionIds.has(transactionKey)) continue;
+    group.transactionIds.add(transactionKey);
     group.values.push(window.carPct);
     group.reaction.push(event.reactionProfile);
   }
@@ -220,7 +246,7 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
     schemaVersion:1,status:errors.length?"invalid_benchmark":"company_event_behavior_research_only",
     asOf:register.asOf||null,benchmark:"EGX30",
     totals:{registeredEvents:register.events.length,eligibleEvents,blockedEvents:eventResults.length-eligibleEvents,
-      cleanNonOverlappingEvents:clean.length,companyProfiles:companyProfiles.length},
+      cleanNonOverlappingEvents:new Set(clean.map(event=>[event.ticker,event.category,event.transactionId||event.eventId].join("|"))).size,companyProfiles:companyProfiles.length},
     errors,events:eventResults,companyProfiles,
     policy:{signalUse:"blocked_research_only",factorPromotionAllowed:false,automaticEventSentimentAllowed:false,
       minimumEventsPerCompanyCategory:5,priceBasisRequired:["split_adjusted","total_return_adjusted"],
