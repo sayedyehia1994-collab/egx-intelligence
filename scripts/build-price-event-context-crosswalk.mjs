@@ -134,6 +134,8 @@ export function buildPriceEventContextCrosswalk(
           : "price_transition_interval_overlaps_registered_research_window_context_only",
         windowFrom: window.from,
         windowTo: window.to,
+        evidenceQuality: window.sourceQuality || null,
+        primarySourceVerified: window.primarySourceVerified === true,
         evidenceUrl: window.source || window.primarySource || null
       });
     }
