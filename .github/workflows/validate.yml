@@ -259,7 +259,7 @@ jobs:
       - name: Test strategy excursion diagnostics
         run: node scripts/test-strategy-excursion-diagnostics.mjs
       - name: Run full-universe strategy excursion diagnostics
-        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
+        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-excursion-diagnostics.json
       - name: Upload strategy excursion diagnostics
         uses: actions/upload-artifact@v4
         with:
