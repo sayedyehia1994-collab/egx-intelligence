@@ -265,6 +265,30 @@
         "completionStatus": "announced_as_completed"
       },
       "notes": "EGYTRANS press release dated 2025-09-11 announces completion of the acquisition of 99.9% of NOSCO through a share swap and a post-transaction capital of EGP 224.9 million. This is an issuer-released completion announcement; intraday disclosure timing is not verified."
+    },
+    {
+      "id": "VALU-1H25-first-listed-earnings-release-2025-08-13",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-13",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-13",
+      "studyDateSemantics": "official_parent_company_issuer_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://securitization.efghermes.com/en/media/news/Valu1H25",
+      "primaryEvidenceQuality": "parent_company_official_issuer_earnings_release",
+      "eventTerms": {
+        "period": "1H25",
+        "grossRevenueEgpBillions": 2.6,
+        "grossRevenueYoYPct": 94,
+        "netIncomeEgpMillions": 341,
+        "netIncomeYoYPct": 64,
+        "totalLoansIssuedEgpBillions": 8.9,
+        "grossMerchandiseValueEgpBillions": 10.6,
+        "transactionCountMillions": 3.6,
+        "marketSharePct": 25
+      },
+      "notes": "Valu's first earnings release after becoming EGX-listed. EFG Holding's official release is dated 2025-08-13 and reports 1H25 revenue, net income, loan issuance and GMV. Consensus expectations are not recorded, so this is an event-date study, not an earnings-surprise calculation."
     }
   ]
 }
