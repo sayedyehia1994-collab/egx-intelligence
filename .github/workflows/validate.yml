@@ -378,7 +378,14 @@ jobs:
       - name: Build unified full-universe research bundle
         run: >-
           node scripts/central-research-orchestrator.mjs
+          --technicalEngineAudit /tmp/egx-technical-engine-audit.json
           --technicalFactors /tmp/egx-technical-factor-lab.json
+          --technicalParity /tmp/egx-technical-parity-audit.json
+          --overlappingMarketData /tmp/overlap-data-audit.json
+          --corporateActions /tmp/egx-corporate-actions-audit.json
+          --corporateActionPriceWindows /tmp/corporate-action-price-windows.json
+          --priceDiscontinuity /tmp/price-discontinuity-audit.json
+          --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
