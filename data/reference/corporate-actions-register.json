@@ -212,12 +212,12 @@
       "type": "cash_dividend",
       "terms": {
         "couponNumber": 30,
-        "cashPerShare": 0.5353554899,
         "currency": "EGP",
         "entitlementEndDate": "2026-12-21",
         "exDividendDate": "2026-12-22",
         "priceAdjustmentDate": "2026-12-22",
-        "paymentDate": "2026-12-24"
+        "paymentDate": "2026-12-24",
+        "cashPerShareEgp": 0.5353554899
       },
       "sourcePage": null,
       "sourceUrl": "https://beta.egx.com.eg/ar/news/299299",
