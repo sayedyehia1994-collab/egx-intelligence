@@ -201,13 +201,13 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
  return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
 }
 export function applyListingStatusExclusions(variants,events=[]){
- const delistingEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
+ const hardRegimeEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
  const filtered={};
  for(const [name,signals] of Object.entries(variants)){
-  filtered[name]=name==="rawUnscreened"?signals:excludeResearchQuarantine(signals,delistingEvents).kept;
+  filtered[name]=name==="rawUnscreened"?signals:excludeResearchQuarantine(signals,hardRegimeEvents).kept;
  }
- const audit=excludeResearchQuarantine(variants.baseline||[],delistingEvents);
- return {variants:filtered,events:delistingEvents,audit};
+ const audit=excludeResearchQuarantine(variants.baseline||[],hardRegimeEvents);
+ return {variants:filtered,events:hardRegimeEvents,audit};
 }
 function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,includeDetails=true}={}){
  const eligible=signals.filter(s=>Number(s.entryDate.slice(0,4))>=fromYear&&Number(s.exitDate.slice(0,4))<=toYear);
