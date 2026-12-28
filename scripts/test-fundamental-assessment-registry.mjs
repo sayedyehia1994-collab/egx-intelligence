@@ -28,6 +28,15 @@ for(const [ticker,record] of Object.entries(result.records)){
  assert.equal(record.qualityStatus,"review",ticker+" has unresolved source quality/comparability flags; it must not pass the investment gate");
  assert.ok(record.blockingFlags.length>0);
 }
+const reviewed=JSON.parse(JSON.stringify(sets));
+for(const doc of reviewed[0])doc.publication.audit_status="reviewed";
+const reviewedResult=buildFundamentalAssessmentRegistry([reviewed[0]],metrics);
+assert.equal(reviewedResult.valid,true,reviewedResult.errors.join(","));
+assert.equal(reviewedResult.records.ETRS.auditStatus,"reviewed","independently reviewed statement sets are admissible but retain their review status");
+const managementOnly=JSON.parse(JSON.stringify(sets));
+for(const doc of managementOnly[0])doc.publication.audit_status="management";
+assert.equal(buildFundamentalAssessmentRegistry([managementOnly[0]],metrics).valid,false,"management-only statements must not be admitted");
+
 const incomplete=JSON.parse(JSON.stringify(sets));
 incomplete[0].pop();
 const rejected=buildFundamentalAssessmentRegistry(incomplete,metrics);
@@ -37,9 +46,9 @@ const scannerOnly=JSON.parse(JSON.stringify(sets));
 scannerOnly[0][0].source.url="http://example.com/report.pdf";
 assert.equal(buildFundamentalAssessmentRegistry(scannerOnly,metrics).valid,false);
 const unaudited=JSON.parse(JSON.stringify(sets));
-unaudited[0][0].publication.audit_status="reviewed";
+unaudited[0][0].publication.audit_status="management";
 assert.equal(buildFundamentalAssessmentRegistry(unaudited,metrics).valid,false);
 const mismatch=JSON.parse(JSON.stringify(metrics));
 mismatch.records.ETRS.canonical_id="WRONG";
 assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false);
-console.log("Fundamental assessment registry contract PASS: source-backed, point-in-time, complete statement bundles are admitted; unresolved quality flags remain review-only.");
+console.log("Fundamental assessment registry contract PASS: audited/reviewed source-backed, point-in-time, complete statement bundles are admitted; management-only and unresolved-quality evidence remains blocked.");
