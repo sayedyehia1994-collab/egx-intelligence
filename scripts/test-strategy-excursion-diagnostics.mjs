@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution, isSameBarTargetStopAmbiguous } from "./strategy-excursion-diagnostics.mjs";
+import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution, summarizeSameBarResolution, isSameBarTargetStopAmbiguous } from "./strategy-excursion-diagnostics.mjs";
 
 const bars=[
   {date:"2020-01-01",high:10,low:9,close:9.5},
@@ -33,6 +33,22 @@ assert.ok(Math.abs(stopSummary.averageOvershootPct-0.8333)<1e-4);
 assert.equal(stopSummary.medianOvershootPct,0.5);
 assert.equal(stopSummary.maximumOvershootPct,2);
 assert.equal(summarizeStopExecution([],2).closeThroughStopRatePct,null);
+const ambiguitySensitivity=summarizeSameBarResolution([
+  {outcome:"stop",priceReturnPct:-2,targetPct:3,sameBarTargetStopAmbiguous:true},
+  {outcome:"stop",priceReturnPct:-2.5,targetPct:3,sameBarTargetStopAmbiguous:false},
+  {outcome:"target",priceReturnPct:3,targetPct:3,sameBarTargetStopAmbiguous:false},
+  {outcome:"time_exit",priceReturnPct:1,targetPct:3,sameBarTargetStopAmbiguous:false}
+]);
+assert.equal(ambiguitySensitivity.ambiguousStopTradeCount,1);
+assert.equal(ambiguitySensitivity.ambiguousStopTradeRatePct,50);
+assert.equal(ambiguitySensitivity.stopFirst.sampleSize,4);
+assert.equal(ambiguitySensitivity.targetFirstUpperBound.sampleSize,4);
+assert.equal(ambiguitySensitivity.stopFirst.averageReturnPct,-0.125);
+assert.equal(ambiguitySensitivity.targetFirstUpperBound.averageReturnPct,1.125);
+assert.equal(ambiguitySensitivity.averageReturnDeltaPct,1.25);
+assert.ok(ambiguitySensitivity.interpretation.includes("optimistic OHLC ordering sensitivity"));
+assert.equal(summarizeSameBarResolution([]).averageReturnDeltaPct,null);
+
 
 const synthetic=[];
 for(let i=0;i<260;i++){
