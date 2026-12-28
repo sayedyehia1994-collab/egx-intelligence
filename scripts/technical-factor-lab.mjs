@@ -561,6 +561,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         holdoutNonOverlappingTickerClusterBootstrap:bootstrap(split.holdoutNonOverlap,2),
         holdoutEventQuarantinedTickerClusterBootstrap:bootstrap(split.holdoutEventQuarantined,3),
         holdoutTwoWayBlockBootstrap:twoWayBlockBootstrap(split.holdout,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{blockLength:dateBlockLength,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),seed:(374761393^(horizon*668265263)^(featureNames.indexOf(featureName)*2246822519))>>>0}),
+        holdoutEventQuarantinedTwoWayBlockBootstrap:twoWayBlockBootstrap(split.holdoutEventQuarantined,featureColumn,returnColumn,cuts,columns.tickerId,columns.sessionIndex,{blockLength:dateBlockLength,replicates:dateBootstrapReplicates,minTickers:minDateBootstrapTickers,minBlocks:minDateBlocks,holdoutStartIndex:Math.max(0,index.dates.findIndex(d=>d>="2024-01-01")),seed:(668265263^(horizon*2246822519)^(featureNames.indexOf(featureName)*3266489917)^4)>>>0}),
         holdoutBlockLengthSensitivity:blockLengthSensitivity,
         holdoutAnnual:annual
       });
@@ -573,6 +574,22 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     runningQ=Math.min(runningQ,q);
     tested[i].holdoutTwoWayBlockBootstrap.qValue=round(runningQ,6);
   }
+  const eventQuarantinedTested=results.filter(r=>r.holdoutEventQuarantinedTwoWayBlockBootstrap.available&&finite(r.holdoutEventQuarantinedTwoWayBlockBootstrap.pValue)).sort((a,b)=>a.holdoutEventQuarantinedTwoWayBlockBootstrap.pValue-b.holdoutEventQuarantinedTwoWayBlockBootstrap.pValue);
+  let eventQuarantinedRunningQ=1;
+  for(let i=eventQuarantinedTested.length-1;i>=0;i--){
+    const q=Math.min(1,eventQuarantinedTested[i].holdoutEventQuarantinedTwoWayBlockBootstrap.pValue*eventQuarantinedTested.length/(i+1));
+    eventQuarantinedRunningQ=Math.min(eventQuarantinedRunningQ,q);
+    eventQuarantinedTested[i].holdoutEventQuarantinedTwoWayBlockBootstrap.qValue=round(eventQuarantinedRunningQ,6);
+  }
+  const eventQuarantinedTwoWayBlockBootstrap={
+    status:"event_quarantined_robustness_sensitivity_not_primary",
+    method:"same two-way ticker/date-block bootstrap applied only to holdout ticker paths outside registered issuer-event and corporate-action windows",
+    testingFamily:"separate Benjamini-Hochberg family across available event-quarantined feature x horizon tests; never pooled with the primary holdout family",
+    tests:eventQuarantinedTested.length,
+    unavailableTests:results.length-eventQuarantinedTested.length,
+    alpha:0.05,
+    interpretation:"Robustness sensitivity only. Event-window removal changes the target sample and cannot replace the primary holdout result or establish event causality."
+  };
   const temporalPermutationPreflightInternal=buildTemporalPermutationPreflight(index,columns,{horizons,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,includeSupportRows:true});
   const temporalPermutationPreflight={
     ...temporalPermutationPreflightInternal,
@@ -590,7 +607,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       holdoutClusterCiUpperPct:r.holdoutTickerClusterBootstrap.ci95UpperPct,
       holdoutClusterProbabilityPositivePct:r.holdoutTickerClusterBootstrap.probabilityPositivePct,
       twoWayPValue:r.holdoutTwoWayBlockBootstrap.pValue,twoWayBHqValue:r.holdoutTwoWayBlockBootstrap.qValue,
-      twoWayCiLowerPct:r.holdoutTwoWayBlockBootstrap.ci95LowerPct,twoWayCiUpperPct:r.holdoutTwoWayBlockBootstrap.ci95UpperPct
+      twoWayCiLowerPct:r.holdoutTwoWayBlockBootstrap.ci95LowerPct,twoWayCiUpperPct:r.holdoutTwoWayBlockBootstrap.ci95UpperPct,
+      eventQuarantinedTwoWayPValue:r.holdoutEventQuarantinedTwoWayBlockBootstrap.pValue,
+      eventQuarantinedTwoWayBHqValue:r.holdoutEventQuarantinedTwoWayBlockBootstrap.qValue
     }));
   }
   const temporalBlockPermutationResults=[];
@@ -649,6 +668,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
       temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,blockLengthSensitivity:"40-session blocks fail the 8-block annual feasibility gate; 10-session blocks violate the 20-session minimum",periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
       twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
+      eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
@@ -656,7 +676,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     },
     exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
-    audit,results,rankingByHorizon,temporalPermutationPreflight,temporalBlockPermutation,
+    audit,results,rankingByHorizon,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",
       "Historical price adjustment and corporate-action basis are not certified.",
@@ -666,6 +686,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       "Training-based factor rankings are discovery diagnostics and are not multiple-testing corrected; the primary holdout two-way bootstrap family uses Benjamini-Hochberg FDR, but no independent second holdout is available.",
       "Ticker-cluster bootstrap is not date-clustered and does not fully remove common-market or serial dependence.",
       "Event quarantines are sensitivity controls, not official corporate-action adjustments.",
+      "The event-quarantined two-way bootstrap is a separate robustness family on a changed sample; it cannot replace the primary holdout inference or establish event causality.",
       "A positive factor spread does not authorize a BUY decision or establish a profitable strategy."
     ]
   };
