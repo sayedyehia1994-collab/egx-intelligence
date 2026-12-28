@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const PRIMARY_SOURCES = new Set(["egx_official", "fra_official", "mcdr_official", "issuer_ir"]);
-const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 
 export function verifySourceDocument({ bytes, expectedSha256, sourceId, sourceUrl, publicationAt, retrievedAt }) {
   const errors = [];
