@@ -308,7 +308,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   const freshnessByCost=CORE20_FRESHNESS_GATES.map(gate=>{
    const isFresh=signal=>core20LookbackFresh(signal,gate);
    const freshSignals=baselineSignals.filter(isFresh);
-   const freshExcludeExtreme=listingStatus.variants.excludeExtreme.filter(isFresh);
+   const freshExcludeExtreme=listingStatus.variants.excludeStaleAndExtreme.filter(isFresh);
    const freshExcludeEventWindows=quarantine.kept.filter(isFresh);
    const extremeAndEventQuarantined=excludeResearchQuarantine(
     listingStatus.variants.excludeStaleAndExtreme,eventWindowEvents).kept.filter(isFresh);
