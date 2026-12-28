@@ -35,7 +35,11 @@ const expectedWindows = [
   "POUL-five-subsidiary-merger-share-issuance-2026-09-27-study-window",
   "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19-study-window",
   "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17-study-window",
-  "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21-study-window"
+  "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21-study-window",
+  "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03-study-window",
+  "MILS-CEO-resignation-and-interim-appointment-2026-12-03-study-window",
+  "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21-study-window",
+  "GPIM-EGM-failed-quorum-2026-12-21-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -79,5 +83,9 @@ assert.ok(events.some(event => event.ticker === "ATLC" && event.eventType === "m
 assert.ok(events.some(event => event.ticker === "RMDA" && event.eventType === "acquisition_announcement"));
 assert.ok(events.some(event => event.ticker === "ETRS" && event.eventType === "acquisition_completion_announcement"));
 assert.ok(events.some(event => event.ticker === "DGTZ" && event.classification === "inactive_market_mandatory_delisting_process"));
+assert.ok(events.some(event => event.ticker === "TMGH" && event.eventType === "strategic_partnership_announcement"));
+assert.ok(events.some(event => event.ticker === "MILS" && event.eventType === "chief_executive_resignation"));
+assert.ok(events.some(event => event.ticker === "ORHD" && event.eventType === "subsidiary_financing_agreement"));
+assert.ok(events.some(event => event.ticker === "GPIM" && event.eventType === "extraordinary_general_meeting_failed_quorum"));
 
 console.log("Issuer event exclusion registry contract PASS.");
