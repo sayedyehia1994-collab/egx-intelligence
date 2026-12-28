@@ -4,6 +4,7 @@ const d = JSON.parse(await readFile("data/reference/egx-stamp-duty-execution-cos
 assert.equal(d.schemaVersion, 1);
 assert.equal(d.asOf, "2026-12-28");
 assert.equal(d.legalBasis.law, "153/2026");
+assert.ok(d.legalBasis.sourceUrl.includes("drybt_aldmght_alsadr"), "must retain the exact official Ministry of Finance PDF URL");
 assert.equal(d.legalBasis.published, "2026-07-28");
 assert.equal(d.effectiveFrom, "2026-07-29");
 assert.equal(d.stampDuty.ordinary.buyerBps, 5);
