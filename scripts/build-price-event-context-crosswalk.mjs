@@ -148,10 +148,10 @@ export function buildPriceEventContextCrosswalk(
     sortMatches(matches);
     sortMatches(regimeQuarantineOverlaps);
     const hasContext = matches.length > 0;
-    const hasPersistentQuarantine = regimeQuarantineOverlaps.length > 0;
+    const hasHardRegimeQuarantine = regimeQuarantineOverlaps.length > 0;
     if (hasContext) totals.transitionsWithContext++;
-    if (hasPersistentQuarantine) totals.transitionsWithHardRegimeQuarantine++;
-    if (hasContext || hasPersistentQuarantine) totals.transitionsWithAnyRegisteredDisposition++;
+    if (hasHardRegimeQuarantine) totals.transitionsWithHardRegimeQuarantine++;
+    if (hasContext || hasHardRegimeQuarantine) totals.transitionsWithAnyRegisteredDisposition++;
     else totals.transitionsWithoutRegisteredContext++;
     totals.totalContextLinks += matches.length;
     totals.totalRegimeQuarantineLinks += regimeQuarantineOverlaps.length;
