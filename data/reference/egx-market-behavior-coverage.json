@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "policy": "Research coverage inventory; status reflects verified repository implementation, not production readiness.",
+  "families": [
+    {
+      "id": "ipo",
+      "domain": "IPO and listing lifecycle",
+      "status": "partial",
+      "requiredTests": [
+        "offer-to-debut lifecycle",
+        "post-debut liquidity and return windows"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "rights",
+      "domain": "Rights issues and cash capital increases",
+      "status": "partial",
+      "requiredTests": [
+        "parent/right ISIN lifecycle",
+        "subscription coverage and new-share listing"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "bonus",
+      "domain": "Bonus shares and stock dividends",
+      "status": "partial",
+      "requiredTests": [
+        "entitlement/ex-date/distribution",
+        "share-count and market-cap invariance"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "cash-dividends",
+      "domain": "Cash dividends and total return",
+      "status": "partial",
+      "requiredTests": [
+        "coupon/record/ex/payment date integrity",
+        "price vs total-return reconciliation"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer",
+        "MCDR"
+      ]
+    },
+    {
+      "id": "splits",
+      "domain": "Splits and nominal value changes",
+      "status": "partial",
+      "requiredTests": [
+        "ratio/par-value consistency",
+        "price/volume invariance"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "ma",
+      "domain": "Mergers and acquisitions",
+      "status": "partial",
+      "requiredTests": [
+        "announcement/approval/closing separation",
+        "share-swap dilution and failed-deal cohort"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "tender",
+      "domain": "Tender offers and control changes",
+      "status": "partial",
+      "requiredTests": [
+        "offer premium and threshold lifecycle",
+        "revisions/withdrawals and free-float change"
+      ],
+      "primarySources": [
+        "FRA",
+        "EGX"
+      ]
+    },
+    {
+      "id": "ownership",
+      "domain": "Insider and major-holder activity",
+      "status": "gap",
+      "requiredTests": [
+        "point-in-time insider ledger",
+        "ownership transaction event studies"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "earnings",
+      "domain": "Earnings and restatements",
+      "status": "partial",
+      "requiredTests": [
+        "announcement timestamp and statement vintage",
+        "restatement and audited/reviewed distinction"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "governance",
+      "domain": "Governance, board and EGM",
+      "status": "partial",
+      "requiredTests": [
+        "proposal/approval/implementation states",
+        "passed vs failed quorum outcomes"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "regimes",
+      "domain": "Trading regimes, suspension and delisting",
+      "status": "partial",
+      "requiredTests": [
+        "point-in-time segment/status master",
+        "halt/resumption and inactive-market tests"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "microstructure",
+      "domain": "Intraday auctions and order book",
+      "status": "gap",
+      "requiredTests": [
+        "opening/closing auction imbalance",
+        "spread/depth/slippage and price-limit locks"
+      ],
+      "primarySources": [
+        "EGX"
+      ]
+    },
+    {
+      "id": "short-selling",
+      "domain": "Short selling and securities lending",
+      "status": "gap",
+      "requiredTests": [
+        "pre/post 17-Dec-2026 eligible cohort",
+        "versioned 80-name eligibility and borrow data"
+      ],
+      "primarySources": [
+        "FRA",
+        "MCDR",
+        "EGX"
+      ]
+    },
+    {
+      "id": "margin-settlement",
+      "domain": "Margin, T+0 and settlement",
+      "status": "gap",
+      "requiredTests": [
+        "dated eligibility and settlement calendar",
+        "financing and forced-sale sensitivity"
+      ],
+      "primarySources": [
+        "FRA",
+        "MCDR",
+        "EGX"
+      ]
+    },
+    {
+      "id": "indices",
+      "domain": "Index membership and passive flows",
+      "status": "partial",
+      "requiredTests": [
+        "point-in-time constituents and weights",
+        "rebalance and cap-factor reconciliation"
+      ],
+      "primarySources": [
+        "EGX"
+      ]
+    },
+    {
+      "id": "breadth-sector",
+      "domain": "Market breadth and sector rotation",
+      "status": "partial",
+      "requiredTests": [
+        "advance/decline and turnover breadth",
+        "sector-relative strength and concentration"
+      ],
+      "primarySources": [
+        "EGX"
+      ]
+    },
+    {
+      "id": "debt-funds",
+      "domain": "Debt, funds, GDR and carbon instruments",
+      "status": "gap",
+      "requiredTests": [
+        "instrument-class pricing contracts",
+        "block accidental equity-engine ingestion"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "macro",
+      "domain": "FX, rates, inflation and commodities",
+      "status": "gap",
+      "requiredTests": [
+        "CBE/CAPMAS publication vintages",
+        "lagged macro regime and sector studies"
+      ],
+      "primarySources": [
+        "CBE",
+        "CAPMAS"
+      ]
+    },
+    {
+      "id": "news",
+      "domain": "Arabic/English disclosure intelligence",
+      "status": "partial",
+      "requiredTests": [
+        "source/time/amendment and entity mapping",
+        "deduplication and event extraction quality"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "vendor",
+      "domain": "Vendor basis and survivorship",
+      "status": "partial",
+      "requiredTests": [
+        "raw/adjusted cross-vendor reconciliation",
+        "delisted ticker/ISIN and stale-bar audit"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "execution",
+      "domain": "Execution realism and transaction costs",
+      "status": "gap",
+      "requiredTests": [
+        "dated fees and gross/net returns",
+        "spread/impact/partial-fill/auction simulation"
+      ],
+      "primarySources": [
+        "FRA",
+        "EGX"
+      ]
+    },
+    {
+      "id": "falsification",
+      "domain": "Negative controls and falsification",
+      "status": "gap",
+      "requiredTests": [
+        "placebo/shuffled event tests",
+        "future-data and survivorship perturbations"
+      ],
+      "primarySources": [
+        "internal tests",
+        "EGX registers"
+      ]
+    }
+  ]
+}
