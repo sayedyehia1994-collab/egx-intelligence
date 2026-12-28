@@ -84,9 +84,9 @@ The strategy excursion report now separates the nominal 2% stop from observed cl
 
 
 ## Validation
-Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, `node scripts/test-technical-engine-audit.mjs`, `node scripts/test-technical-factor-lab.mjs`, and `node scripts/test-technical-parity-audit.mjs`.
+Run `node --check assets/technical-engine.js`, `node scripts/test-technical-engine.mjs`, `node scripts/test-technical-engine-audit.mjs`, `node scripts/test-technical-factor-lab.mjs`, `node scripts/test-technical-parity-audit.mjs`, `node scripts/test-factor-interaction-lab.mjs`, and `node scripts/test-multi-factor-robustness-lab.mjs`.
 
-The regression suite covers rising/flat hand-checkable fixtures, warm-up, invalid dates/OHLCV, duplicate/out-of-order sessions, zero-volume behavior, calendar-gap warnings, prefix invariance, full-history audit admission and multi-horizon factor partitions/event sensitivity/ticker-cluster bootstrap.
+The regression suite covers rising/flat hand-checkable fixtures, warm-up, invalid dates/OHLCV, duplicate/out-of-order sessions, zero-volume behavior, calendar-gap warnings, prefix invariance, full-history audit admission, multi-horizon factor partitions/event sensitivity/two-way bootstrap, cross-horizon stability denominators, factor-interaction calendar-freshness gates, multi-factor freshness sensitivities and fresh-only SMA200 regime breakdowns.
 
 
 ## Market-data quality audit: invalid-bar evidence
