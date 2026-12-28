@@ -47,7 +47,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
       if(intradayRangePct>=minIntradayRangePct)flags.push("extreme_intraday_range");
       if(!flags.length)continue;
       const action=(registeredByTicker.get(ticker)||[]).find(x=>{
-        const effective=x.terms?.listingAndTradingEffectiveDate||x.terms?.priceAdjustmentDate||x.terms?.exDividendDate||x.terms?.recordDate;
+        const effective=x.terms?.listingAndTradingEffectiveDate||x.terms?.splitEffectiveDate||x.terms?.priceAdjustmentDate||x.terms?.exDividendDate||x.terms?.recordDate;
         return effective===b.date;
       });
       const vendorParityStatus=action?.vendorParityDiagnostic?.status||null;
@@ -59,7 +59,7 @@ export function buildPriceDiscontinuityAudit(index,documents,{
         calendarGapDays:Math.round((Date.parse(b.date)-Date.parse(a.date))/86400000),
         flags,
         corporateActionStatus:action?(vendorParityStatus==="strong_historical_price_basis_match_research_only"?"registered_event_price_basis_reconciled_research_only":"registered_primary_event_adjustment_pending"):"unverified",
-        corporateActionEvidence:action?{eventId:action.id,type:action.type,effectiveDate:action.terms?.listingAndTradingEffectiveDate||action.terms?.priceAdjustmentDate||action.terms?.exDividendDate||action.terms?.recordDate,adjustmentStatus:action.adjustmentStatus,primaryEvidenceUrl:action.primaryEvidenceUrl||null,issuerReleaseUrl:action.issuerReleaseUrl||null,vendorParityStatus}:null,
+        corporateActionEvidence:action?{eventId:action.id,type:action.type,effectiveDate:action.terms?.listingAndTradingEffectiveDate||action.terms?.splitEffectiveDate||action.terms?.priceAdjustmentDate||action.terms?.exDividendDate||action.terms?.recordDate,adjustmentStatus:action.adjustmentStatus,primaryEvidenceUrl:action.primaryEvidenceUrl||null,issuerReleaseUrl:action.issuerReleaseUrl||null,vendorParityStatus}:null,
         disposition:action&&vendorParityStatus==="strong_historical_price_basis_match_research_only"?"quarantine_from_validated_performance_until_volume_and_vendor_methodology_review":"quarantine_from_validated_performance_until_primary_source_reconciliation",
         note:action?"Registered corporate-action evidence is linked; price-basis diagnostic does not authorize adjustment or performance inclusion.":"Flag only: this record does not establish a split, dividend, capital increase, bad print, or invalid market move."
       };
