@@ -57,6 +57,41 @@ assert.equal(grossApproved.horizonForecasts[0].status,"validated");
 assert.equal(grossApproved.horizonForecasts[0].grossExpectancyPct,0.5);
 assert.equal(grossApproved.tradable,true,"positive validated gross expectancy plus all other gates should pass");
 
+const qualifiedNearThresholdRows = [
+ {ticker:"TEST",name:"Test",price:100,turnover:9000000,relvol:1.5,sma20:99,sma50:98,sma200:99.5,rsi:60,adx:25},
+ {ticker:"HIGH1",price:100,turnover:10000000,relvol:1,sma20:100,sma50:100,sma200:100,rsi:45,adx:10},
+ {ticker:"HIGH2",price:100,turnover:11000000,relvol:1,sma20:100,sma50:100,sma200:100,rsi:45,adx:10}
+];
+const qualifiedNearThresholdSignals = {tickers:{
+ TEST:{ik:{s:"up",pos:"above"}},
+ HIGH1:{},HIGH2:{}
+}};
+const qualifiedNearThresholdLevels = {tickers:{TEST:{asof:"2026-12-24"}}};
+const [qualifiedBaseline] = globalThis.EGXDecisionEngine.evaluate(
+ qualifiedNearThresholdRows,qualifiedNearThresholdSignals,qualifiedNearThresholdLevels,status,
+ verifiedMaster,grossForecast,cleanQuality
+);
+assert.equal(qualifiedBaseline.score,66,"the clean setup must sit below the 70-point trade threshold");
+assert.equal(qualifiedBaseline.evidence,100);
+assert.equal(qualifiedBaseline.risks.length,0);
+assert.equal(qualifiedBaseline.dataQualityEligible,true);
+assert.equal(qualifiedBaseline.identityVerified,true);
+assert.equal(qualifiedBaseline.horizonForecasts[0].status,"validated");
+assert.equal(qualifiedBaseline.tradable,false,"a qualified 66-point setup must remain blocked below threshold");
+const injectedShortSellingSignals = {tickers:{
+ ...qualifiedNearThresholdSignals.tickers,
+ TEST:{...qualifiedNearThresholdSignals.tickers.TEST,shortSelling:{eligible:true,signal:"short"},positionDirection:"short"}
+}};
+const [qualifiedWithShortNoise] = globalThis.EGXDecisionEngine.evaluate(
+ qualifiedNearThresholdRows,injectedShortSellingSignals,qualifiedNearThresholdLevels,status,
+ verifiedMaster,grossForecast,cleanQuality
+);
+assert.equal(qualifiedWithShortNoise.score,qualifiedBaseline.score,
+ "short-selling metadata must not add points to an otherwise qualified setup");
+assert.equal(qualifiedWithShortNoise.tradable,qualifiedBaseline.tradable,
+ "short-selling metadata must not turn a blocked setup into an eligible trade");
+assert.equal(Object.hasOwn(qualifiedWithShortNoise,"shortSignal"),false);
+
 // A net-only legacy field must not silently satisfy the explicitly gross-return gate.
 const netOnlyForecast = {TEST:{swing:{status:"validated",netExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
 const [netOnlyBlocked] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,netOnlyForecast,cleanQuality);
