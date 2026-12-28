@@ -59,22 +59,38 @@ export function buildCapitalIncreasePriceBasisAudit(index,documents,screener,reg
     }]));
     const thresholds={sma20:0.05,sma50:0.05,sma200:0.05,rsi14:0.1,adx14:1,relativeVolume30:0.05};
     const core=["sma50","sma200","rsi14"];
-    const strong=core.every(k=>metricErrors[k].adjustedAbsError!==null&&metricErrors[k].adjustedAbsError<=thresholds[k]);
+    const priceSensitiveKeys=["sma50","sma200"];
+    const priceSensitiveImprovements=Object.fromEntries(priceSensitiveKeys.map(k=>[k,
+      metricErrors[k].rawAbsError===null||metricErrors[k].adjustedAbsError===null?null:
+        round(metricErrors[k].rawAbsError-metricErrors[k].adjustedAbsError)
+    ]));
+    const meaningfulPriceImprovement=priceSensitiveKeys.some(k=>
+      priceSensitiveImprovements[k]!==null&&priceSensitiveImprovements[k]>thresholds[k]);
+    const primaryEvidenceAvailable=Boolean(event.primaryEvidenceUrl||event.issuerReleaseUrl);
+    const coreMetricsMatch=core.every(k=>metricErrors[k].adjustedAbsError!==null&&metricErrors[k].adjustedAbsError<=thresholds[k]);
+    const strong=coreMetricsMatch&&meaningfulPriceImprovement&&primaryEvidenceAvailable;
+    const diagnosticStatus=strong?"strong_historical_price_basis_match_research_only":
+      !primaryEvidenceAvailable?"secondary_source_context_only_not_price_basis_verified":"partial_or_unconfirmed_match";
     diagnostics.push({
       eventId:event.id,ticker,company:event.instrument.name,reportedDate:event.reportedDate,effectiveDate,
-      sourceEvidence:{primaryEvidenceUrl:event.primaryEvidenceUrl||null,distributionEvidenceUrl:event.distributionEvidenceUrl||null,issuerReleaseUrl:"https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/"},
+      sourceEvidence:{primaryEvidenceAvailable,primaryEvidenceUrl:event.primaryEvidenceUrl||null,primaryEvidenceQuality:event.primaryEvidenceQuality||null,
+        distributionEvidenceUrl:event.distributionEvidenceUrl||null,issuerReleaseUrl:event.issuerReleaseUrl||null,
+        eventEvidenceUrl:event.eventEvidenceUrl||null,eventEvidenceQuality:event.eventEvidenceQuality||null},
       shareCount:{before,after,newShares:event.terms.shareIncrease||after-before,factor:round(factor,12),formula:"sharesAfter / sharesBefore"},
       session:{date:latest.date,chartClose:latest.close,sourcePrice,priceMatched:true},
       metricErrors,
+      priceBasisDiscrimination:{priceSensitiveImprovements,meaningfulPriceImprovement,primaryEvidenceAvailable,coreMetricsMatch},
       volumeSensitivity:{
         unchangedVolumeRelativeVolume30:{value:round(adjusted.relativeVolume30),absError:metricErrors.relativeVolume30.adjustedAbsError},
         preEventVolumeDividedByFactor:{value:round(inverseVolumeMetrics.relativeVolume30),absError:source.relativeVolume30===null?null:round(Math.abs(inverseVolumeMetrics.relativeVolume30-source.relativeVolume30))},
         preEventVolumeMultipliedByFactor:{value:round(directVolumeMetrics.relativeVolume30),absError:source.relativeVolume30===null?null:round(Math.abs(directVolumeMetrics.relativeVolume30-source.relativeVolume30))}
       },
-      status:strong?"strong_historical_price_basis_match_research_only":"partial_or_unconfirmed_match",
+      status:diagnosticStatus,
       adjustmentReady:false,automaticAdjustmentEnabled:false,
       limitations:[
         "Candidate factor is tested against a same-session scanner snapshot; it is not a general corporate-action formula.",
+        "A strong match requires the adjusted history to materially improve SMA50 or SMA200 versus raw history; identical raw and adjusted histories are inconclusive.",
+        "A strong match also requires primary issuer/exchange evidence; secondary event context alone cannot establish the price basis.",
         "Only OHLC prices are back-adjusted in the primary comparison; volume basis remains a separate diagnostic.",
         "ADX and relative-volume formula residuals remain and require source-method review.",
         "No raw data, historical prices, scanner values or production signals are modified."
