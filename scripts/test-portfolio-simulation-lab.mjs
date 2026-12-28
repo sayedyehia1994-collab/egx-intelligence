@@ -54,6 +54,8 @@ const lookbackQuality=auditSignalDataQuality([
 assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="strict_35d_7d_gap").freshSignals,1);
 assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="moderate_45d_10d_gap").freshSignals,1);
 assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="relaxed_60d_20d_gap").freshSignals,2);
+assert.equal(lookbackQuality.flaggedCounts.core20LookbackSpanOver45Days,1);
+assert.equal(lookbackQuality.flaggedCounts.core20LookbackGapOver10Days,1);
 
 const quarantineEvents=[
  {id:"Q1",ticker:"SUCE",from:"2026-09-08",to:"2026-12-24"},
@@ -124,6 +126,8 @@ assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.length===3));
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap").eligibleSignals<=s.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_gap").eligibleSignals));
 assert.ok(report.scenarios.every(s=>!Object.hasOwn(s.freshnessSensitivity[0].validation2023,"closedTrades")));
 assert.equal(report.dataQualityAudit.lookbackFreshness.length,3);
+assert.equal(report.dataQualityAudit.thresholds.core20LookbackGates.length,3);
+assert.ok(report.dataQualityAudit.flaggedCounts.core20LookbackGapOver10Days>0);
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit&&s.baseline.previouslyViewedDiagnostic2024to2026.concentrationAudit));
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
 assert.ok(report.listingStatusAudit&&report.listingStatusAudit.excludedSignals===0);
