@@ -4,7 +4,7 @@
 
 This module measures how a listed company's observed price and volume behave around explicitly dated issuer events, while separating the broad-market move using the EGX30 price index. It is intended to test the user's research hypothesis that company-specific events (for example, mergers, acquisitions, rights issues, tender offers, capital changes, IPOs, earnings releases and major contracts) can change a stock's behaviour independently of its chart pattern.
 
-The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It currently consumes the curated corporate-actions register. The register is not a complete census of issuer announcements, so the initial run cannot establish general event effects.
+The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It combines the corporate-actions register with a separate issuer-events register containing a small number of official EGX disclosures (acquisition announcements, acquisition-related share issuance, IPO debuts and a mandatory-delisting notice). These records are a curated sample, not a complete census of issuer announcements, so the initial run cannot establish general event effects.
 
 ## Event-date admission
 
@@ -19,7 +19,7 @@ It accepts:
 
 A rights issue without an explicit ex-right date remains unavailable even if the register contains an entitlement cutoff or subscription dates. Do not infer the market-reaction date from those fields. Add exact dates only when the underlying official disclosure supports the date semantics.
 
-For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
+For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, separate `announcementDate`, `studyDateSemantics`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. If the issuer has no verified ticker/ISIN mapping in the legacy archive, keep ticker null and report the event as unmapped rather than guessing. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
 
 ## Calculations
 
@@ -56,6 +56,7 @@ node scripts/test-issuer-event-study.mjs
 node scripts/issuer-event-study.mjs \
   --input-dir legacy-data \
   --events data/reference/corporate-actions-register.json \
+  --additional-events data/reference/issuer-events-register.json \
   --exclusions data/reference/research-exclusion-events.json \
   --benchmark legacy-data/index_series.json \
   --out /tmp/issuer-event-study.json
