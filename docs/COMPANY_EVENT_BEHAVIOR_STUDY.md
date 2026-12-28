@@ -31,7 +31,7 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 
 1. Capture the official disclosure and its original timestamp, timezone, URL, attachment, issuer ISIN, ticker mapping evidence, and exact event stage.
 2. Determine the first EGX session at which the public could trade on the information. Do not infer this from a monthly-report date or an effective date without source support.
-3. Estimate a market model on the 120 preceding stock trading sessions, excluding the 20 sessions immediately before the event. Require at least 60 aligned observations:
+3. Anchor the event clock to the EGX30 benchmark's exchange-session calendar, not to the next available ticker bar. A +5 or +20 window means exactly five or twenty benchmark sessions after the first tradable session; missing stock closes block the affected abnormal-return window rather than silently stretching it across extra days. Estimate the market model on sessions -120 to -21, require at least 60 aligned returns and at least 80% coverage of that 100-session estimation interval:
    r(i,t) = alpha(i) + beta(i) * r(EGX30,t) + epsilon(i,t).
 4. Calculate abnormal log returns and cumulative abnormal returns for [-1,+1], [-3,+3], [0,+5], and [0,+20] trading-session windows.
 5. Add a reaction-path profile: realised price return through sessions +5/+20, incremental follow-through from +5 to +20, maximum favourable/adverse excursion, post-event realised volatility, and event-day volume relative to the median of the preceding 20 sessions (when volume coverage permits).
