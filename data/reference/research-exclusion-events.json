@@ -330,6 +330,20 @@
       "source": "https://ent.news/2025/9/717.pdf#page=1",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Soft quarantine sensitivity only; not a production exclusion or a claim of event causality."
+    },
+    {
+      "id": "VALU-1H25-first-listed-earnings-release-2025-08-13-study-window",
+      "ticker": "VALU",
+      "from": "2025-07-15",
+      "to": "2025-09-11",
+      "classification": "issuer_event_study_window",
+      "eventId": "VALU-1H25-first-listed-earnings-release-2025-08-13",
+      "eventType": "earnings_release",
+      "eventDate": "2025-08-13",
+      "confidence": "parent_company_official_issuer_earnings_release",
+      "source": "https://securitization.efghermes.com/en/media/news/Valu1H25",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session window around Valu's first listed-company earnings release; soft event-path sensitivity only."
     }
   ]
 }
