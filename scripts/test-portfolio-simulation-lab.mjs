@@ -123,6 +123,18 @@ assert.equal(report.portfolioRules.maxPositions,2);
 assert.ok(report.scenarios.every(s=>s.baseline&&s.rawUnscreened&&s.baseline.validation2023&&s.baseline.previouslyViewedDiagnostic2024to2026));
 assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme&&s.excludeFlaggedEventWindows));
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.length===3));
+
+assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.every(g=>
+ g.robustnessVariants.length===4&&
+ g.robustnessVariants.some(v=>v.id==="fresh_excluding_extreme_moves")&&
+ g.robustnessVariants.some(v=>v.id==="fresh_excluding_flagged_event_windows")&&
+ g.robustnessVariants.some(v=>v.id==="fresh_excluding_extreme_and_flagged_events")
+)));
+assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.every(g=>
+ g.robustnessVariants.every(v=>v.validation2023&&v.previouslyViewedDiagnostic2024to2026&&
+ !Object.hasOwn(v.validation2023,"closedTrades"))
+)));
+
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap").eligibleSignals<=s.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_gap").eligibleSignals));
 assert.ok(report.scenarios.every(s=>!Object.hasOwn(s.freshnessSensitivity[0].validation2023,"closedTrades")));
 assert.equal(report.dataQualityAudit.lookbackFreshness.length,3);
