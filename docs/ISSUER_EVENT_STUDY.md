@@ -38,7 +38,7 @@ For IPO debuts without a prior ticker close, the engine may compare the debut cl
 
 ## Confounder handling
 
-If a same-ticker research-exclusion event or another registered issuer event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. Corporate-action records whose `adjustmentStatus` contains pending, unclassified, research-only or unverified price-basis language are also quarantined. This prevents mechanical ex-dividend/split/capital-change price discontinuities from being misread as ordinary announcement reactions. The confounder IDs and classifications are retained.
+If a same-ticker research-exclusion event (excluding the current event's own linked study-window record) or another registered issuer event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. Corporate-action records whose `adjustmentStatus` contains pending, unclassified, research-only or unverified price-basis language are also quarantined. This prevents mechanical ex-dividend/split/capital-change price discontinuities from being misread as ordinary announcement reactions. The confounder IDs and classifications are retained.
 
 ## Statistical and production boundaries
 
