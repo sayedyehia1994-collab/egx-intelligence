@@ -27,7 +27,75 @@ export function measureExcursion(bars, trade) {
   return {mfePct:(high/entry-1)*100,maePct:(low/entry-1)*100,excursionBars:window.length};
 }
 
-function summarize(trades) {
+export function isSameBarTargetStopAmbiguous(exitBar,trade,targetPct,stopPct=2) {
+  if(trade?.outcome!=="stop")return false;
+  const entry=Number(trade.entryPrice),high=Number(exitBar?.high),low=Number(exitBar?.low);
+  if(!(entry>0)||!Number.isFinite(high)||!Number.isFinite(low))return false;
+  return low<=entry*(1-stopPct/100)&&high>=entry*(1+targetPct/100);
+}
+
+export function summarizeStopExecution(trades,stopPct=2) {
+  const stops=trades.filter(t=>t.outcome==="stop"&&Number.isFinite(t.priceReturnPct));
+  const overshoots=stops.map(t=>Math.max(0,-stopPct-t.priceReturnPct));
+  const through=stops.filter(t=>t.priceReturnPct < -stopPct-1e-9);
+  const ambiguous=stops.filter(t=>t.sameBarTargetStopAmbiguous===true);
+  return {
+    nominalStopPct:stopPct,
+    stopTradeCount:stops.length,
+    sameBarTargetStopAmbiguityCount:ambiguous.length,
+    sameBarTargetStopAmbiguityRatePct:stops.length?Number((100*ambiguous.length/stops.length).toFixed(4)):null,
+    closeThroughStopCount:through.length,
+    closeThroughStopRatePct:stops.length?Number((100*through.length/stops.length).toFixed(4)):null,
+    averageStopExitReturnPct:stops.length?Number(mean(stops.map(t=>t.priceReturnPct)).toFixed(4)):null,
+    averageOvershootPct:stops.length?Number(mean(overshoots).toFixed(4)):null,
+    medianOvershootPct:stops.length?Number(median(overshoots).toFixed(4)):null,
+    overshootP90Pct:stops.length?Number(percentile(overshoots,.9).toFixed(4)):null,
+    maximumOvershootPct:stops.length?Number(Math.max(...overshoots).toFixed(4)):null,
+    interpretation:"For next_close simulation, excess loss below the nominal stop is caused by a close below the stop threshold in the available OHLC path; the legacy open field is not used, so this is not a verified overnight gap fill or executable slippage estimate."
+  };
+}
+
+export function summarizeSameBarResolution(trades) {
+  const valid=trades.filter(t=>Number.isFinite(t.priceReturnPct));
+  const ambiguous=valid.filter(t=>t.outcome==="stop"&&t.sameBarTargetStopAmbiguous===true);
+  const targetFirstReturns=valid.map(t=>t.outcome==="stop"&&t.sameBarTargetStopAmbiguous===true?Number(t.targetPct):t.priceReturnPct);
+  const metrics=returns=>{
+    const wins=returns.filter(x=>x>0),losses=returns.filter(x=>x<0);
+    const grossWins=wins.reduce((s,x)=>s+x,0),grossLoss=-losses.reduce((s,x)=>s+x,0);
+    return {
+      sampleSize:returns.length,
+      averageReturnPct:returns.length?Number(mean(returns).toFixed(4)):null,
+      positiveReturnRatePct:returns.length?Number((100*wins.length/returns.length).toFixed(4)):null,
+      profitFactor:grossLoss?Number((grossWins/grossLoss).toFixed(4)):null
+    };
+  };
+  const stopFirst=metrics(valid.map(t=>t.priceReturnPct));
+  const targetFirstUpperBound=metrics(targetFirstReturns);
+  return {
+    ambiguousStopTradeCount:ambiguous.length,
+    ambiguousStopTradeRatePct:valid.filter(t=>t.outcome==="stop").length?Number((100*ambiguous.length/valid.filter(t=>t.outcome==="stop").length).toFixed(4)):null,
+    stopFirst,
+    targetFirstUpperBound,
+    averageReturnDeltaPct:stopFirst.averageReturnPct===null||targetFirstUpperBound.averageReturnPct===null?null:Number((targetFirstUpperBound.averageReturnPct-stopFirst.averageReturnPct).toFixed(4)),
+    interpretation:"Target-first is an optimistic OHLC ordering sensitivity: each ambiguous stop is hypothetically filled at its target price. It is not an observed path, executable fill, forecast, or alternative engine result; stop-first remains the primary convention."
+  };
+}
+
+export function summarizeSameBarResolutionByYear(trades) {
+  const grouped=new Map();
+  for(const trade of trades) {
+    const year=Number(trade.year);
+    if(!Number.isInteger(year))continue;
+    const rows=grouped.get(year)??[];
+    rows.push(trade);
+    grouped.set(year,rows);
+  }
+  return Object.fromEntries([...grouped.entries()].sort(([a],[b])=>a-b).map(([year,rows])=>[
+    String(year),summarizeSameBarResolution(rows)
+  ]));
+}
+
+function summarize(trades,stopPct=2) {
   const mfe=trades.map(t=>t.mfePct), mae=trades.map(t=>t.maePct);
   const byOutcome={};
   for (const t of trades) (byOutcome[t.outcome]??=[]).push(t);
@@ -47,6 +115,9 @@ function summarize(trades) {
     medianMaePct:trades.length?Number(median(mae).toFixed(4)):null,
     maeP25Pct:trades.length?Number(percentile(mae,.25).toFixed(4)):null,
     maeP75Pct:trades.length?Number(percentile(mae,.75).toFixed(4)):null,
+    stopExecution:summarizeStopExecution(trades,stopPct),
+    sameBarResolutionSensitivity:summarizeSameBarResolution(trades),
+    sameBarResolutionByYear:summarizeSameBarResolutionByYear(trades),
     outcomeStats
   };
 }
@@ -69,7 +140,8 @@ export function runExcursionDiagnostics(index, docs) {
         for (const trade of result.results) {
           const excursion=measureExcursion(bars,trade);
           if (!excursion) { skipped.invalidExcursion++; continue; }
-          rows.push({...trade,...excursion,ticker,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
+          const sameBarTargetStopAmbiguous=isSameBarTargetStopAmbiguous(bars[trade.exitIndex],trade,targetPct,2);
+          rows.push({...trade,...excursion,ticker,targetPct,stopPct:2,sameBarTargetStopAmbiguous,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
         }
         tradesByKey.set(key,rows);
       }
@@ -80,9 +152,9 @@ export function runExcursionDiagnostics(index, docs) {
     const [strategy,target,horizon]=key.split("|");
     strategies[strategy]??={};
     strategies[strategy][`target_${target}_horizon_${horizon}`]={
-      all:summarize(rows),
-      development_2019_2023:summarize(rows.filter(x=>x.year>=2019&&x.year<=2023)),
-      holdout_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026))
+      all:summarize(rows,2),
+      development_2019_2023:summarize(rows.filter(x=>x.year>=2019&&x.year<=2023),2),
+      holdout_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026),2)
     };
   }
   return {
@@ -94,7 +166,8 @@ export function runExcursionDiagnostics(index, docs) {
       mfe:"maximum subsequent high relative to entry price",
       mae:"minimum subsequent low relative to entry price; negative values indicate adverse movement",
       execution:"same candidate signals, target/stop/horizon, stop-first and one-position-per-ticker rules as strategy candidate lab",
-      returnBasis:"gross price-only; no fees or slippage"
+      returnBasis:"gross price-only; no fees or slippage",
+      stopExecution:"reports close-through-stop overshoot versus the nominal 2% stop; next_close uses min(stop,close), while open is unavailable/untrusted and no executable gap fill is claimed"
     },
     dataset:{tickerCount:names.length,asof:index.asof||null,from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
     skipped,

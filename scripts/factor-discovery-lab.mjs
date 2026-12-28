@@ -23,7 +23,7 @@ function summarizeLookbackQuality(rows){
    observationsWithSpanOver60Days:spans.filter(x=>x>60).length,observationsWithInterbarGapOver5Days:gaps.filter(x=>x>5).length,
    observationsWithInterbarGapOver10Days:gaps.filter(x=>x>10).length,observationsWithInterbarGapOver20Days:gaps.filter(x=>x>20).length};
  };
- return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
+ return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma50BarWindow:summarize("sma50BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
 }
 const avg=(b,i,n,key)=>mean(b.slice(i-n+1,i+1).map(x=>x[key]));
 const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
@@ -57,7 +57,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
     turnoverProxy:c*bars[i].volume
    };
    if(!Object.values(features).every(v=>v===null||finite(v))){invalid++;continue;}
-   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
+   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma50BarWindow:measureLookbackWindow(bars,i,50,50),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
    const ret=(exit/entry-1)*100;
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }

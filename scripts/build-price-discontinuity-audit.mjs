@@ -6,10 +6,16 @@ const round=(v,n=2)=>finite(v)?Number(v.toFixed(n)):null;
 
 export function buildPriceDiscontinuityAudit(index,documents,{
   maxMissingSessions=5,minAbsoluteCloseMovePct=20,minIntradayRangePct=30
-}={}){
+}={},corporateActions={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(documents||{});
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const events=[],byTicker={},invalidSamples=[];
+  const registeredByTicker=new Map();
+  for(const action of corporateActions?.events||[]){
+    const ticker=action.instrument?.ticker;if(!ticker||action.instrument?.mappingStatus!=="verified")continue;
+    if(!registeredByTicker.has(ticker))registeredByTicker.set(ticker,[]);
+    registeredByTicker.get(ticker).push(action);
+  }
   const totals={tickers: names.length,loaded:0,missing:0,invalidBars:0,largeSessionGaps:0,extremeCloseMoves:0,extremeRanges:0};
   for(const ticker of names){
     const doc=documents[ticker];
@@ -40,15 +46,22 @@ export function buildPriceDiscontinuityAudit(index,documents,{
       if(absoluteCloseMovePct>=minAbsoluteCloseMovePct)flags.push("extreme_close_move");
       if(intradayRangePct>=minIntradayRangePct)flags.push("extreme_intraday_range");
       if(!flags.length)continue;
+      const action=(registeredByTicker.get(ticker)||[]).find(x=>{
+        const effective=x.terms?.listingAndTradingEffectiveDate||x.terms?.splitEffectiveDate||x.terms?.priceAdjustmentDate||x.terms?.exDividendDate||x.terms?.recordDate;
+        return effective===b.date;
+      });
+      const vendorParityStatus=action?.vendorParityDiagnostic?.status||null;
       const event={
         id:`${ticker}:${a.date}:${b.date}`,ticker,previousDate:a.date,date:b.date,
         previousClose:a.close,high:b.high,low:b.low,close:b.close,volume:b.volume,
         closeMovePct:round(closeMovePct),absoluteCloseMovePct:round(absoluteCloseMovePct),
         intradayRangePct:round(intradayRangePct),missingSessions,
         calendarGapDays:Math.round((Date.parse(b.date)-Date.parse(a.date))/86400000),
-        flags,corporateActionStatus:"unverified",
-        disposition:"quarantine_from_validated_performance_until_primary_source_reconciliation",
-        note:"Flag only: this record does not establish a split, dividend, capital increase, bad print, or invalid market move."
+        flags,
+        corporateActionStatus:action?(vendorParityStatus==="strong_historical_price_basis_match_research_only"?"registered_event_price_basis_reconciled_research_only":"registered_primary_event_adjustment_pending"):"unverified",
+        corporateActionEvidence:action?{eventId:action.id,type:action.type,effectiveDate:action.terms?.listingAndTradingEffectiveDate||action.terms?.splitEffectiveDate||action.terms?.priceAdjustmentDate||action.terms?.exDividendDate||action.terms?.recordDate,adjustmentStatus:action.adjustmentStatus,primaryEvidenceUrl:action.primaryEvidenceUrl||null,issuerReleaseUrl:action.issuerReleaseUrl||null,vendorParityStatus}:null,
+        disposition:action&&vendorParityStatus==="strong_historical_price_basis_match_research_only"?"quarantine_from_validated_performance_until_volume_and_vendor_methodology_review":"quarantine_from_validated_performance_until_primary_source_reconciliation",
+        note:action?"Registered corporate-action evidence is linked; price-basis diagnostic does not authorize adjustment or performance inclusion.":"Flag only: this record does not establish a split, dividend, capital increase, bad print, or invalid market move."
       };
       tickerEvents.push(event);events.push(event);
       if(missingSessions>maxMissingSessions)totals.largeSessionGaps++;
@@ -83,7 +96,9 @@ async function main(){
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const out=resolve(value("--out","/tmp/price-discontinuity-audit.json"));
+  const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));
   const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
+  const corporateActions=JSON.parse(await readFile(registerPath,"utf8"));
   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});
   const documents={};
   for(let start=0;start<names.length;start+=20){
@@ -93,7 +108,7 @@ async function main(){
     }));
     for(const [ticker,doc] of batch)documents[ticker]=doc;
   }
-  const report=buildPriceDiscontinuityAudit(index,documents);
+  const report=buildPriceDiscontinuityAudit(index,documents,{},corporateActions);
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,asof:report.asof,totals:report.totals,policy:report.policy},null,2));
