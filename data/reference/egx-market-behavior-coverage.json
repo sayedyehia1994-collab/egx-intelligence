@@ -231,10 +231,11 @@
     {
       "id": "macro",
       "domain": "FX, rates, inflation and commodities",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
         "CBE/CAPMAS publication vintages",
-        "lagged macro regime and sector studies"
+        "lagged macro regime and sector studies",
+        "source-timestamped CBE MPC decision event series; CPI/FX vintages remain separate missing inputs"
       ],
       "primarySources": [
         "CBE",
