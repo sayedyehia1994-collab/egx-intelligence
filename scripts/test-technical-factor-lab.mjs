@@ -68,7 +68,7 @@ assert.equal(tailCluster.available,true);
 assert.equal(tailCluster.clusters,4);
 assert.equal(tailCluster.lowTailClusters,2);
 assert.equal(tailCluster.highTailClusters,2);
-const tailTwoWay=twoWayBlockBootstrap(tailIndices,tailFeatures,tailReturns,tailCuts,tailTickers,tailSessions,{replicates:500,minTickers:4,minBlocks:2,holdoutStartIndex:0,seed:77});
+const tailTwoWay=twoWayBlockBootstrap(tailIndices,tailFeatures,tailReturns,tailCuts,tailTickers,tailSessions,{blockLength:1,replicates:500,minTickers:4,minBlocks:2,holdoutStartIndex:0,seed:77});
 assert.equal(tailTwoWay.available,true);
 assert.equal(tailTwoWay.tickerClusters,4);
 assert.equal(tailTwoWay.lowTailTickerClusters,2);
