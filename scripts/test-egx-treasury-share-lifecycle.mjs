@@ -7,7 +7,7 @@ assert.equal(d.regulatorySource.consolidatedVersionDate,"2026-08");
 assert.equal(d.regulatorySource.rules.minimumHoldingMonths,3);
 assert.equal(d.regulatorySource.rules.maximumHoldingMonths,12);
 assert.equal(d.regulatorySource.rules.maximumTreasurySharesPctOfListedShares,10);
-assert.equal(d.regulatorySource.rules.openMarket.maximumExecutionWindowDays,30);
+assert.equal(d.regulatorySource.rules.openMarket.maximumExecutionWindowCalendarMonths,1);
 assert.equal(d.regulatorySource.rules.openMarket.minimumCompletionPctForRepeatRequest,50);
 assert.equal(d.regulatorySource.rules.openMarket.repeatRequestCoolingOffMonths,3);
 assert.equal(d.regulatorySource.rules.specialDeals.maximumExecutionWindowBusinessDays,5);
