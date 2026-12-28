@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "status": "research_only_no_automatic_price_adjustment",
-  "asOf": "2026-11-30",
-  "policy": "Events are recorded from EGX monthly report disclosures. The report Date column is preserved as reported and is not assumed to be the ex-date without the underlying corporate-action circular. No price adjustment is permitted until the ISIN-to-ticker mapping, effective/ex-date, action terms and vendor history are reconciled.",
+  "asOf": "2026-12-28",
+  "policy": "Events are recorded from EGX monthly report disclosures. The report Date column is preserved as reported and is not assumed to be the ex-date without the underlying corporate-action circular. No price adjustment is permitted until the ISIN-to-ticker mapping, effective/ex-date, action terms and vendor history are reconciled. Register as-of date covers the latest included event (CIRA cash dividend disclosed 2026-12-22); the November monthly report remains the source for the November-listed actions, while later events carry their own event-level source URLs.",
   "source": {
     "name": "Egyptian Exchange Monthly Report - November 2026",
     "url": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
