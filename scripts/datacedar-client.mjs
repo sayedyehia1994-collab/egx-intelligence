@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 const BASE = "https://api.datacedar.com/v3";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -24,7 +25,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
   const snapshots=[];
   let lastRequestAt=0;
   for(const batch of chunkSymbols(unique,3)){
-    let cursor=null, pages=0, rows={}, pageMeta=[];
+    let cursor=null, pages=0, rows={}, pageMeta=[], rawPages=[];
     do {
       const params=new URLSearchParams({symbols:batch.join(","),timeframe:"1d",adjustment:"raw",order:"asc",start,end});
       if(cursor) params.set("cursor",cursor);
@@ -40,13 +41,17 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
         await wait(delay);
       }
       if(!response.ok) throw new Error("DataCedar HTTP "+response.status+" for "+batch.join(",")+" (request "+(pages+1)+")");
-      const json=validateEnvelope(await response.json(),batch);
+      const rawBody=await response.text();
+      let parsed;
+      try { parsed=JSON.parse(rawBody); } catch { throw new Error("DataCedar returned invalid JSON for "+batch.join(",")); }
+      const json=validateEnvelope(parsed,batch);
+      rawPages.push({retrievedAt:new Date().toISOString(),sha256:createHash("sha256").update(rawBody).digest("hex"),body:rawBody});
       for(const sid of batch) rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
       pageMeta.push(json.meta);
       cursor=json.pagination.next_cursor; pages++;
       if(pages>1000) throw new Error("pagination safety limit exceeded");
     } while(cursor);
-    snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},pageMeta,barsBySymbol:rows});
+    snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},pageMeta,rawPages,barsBySymbol:rows});
   }
   return {schemaVersion:"1.0.0",source:"datacedar_free",adjustmentBasis:"unadjusted",retrievedAt:new Date().toISOString(),requested:{start,end,symbolCount:unique.length,batchSize:3},batches:snapshots};
 }
