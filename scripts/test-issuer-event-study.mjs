@@ -206,6 +206,7 @@ assert.ok(Number.isFinite(clean.postToPreVolatilityRatio));
 const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
 assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
+assert.equal(missingDate.eventTerms.subscriptionEndDate, dates[42]);
 const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
 assert.equal(debutWithoutBaseline.status, "reference_price_only_quarantined");
 assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
