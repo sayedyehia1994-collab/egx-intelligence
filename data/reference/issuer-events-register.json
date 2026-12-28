@@ -162,6 +162,28 @@
         "freeFloatPct": 99.9974
       },
       "notes": "EGX confirms commencement of trading on the main market after transition from the SMEs market and completion of a capital increase. The legacy archive currently has no FCMI history."
+    },
+    {
+      "id": "BONY-cash-capital-increase-listing-2025-11-17",
+      "issuerName": "Bonyan for Development and Trade",
+      "ticker": "BONY",
+      "type": "cash_capital_increase_subscription",
+      "announcementDate": "2025-11-13",
+      "announcementTiming": "during_session",
+      "studyDate": "2025-11-17",
+      "studyDateSemantics": "first_exchange_session_with_new_capital_increase_shares_added",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/279036",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation",
+      "eventTerms": {
+        "capitalBeforeEgp": 1654000000,
+        "capitalAfterEgp": 1704403226,
+        "newShares": 50403226,
+        "subscriptionPriceEgp": 4.96,
+        "listingDate": "2025-11-17",
+        "participation": "restricted to shareholders who sold shares in the offering and elected to participate"
+      },
+      "notes": "EGX disclosure published 2025-11-13 at 10:27 AM reports approval of a cash capital increase; new shares were added from the beginning of the 2025-11-17 session. Price/share-count basis must be reconciled before interpreting raw price returns."
     }
   ]
 }
