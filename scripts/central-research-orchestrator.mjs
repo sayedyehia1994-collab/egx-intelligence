@@ -10,8 +10,11 @@ export const REQUIRED_ARTIFACTS = [
   ["corporateActions", "corporate-actions-audit", "/tmp/egx-corporate-actions-audit.json"],
   ["corporateActionPriceWindows", "corporate-action-price-windows", "/tmp/corporate-action-price-windows.json"],
   ["priceDiscontinuity", "price-discontinuity-audit", "/tmp/price-discontinuity-audit.json"],
+  ["priceEventContextCrosswalk", "price-event-context-crosswalk", "/tmp/price-event-context-crosswalk.json"],
+  ["capitalIncreasePriceBasis", "capital-increase-price-basis", "/tmp/egx-capital-increase-price-basis-audit.json"],
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
+  ["factorInteractions", "factor-interaction", "/tmp/egx-factor-interactions.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
@@ -32,7 +35,8 @@ function summarizeArtifact(id, label, path, report) {
     audit: pick(report.audit, ["expectedTickers", "loadedTickers", "missingFiles", "invalidBars", "invalidIndices", "shortHistory", "usableTickers", "totalValidBars"]),
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
-      "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
+      "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions", "pairs", "freshnessSensitivity", "validationResearchRanking",
+      "totals", "policy", "events", "unmatchedPriority", "protocol", "priceBasisDiscrimination",
       "limitations", "decision"
     ].includes(key))
   };
@@ -126,6 +130,27 @@ function summarizeArtifact(id, label, path, report) {
         "corporateActionStatus", "disposition"
       ]));
   }
+  if (id === "priceEventContextCrosswalk") {
+    summary.eventCount = Array.isArray(report.events) ? report.events.length : 0;
+    summary.unmatchedPriorityCount = Array.isArray(report.unmatchedPriority) ? report.unmatchedPriority.length : 0;
+    summary.unmatchedPriority = (report.unmatchedPriority ?? []).slice(0, 10).map(event => pick(event, [
+      "id", "ticker", "previousDate", "date", "absoluteCloseMovePct", "missingSessions", "flags"
+    ]));
+    summary.contextTotals = report.totals ?? {};
+    summary.contextPolicy = pick(report.policy, [
+      "noAutomaticPriceAdjustment", "noPerformanceAdmission", "hardRegimeQuarantineIsNotEventContext",
+      "eventMatchDoesNotProvePriceCause", "eventWindowDoesNotProveCorporateAction",
+      "unmatchedTransitionsRemainQuarantined"
+    ]);
+  }
+  if (id === "capitalIncreasePriceBasis") {
+    summary.eventCount = Array.isArray(report.events) ? report.events.length : 0;
+    summary.events = (report.events ?? []).map(event => ({
+      ...pick(event, ["eventId", "ticker", "company", "reportedDate", "effectiveDate", "status", "adjustmentReady", "automaticAdjustmentEnabled"]),
+      priceBasisDiscrimination: event.priceBasisDiscrimination ?? null,
+      sourceEvidence: event.sourceEvidence ?? null
+    }));
+  }
   if (Array.isArray(report.diagnostics) && id === "technicalParity") {
     summary.diagnosticCounts = report.diagnostics.reduce((counts, item) => {
       counts[item.status] = (counts[item.status] ?? 0) + 1;
@@ -136,7 +161,42 @@ function summarizeArtifact(id, label, path, report) {
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
+  if (report.validationResearchRanking !== undefined) summary.validationResearchRanking = report.validationResearchRanking;
   if (report.ranking !== undefined) summary.ranking = report.ranking;
+  if (id === "factorInteractions" && Array.isArray(report.pairs)) {
+    summary.pairs = report.pairs.map(pair => ({
+      factors: pair.factors,
+      validationEligible: pair.validationEligible,
+      validationSpreadForResearchOnly: pair.validationSpreadForResearchOnly,
+      validation: {
+        highHigh: pick(pair.validation?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        lowLow: pick(pair.validation?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"])
+      },
+      previouslyViewedHoldoutDiagnostic: {
+        highHigh: pick(pair.previouslyViewedHoldoutDiagnostic?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        lowLow: pick(pair.previouslyViewedHoldoutDiagnostic?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+        highHighMinusLowLowAvgPct: pair.previouslyViewedHoldoutDiagnostic?.highHighMinusLowLowAvgPct ?? null
+      }
+    }));
+    summary.freshnessSensitivity = (report.freshnessSensitivity ?? []).map(item => ({
+      gate: item.gate,
+      sampleCounts: item.sampleCounts,
+      pairs: (item.pairs ?? []).map(pair => ({
+        factors: pair.factors,
+        validationEligible: pair.validationEligible,
+        validationSpreadForResearchOnly: pair.validationSpreadForResearchOnly,
+        validation: {
+          highHigh: pick(pair.validation?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          lowLow: pick(pair.validation?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"])
+        },
+        previouslyViewedHoldoutDiagnostic: {
+          highHigh: pick(pair.previouslyViewedHoldoutDiagnostic?.highHigh, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          lowLow: pick(pair.previouslyViewedHoldoutDiagnostic?.lowLow, ["n", "avgReturnPct", "positiveRatePct", "hit3RatePct"]),
+          highHighMinusLowLowAvgPct: pair.previouslyViewedHoldoutDiagnostic?.highHighMinusLowLowAvgPct ?? null
+        }
+      }))
+    }));
+  }
   if (report.strategies !== undefined) summary.strategies = report.strategies;
   if (report.scenarios !== undefined) {
     summary.scenarios = report.scenarios.map(scenario => ({
@@ -183,7 +243,7 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
   const corporateActions = reports.corporateActions;
   if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
-    qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");
+    qualityWarnings.push("The corporate-action register has zero adjustment-ready events; all registered corporate-action windows remain research-only and are not performance-admissible until primary-source and vendor-series reconciliation. Automatic price adjustment remains disabled.");
   }
   const parity = reports.technicalParity;
   if (parity && (parity.totals?.priceMatched ?? 0) === 0) {
@@ -196,6 +256,15 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   const issuerEvents = reports.issuerEventStudy;
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
     qualityWarnings.push("Issuer-event aggregates exclude confounded windows and remain descriptive; quarantined event counts are surfaced separately.");
+  }
+  const eventCrosswalk = reports.priceEventContextCrosswalk;
+  if (eventCrosswalk && (eventCrosswalk.totals?.transitionsWithoutRegisteredDisposition ?? 0) > 0) {
+    qualityWarnings.push(`${eventCrosswalk.totals.transitionsWithoutRegisteredDisposition} flagged price transitions have neither registered event context nor a hard-regime quarantine; they remain unexplained and are not performance-admissible.`);
+  }
+  const capitalBasis = reports.capitalIncreasePriceBasis;
+  if (capitalBasis && Array.isArray(capitalBasis.events) &&
+      capitalBasis.events.some(event => event.adjustmentReady !== true || event.automaticAdjustmentEnabled !== true)) {
+    qualityWarnings.push("Capital-increase price-basis diagnostics remain research-only; secondary evidence or non-discriminating histories do not authorize price adjustment.");
   }
   return {
     schemaVersion: 1,

@@ -195,7 +195,7 @@ jobs:
           path: /tmp/egx-capital-increase-price-basis-audit.json
           if-no-files-found: error
       - name: Run full-universe strategy candidate lab
-        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
+        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
         uses: actions/upload-artifact@v4
         with:
@@ -207,7 +207,7 @@ jobs:
       - name: Test factor discovery lab
         run: node scripts/test-factor-discovery-lab.mjs
       - name: Run full-universe chronological factor discovery
-        run: node scripts/factor-discovery-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-discovery.json
+        run: node scripts/factor-discovery-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-factor-discovery.json
       - name: Upload factor discovery research report
         uses: actions/upload-artifact@v4
         with:
@@ -219,7 +219,7 @@ jobs:
       - name: Test factor interaction lab
         run: node scripts/test-factor-interaction-lab.mjs
       - name: Run full-universe factor interaction diagnostics
-        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
+        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-factor-interactions.json
       - name: Upload factor interaction research report
         uses: actions/upload-artifact@v4
         with:
@@ -231,7 +231,7 @@ jobs:
       - name: Test multi-factor robustness lab
         run: node scripts/test-multi-factor-robustness-lab.mjs
       - name: Run full-universe multi-factor robustness research
-        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --out /tmp/egx-multifactor-robustness.json
+        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-multifactor-robustness.json
       - name: Upload multi-factor robustness report
         uses: actions/upload-artifact@v4
         with:
@@ -259,7 +259,7 @@ jobs:
       - name: Test strategy excursion diagnostics
         run: node scripts/test-strategy-excursion-diagnostics.mjs
       - name: Run full-universe strategy excursion diagnostics
-        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
+        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-excursion-diagnostics.json
       - name: Upload strategy excursion diagnostics
         uses: actions/upload-artifact@v4
         with:
@@ -409,6 +409,8 @@ jobs:
           --corporateActions /tmp/egx-corporate-actions-audit.json
           --corporateActionPriceWindows /tmp/corporate-action-price-windows.json
           --priceDiscontinuity /tmp/price-discontinuity-audit.json
+          --priceEventContextCrosswalk /tmp/price-event-context-crosswalk.json
+          --capitalIncreasePriceBasis /tmp/egx-capital-increase-price-basis-audit.json
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json

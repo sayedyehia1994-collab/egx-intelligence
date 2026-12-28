@@ -45,7 +45,12 @@ function eventMap(exclusions){
   for(const event of exclusions?.events||[]){
     if(!event?.ticker||!event?.from||!event?.to)continue;
     if(!map.has(event.ticker))map.set(event.ticker,[]);
-    map.get(event.ticker).push({...event,hard:event.classification==="reported_final_delisting"});
+    const hardRegimeClassifications = new Set([
+      "reported_final_delisting",
+      "inactive_market_mandatory_delisting_process",
+      "special_trading_mechanism_review"
+    ]);
+    map.get(event.ticker).push({...event,hard:hardRegimeClassifications.has(event.classification)});
   }
   return map;
 }
@@ -460,7 +465,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     eventPath:Object.fromEntries(horizons.map(h=>[h,[]])),
     nonOverlap:Object.fromEntries(horizons.map(h=>[h,[]]))
   };
-  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
+  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackFeatureRowsMasked:0,eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
 
   for(let tickerId=0;tickerId<names.length;tickerId++){
     const ticker=names[tickerId];
@@ -499,10 +504,12 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         atr10To50:atr10[i]===null||atr50[i]===null||atr50[i]===0?null:atr10[i]/atr50[i],
         momentum20Pct:i<20?null:(bar.close/bars[i-20].close-1)*100
       };
-      const hardAtSignal=tickerEvents.some(e=>e.hard&&inRange(bar.date,e));
+      const featureStartDate=bars[Math.max(0,i-199)].date;
+      const hardLookbackAtSignal=tickerEvents.some(e=>e.hard&&overlaps(featureStartDate,bar.date,e));
+      if(hardLookbackAtSignal)audit.hardLookbackFeatureRowsMasked++;
       const year=Number(bar.date.slice(0,4));
       columns.year.push(year);columns.tickerId.push(tickerId);columns.sessionIndex.push(bar.index);
-      for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
+      for(const name of featureNames)columns.features[name].push(!hardLookbackAtSignal&&finite(feature[name])?feature[name]:NaN);
       for(const h of horizons){
         const endIndex=i+h;
         if(endIndex>=bars.length){
@@ -511,7 +518,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
           continue;
         }
         const endDate=bars[endIndex].date;
-        const hard=hardAtSignal||tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
+        const hard=hardLookbackAtSignal||tickerEvents.some(e=>e.hard&&overlaps(bar.date,endDate,e));
         const soft=tickerEvents.some(e=>!e.hard&&overlaps(bar.date,endDate,e));
         columns.returns[h].push((bars[endIndex].close/bar.close-1)*100);
         columns.exitYears[h].push(Number(endDate.slice(0,4)));
@@ -519,6 +526,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
         columns.eventPath[h].push(soft?1:0);
         columns.nonOverlap[h].push(((i-firstEligible)%(h+1))===0?1:0);
         if(hard)audit.hardExcludedPaths[String(h)]++;
+        if(hardLookbackAtSignal)audit.hardLookbackExcludedPaths[String(h)]++;
         if(soft)audit.eventQuarantinedPaths[String(h)]++;
       }
     }
@@ -692,21 +700,21 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     protocol:{
       horizonsTickerTradedBars:horizons,minimumBars:minimumBars,
       features:featureNames,
-      partitions:{development:"signal years 2019-2022; labels must end by 2022-12-31",validation:"signal year 2023; labels must end by 2023-12-31",holdout:"signal years 2024-2026; labels must end by 2026-12-31"},
-      binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
-      nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
+      periodStatus:"2024-2026 was previously inspected in project research; it is a retrospective diagnostic period, not an untouched holdout",untouchedOutOfSampleAvailable:false,partitions:{development:"signal years 2019-2022; labels must end by 2022-12-31",validation:"signal year 2023; labels must end by 2023-12-31",holdout:"legacy output key for previously viewed 2024-2026 retrospective diagnostics only; labels must end by 2026-12-31"},
+      binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and previously viewed retrospective diagnostics",
+      nonOverlap:"retrospective diagnostic sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
       temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,blockLengthSensitivity:"40-session blocks fail the 8-block annual feasibility gate; 10-session blocks violate the 20-session minimum",periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
-      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
-      eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on holdout paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
+      twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous previously viewed retrospective diagnostic session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
+      eventQuarantinedTwoWayBlockBootstrap:{method:"same two-way bootstrap on previously viewed retrospective diagnostic paths outside registered issuer-event and corporate-action windows",family:"separate from primary holdout two-way bootstrap",multipleTesting:"separate Benjamini-Hochberg FDR across available event-quarantined feature-horizon tests",role:"robustness sensitivity only"},
       crossHorizonStability:"descriptive sign/median consistency across all available horizons; not a factor ranking, selection rule or inferential test",
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
-      eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
+      eventPolicy:"reported-final-delisting, inactive-market mandatory-delisting, and special-trading-mechanism windows are hard exclusions across the 200-bar feature lookback and forward outcome path; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
-    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
-    multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
+    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>["reported_final_delisting","inactive_market_mandatory_delisting_process","special_trading_mechanism_review"].includes(e.classification)).length},
+    multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon tests in the previously viewed 2024-2026 retrospective diagnostic period",tests:tested.length,alpha:0.05},
     audit,results,rankingByHorizon,crossHorizonStability,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",

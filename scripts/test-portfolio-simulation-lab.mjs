@@ -150,6 +150,22 @@ assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
 assert.ok(report.listingStatusAudit&&report.listingStatusAudit.excludedSignals===0);
 assert.equal(report.flaggedEventWindowSensitivity.excludedSignals,0);
+
+const regimeSignal={ticker:"REGIME",entryDate:"2026-09-10",exitDate:"2026-09-12",
+ path:[{date:"2026-09-10"},{date:"2026-09-11"},{date:"2026-09-12"}]};
+const regimeFiltered=applyListingStatusExclusions(
+ {baseline:[regimeSignal],rawUnscreened:[regimeSignal]},
+ [
+  {id:"REGIME-delist",ticker:"REGIME",from:"2026-09-10",to:"2026-09-10",classification:"reported_final_delisting"},
+  {id:"REGIME-inactive",ticker:"REGIME",from:"2026-09-11",to:"2026-09-11",classification:"inactive_market_mandatory_delisting_process"},
+  {id:"REGIME-special",ticker:"REGIME",from:"2026-09-12",to:"2026-09-12",classification:"special_trading_mechanism_review"}
+ ]);
+assert.equal(regimeFiltered.events.length,3);
+assert.equal(regimeFiltered.variants.baseline.length,0);
+assert.equal(regimeFiltered.variants.rawUnscreened.length,1,
+ "rawUnscreened remains raw only for non-listing-status screens; hard-regime exclusions still govern the primary baseline");
+assert.equal(regimeFiltered.audit.excludedCount,1);
+assert.equal(regimeFiltered.audit.quarantined[0].eventIds.length,3);
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.endingEquity<=s.baseline.validation2023.startingCapital||s.baseline.validation2023.tradeCount>0));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.ok(report.limitations.some(x=>x.includes("14 calendar days")));

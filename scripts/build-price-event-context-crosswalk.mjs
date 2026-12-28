@@ -34,16 +34,26 @@ export function buildPriceEventContextCrosswalk(
   const totals = {
     priceTransitions: sourceEvents.length,
     transitionsWithContext: 0,
+    transitionsWithHardRegimeQuarantine: 0,
+    transitionsWithAnyRegisteredDisposition: 0,
     transitionsWithoutRegisteredContext: 0,
+    transitionsWithoutRegisteredDisposition: 0,
     corporateActionEffectiveDateMatches: 0,
     corporateActionSupportingDateMatches: 0,
     issuerEventDateMatches: 0,
     exclusionWindowOverlaps: 0,
-    totalContextLinks: 0
+    transientExclusionWindowOverlaps: 0,
+    persistentDelistingQuarantineOverlaps: 0,
+    inactiveMarketQuarantineOverlaps: 0,
+    specialTradingRegimeQuarantineOverlaps: 0,
+    hardRegimeQuarantineOverlaps: 0,
+    totalContextLinks: 0,
+    totalRegimeQuarantineLinks: 0
   };
 
   for (const event of sourceEvents) {
     const matches = [];
+    const regimeQuarantineOverlaps = [];
     for (const action of actionRows) {
       if (action.instrument?.mappingStatus !== "verified" || action.instrument?.ticker !== event.ticker) continue;
       for (const field of effectiveDateFields) {
@@ -61,6 +71,7 @@ export function buildPriceEventContextCrosswalk(
             primaryEvidenceAvailable: Boolean(action.primaryEvidenceUrl || action.issuerReleaseUrl),
             primaryEvidenceQuality: action.primaryEvidenceQuality || null,
             eventEvidenceQuality: action.eventEvidenceQuality || null,
+            issuerCorroborationUrl: action.issuerCorroborationUrl || null,
             evidenceUrl: action.primaryEvidenceUrl || action.eventEvidenceUrl || action.issuerReleaseUrl || null
           });
         }
@@ -104,33 +115,63 @@ export function buildPriceEventContextCrosswalk(
     for (const window of exclusionRows) {
       if (window.ticker !== event.ticker ||
           !intervalOverlaps(event.previousDate, event.date, window.from, window.to)) continue;
-      addMatch(matches, {
+      const quarantineClassifications = new Set([
+        "reported_final_delisting",
+        "inactive_market_mandatory_delisting_process",
+        "special_trading_mechanism_review"
+      ]);
+      const isRegimeQuarantine = quarantineClassifications.has(window.classification);
+      const quarantineRelation = window.classification === "reported_final_delisting"
+        ? "post_delisting_bar_interval_overlaps_persistent_otc_quarantine_not_event_context"
+        : window.classification === "inactive_market_mandatory_delisting_process"
+          ? "inactive_market_delisting_regime_overlap_not_event_context"
+          : "special_trading_mechanism_regime_overlap_not_event_context";
+      addMatch(isRegimeQuarantine ? regimeQuarantineOverlaps : matches, {
         sourceRegistry: "research_exclusion_windows",
         eventId: window.id,
         eventType: window.classification || null,
-        relation: "price_transition_interval_overlaps_registered_research_window_context_only",
+        relation: isRegimeQuarantine
+          ? quarantineRelation
+          : "price_transition_interval_overlaps_registered_research_window_context_only",
         windowFrom: window.from,
         windowTo: window.to,
+        evidenceQuality: window.sourceQuality || null,
+        primarySourceVerified: window.primarySourceVerified === true,
         evidenceUrl: window.source || window.primarySource || null
       });
     }
 
-    matches.sort((a, b) =>
-      a.sourceRegistry.localeCompare(b.sourceRegistry) ||
-      a.eventId.localeCompare(b.eventId) ||
-      a.relation.localeCompare(b.relation)
-    );
-    for (const match of matches) delete match._key;
+    const sortMatches = list => {
+      list.sort((a, b) =>
+        a.sourceRegistry.localeCompare(b.sourceRegistry) ||
+        a.eventId.localeCompare(b.eventId) ||
+        a.relation.localeCompare(b.relation)
+      );
+      for (const match of list) delete match._key;
+    };
+    sortMatches(matches);
+    sortMatches(regimeQuarantineOverlaps);
     const hasContext = matches.length > 0;
+    const hasHardRegimeQuarantine = regimeQuarantineOverlaps.length > 0;
     if (hasContext) totals.transitionsWithContext++;
     else totals.transitionsWithoutRegisteredContext++;
+    if (hasHardRegimeQuarantine) totals.transitionsWithHardRegimeQuarantine++;
+    if (hasContext || hasHardRegimeQuarantine) totals.transitionsWithAnyRegisteredDisposition++;
+    else totals.transitionsWithoutRegisteredDisposition++;
     totals.totalContextLinks += matches.length;
+    totals.totalRegimeQuarantineLinks += regimeQuarantineOverlaps.length;
     totals.corporateActionEffectiveDateMatches += matches.filter(m =>
       m.sourceRegistry === "corporate_actions" && m.relation === "effective_price_basis_date_match").length;
     totals.corporateActionSupportingDateMatches += matches.filter(m =>
       m.sourceRegistry === "corporate_actions" && m.relation === "supporting_corporate_action_date_match_not_price_effective_date").length;
     totals.issuerEventDateMatches += matches.filter(m => m.sourceRegistry === "issuer_events").length;
-    totals.exclusionWindowOverlaps += matches.filter(m => m.sourceRegistry === "research_exclusion_windows").length;
+    totals.exclusionWindowOverlaps += matches.filter(m => m.sourceRegistry === "research_exclusion_windows").length +
+      regimeQuarantineOverlaps.length;
+    totals.transientExclusionWindowOverlaps += matches.filter(m => m.sourceRegistry === "research_exclusion_windows").length;
+    totals.persistentDelistingQuarantineOverlaps += regimeQuarantineOverlaps.filter(m => m.eventType === "reported_final_delisting").length;
+    totals.inactiveMarketQuarantineOverlaps += regimeQuarantineOverlaps.filter(m => m.eventType === "inactive_market_mandatory_delisting_process").length;
+    totals.specialTradingRegimeQuarantineOverlaps += regimeQuarantineOverlaps.filter(m => m.eventType === "special_trading_mechanism_review").length;
+    totals.hardRegimeQuarantineOverlaps += regimeQuarantineOverlaps.length;
 
     rows.push({
       id: event.id,
@@ -144,7 +185,9 @@ export function buildPriceEventContextCrosswalk(
       corporateActionStatus: event.corporateActionStatus || "unverified",
       disposition: event.disposition || "quarantine_from_validated_performance_until_primary_source_reconciliation",
       contextMatchCount: matches.length,
-      contextMatches: matches
+      contextMatches: matches,
+      regimeQuarantineOverlapCount: regimeQuarantineOverlaps.length,
+      regimeQuarantineOverlaps
     });
   }
 
@@ -153,7 +196,7 @@ export function buildPriceEventContextCrosswalk(
     (b.missingSessions || 0) - (a.missingSessions || 0) ||
     a.ticker.localeCompare(b.ticker)
   );
-  const unmatchedPriority = rows.filter(row => row.contextMatchCount === 0).slice(0, 100);
+  const unmatchedPriority = rows.filter(row => row.contextMatchCount === 0 && row.regimeQuarantineOverlapCount === 0).slice(0, 100);
   return {
     schemaVersion: 1,
     status: "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence",
@@ -168,6 +211,7 @@ export function buildPriceEventContextCrosswalk(
       contextOnly: true,
       eventMatchDoesNotProvePriceCause: true,
       eventWindowDoesNotProveCorporateAction: true,
+      hardRegimeQuarantineIsNotEventContext: true,
       noAutomaticPriceAdjustment: true,
       noPerformanceAdmission: true,
       unmatchedTransitionsRemainQuarantined: true

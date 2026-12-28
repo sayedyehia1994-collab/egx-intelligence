@@ -305,6 +305,118 @@
         "note": "The EGX-reproduced notice specifies an EGP 45.61 opening reference price for the first resumed session. The legacy archive transition shows a 493.60% close-to-close jump across a 109-session gap; this supports a structural price-basis break, not an adjustment ratio or validated return."
       },
       "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
+    },
+    {
+      "id": "EGX-2021-ASPI-horizontal-demerger-capital-reduction",
+      "type": "demerger",
+      "instrument": {
+        "ticker": "ASPI",
+        "name": "Aspire Capital Holding for Financial Investments",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change",
+        "isin": "EGS691L1C018",
+        "mappingEvidenceQuality": "secondary_exchange_profile_cross_checked_with_EGX_attributed_listing_notice",
+        "mappingCrossCheckUrl": "https://www.sigma-capital.com/main/news_page_exact?newsId=45997712&newsType=EGX"
+      },
+      "reportedDate": "2021-10-10",
+      "terms": {
+        "priceAdjustmentDate": "2021-10-11",
+        "adjustedDataRegistrationDate": "2021-10-11",
+        "issuedCapitalBeforeEgp": 5274025800,
+        "issuedCapitalAfterEgp": 210960000,
+        "nominalValueBeforeEgp": 5,
+        "nominalValueAfterEgp": 0.2,
+        "demergerType": "horizontal_demerger",
+        "resultingCompanies": [
+          "Pioneers Properties for Urban Development",
+          "Gadwa Industrial Development"
+        ]
+      },
+      "primaryEvidenceUrl": null,
+      "issuerReleaseUrl": null,
+      "issuerCorroborationUrl": "https://s3.amazonaws.com/resources.inktankir.com/pioh/Press-Release-english-version-3.edited.docx.pdf",
+      "eventEvidenceUrl": "https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date",
+      "primaryEvidenceQuality": "issuer press release corroborates the horizontal demerger plan; original EGX listing-committee approval and price-basis bulletin were not retrieved",
+      "adjustmentStatus": "pending_original_egx_listing_committee_notice_and_vendor_adjusted_series_reconciliation",
+      "adjustmentReady": false,
+      "automaticAdjustmentEnabled": false,
+      "notes": "The EGX Listing Committee approval, reproduced by Mubasher, states that adjusted data would be registered under ASPI from 2021-10-11 after issued capital was reduced from EGP 5.274bn to EGP 210.96m and nominal value from EGP 5 to EGP 0.20 as part of a horizontal demerger into the continuing financial-services company and two separately listed entities. Do not infer a 0.04 price factor from nominal value alone: the spin-off distribution and vendor adjusted-series basis must be reconciled against the original EGX notice. The issuer's June 2021 press release is corroborating demerger-plan evidence only, not the missing EGX price-basis notice.",
+      "sourceUrl": "https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change",
+      "dateSemantics": "Mubasher publication date is 2021-10-10 and reproduces the EGX listing-committee decision; adjusted data registration and the ASPI ticker change are stated effective 2021-10-11. The reported date is not treated as the price-adjustment date."
+    },
+    {
+      "id": "EGX-2021-OIH-horizontal-demerger-capital-reduction",
+      "type": "demerger",
+      "instrument": {
+        "ticker": "OIH",
+        "name": "Orascom Investment Holding",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://english.mubasher.info/news/3764567/EGX-approves-listing-shares-of-OFH-OIH-following-demerger/"
+      },
+      "reportedDate": "2021-02-16",
+      "dateSemantics": "Mubasher publication date of the EGX Listing Committee approval notice; OIH trading resumed and OFH shares were listed from 2021-02-17",
+      "sourceUrl": "https://english.mubasher.info/news/3764567/EGX-approves-listing-shares-of-OFH-OIH-following-demerger/",
+      "terms": {
+        "priceAdjustmentDate": "2021-02-17",
+        "issuedCapitalBeforeEgp": 2203190060,
+        "issuedCapitalAfterEgp": 577025968.2,
+        "nominalValueBeforeEgp": 0.42,
+        "nominalValueAfterEgp": 0.11,
+        "sharesBefore": 5245690620,
+        "sharesAfter": 5245690620,
+        "demergerType": "horizontal_demerger",
+        "resultingCompany": "Orascom Financial Holding (OFH)",
+        "resultingCompanyListingDate": "2021-02-17"
+      },
+      "primaryEvidenceUrl": null,
+      "issuerReleaseUrl": null,
+      "issuerCorroborationUrl": "https://www.orascomih.com/media/1754/signed-fs_conso-fs-31122021_orascom-investment-holding-sae_.pdf#page=47",
+      "eventEvidenceUrl": "https://english.mubasher.info/news/3764567/EGX-approves-listing-shares-of-OFH-OIH-following-demerger/",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_approval_and_trading_resumption",
+      "primaryEvidenceQuality": "issuer annual report corroborates capital and demerger terms; original EGX adjusted-data price-basis notice not retrieved",
+      "adjustmentStatus": "pending_original_egx_price_basis_notice_and_vendor_adjusted_series_reconciliation",
+      "adjustmentReady": false,
+      "automaticAdjustmentEnabled": false,
+      "notes": "The EGX notice reproduced by Mubasher states that OIH's nominal value was reduced from EGP 0.42 to EGP 0.11 and issued capital from EGP 2.2bn to EGP 577.026m, while OFH shares were listed and OIH trading resumed on 2021-02-17. The demerger transferred Beltone and Sarwa investments to OFH. Do not infer a price factor from the nominal-value ratio alone; the distributed OFH value and vendor adjusted-series basis require reconciliation."
+    },
+    {
+      "id": "EGX-2021-ODIN-demerger-capital-reduction",
+      "type": "demerger",
+      "instrument": {
+        "ticker": "ODIN",
+        "name": "Odin Investments",
+        "mappingStatus": "verified",
+        "mappingEvidenceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/"
+      },
+      "reportedDate": "2021-12-01",
+      "dateSemantics": "Mubasher publication date of EGX Listing Committee approval (2021-12-01); 2021-12-05 is only the separate ODID registration date, not a verified ODIN price-adjustment date",
+      "sourceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
+      "terms": {
+        "issuedCapitalBeforeEgp": 260000000,
+        "issuedCapitalAfterEgp": 101920000,
+        "nominalValueBeforeEgp": 2.5,
+        "nominalValueAfterEgp": 0.98,
+        "sharesBefore": 104000000,
+        "sharesAfter": 104000000,
+        "demergerType": "horizontal_demerger_with_nominal_value_reduction",
+        "demergedCompany": "Odin for Investment and Development (ODID)",
+        "demergedCompanyIssuedCapitalEgp": 158080000,
+        "demergedCompanyShares": 104000000,
+        "demergedCompanyNominalValueEgp": 1.52,
+        "demergedCompanyListingDate": "2021-12-05",
+        "capitalReductionApprovalDate": "2021-12-01"
+      },
+      "primaryEvidenceUrl": null,
+      "issuerReleaseUrl": null,
+      "eventEvidenceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_demerger_approval",
+      "primaryEvidenceQuality": "Issuer disclosure filed with EGX and secondary EGX-committee reproduction corroborate the capital reduction and demerger terms; original EGX adjusted-data price-basis notice and complete vendor series reconciliation remain unavailable.",
+      "adjustmentStatus": "pending_original_egx_odin_price_effective_date_and_vendor_series_reconciliation",
+      "adjustmentReady": false,
+      "automaticAdjustmentEnabled": false,
+      "notes": "The EGX Listing Committee approved reducing ODIN's nominal value from EGP 2.50 to EGP 0.98 while retaining 104m shares. ODID, the demerged company, was registered on 2021-12-05. That ODID registration date is not evidence of ODIN's price-adjustment or trading-resumption date. The 80.23% ODIN archive transition on 2021-12-05 is linked separately as event context only; do not infer a pure split factor or causal price-basis match without the original EGX ODIN adjusted-data notice, ODID distribution terms, and vendor-series reconciliation.",
+      "issuerCorroborationUrl": "https://static.mubasher.info/File.Mix_Announcement_File/2E90C2F7-F7C3-4748-B9B0-0CD3087FFE1E.pdf#page=1"
     }
   ]
 }

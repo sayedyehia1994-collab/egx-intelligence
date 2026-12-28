@@ -12,6 +12,19 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
         robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
+reports.factorInteractions = {
+  status: "exploratory_factor_interaction_diagnostics_not_validated",
+  validationResearchRanking: [{ rank: 1, factors: ["volumeAcceleration5v20", "volatility20Pct"], validationSpreadPct: 0.771 }],
+  pairs: [{
+    factors: ["volumeAcceleration5v20", "volatility20Pct"], validationEligible: true,
+    validationSpreadForResearchOnly: 0.771,
+    validation: { highHigh: { n: 7103, avgReturnPct: 1.5073, positiveRatePct: 48.13, hit3RatePct: 33.11 },
+      lowLow: { n: 9709, avgReturnPct: 0.7363, positiveRatePct: 35.16, hit3RatePct: 19.56 } },
+    previouslyViewedHoldoutDiagnostic: { highHigh: { n: 6000, avgReturnPct: 0.8, positiveRatePct: 44, hit3RatePct: 28 },
+      lowLow: { n: 7000, avgReturnPct: 1.0, positiveRatePct: 46, hit3RatePct: 29 }, highHighMinusLowLowAvgPct: -0.2 }
+  }],
+  freshnessSensitivity: [{ gate: { id: "strict_35d_7d_gap" }, sampleCounts: { training: 100, validation: 50 }, pairs: [{ factors: ["volumeAcceleration5v20", "volatility20Pct"], validationEligible: true, validationSpreadForResearchOnly: 0.771, validation: { highHigh: { n: 10, avgReturnPct: 1.5, positiveRatePct: 50, hit3RatePct: 30 }, lowLow: { n: 20, avgReturnPct: 0.7, positiveRatePct: 40, hit3RatePct: 20 } }, previouslyViewedHoldoutDiagnostic: { highHigh: { n: 9, avgReturnPct: 0.8, positiveRatePct: 44, hit3RatePct: 28 }, lowLow: { n: 11, avgReturnPct: 1.0, positiveRatePct: 46, hit3RatePct: 29 }, highHighMinusLowLowAvgPct: -0.2 } }] }]
+};
 reports.technicalEngineAudit = {
   status: "research_only_not_production_approved",
   source: { corporateActionBasisVerified: false, rightsVerified: false },
@@ -61,6 +74,30 @@ reports.priceDiscontinuity = {
     { id: "EITP:2023-07-26", ticker: "EITP", previousDate: "2023-07-24", date: "2023-07-26", absoluteCloseMovePct: 1705.71, flags: ["extreme_close_move"] }
   ]
 };
+reports.priceEventContextCrosswalk = {
+  status: "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence",
+  totals: {
+    priceTransitions: 2584, transitionsWithContext: 8, transitionsWithHardRegimeQuarantine: 431,
+    transitionsWithoutRegisteredContext: 2576, transitionsWithoutRegisteredDisposition: 2147,
+    exclusionWindowOverlaps: 440, totalContextLinks: 11, totalRegimeQuarantineLinks: 431
+  },
+  policy: { noAutomaticPriceAdjustment: true, noPerformanceAdmission: true, hardRegimeQuarantineIsNotEventContext: true, eventMatchDoesNotProvePriceCause: true },
+  events: [{ ticker: "ASPI", date: "2021-10-11", contextMatchCount: 1 }],
+  unmatchedPriority: [{ ticker: "TORA", previousDate: "2026-01-09", date: "2026-01-12", absoluteCloseMovePct: 138.93, missingSessions: 0, flags: ["extreme_close_move"] }]
+};
+reports.capitalIncreasePriceBasis = {
+  status: "research_only_corporate_action_vendor_basis_diagnostic",
+  asof: "2026-12-27",
+  totals: { candidateEvents: 2, primaryEvidenceEvents: 1, secondaryOnlyEvents: 1 },
+  policy: { automaticAdjustmentEnabled: false },
+  events: [{
+    eventId: "EGX-2025-FERC-merger-capital-increase", ticker: "FERC",
+    status: "secondary_source_context_only_not_price_basis_verified",
+    adjustmentReady: false, automaticAdjustmentEnabled: false,
+    priceBasisDiscrimination: { meaningfulPriceImprovement: false, primaryEvidenceAvailable: false },
+    sourceEvidence: { eventEvidenceQuality: "secondary_reproduction_of_egx_operations_committee_notice" }
+  }]
+};
 reports.issuerEventStudy = {
   status: "descriptive_issuer_event_study_not_predictive",
   asOf: "2026-12-27",
@@ -71,17 +108,25 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 15);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 15);
+assert.equal(REQUIRED_ARTIFACTS.length, 18);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 18);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
 );
+assert.equal(
+  REQUIRED_ARTIFACTS.find(([id]) => id === "priceEventContextCrosswalk")[2],
+  "/tmp/price-event-context-crosswalk.json"
+);
+assert.equal(
+  REQUIRED_ARTIFACTS.find(([id]) => id === "capitalIncreasePriceBasis")[2],
+  "/tmp/egx-capital-increase-price-basis-audit.json"
+);
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 15);
-assert.equal(complete.coverage.loadedArtifacts, 15);
+assert.equal(complete.coverage.requiredArtifacts, 18);
+assert.equal(complete.coverage.loadedArtifacts, 18);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -99,10 +144,31 @@ assert.equal(complete.artifacts.find(x => x.id === "overlappingMarketData").pari
 assert.equal(complete.artifacts.find(x => x.id === "corporateActions").adjustmentReadyEvents, 0);
 assert.equal(complete.artifacts.find(x => x.id === "corporateActionPriceWindows").events[0].anchors[0].eligibleAdjustmentAnchor, false);
 assert.equal(complete.artifacts.find(x => x.id === "priceDiscontinuity").largestDiscontinuities[0].ticker, "ALEX");
+const crosswalk = complete.artifacts.find(x => x.id === "priceEventContextCrosswalk");
+assert.equal(crosswalk.eventCount, 1);
+assert.equal(crosswalk.contextTotals.priceTransitions, 2584);
+assert.equal(crosswalk.contextTotals.transitionsWithHardRegimeQuarantine, 431);
+assert.equal(crosswalk.contextTotals.transitionsWithoutRegisteredDisposition, 2147);
+assert.equal(crosswalk.unmatchedPriority[0].ticker, "TORA");
+assert.equal(crosswalk.contextPolicy.noAutomaticPriceAdjustment, true);
+assert.equal(crosswalk.contextPolicy.noPerformanceAdmission, true);
+const capitalBasis = complete.artifacts.find(x => x.id === "capitalIncreasePriceBasis");
+assert.equal(capitalBasis.events[0].status, "secondary_source_context_only_not_price_basis_verified");
+assert.equal(capitalBasis.events[0].adjustmentReady, false);
+assert.equal(capitalBasis.policy.automaticAdjustmentEnabled, false);
 assert.equal(complete.artifacts.find(x => x.id === "issuerEventStudy").audit.quarantinedEvents, 19);
+const interactions = complete.artifacts.find(x => x.id === "factorInteractions");
+assert.equal(interactions.validationResearchRanking[0].validationSpreadPct, 0.771);
+assert.equal(interactions.pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
+assert.equal(interactions.freshnessSensitivity[0].gate.id, "strict_35d_7d_gap");
+assert.equal(interactions.freshnessSensitivity[0].pairs[0].validationSpreadForResearchOnly, 0.771);
+assert.equal(interactions.freshnessSensitivity[0].pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("not performance-admissible until primary-source and vendor-series reconciliation")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("2147 flagged price transitions")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("Capital-increase price-basis diagnostics remain research-only")));
 const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
 assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
@@ -127,7 +193,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 14);
+assert.equal(incomplete.coverage.missingArtifacts.length, 17);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
