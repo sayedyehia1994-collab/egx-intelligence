@@ -44,18 +44,37 @@ function estimateMarketModel(observations,minObservations=60) {
   return {ok:true,n,alpha,beta};
 }
 function buildEventSeries(stockSeries,benchmarkSeries) {
-  const stock=logReturns(stockSeries), benchmark=logReturns(benchmarkSeries);
-  const observations=[];
-  for(const row of stock.returns){
-    const marketCurrent=benchmark.closes.get(row.date),marketPrevious=benchmark.closes.get(row.previousDate);
-    if(finite(marketCurrent)&&finite(marketPrevious)&&marketCurrent>0&&marketPrevious>0)
-      observations.push({date:row.date,stock:row.logReturn,market:Math.log(marketCurrent/marketPrevious)});
+  const stockCloses=new Map(),volumes=new Map();
+  for(let i=0;i<Math.min(stockSeries?.dates?.length||0,stockSeries?.closes?.length||0);i++){
+    const date=stockSeries.dates[i],close=stockSeries.closes[i];
+    if(DATE_RE.test(date||"")&&finite(close)&&close>0)stockCloses.set(date,close);
   }
-  const dateToPosition=new Map(stock.dates.map((date,index)=>[date,index]));
-  return {dates:stock.dates,closes:stock.closes,volumes:stock.volumes,dateToPosition,observations};
+  for(let i=0;i<Math.min(stockSeries?.dates?.length||0,stockSeries?.volumes?.length||0);i++){
+    const date=stockSeries.dates[i],volume=stockSeries.volumes[i];
+    if(DATE_RE.test(date||"")&&finite(volume)&&volume>=0)volumes.set(date,volume);
+  }
+  const benchmarkCloses=new Map();
+  for(let i=0;i<Math.min(benchmarkSeries?.dates?.length||0,benchmarkSeries?.closes?.length||0);i++){
+    const date=benchmarkSeries.dates[i],close=benchmarkSeries.closes[i];
+    if(DATE_RE.test(date||"")&&finite(close)&&close>0)benchmarkCloses.set(date,close);
+  }
+  const dates=[...benchmarkCloses.keys()].sort();
+  const dateToPosition=new Map(dates.map((date,index)=>[date,index]));
+  const observations=[];
+  for(let position=1;position<dates.length;position++){
+    const previousDate=dates[position-1],date=dates[position];
+    const stockCurrent=stockCloses.get(date),stockPrevious=stockCloses.get(previousDate);
+    const marketCurrent=benchmarkCloses.get(date),marketPrevious=benchmarkCloses.get(previousDate);
+    if(finite(stockCurrent)&&finite(stockPrevious)&&stockCurrent>0&&stockPrevious>0&&
+      finite(marketCurrent)&&finite(marketPrevious)&&marketCurrent>0&&marketPrevious>0){
+      observations.push({date,previousDate,sessionPosition:position,
+        stock:Math.log(stockCurrent/stockPrevious),market:Math.log(marketCurrent/marketPrevious)});
+    }
+  }
+  return {dates,closes:stockCloses,volumes,dateToPosition,observations};
 }
 
-export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},benchmarkSeries,minEstimationObservations=60}) {
+export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},benchmarkSeries,minEstimationObservations=60,minEstimationCoverage=0.8}) {
   const errors=[];
   if(!register||register.schemaVersion!==1||!Array.isArray(register.events))
     return {schemaVersion:1,status:"invalid_register",errors:["schemaVersion 1 and events array are required"],totals:{registeredEvents:0,eligibleEvents:0,blockedEvents:0},events:[],companyProfiles:[],policy:{signalUse:"blocked_research_only"}};
@@ -93,8 +112,15 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       const row=byDate.get(series.dates[pos]);
       if(row) estimation.push(row);
     }
+    const estimationSessionCount=Math.max(0,Math.min(120,eventPosition-1)-Math.max(1,eventPosition-120)+1);
+    const estimationCoverage=estimationSessionCount?estimation.length/estimationSessionCount:0;
     const model=estimateMarketModel(estimation,minEstimationObservations);
-    if(!model.ok||model.n<minEstimationObservations){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:[model.reason||"insufficient_estimation_observations"],estimationObservations:model.n,study:null});continue;}
+    if(!model.ok||model.n<minEstimationObservations||estimationCoverage<minEstimationCoverage){
+      const reason=!model.ok?model.reason:model.n<minEstimationObservations?"insufficient_estimation_observations":"insufficient_estimation_coverage";
+      eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",
+        blockingReasons:[reason],estimationObservations:model.n,estimationSessionCount,
+        estimationCoverage:round(estimationCoverage,4),study:null});continue;
+    }
     const nearby=(byTicker.get(event.ticker)||[]).filter(other=>other.id!==event.id).map(other=>({
       eventId:other.id,session:other.firstTradableSession,
       distanceSessions:series.dateToPosition.has(other.firstTradableSession)?series.dateToPosition.get(other.firstTradableSession)-eventPosition:null
@@ -151,7 +177,7 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       eventId:event.id,ticker:event.ticker,category:event.category,stage:event.stage||null,
       transactionId:event.transactionId||null,announcementTimestamp:event.announcementTimestamp,
       firstTradableSession:event.firstTradableSession,status:"computed",blockingReasons:[],
-      estimationObservations:model.n,alpha:round(model.alpha,9),beta:round(model.beta,6),
+      estimationObservations:model.n,estimationSessionCount,estimationCoverage:round(estimationCoverage,4),alpha:round(model.alpha,9),beta:round(model.beta,6),
       nearbySameTickerEvents:nearby,confoundedByNearbyEvents:nearby.length>0,
       reactionProfile,windows:windowResults,
       limitations:["EGX30 market-model benchmark only; sector and size controls are not included.",
