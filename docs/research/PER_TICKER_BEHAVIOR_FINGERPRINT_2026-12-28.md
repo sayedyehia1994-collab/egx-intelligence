@@ -42,3 +42,17 @@ The output status is `exploratory_per_ticker_behavior_fingerprint_not_validated`
 The report is gross close-to-close price return, not executable return or total return. It excludes commissions, slippage, market impact, dividends, and verified corporate-action cash flows. Ticker-traded-bar horizons can span materially different calendar durations for illiquid shares. Serial dependence can remain even after non-overlapping sampling.
 
 This module is deliberately separate from the strategy engine and does not generate BUY, SELL, or short-selling signals. It may be used only to formulate hypotheses for a future pre-registered study with a genuinely untouched period, verified corporate-action-adjusted total-return data, point-in-time constituents, and realistic execution evidence.
+
+## Exact horizon-history boundaries
+
+The eligibility contract includes the 252-bar lookback, the next-bar entry reference, and the complete requested exit path. Therefore the minimum usable ticker-bar counts are:
+
+| Horizon | Minimum usable bars | First eligible signal index (zero-based) |
+|---|---:|---:|
+| 5 ticker bars | 259 | 252 |
+| 20 ticker bars | 274 | 252 |
+| 60 ticker bars | 314 | 252 |
+
+A ticker with 258 bars is ineligible for every outcome horizon; 259–273 bars permit only the 5-bar horizon; 274–313 bars permit 5- and 20-bar horizons; 314 or more bars permit all three. This is independent of the legacy 314-bar full-history audit count: partial-history tickers remain eligible only for horizons whose complete path exists.
+
+The regression suite checks the exact boundary values 258, 259, 273, 274, 313, and 314, and separately checks both ticker inclusion and the number of non-overlapping observations. These are contract expectations; they are not a claim that the test suite has passed on a hosted runner.
