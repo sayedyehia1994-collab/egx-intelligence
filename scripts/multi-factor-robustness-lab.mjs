@@ -50,8 +50,8 @@ function summarize(rows,rule,cuts){
    atOrBelowSma200:metrics(freshSma200.filter(x=>x.features.distanceSma200<=0))},
   byYear:Object.fromEntries(Object.entries(yearly).sort(([a],[b])=>a.localeCompare(b)).map(([y,x])=>[y,metrics(x)]))};
 }
-export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const train=rows.filter(x=>x.year>=2019&&x.year<=2022);
  const validation=rows.filter(x=>x.year===2023);
  const diagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
