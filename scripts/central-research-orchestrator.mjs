@@ -243,7 +243,7 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
   const corporateActions = reports.corporateActions;
   if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
-    qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");
+    qualityWarnings.push("The corporate-action register has zero adjustment-ready events; all registered corporate-action windows remain research-only and are not performance-admissible until primary-source and vendor-series reconciliation. Automatic price adjustment remains disabled.");
   }
   const parity = reports.technicalParity;
   if (parity && (parity.totals?.priceMatched ?? 0) === 0) {
