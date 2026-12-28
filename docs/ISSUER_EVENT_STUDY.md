@@ -75,3 +75,8 @@ CI validates the curated event register separately from the event-study calculat
 EGX's official 9-Dec disclosure for CIRA (ISIN EGS65541C012) announces coupon 30 of EGP 0.5353554899 per share, entitlement through 21-Dec, price-limit movement from 22-Dec and payment on 24-Dec. The announcement is recorded as a during-session issuer event on 9-Dec. The 22-Dec ex-dividend price event is separately recorded in the corporate-actions register and as a one-session research exclusion. This deliberately quarantines the 9-Dec announcement window from clean event aggregation because the later ex-dividend discontinuity overlaps its +/-20-session window. The price history is not adjusted; cash-dividend/total-return basis remains pending reconciliation.
 
 Official source: https://beta.egx.com.eg/ar/news/299299
+
+In the full-universe diagnostic artifact from run #893, the CIRA announcement's event-session market-adjusted return was +1.5259 percentage points, the +1-session value was +1.2227 points and the +5-session value was -0.2659 points. Event-session volume was 0.3296x the preceding 20-session median. The +20-session window was unavailable because the benchmark history ended before the full post-event horizon. These numbers are displayed as quarantined diagnostics only; they are not included in clean event aggregates and cannot establish causality.
+
+The separate ex-date price-window report measured a 0.977537 observed close ratio against a 0.985511 theoretical cash-dividend ratio (difference -0.007974). The directional divergence is a review flag, not evidence of raw/adjusted vendor basis. The report retains `adjustmentReadyEvents=0` and `automaticAdjustmentEnabled=false`; no historical price is modified.
+
