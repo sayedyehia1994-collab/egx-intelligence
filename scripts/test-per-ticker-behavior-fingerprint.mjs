@@ -17,9 +17,14 @@ function fixtureBars(count = 900) {
   }
   // A low-zone observation, a sharp rise followed by a pullback, and a failed breakout.
   const lowIndex = 320;
-  bars[lowIndex].close = 60;
-  bars[lowIndex].high = 62;
-  bars[lowIndex].low = 59;
+  const priorLowAt320 = Math.min(...bars.slice(lowIndex - 252, lowIndex).map(bar => bar.close));
+  bars[lowIndex].close = priorLowAt320 * 1.02;
+  bars[lowIndex].high = bars[lowIndex].close + 2;
+  bars[lowIndex].low = bars[lowIndex].close - 1;
+  // A genuine breakdown well below the prior low must not be mislabeled as a +/-5% zone.
+  bars[lowIndex + 1].close = priorLowAt320 * 0.5;
+  bars[lowIndex + 1].high = bars[lowIndex + 1].close + 2;
+  bars[lowIndex + 1].low = bars[lowIndex + 1].close - 1;
   for (let i = 330; i < 350; i++) {
     bars[i].close = 100 + (i - 330) * 1.2;
     bars[i].high = bars[i].close + 2;
@@ -41,12 +46,18 @@ function fixtureBars(count = 900) {
   bars[lateLowIndex].close = 50;
   bars[lateLowIndex].high = 52;
   bars[lateLowIndex].low = 49;
+  // A fully observable 5-bar event near the end must be retained even though 60 bars remain unavailable.
+  bars[880].close = 52;
+  bars[880].high = 53;
+  bars[880].low = 51;
   return bars;
 }
 
 const bars = fixtureBars();
 const detected = detectTickerBehaviorEvents(bars);
 assert.ok(detected.low_price_zone.includes(320));
+assert.ok(!detected.low_price_zone.includes(321), "deep breakdowns must fall outside the +/-5% low-price band");
+assert.ok(detected.low_price_zone.includes(880), "event labels must not require 61 future bars");
 assert.ok(detected.surge_then_pullback.includes(350));
 assert.ok(detected.failed_20bar_high_breakout.includes(420));
 
@@ -92,6 +103,10 @@ assert.equal(report.tickers[0].ticker, "AAA");
 assert.equal(report.tickers[0].status, "measured_research_only");
 assert.equal(report.tickers[0].eventWindows.hard, 2);
 assert.equal(report.tickers[0].eventWindows.soft, 1);
+assert.ok(report.tickers[0].descriptiveReturnDistribution.hardExcluded > 0,
+  "descriptive return paths overlapping hard-exclusion windows must be excluded");
+assert.ok(report.tickers[0].patterns.low_price_zone["5"].periods.retrospective_2024_2026.all.observations > 0,
+  "short-horizon outcomes with sufficient future bars must be included");
 assert.deepEqual(Object.keys(report.tickers[0].patterns), [
   "low_price_zone", "surge_then_pullback", "failed_20bar_high_breakout"
 ]);
