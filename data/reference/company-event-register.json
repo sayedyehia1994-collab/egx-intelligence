@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "research_only_events_require_point_in_time_source_and_reconciled_prices",
+  "sourcePolicy": {
+    "primary": "EGX issuer disclosures and FRA publications",
+    "secondary": "Issuer investor-relations releases for corroboration; secondary media only as discovery leads",
+    "requireFirstPublicTimestamp": true,
+    "requireFirstTradableSession": true,
+    "requireStableTickerAndISINMapping": true,
+    "neverBackdateRumorsOrUseLaterConfirmationAsEarlierKnowledge": true
+  },
+  "priceBasisByTicker": {
+    "ORAS": "unknown",
+    "EFIH": "unknown"
+  },
+  "events": [
+    {
+      "id": "ORAS-OCI-2026-listing",
+      "transactionId": "ORAS-OCI-combination",
+      "ticker": "ORAS",
+      "isin": "EGS95001C011",
+      "category": "merger_acquisition",
+      "stage": "new_shares_listed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-11-29T15:38:00+02:00",
+      "firstTradableSession": "2026-11-30",
+      "headline": "Orascom Construction capital increase and new shares listing following OCI share exchange",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298732",
+      "corroboratingSourceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
+      "tickerMappingEvidenceUrl": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
+      "sourceQuality": "official_egx_listing_committee_notice"
+    },
+    {
+      "id": "EFIH-TAMWEELY-2026-share-issuance",
+      "transactionId": "EFIH-Tamweely-acquisition",
+      "ticker": "EFIH",
+      "isin": "EGS743O1C013",
+      "category": "merger_acquisition",
+      "stage": "acquisition_consideration_shares_listed",
+      "status": "confirmed",
+      "announcementTimestamp": "2026-12-13T16:01:00+02:00",
+      "firstTradableSession": "2026-12-14",
+      "headline": "e-finance capital increase through subsidiary acquisition of 99.32% of Tamweely Financial Services using share exchange",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299392",
+      "tickerMappingEvidenceUrl": "https://eac-finance.com/sectors/",
+      "sourceQuality": "official_egx_listing_committee_notice_ticker_cross_checked"
+    }
+  ],
+  "notes": [
+    "ORAS is a multi-stage transaction: proposal/timetable, shareholder approvals, completion, new-share listing, and distribution. These are distinct information stages in one transaction, not independent events; overlapping windows must be flagged.",
+    "EFIH's registered disclosure is the formal listing/capital-increase stage, not necessarily the first public disclosure of the acquisition. Earlier issuer/EGX disclosures must be searched before treating it as the first-information event.",
+    "Both price series remain basis=unknown. No event-study return is computed until historical price adjustment conventions and corporate actions are reconciled."
+  ]
+}

@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { buildCompanyEventBehaviorStudy } from "./company-event-behavior-study.mjs";
+const dates=[];
+let close=100;
+for(let i=0;i<220;i++){
+  const date=new Date(Date.UTC(2025,0,1+i));
+  dates.push(date.toISOString().slice(0,10));
+  close*=1+(i%7===0?0.004:-0.0005);
+}
+const market={dates,closes:dates.map((_,i)=>1000+i*1.7+(i%5)*0.8)};
+const stock={dates,closes:dates.map((_,i)=>100+i*0.12+(i%4)*0.07)};
+const event={id:"evt-1",ticker:"TEST",category:"major_contract",stage:"award",status:"confirmed",
+  announcementTimestamp:"2025-07-01T15:30:00+02:00",firstTradableSession:dates[160],
+  sourceUrl:"https://example.org/official-disclosure"};
+const register={schemaVersion:1,asOf:dates.at(-1),priceBasisByTicker:{TEST:"split_adjusted"},events:[event]};
+const report=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(report.totals.eligibleEvents,1);
+assert.equal(report.events[0].status,"computed");
+assert.equal(report.events[0].estimationObservations,100);
+assert.equal(report.events[0].windows.length,4);
+assert.ok(report.events[0].windows.every(window=>window.status==="diagnostic"));
+assert.equal(report.companyProfiles.length,4);
+assert.ok(report.companyProfiles.every(profile=>profile.evidenceStatus==="insufficient_company_event_history"));
+const blocked=buildCompanyEventBehaviorStudy({register:{...register,priceBasisByTicker:{TEST:"unknown"}},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(blocked.totals.eligibleEvents,0);
+assert.ok(blocked.events[0].blockingReasons.includes("unreconciled_price_basis"));
+const overlap=buildCompanyEventBehaviorStudy({register:{...register,events:[event,{...event,id:"evt-2",firstTradableSession:dates[165]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(overlap.events[0].confoundedByNearbyEvents,true);
+assert.equal(overlap.companyProfiles.length,0);
+const unconfirmed=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,status:"rumor"}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(unconfirmed.events[0].status,"blocked");
+assert.ok(unconfirmed.events[0].blockingReasons.includes("event_not_confirmed"));
+assert.equal(report.policy.factorPromotionAllowed,false);
+console.log("Company event behavior study PASS: event timing, market-model AR/CAR, unknown-basis blocking, overlap quarantine and small-sample guard.");

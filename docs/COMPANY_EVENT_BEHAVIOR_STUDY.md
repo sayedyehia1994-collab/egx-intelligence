@@ -1,0 +1,66 @@
+# Company-specific event behaviour study
+
+## Research question
+
+Estimate how each EGX-listed company has historically behaved around confirmed, first-publicly-timestamped corporate and operating events. The objective is not to assume that a merger, contract, IPO, offering, or earnings release is bullish. It is to measure the stock's abnormal reaction, persistence/reversal, and event-category-specific response while separating the company's own event history from broad-market movement.
+
+## Why this is a separate research layer
+
+Technical indicators describe price/volume behaviour. Corporate actions and issuer disclosures describe changes in the business, capital structure, ownership, expected cash flows, risk, and trading supply. A company-event layer should interact with technical research but must not be collapsed into a generic technical factor or a simple positive/negative news score.
+
+The EGX official disclosures centre exposes issuer disclosures, financial statements, and exchange updates. FRA Listing Rule Article 34 requires immediate disclosure of material information for publication on EGX screens/site, ordinarily before the next trading session. This makes the first public timestamp and the first tradable session critical point-in-time fields. See:
+- https://beta.egx.com.eg/ar/media-center?tab=disclosures
+- https://fra.gov.eg/wp-content/uploads/2025/02/قواعد-القيد-وفقاً-لآخر-تعديل.pdf#page=32
+
+## Event taxonomy
+
+- Merger, acquisition, business combination, tender offer, change of control.
+- IPO, secondary offering, rights issue, capital increase/decrease, share swap, treasury-share activity.
+- Major contract award, cancellation, renewal, backlog/order-book change, concession.
+- Production start/stop, capacity expansion, factory shutdown, supply disruption.
+- Earnings release, guidance change, material profit warning, auditor qualification.
+- Dividend initiation/cut/suspension, split, bonus shares.
+- Management/board/control changes.
+- Material litigation, arbitration, regulatory action, license, sanctions, tax dispute.
+- Asset sale/purchase, restructuring, debt refinancing/default, credit event.
+- Sector/regulatory/government events that materially affect the issuer.
+
+Events have lifecycle stages (rumour, proposal, board approval, shareholder approval, regulatory approval, completion, effective/listing, cancellation/rejection). Stages in the same transaction share a transaction ID and are not treated as independent observations.
+
+## Event study design
+
+1. Capture the official disclosure and its original timestamp, timezone, URL, attachment, issuer ISIN, ticker mapping evidence, and exact event stage.
+2. Determine the first EGX session at which the public could trade on the information. Do not infer this from a monthly-report date or an effective date without source support.
+3. Estimate a market model on the 120 preceding stock trading sessions, excluding the 20 sessions immediately before the event. Require at least 60 aligned observations:
+   r(i,t) = alpha(i) + beta(i) * r(EGX30,t) + epsilon(i,t).
+4. Calculate abnormal log returns and cumulative abnormal returns for [-1,+1], [-3,+3], [0,+5], and [0,+20] trading-session windows.
+5. Flag other same-company events within 20 sessions. Do not treat overlapping windows as independent; exclude them from clean company/category summaries pending event-cluster treatment.
+6. Build company × event-category response profiles from median CAR, positive-CAR frequency, and distribution quantiles. A profile is not considered estimable until at least five clean events exist; five is only a minimum screening threshold, not proof of robustness.
+7. Validate out of sample, control for sector/index/size/liquidity and concurrent disclosures, and include costs/slippage before any strategy use.
+
+## Non-negotiable data gates
+
+- Only confirmed events with source evidence are eligible. Rumours and unverified media leads remain discovery-only.
+- Preserve first-public timestamp separately from event date, approval date, completion date, and first tradable session.
+- Do not use a later confirmation as if it had been known earlier. Do not backfill events into earlier model states.
+- Require stable ISIN-to-ticker identity mapping.
+- Require a reconciled split-adjusted or total-return-adjusted series. The legacy chart archive's raw-versus-adjusted convention is currently unknown for ORAS and EFIH; both are therefore blocked from return estimation.
+- Corporate-action price adjustment remains a separate gate. Event studies do not repair or overwrite raw prices.
+- Do not infer positive/negative impact from event category or headline wording. Estimate realised abnormal returns only after the event.
+- A company/category profile with fewer than five clean, non-overlapping events is labelled insufficient history.
+- This module is research-only: it cannot issue BUY/SELL signals, promote factors, or enable automatic sentiment scoring.
+
+## Initial EGX source examples discovered
+
+- ORAS / OCI combination: EGX's 29-Nov-2026 listing committee notice records a 97.2m-share capital increase via share exchange and says the new shares enter the EGX database from 30-Nov-2026. The issuer separately announced completion on 25-Nov and admission on 30-Nov. These are stages of one transaction, not three independent bullish events:
+  - https://beta.egx.com.eg/ar/news/298732
+  - https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/
+  - https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/
+- EFIH / Tamweely: EGX's 13-Dec-2026 notice records a 146.08m-share issuance as consideration for the subsidiary's acquisition of 99.32% of Tamweely, with listing from 14-Dec. This is a formal transaction stage; earlier first-public disclosure must still be researched:
+  - https://beta.egx.com.eg/ar/news/299392
+- The Egyptian acquisition-event study by Elhakeem & Elgiziry (2016) used 31 listed acquiring companies from 2005–2014 and found no significant overall CAAR in the [-20,+20] short window for the full sample, while long-term results differed. This is a warning against assuming a universal positive acquisition effect:
+  - https://doi.org/10.5430/afr.v5n4p115
+
+## Current status
+
+The event register contains two source-grounded event-stage examples (ORAS and EFIH), but both price bases are unknown, so the engine must block abnormal-return calculation. EFIH's first-public history and ORAS's earlier transaction stages need a fuller disclosure timeline. The first implementation is a transparent diagnostic engine and a guarded data contract, not a finished prediction factor.

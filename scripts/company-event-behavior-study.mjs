@@ -1,0 +1,178 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+
+const finite = value => typeof value === "number" && Number.isFinite(value);
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const WINDOWS = [{label:"[-1,+1]",from:-1,to:1},{label:"[-3,+3]",from:-3,to:3},{label:"[0,+5]",from:0,to:5},{label:"[0,+20]",from:0,to:20}];
+const APPROVED_PRICE_BASES = new Set(["split_adjusted","total_return_adjusted"]);
+
+function quantile(values, probability) {
+  const sorted=[...values].sort((a,b)=>a-b);
+  if(!sorted.length) return null;
+  const position=(sorted.length-1)*probability, lower=Math.floor(position), upper=Math.ceil(position);
+  return sorted[lower]+(sorted[upper]-sorted[lower])*(position-lower);
+}
+function round(value, digits=6) { return finite(value) ? Number(value.toFixed(digits)) : null; }
+function logReturns(series) {
+  const closes = new Map();
+  for (let i=0;i<Math.min(series?.dates?.length||0,series?.closes?.length||0);i++) {
+    const date=series.dates[i], close=series.closes[i];
+    if (DATE_RE.test(date||"") && finite(close) && close>0) closes.set(date,close);
+  }
+  const dates=[...closes.keys()].sort();
+  const returns=[];
+  for(let i=1;i<dates.length;i++) returns.push({
+    date:dates[i],previousDate:dates[i-1],
+    logReturn:Math.log(closes.get(dates[i])/closes.get(dates[i-1]))
+  });
+  return {dates,closes,returns};
+}
+function estimateMarketModel(observations) {
+  const n=observations.length;
+  if(n<60) return {ok:false,reason:"insufficient_estimation_observations",n};
+  const meanX=observations.reduce((s,o)=>s+o.market,0)/n;
+  const meanY=observations.reduce((s,o)=>s+o.stock,0)/n;
+  let covariance=0,variance=0;
+  for(const o of observations){covariance+=(o.market-meanX)*(o.stock-meanY);variance+=(o.market-meanX)**2;}
+  if(!(variance>0)) return {ok:false,reason:"zero_market_return_variance",n};
+  const beta=covariance/variance,alpha=meanY-beta*meanX;
+  return {ok:true,n,alpha,beta};
+}
+function buildEventSeries(stockSeries,benchmarkSeries) {
+  const stock=logReturns(stockSeries), benchmark=logReturns(benchmarkSeries);
+  const observations=[];
+  for(const row of stock.returns){
+    const marketCurrent=benchmark.closes.get(row.date),marketPrevious=benchmark.closes.get(row.previousDate);
+    if(finite(marketCurrent)&&finite(marketPrevious)&&marketCurrent>0&&marketPrevious>0)
+      observations.push({date:row.date,stock:row.logReturn,market:Math.log(marketCurrent/marketPrevious)});
+  }
+  const dateToPosition=new Map(stock.dates.map((date,index)=>[date,index]));
+  return {dates:stock.dates,dateToPosition,observations};
+}
+
+export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},benchmarkSeries,minEstimationObservations=60}) {
+  const errors=[];
+  if(!register||register.schemaVersion!==1||!Array.isArray(register.events))
+    return {schemaVersion:1,status:"invalid_register",errors:["schemaVersion 1 and events array are required"],totals:{registeredEvents:0,eligibleEvents:0,blockedEvents:0},events:[],companyProfiles:[],policy:{signalUse:"blocked_research_only"}};
+  if(!benchmarkSeries||!Array.isArray(benchmarkSeries.dates)||!Array.isArray(benchmarkSeries.closes))
+    errors.push("EGX30 benchmark series with dates and closes is required");
+  const byTicker=new Map();
+  for(const event of register.events){
+    if(!event.id||!event.ticker||!DATE_RE.test(event.firstTradableSession||"")) continue;
+    if(!byTicker.has(event.ticker)) byTicker.set(event.ticker,[]);
+    byTicker.get(event.ticker).push(event);
+  }
+  const eventResults=[];
+  for(const event of register.events){
+    const reasons=[];
+    if(event.status!=="confirmed") reasons.push("event_not_confirmed");
+    if(!event.announcementTimestamp||!Number.isFinite(Date.parse(event.announcementTimestamp))) reasons.push("missing_valid_first_public_timestamp");
+    if(!DATE_RE.test(event.firstTradableSession||"")) reasons.push("missing_first_tradable_session");
+    if(!event.sourceUrl||!event.sourceUrl.startsWith("https://")) reasons.push("missing_source_url");
+    if(!event.ticker) reasons.push("missing_ticker");
+    const priceSeries=pricesByTicker[event.ticker];
+    const basis=register.priceBasisByTicker?.[event.ticker]||"unknown";
+    if(!priceSeries) reasons.push("missing_price_series");
+    if(!APPROVED_PRICE_BASES.has(basis)) reasons.push("unreconciled_price_basis");
+    if(!benchmarkSeries||!Array.isArray(benchmarkSeries.dates)||!Array.isArray(benchmarkSeries.closes)) reasons.push("missing_benchmark_series");
+    if(reasons.length){eventResults.push({eventId:event.id||null,ticker:event.ticker||null,category:event.category||null,status:"blocked",blockingReasons:reasons,study:null});continue;}
+    const series=buildEventSeries(priceSeries,benchmarkSeries);
+    const eventPosition=series.dateToPosition.get(event.firstTradableSession);
+    if(eventPosition===undefined){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:["first_tradable_session_not_in_price_series"],study:null});continue;}
+    const byDate=new Map(series.observations.map(row=>[row.date,row]));
+    const estimation=[];
+    for(let pos=Math.max(1,eventPosition-120);pos<=eventPosition-21;pos++){
+      const row=byDate.get(series.dates[pos]);
+      if(row) estimation.push(row);
+    }
+    const model=estimateMarketModel(estimation);
+    if(!model.ok||model.n<minEstimationObservations){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:[model.reason||"insufficient_estimation_observations"],estimationObservations:model.n,study:null});continue;}
+    const nearby=(byTicker.get(event.ticker)||[]).filter(other=>other.id!==event.id).map(other=>({
+      eventId:other.id,session:other.firstTradableSession,
+      distanceSessions:series.dateToPosition.has(other.firstTradableSession)?series.dateToPosition.get(other.firstTradableSession)-eventPosition:null
+    })).filter(other=>other.distanceSessions!==null&&Math.abs(other.distanceSessions)<=20);
+    const windowResults=WINDOWS.map(window=>{
+      const daily=[];
+      for(let offset=window.from;offset<=window.to;offset++){
+        const position=eventPosition+offset;
+        if(position<1||position>=series.dates.length) return {window:window.label,status:"blocked_insufficient_window",carPct:null,observations:daily.length};
+        const row=byDate.get(series.dates[position]);
+        if(!row) return {window:window.label,status:"blocked_missing_aligned_return",carPct:null,observations:daily.length};
+        const abnormal=row.stock-(model.alpha+model.beta*row.market);
+        daily.push({date:row.date,offset,abnormalLogReturn:abnormal});
+      }
+      const cumulative=daily.reduce((sum,row)=>sum+row.abnormalLogReturn,0);
+      return {window:window.label,status:"diagnostic",carPct:round((Math.exp(cumulative)-1)*100),observations:daily.length};
+    });
+    eventResults.push({
+      eventId:event.id,ticker:event.ticker,category:event.category,stage:event.stage||null,
+      transactionId:event.transactionId||null,announcementTimestamp:event.announcementTimestamp,
+      firstTradableSession:event.firstTradableSession,status:"computed",blockingReasons:[],
+      estimationObservations:model.n,alpha:round(model.alpha,9),beta:round(model.beta,6),
+      nearbySameTickerEvents:nearby,confoundedByNearbyEvents:nearby.length>0,
+      windows:windowResults,
+      limitations:["EGX30 market-model benchmark only; sector and size controls are not included.",
+        "Event-study association is not proof of causation or a forward-return forecast.",
+        "Event stages from one transaction may overlap and contaminate windows.",
+        "No transaction costs, liquidity capacity, slippage, or intraday price discovery are modeled.",
+        "Company/category profiles require at least five clean non-overlapping events and independent validation."]
+    });
+  }
+  const clean=eventResults.filter(event=>event.status==="computed"&&!event.confoundedByNearbyEvents);
+  const groups=new Map();
+  for(const event of clean) for(const window of event.windows||[]){
+    if(window.status!=="diagnostic"||!finite(window.carPct)) continue;
+    const key=[event.ticker,event.category,window.window].join("|");
+    if(!groups.has(key)) groups.set(key,{ticker:event.ticker,category:event.category,window:window.window,values:[]});
+    groups.get(key).values.push(window.carPct);
+  }
+  const companyProfiles=[...groups.values()].map(group=>({
+    ticker:group.ticker,category:group.category,window:group.window,eventCount:group.values.length,
+    medianCARPct:round(quantile(group.values,0.5)),positiveCARRate:round(group.values.filter(value=>value>0).length/group.values.length,4),
+    p25CARPct:round(quantile(group.values,0.25)),p75CARPct:round(quantile(group.values,0.75)),
+    evidenceStatus:group.values.length>=5?"minimum_sample_met_for_further_validation":"insufficient_company_event_history"
+  }));
+  const eligibleEvents=eventResults.filter(event=>event.status==="computed").length;
+  return {
+    schemaVersion:1,status:errors.length?"invalid_benchmark":"company_event_behavior_research_only",
+    asOf:register.asOf||null,benchmark:"EGX30",
+    totals:{registeredEvents:register.events.length,eligibleEvents,blockedEvents:eventResults.length-eligibleEvents,
+      cleanNonOverlappingEvents:clean.length,companyProfiles:companyProfiles.length},
+    errors,events:eventResults,companyProfiles,
+    policy:{signalUse:"blocked_research_only",factorPromotionAllowed:false,automaticEventSentimentAllowed:false,
+      minimumEventsPerCompanyCategory:5,priceBasisRequired:["split_adjusted","total_return_adjusted"],
+      noAutomaticPriceAdjustment:true}
+  };
+}
+
+async function main(){
+  const args=process.argv.slice(2),value=(key,fallback)=>{const i=args.indexOf(key);return i>=0?args[i+1]:fallback;};
+  const inputDir=resolve(value("--input-dir","../egx-screener-site"));
+  const registerPath=resolve(value("--register","data/reference/company-event-register.json"));
+  const output=resolve(value("--out","/tmp/company-event-behavior-study.json"));
+  const register=JSON.parse(await readFile(registerPath,"utf8"));
+  const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
+  const tickerDates=index.dates||[];
+  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});
+  const needed=[...new Set(register.events.map(event=>event.ticker).filter(Boolean))];
+  const pricesByTicker={};
+  for(const ticker of needed){
+    if(!names.includes(ticker)) continue;
+    try{
+      const doc=JSON.parse(await readFile(join(inputDir,"chart-data",ticker+".json"),"utf8"));
+      const dates=[],closes=[];
+      for(let i=0;i<Math.min(doc.i?.length||0,doc.c?.length||0);i++){
+        const position=doc.i[i],close=doc.c[i];
+        if(Number.isInteger(position)&&position>=0&&position<tickerDates.length&&finite(close)&&close>0){dates.push(tickerDates[position]);closes.push(close);}
+      }
+      pricesByTicker[ticker]={dates,closes};
+    }catch{pricesByTicker[ticker]=null;}
+  }
+  const market=JSON.parse(await readFile(join(inputDir,"index_series.json"),"utf8"));
+  const benchmarkSeries={dates:(market.sessions||[]).map(row=>row.d),closes:(market.sessions||[]).map(row=>row.c)};
+  const report=buildCompanyEventBehaviorStudy({register,pricesByTicker,benchmarkSeries});
+  await mkdir(dirname(output),{recursive:true});
+  await writeFile(output,JSON.stringify(report,null,2)+"\n");
+  console.log(JSON.stringify({output,status:report.status,totals:report.totals,policy:report.policy,blocked:report.events.filter(event=>event.status==="blocked").map(event=>({id:event.eventId,reasons:event.blockingReasons}))},null,2));
+}
+if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
