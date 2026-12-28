@@ -61,6 +61,7 @@ reports.priceDiscontinuity = {
     { id: "EITP:2023-07-26", ticker: "EITP", previousDate: "2023-07-24", date: "2023-07-26", absoluteCloseMovePct: 1705.71, flags: ["extreme_close_move"] }
   ]
 };
+reports.marketDataQuality.asof = "2026-12-27";
 reports.issuerEventStudy = {
   status: "descriptive_issuer_event_study_not_predictive",
   asOf: "2026-12-27",
@@ -101,6 +102,7 @@ assert.equal(complete.artifacts.find(x => x.id === "corporateActionPriceWindows"
 assert.equal(complete.artifacts.find(x => x.id === "priceDiscontinuity").largestDiscontinuities[0].ticker, "ALEX");
 assert.equal(complete.artifacts.find(x => x.id === "issuerEventStudy").audit.quarantinedEvents, 19);
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("register 2026-11-30, archive 2026-12-27")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
 const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
