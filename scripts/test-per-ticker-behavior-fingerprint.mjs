@@ -42,6 +42,14 @@ function fixtureBars(count = 900) {
   bars[breakoutIndex].high = 132;
   bars[breakoutIndex].close = 125;
   bars[breakoutIndex].low = 124;
+  // Add a retrospective low-zone event with a complete 60-bar outcome path.
+  // Its path begins after the synthetic hard-exclusion windows.
+  const longHorizonLowIndex = 780;
+  const priorLowAt780 = Math.min(...bars.slice(longHorizonLowIndex - 252, longHorizonLowIndex).map(bar => bar.close));
+  bars[longHorizonLowIndex].close = priorLowAt780 * 1.02;
+  bars[longHorizonLowIndex].high = bars[longHorizonLowIndex].close + 2;
+  bars[longHorizonLowIndex].low = bars[longHorizonLowIndex].close - 1;
+
   const lateLowIndex = 800;
   bars[lateLowIndex].close = 50;
   bars[lateLowIndex].high = 52;
