@@ -94,6 +94,9 @@ assert.deepEqual(Object.keys(report.tickers[0].patterns), [
 assert.deepEqual(report.protocol.horizonsTickerTradedBars, [5, 20, 60]);
 assert.equal(report.tickers[0].patterns.low_price_zone["5"].minimumSignalSeparationTickerBars, 7);
 assert.equal(report.protocol.productionEligibility, "always false");
+assert.ok(Number.isFinite(report.crossTickerSummary.low_price_zone["60"].medianEventsPerTicker));
+assert.ok(report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline > 0);
+assert.equal(report.crossTickerSummary.low_price_zone["60"].tickersWithEvents, report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline);
 assert.equal(report.dataset.openFieldUsed, false);
 assert.ok(report.limitations.some(item => item.includes("survivorship bias")));
 assert.ok(report.limitations.some(item => item.includes("corporate-action basis")));
