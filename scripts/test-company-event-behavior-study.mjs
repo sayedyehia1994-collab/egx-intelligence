@@ -1,5 +1,30 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { buildCompanyEventBehaviorStudy } from "./company-event-behavior-study.mjs";
+
+const sourceRegister = JSON.parse(await readFile("data/reference/company-event-register.json", "utf8"));
+assert.equal(sourceRegister.events.length, 6);
+const sourceById = new Map(sourceRegister.events.map(event => [event.id, event]));
+for (const [id, ticker, timestamp, firstSession] of [
+  ["TMGH-ICON-Sovereign-Fund-partnership-2026-12-03", "TMGH", "2026-12-02T22:05:00+02:00", "2026-12-03"],
+  ["MILS-CEO-resignation-2026-12-03", "MILS", "2026-12-02T18:43:00+02:00", "2026-12-03"],
+  ["ORHD-Makadi-Heights-loan-facility-2026-12-21", "ORHD", "2026-12-20T18:51:00+02:00", "2026-12-21"],
+  ["GPIM-EGM-failed-quorum-2026-12-21", "GPIM", "2026-12-20T19:03:00+02:00", "2026-12-21"]
+]) {
+  const event = sourceById.get(id);
+  assert.ok(event, `missing December issuer event ${id}`);
+  assert.equal(event.ticker, ticker);
+  assert.equal(event.announcementTimestamp, timestamp);
+  assert.equal(event.firstTradableSession, firstSession);
+  assert.equal(event.status, "confirmed");
+  assert.ok(event.sourceUrl.startsWith("https://"));
+  assert.ok(event.tickerMappingEvidenceUrl.startsWith("https://"));
+  assert.equal(sourceRegister.priceBasisByTicker[ticker], "unknown");
+}
+assert.equal(sourceById.get("TMGH-ICON-Sovereign-Fund-partnership-2026-12-03").primarySourceVerified, true);
+assert.equal(sourceById.get("MILS-CEO-resignation-2026-12-03").primarySourceVerified, true);
+assert.equal(sourceById.get("ORHD-Makadi-Heights-loan-facility-2026-12-21").primarySourceVerified, false);
+assert.equal(sourceById.get("GPIM-EGM-failed-quorum-2026-12-21").primarySourceVerified, false);
 const dates=[];
 let close=100;
 for(let i=0;i<220;i++){
