@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { candidateSignals, filterHardRegimeSignals, runCandidateLab } from "./strategy-candidate-lab.mjs";
 const bars=[];
 for(let i=0;i<260;i++){const close=100+i*0.12+Math.sin(i/4)*0.7;bars.push({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.7,low:close-0.7,close,volume:1000+(i%7)*10});}
-const filterBars=Array.from({length:10},(_,i)=>({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10)}));
-const filterResult=filterHardRegimeSignals(filterBars,[{ticker:"TEST",index:1},{ticker:"TEST",index:5}],2,
- [{from:filterBars[3].date,to:filterBars[3].date}]);
-assert.deepEqual(filterResult.kept.map(x=>x.index),[5]);
-assert.deepEqual(filterResult.excluded.map(x=>x.index),[1]);
+const filterBars=Array.from({length:300},(_,i)=>({date:new Date(Date.UTC(2020,0,1+i)).toISOString().slice(0,10)}));
+const filterResult=filterHardRegimeSignals(filterBars,[{ticker:"TEST",index:206},{ticker:"TEST",index:250}],2,
+ [{from:filterBars[205].date,to:filterBars[205].date}]);
+assert.deepEqual(filterResult.kept.map(x=>x.index),[250]);
+assert.deepEqual(filterResult.excluded.map(x=>x.index),[206],
+ "a hard-regime event inside the 200-bar feature lookback must exclude the candidate");
 const found=candidateSignals(bars,"TEST");
 assert.deepEqual(Object.keys(found),["trend_pullback","volume_breakout","trend_reclaim"]);
 for(const signals of Object.values(found))assert.ok(signals.every(x=>x.ticker==="TEST"&&x.index>=200&&x.index<bars.length-1));
