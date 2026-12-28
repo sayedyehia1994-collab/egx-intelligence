@@ -205,8 +205,48 @@
         "One observation date does not establish historical continuity, completeness, downloadable access or redistribution rights.",
         "The historical date-range page is visible in search but automated retrieval/export was not verified.",
         "T-bill secondary-market aggregates do not represent listed corporate-bond prices or cash-equity OHLCV.",
-        "Repo transactions are excluded from the published rate calculation."
-      ]
+        "Repo transactions are excluded from the published rate calculation.",
+        "On-the-run issue rows are a separate subset from the all-issue tenor aggregates and must not be added to those totals."
+      ],
+      "onTheRunIssueRows": [
+        {
+          "tenorDays": 91,
+          "weightedAverageYieldPct": 24.771,
+          "minRatePct": 23.25,
+          "maxRatePct": 24.942,
+          "tradeCount": 53,
+          "valueEgpMillion": 2340.325,
+          "maturityDate": "2027-03-23"
+        },
+        {
+          "tenorDays": 182,
+          "weightedAverageYieldPct": 25.517,
+          "minRatePct": 24.95,
+          "maxRatePct": 25.55,
+          "tradeCount": 3,
+          "valueEgpMillion": 119.225,
+          "maturityDate": "2027-06-22"
+        },
+        {
+          "tenorDays": 273,
+          "weightedAverageYieldPct": 25.637,
+          "minRatePct": 24.015,
+          "maxRatePct": 26.501,
+          "tradeCount": 17,
+          "valueEgpMillion": 9196.825,
+          "maturityDate": "2027-09-21"
+        },
+        {
+          "tenorDays": 365,
+          "weightedAverageYieldPct": 26.368,
+          "minRatePct": 26.35,
+          "maxRatePct": 26.386,
+          "tradeCount": 4,
+          "valueEgpMillion": 746.275,
+          "maturityDate": "2027-12-21"
+        }
+      ],
+      "onTheRunTotalValueEgpMillion": 12402.65
     },
     "sovereignTbillPrimaryAuctions": {
       "status": "official_primary_auction_issue_level_results_observed_historical_query_access_unverified",
