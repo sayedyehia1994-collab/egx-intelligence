@@ -8,6 +8,7 @@ const isDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFin
 const isTimestamp=v=>typeof v==="string"&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
 export function validateCorporateEvent(event, sourceDocumentBytes = null){
  const errors=[],warnings=[];
+ let sourceVerification=null;
  if(!event||typeof event!=="object"||Array.isArray(event))return {ok:false,errors:["event must be an object"],warnings};
  for(const f of ["eventId","eventType","issuerId","sourceId","sourceClass","sourceUrl","publicationAt","retrievedAt","stage"])if(!event[f])errors.push("missing "+f);
  if(!stages.includes(event.stage))errors.push("invalid stage");
@@ -29,6 +30,7 @@ export function validateCorporateEvent(event, sourceDocumentBytes = null){
     retrievedAt:event.retrievedAt
    });
    for(const error of verification.errors)errors.push("source document verification: "+error);
+   if(verification.ok)sourceVerification=verification.evidence;
   }
   if(!/^EGX:[A-Z0-9._-]+$/.test(event.instrumentId||""))errors.push("admitted events require a canonical EGX instrumentId");
   if(!event.reviewedBy||!isTimestamp(event.reviewedAt))errors.push("admitted events require reviewer identity and timezone-aware timestamp");
@@ -47,7 +49,7 @@ export function validateCorporateEvent(event, sourceDocumentBytes = null){
   if(!/^sha256:[a-f0-9]{64}$/i.test(event.adjustmentEvidenceHash||""))errors.push("price adjustment requires a SHA-256 adjustmentEvidenceHash");
   if(!isDate(event.effectiveDate))errors.push("price adjustment requires a valid effectiveDate");
  }
- return {ok:errors.length===0,errors,warnings,summary:{eventId:event.eventId||null,eventType:event.eventType||null,stage:event.stage||null,sourceId:event.sourceId||null}};
+ return {ok:errors.length===0,errors,warnings,sourceVerification:errors.length===0?sourceVerification:null,summary:{eventId:event.eventId||null,eventType:event.eventType||null,stage:event.stage||null,sourceId:event.sourceId||null}};
 }
 async function main(){const [file,evidenceFile]=process.argv.slice(2);if(!file){console.error("Usage: node scripts/validate-corporate-event.mjs <event.json> [original-source-document]");process.exitCode=2;return;}const e=JSON.parse(await readFile(file,"utf8"));const bytes=evidenceFile?await readFile(evidenceFile):null;const r=validateCorporateEvent(e,bytes);console.log(JSON.stringify(r,null,2));if(!r.ok)process.exitCode=1;}
 if(process.argv[1]&&new URL(import.meta.url).pathname.endsWith(process.argv[1].split("/").at(-1)))main().catch(e=>{console.error(e);process.exitCode=1;});
