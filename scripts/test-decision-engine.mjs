@@ -53,7 +53,10 @@ assert.ok(grossApproved.tradeEligibilityReasons.some(x=>x.includes("لا يوج�
 const validFundamentals={TEST:{
  status:"validated",qualityStatus:"pass",sourceBacked:true,
  publicationDate:"2026-04-01",periodEnd:"2025-12-31",
- reportingBasis:"consolidated",currency:"EGP",metricCount:8,blockingFlags:[]
+ canonicalInstrumentId:"EGX:TEST",reportingBasis:"consolidated",periodKind:"annual",
+ auditStatus:"audited",currency:"EGP",metricCount:8,
+ statementTypes:["income_statement","balance_sheet","cash_flow"],
+ sourceUrls:["https://issuer.example.com/annual-report-2025.pdf"],blockingFlags:[]
 }};
 const [fullyIntegrated] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,validFundamentals);
 assert.equal(fullyIntegrated.fundamentalGate,true);
@@ -76,6 +79,18 @@ assert.equal(scannerOnlyBlocked.fundamentalGate,false,"scanner-only ratios must 
 const flaggedFundamentals={TEST:{...validFundamentals.TEST,blockingFlags:["unreconciled_reporting_basis"]}};
 const [flaggedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,flaggedFundamentals);
 assert.equal(flaggedBlocked.fundamentalGate,false,"blocking accounting/comparability flags must close the fundamental gate");
+
+const partialStatements={TEST:{...validFundamentals.TEST,statementTypes:["income_statement","balance_sheet"]}};
+const [partialStatementsBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,partialStatements);
+assert.equal(partialStatementsBlocked.fundamentalGate,false,"missing one of the three primary statements must block the fundamental gate");
+
+const identityMismatch={TEST:{...validFundamentals.TEST,canonicalInstrumentId:"EGX:OTHER"}};
+const [identityMismatchBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,identityMismatch);
+assert.equal(identityMismatchBlocked.fundamentalGate,false,"fundamental evidence must match the verified security identity");
+
+const unaudited={TEST:{...validFundamentals.TEST,auditStatus:"management"}};
+const [unauditedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,unaudited);
+assert.equal(unauditedBlocked.fundamentalGate,false,"management-only accounts cannot satisfy the validated fundamental gate");
 
 // A net-only legacy field must not silently satisfy the explicitly gross-return gate.
 const netOnlyForecast = {TEST:{swing:{status:"validated",netExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
