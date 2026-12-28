@@ -62,7 +62,7 @@ reports.priceDiscontinuity = {
   ]
 };
 reports.priceEventContextCrosswalk = {
-  status: "research_price_event_context_crosswalk",
+  status: "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence",
   totals: {
     priceTransitions: 2584, transitionsWithContext: 8, transitionsWithHardRegimeQuarantine: 431,
     transitionsWithoutRegisteredContext: 2576, transitionsWithoutRegisteredDisposition: 2147,
@@ -73,7 +73,7 @@ reports.priceEventContextCrosswalk = {
   unmatchedPriority: [{ ticker: "TORA", previousDate: "2026-01-09", date: "2026-01-12", absoluteCloseMovePct: 138.93, missingSessions: 0, flags: ["extreme_close_move"] }]
 };
 reports.capitalIncreasePriceBasis = {
-  status: "capital_increase_price_basis_diagnostic_only",
+  status: "research_only_corporate_action_vendor_basis_diagnostic",
   asof: "2026-12-27",
   totals: { candidateEvents: 2, primaryEvidenceEvents: 1, secondaryOnlyEvents: 1 },
   policy: { automaticAdjustmentEnabled: false },
