@@ -29,7 +29,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Governance/board/EGM | appointments/resignations, auditor change, quorum, resolutions; proposal vs approval vs implementation | Partial |
 | Market regimes | main/Tamayuz/inactive/OTC/OPR, suspension/resumption/delisting, special order acceptance, price bands; point-in-time regime segmentation | Partial |
 | Intraday microstructure | opening/closing auctions, order book, spread/depth, tick size, VWAP/MVWAP, block trades, queue and slippage; run only with intraday data | Gap |
-| Short selling/securities lending | launch regime, versioned eligible list, borrow supply/fees, collateral/recalls, short activity if public; eligible vs matched ineligible cohort | Gap |
+| Short selling/securities lending | official 17-Dec-2026 launch and initial 80-security eligible names/limits recorded; borrow availability, fees, recalls and actual short activity remain unavailable | pre/post regime study; eligible vs matched ineligible cohort; separate short activity from ordinary turnover | Partial |
 | Margin/T+0/settlement | dated eligibility, settlement calendar, funding costs, margin/forced-sale and failed-settlement controls | Gap |
 | Indices/passive flows | EGX30, EGX70 EWI, EGX100 EWI, EGX33 Shariah, EGX35-LV, EGX30 CAP/TR, sectors and Tamayuz; point-in-time constituents/weights/rebalances | Partial |
 | Breadth/sectors | advancers/decliners, turnover breadth, concentration, sector-relative strength, large-vs-small divergence | Partial |
