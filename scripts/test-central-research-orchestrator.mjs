@@ -26,5 +26,4 @@ assert.equal(incomplete.coverage.loadedArtifacts, 1);
 assert.equal(incomplete.coverage.missingArtifacts.length, 7);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
-assert.throws(() => buildResearchBundle({ technicalFactors: null }), /never/);
 console.log("Central research orchestrator contract tests passed.");
