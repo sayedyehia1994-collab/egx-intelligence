@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { buildIssuerEventStudy, resolveEventDate } from "./issuer-event-study.mjs";
+
+const dates = Array.from({ length: 100 }, (_, index) =>
+  new Date(Date.UTC(2025, 0, 1 + index)).toISOString().slice(0, 10)
+);
+const index = { asof: dates.at(-1), dates, tickers: ["AAA", "BBB"] };
+const benchmark = {
+  symbol: "EGX30",
+  sessions: dates.map((date, position) => ({ d: date, c: 1000 + position * 2 }))
+};
+const documents = {};
+for (const ticker of index.tickers) {
+  const document = { i: [], h: [], l: [], c: [], v: [] };
+  for (let position = 0; position < dates.length; position++) {
+    const close = 100 + position * 0.5 + (ticker === "BBB" ? 10 : 0);
+    document.i.push(position);
+    document.h.push(close + 1);
+    document.l.push(close - 1);
+    document.c.push(close);
+    document.v.push(position === 70 ? 300 : 100);
+  }
+  documents[ticker] = document;
+}
+
+assert.deepEqual(
+  resolveEventDate({
+    type: "capital_increase_unclassified",
+    reportedDate: dates[40],
+    terms: { listingAndTradingEffectiveDate: dates[41] }
+  }),
+  { date: dates[41], field: "terms.listingAndTradingEffectiveDate" }
+);
+assert.deepEqual(
+  resolveEventDate({ type: "right_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
+  { date: null, field: null },
+  "Reported dates and subscription deadlines must not be substituted for an ex-right date."
+);
+
+const register = {
+  events: [
+    {
+      id: "MNA-AAA-01",
+      ticker: "AAA",
+      type: "merger_acquisition",
+      studyDate: dates[50],
+      announcementTiming: "after_close",
+      primaryEvidenceUrl: "https://example.com/official-disclosure",
+      primaryEvidenceQuality: "official_exchange_disclosure"
+    },
+    {
+      id: "MNA-BBB-01",
+      ticker: "BBB",
+      type: "merger_acquisition",
+      studyDate: dates[70],
+      announcementTiming: "unknown",
+      primaryEvidenceUrl: "https://example.com/official-disclosure",
+      primaryEvidenceQuality: "official_exchange_disclosure"
+    },
+    {
+      id: "RIGHT-AAA-01",
+      ticker: "AAA",
+      type: "right_issue",
+      reportedDate: dates[40],
+      terms: { subscriptionEndDate: dates[42] }
+    }
+  ]
+};
+const exclusions = {
+  events: [
+    {
+      id: "AAA-confounder",
+      ticker: "AAA",
+      from: dates[49],
+      to: dates[51],
+      classification: "unverified_corporate_action_price_discontinuity"
+    }
+  ]
+};
+const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
+assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
+assert.equal(report.audit.eventsRegistered, 3);
+assert.equal(report.audit.eventsWithExplicitDates, 2);
+assert.equal(report.audit.analyzableEvents, 1);
+assert.equal(report.audit.quarantinedEvents, 1);
+assert.equal(report.audit.unavailableEvents, 1);
+
+const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
+assert.equal(quarantined.status, "quarantined_confounded_window");
+assert.equal(quarantined.confounders.length, 1);
+assert.equal(quarantined.windows.find(window => window.offsetSessions === 0).available, true);
+
+const clean = report.events.find(event => event.id === "MNA-BBB-01");
+assert.equal(clean.status, "descriptive_only");
+assert.equal(clean.announcementTiming, "unknown");
+assert.equal(clean.eventVolumeVsPriorMedian, 3);
+assert.equal(clean.windows.find(window => window.offsetSessions === -1).marketAdjustedReturnPct, 0);
+assert.ok(Number.isFinite(clean.windows.find(window => window.offsetSessions === 5).marketAdjustedReturnPct));
+assert.ok(clean.preEvent20SessionVolatility.observations >= 15);
+assert.ok(clean.postEvent20SessionVolatility.observations >= 15);
+assert.equal(clean.postToPreVolatilityRatio, 1);
+
+const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
+assert.equal(missingDate.status, "unavailable");
+assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
+assert.equal(report.aggregates.length, 1);
+assert.equal(report.aggregates[0].eventCount, 1);
+assert.equal(report.aggregates[0].inferenceStatus, "not_run_descriptive_summary_only");
+assert.equal("pValue" in report.aggregates[0], false);
+assert.equal(report.protocol.productionEligibility, "always false");
+
+const missingBenchmark = {
+  ...benchmark,
+  sessions: benchmark.sessions.filter(session => session.d !== dates[70])
+};
+const missingBenchmarkReport = buildIssuerEventStudy(index, missingBenchmark, documents, {
+  events: [register.events[1]]
+});
+assert.equal(
+  missingBenchmarkReport.events[0].windows.find(window => window.offsetSessions === 0).reason,
+  "missing_exact_benchmark_session"
+);
+
+const invalidDocument = { ...documents.AAA, c: [...documents.AAA.c] };
+invalidDocument.c[10] = null;
+const invalidReport = buildIssuerEventStudy(index, benchmark, { AAA: invalidDocument }, {
+  events: [register.events[0]]
+});
+assert.equal(invalidReport.events[0].status, "unavailable");
+assert.equal(invalidReport.events[0].reason, "invalid_ohlcv_bar");
+
+console.log("Issuer event study contract PASS.");
