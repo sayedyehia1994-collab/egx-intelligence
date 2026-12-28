@@ -107,6 +107,10 @@ const afterCloseSameDay=buildCompanyEventBehaviorStudy({register:{...register,ev
 assert.ok(afterCloseSameDay.events[0].blockingReasons.includes("first_tradable_session_precedes_public_trading_session"));
 const beforeCloseSameDay=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[160]+"T12:00:00+02:00",firstTradableSession:dates[160]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
 assert.equal(beforeCloseSameDay.events[0].status,"computed");
+const utcAfterClose=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[160]+"T13:00:00Z",firstTradableSession:dates[160]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.ok(utcAfterClose.events[0].blockingReasons.includes("first_tradable_session_precedes_public_trading_session"),"13:00Z must be interpreted as 15:00 Cairo time in winter");
+const utcBeforeClose=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[160]+"T10:00:00Z",firstTradableSession:dates[160]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(utcBeforeClose.events[0].status,"computed","10:00Z must be interpreted as 12:00 Cairo time in winter");
 const truncatedHistory=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[99]+"T12:00:00+02:00",firstTradableSession:dates[100]}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
 assert.equal(truncatedHistory.events[0].status,"blocked");
 assert.ok(truncatedHistory.events[0].blockingReasons.includes("insufficient_estimation_coverage"));

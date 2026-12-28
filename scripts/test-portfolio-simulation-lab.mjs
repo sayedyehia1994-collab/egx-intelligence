@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting, filterSignalsToPeriod } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i+Math.floor(i/100)*10)).toISOString().slice(0,10);
@@ -94,11 +94,19 @@ assert.equal(listingFiltered.variants.baseline.length,1,"post-delisting EGX bars
 assert.equal(listingFiltered.audit.excludedCount,2);
 assert.equal(listingFiltered.audit.quarantined.length,2);
 const inactiveMarketEvent={id:"DGTZ-inactive-regime",ticker:"DGTZ",from:"2026-12-09",to:"2026-12-27",classification:"inactive_market_mandatory_delisting_process"};
-const inactiveMarketSignal={ticker:"DGTZ",entryDate:"2026-12-10",exitDate:"2026-12-17",path:[{date:"2026-12-10"},{date:"2026-12-17"}]};
+const inactiveMarketSignal={ticker:"DGTZ",signalDate:"2026-12-27",entryDate:"2026-12-28",exitDate:"2027-01-04",path:[{date:"2026-12-28"},{date:"2026-12-29"},{date:"2027-01-04"}]};
 const inactiveMarketFiltered=applyListingStatusExclusions({rawUnscreened:[inactiveMarketSignal],baseline:[inactiveMarketSignal]},[inactiveMarketEvent]);
 assert.equal(inactiveMarketFiltered.variants.rawUnscreened.length,1,"raw diagnostic path remains available");
 assert.equal(inactiveMarketFiltered.variants.baseline.length,0,"inactive-market regime path is excluded from baseline");
-assert.equal(inactiveMarketFiltered.audit.quarantined[0].eventIds[0],"DGTZ-inactive-regime");
+assert.equal(inactiveMarketFiltered.audit.quarantined[0].eventIds[0],"DGTZ-inactive-regime","signal date inside the regime must count even when all holding bars are after it");
+const boundarySignals=[
+ {ticker:"A",signalDate:"2022-12-29",entryDate:"2023-01-02",exitDate:"2023-01-09"},
+ {ticker:"B",signalDate:"2023-12-29",entryDate:"2024-01-02",exitDate:"2024-01-09"},
+ {ticker:"C",signalDate:"2023-12-20",entryDate:"2023-12-21",exitDate:"2023-12-29"},
+ {ticker:"D",signalDate:"2024-01-02",entryDate:"2024-01-03",exitDate:"2024-01-10"}
+];
+assert.deepEqual(filterSignalsToPeriod(boundarySignals,{fromYear:2023,toYear:2023}).map(x=>x.ticker),["C"]);
+assert.deepEqual(filterSignalsToPeriod(boundarySignals,{fromYear:2024,toYear:2026}).map(x=>x.ticker),["D"]);
 const statusIndex={dates:["2021-06-10","2022-04-18","2026-12-24"]};
 const statusDoc={i:[0,1,2],o:[10,11,12],h:[11,12,13],l:[9,10,11],c:[10,11,12],v:[100,200,300]};
 const statusFiltered=filterDocumentsAfterDelisting(statusIndex,{NCGC:statusDoc,SMPP:statusDoc},[
@@ -133,6 +141,7 @@ assert.equal(report.portfolioRules.maxPositions,2);
 assert.ok(report.scenarios.every(s=>s.baseline&&s.rawUnscreened&&s.baseline.validation2023&&s.baseline.previouslyViewedDiagnostic2024to2026));
 assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme&&s.excludeFlaggedEventWindows));
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.length===3));
+assert.ok(report.signalAudit.partitionIntegrity.validationCrossBoundaryExcluded>0,"signals whose exits cross into 2024 must not enter 2023 portfolio validation");
 
 assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.every(g=>
  g.robustnessVariants.length===4&&

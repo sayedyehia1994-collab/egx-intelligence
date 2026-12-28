@@ -53,6 +53,9 @@ const withInactiveRegime=buildTechnicalFactorStudy(index,docs,{events:[
 ]},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
 assert.ok(withInactiveRegime.audit.hardExcludedPaths["5"]>finalOnly.audit.hardExcludedPaths["5"],
   "inactive-market intervals must be hard-quarantined from ordinary factor paths");
+assert.equal(withInactiveRegime.exclusions.hardEvents,2);
+assert.equal(withInactiveRegime.exclusions.hardEventsByClassification.inactive_market_mandatory_delisting_process,1);
+assert.match(withInactiveRegime.protocol.eventPolicy,/inactive-market mandatory-delisting windows are hard exclusions/);
 assert.ok(five.holdoutEventQuarantined.overall.n<=five.holdout.overall.n);
 const rv=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="relativeVolume30");
 assert.equal(rv.holdoutTickerClusterBootstrap.available,true);

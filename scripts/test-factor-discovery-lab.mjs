@@ -33,4 +33,16 @@ assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
 assert.equal(report.protocol.untouchedHoldoutYears,"2024-2026");
 assert.equal(report.dataset.audit.observations,built.rows.length);
-console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and separated chronological samples.");
+const longBars=[];
+for(let i=0;i<2800;i++){
+ const date=new Date(Date.UTC(2019,0,1+i+Math.floor(i/100)*10)).toISOString().slice(0,10);
+ const close=80+i*.04+Math.sin(i/7);
+ longBars.push({date,open:close-.1,high:close+1,low:close-1,close,volume:1500+(i%13)*50});
+}
+const longDates=longBars.map(x=>x.date),longIndex={dates:longDates,asof:longDates.at(-1),tickers:["LONG"]};
+const longDoc={i:longBars.map((_,i)=>i),o:longBars.map(x=>x.open),h:longBars.map(x=>x.high),l:longBars.map(x=>x.low),c:longBars.map(x=>x.close),v:longBars.map(x=>x.volume)};
+const partitioned=runFactorStudy(longIndex,{LONG:longDoc});
+assert.ok(partitioned.partitionIntegrity.developmentCrossBoundaryExcluded>0);
+assert.ok(partitioned.partitionIntegrity.validationCrossBoundaryExcluded>0,"late-December 2023 labels must not import 2024 returns");
+assert.ok(partitioned.partitionIntegrity.holdoutCrossBoundaryExcluded>0,"2026 signals whose exits fall in 2027 must not enter holdout");
+console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and signal+exit-bounded chronological partitions.");
