@@ -2,10 +2,10 @@
 
 ## Run provenance and scope
 
-- Completed validation workflow: [52016977683](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52016977683)
-- Commit: `de2a60742b42df88323a5508453c3d8c0efe3e36`
+- Completed validation workflow: [run #861](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52295001743)
+- Commit: `bb7ed800a850cf5a037b4c2402a925a31f92c054`
 - Artifact: `egx-portfolio-simulation-report`
-- Universe: 264 ticker files; 343,695 observations; 2019-01-02 through 2026-12-24.
+- Universe: 264 ticker files; 343,931 observations; 2019-01-02 through 2026-12-27; 19 short-history tickers; zero invalid observations.
 - Model: momentum20, RSI14, volumeAcceleration5v20; thresholds learned on 2019–2022 development data.
 - Portfolio: EGP 1,000,000 initial capital; maximum 10 positions; 10% target slot; long-only; no leverage; one position per ticker.
 - Entry/exit: next available ticker-traded-bar close after signal; exit after five subsequent ticker-traded bars.
@@ -29,23 +29,23 @@ This period was inspected in prior research and must not be presented as untouch
 
 | Cost per side | Baseline return | Baseline max drawdown | Exclude extreme paths | Exclude stale + extreme paths |
 |---:|---:|---:|---:|---:|
-| 10 bps | +252.62% | -36.09% | +100.92% | +99.38% |
-| 25 bps | +133.40% | -38.47% | +33.95% | +31.95% |
-| 50 bps | +17.27% | -42.24% | -31.85% | -33.70% |
+| 10 bps | +261.98% | -36.24% | +107.23% | +104.67% |
+| 25 bps | +139.25% | -38.66% | +37.89% | +35.25% |
+| 50 bps | +19.91% | -42.47% | -30.05% | -32.21% |
 
 These large compounded results are diagnostic only; corporate-action and price-basis uncertainties remain.
 
 ## Signal-path data-quality audit
 
-The run audited 56,319 raw eligible signals:
-- 2,731 signals had at least one data-quality flag.
+The run audited 56,329 raw eligible signals:
+- 2,704 signals had at least one data-quality flag.
 - 729 paths exceeded 14 calendar days from entry to exit.
 - 1,997 paths contained an interbar gap greater than 5 calendar days.
 - 298 paths contained a close-to-close move of at least 20%.
 - 261 paths contained an intraday range of at least 30%.
-- 27 paths contained a missing, non-finite or non-positive previous-close proxy.
+- 0 paths contained a missing, non-finite or non-positive previous-close proxy.
 
-Flag counts overlap and must not be summed as unique signals. The primary baseline contains 53,939 eligible signals after stale-path and invalid-proxy screening. Extreme-only sensitivity contains 55,808; combined stale-and-extreme sensitivity contains 53,588.
+Flag counts overlap and must not be summed as unique signals. The primary baseline contains 53,976 eligible signals after stale-path screening. Extreme-only sensitivity contains 55,845; combined stale-and-extreme sensitivity contains 53,625.
 
 Five ticker bars can span many calendar days in thinly traded or incomplete series. The baseline excludes paths longer than 14 calendar days or with an interbar gap greater than 5 days. No missing bars are forward-filled or synthesized.
 
@@ -53,7 +53,7 @@ Five ticker bars can span many calendar days in thinly traded or incomplete seri
 
 The signal-path audit is now complemented by a separate audit of the indicator lookback itself. In the full archive, the 20-bar core feature window has a median calendar span of 29 days, p90 36 days, p99 77 days and maximum 1,440 days; its maximum interbar gap has p50 4 days, p90 7 days, p99 13 days and maximum 558 days. A 20-bar indicator window is therefore not reliably equivalent to a 20-calendar-day window for every ticker.
 
-The portfolio report now computes three sensitivity variants from the existing path-quality baseline:
+The portfolio simulation code now computes three sensitivity variants from the existing path-quality baseline. The run #861 artifact predates this addition; the new variants are being verified on the current branch.
 - Strict: core-20 span <=35 calendar days and maximum interbar gap <=7 days.
 - Moderate: <=45 days and <=10 days.
 - Relaxed: <=60 days and <=20 days.
@@ -62,9 +62,9 @@ Each cost scenario reports eligible-signal retention and metrics for 2023 valida
 
 ## Listing status and event quarantines
 
-The run removed 1,693 post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE before feature and signal generation. The delisting register is based on reproduced exchange notices and related evidence; original EGX notice files and vendor instrument-status histories are still required for formal certification. The known register is not a complete point-in-time universe.
+The run removed 1,698 post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE before feature and signal generation. The delisting register is based on reproduced exchange notices and related evidence; original EGX notice files and vendor instrument-status histories are still required for formal certification. The known register is not a complete point-in-time universe.
 
-Four manual event windows were present in the sensitivity register, including SUCE's special acceptance regime, WATP's extreme volatility window, an ALEX removed-transaction date, and ORAS's share-issuance price discontinuity. The artifact reports zero signal paths actually excluded by these manual windows in this run. Do not claim these quarantines improved the reported returns.
+The sensitivity register contained 33 research event windows, including issuer events, corporate actions, SUCE's special acceptance regime, WATP's extreme volatility window, ALEX's removed-transaction date and ORAS price-basis events. These windows excluded 111 of 53,976 baseline signals (about 0.21%). In the previously viewed diagnostic period, the event-window variant changed return from +261.98% to +276.69% at 10 bps, +139.25% to +148.96% at 25 bps and +19.91% to +24.76% at 50 bps; 2023 validation was unchanged. This is a sample-exclusion sensitivity, not evidence that events caused or improved returns.
 
 ## Execution and benchmark limitations
 
