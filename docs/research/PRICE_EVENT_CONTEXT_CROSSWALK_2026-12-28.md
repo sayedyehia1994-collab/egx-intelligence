@@ -25,7 +25,18 @@ Its purpose is to prioritize source reconciliation work, not to resolve it autom
 - A context match does not prove that an event caused the price move.
 - A registered event window does not establish a corporate action or an adjustment ratio.
 - Hard-regime quarantine overlap is not counted as event context and does not imply that the regime change caused each individual price discontinuity.
-- This crosswalk never upgrades the source ledger's corporate-action status or disposition.
+- 
+## Second case study: SUCE post-delisting archive regime
+
+The priority list initially surfaced a 194.63% SUCE close move between 2021-08-04 and 2021-08-09, with a 198.66% intraday range. The EGX Listing Committee's 2021-02-07 final-delisting decision, reproduced by Mubasher, states that SUCE's listing was finally delisted and the company's data removed from the EGX database effective 2021-02-08. A separate EGX notice reproduced by Mubasher on 2021-08-01 moved dealing from the unlisted-securities ownership-transfer mechanism to automated order acceptance for unlisted securities for three years beginning 2021-08-03.
+
+Accordingly, post-2021-02-08 SUCE archive bars are classified as hard-regime quarantine, not ordinary EGX continuous-trading observations. The source quality is explicitly secondary because the original EGX PDFs were not retrieved. This classification does not establish the cause of any individual price jump and does not enable price adjustment or performance admission.
+
+Evidence:
+- EGX final-delisting decision reproduced by Mubasher: https://www.mubasher.info/news/3759818/
+- EGX 2021-08-01 trading-mechanism notice reproduced by Mubasher: https://www.mubasher.info/news/3835894/
+
+This crosswalk never upgrades the source ledger's corporate-action status or disposition.
 - No price adjustment, performance admission, BUY/SELL signal, or production eligibility is authorized.
 - Unmatched transitions remain quarantined until primary-source and vendor-methodology reconciliation.
 
