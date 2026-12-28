@@ -1,7 +1,8 @@
 # EGX primary-page review — 29 December 2026
 
-This is a manual review of five EGX-hosted news pages already referenced by the issuer-event
-register. It records page-visible publication timestamps and facts only. It does **not** claim
+This is a manual review of six EGX-hosted news pages already referenced by the issuer-event
+register. The displayed publication times are recorded in the corresponding register entries as
+`primaryPagePublishedAt` with `primaryPageTimestampBasis: EGX_page_display_local_time`. It records page-visible publication timestamps and facts only. It does **not** claim
 that the linked attachments were downloaded, hashed, or admitted to clean event studies.
 
 | Register event | EGX page publication time | Page-level observation | Evidence status |
