@@ -33,6 +33,14 @@ Every Egyptian ISIN must pass its ISO 6166 Luhn check digit, have a numeric fina
 
 The capture must use HTTPS on beta.egx.com.eg and the official English or Arabic listed-stocks path. It must preserve a timezone-aware retrieval timestamp and record every numbered page and its row count in order. A partial first-page extract, third-party mirror, manually assembled name list, or count mismatch is rejected before reconciliation.
 
+### English/Arabic directory consistency
+
+The English and Arabic EGX directory routes are separate source views, not interchangeable page sets. On 2026-12-28, both search-visible official pages reported 268 listed securities and 14 pages, but their first-page rows differed: the English view began with ZMID.CA / EGS21171C011, while the Arabic view included TALM.CA / EGS597R1C017 and EGX30ETF.CA / EGS69491M015. Equal totals therefore do not establish equal membership or ordering.
+
+Capture all pages for a reconciliation from one locale route only. Do not combine English and Arabic pages to fill missing rows, and do not use index-constituent exports or the listed-company classification page as substitutes for the complete All Listed Securities directory. If the official site cannot provide a complete, internally consistent page set from one locale, stop and record the capture as blocked; do not reconcile the partial set.
+
+Official views checked: https://beta.egx.com.eg/en/listed/stocks and https://beta.egx.com.eg/ar/listed/stocks. The observed counts and examples are dated evidence, not permanent directory constants.
+
 ## Run
 
 ```sh
