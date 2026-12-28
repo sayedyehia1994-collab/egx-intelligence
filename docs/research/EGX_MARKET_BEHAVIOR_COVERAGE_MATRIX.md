@@ -24,7 +24,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Splits/reverse splits/nominal value | ratio, par value, effective date; unit/volume/market-cap invariance and vendor basis | Partial |
 | M&A/mergers/share swaps | announcement/approval/closing, consideration, exchange ratio, conditions, dilution and new shares; failed-deal cohorts | Partial |
 | Tender offers/control | mandatory/voluntary offer, price, threshold, timetable, acceptance, revisions, withdrawal, final ownership/free float | Partial |
-| Insider/major-holder activity | point-in-time insider registry, related groups, buy/sell and disclosure delay; ownership event studies | Gap |
+| Insider/major-holder activity | FRA quarterly shareholding disclosure and 20%/insider register obligations are mapped; historical holder ledger and transaction series unavailable | Partial |
 | Earnings/financial disclosure | period/vintage, audited vs reviewed, standalone vs consolidated, restatements, budgets; timestamp-aware event study | Partial |
 | Governance/board/EGM | appointments/resignations, auditor change, quorum, resolutions; proposal vs approval vs implementation | Partial |
 | Market regimes | main/Tamayuz/inactive/OTC/OPR, suspension/resumption/delisting, special order acceptance, price bands; point-in-time regime segmentation | Partial |
@@ -34,7 +34,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Indices/passive flows | EGX30, EGX70 EWI, EGX100 EWI, EGX33 Shariah, EGX35-LV, EGX30 CAP/TR, sectors and Tamayuz; point-in-time constituents/weights/rebalances | Partial |
 | Breadth/sectors | advancers/decliners, turnover breadth, concentration, sector-relative strength, large-vs-small divergence | Partial |
 | Debt/funds/GDR/carbon | instrument type, yield/duration/coupon/NAV/underlying; prevent accidental equity-engine ingestion | Gap |
-| Capital reductions/buybacks/treasury shares | capital reduction, share cancellation, treasury-share purchases/resales, free-float changes | share-count and ownership reconciliation; price/float effects; event timing | Gap |
+| Capital reductions/buybacks/treasury shares | 12 EGX treasury-share notice pages across 6 issuers; quantities unverified and no capital-reduction execution event verified | Partial metadata coverage; lifecycle, share-count and free-float reconciliation remain unavailable | Partial |
 | Investor flows | 3 source-backed EGX monthly reports (Sep–Nov 2026) split institutions/retail and Egyptians/Arabs/Foreigners; including-deals and excluding-deals scopes, with 57 accounting/source checks | Partial monthly market-level sample; extend historical reports and test category consistency; daily/weekly and per-security flows remain unavailable | Partial |
 | Derivatives/structured products | contract specs, underlying, expiry, margin, open interest, settlement and launch dates | contract lifecycle and price discovery; isolate derivatives from cash-equity OHLCV | Gap |
 | Macro/FX/rates/inflation | four official CBE MPC decisions are registered; historical CPI/FX release vintages, T-bill yields and commodities remain incomplete | lagged-publication-only joins; rate/FX/inflation regime splits; sector sensitivity | Partial |
@@ -50,6 +50,14 @@ PR [#70](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/70) adds
 ## Investor-flow evidence added after the baseline snapshot
 
 PR [#71](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/71) transcribes three official EGX monthly reports (September–November 2026), preserving both listed-stock scopes (including deals and excluding deals), split by institutions/retail and Egyptians/Arabs/Foreigners. Exact PR head `85c0e667fc8583115377a4bd6ec9ec0603399ae3` passed workflow run `52311060863`; the source audit artifact reports 57 successful source/accounting checks. Coverage remains **Partial**: only three monthly market-level snapshots are present; no daily/weekly or per-security flows are inferred. PR #71 remains a separate Draft branch and is not merged into `main`.
+
+## Ownership and treasury-share evidence added after the baseline snapshot
+
+PR [#73](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/73) passed workflow run `52312742755` at head `1973c6de24e58a1e4de07d1d611d550fca0d385c`. Its artifact records three official source contracts (two issuer-level disclosure sources and one market-aggregate statistics source), five contract checks, and four unavailable data classes. No source in the audit provides a verified complete historical machine-readable named-holder series. The quarterly issuer disclosure requirements and the registers for insiders/holders at or above 20% justify **Partial**, not complete coverage. EGX aggregate investor-flow statistics must not be used as issuer ownership evidence.
+
+PR [#72](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/72) passed workflow run `52311570995` at head `934ee679c1a6139bc9c8a10181df1550ee7b149c`. Its artifact records 12 treasury-share notice pages across six issuers. All 12 notices have unverified quantities; linked PDFs were not accessible for quantity/value extraction, no opening/accumulated balances or disposal events were verified, and no capital-reduction execution event was verified in the sample. This supports **Partial metadata coverage** only, not a complete lifecycle or a capital-reduction census.
+
+The matrix test now checks both evidence artifacts, their exact workflow/head references, counts and explicit limitations. Neither PR #72 nor #73 is merged into `main`.
 
 ## Immediate implementation backlog
 1. **Point-in-time instrument master:** ticker, ISIN, issuer, security type, segment, status, listing/delisting dates, price-band regime and dated eligibility for margin/T+0/short selling.
