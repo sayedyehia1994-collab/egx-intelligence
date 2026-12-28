@@ -132,6 +132,18 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
+      - name: Check corporate action price-basis gate
+        run: node --check scripts/build-corporate-action-price-basis-gate.mjs
+      - name: Test corporate action price-basis gate
+        run: node scripts/test-corporate-action-price-basis-gate.mjs
+      - name: Build corporate action price-basis gate
+        run: node scripts/build-corporate-action-price-basis-gate.mjs --register data/reference/corporate-actions-register.json --price-windows /tmp/corporate-action-price-windows.json --out /tmp/corporate-action-price-basis-gate.json
+      - name: Upload corporate action price-basis gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-corporate-action-price-basis-gate
+          path: /tmp/corporate-action-price-basis-gate.json
+          if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
       - name: Check issuer event study
@@ -417,6 +429,20 @@ jobs:
         with:
           name: independent-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Test corporate action price-window diagnostic independently
+        run: node scripts/test-corporate-action-price-windows.mjs
+      - name: Build independent corporate action price windows
+        run: node scripts/build-corporate-action-price-windows.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/independent-corporate-action-price-windows.json
+      - name: Test corporate action price-basis gate independently
+        run: node scripts/test-corporate-action-price-basis-gate.mjs
+      - name: Build independent corporate action price-basis gate
+        run: node scripts/build-corporate-action-price-basis-gate.mjs --register data/reference/corporate-actions-register.json --price-windows /tmp/independent-corporate-action-price-windows.json --out /tmp/independent-corporate-action-price-basis-gate.json
+      - name: Upload independent corporate action price-basis gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-corporate-action-price-basis-gate
+          path: /tmp/independent-corporate-action-price-basis-gate.json
           if-no-files-found: error
       - name: Test market data quality audit
         run: node scripts/test-market-data-quality-audit.mjs
