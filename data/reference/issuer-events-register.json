@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "status": "curated_official_issuer_events_research_only",
+  "asOf": "2026-12-28",
+  "policy": "Only source-backed events with explicit study dates are eligible. Announcement date, effective/listing date and first response session are stored separately. A studyDate is not a claim that the market learned the information at that exact time.",
+  "events": [
+    {
+      "id": "RAYA-GPX-acquisition-announcement-2026-11-29",
+      "issuerName": "Raya Holding for Financial Investments",
+      "ticker": "RAYA",
+      "type": "acquisition_announcement",
+      "announcementDate": "2026-11-29",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-11-29",
+      "studyDateSemantics": "official_egx_disclosure_publication_date; intraday timestamp 11:53 AM",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/298722",
+      "primaryEvidenceQuality": "official_egx_issuer_disclosure",
+      "eventTerms": {
+        "target": "GPX Egypt",
+        "proposedAcquiredStakePct": 100,
+        "announcedValueUsdMillions": 145,
+        "approvalStatus": "preliminary_approval"
+      },
+      "notes": "EGX-hosted issuer disclosure reports preliminary approval for Raya Data Centers to acquire 100% of GPX Egypt for USD 145 million. This is a preliminary transaction announcement, not evidence of closing."
+    },
+    {
+      "id": "EFIH-Tamweely-acquisition-share-issuance-2026-12-14",
+      "issuerName": "eFinance for Financial and Digital Investments",
+      "ticker": "EFIH",
+      "type": "acquisition_share_issuance",
+      "announcementDate": "2026-12-13",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-14",
+      "studyDateSemantics": "first_exchange_session_with_new_shares_added_after_official_after_close_disclosure",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299392",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "target": "Tamweely Financial Services",
+        "acquiredStakePct": 99.32,
+        "considerationShares": 146082338,
+        "exchangeRatioEFinanceSharesPerTamweelyShare": 65,
+        "newShareListingDate": "2026-12-14"
+      },
+      "notes": "EGX disclosure dated 2026-12-13 states that eFinance's capital increase was in consideration for the indirect acquisition of 99.32% of Tamweely through a subsidiary; new shares were added from the beginning of the 2026-12-14 session."
+    },
+    {
+      "id": "DGTZ-mandatory-delisting-proceedings-notice-2026-12-09",
+      "issuerName": "Digitize for Investment and Technology",
+      "ticker": "DGTZ",
+      "type": "mandatory_delisting_notice",
+      "announcementDate": "2026-12-08",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-09",
+      "studyDateSemantics": "first_exchange_session_after_official_after_close_notice_and_resumption",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299264",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "noticeDate": "2026-12-08",
+        "resumptionDate": "2026-12-09",
+        "proceeding": "mandatory_delisting_process",
+        "tradingRegime": "inactive_market"
+      },
+      "notes": "EGX states that trading resumed from 2026-12-09 while the company was notified of mandatory delisting proceedings for failure to remedy listing violations; the disclosure says the shares trade in the inactive market. This event must not be mixed with ordinary continuous-trading samples."
+    },
+    {
+      "id": "MLIC-ipo-trading-debut-2026-12-03",
+      "issuerName": "Misr Life Insurance",
+      "ticker": "MLIC",
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-12-03",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "official_egx_reported_first_trading_day",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/299076",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 750000000,
+        "offeredStakePct": 15,
+        "finalOfferPriceEgp": 12.8,
+        "offerValueEgpBillions": 9.6,
+        "subscriptionDemandEgpBillions": 57,
+        "overallOversubscriptionMultiple": 5.94
+      },
+      "notes": "EGX reports the trading debut and IPO terms on 2026-12-03. The available ticker history begins on the debut date, so a prior-session closing baseline may be unavailable; the engine must report this rather than fabricate a pre-IPO return."
+    },
+    {
+      "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
+      "issuerName": "MNT-Halan",
+      "ticker": null,
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-10-20",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-10-20",
+      "studyDateSemantics": "official_egx_reported_trading_debut_date",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/296252",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 320000000,
+        "offeredStakePct": 20,
+        "capitalEgpMillions": 160,
+        "marketValueAtOfferEgpBillions": 39.2
+      },
+      "notes": "EGX confirms the IPO trading debut and offer terms. The disclosure page does not provide a mapped ticker/ISIN in the extracted record, and the current legacy ticker archive has no MNT mapping. Retain the event for audit visibility but do not invent a ticker or calculate returns."
+    }
+  ]
+}
