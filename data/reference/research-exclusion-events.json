@@ -512,6 +512,20 @@
       "source": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
       "primarySourceVerified": false,
       "reason": "Research-only +/-20 exchange-session window around a registered issuer event. Soft quarantine sensitivity only; not a production exclusion or a claim of event causality."
+    },
+    {
+      "id": "ORAS-OCI-combination-completion-2026-11-25-study-window",
+      "ticker": "ORAS",
+      "from": "2026-10-28",
+      "to": "2026-12-23",
+      "classification": "issuer_event_study_window",
+      "eventId": "ORAS-OCI-combination-completion-2026-11-25",
+      "eventType": "acquisition_completion_announcement",
+      "eventDate": "2026-11-25",
+      "confidence": "issuer_official_completion_announcement",
+      "source": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session window around Orascom/OCI combination completion announcement; overlaps the separate ORAS capital-increase window and must remain a soft sensitivity."
     }
   ]
 }
