@@ -135,3 +135,8 @@ Do not implement the full-universe run until the session-count feasibility repor
 Do not update the production decision engine, scanner values, trade eligibility, portfolio rules or BUY logic. No paid data or services are required or permitted for this work. Continue using only the existing legally available archive and repository data.
 
 A later confirmatory study must preregister the exact protocol, thresholds, feature definitions, candidate set, costs and evaluation window before collecting any new forward-period results.
+
+
+## Event-quarantined two-way bootstrap sensitivity
+
+The technical factor lab separately applies the same two-way ticker/date-block bootstrap to holdout paths outside the registered issuer-event and corporate-action windows. This is a changed-sample robustness sensitivity with its own Benjamini-Hochberg family; it is not pooled with the primary holdout family and cannot replace it. The same minimum ticker-cluster and date-block gates apply. If the event windows leave insufficient support, the test is reported unavailable rather than weakening the thresholds. The primary holdout sample and its original FDR family remain unchanged.
