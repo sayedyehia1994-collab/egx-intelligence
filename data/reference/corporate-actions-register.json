@@ -222,7 +222,10 @@
       "sourcePage": null,
       "sourceUrl": "https://beta.egx.com.eg/ar/news/299299",
       "adjustmentStatus": "pending_total_return_price_basis_reconciliation",
-      "notes": "Official EGX issuer disclosure confirms coupon amount, entitlement cutoff, price-limit movement date and payment date. The cash dividend is recorded as a corporate action; no historical price or volume adjustment is performed until the legacy archive's total-return/cash-dividend convention is reconciled."
+      "notes": "Official EGX issuer disclosure confirms coupon amount, entitlement cutoff, price-limit movement date and payment date. The cash dividend is recorded as a corporate action; no historical price or volume adjustment is performed until the legacy archive's total-return/cash-dividend convention is reconciled.",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true
     }
   ]
 }
