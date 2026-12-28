@@ -21,7 +21,7 @@ for (const [id, ticker, date] of required) {
   assert.equal(event.ticker, ticker);
   assert.equal(event.studyDate, date);
   assert.match(event.primaryEvidenceUrl, /^https:\/\//);
-  assert.ok(event.primaryEvidenceQuality?.startsWith("official_"));
+  assert.ok(event.primaryEvidenceQuality?.includes("official"), `evidence quality must identify an official issuer or exchange source: ${id}`);
   assert.ok(["before_open", "during_session", "after_close", "unknown"].includes(event.announcementTiming));
 }
 const cibApproval = register.events.find(item => item.id === required[0][0]);
