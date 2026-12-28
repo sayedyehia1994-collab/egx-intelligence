@@ -8,7 +8,7 @@ The first implementation is deliberately a measurement framework, not an event-d
 
 ## Event-date admission
 
-The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut/Amazon block trade and first listed-company earnings release, Fawry and EFG Holding 1H25 earnings releases, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
+The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut/Amazon block trade and first listed-company earnings release, Fawry 1H25 and 9M25 and EFG Holding 2Q25 earnings releases, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
 
 It accepts:
 - an explicit `studyDate` supplied by a future curated issuer-event record;
