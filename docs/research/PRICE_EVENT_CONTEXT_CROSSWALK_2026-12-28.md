@@ -52,7 +52,7 @@ Evidence:
 ## OIH and ODIN: demerger-linked capital changes
 
 - **OIH:** the EGX Listing Committee approved the OFH spin-off and the OIH capital reduction; OFH was listed and OIH trading resumed on 2021-02-17, matching the 89.64% OIH archive transition. The register records the nominal-value reduction from EGP 0.42 to EGP 0.11 and the transfer of Beltone/Sarwa investments to OFH. The original EGX adjusted-data notice is still missing, so the nominal-value ratio is not used as an adjustment factor.
-- **ODIN:** the EGX Listing Committee approved reducing nominal value from EGP 2.50 to EGP 0.98 while retaining 104m shares; the demerged company ODID was registered on 2021-12-05, matching the 80.23% ODIN archive transition. The split and demerger are linked as context only; no pure split factor is inferred without the ODID distribution terms and vendor adjusted-series reconciliation.
+- **ODIN:** the EGX Listing Committee approved reducing nominal value from EGP 2.50 to EGP 0.98 while retaining 104m shares on 2021-12-01. ODID, the separate demerged company, was registered on 2021-12-05. The 80.23% ODIN archive transition on 5 December overlaps this event window, but ODID's listing date is not evidence of ODIN's adjusted-data or trading-resumption date. It remains context-only; no exact price-basis match or pure split factor is inferred without the original EGX ODIN notice and vendor-series reconciliation.
 
 Both records remain secondary-only for price-basis purposes and have automatic adjustment disabled.
 
