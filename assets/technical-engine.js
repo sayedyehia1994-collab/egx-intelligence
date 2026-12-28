@@ -1,0 +1,130 @@
+/* Deterministic technical indicators for validated OHLCV bars.
+ * Research-only foundation: does not certify source rights, ticker identity,
+ * corporate-action adjustment, or production trading eligibility.
+ */
+(function(root){
+  "use strict";
+  const finite = value => value !== null && value !== undefined && value !== "" &&
+    typeof value !== "boolean" && Number.isFinite(Number(value));
+  const number = value => finite(value) ? Number(value) : null;
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+  function validateBars(bars){
+    const errors=[],warnings=[];
+    if(!Array.isArray(bars)||bars.length===0)return {valid:false,count:0,errors:["bars must be a non-empty array"],warnings};
+    let previousDate=null;
+    for(let i=0;i<bars.length;i++){
+      const bar=bars[i]||{},date=String(bar.date??"");
+      const parsedDate=new Date(date+"T00:00:00Z");
+      if(!datePattern.test(date)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date)errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
+      else{
+        if(previousDate!==null){
+          if(date===previousDate)errors.push({index:i,code:"duplicate_date",message:"duplicate session date"});
+          else if(date<previousDate)errors.push({index:i,code:"non_ascending_date",message:"bars must be strictly chronological"});
+          const gap=(Date.parse(date+"T00:00:00Z")-Date.parse(previousDate+"T00:00:00Z"))/86400000;
+          if(gap>7)warnings.push({index:i,code:"calendar_gap",days:gap,message:"calendar gap retained; no exchange calendar is assumed"});
+        }
+        if(previousDate===null||date>previousDate)previousDate=date;
+      }
+      const high=number(bar.high),low=number(bar.low),close=number(bar.close),hasOpen=bar.open!==undefined&&bar.open!==null,open=hasOpen?number(bar.open):null;
+      if(high===null||low===null||close===null||high<=0||low<=0||close<=0)errors.push({index:i,code:"invalid_ohlc",message:"high, low and close must be finite positive numbers"});
+      if(hasOpen&&open===null)errors.push({index:i,code:"invalid_open",message:"supplied open must be a finite positive number"});
+      else{
+        if(high<low||close>high||close<low)errors.push({index:i,code:"inconsistent_ohlc",message:"high/low must contain close"});
+        if(open!==null&&(open<=0||open>high||open<low))errors.push({index:i,code:"inconsistent_open",message:"open must be positive and inside high/low"});
+      }
+      if(bar.volume!==undefined&&bar.volume!==null){const volume=number(bar.volume);if(volume===null||volume<0)errors.push({index:i,code:"invalid_volume",message:"volume must be null or a finite non-negative number"});}
+    }
+    return {valid:errors.length===0,count:bars.length,start:bars[0]?.date??null,end:bars[bars.length-1]?.date??null,errors,warnings};
+  }
+
+  function sma(values,period){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("period must be a positive integer");
+    const out=Array(values.length).fill(null);let sum=0;
+    for(let i=0;i<values.length;i++){const v=number(values[i]);if(v===null)throw new TypeError("values must be finite numbers");sum+=v;if(i>=period)sum-=Number(values[i-period]);if(i>=period-1)out[i]=sum/period;}
+    return out;
+  }
+
+  function rsi(closes,period=14){
+    if(!Number.isInteger(period)||period<2)throw new TypeError("RSI period must be an integer >= 2");
+    const out=Array(closes.length).fill(null);if(closes.length<=period)return out;
+    let gain=0,loss=0;
+    for(let i=1;i<=period;i++){const change=closes[i]-closes[i-1];gain+=Math.max(change,0);loss+=Math.max(-change,0);}
+    let avgGain=gain/period,avgLoss=loss/period;
+    const value=()=>avgLoss===0?(avgGain===0?50:100):100-(100/(1+avgGain/avgLoss));
+    out[period]=value();
+    for(let i=period+1;i<closes.length;i++){const change=closes[i]-closes[i-1];avgGain=(avgGain*(period-1)+Math.max(change,0))/period;avgLoss=(avgLoss*(period-1)+Math.max(-change,0))/period;out[i]=value();}
+    return out;
+  }
+
+  function cci(bars,period=20){
+    if(!Number.isInteger(period)||period<2)throw new TypeError("CCI period must be an integer >= 2");
+    const typical=bars.map(b=>(Number(b.high)+Number(b.low)+Number(b.close))/3);
+    const out=Array(bars.length).fill(null);
+    for(let i=period-1;i<bars.length;i++){
+      const window=typical.slice(i-period+1,i+1);
+      if(window.every(value=>value===window[0])){out[i]=null;continue;}
+      const mean=window.reduce((a,b)=>a+b,0)/period;
+      const meanDeviation=window.reduce((s,v)=>s+Math.abs(v-mean),0)/period;
+      out[i]=meanDeviation===0?null:(typical[i]-mean)/(0.015*meanDeviation);
+    }
+    return out;
+  }
+
+  // Current volume divided by the mean of the preceding n completed bars.
+  // The current bar is intentionally excluded from its own reference average.
+  function relativeVolume(bars,period=20){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("relative-volume period must be a positive integer");
+    const out=Array(bars.length).fill(null);
+    for(let i=period;i<bars.length;i++){
+      const current=number(bars[i].volume);
+      const prior=bars.slice(i-period,i).map(b=>number(b.volume));
+      if(current===null||prior.some(v=>v===null))continue;
+      const average=prior.reduce((a,b)=>a+b,0)/period;
+      out[i]=average===0?null:current/average;
+    }
+    return out;
+  }
+
+  function trueRanges(bars){
+    return bars.map((bar,i)=>{const high=Number(bar.high),low=Number(bar.low);if(i===0)return high-low;const previousClose=Number(bars[i-1].close);return Math.max(high-low,Math.abs(high-previousClose),Math.abs(low-previousClose));});
+  }
+
+  function atr(bars,period=14){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("ATR period must be a positive integer");
+    const tr=trueRanges(bars),out=Array(bars.length).fill(null);if(bars.length<period)return out;
+    let current=tr.slice(0,period).reduce((a,b)=>a+b,0)/period;out[period-1]=current;
+    for(let i=period;i<bars.length;i++){current=((current*(period-1))+tr[i])/period;out[i]=current;}
+    return out;
+  }
+
+  function adx(bars,period=14){
+    if(!Number.isInteger(period)||period<2)throw new TypeError("ADX period must be an integer >= 2");
+    const length=bars.length,plusDM=Array(length).fill(0),minusDM=Array(length).fill(0),tr=trueRanges(bars);
+    const out=Array(length).fill(null),plusDI=Array(length).fill(null),minusDI=Array(length).fill(null);
+    for(let i=1;i<length;i++){const up=Number(bars[i].high)-Number(bars[i-1].high),down=Number(bars[i-1].low)-Number(bars[i].low);plusDM[i]=up>down&&up>0?up:0;minusDM[i]=down>up&&down>0?down:0;}
+    let smoothTR=tr.slice(1,period+1).reduce((a,b)=>a+b,0),smoothPlus=plusDM.slice(1,period+1).reduce((a,b)=>a+b,0),smoothMinus=minusDM.slice(1,period+1).reduce((a,b)=>a+b,0);
+    const dx=[];
+    for(let i=period;i<length;i++){
+      if(i>period){smoothTR=smoothTR-(smoothTR/period)+tr[i];smoothPlus=smoothPlus-(smoothPlus/period)+plusDM[i];smoothMinus=smoothMinus-(smoothMinus/period)+minusDM[i];}
+      const p=smoothTR===0?0:100*smoothPlus/smoothTR,m=smoothTR===0?0:100*smoothMinus/smoothTR;plusDI[i]=p;minusDI[i]=m;
+      const denom=p+m;dx.push({index:i,value:denom===0?0:100*Math.abs(p-m)/denom});
+    }
+    if(dx.length<period)return {adx:out,plusDI,minusDI};
+    let current=dx.slice(0,period).reduce((s,x)=>s+x.value,0)/period;out[dx[period-1].index]=current;
+    for(let j=period;j<dx.length;j++){current=((current*(period-1))+dx[j].value)/period;out[dx[j].index]=current;}
+    return {adx:out,plusDI,minusDI};
+  }
+
+  function calculate(bars,options={}){
+    const validation=validateBars(bars);
+    if(!validation.valid){const error=new TypeError("Invalid OHLCV bars; calculation blocked");error.validation=validation;throw error;}
+    const smaPeriods=options.smaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
+    if(!Array.isArray(smaPeriods)||smaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("smaPeriods must be an array of positive integers");
+    const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)]));
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod);
+    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
+    return {schemaVersion:1,method:"SMA arithmetic rolling mean; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
+  }
+  root.EGXTechnicalEngine={validateBars,sma,rsi,atr,adx,cci,relativeVolume,calculate};
+})(typeof window!=="undefined"?window:globalThis);

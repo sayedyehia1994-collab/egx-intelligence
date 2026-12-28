@@ -9,6 +9,12 @@ const RULES=[
  {id:"momentum_rsi_volume",factors:["momentum20","rsi14","volumeAcceleration5v20"]},
  {id:"momentum_volatility_rsi",factors:["momentum20","volatility20Pct","rsi14"]}
 ];
+const FRESHNESS_GATES=[
+ {id:"strict_35d_7d_gap",maxCalendarSpanDays:35,maxInterbarGapDays:7},
+ {id:"moderate_45d_10d_gap",maxCalendarSpanDays:45,maxInterbarGapDays:10},
+ {id:"relaxed_60d_20d_gap",maxCalendarSpanDays:60,maxInterbarGapDays:20}
+];
+const SMA200_REGIME_FRESHNESS={maxCalendarSpanDays:365,maxInterbarGapDays:20};
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const quantile=(a,q)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return s[lo]+(s[hi]-s[lo])*(p-lo);};
 const finite=Number.isFinite;
@@ -34,8 +40,14 @@ function summarize(rows,rule,cuts){
  const nonOverlap=chosen.filter(x=>(x.signalIndex-200)%6===0);
  const yearly={};
  for(const x of chosen)(yearly[x.year]??=[]).push(x);
+ const freshSma200=chosen.filter(x=>x.lookbackQuality.sma200BarWindow.calendarSpanDays<=SMA200_REGIME_FRESHNESS.maxCalendarSpanDays&&
+  x.lookbackQuality.sma200BarWindow.maxInterbarGapDays<=SMA200_REGIME_FRESHNESS.maxInterbarGapDays);
  return {selected:metrics(chosen),nonOverlappingEverySixthSignal:metrics(nonOverlap),
   regime:regime(chosen),
+  regimeFreshness:{gate:SMA200_REGIME_FRESHNESS,eligibleRows:freshSma200.length,
+   retentionPct:chosen.length?Number((100*freshSma200.length/chosen.length).toFixed(2)):null,
+   aboveSma200:metrics(freshSma200.filter(x=>x.features.distanceSma200>0)),
+   atOrBelowSma200:metrics(freshSma200.filter(x=>x.features.distanceSma200<=0))},
   byYear:Object.fromEntries(Object.entries(yearly).sort(([a],[b])=>a.localeCompare(b)).map(([y,x])=>[y,metrics(x)]))};
 }
 export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100}={}){
@@ -58,6 +70,23 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
   .sort((a,b)=>(b.validation.selected.avgReturnPct??-Infinity)-(a.validation.selected.avgReturnPct??-Infinity))
   .map((x,i)=>({rank:i+1,id:x.id,factors:x.factors,validation:x.validation.selected,
    validationNonOverlap:x.validation.nonOverlappingEverySixthSignal}));
+ const freshnessSensitivity=FRESHNESS_GATES.map(gate=>{
+  const fresh=row=>row.lookbackQuality.core20BarWindow.calendarSpanDays<=gate.maxCalendarSpanDays&&
+   row.lookbackQuality.core20BarWindow.maxInterbarGapDays<=gate.maxInterbarGapDays;
+  const freshTrain=train.filter(fresh),freshValidation=validation.filter(fresh),freshDiagnostic=diagnostic.filter(fresh);
+  const freshCandidates=RULES.map(rule=>{
+   const cuts=Object.fromEntries(rule.factors.map(f=>[f,cutoffs(freshTrain,f)]));
+   const va=summarize(freshValidation,rule,cuts),ho=summarize(freshDiagnostic,rule,cuts);
+   return {id:rule.id,factors:rule.factors,cutoffs:cuts,validation:va,
+    previouslyViewedPeriodDiagnostic:ho,
+    validationEligible:va.selected.n>=minValidationN&&va.nonOverlappingEverySixthSignal.n>=20};
+  });
+  return {gate,sampleCounts:{
+   training:{baseline:train.length,fresh:freshTrain.length,retentionPct:train.length?Number((100*freshTrain.length/train.length).toFixed(2)):null},
+   validation:{baseline:validation.length,fresh:freshValidation.length,retentionPct:validation.length?Number((100*freshValidation.length/validation.length).toFixed(2)):null},
+   previouslyViewedPeriodDiagnostic:{baseline:diagnostic.length,fresh:freshDiagnostic.length,retentionPct:diagnostic.length?Number((100*freshDiagnostic.length/diagnostic.length).toFixed(2)):null}
+  },candidates:freshCandidates};
+ });
  return {schema_version:1,status:"exploratory_multi_factor_robustness_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -69,9 +98,11 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    preRegisteredRules:RULES,threshold:"all rule factors must be at or above their 60th percentile, with cutoffs learned only from development data",
    additionalRiskViews:["median return","10th percentile","worst observed trade","positive-return rate","3% target hit rate","above/below SMA200 regime","calendar year"],
    nonOverlap:"one observation per six ticker signal bars; deterministic ticker-local spacing",
+   freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; cutoffs are refit on filtered development rows; the unfiltered primary sample remains unchanged"},
+   sma200RegimeFreshness:{window:"sma200BarWindow",gate:SMA200_REGIME_FRESHNESS,role:"fresh-only regime breakdown alongside the unfiltered regime view"},
    selection:"rank eligible candidates on 2023 validation only; do not select using 2024-2026 diagnostic results",
    outcome:"forward gross price return, before fees and slippage"},
-  baseline,candidates,validationRanking:ranked,
+  baseline,candidates,validationRanking:ranked,freshnessSensitivity,
   decision:"No candidate is approved as a BUY signal or production forecast.",
   limitations:[
    "Exploratory research only; the 2024-2026 period was inspected in prior work and is not an untouched holdout.",
@@ -81,7 +112,9 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "Worst observed trade is not portfolio drawdown; no capital-constrained portfolio simulation is included.",
    "Thresholds can create unequal sample sizes and tied values; inspect counts and regime/year breakdowns.",
-   "No multiple-testing correction, probability calibration or net-expectancy validation is applied."
+   "No multiple-testing correction, probability calibration or net-expectancy validation is applied.",
+   "Freshness gates are descriptive robustness sensitivities, not a selected production threshold; the 2024-2026 period remains previously viewed.",
+   "The SMA200 regime freshness gate is a sensitivity only; the unfiltered regime breakdown is retained for comparison."
   ]};
 }
 async function main(){

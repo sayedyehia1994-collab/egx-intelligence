@@ -44,6 +44,8 @@ If a same-ticker research-exclusion event (excluding the current event's own lin
 
 - No p-values, confidence intervals, category rankings or predictive claims are produced.
 - Event-type aggregates are descriptive only. The current register is too small, selectively curated and concentrated in corporate actions for inferential claims.
+- Events explicitly marked `primarySourceVerified=false` remain visible for audit but are quarantined from clean event-type aggregates until the underlying primary EGX/FRA or issuer source is directly verified.
+- Corporate-action event dates use explicit term fields such as `exDividendDate`, `priceAdjustmentDate`, `exRightDate` or `splitEffectiveDate`; generic monthly-report `reportedDate` and subscription deadlines are not substituted for an ex-date.
 - A category should not be considered for inferential research until a preregistered, source-complete event sample covers multiple issuers and years, with event overlap, announcement timing, sector effects, liquidity and price-basis controls.
 - The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
 - The legacy universe is not certified point-in-time; survivorship and ticker-identity bias remain.
@@ -66,3 +68,50 @@ node scripts/issuer-event-study.mjs \
 ```
 
 CI validates the curated event register separately from the event-study calculation and uploads the resulting JSON as `issuer-event-study-report`. Inspect each event's admission status, event-date field, evidence quality, exact-session availability and confounders before interpreting the descriptive output.
+
+
+## CIRA cash-dividend event and ex-date quarantine (28-Dec-2026)
+
+EGX's official 9-Dec disclosure for CIRA (ISIN EGS65541C012) announces coupon 30 of EGP 0.5353554899 per share, entitlement through 21-Dec, price-limit movement from 22-Dec and payment on 24-Dec. The announcement is recorded as a during-session issuer event on 9-Dec. The 22-Dec ex-dividend price event is separately recorded in the corporate-actions register and as a one-session research exclusion. This deliberately quarantines the 9-Dec announcement window from clean event aggregation because the later ex-dividend discontinuity overlaps its +/-20-session window. The price history is not adjusted; cash-dividend/total-return basis remains pending reconciliation.
+
+Official source: https://beta.egx.com.eg/ar/news/299299
+
+In the full-universe diagnostic artifact from run #903, the CIRA announcement's event-session market-adjusted return was +1.5259 percentage points, the +1-session value was +1.2227 points and the +5-session value was -0.2659 points. Event-session volume was 0.3296x the preceding 20-session median. The +20-session window was unavailable because only 12 post-event exchange sessions were present before the 2026-12-27 archive cutoff. These numbers are displayed as quarantined diagnostics only; they are not included in clean event aggregates and cannot establish causality.
+
+The separate ex-date price-window report measured a 0.977537 observed close ratio against a 0.985511 theoretical cash-dividend ratio (difference -0.007974). The directional divergence is a review flag, not evidence of raw/adjusted vendor basis. The report retains `adjustmentReadyEvents=0` and `automaticAdjustmentEnabled=false`; no historical price is modified.
+
+
+## Additional corporate-action candidates — pending exact date verification
+
+The October and November 2026 EGX Monthly Reports record nine further paid equity coupons, three stock dividends and one rights issue. These are useful candidates for the company-event and price-basis research, but the report's `Div Date` / `Date` fields are not explicitly labelled as ex-date in these tables. They are **not admitted** to the event study or the corporate-action price-adjustment engine until the exact ex-date, announcement timing and ticker mapping are confirmed from the relevant issuer/EGX disclosure.
+
+### Paid-coupon candidates
+
+| Issuer | ISIN | Coupon | EGX Div Date | Pay Date | Amount per share |
+|---|---|---:|---|---|---:|
+| Misr Duty Free Shops | EGS53051C016 | 30 | 30-Sep-2026 | 05-Oct-2026 | EGP 2.895 |
+| Ibnsina Pharma | EGS512O1C012 | 15 | 11-Oct-2026 | 14-Oct-2026 | EGP 0.13 |
+| Middle & West Delta Flour Mills | EGS30421C019 | 31 | 12-Oct-2026 | 15-Oct-2026 | EGP 38.00 |
+| Misr Hotels | EGS70081C012 | 60 | 12-Oct-2026 | 15-Oct-2026 | EGP 1.20 |
+| Misr Chemical Industries | EGS38211C016 | 64 | 13-Oct-2026 | 18-Oct-2026 | EGP 3.25 |
+| Delta Sugar | EGS30201C015 | 44 | 26-Oct-2026 | 29-Oct-2026 | EGP 3.50 |
+| Middle Egypt Flour Mills | EGS30351C018 | 29 | 28-Oct-2026 | 02-Nov-2026 | EGP 5.00 |
+| East Delta Flour Mills | EGS30411C018 | 31 | 29-Oct-2026 | 03-Nov-2026 | EGP 25.00 |
+| North Cairo Mills | EGS30581C017 | 30 | 02-Nov-2026 | 05-Nov-2026 | EGP 2.25 |
+
+### Stock-dividend and rights-issue candidates
+
+| Issuer | ISIN | EGX Date | Terms in EGX report | Status |
+|---|---|---|---|---|
+| Export Development Bank of Egypt | EGS60241C014 | 07-Oct-2026 | 1 share : 0.3235 bonus shares | Date semantics / ex-date pending |
+| Orascom Development Egypt | EGS70321C012 | 07-Oct-2026 | 1 share : 2.2288 bonus shares | Date semantics / ex-date pending; relevant to ORHD's December subsidiary-financing event estimation window |
+| Delta for Printing & Packaging | EGS370W1C013 | 22-Oct-2026 | 1 share : 3 bonus shares | Date semantics / ex-date pending |
+| KORRA | EGS07911C018 | 14-Oct-2026 | Rights issue; share increase 2,025,000,000; right-share price EGP 0.205 | Exact ex-right date / subscription window pending |
+
+The EGX October report also records the six October coupon rows and the stock-dividend/right-issue terms; the November report records the three later flour-mill coupons. These reports are primary evidence for the printed ISINs, coupon numbers, dates and amounts, but the date-column semantics still require a direct corporate-action notice before they can be used as ex-dates:
+- [EGX Monthly Report — October 2026, Corporate Actions](https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=8)
+- [EGX Monthly Report — November 2026, Paid Coupons](https://beta.egx.com.eg/api/periodicals/reports/56142/file/en#page=10)
+
+**Research implication:** the North Cairo Mills coupon is close to the 2-Dec-2026 MILS management event's estimation window; ORHD's 7-Oct stock-dividend entry falls inside the estimation window for its December subsidiary-financing event. Both are reasons to keep those company-event price bases blocked until the exact ex-date and adjustment methodology are reconciled.
+
+No inferred date is used as a clean event date, no signal window is created from these candidates, and no historical OHLCV adjustment is applied.

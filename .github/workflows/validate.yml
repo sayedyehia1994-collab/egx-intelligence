@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, feat/technical-engine-core-final-validation-2026-12-27]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,10 @@ jobs:
         run: node --check assets/app.js
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
+      - name: Check technical indicator engine JavaScript
+        run: node --check assets/technical-engine.js
+      - name: Test technical indicator engine formulas and prefix invariance
+        run: node scripts/test-technical-engine.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
@@ -44,6 +48,42 @@ jobs:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
+      - name: Test full-history technical engine audit contract
+        run: node scripts/test-technical-engine-audit.mjs
+      - name: Run full-universe technical indicator audit
+        run: node scripts/run-technical-engine-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-engine-audit.json
+      - name: Upload full-universe technical indicator audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-engine-audit
+          path: /tmp/egx-technical-engine-audit.json
+          if-no-files-found: error
+      - name: Check multi-horizon technical factor lab
+        run: node --check scripts/technical-factor-lab.mjs
+      - name: Test multi-horizon technical factor lab
+        run: node scripts/test-technical-factor-lab.mjs
+      - name: Test issuer event exclusion registry
+        run: node scripts/test-issuer-event-exclusion-registry.mjs
+      - name: Run full-universe multi-horizon technical factor research
+        run: node scripts/technical-factor-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-technical-factor-lab.json
+      - name: Upload multi-horizon technical factor research
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-factor-lab
+          path: /tmp/egx-technical-factor-lab.json
+          if-no-files-found: error
+      - name: Check technical scanner-reference parity audit
+        run: node --check scripts/run-technical-parity-audit.mjs
+      - name: Test technical scanner-reference parity audit
+        run: node scripts/test-technical-parity-audit.mjs
+      - name: Run same-session technical scanner-reference parity audit
+        run: node scripts/run-technical-parity-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-parity-audit.json
+      - name: Upload technical scanner-reference parity audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-parity-audit
+          path: /tmp/egx-technical-parity-audit.json
+          if-no-files-found: error
       - name: Test legacy archive previous-close proxy fallback
         run: python3 legacy-data/scripts/test-build-archive-proxy.py
       - name: Audit overlapping OHLCV history across legacy datasets
@@ -80,7 +120,6 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
-
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
       - name: Check issuer event study
@@ -112,7 +151,7 @@ jobs:
       - name: Test price discontinuity audit
         run: node scripts/test-price-discontinuity-audit.mjs
       - name: Build full-universe price discontinuity ledger
-        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --out /tmp/price-discontinuity-audit.json
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/price-discontinuity-audit.json
       - name: Upload price discontinuity review ledger
         uses: actions/upload-artifact@v4
         with:
@@ -318,3 +357,52 @@ jobs:
             /tmp/bonyan-2025-metrics.json
             /tmp/bonyan-2025-reconciliation.json
           if-no-files-found: error
+
+  safety_controls:
+    name: Independent data and decision safety gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checkout legacy historical market data
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Test corporate action register contract
+        run: node scripts/test-corporate-action-register.mjs
+      - name: Build corporate action register audit
+        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
+      - name: Upload independent corporate action audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-corporate-actions-audit
+          path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Test market data quality audit
+        run: node scripts/test-market-data-quality-audit.mjs
+      - name: Build independent full-universe market data quality report
+        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out /tmp/independent-market-data-quality.json
+      - name: Upload independent market data quality report
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-market-data-quality
+          path: /tmp/independent-market-data-quality.json
+          if-no-files-found: error
+      - name: Test price discontinuity ledger
+        run: node scripts/test-price-discontinuity-audit.mjs
+      - name: Build independent price discontinuity ledger
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/independent-price-discontinuity.json
+      - name: Upload independent price discontinuity ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-price-discontinuity-ledger
+          path: /tmp/independent-price-discontinuity.json
+          if-no-files-found: error
+      - name: Test decision engine safety contract
+        run: node scripts/test-decision-engine.mjs
+      - name: Validate imported data contracts
+        run: node scripts/validate-snapshot.mjs

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
- const date=new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10);
+ const date=new Date(Date.UTC(2019,0,1+i+Math.floor(i/100)*10)).toISOString().slice(0,10);
  const close=100+i*.03+Math.sin(i/9)*2;
  dates.push(date);bars.push({date,open:close-.1,high:close+1,low:close-1,close,volume:1000+(i%17)*80});
 }
@@ -21,9 +21,9 @@ const flaggedPath=[
 const cleanPath=Array.from({length:6},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:100+i,close:100+i,high:101+i,low:99+i}));
 const invalidPath=cleanPath.map(x=>({...x}));invalidPath[2]={...invalidPath[2],open:0};
 const quality=auditSignalDataQuality([
- {ticker:"GAP",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-03-01",path:flaggedPath},
- {ticker:"CLEAN",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath},
- {ticker:"BAD_PROXY",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:invalidPath}
+ {ticker:"GAP",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-03-01",path:flaggedPath,lookbackQuality:{core20BarWindow:{calendarSpanDays:25,maxInterbarGapDays:3}}},
+ {ticker:"CLEAN",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath,lookbackQuality:{core20BarWindow:{calendarSpanDays:25,maxInterbarGapDays:3}}},
+ {ticker:"BAD_PROXY",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:invalidPath,lookbackQuality:{core20BarWindow:{calendarSpanDays:25,maxInterbarGapDays:3}}}
 ]);
 assert.equal(quality.signalsAudited,3);
 assert.equal(quality.flaggedCounts.holdingPeriodCalendarGap,1);
@@ -46,6 +46,16 @@ assert.equal(quality.diagnosticBreakdown.flaggedSignalsByTicker[0].ticker,"GAP")
 assert.equal(quality.diagnosticBreakdown.flaggedSignalsBySignalYear[0].year,"2025");
 assert.equal(quality.diagnosticBreakdown.topLongestHoldingPeriods[0].ticker,"GAP");
 assert.equal(quality.diagnosticBreakdown.topLargestInterbarGaps[0].maxGapDays,55);
+assert.equal(quality.flaggedCounts.missingFeatureLookbackQuality,0);
+const lookbackQuality=auditSignalDataQuality([
+ {ticker:"FRESH",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath,lookbackQuality:{core20BarWindow:{calendarSpanDays:25,maxInterbarGapDays:3}}},
+ {ticker:"STALE",signalDate:"2025-12-31",entryDate:"2026-01-01",exitDate:"2026-01-06",path:cleanPath,lookbackQuality:{core20BarWindow:{calendarSpanDays:50,maxInterbarGapDays:11}}}
+]);
+assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="strict_35d_7d_gap").freshSignals,1);
+assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="moderate_45d_10d_gap").freshSignals,1);
+assert.equal(lookbackQuality.lookbackFreshness.find(x=>x.gate.id==="relaxed_60d_20d_gap").freshSignals,2);
+assert.equal(lookbackQuality.flaggedCounts.core20LookbackSpanOver45Days,1);
+assert.equal(lookbackQuality.flaggedCounts.core20LookbackGapOver10Days,1);
 
 const quarantineEvents=[
  {id:"Q1",ticker:"SUCE",from:"2026-09-08",to:"2026-12-24"},
@@ -112,6 +122,12 @@ assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
 assert.ok(report.scenarios.every(s=>s.baseline&&s.rawUnscreened&&s.baseline.validation2023&&s.baseline.previouslyViewedDiagnostic2024to2026));
 assert.ok(report.scenarios.every(s=>s.excludeStale&&s.excludeExtreme&&s.excludeStaleAndExtreme&&s.excludeFlaggedEventWindows));
+assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.length===3));
+assert.ok(report.scenarios.every(s=>s.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap").eligibleSignals<=s.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_gap").eligibleSignals));
+assert.ok(report.scenarios.every(s=>!Object.hasOwn(s.freshnessSensitivity[0].validation2023,"closedTrades")));
+assert.equal(report.dataQualityAudit.lookbackFreshness.length,3);
+assert.equal(report.dataQualityAudit.thresholds.core20LookbackGates.length,3);
+assert.ok(report.dataQualityAudit.flaggedCounts.core20LookbackGapOver10Days>0);
 assert.ok(report.scenarios.every(s=>s.baseline.validation2023.concentrationAudit&&s.baseline.previouslyViewedDiagnostic2024to2026.concentrationAudit));
 assert.ok(report.dataQualityAudit&&report.dataQualityAudit.flaggedCounts.anyFlag>=0);
 assert.ok(report.listingStatusAudit&&report.listingStatusAudit.excludedSignals===0);

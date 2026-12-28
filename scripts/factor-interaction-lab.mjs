@@ -9,6 +9,11 @@ const PAIRS = [
   ["momentum20","rsi14"],
   ["atrPct","volatility20Pct"]
 ];
+const FRESHNESS_GATES = [
+  {id:"strict_35d_7d_gap",maxCalendarSpanDays:35,maxInterbarGapDays:7},
+  {id:"moderate_45d_10d_gap",maxCalendarSpanDays:45,maxInterbarGapDays:10},
+  {id:"relaxed_60d_20d_gap",maxCalendarSpanDays:60,maxInterbarGapDays:20}
+];
 const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
 const quantile = (a,q) => { if(!a.length)return null; const s=[...a].sort((x,y)=>x-y); const p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p); return s[lo]+(s[hi]-s[lo])*(p-lo); };
 const stats = rows => {
@@ -54,6 +59,26 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
   .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly,
     validationHighHigh:x.validation.highHigh,validationLowLow:x.validation.lowLow}));
+ const freshnessSensitivity=FRESHNESS_GATES.map(gate=>{
+  const fresh=row=>row.lookbackQuality.core20BarWindow.calendarSpanDays<=gate.maxCalendarSpanDays&&
+    row.lookbackQuality.core20BarWindow.maxInterbarGapDays<=gate.maxInterbarGapDays;
+  const freshTrain=train.filter(fresh),freshValidation=validation.filter(fresh),freshHoldout=previouslyViewedHoldout.filter(fresh);
+  const pairs=PAIRS.map(([a,b])=>{
+   const cutsA=makeCuts(freshTrain,a),cutsB=makeCuts(freshTrain,b);
+   const validationResult=summarizePair(freshValidation,a,b,cutsA,cutsB);
+   const holdoutResult=summarizePair(freshHoldout,a,b,cutsA,cutsB);
+   const eligible=validationResult.highHigh.n>=minCellN&&validationResult.lowLow.n>=minCellN;
+   return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},
+    validation:validationResult,previouslyViewedHoldoutDiagnostic:holdoutResult,
+    validationEligible:eligible,
+    validationSpreadForResearchOnly:eligible?validationResult.highHighMinusLowLowAvgPct:null};
+  });
+  return {gate,sampleCounts:{
+    training:{baseline:train.length,fresh:freshTrain.length,retentionPct:train.length?Number((100*freshTrain.length/train.length).toFixed(2)):null},
+    validation:{baseline:validation.length,fresh:freshValidation.length,retentionPct:validation.length?Number((100*freshValidation.length/validation.length).toFixed(2)):null},
+    previouslyViewedHoldoutDiagnostic:{baseline:previouslyViewedHoldout.length,fresh:freshHoldout.length,retentionPct:previouslyViewedHoldout.length?Number((100*freshHoldout.length/previouslyViewedHoldout.length).toFixed(2)):null}
+   },pairs};
+ });
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -65,10 +90,11 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    pairListPreRegistered:PAIRS,cutoffs:"each factor's quintile thresholds learned only on development data and frozen",
    comparison:"top two bins on both factors versus bottom two bins on both factors",
    minimumValidationCellSample:minCellN,
+   freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; fresh-only cutoffs are refit on the filtered development sample; 2024-2026 remains diagnostic and never selects pairs"},
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   baseline:{training:stats(train),validation:stats(validation),previouslyViewedHoldoutDiagnostic:stats(previouslyViewedHoldout)},
-  pairs:reports,validationResearchRanking:ranked,
+  pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",
@@ -77,7 +103,8 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "No multiple-testing correction or portfolio-level simulation is applied.",
-   "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected."
+   "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
+   "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample."
   ]};
 }
 async function main(){
