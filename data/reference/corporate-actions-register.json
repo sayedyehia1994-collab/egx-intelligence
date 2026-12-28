@@ -305,6 +305,39 @@
         "note": "The EGX-reproduced notice specifies an EGP 45.61 opening reference price for the first resumed session. The legacy archive transition shows a 493.60% close-to-close jump across a 109-session gap; this supports a structural price-basis break, not an adjustment ratio or validated return."
       },
       "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
+    },
+    {
+      "id": "EGX-2021-ASPI-horizontal-demerger-capital-reduction",
+      "type": "horizontal_demerger_capital_reduction",
+      "instrument": {
+        "ticker": "ASPI",
+        "name": "Aspire Capital Holding for Financial Investments",
+        "mappingStatus": "verified"
+      },
+      "reportedDate": "2021-10-10",
+      "terms": {
+        "priceAdjustmentDate": "2021-10-11",
+        "adjustedDataRegistrationDate": "2021-10-11",
+        "issuedCapitalBeforeEgp": 5274025800,
+        "issuedCapitalAfterEgp": 210960000,
+        "nominalValueBeforeEgp": 5,
+        "nominalValueAfterEgp": 0.2,
+        "demergerType": "horizontal_demerger",
+        "resultingCompanies": [
+          "Pioneers Properties for Urban Development",
+          "Gadwa Industrial Development"
+        ]
+      },
+      "primaryEvidenceUrl": null,
+      "issuerReleaseUrl": null,
+      "issuerCorroborationUrl": "https://s3.amazonaws.com/resources.inktankir.com/pioh/Press-Release-english-version-3.edited.docx.pdf",
+      "eventEvidenceUrl": "https://english.mubasher.info/news/21257545/Pioneers-Holding-gets-EGX-s-approval-for-capital-cut-name-change",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date",
+      "primaryEvidenceQuality": "issuer press release corroborates the horizontal demerger plan; original EGX listing-committee approval and price-basis bulletin were not retrieved",
+      "adjustmentStatus": "pending_original_egx_listing_committee_notice_and_vendor_adjusted_series_reconciliation",
+      "adjustmentReady": false,
+      "automaticAdjustmentEnabled": false,
+      "notes": "The EGX Listing Committee approval, reproduced by Mubasher, states that adjusted data would be registered under ASPI from 2021-10-11 after issued capital was reduced from EGP 5.274bn to EGP 210.96m and nominal value from EGP 5 to EGP 0.20 as part of a horizontal demerger into the continuing financial-services company and two separately listed entities. Do not infer a 0.04 price factor from nominal value alone: the spin-off distribution and vendor adjusted-series basis must be reconciled against the original EGX notice. The issuer's June 2021 press release is corroborating demerger-plan evidence only, not the missing EGX price-basis notice."
     }
   ]
 }
