@@ -218,14 +218,28 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     for (const horizon of horizons) {
       const periodRows = profiles
         .filter(profile => profile.status === "measured_research_only")
-        .map(profile => profile.patterns[eventType]?.[String(horizon)]?.periods?.retrospective_2024_2026?.all)
-        .filter(row => row && row.observations > 0);
+        .map(profile => profile.patterns[eventType]?.[String(horizon)]?.periods?.retrospective_2024_2026)
+        .filter(period => period && period.all.observations > 0);
+      const eventCounts = periodRows.map(period => period.all.observations);
+      const baselineMeans = periodRows.map(period => period.tickerBaseline.meanPct).filter(finite);
+      const eventBaselineSpreads = periodRows.map(period => period.eventMinusBaselineMeanPct).filter(finite);
       summary[eventType][String(horizon)] = {
         tickersWithEvents: periodRows.length,
-        eventObservations: periodRows.reduce((sum, row) => sum + row.observations, 0),
-        medianTickerMeanReturnPct: round(quantile(periodRows.map(row => row.meanPct).filter(finite), 0.5)),
-        medianTickerPositiveRatePct: round(quantile(periodRows.map(row => row.positiveRatePct).filter(finite), 0.5), 2),
-        interpretation: "descriptive cross-ticker median; no pooled signal, significance claim, or ranking authority"
+        eventObservations: eventCounts.reduce((sum, count) => sum + count, 0),
+        medianEventsPerTicker: round(quantile(eventCounts, 0.5), 2),
+        p10EventsPerTicker: round(quantile(eventCounts, 0.1), 2),
+        maxEventsPerTicker: max(eventCounts),
+        tickersWithAtLeast5Events: eventCounts.filter(count => count >= 5).length,
+        tickersWithAtLeast10Events: eventCounts.filter(count => count >= 10).length,
+        medianTickerMeanReturnPct: round(quantile(periodRows.map(period => period.all.meanPct).filter(finite), 0.5)),
+        medianTickerPositiveRatePct: round(quantile(periodRows.map(period => period.all.positiveRatePct).filter(finite), 0.5), 2),
+        medianTickerBaselineMeanReturnPct: round(quantile(baselineMeans, 0.5)),
+        medianEventMinusBaselineMeanPct: round(quantile(eventBaselineSpreads, 0.5)),
+        tickersAboveOwnBaseline: eventBaselineSpreads.filter(spread => spread > 0).length,
+        tickersBelowOwnBaseline: eventBaselineSpreads.filter(spread => spread < 0).length,
+        tickersEqualOwnBaseline: eventBaselineSpreads.filter(spread => spread === 0).length,
+        tickersWithComparableBaseline: eventBaselineSpreads.length,
+        interpretation: "descriptive cross-ticker median; sample counts and within-ticker baseline differences shown; no pooled signal, significance claim, or ranking authority"
       };
     }
   }
