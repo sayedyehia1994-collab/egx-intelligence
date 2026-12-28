@@ -465,7 +465,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     eventPath:Object.fromEntries(horizons.map(h=>[h,[]])),
     nonOverlap:Object.fromEntries(horizons.map(h=>[h,[]]))
   };
-  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
+  const audit={tickersExpected:names.length,tickerFilesLoaded:0,missingFiles:0,blockedTickers:0,shortHistoryTickers:0,usableTickers:0,totalValidBars:0,invalidIndices:0,invalidBars:0,observations:0,hardExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackExcludedPaths:Object.fromEntries(horizons.map(h=>[String(h),0])),hardLookbackFeatureRowsMasked:0,eventQuarantinedPaths:Object.fromEntries(horizons.map(h=>[String(h),0]))};
 
   for(let tickerId=0;tickerId<names.length;tickerId++){
     const ticker=names[tickerId];
@@ -506,9 +506,10 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       };
       const featureStartDate=bars[Math.max(0,i-199)].date;
       const hardLookbackAtSignal=tickerEvents.some(e=>e.hard&&overlaps(featureStartDate,bar.date,e));
+      if(hardLookbackAtSignal)audit.hardLookbackFeatureRowsMasked++;
       const year=Number(bar.date.slice(0,4));
       columns.year.push(year);columns.tickerId.push(tickerId);columns.sessionIndex.push(bar.index);
-      for(const name of featureNames)columns.features[name].push(finite(feature[name])?feature[name]:NaN);
+      for(const name of featureNames)columns.features[name].push(!hardLookbackAtSignal&&finite(feature[name])?feature[name]:NaN);
       for(const h of horizons){
         const endIndex=i+h;
         if(endIndex>=bars.length){
