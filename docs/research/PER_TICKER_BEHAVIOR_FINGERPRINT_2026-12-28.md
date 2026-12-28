@@ -27,6 +27,7 @@ These are research labels, not assertions that a price level is fundamental supp
 - Event labels are detected through the available history without imposing a future-bar requirement; each horizon includes only observations with a fully available entry and exit path.
 - Entry reference: next available ticker-traded-bar close after the label.
 - Exit reference: close after 5, 20, or 60 subsequent ticker-traded bars.
+- History eligibility is horizon-specific: a ticker without 60-bar outcome history may still contribute valid 5- or 20-bar observations to the corresponding cross-ticker summaries.
 - Event paths are non-overlapping within each ticker, label, and horizon, with a minimum signal separation of horizon + 2 ticker bars.
 - Each ticker's event returns are compared with a within-ticker baseline sampled every horizon + 2 bars. This comparison is descriptive and not causal.
 - Results are split into development (2019–2022), validation (2023), and retrospective (2024–2026). The last period has already been inspected in prior work and is not an untouched holdout.
