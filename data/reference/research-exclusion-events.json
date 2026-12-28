@@ -683,6 +683,61 @@
       "source": "https://www.arabfinance.com/en/news/newdetails/27093",
       "reason": "Fitness Prime's board approved a proposal to raise issued and paid-up capital from EGP 82.15 million to EGP 232.15 million through a cash rights issue, approximately 1.82 new shares per existing share. The 2025-08-31 FTNS discontinuity falls within the initial proposal window. This is event context only: the FRA later rejected publication of the capital-increase disclosure report on 2025-10-15, so the proposed increase must not be treated as executed or used to derive an adjustment factor.",
       "note": "Later rejection and inactive-market transfer reproduced by Mubasher: https://old.mubasher.info/news/4509515/. The original EGX/FRA PDFs were not retrieved; no completed capital increase or price adjustment is asserted."
+    },
+    {
+      "id": "IRAX-reported-final-delisting-2023",
+      "ticker": "IRAX",
+      "from": "2023-10-09",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_final_delisting_notice_reproduced_by_secondary_source_and_issuer_financial_report_corroboration",
+      "sourceQuality": "secondary_egx_final_delisting_notice_with_issuer_financial_statement_corroboration",
+      "primarySourceVerified": false,
+      "source": "https://english.mubasher.info/news/4192138/De-Listing-of-El-Ezz-Aldekhela-Steel-Alexandria-Main-Market-/",
+      "reason": "The EGX Listing Committee's 4 October 2023 final-delisting notice, reproduced by Mubasher, states that IRAX data would be removed from the EGX database by the end of 8 October and shares transferred to the automated OTC order-acceptance system from 9 October. Ezz Steel's 1H 2024 interim report independently corroborates the EGX delisting and Orders Market inclusion effective 9 October 2023. Subsequent chart bars are OTC/unlisted-regime archive data, not ordinary EGX continuous-trading performance.",
+      "note": "Issuer-side corroboration: https://www.rns-pdf.londonstockexchange.com/rns/6256D_1-2024-9-10.pdf#page=27. The original EGX delisting decree was not retrieved; this is a hard-regime quarantine, not a price-adjustment event."
+    },
+    {
+      "id": "GTHE-reported-final-delisting-2019",
+      "ticker": "GTHE",
+      "from": "2019-09-10",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "official_parent_company_release_corroborates_egx_delisting_decree",
+      "sourceQuality": "official_veon_parent_release_with_secondary_egx_notice_corroboration",
+      "primarySourceVerified": false,
+      "source": "https://www.veon.com/newsroom/press-releases/veon-announces-delisting-of-gth-shares-from-the-egyptian-exchange",
+      "reason": "VEON's 9 September 2019 parent-company release states that EGX published the final delisting decree and GTH shares were expected to be delisted at the end of that session. Mubasher's earlier 27 August notice describes the separate suspension beginning 28 August while the delisting request was pending. Post-2019-09-09 archive bars are therefore not ordinary EGX continuous-trading observations.",
+      "note": "The original EGX delisting decree was not retrieved. The 27 August suspension notice is not treated as the final-delisting date; the final window begins 10 September 2019."
+    },
+    {
+      "id": "DCRC-reported-final-delisting-2023",
+      "ticker": "DCRC",
+      "from": "2023-12-01",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_final_delisting_notice_reproduced_by_secondary_source_with_otc_report_corroboration",
+      "sourceQuality": "secondary_reproduction_of_egx_final_delisting_notice_and_otc_monthly_report",
+      "primarySourceVerified": false,
+      "source": "https://www.prime-online.org/News/NewsDetails.aspx?NewsID=1274344",
+      "reason": "The EGX Listing Committee's 29 November 2023 notice, reproduced by Prime Online, approved final delisting and states that DCRC data would be removed from the EGX database after the 30 November session, with shares moved to automated OTC order acceptance from 3 December. An EGX Information Center monthly report copy for October 2026 still lists DCRC in OTC Orders. The 2025 and 2026 chart discontinuities therefore belong to an OTC/unlisted regime, not ordinary EGX continuous trading.",
+      "note": "EGX monthly OTC report copy: https://ent.news/2026/11/399.pdf#page=56. The original EGX Listing Committee PDF was not retrieved; this is a hard-regime quarantine, not a price-adjustment event."
+    },
+    {
+      "id": "MAAL-bonus-share-2-for-5-2022-study-window",
+      "ticker": "MAAL",
+      "from": "2022-01-11",
+      "to": "2022-01-13",
+      "eventDate": "2022-01-13",
+      "eventId": "MAAL-2021-bonus-share-2-for-5",
+      "eventType": "bonus_share_issue_2_for_5_secondary_adjusted_date",
+      "classification": "issuer_event_study_window",
+      "confidence": "issuer_financial_statement_confirms_bonus_issue_secondary_vendor_confirms_adjusted_date",
+      "sourceQuality": "issuer_financial_statement_for_bonus_terms_plus_secondary_vendor_split_date",
+      "primarySourceVerified": false,
+      "source": "https://marseilia.com/wp-content/uploads/2024/12/%D9%85%D8%B1%D8%B3%D9%8A%D9%84%D9%8A%D8%A7-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%82%D9%84%D9%87-31-3-2022.pdf#page=40",
+      "reason": "Marseilia's financial statements record the 2021 bonus issue of two shares for every five existing shares, with FRA approval and commercial-register completion in December 2021. Secondary split histories place the 7-for-5 adjusted trading date on 13 January 2022, immediately after the flagged 11-12 January price transition. This is event context only: the 109.88% move is not explained by the 1.4x share-count ratio alone, and no price-adjustment factor is inferred.",
+      "note": "Secondary date corroboration: https://6ix.com/stock/egx-maal/marseilla-al-masreia-al-khalegeya-for-holding-investment and https://uk.investing.com/equities/marseilia-egyptian-gulf-real-estate-historical-data-splits. Original EGX adjusted-data notice and vendor series reconciliation remain outstanding."
     }
   ]
 }
