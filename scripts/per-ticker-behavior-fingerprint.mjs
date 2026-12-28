@@ -51,7 +51,7 @@ export function detectTickerBehaviorEvents(bars, { lookbackBars = 252 } = {}) {
     surge_then_pullback: [],
     failed_20bar_high_breakout: []
   };
-  if (!Array.isArray(bars) || bars.length <= lookbackBars + 61) return events;
+  if (!Array.isArray(bars) || bars.length <= lookbackBars) return events;
 
   // Monotonic deque keeps the trailing-low feature O(n) across the full universe.
   const lowDeque = [];
@@ -60,7 +60,8 @@ export function detectTickerBehaviorEvents(bars, { lookbackBars = 252 } = {}) {
     while (lowDeque.length > dequeHead && bars[lowDeque.at(-1)].close >= bars[j].close) lowDeque.pop();
     lowDeque.push(j);
   }
-  for (let i = lookbackBars; i + 61 < bars.length; i++) {
+  // Labels require no future bars; each requested horizon independently checks outcome availability.
+  for (let i = lookbackBars; i < bars.length; i++) {
     while (dequeHead < lowDeque.length && lowDeque[dequeHead] < i - lookbackBars) dequeHead++;
     const priorLow = bars[lowDeque[dequeHead]].close;
     const prior20 = bars.slice(i - 20, i);
@@ -69,7 +70,7 @@ export function detectTickerBehaviorEvents(bars, { lookbackBars = 252 } = {}) {
     const prior20CloseHigh = max(prior20.map(bar => bar.close));
     const momentum20Pct = (close / bars[i - 20].close - 1) * 100;
 
-    if (finite(priorLow) && close <= priorLow * 1.05) events.low_price_zone.push(i);
+    if (finite(priorLow) && close >= priorLow * 0.95 && close <= priorLow * 1.05) events.low_price_zone.push(i);
     if (momentum20Pct >= 8 && close <= prior20CloseHigh * 0.95) events.surge_then_pullback.push(i);
     if (finite(prior20High) && bars[i].high >= prior20High * 1.01 && close < prior20High) {
       events.failed_20bar_high_breakout.push(i);
@@ -156,15 +157,26 @@ function buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, hori
   }
 
   const returns20 = [];
+  let hardExcludedDescriptiveReturns = 0;
   for (let i = 1; i < bars.length; i++) {
     const currentYear = Number(bars[i].date.slice(0, 4));
     if (currentYear < 2019 || currentYear > 2026) continue;
+    const pathStart = bars[i - 1].date, pathEnd = bars[i].date;
+    if (windows.some(window => window.hard && overlaps(pathStart, pathEnd, window))) {
+      hardExcludedDescriptiveReturns++;
+      continue;
+    }
     returns20.push((bars[i].close / bars[i - 1].close - 1) * 100);
   }
+  const eligibleHorizons = horizons.filter(horizon => bars.length >= lookbackBars + horizon + 2);
+  const historyStatus = eligibleHorizons.length === horizons.length
+    ? "measured_research_only"
+    : eligibleHorizons.length > 0 ? "partial_history_research_only" : "insufficient_history";
   return {
     ticker,
-    status: bars.length >= lookbackBars + 62 ? "measured_research_only" : "insufficient_history",
+    status: historyStatus,
     coverage: {
+      eligibleHorizonsTickerBars: eligibleHorizons,
       rawBars: normalized.audit.rawBars,
       usableBars: normalized.audit.usableBars,
       zeroVolumeBars: normalized.audit.zeroVolumeBars,
@@ -175,7 +187,7 @@ function buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, hori
       lastDate: bars.at(-1)?.date || null,
       usableBarsForBehaviorStudy: bars.length
     },
-    descriptiveReturnDistribution: summarizeReturns(returns20),
+    descriptiveReturnDistribution: { ...summarizeReturns(returns20), hardExcluded: hardExcludedDescriptiveReturns },
     eventWindows: {
       loaded: windows.length,
       hard: windows.filter(window => window.hard).length,
@@ -197,7 +209,8 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     tickerFilesExpected: names.length, tickerFilesLoaded: 0, tickerFilesMissing: 0,
     tickersWithMinimumHistory: 0, tickersInsufficientHistory: 0,
     rawBars: 0, usableBars: 0, zeroVolumeBars: 0, invalidBars: 0, invalidIndices: 0,
-    arrayLengthMismatches: 0, eventWindowsLoaded: exclusions?.events?.length || 0
+    arrayLengthMismatches: 0, tickersWithPartialHorizonHistory: 0,
+    tickersWithNoEligibleHorizonHistory: 0, eventWindowsLoaded: exclusions?.events?.length || 0
   };
   for (const ticker of names) {
     const doc = seriesDocs[ticker];
@@ -210,6 +223,9 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     if (normalized.audit.arrayLengthMismatch) audit.arrayLengthMismatches++;
     if (normalized.bars.length >= minimumBars) audit.tickersWithMinimumHistory++;
     else audit.tickersInsufficientHistory++;
+    const eligibleHorizonCount = horizons.filter(horizon => normalized.bars.length >= lookbackBars + horizon + 2).length;
+    if (eligibleHorizonCount > 0 && eligibleHorizonCount < horizons.length) audit.tickersWithPartialHorizonHistory++;
+    if (eligibleHorizonCount === 0) audit.tickersWithNoEligibleHorizonHistory++;
     profiles.push(buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, horizons }));
   }
   const summary = {};
@@ -217,7 +233,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     summary[eventType] = {};
     for (const horizon of horizons) {
       const periodRows = profiles
-        .filter(profile => profile.status === "measured_research_only")
+        .filter(profile => profile.coverage.eligibleHorizonsTickerBars.includes(horizon))
         .map(profile => profile.patterns[eventType]?.[String(horizon)]?.periods?.retrospective_2024_2026)
         .filter(period => period && period.all.observations > 0);
       const eventCounts = periodRows.map(period => period.all.observations);
@@ -258,7 +274,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
       lookbackBars,
       horizonsTickerTradedBars: horizons,
       eventDefinitions: {
-        low_price_zone: "signal close within 5% of the minimum close across the preceding 252 ticker-traded bars; current close is excluded from the threshold",
+        low_price_zone: "signal close within +/-5% of the minimum close across the preceding 252 ticker-traded bars; current close is excluded from the threshold",
         surge_then_pullback: "preceding 20-bar close-to-close momentum at least +8%, while signal close is at least 5% below the preceding 20-bar closing high",
         failed_20bar_high_breakout: "signal high at least 1% above the preceding 20-bar high, while signal close finishes below that prior high"
       },
@@ -271,7 +287,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
         validation: "signal and exit year both 2023",
         retrospective: "signal and exit years both within 2024-2026; previously inspected period, not an untouched holdout"
       },
-      eventTreatment: "reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed in a separate soft-quarantine sensitivity",
+      eventTreatment: "reported-final-delisting and inactive-market mandatory-delisting process windows are hard exclusions; other registered event windows are retained in baseline and removed in a separate soft-quarantine sensitivity",
       outcome: "gross close-to-close price return; not an executable fill or total return",
       multipleTesting: "no inferential p-values; per-ticker and cross-ticker outputs are descriptive hypothesis discovery only",
       productionEligibility: "always false"
