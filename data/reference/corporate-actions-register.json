@@ -279,14 +279,16 @@
         "authorizedCapitalAfter": 2000000000,
         "issuedCapitalBefore": 35100000,
         "issuedCapitalAfter": 800000000,
-        "shareIncrease": 764900000,
+        "shareIncrease": 382450000,
         "newSharesListed": 382450000,
         "sharesAfter": 400000000,
         "parValuePerShare": 2,
         "capitalIncreaseListingDate": "2025-06-22",
         "listingAndTradingEffectiveDate": "2025-09-10",
         "openingReferencePriceEgp": 45.61,
-        "transactionMechanism": "merger_of_Abou_Zaabal_and_Aswan_into_Ferchem"
+        "transactionMechanism": "merger_of_Abou_Zaabal_and_Aswan_into_Ferchem",
+        "sharesBefore": 17550000,
+        "capitalIncreaseEgp": 764900000
       },
       "sourcePage": null,
       "sourceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX",
