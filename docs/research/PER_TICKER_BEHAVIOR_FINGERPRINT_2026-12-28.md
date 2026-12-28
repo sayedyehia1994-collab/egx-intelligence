@@ -16,7 +16,7 @@ This research module measures recurring historical behavior separately for each 
 
 All labels are calculated using information available through the signal close. The current close is excluded from the trailing threshold where specified.
 
-1. **Low-price zone:** signal close within 5% of the minimum close across the preceding 252 ticker-traded bars.
+1. **Low-price zone:** signal close within +/-5% of the minimum close across the preceding 252 ticker-traded bars.
 2. **Surge then pullback:** preceding 20-bar close-to-close momentum is at least +8%, while the signal close is at least 5% below the preceding 20-bar closing high.
 3. **Failed 20-bar high breakout:** signal high is at least 1% above the preceding 20-bar high, but the signal close finishes below that prior high.
 
@@ -24,12 +24,15 @@ These are research labels, not assertions that a price level is fundamental supp
 
 ## Outcomes and sampling
 
+- Event labels are detected through the available history without imposing a future-bar requirement; each horizon includes only observations with a fully available entry and exit path.
 - Entry reference: next available ticker-traded-bar close after the label.
 - Exit reference: close after 5, 20, or 60 subsequent ticker-traded bars.
+- History eligibility is horizon-specific: a ticker without 60-bar outcome history may still contribute valid 5- or 20-bar observations to the corresponding cross-ticker summaries.
 - Event paths are non-overlapping within each ticker, label, and horizon, with a minimum signal separation of horizon + 2 ticker bars.
 - Each ticker's event returns are compared with a within-ticker baseline sampled every horizon + 2 bars. This comparison is descriptive and not causal.
 - Results are split into development (2019–2022), validation (2023), and retrospective (2024–2026). The last period has already been inspected in prior work and is not an untouched holdout.
-- Reported-final-delisting and inactive-market mandatory-delisting regime windows are hard-excluded. Other registered issuer/corporate-action windows remain in the baseline and are separately removed in a soft-quarantine sensitivity.
+- Reported-final-delisting and inactive-market mandatory-delisting regime windows are hard-excluded.
+- Hard-exclusion windows are applied consistently to event outcomes, ticker baselines, and the descriptive consecutive-close return distribution. Other registered issuer/corporate-action windows remain in the baseline and are separately removed in a soft-quarantine sensitivity.
 - Outputs report sample sizes, mean/median returns, positive-return frequency, p10/p90, per-ticker event-count distributions, minimum sample thresholds, and event-minus-own-baseline differences; they do not emit inferential p-values.
 
 ## Safety and interpretation
