@@ -10,6 +10,7 @@ const macro=JSON.parse(await readFile("data/reference/macro-events-register.json
 const ownershipAudit=JSON.parse(await readFile("data/reference/egx-ownership-disclosure-coverage-evidence.json","utf8"));
 const treasuryAudit=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle-evidence.json","utf8"));
 const marginAudit=JSON.parse(await readFile("data/reference/egx-margin-settlement-evidence.json","utf8"));
+const microstructureAudit=JSON.parse(await readFile("data/reference/egx-microstructure-source-evidence.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -89,6 +90,23 @@ assert.equal(marginAudit.currentCombinedT0T1MarginBoardCount,102);
 assert.equal(marginAudit.historicalEligibilitySeriesVerified,false);
 assert.equal(marginAudit.unavailableDataClasses,5);
 assert.ok(marginSettlement.evidence.limitations.includes("Do not infer retail leverage") || marginSettlement.evidence.limitations.includes("Do not infer retail leverage from CCP member capacity"));
+
+const microstructure=manifest.families.find(x=>x.id==="microstructure");
+assert.equal(microstructure.status,"partial","public top-of-book evidence does not establish full historical microstructure coverage");
+assert.equal(microstructure.evidence.pullRequest,75);
+assert.equal(microstructure.evidence.headCommit,"ce3b8548e51b9843fcd9aafa80906a76f3bdd692");
+assert.equal(microstructure.evidence.workflowRun,52314479963);
+assert.equal(microstructure.evidence.workflowConclusion,"success");
+assert.equal(microstructure.evidence.sourceCount,4);
+assert.equal(microstructure.evidence.fullOrderBookFreeAccessVerified,false);
+assert.equal(microstructure.evidence.historicalDepthVerified,false);
+assert.equal(microstructure.evidence.redistributionRightsVerified,false);
+assert.equal(microstructureAudit.status,"partial_public_top_of_book_and_aggregate_market_statistics_full_depth_and_history_unavailable");
+assert.ok(microstructureAudit.topOfBookFields.includes("best_bid_price"));
+assert.ok(microstructureAudit.topOfBookFields.includes("best_ask_price"));
+assert.ok(microstructureAudit.aggregateMarketFields.includes("gainers"));
+assert.ok(microstructureAudit.limitations.includes("Never infer these from daily OHLCV"));
+
 
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
 assert.ok(issuer.events.length>=31);
