@@ -153,3 +153,5 @@ A feature is not done merely because it appears on screen. It must have a docume
 - DataCedar adapter now retains each raw response body as received with a SHA-256 checksum and provider page metadata; CI also syntax-checks the adapter, event validator and snapshot comparator.
 
 - Reviewed DataCedar Terms of Service (2026-12-23): internal research query rights only; archive-scale mirroring and raw-data redistribution are prohibited. Re-scoped the adapter to at most 9 symbols and 90 days per run, with explicit internal-research-only gates; it is not a platform ingestion/display source.
+
+- Added EGX MCP as an unofficial, bounded research/discovery candidate only; provider terms state EGX has not authorized redistribution and prohibit bulk copying/resale. It is not a platform feed.
