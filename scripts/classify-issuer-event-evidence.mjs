@@ -18,7 +18,7 @@ const hasByteVerifiedEvidence = event => {
 export function classifyIssuerEvents(register) {
   if (!register || !Array.isArray(register.events)) throw new TypeError("register.events must be an array");
   const categories = {
-    byte_verified_primary: [],
+    byte_verification_record_present: [],
     primary_candidate_awaiting_original_bytes: [],
     secondary_discovery: [],
     republished_or_unverified: [],
@@ -27,7 +27,7 @@ export function classifyIssuerEvents(register) {
   const events = register.events.map(event => {
     const quality = typeof event?.primaryEvidenceQuality === "string" ? event.primaryEvidenceQuality : "";
     let evidenceClass = "insufficient_evidence";
-    if (hasByteVerifiedEvidence(event)) evidenceClass = "byte_verified_primary";
+    if (hasByteVerifiedEvidence(event)) evidenceClass = "byte_verification_record_present";
     else if (REPUBLISHED.test(quality)) evidenceClass = "republished_or_unverified";
     else if (PRIMARY_CANDIDATE.test(quality)) evidenceClass = "primary_candidate_awaiting_original_bytes";
     else if (quality) evidenceClass = "secondary_discovery";
@@ -55,7 +55,7 @@ export function classifyIssuerEvents(register) {
     eventCount: events.length,
     counts,
     flagCounts,
-    policy: "Evidence class is a research-admission label, not a claim that an event is false or true. Only byte-verified primary evidence is eligible for clean event-study admission.",
+    policy: "Evidence class is a research-admission label, not a claim that an event is false or true. A matching byte-verification provenance record is a necessary admission condition, not a cryptographic signature or proof that the original bytes remain independently retrievable.",
     events
   };
 }
