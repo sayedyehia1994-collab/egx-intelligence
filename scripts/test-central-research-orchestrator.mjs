@@ -145,6 +145,8 @@ assert.equal(complete.artifacts.find(x => x.id === "issuerEventStudy").audit.qua
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("2147 flagged price transitions")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("Capital-increase price-basis diagnostics remain research-only")));
 const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
 assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
