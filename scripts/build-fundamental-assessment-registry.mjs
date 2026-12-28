@@ -40,6 +40,7 @@ export function buildFundamentalAssessmentRegistry(documentSets,metricsIndex){
   const base=docs[0],ticker=tickerOf(base);
   if(!ticker){errors.push("source_ticker_missing:"+key);continue;}
   if(records[ticker]){errors.push("duplicate_fundamental_ticker:"+ticker);continue;}
+  if(docs.some(d=>d.instrument.source_ticker!==base.instrument.source_ticker||d.issuer.name!==base.issuer.name)){errors.push("inconsistent_instrument_metadata:"+ticker);continue;}
   const statementTypes=[...new Set(docs.map(d=>d.statement_type))].sort();
   if(TYPES.some(type=>!statementTypes.includes(type))){errors.push("incomplete_primary_statements:"+ticker);continue;}
   if(docs.some(d=>d.publication.published_at!==base.publication.published_at||d.publication.audit_status!==base.publication.audit_status)){
@@ -48,7 +49,12 @@ export function buildFundamentalAssessmentRegistry(documentSets,metricsIndex){
   const metricsRecord=metricsIndex.records[ticker];
   if(!metricsRecord||metricsRecord.canonical_id!==base.instrument.canonical_id||
     metricsRecord.reporting_basis!==base.reporting_basis||
-    metricsRecord.period?.end!==base.period.end){
+    metricsRecord.period?.start!==base.period.start||
+    metricsRecord.period?.end!==base.period.end||
+    metricsRecord.period?.kind!==base.period.kind||
+    metricsRecord.currency!==base.currency||
+    metricsRecord.unit_scale!==base.unit_scale||
+    metricsRecord.audit_status!==base.publication.audit_status){
    errors.push("audited_metrics_index_mismatch:"+ticker);continue;
   }
   const sourceUrls=[...new Set(docs.map(d=>d.source.url))].sort();
