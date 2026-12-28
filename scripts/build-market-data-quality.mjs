@@ -16,12 +16,13 @@ export function buildMarketDataQuality(index, documents, {
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const lastSessionIndex=dates.length-1;
   const tickers={};
-  const totals={pass:0,review:0,blocked:0,missingSeries:0,invalidBars:0};
+  const totals={pass:0,review:0,blocked:0,missingSeries:0,invalidBars:0,arrayLengthMismatches:0};
   for(const ticker of names){
     const doc=documents[ticker];
     if(!doc){totals.missingSeries++;tickers[ticker]={status:"blocked",technicalStatus:"blocked",tradeEligible:false,observationCount:0,reasons:["السلسلة التاريخية غير موجودة"]};totals.blocked++;continue;}
     const arrays=["i","h","l","c","v"];
     const lengths=arrays.map(k=>Array.isArray(doc[k])?doc[k].length:0);
+    const arrayLengthMismatch=new Set(lengths).size>1;
     const n=Math.min(...lengths);
     const bars=[];
     let invalidBars=0,duplicateOrOutOfOrder=0;
@@ -34,6 +35,7 @@ export function buildMarketDataQuality(index, documents, {
       bars.push({index:idx,date:dates[idx],high,low,close,volume});
     }
     const reasons=[];
+    if(arrayLengthMismatch)reasons.push("أطوال مصفوفات OHLCV غير متطابقة؛ تم رفض السلسلة بدلًا من تجاهل الصفوف الزائدة");
     const last=bars.at(-1);
     const sessionsSinceLastTrade=last?Math.max(0,lastSessionIndex-last.index):null;
     let maxGapSessionsAll=0,maxGapSessionsRecent=0,maxCloseMoveAll=0,maxCloseMoveRecent=0,maxIntradayRangeAll=0,maxIntradayRangeRecent=0;
@@ -71,12 +73,14 @@ export function buildMarketDataQuality(index, documents, {
     const status=technicalStatus==="blocked"?"blocked":historicalReview.length?"review":"pass";
     if(status==="blocked")totals.blocked++;else if(status==="review")totals.review++;else totals.pass++;
     if(invalidBars)totals.invalidBars+=invalidBars;
+    if(arrayLengthMismatch)totals.arrayLengthMismatches++;
     tickers[ticker]={
       status,technicalStatus,tradeEligible:false,
       observationCount:bars.length,firstDate:bars[0]?.date||null,lastDate:last?.date||null,
       sessionsSinceLastTrade,maxGapSessionsAll,maxGapSessionsRecent,
       maxCloseMovePctAll:round(maxCloseMoveAll),maxCloseMovePctRecent:round(maxCloseMoveRecent),
       maxIntradayRangePctAll:round(maxIntradayRangeAll),maxIntradayRangePctRecent:round(maxIntradayRangeRecent),
+      arrayLengthMismatch,arrayLengths:Object.fromEntries(arrays.map((key,i)=>[key,lengths[i]])),
       invalidBars,duplicateOrOutOfOrder,historicalReview,reasons:[...reasons,...historicalReview],
       suspiciousEvents:events.slice(-20)
     };
