@@ -211,6 +211,30 @@
       "priority": 4,
       "admission": "do_not_connect_or_use_as_source_until_operator_identity_terms_and_actual_data_are_independently_verified",
       "url": "https://egxapi.com/pricing/"
+    },
+    {
+      "id": "egx_mcp_unofficial",
+      "name": "EGX MCP delayed public data service",
+      "class": "unofficial_secondary_market_data",
+      "domains": [
+        "egx-mcp.essawy.workers.dev"
+      ],
+      "free_access": "free_MCP_and_dashboard_with_account_limits",
+      "coverage": [
+        "provider_claims_active_EGX_stock_directory",
+        "delayed_quotes_about_15_minutes",
+        "indices",
+        "corporate_actions",
+        "price_history",
+        "stored_company_figures"
+      ],
+      "access": "public_MCP_service_requires_user_account_or_API_key_per_provider_terms",
+      "automation_status": "bounded_research_only_terms_prohibit_bulk_copy",
+      "storage_rights": "no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms",
+      "display_rights": "redistribution_not_authorized_by_exchange",
+      "priority": 3,
+      "admission": "unofficial_discovery_and_bounded_research_only; provider_states_EGX_has_not_authorized_redistribution; never_primary",
+      "url": "https://egx-mcp.essawy.workers.dev/data"
     }
   ],
   "explicit_exclusions": [
@@ -229,6 +253,7 @@
     "egx0_terms_prohibit_automated_scraping_and_data_republication",
     "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed",
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
-    "datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion"
+    "datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion",
+    "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution"
   ]
 }
