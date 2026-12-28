@@ -92,10 +92,12 @@ function overlaps(start, end, event) {
 
 function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates) {
   const ticker = event?.ticker || event?.instrument?.ticker;
+  const registeredIds = new Set((registeredEvents || []).map(candidate => candidate?.id).filter(Boolean));
   const quarantines = (exclusions?.events || []).filter(candidate =>
     candidate?.ticker === ticker &&
     candidate?.eventId !== event?.id &&
     candidate?.id !== event?.id &&
+    !(candidate?.eventId && registeredIds.has(candidate.eventId)) &&
     overlaps(start, end, candidate)
   ).map(candidate => ({
     id: candidate.id || null,
