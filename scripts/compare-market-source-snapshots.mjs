@@ -7,10 +7,13 @@ function validate(snapshot,label){
   if(!snapshot||typeof snapshot!=="object") return ["snapshot must be an object"];
   for(const field of ["sourceId","snapshotDate","adjustmentBasis","bars"]) if(snapshot[field]===undefined) errors.push(label+": missing "+field);
   if(snapshot.adjustmentBasis!=="unadjusted") errors.push(label+": comparison requires unadjusted/raw prices; adjusted series must be compared separately");
+  const validSnapshotDate=typeof snapshot.snapshotDate==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot.snapshotDate)&&Number.isFinite(Date.parse(snapshot.snapshotDate+"T00:00:00Z"))&&new Date(snapshot.snapshotDate+"T00:00:00Z").toISOString().slice(0,10)===snapshot.snapshotDate;
+  if(snapshot.snapshotDate!==undefined&&!validSnapshotDate) errors.push(label+": snapshotDate must be a valid YYYY-MM-DD calendar date");
   if(!Array.isArray(snapshot.bars)||snapshot.bars.length===0) errors.push(label+": bars must be non-empty");
   const seen=new Set();
   for(const row of snapshot.bars||[]){
     if(!row.instrumentId||!row.ticker||!/^\d{4}-\d{2}-\d{2}$/.test(row.date||"")){errors.push(label+": invalid instrument identity or date");continue;}
+    if(validSnapshotDate&&row.date!==snapshot.snapshotDate) errors.push(label+": bar date "+row.date+" does not match snapshotDate "+snapshot.snapshotDate);
     const k=key(row); if(seen.has(k)) errors.push(label+": duplicate "+k); seen.add(k);
     for(const field of ["open","high","low","close","volume"]) if(typeof row[field]!=="number"||!Number.isFinite(row[field])) errors.push(label+": non-numeric "+field+" for "+k);
     if(["open","high","low","close","volume"].every(f=>typeof row[f]==="number"&&Number.isFinite(row[f]))){
