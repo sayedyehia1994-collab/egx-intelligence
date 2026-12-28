@@ -60,13 +60,8 @@ assert.equal(dgtzRegime.ticker, "DGTZ");
 assert.equal(dgtzRegime.from, "2026-12-09");
 assert.equal(dgtzRegime.to, "2026-12-27");
 assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
-const dgtzProceedings = byId.get("DGTZ-mandatory-delisting-proceedings-2026");
-assert.ok(dgtzProceedings);
-assert.equal(dgtzProceedings.ticker, "DGTZ");
-assert.equal(dgtzProceedings.from, "2026-12-09");
-assert.equal(dgtzProceedings.to, "2026-12-27");
-assert.equal(dgtzProceedings.classification, "inactive_market_mandatory_delisting_process");
-assert.equal(dgtzProceedings.primarySourceVerified, true);
+assert.equal(events.filter(event=>event.ticker==="DGTZ"&&event.classification==="inactive_market_mandatory_delisting_process").length,1,
+  "one official disclosure must map to one canonical inactive-market regime entry");
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
 assert.equal(ciraPriceBasis.ticker, "CIRA");
