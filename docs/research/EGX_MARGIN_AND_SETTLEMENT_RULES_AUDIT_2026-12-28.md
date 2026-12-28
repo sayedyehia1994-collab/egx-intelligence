@@ -31,13 +31,14 @@ FRA Decree 68/2024 allows CCP members to request settlement obligations up to si
 
 ## Data gaps and engine controls
 
-No complete dated per-security eligibility history, broker/client margin balances, collateral haircuts, actual margin calls, forced-sale outcomes, failed settlements, or broker financing rates were verified in this source audit. The current eligibility list must never be backfilled into historical dates.
+EGX currently displays a combined “Most Active Board (Eligible for T+0, T+1 & Margin Trading)” category containing 102 companies in the 2026-12-28 snapshot. This is a combined current category, not a separate per-mechanism eligibility ledger or broker-specific margin acceptance list. No historical versioned per-security eligibility history, broker/client margin balances, collateral haircuts, actual margin calls, forced-sale outcomes, failed settlements, or broker financing rates were verified in this source audit. The current eligibility list must never be backfilled into historical dates.
 
 The portfolio research remains cash-only, long-only, unlevered, and does not simulate margin or forced sales. Any future margin research must use a dated eligibility universe and explicit financing/settlement costs, and must remain separate from user-facing trading signals until validated.
 
 ## Primary sources
 
-- FRA, Decision 76/2014 on margin buying, amended through 2023-11-08: https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf#page=5
+- FRA, Decision 76/2014 on margin buying, amended through 2023-11-08 (the PDF filename contains “67” but its official document heading identifies it as Decision 76/2014): https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf
+- EGX current combined T+0/T+1/margin eligibility category (102 companies displayed on 2026-12-28; not a historical series): https://beta.egx.com.eg/en/listed/company-categories
 - MCDR, Clearing & Settlement: https://mcdr.com.eg/en/activities-services/clearing-settlement
 - FRA, CCP settlement mechanism update (23-Mar-2025): https://fra.gov.eg/en/fra_news/%D8%AA%D9%81%D8%B9%D9%8A%D9%84%D8%A7%D9%8B-%D9%84%D9%82%D8%B1%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%A8%D8%B4%D8%A3%D9%86/
 
