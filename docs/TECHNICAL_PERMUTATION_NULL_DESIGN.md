@@ -55,7 +55,7 @@ Keep this permutation family separate from the existing two-way ticker-by-date-b
 
 ## Cross-horizon stability summary
 
-The factor-lab report also emits `crossHorizonStability`, a descriptive summary for each feature across the predeclared ticker-bar horizons. It records the number of horizons with positive validation, primary holdout and event-quarantined holdout spreads; median spread across available horizons; and the primary/event-quarantined two-way-bootstrap FDR pass counts, with per-horizon values retained for audit.
+The factor-lab report also emits `crossHorizonStability`, a descriptive summary for each feature across the predeclared ticker-bar horizons. It records both the available-horizon denominator and the number of horizons with positive validation, primary holdout and event-quarantined holdout spreads; median spread across available horizons; and the primary/event-quarantined two-way-bootstrap FDR pass counts, with per-horizon values retained for audit. This matters because the 250-bar validation sample is unavailable under the no-cross-partition-label rule.
 
 This is a stability diagnostic, not a new ranking, feature-selection rule, independent test family or substitute for the per-horizon holdout inference. A feature with positive spreads across several horizons can still fail the two-way bootstrap FDR gate; correlated horizons are not independent replications. Do not promote a factor to production based on this summary.
 
