@@ -196,6 +196,16 @@ assert.equal(clean.status, "descriptive_only");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
 assert.equal(clean.confounders.some(item => item.id === "MNA-BBB-01"), false);
 assert.equal(clean.announcementTiming, "unknown");
+assert.deepEqual(clean.announcementReactionSession, {
+  date: dates[71],
+  status: "resolved",
+  timing: "unknown",
+  rule: "next_exchange_session",
+  timingConfidence: "low",
+  announcementDate: dates[70],
+  announcementDateWasSession: true,
+  dailyBarsCannotResolveIntradayReaction: true
+});
 assert.equal(clean.eventVolumeVsPriorMedian, 3);
 assert.equal(clean.windows.find(window => window.offsetSessions === -1).marketAdjustedReturnPct, 0);
 assert.ok(Number.isFinite(clean.windows.find(window => window.offsetSessions === 5).marketAdjustedReturnPct));
@@ -247,4 +257,26 @@ const invalidReport = buildIssuerEventStudy(index, benchmark, { AAA: invalidDocu
 assert.equal(invalidReport.events[0].status, "unavailable");
 assert.equal(invalidReport.events[0].reason, "invalid_ohlcv_bar");
 
+
+const futurePerturbedDocuments = structuredClone(documents);
+for (let row = 0; row < futurePerturbedDocuments.BBB.i.length; row++) {
+  if (futurePerturbedDocuments.BBB.i[row] > 70) {
+    futurePerturbedDocuments.BBB.c[row] *= 1.75;
+    futurePerturbedDocuments.BBB.h[row] *= 1.75;
+    futurePerturbedDocuments.BBB.l[row] *= 1.75;
+    futurePerturbedDocuments.BBB.v[row] *= 4;
+  }
+}
+const futurePerturbed = buildIssuerEventStudy(index, benchmark, futurePerturbedDocuments, {
+  events: [register.events[1]]
+});
+const originalPreOnly = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [register.events[1]]
+});
+assert.equal(futurePerturbed.events[0].eventVolumeVsPriorMedian, originalPreOnly.events[0].eventVolumeVsPriorMedian);
+assert.deepEqual(futurePerturbed.events[0].preEvent20SessionVolatility, originalPreOnly.events[0].preEvent20SessionVolatility);
+assert.equal(
+  futurePerturbed.events[0].windows.find(window => window.offsetSessions === -5).marketAdjustedReturnPct,
+  originalPreOnly.events[0].windows.find(window => window.offsetSessions === -5).marketAdjustedReturnPct
+);
 console.log("Issuer event study contract PASS.");
