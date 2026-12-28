@@ -60,6 +60,9 @@ for(const [field,value] of [["currency","USD"],["unit_scale",1]]){
  mismatch.records.ETRS[field]=value;
  assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false,"metrics "+field+" must match the statement bundle");
 }
+const wrongIssuer=JSON.parse(JSON.stringify(sets));
+wrongIssuer[0][1].issuer.name="Different issuer";
+assert.ok(buildFundamentalAssessmentRegistry(wrongIssuer,metrics).errors.some(e=>e.includes("inconsistent_instrument_metadata:ETRS")));
 const mismatch=JSON.parse(JSON.stringify(metrics));
 mismatch.records.ETRS.canonical_id="WRONG";
 assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false);
