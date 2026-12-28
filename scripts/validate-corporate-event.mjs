@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
+import { verifySourceDocument } from "./verify-source-document.mjs";
 const stages=["discovered","source_verified","extracted","instrument_mapped","reviewed","admitted","disputed","rejected"];
 const primary=["egx_official","fra_official","mcdr_official","issuer_ir"];
 const dateFields=["eventDate","recordDate","exDate","subscriptionOpen","subscriptionClose","allocationDate","capitalRegisteredAt","newSharesListedAt","effectiveDate","completionDate"];
 const isDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
 const isTimestamp=v=>typeof v==="string"&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
-export function validateCorporateEvent(event){
+export function validateCorporateEvent(event, sourceDocumentBytes = null){
  const errors=[],warnings=[];
  if(!event||typeof event!=="object"||Array.isArray(event))return {ok:false,errors:["event must be an object"],warnings};
  for(const f of ["eventId","eventType","issuerId","sourceId","sourceClass","sourceUrl","publicationAt","retrievedAt","stage"])if(!event[f])errors.push("missing "+f);
@@ -17,6 +18,18 @@ export function validateCorporateEvent(event){
  if(event.stage==="admitted"){
   if(!primary.includes(event.sourceId))errors.push("admitted events require primary EGX/FRA/MCDR/issuer evidence");
   if(!/^sha256:[a-f0-9]{64}$/i.test(event.sourceDocumentHash||""))errors.push("admitted events require a SHA-256 sourceDocumentHash");
+  if(!sourceDocumentBytes)errors.push("admitted events require original source document bytes for byte-level verification");
+  else {
+   const verification=verifySourceDocument({
+    bytes:sourceDocumentBytes,
+    expectedSha256:String(event.sourceDocumentHash||"").replace(/^sha256:/i,""),
+    sourceId:event.sourceId,
+    sourceUrl:event.sourceUrl,
+    publicationAt:event.publicationAt,
+    retrievedAt:event.retrievedAt
+   });
+   for(const error of verification.errors)errors.push("source document verification: "+error);
+  }
   if(!/^EGX:[A-Z0-9._-]+$/.test(event.instrumentId||""))errors.push("admitted events require a canonical EGX instrumentId");
   if(!event.reviewedBy||!isTimestamp(event.reviewedAt))errors.push("admitted events require reviewer identity and timezone-aware timestamp");
  }
@@ -36,5 +49,5 @@ export function validateCorporateEvent(event){
  }
  return {ok:errors.length===0,errors,warnings,summary:{eventId:event.eventId||null,eventType:event.eventType||null,stage:event.stage||null,sourceId:event.sourceId||null}};
 }
-async function main(){const file=process.argv[2];if(!file){console.error("Usage: node scripts/validate-corporate-event.mjs <event.json>");process.exitCode=2;return;}const e=JSON.parse(await readFile(file,"utf8"));const r=validateCorporateEvent(e);console.log(JSON.stringify(r,null,2));if(!r.ok)process.exitCode=1;}
+async function main(){const [file,evidenceFile]=process.argv.slice(2);if(!file){console.error("Usage: node scripts/validate-corporate-event.mjs <event.json> [original-source-document]");process.exitCode=2;return;}const e=JSON.parse(await readFile(file,"utf8"));const bytes=evidenceFile?await readFile(evidenceFile):null;const r=validateCorporateEvent(e,bytes);console.log(JSON.stringify(r,null,2));if(!r.ok)process.exitCode=1;}
 if(process.argv[1]&&new URL(import.meta.url).pathname.endsWith(process.argv[1].split("/").at(-1)))main().catch(e=>{console.error(e);process.exitCode=1;});
