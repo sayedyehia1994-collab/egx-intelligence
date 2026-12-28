@@ -58,7 +58,10 @@ export function buildPriceEventContextCrosswalk(
             dateField: field,
             mappingStatus: "verified",
             adjustmentStatus: action.adjustmentStatus || null,
-            evidenceUrl: action.primaryEvidenceUrl || action.issuerReleaseUrl || null
+            primaryEvidenceAvailable: Boolean(action.primaryEvidenceUrl || action.issuerReleaseUrl),
+            primaryEvidenceQuality: action.primaryEvidenceQuality || null,
+            eventEvidenceQuality: action.eventEvidenceQuality || null,
+            evidenceUrl: action.primaryEvidenceUrl || action.eventEvidenceUrl || action.issuerReleaseUrl || null
           });
         }
       }
