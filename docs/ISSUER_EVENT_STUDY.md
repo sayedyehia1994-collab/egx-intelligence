@@ -66,3 +66,10 @@ node scripts/issuer-event-study.mjs \
 ```
 
 CI validates the curated event register separately from the event-study calculation and uploads the resulting JSON as `issuer-event-study-report`. Inspect each event's admission status, event-date field, evidence quality, exact-session availability and confounders before interpreting the descriptive output.
+
+
+## CIRA cash-dividend event and ex-date quarantine (28-Dec-2026)
+
+EGX's official 9-Dec disclosure for CIRA (ISIN EGS65541C012) announces coupon 30 of EGP 0.5353554899 per share, entitlement through 21-Dec, price-limit movement from 22-Dec and payment on 24-Dec. The announcement is recorded as a during-session issuer event on 9-Dec. The 22-Dec ex-dividend price event is separately recorded in the corporate-actions register and as a one-session research exclusion. This deliberately quarantines the 9-Dec announcement window from clean event aggregation because the later ex-dividend discontinuity overlaps its +/-20-session window. The price history is not adjusted; cash-dividend/total-return basis remains pending reconciliation.
+
+Official source: https://beta.egx.com.eg/ar/news/299299
