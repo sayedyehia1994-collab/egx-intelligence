@@ -113,6 +113,7 @@ assert.deepEqual(Object.keys(report.tickers[0].patterns), [
 assert.deepEqual(report.protocol.horizonsTickerTradedBars, [5, 20, 60]);
 assert.equal(report.tickers[0].patterns.low_price_zone["5"].minimumSignalSeparationTickerBars, 7);
 assert.equal(report.protocol.productionEligibility, "always false");
+assert.ok(report.protocol.eventDefinitions.low_price_zone.includes("+/-5%"));
 assert.ok(Number.isFinite(report.crossTickerSummary.low_price_zone["60"].medianEventsPerTicker));
 assert.ok(report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline > 0);
 assert.equal(report.crossTickerSummary.low_price_zone["60"].tickersWithEvents, report.crossTickerSummary.low_price_zone["60"].tickersWithComparableBaseline);
