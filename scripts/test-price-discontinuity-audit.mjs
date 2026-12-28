@@ -23,7 +23,7 @@ assert.equal(report.policy.corporateActionBasisVerified,false);
 const reconciled=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null},{},{
  events:[{
   id:"JUMP-2026-event",type:"capital_increase_unclassified",instrument:{ticker:"JUMP"},
-  terms:{listingAndTradingEffectiveDate:dates[11]},adjustmentStatus:"price_basis_reconciled_research_only_volume_methodology_pending",
+  terms:{splitEffectiveDate:dates[11]},adjustmentStatus:"price_basis_reconciled_research_only_volume_methodology_pending",
   primaryEvidenceUrl:"official-test-source",vendorParityDiagnostic:{status:"strong_historical_price_basis_match_research_only"}
  }]
 });
