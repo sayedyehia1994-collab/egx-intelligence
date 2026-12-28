@@ -17,20 +17,20 @@ Its purpose is to prioritize source reconciliation work, not to resolve it autom
 2. Supporting corporate-action dates such as record, entitlement, due, distribution, or subscription dates are reported separately and are never labeled price-effective-date matches.
 3. Issuer-event matches use exact study-date or announcement-date matches. They provide event context only.
 4. Transient research exclusion windows may be reported as event context when the transition interval overlaps a registered ticker-specific window. The source classification and date range are preserved.
-5. Persistent `reported_final_delisting` windows are not event context. They are reported separately as post-delisting OTC/quarantine overlaps because later archive bars may represent non-EGX dealing or stale data, not a new delisting event on each date.
+5. Hard-regime quarantine windows are not event context. This includes `reported_final_delisting` (post-delisting OTC or stale archive bars), `inactive_market_mandatory_delisting_process`, and `special_trading_mechanism_review`. They are reported separately because these observations belong to a nonstandard or non-EGX trading regime, not because a new event explains each price move.
 6. Unverified ticker mappings are not used to create corporate-action matches.
 ## Interpretation safeguards
 
 - A context match does not prove that an event caused the price move.
 - A registered event window does not establish a corporate action or an adjustment ratio.
-- Persistent post-delisting quarantine overlap is not counted as event context and does not imply that the delisting caused each later price discontinuity.
+- Hard-regime quarantine overlap is not counted as event context and does not imply that the regime change caused each individual price discontinuity.
 - This crosswalk never upgrades the source ledger's corporate-action status or disposition.
 - No price adjustment, performance admission, BUY/SELL signal, or production eligibility is authorized.
 - Unmatched transitions remain quarantined until primary-source and vendor-methodology reconciliation.
 
 ## Output
 
-The report separates per-transition event-context links from persistent post-delisting quarantine overlaps. Aggregate counts distinguish transient exclusion-window context, persistent delisting quarantine, corporate-action matches, issuer-event matches, and transitions with no registered disposition. The priority list excludes observations already covered by persistent delisting quarantine and selects the 100 highest-impact remaining unmatched transitions, sorted by absolute close move and then missing sessions.
+The report separates per-transition event-context links from hard-regime quarantine overlaps. Aggregate counts distinguish transient exclusion-window context, hard-regime quarantine, corporate-action matches, issuer-event matches, and transitions with no registered disposition. The priority list excludes observations already covered by hard-regime quarantine and selects the 100 highest-impact remaining unmatched transitions, sorted by absolute close move and then missing sessions.
 
 This is a research triage artifact. It does not replace the official EGX circular, issuer disclosure, vendor raw-versus-adjusted methodology, or independent price-series reconciliation required before a transition can enter validated performance research.
 
