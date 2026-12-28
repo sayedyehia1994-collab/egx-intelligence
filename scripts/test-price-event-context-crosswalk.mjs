@@ -106,16 +106,6 @@ const corporateActions = {
       eventEvidenceUrl: "https://example.invalid/oih-egx-secondary",
       eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_approval_and_trading_resumption"
     },
-    {
-      id: "ODIN-stock-split-demerger",
-      type: "demerger",
-      instrument: { ticker: "ODIN", mappingStatus: "verified" },
-      terms: { priceAdjustmentDate: "2021-12-05" },
-      primaryEvidenceUrl: null,
-      issuerReleaseUrl: null,
-      eventEvidenceUrl: "https://example.invalid/odin-egx-secondary",
-      eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_split_approval"
-    }
   ]
 };
 const issuerEvents = {
@@ -161,6 +151,17 @@ const exclusions = {
     to: "2026-01-31",
     classification: "special_trading_mechanism_review",
     source: "https://example.invalid/special-regime"
+  }, {
+    id: "ODIN-capital-reduction-approval-ODID-listing-context",
+    ticker: "ODIN",
+    from: "2021-12-01",
+    to: "2021-12-05",
+    eventDate: "2021-12-01",
+    eventType: "capital_reduction_approval_and_separate_demerged_company_listing",
+    classification: "issuer_event_study_window",
+    sourceQuality: "secondary_reproduction_of_egx_capital_reduction_approval_and_odid_listing_context",
+    primarySourceVerified: false,
+    source: "https://example.invalid/odin-egx-secondary"
   }]
 };
 
@@ -172,7 +173,7 @@ assert.equal(report.totals.transitionsWithHardRegimeQuarantine, 3);
 assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 8);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 4);
 assert.equal(report.totals.transitionsWithoutRegisteredDisposition, 1);
-assert.equal(report.totals.corporateActionEffectiveDateMatches, 4);
+assert.equal(report.totals.corporateActionEffectiveDateMatches, 3);
 assert.equal(report.totals.issuerEventDateMatches, 1);
 assert.equal(report.totals.exclusionWindowOverlaps, 4);
 assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
@@ -194,9 +195,11 @@ assert.equal(oih.contextMatches[0].issuerCorroborationUrl, "https://example.inva
 const odin = report.events.find(row => row.ticker === "ODIN");
 assert.equal(odin.contextMatchCount, 1);
 assert.equal(odin.corporateActionStatus, "unverified");
-assert.equal(odin.contextMatches[0].matchedDate, "2021-12-05");
-assert.equal(odin.contextMatches[0].dateField, "priceAdjustmentDate");
-assert.equal(odin.contextMatches[0].primaryEvidenceAvailable, false);
+assert.equal(odin.contextMatches[0].eventId, "ODIN-capital-reduction-approval-ODID-listing-context");
+assert.equal(odin.contextMatches[0].eventType, "issuer_event_study_window");
+assert.equal(odin.contextMatches[0].windowFrom, "2021-12-01");
+assert.equal(odin.contextMatches[0].windowTo, "2021-12-05");
+assert.equal(odin.contextMatches[0].primarySourceVerified, false);
 
 const aspi = report.events.find(row => row.ticker === "ASPI");
 assert.equal(aspi.contextMatchCount, 1);
