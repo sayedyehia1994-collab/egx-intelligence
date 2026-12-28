@@ -39,7 +39,8 @@ const expectedWindows = [
   "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03-study-window",
   "MILS-CEO-resignation-and-interim-appointment-2026-12-03-study-window",
   "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21-study-window",
-  "GPIM-EGM-failed-quorum-2026-12-21-study-window"
+  "GPIM-EGM-failed-quorum-2026-12-21-study-window",
+  "FTNS-proposed-rights-issue-2025-08-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -131,5 +132,9 @@ assert.ok(events.some(event => event.ticker === "TMGH" && event.eventType === "s
 assert.ok(events.some(event => event.ticker === "MILS" && event.eventType === "chief_executive_resignation"));
 assert.ok(events.some(event => event.ticker === "ORHD" && event.eventType === "subsidiary_financing_agreement"));
 assert.ok(events.some(event => event.ticker === "GPIM" && event.eventType === "extraordinary_general_meeting_failed_quorum"));
+assert.ok(events.some(event => event.ticker === "FTNS" &&
+  event.eventType === "proposed_cash_rights_issue_later_rejected" &&
+  event.from === "2025-08-04" && event.to === "2025-08-31" &&
+  event.classification === "issuer_event_study_window"));
 
 console.log("Issuer event exclusion registry contract PASS.");
