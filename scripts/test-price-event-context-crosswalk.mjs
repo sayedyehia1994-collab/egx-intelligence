@@ -42,6 +42,12 @@ const ledger = {
       flags: ["large_session_gap"], absoluteCloseMovePct: 85,
       corporateActionStatus: "unverified"
     }
+,    {
+      id: "ASPI:2021-10-04:2021-10-11", ticker: "ASPI",
+      previousDate: "2021-10-04", date: "2021-10-11",
+      flags: ["extreme_close_move"], absoluteCloseMovePct: 99.71,
+      corporateActionStatus: "unverified"
+    }
   ]
 };
 const corporateActions = {
@@ -64,6 +70,18 @@ const corporateActions = {
       instrument: { ticker: "CCC", mappingStatus: "unverified" },
       terms: { exDividendDate: "2026-01-11" },
       primaryEvidenceUrl: "https://example.invalid/ccc"
+    }
+,    {
+      id: "ASPI-horizontal-demerger-capital-reduction",
+      type: "horizontal_demerger_capital_reduction",
+      instrument: { ticker: "ASPI", mappingStatus: "verified" },
+      terms: { priceAdjustmentDate: "2021-10-11" },
+      primaryEvidenceUrl: null,
+      issuerReleaseUrl: null,
+      issuerCorroborationUrl: "https://example.invalid/issuer-plan",
+      eventEvidenceUrl: "https://example.invalid/aspi-egx-secondary",
+      eventEvidenceQuality: "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date",
+      primaryEvidenceQuality: "original_egx_listing_committee_notice_not_retrieved"
     }
   ]
 };
@@ -115,13 +133,13 @@ const exclusions = {
 
 const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerEvents, exclusions);
 assert.equal(report.status, "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence");
-assert.equal(report.totals.priceTransitions, 6);
-assert.equal(report.totals.transitionsWithContext, 2);
+assert.equal(report.totals.priceTransitions, 7);
+assert.equal(report.totals.transitionsWithContext, 3);
 assert.equal(report.totals.transitionsWithHardRegimeQuarantine, 3);
-assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 5);
+assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 6);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 4);
 assert.equal(report.totals.transitionsWithoutRegisteredDisposition, 1);
-assert.equal(report.totals.corporateActionEffectiveDateMatches, 1);
+assert.equal(report.totals.corporateActionEffectiveDateMatches, 2);
 assert.equal(report.totals.issuerEventDateMatches, 1);
 assert.equal(report.totals.exclusionWindowOverlaps, 4);
 assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
@@ -129,8 +147,16 @@ assert.equal(report.totals.persistentDelistingQuarantineOverlaps, 1);
 assert.equal(report.totals.inactiveMarketQuarantineOverlaps, 1);
 assert.equal(report.totals.specialTradingRegimeQuarantineOverlaps, 1);
 assert.equal(report.totals.hardRegimeQuarantineOverlaps, 3);
-assert.equal(report.totals.totalContextLinks, 3);
+assert.equal(report.totals.totalContextLinks, 4);
 assert.equal(report.totals.totalRegimeQuarantineLinks, 3);
+
+const aspi = report.events.find(row => row.ticker === "ASPI");
+assert.equal(aspi.contextMatchCount, 1);
+assert.equal(aspi.corporateActionStatus, "registered_secondary_event_context_only");
+assert.equal(aspi.corporateActionEvidence.primaryEvidenceAvailable, false);
+assert.equal(aspi.corporateActionEvidence.eventEvidenceQuality,
+  "secondary_reproduction_of_egx_listing_committee_approval_and_adjusted_data_registration_date");
+assert.equal(aspi.corporateActionEvidence.effectiveDate, "2021-10-11");
 
 const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
