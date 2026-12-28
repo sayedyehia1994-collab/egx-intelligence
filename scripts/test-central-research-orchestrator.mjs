@@ -8,7 +8,8 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
   scenarios: [{ costBpsPerSide: 25, baseline: { eligibleSignals: 123 }, freshnessSensitivity: [{
         gate: { id: "strict_35d_7d_gap" }, eligibleSignals: 100, retentionPct: 81.3,
         validation2023: { tradeCount: 12, totalReturnPct: -2.5, maxDrawdownPct: -8, profitFactor: 0.8 },
-        previouslyViewedDiagnostic2024to2026: { tradeCount: 24, totalReturnPct: 4.2, maxDrawdownPct: -10 }
+        previouslyViewedDiagnostic2024to2026: { tradeCount: 24, totalReturnPct: 4.2, maxDrawdownPct: -10 },
+        robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
