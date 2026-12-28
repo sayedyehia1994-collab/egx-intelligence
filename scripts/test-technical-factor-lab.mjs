@@ -115,6 +115,7 @@ assert.ok(tooFewBlocks.results[0].unavailableReasons.includes("insufficient_comp
 const permutationDates=Array.from({length:160},(_,i)=>new Date(Date.UTC(2024,0,1+i)).toISOString().slice(0,10));
 const permutationColumns={year:[],tickerId:[],sessionIndex:[],features:{aligned:[],orthogonal:[]},returns:{1:[]},exitYears:{1:[]},hardPath:{1:[]}};
 const alignedBlockValues=[0,0,0,0,10,10,10,10];
+const orthogonalBlockValues=[10,10,0,0,10,10,0,0];
 for(let ticker=0;ticker<20;ticker++){
   for(let session=0;session<permutationDates.length;session++){
     const block=Math.floor(session/20);
@@ -123,8 +124,8 @@ for(let ticker=0;ticker<20;ticker++){
     permutationColumns.tickerId.push(ticker);
     permutationColumns.sessionIndex.push(session);
     permutationColumns.features.aligned.push(alignedBlockValues[block]);
-    permutationColumns.features.orthogonal.push(alignedBlockValues[block]);
-    const returnSign=[1,1,-1,-1,1,1,-1,-1][block];
+    permutationColumns.features.orthogonal.push(orthogonalBlockValues[block]);
+    const returnSign=block<4?-1:1;
     permutationColumns.returns[1].push(returnSign);
     permutationColumns.exitYears[1].push(year);
     permutationColumns.hardPath[1].push(0);
