@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_from": "audited_issuer_statement_samples",
+  "generated_from": "admitted_issuer_statement_samples",
   "records": {
     "ETRS": {
       "ticker": "ETRS",
