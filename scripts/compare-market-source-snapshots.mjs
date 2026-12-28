@@ -7,7 +7,7 @@ function validate(snapshot,label){
   if(!snapshot||typeof snapshot!=="object") return ["snapshot must be an object"];
   for(const field of ["sourceId","snapshotDate","adjustmentBasis","bars"]) if(snapshot[field]===undefined) errors.push(label+": missing "+field);
   if(snapshot.adjustmentBasis!=="unadjusted") errors.push(label+": comparison requires unadjusted/raw prices; adjusted series must be compared separately");
-  const validSnapshotDate=typeof snapshot.snapshotDate==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot.snapshotDate)&&Number.isFinite(Date.parse(snapshot.snapshotDate+"T00:00:00Z"))&&new Date(snapshot.snapshotDate+"T00:00:00Z").toISOString().slice(0,10)===snapshot.snapshotDate;
+  const validSnapshotDate=typeof snapshot.snapshotDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshotDate)&&Number.isFinite(Date.parse(snapshot.snapshotDate+"T00:00:00Z"))&&new Date(snapshot.snapshotDate+"T00:00:00Z").toISOString().slice(0,10)===snapshot.snapshotDate;
   if(snapshot.snapshotDate!==undefined&&!validSnapshotDate) errors.push(label+": snapshotDate must be a valid YYYY-MM-DD calendar date");
   if(!Array.isArray(snapshot.bars)||snapshot.bars.length===0) errors.push(label+": bars must be non-empty");
   const seen=new Set();
