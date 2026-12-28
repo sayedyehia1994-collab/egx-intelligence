@@ -149,3 +149,5 @@ A feature is not done merely because it appears on screen. It must have a docume
 - DataCedar's free one-year daily window is insufficient to reconstruct the platform's 2019–2026 historical gap; it can only support recent-session coverage checks after approval and key provisioning.
 
 - Tightened event validator after review: impossible calendar dates, timezone-less review timestamps, non-SHA256 evidence identifiers and non-canonical EGX instrument IDs are rejected; CI fixture covers each failure mode.
+
+- DataCedar adapter now retains each raw response body as received with a SHA-256 checksum and provider page metadata; CI also syntax-checks the adapter, event validator and snapshot comparator.
