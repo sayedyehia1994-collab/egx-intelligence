@@ -10,24 +10,37 @@ function makeDoc(last){
  for(let i=0;i<=last;i++){const close=50+i*.1;doc.i.push(i);doc.h.push(close+1);doc.l.push(close-1);doc.c.push(close);doc.v.push(100+i%7);}
  return doc;
 }
-const aaa=makeDoc(209),bbb=makeDoc(208);
+const aaa=makeDoc(209),bbb=makeDoc(208),ccc=makeDoc(209);
+for(const key of ["i","h","l","c","v"])ccc[key]=ccc[key].slice(-49);
 const bars=aaa.i.map((ix,i)=>({date:dates[ix],high:aaa.h[i],low:aaa.l[i],close:aaa.c[i],volume:aaa.v[i]}));
 const expected=globalThis.EGXTechnicalEngine.calculate(bars,{smaPeriods:[20,50,200],rsiPeriod:14,adxPeriod:14,relativeVolumePeriod:30});
 const last=expected.rows.at(-1);
+const cccBars=ccc.i.map((ix,i)=>({date:dates[ix],high:ccc.h[i],low:ccc.l[i],close:ccc.c[i],volume:ccc.v[i]}));
+const cccLast=globalThis.EGXTechnicalEngine.calculate(cccBars,{smaPeriods:[20,50,200],rsiPeriod:14,adxPeriod:14,relativeVolumePeriod:30}).rows.at(-1);
 const fields=["ticker","price","sma20","sma50","sma200","rsi","adx","relvol"];
 const row=(ticker,price,values)=>[ticker,price,values.sma20,values.sma50,values.sma200,values.rsi,values.adx,values.relativeVolume];
 const screener={source:"TradingView scanner (egypt)",market:"egypt",currency:"EGP",session_date:"2026-12-27",asof:"2026-12-27T17:36:38+02:00",fields,rows:[
  row("AAA",aaa.c.at(-1),{sma20:last.sma["20"],sma50:last.sma["50"],sma200:last.sma["200"],rsi:last.rsi,adx:last.adx,relativeVolume:last.relativeVolume}),
- row("BBB",bbb.c.at(-1),{sma20:1,sma50:1,sma200:1,rsi:1,adx:1,relativeVolume:1})
+ row("BBB",bbb.c.at(-1),{sma20:1,sma50:1,sma200:1,rsi:1,adx:1,relativeVolume:1}),
+ row("CCC",ccc.c.at(-1),{sma20:cccLast.sma["20"],sma50:cccLast.sma["50"],sma200:cccLast.sma["200"],rsi:cccLast.rsi,adx:cccLast.adx,relativeVolume:cccLast.relativeVolume})
 ]};
-const report=buildTechnicalParityAudit(index,{AAA:aaa,BBB:bbb},screener);
+const report=buildTechnicalParityAudit(index,{AAA:aaa,BBB:bbb,CCC:ccc},screener);
 assert.equal(report.status,"research_only_reference_comparison_not_formula_certification");
-assert.equal(report.totals.screenerRows,2);
-assert.equal(report.totals.sameAsOf,1);
-assert.equal(report.totals.priceMatched,1);
+assert.equal(report.totals.screenerRows,3);
+assert.equal(report.totals.sameAsOf,2);
+assert.equal(report.totals.priceMatched,2);
 assert.equal(report.totals.staleHistories,1);
 for(const key of ["sma20","sma50","sma200","rsi14","adx14","relativeVolume30"]){
- assert.equal(report.metricStats[key].n,1,key+" sample count");
+ assert.ok(report.metricStats[key].n>=1,key+" raw sample count");
  assert.equal(report.metricStats[key].mae,0,key+" exact fixture match");
+ assert.equal(report.longHistoryCohort.metricStats[key].n,1,key+" long-history sample count");
+ assert.equal(report.longHistoryCohort.metricStats[key].mae,0,key+" long-history exact fixture match");
 }
+assert.deepEqual(report.longHistoryCohort.policy,{minimumBars:200,lookbackBars:200,maxCalendarSpanDays:450,maxInterbarGapDays:20});
+assert.equal(report.longHistoryCohort.counts.priceMatchedHistories,2);
+assert.equal(report.longHistoryCohort.counts.eligibleHistories,1);
+assert.equal(report.longHistoryCohort.counts.insufficientHistory,1);
+assert.equal(report.longHistoryCohort.counts.calendarSpanExceeded,0);
+assert.equal(report.longHistoryCohort.counts.interbarGapExceeded,0);
+assert.equal(report.diagnostics.find(x=>x.ticker==="CCC").longHistoryQuality.reason,"insufficient_history");
 console.log("Technical scanner-reference parity audit contract PASS.");
