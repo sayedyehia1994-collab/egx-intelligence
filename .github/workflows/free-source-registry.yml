@@ -37,3 +37,5 @@ jobs:
         run: grep -q 'not an ingestion source for the EGX Intelligence platform' docs/FREE_EGX_DATA_SOURCE_STRATEGY.md
       - name: Confirm bounded DataCedar query limits are enforced in adapter
         run: grep -q 'at most 9 symbols per run' scripts/datacedar-client.mjs && grep -q '90 days' scripts/datacedar-client.mjs
+      - name: Confirm EGX MCP redistribution restriction is encoded
+        run: grep -q 'redistribution_not_authorized_by_exchange' data/reference/free-market-data-sources.json && grep -q 'no_bulk_copy_or_resale' data/reference/free-market-data-sources.json
