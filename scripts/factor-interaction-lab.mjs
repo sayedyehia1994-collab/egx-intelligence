@@ -24,6 +24,31 @@ const stats = rows => {
   hit3RatePct:r.length?Number((100*rows.filter(x=>x.hit3Pct).length/r.length).toFixed(2)):null};
 };
 const finite=Number.isFinite;
+function compareRankings(reference,candidate){
+ const ref=new Map(reference.map(x=>[x.factors.join("|"),x.rank]));
+ const next=new Map(candidate.map(x=>[x.factors.join("|"),x.rank]));
+ const common=[...ref.keys()].filter(key=>next.has(key));
+ const n=common.length;
+ if(n<2)return {comparedPairCount:n,spearmanRho:null,kendallTau:null};
+ const refOrder=[...common].sort((a,b)=>ref.get(a)-ref.get(b));
+ const nextOrder=[...common].sort((a,b)=>next.get(a)-next.get(b));
+ const refCommon=new Map(refOrder.map((key,i)=>[key,i+1]));
+ const nextCommon=new Map(nextOrder.map((key,i)=>[key,i+1]));
+ const d2=common.reduce((sum,key)=>sum+(refCommon.get(key)-nextCommon.get(key))**2,0);
+ const spearman=1-(6*d2)/(n*(n*n-1));
+ let concordant=0,discordant=0;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const a=common[i],b=common[j];
+  const refOrder=Math.sign(ref.get(a)-ref.get(b));
+  const nextOrder=Math.sign(next.get(a)-next.get(b));
+  if(refOrder===nextOrder)concordant++;else discordant++;
+ }
+ const pairs=concordant+discordant;
+ return {comparedPairCount:n,spearmanRho:Number(spearman.toFixed(4)),
+  kendallTau:pairs?Number(((concordant-discordant)/pairs).toFixed(4)):null};
+}
+const rankPair=(a,b)=>(b.validationSpreadForResearchOnly-a.validationSpreadForResearchOnly)||
+ a.factors.join("|").localeCompare(b.factors.join("|"));
 function makeCuts(rows,key){const v=rows.map(x=>x.features[key]).filter(finite);return [.2,.4,.6,.8].map(q=>quantile(v,q));}
 function bucket(v,cuts){return !finite(v)?-1:cuts.findIndex(c=>v<=c)===-1?4:cuts.findIndex(c=>v<=c);}
 function summarizePair(rows,a,b,ca,cb){
@@ -56,7 +81,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    validationSpreadForResearchOnly:eligible?v.highHighMinusLowLowAvgPct:null};
  });
  const ranked=[...reports].filter(x=>x.validationEligible)
-  .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+  .sort(rankPair)
   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly,
     validationHighHigh:x.validation.highHigh,validationLowLow:x.validation.lowLow}));
  const freshnessSensitivity=FRESHNESS_GATES.map(gate=>{
@@ -79,6 +104,27 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
     previouslyViewedHoldoutDiagnostic:{baseline:previouslyViewedHoldout.length,fresh:freshHoldout.length,retentionPct:previouslyViewedHoldout.length?Number((100*freshHoldout.length/previouslyViewedHoldout.length).toFixed(2)):null}
    },pairs};
  });
+
+ const baselineRanking=[...reports].filter(x=>x.validationEligible)
+  .sort(rankPair)
+  .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
+ const baselineWinner=baselineRanking[0]||null;
+ const freshnessRankStability={baselineWinner,gates:freshnessSensitivity.map(({gate,sampleCounts,pairs})=>{
+  const rankedPairs=[...pairs].filter(x=>x.validationEligible)
+   .sort(rankPair)
+   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
+  const freshWinner=rankedPairs[0]||null;
+  const baselineWinnerFreshRank=baselineWinner
+   ?rankedPairs.find(x=>x.factors.join("|")===baselineWinner.factors.join("|"))?.rank??null:null;
+  return {gate,sampleCounts,eligiblePairCount:rankedPairs.length,rankedPairs,
+   rankAgreement:compareRankings(baselineRanking,rankedPairs),
+   baselineWinnerFactors:baselineWinner?.factors||null,
+   freshWinnerFactors:freshWinner?.factors||null,
+   baselineWinnerFreshRank,
+   winnerChanged:baselineWinner&&freshWinner
+    ?baselineWinner.factors.join("|")!==freshWinner.factors.join("|"):null};
+ })};
+
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -94,7 +140,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   baseline:{training:stats(train),validation:stats(validation),previouslyViewedHoldoutDiagnostic:stats(previouslyViewedHoldout)},
-  pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,
+  pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,freshnessRankStability,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",
@@ -104,7 +150,9 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "No multiple-testing correction or portfolio-level simulation is applied.",
    "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
-   "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample."
+   "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample.",
+   "Freshness filters can reorder pair rankings; winner retention and Spearman/Kendall rank agreement are reported separately and are not a basis for selecting a production factor.",
+   "Rank correlations compare only pairs eligible in both the baseline and each freshness gate; correlations are null when fewer than two common pairs remain."
   ]};
 }
 async function main(){
