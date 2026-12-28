@@ -1,4 +1,4 @@
-# Price-basis reconciliation research: ORAS and EFIH
+# Price-basis reconciliation research: ORAS, EFIH and CIRA
 
 As of 2026-12-28. Research only; no source prices are changed by this note.
 
@@ -40,6 +40,18 @@ The legacy series and independent quote data agree around the 2026-12-14 session
 
 Keep EFIH priceBasisByTicker as unknown until the complete corporate-action history and historical price convention are reconciled. Do not infer a clean basis from one event window.
 
+## CIRA: cash-dividend ex-date has a measurable price discontinuity, but no approved adjustment
+
+The official EGX disclosure for coupon 30 was published during the 2026-12-09 session and records EGP 0.5353554899 per share, entitlement through 2026-12-21, the ex-dividend/price-limit move date 2026-12-22 and payment on 2026-12-24:
+- Official EGX issuer disclosure: https://beta.egx.com.eg/ar/news/299299
+
+The corporate-action price-window diagnostic compares the 2026-12-21 close of EGP 36.95 with the 2026-12-22 close of EGP 36.12:
+- Observed close ratio: 0.977537
+- Theoretical cash-dividend ratio: (36.95 - 0.5353554899) / 36.95 = 0.985511
+- Difference: -0.007974
+
+The observed move is directionally larger than the theoretical dividend-only move. That difference can also include market movement, the exchange price-limit mechanism, liquidity and other information; it does not establish the archive's raw-versus-adjusted convention. CIRA's price basis remains `unknown`, the event is quarantined from clean abnormal-return aggregates, `adjustmentReadyEvents=0`, and `automaticAdjustmentEnabled=false`. No historical price or volume is modified.
+
 ## Required closure evidence
 
 1. Obtain a dated official EGX reference-price / historical-price record covering the sessions immediately before and after each capital event.
@@ -49,4 +61,4 @@ Keep EFIH priceBasisByTicker as unknown until the complete corporate-action hist
 5. Record source, effective session, factor, derivation, approval state, and uncertainty in a versioned reconciliation ledger.
 6. Only then change the ticker price-basis declaration. Keep all transformations explicit and reversible.
 
-Current decision: ORAS has a high-confidence candidate multiplier requiring official confirmation; EFIH has no obvious event-day discontinuity in the checked window but remains unreconciled. Both event studies remain blocked.
+Current decision: ORAS has a high-confidence candidate multiplier requiring official confirmation; EFIH has no obvious event-day discontinuity in the checked window but remains unreconciled. All three event studies remain blocked.
