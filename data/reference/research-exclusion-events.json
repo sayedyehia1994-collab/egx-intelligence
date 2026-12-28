@@ -617,7 +617,7 @@
       "confidence": "official_EGX_issuer_disclosure",
       "source": "https://beta.egx.com.eg/ar/news/299299",
       "primarySourceVerified": true,
-      "reason": "Research-only -20/+20 exchange-session window around the official EGX cash-dividend announcement; the post-event side is truncated at the 2026-12-27 archive cutoff (13 post-event sessions available). The 22 December ex-dividend/price-limit session is separately quarantined until total-return price basis is reconciled; no price adjustment is applied."
+      "reason": "Research-only -20/+20 exchange-session window around the official EGX cash-dividend announcement; the post-event side is truncated at the 2026-12-27 archive cutoff (12 post-event sessions available). The 22 December ex-dividend/price-limit session is separately quarantined until total-return price basis is reconciled; no price adjustment is applied."
     }
   ]
 }
