@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const stages=["discovered","source_verified","extracted","instrument_mapped","reviewed","admitted","disputed","rejected"];
 const primary=["egx_official","fra_official","mcdr_official","issuer_ir"];
 const dateFields=["eventDate","recordDate","exDate","subscriptionOpen","subscriptionClose","allocationDate","capitalRegisteredAt","newSharesListedAt","effectiveDate","completionDate"];
-const isDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"));
+const isDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
 const isTimestamp=v=>typeof v==="string"&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
 export function validateCorporateEvent(event){
  const errors=[],warnings=[];
