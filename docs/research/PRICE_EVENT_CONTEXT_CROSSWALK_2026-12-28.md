@@ -1,0 +1,45 @@
+# Price Discontinuity Event-Context Crosswalk — 2026-12-28
+
+## Purpose
+
+The historical price-discontinuity ledger identifies large price moves, unusually wide intraday ranges, and long gaps between available ticker bars. A flagged transition is not, by itself, proof of a corporate action, a bad print, or a genuine market move.
+
+This crosswalk joins each flagged transition to relevant context already recorded in three research registries:
+- the corporate-actions register;
+- the issuer-events register;
+- the research exclusion-window register.
+
+Its purpose is to prioritize source reconciliation work, not to resolve it automatically.
+
+## Matching rules
+
+1. Corporate-action effective-date matches require a verified ticker mapping and an exact match between the transition date and a registered price-effective date: listing/trading effective date, split effective date, price-adjustment date, or ex-dividend date.
+2. Supporting corporate-action dates such as record, entitlement, due, distribution, or subscription dates are reported separately and are never labeled price-effective-date matches.
+3. Issuer-event matches use exact study-date or announcement-date matches. They provide event context only.
+4. Research exclusion matches require the transition interval to overlap a registered ticker-specific window. The source classification and date range are preserved.
+5. Unverified ticker mappings are not used to create corporate-action matches.
+
+## Interpretation safeguards
+
+- A context match does not prove that an event caused the price move.
+- A registered event window does not establish a corporate action or an adjustment ratio.
+- This crosswalk never upgrades the source ledger's corporate-action status or disposition.
+- No price adjustment, performance admission, BUY/SELL signal, or production eligibility is authorized.
+- Unmatched transitions remain quarantined until primary-source and vendor-methodology reconciliation.
+
+## Output
+
+The report records per-transition context links and aggregate counts for effective-date matches, supporting-date matches, issuer-event matches, exclusion-window overlaps, and unmatched transitions. It also emits a priority list of the 100 highest-impact unmatched transitions, sorted by absolute close move and then missing sessions.
+
+This is a research triage artifact. It does not replace the official EGX circular, issuer disclosure, vendor raw-versus-adjusted methodology, or independent price-series reconciliation required before a transition can enter validated performance research.
+
+## Initial case study: FERC merger/resumption transition
+
+The 2025-09-10 FERC transition is now linked to a registered merger-related capital increase and trading resumption. The EGX listing-committee notice reproduced by Sigma states that issued capital increased from EGP 35.1 million to EGP 800 million, with 382.45 million new shares added from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states that trading resumed on 2025-09-10 and that the opening reference price was EGP 45.61.
+
+The historical discontinuity ledger flags the 2025-09-10 transition as a 493.60% close-to-close move after a 109-session gap. This is consistent with a structural price-basis break across the merger suspension and reference-price reset, not a comparable ordinary-session return. The original EGX Operations Committee notice and vendor raw-versus-adjusted methodology have not yet been retrieved, so the event remains pending reconciliation and adjustment-ineligible.
+
+Evidence:
+- EGX listing-committee notice reproduced by Sigma: https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX
+- Operations Committee notice reproduced by Okaz Invest: https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2
+- Ferchem company profile confirming EGX:FERC: https://ferchem.com.eg/corporate-profile/

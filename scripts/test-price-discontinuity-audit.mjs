@@ -36,4 +36,24 @@ const unverifiedMapping=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jum
 const unlinked=unverifiedMapping.events.find(e=>e.ticker==="JUMP"&&e.date===dates[11]);
 assert.equal(unlinked.corporateActionStatus,"unverified");
 assert.equal(unlinked.corporateActionEvidence,null);
+
+const secondaryOnly=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null},{},{
+ events:[{
+  id:"JUMP-secondary-context",type:"capital_increase_unclassified",instrument:{ticker:"JUMP",mappingStatus:"verified"},
+  terms:{listingAndTradingEffectiveDate:dates[11],openingReferencePriceEgp:45.61},
+  adjustmentStatus:"pending_original_primary_notice",
+  primaryEvidenceUrl:null,
+  eventEvidenceUrl:"https://example.invalid/secondary",
+  eventEvidenceQuality:"secondary_reproduction_of_exchange_notice",
+  primaryEvidenceQuality:"original_exchange_notice_not_retrieved",
+  vendorParityDiagnostic:{status:"reference_price_reset_supported_research_only"}
+ }]
+});
+const secondary=secondaryOnly.events.find(e=>e.ticker==="JUMP"&&e.date===dates[11]);
+assert.equal(secondary.corporateActionStatus,"registered_secondary_event_context_only");
+assert.equal(secondary.corporateActionEvidence.primaryEvidenceAvailable,false);
+assert.equal(secondary.corporateActionEvidence.eventEvidenceUrl,"https://example.invalid/secondary");
+assert.equal(secondary.corporateActionEvidence.referencePriceEgp,45.61);
+assert.equal(secondary.disposition,"quarantine_from_validated_performance_until_primary_source_reconciliation");
+assert.equal(secondaryOnly.policy.automaticPriceAdjustment,false);
 console.log("Price discontinuity audit PASS: full transition ledger, gap/jump flags and no automatic corporate-action adjustment.");
