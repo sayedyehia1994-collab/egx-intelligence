@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { measureExcursion, runExcursionDiagnostics } from "./strategy-excursion-diagnostics.mjs";
+import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution } from "./strategy-excursion-diagnostics.mjs";
 
 const bars=[
   {date:"2020-01-01",high:10,low:9,close:9.5},
@@ -12,6 +12,20 @@ assert.ok(Math.abs(excursion.mfePct-20)<1e-9);
 assert.ok(Math.abs(excursion.maePct+10)<1e-9);
 assert.equal(excursion.excursionBars,1);
 assert.equal(measureExcursion(bars,{...trade,exitIndex:1}),null);
+
+const stopSummary=summarizeStopExecution([
+  {outcome:"stop",priceReturnPct:-2},
+  {outcome:"stop",priceReturnPct:-2.5},
+  {outcome:"stop",priceReturnPct:-4},
+  {outcome:"target",priceReturnPct:3}
+],2);
+assert.equal(stopSummary.stopTradeCount,3);
+assert.equal(stopSummary.closeThroughStopCount,2);
+assert.ok(Math.abs(stopSummary.closeThroughStopRatePct-66.6667)<1e-4);
+assert.ok(Math.abs(stopSummary.averageOvershootPct-0.8333)<1e-4);
+assert.equal(stopSummary.medianOvershootPct,0.5);
+assert.equal(stopSummary.maximumOvershootPct,2);
+assert.equal(summarizeStopExecution([],2).closeThroughStopRatePct,null);
 
 const synthetic=[];
 for(let i=0;i<260;i++){
