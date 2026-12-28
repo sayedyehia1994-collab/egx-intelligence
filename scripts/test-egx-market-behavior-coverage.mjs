@@ -6,6 +6,7 @@ const issuer=JSON.parse(await readFile("data/reference/issuer-events-register.js
 const actions=JSON.parse(await readFile("data/reference/corporate-actions-register.json","utf8"));
 const exclusions=JSON.parse(await readFile("data/reference/research-exclusion-events.json","utf8"));
 const regimes=JSON.parse(await readFile("data/reference/market-regime-events.json","utf8"));
+const macro=JSON.parse(await readFile("data/reference/macro-events-register.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -34,7 +35,16 @@ assert.equal(shortSelling.limits.maximumSingleBorrowerAndRelatedPartiesPctOfFree
 assert.ok(shortSelling.sourceUrl?.startsWith("https://")&&shortSelling.eligibilitySourceUrl?.startsWith("https://"));
 assert.ok(shortSelling.eligibleSecurities.every(x=>x.exchangeTicker===null&&x.mappingStatus==="pending_instrument_master_reconciliation"),
   "do not invent ticker mappings from issuer names or regulator display labels");
-const report={asOf:manifest.asOf,summary:{families:manifest.families.length,existing:manifest.families.filter(x=>x.status==="existing").length,partial:manifest.families.filter(x=>x.status==="partial").length,gaps:manifest.families.filter(x=>x.status==="gap").length},repositorySnapshot:{issuerEvents:issuer.events.length,issuerEventTypes:[...it].sort(),corporateActions:actions.events.length,corporateActionTypes:[...at].sort(),researchExclusions:exclusions.events.length,marketRegimeEvents:regimes.events.length,shortSellingEligibleSecurities:shortSelling.eligibleSecurities.length,shortSellingEffectiveDate:shortSelling.effectiveDate},policy:"coverage_audit_only_no_signal_authority"};
+assert.equal(macro.schemaVersion,1);
+assert.equal(macro.events.length,4);
+assert.ok(macro.events.every(x=>x.type==="monetary_policy_decision"&&x.sourceQuality==="official_cbe_mpc_press_release"&&x.sourceUrl?.startsWith("https://")&&x.releaseDate));
+const oct=macro.events.find(x=>x.id==="CBE-MPC-2026-10-29");
+assert.equal(oct.decision,"raise_100bps");
+assert.deepEqual(oct.ratesAfter,{overnightDepositPct:20,overnightLendingPct:21,mainOperationPct:20.5,discountPct:20.5});
+const dec=macro.events.find(x=>x.id==="CBE-MPC-2026-12-17");
+assert.equal(dec.decision,"hold");
+assert.equal(macro.events.find(x=>x.id==="CBE-MPC-2026-02-12").reserveRequirementChange.afterPct,16);
+const report={asOf:manifest.asOf,summary:{families:manifest.families.length,existing:manifest.families.filter(x=>x.status==="existing").length,partial:manifest.families.filter(x=>x.status==="partial").length,gaps:manifest.families.filter(x=>x.status==="gap").length},repositorySnapshot:{issuerEvents:issuer.events.length,issuerEventTypes:[...it].sort(),corporateActions:actions.events.length,corporateActionTypes:[...at].sort(),researchExclusions:exclusions.events.length,marketRegimeEvents:regimes.events.length,shortSellingEligibleSecurities:shortSelling.eligibleSecurities.length,shortSellingEffectiveDate:shortSelling.effectiveDate,macroEvents:macro.events.length},policy:"coverage_audit_only_no_signal_authority"};
 const oi=process.argv.indexOf("--out");if(oi>=0)await writeFile(resolve(process.argv[oi+1]),JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify(report,null,2));
 console.log("EGX market-behavior coverage audit PASS");
