@@ -10,6 +10,22 @@ export function normalizeReutersCode(value) {
   return code.endsWith(".CA") ? code : code + ".CA";
 }
 
+export function isValidEgyptianIsin(value) {
+  if (typeof value !== "string") return false;
+  const isin = value.trim().toUpperCase();
+  if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return false;
+  const expanded = [...isin].map(char => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join("");
+  let sum = 0;
+  let doubleDigit = false;
+  for (let index = expanded.length - 1; index >= 0; index -= 1) {
+    let digit = Number(expanded[index]);
+    if (doubleDigit) digit *= 2;
+    sum += Math.floor(digit / 10) + (digit % 10);
+    doubleDigit = !doubleDigit;
+  }
+  return sum % 10 === 0;
+}
+
 function validCalendarDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
@@ -42,10 +58,16 @@ export function reconcileTickerMaster(master, directory) {
   if (!Array.isArray(master?.instruments)) throw new Error("ticker master instruments[] is required");
   validateOfficialDirectoryCapture(directory);
   const official = new Map(), duplicateCodes = new Set();
+  const isinOwners = new Map(), duplicateIsins = new Set();
   for (const row of directory.securities) {
     const code = normalizeReutersCode(row.reuters_code);
     if (official.has(code)) duplicateCodes.add(code);
     else official.set(code, row);
+    if (isValidEgyptianIsin(row.isin)) {
+      const isin = row.isin.trim().toUpperCase();
+      if (isinOwners.has(isin)) duplicateIsins.add(isin);
+      else isinOwners.set(isin, code);
+    }
   }
   const sourceSeen = new Set();
   const records = master.instruments.map(item => {
@@ -57,17 +79,18 @@ export function reconcileTickerMaster(master, directory) {
     if (!match) return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"not_in_current_official_directory",security_classification:"unclassified",canonical_instrument_id:null,isin:null,matched_name:null,reason:"No exact Reuters-code match; do not infer by company name." };
     if (duplicateCodes.has(sourceCode)) return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"ambiguous_duplicate_official_code",security_classification:"unclassified",canonical_instrument_id:null,isin:null,matched_name:null,reason:"Official directory contains duplicate Reuters codes." };
     const isin = typeof match.isin === "string" ? match.isin.trim().toUpperCase() : "";
-    if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"exact_code_missing_valid_isin",security_classification:"unclassified",canonical_instrument_id:null,isin:isin||null,matched_name:match.company_name??null,reason:"Exact code found but a valid EGX ISIN is absent." };
-    return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"verified_exact_reuters_and_isin",security_classification:"unclassified_official_listed_security",canonical_instrument_id:isin,isin,matched_name:match.company_name??null,reason:"Exact Reuters code and syntactically valid EGX ISIN supplied by the official directory; classify security type and verify share-class uniqueness before production use." };
+    if (!isValidEgyptianIsin(isin)) return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"exact_code_missing_valid_isin",security_classification:"unclassified",canonical_instrument_id:null,isin:isin||null,matched_name:match.company_name??null,reason:"Exact code found but the official EGX ISIN is missing, malformed, or fails its ISO 6166 Luhn check digit." };
+    if (duplicateIsins.has(isin)) return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"ambiguous_duplicate_official_isin",security_classification:"unclassified",canonical_instrument_id:null,isin,matched_name:match.company_name??null,reason:"The official directory assigns the same checksum-valid ISIN to multiple Reuters codes." };
+    return { source_ticker:item.source_ticker,reuters_code:sourceCode,status:"verified_exact_reuters_and_isin",security_classification:"unclassified_official_listed_security",canonical_instrument_id:isin,isin,matched_name:match.company_name??null,reason:"Exact Reuters code and checksum-valid, unique EGX ISIN supplied by the official directory; classify security type and verify share-class uniqueness before production use." };
   });
   const officialCodes = new Set(official.keys()), sourceCodes = new Set(records.map(x=>x.reuters_code));
   const unlinkedOfficial = [...officialCodes].filter(code=>!sourceCodes.has(code)).sort();
   const counts = Object.fromEntries([...new Set(records.map(x=>x.status))].sort().map(status=>[status,records.filter(x=>x.status===status).length]));
   return {
-    schema_version:"1.1.0",generated_at:new Date().toISOString(),
+    schema_version:"1.2.0",generated_at:new Date().toISOString(),
     source:{url:directory.source_url,retrieved_at:directory.retrieved_at,reported_count:directory.pagination.reported_total,total_pages:directory.pagination.total_pages,captured_pages:directory.pagination.captured_pages,rows_per_page:directory.pagination.rows_per_page,page_row_counts:directory.pagination.page_row_counts},
     source_master_count:records.length,official_unique_reuters_codes:officialCodes.size,counts,unlinked_official_reuters_codes:unlinkedOfficial,
-    policy:"Official EGX HTTPS directory and complete pagination metadata are mandatory. Exact Reuters-code matching only; names are informational and never used to assign identity. Matched securities remain unclassified until common-share/share-class status and ISIN uniqueness are independently verified.",
+    policy:"Official EGX HTTPS directory and complete pagination metadata are mandatory. Exact Reuters-code matching only; names are informational and never used to assign identity. Egyptian ISINs must pass the ISO 6166 Luhn check digit and be unique in the captured directory. Matched securities remain unclassified until common-share/share-class status is independently verified.",
     records
   };
 }
