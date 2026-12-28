@@ -60,7 +60,8 @@ assert.ok(report.factors.every(x=>Number.isInteger(x.holdoutNonOverlapping.overa
 assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
-assert.equal(report.protocol.untouchedHoldoutYears,"2024-2026");
+assert.equal(report.protocol.previouslyViewedDiagnosticYears,"2024-2026");
+assert.equal(report.protocol.untouchedHoldoutAvailable,false);
 assert.equal(report.dataset.audit.observations,hardRegimeBuilt.rows.length);
 assert.equal(report.dataset.audit.hardRegimeEventsLoaded,1);
 assert.ok(report.dataset.audit.hardRegimeExcludedObservations>0);
