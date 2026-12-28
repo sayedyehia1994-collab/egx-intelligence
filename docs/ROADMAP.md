@@ -124,3 +124,10 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added `data/reference/research-exclusion-events.json` with the ticker/date windows, classifications, evidence URLs, and uncertainty notes.
 - Portfolio simulation now emits an additional `excludeFlaggedEventWindows` sensitivity variant. It excludes a simulated trade if any bar in its entry-to-exit path overlaps a flagged event window. Original raw data is preserved and the baseline result is not overwritten.
 - This is a research quarantine, not an official adjusted-price series. It does not certify corporate actions or justify production trading.
+
+
+## Free-first market-data source evaluation — 2026-12-29
+- Added `data/reference/free-market-data-sources.json` with official, secondary, diagnostic and blocked source classes, plus explicit automation/storage/display-rights gates.
+- Added `docs/FREE_EGX_DATA_SOURCE_STRATEGY.md` describing the free acquisition sequence, price coverage experiment, corporate-action evidence chain and non-goals.
+- Added `scripts/test-free-source-registry.mjs` and a dedicated GitHub Actions workflow to reject duplicate/incomplete source records and accidental promotion of unverified rights.
+- This is source-policy and registry implementation only. No live price collector, free API connection, event scraper, credentials, redistribution rights or production freshness state is enabled.
