@@ -35,7 +35,7 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Breadth/sectors | advancers/decliners, turnover breadth, concentration, sector-relative strength, large-vs-small divergence | Partial |
 | Debt/funds/GDR/carbon | instrument type, yield/duration/coupon/NAV/underlying; prevent accidental equity-engine ingestion | Gap |
 | Capital reductions/buybacks/treasury shares | capital reduction, share cancellation, treasury-share purchases/resales, free-float changes | share-count and ownership reconciliation; price/float effects; event timing | Gap |
-| Investor flows | retail/institutional/foreign/local buy-sell activity and net flows from EGX monthly reports | flow concentration and lead/lag studies; published-time and category consistency | Gap |
+| Investor flows | 3 source-backed EGX monthly reports (Sep–Nov 2026) split institutions/retail and Egyptians/Arabs/Foreigners; including-deals and excluding-deals scopes, with 57 accounting/source checks | Partial monthly market-level sample; extend historical reports and test category consistency; daily/weekly and per-security flows remain unavailable | Partial |
 | Derivatives/structured products | contract specs, underlying, expiry, margin, open interest, settlement and launch dates | contract lifecycle and price discovery; isolate derivatives from cash-equity OHLCV | Gap |
 | Macro/FX/rates/inflation | four official CBE MPC decisions are registered; historical CPI/FX release vintages, T-bill yields and commodities remain incomplete | lagged-publication-only joins; rate/FX/inflation regime splits; sector sensitivity | Partial |
 | News/disclosures | EGX/FRA/issuer primary sources, Arabic/English, timestamps, amendments, duplicate syndication, entity/ISIN mapping, claim-level evidence | Partial |
@@ -46,6 +46,10 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 ## Falsification evidence added after the baseline snapshot
 
 PR [#70](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/70) adds same-ticker date-shift negative controls. The exact PR head `0ac9fcc5ad9fd9951611dade7f6509278dee2c88` passed workflow run `52309687112` (both validation and independent safety jobs successful). Its `issuer-event-date-shift-placebo-audit` artifact reports 37 registered events, 12 eligible descriptive events, 11 events with at least two controls, 30 retained controls and 18 skipped controls. At +20 sessions only 8 events remain in the aggregate. The audit is explicitly descriptive: deterministic controls are not randomized, upper-tail fractions are not p-values, and no causal inference or signal authority is produced. Shuffled-event, future-data, pre-event leakage, duplicate-disclosure, remapping and survivorship perturbation tests remain open; therefore this family is **Partial**, not complete. PR #70 remains a separate Draft branch and is not merged into `main`.
+
+## Investor-flow evidence added after the baseline snapshot
+
+PR [#71](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/71) transcribes three official EGX monthly reports (September–November 2026), preserving both listed-stock scopes (including deals and excluding deals), split by institutions/retail and Egyptians/Arabs/Foreigners. Exact PR head `85c0e667fc8583115377a4bd6ec9ec0603399ae3` passed workflow run `52311060863`; the source audit artifact reports 57 successful source/accounting checks. Coverage remains **Partial**: only three monthly market-level snapshots are present; no daily/weekly or per-security flows are inferred. PR #71 remains a separate Draft branch and is not merged into `main`.
 
 ## Immediate implementation backlog
 1. **Point-in-time instrument master:** ticker, ISIN, issuer, security type, segment, status, listing/delisting dates, price-band regime and dated eligibility for margin/T+0/short selling.
