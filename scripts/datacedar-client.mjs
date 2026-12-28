@@ -72,6 +72,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       let parsed;
       try { parsed=JSON.parse(rawBody); } catch { throw new Error("DataCedar returned invalid JSON for "+batch.join(",")); }
       const json=validateEnvelope(parsed,batch);
+      if(json.meta.currency!=="EGP") throw new Error("DataCedar metadata currency must be EGP for EGX daily bars");
       for(const sid of batch){
         lastTimestamps[sid]=validateBars(json.data[sid],sid,{start,end,timezone:json.meta.timezone,lastTimestamp:lastTimestamps[sid]});
         rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
