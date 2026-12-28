@@ -120,6 +120,18 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
+      - name: Check EGX ownership disclosure coverage audit
+        run: node --check scripts/audit-egx-ownership-disclosure-coverage.mjs
+      - name: Test EGX ownership disclosure source and limitation contract
+        run: node scripts/test-egx-ownership-disclosure-coverage.mjs
+      - name: Build EGX ownership disclosure coverage audit
+        run: node scripts/audit-egx-ownership-disclosure-coverage.mjs --out /tmp/egx-ownership-disclosure-coverage.json
+      - name: Upload EGX ownership disclosure coverage audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-ownership-disclosure-coverage
+          path: /tmp/egx-ownership-disclosure-coverage.json
+          if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
       - name: Check issuer event study
