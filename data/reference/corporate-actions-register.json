@@ -390,7 +390,7 @@
         "mappingEvidenceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/"
       },
       "reportedDate": "2021-12-01",
-      "dateSemantics": "Mubasher publication date of the EGX Listing Committee approval is 2021-12-01; ArabFinance reports that the separate demerged company ODID was registered in the EGX database from 2021-12-05. ODIN retained 104 million shares while nominal value fell from EGP 2.50 to EGP 0.98. This is a demerger with nominal-value capital reduction, not a conventional share-count split; no price-adjustment factor is inferred.",
+      "dateSemantics": "Mubasher publication date of EGX Listing Committee approval (2021-12-01); 2021-12-05 is only the separate ODID registration date, not a verified ODIN price-adjustment date",
       "sourceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
       "terms": {
         "issuedCapitalBeforeEgp": 260000000,
@@ -405,17 +405,17 @@
         "demergedCompanyShares": 104000000,
         "demergedCompanyNominalValueEgp": 1.52,
         "demergedCompanyListingDate": "2021-12-05",
-        "priceAdjustmentDate": "2021-12-05"
+        "capitalReductionApprovalDate": "2021-12-01"
       },
       "primaryEvidenceUrl": null,
       "issuerReleaseUrl": null,
       "eventEvidenceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
       "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_demerger_approval",
       "primaryEvidenceQuality": "Issuer disclosure filed with EGX and secondary EGX-committee reproduction corroborate the capital reduction and demerger terms; original EGX adjusted-data price-basis notice and complete vendor series reconciliation remain unavailable.",
-      "adjustmentStatus": "pending_original_egx_adjusted_data_notice_and_demerger_vendor_series_reconciliation",
+      "adjustmentStatus": "pending_original_egx_odin_price_effective_date_and_vendor_series_reconciliation",
       "adjustmentReady": false,
       "automaticAdjustmentEnabled": false,
-      "notes": "ODIN share count remains 104 million before and after the par-value reduction. ODID is a separate demerged company with its own 104 million shares. Do not infer a pure split factor from the nominal-value ratio; reconcile the distribution entitlement and vendor adjusted series before any price adjustment.",
+      "notes": "The EGX Listing Committee approved reducing ODIN's nominal value from EGP 2.50 to EGP 0.98 while retaining 104m shares. ODID, the demerged company, was registered on 2021-12-05. That ODID registration date is not evidence of ODIN's price-adjustment or trading-resumption date. The 80.23% ODIN archive transition on 2021-12-05 is linked separately as event context only; do not infer a pure split factor or causal price-basis match without the original EGX ODIN adjusted-data notice, ODID distribution terms, and vendor-series reconciliation.",
       "issuerCorroborationUrl": "https://static.mubasher.info/File.Mix_Announcement_File/2E90C2F7-F7C3-4748-B9B0-0CD3087FFE1E.pdf#page=1"
     }
   ]
