@@ -102,6 +102,7 @@
       "display_rights": "not_verified",
       "priority": 1,
       "admission": "issuer_primary_evidence_after_identity_and_publication_time_verification",
+      "source_identity_rule": "exact issuer hostname must be independently verified and added to the verifier allowlist before byte-verification admission; no issuer hostname is implicitly trusted",
       "url": null
     },
     {
