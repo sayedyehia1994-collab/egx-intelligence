@@ -31,7 +31,7 @@ Its purpose is to prioritize source reconciliation work, not to resolve it autom
 
 ## Output
 
-The report separates per-transition event-context links from hard-regime quarantine overlaps. Aggregate counts distinguish transient exclusion-window context, final-delisting quarantine, inactive-market mandatory-delisting quarantine, special trading-mechanism quarantine, corporate-action matches, issuer-event matches, and transitions with no registered disposition. The priority list excludes observations already covered by hard-regime quarantine and selects the 100 highest-impact remaining unmatched transitions, sorted by absolute close move and then missing sessions.
+The report separates per-transition event-context links from hard-regime quarantine overlaps. Aggregate counts distinguish transient exclusion-window context, final-delisting quarantine, inactive-market mandatory-delisting quarantine, special trading-mechanism quarantine, corporate-action matches, issuer-event matches, transitions without event context (including quarantined rows), and transitions with no registered disposition at all. The priority list excludes observations already covered by hard-regime quarantine and selects the 100 highest-impact remaining unmatched transitions, sorted by absolute close move and then missing sessions.
 
 This is a research triage artifact. It does not replace the official EGX circular, issuer disclosure, vendor raw-versus-adjusted methodology, or independent price-series reconciliation required before a transition can enter validated performance research.
 
