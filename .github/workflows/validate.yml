@@ -341,3 +341,52 @@ jobs:
             /tmp/bonyan-2025-metrics.json
             /tmp/bonyan-2025-reconciliation.json
           if-no-files-found: error
+
+  safety_controls:
+    name: Independent data and decision safety gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checkout legacy historical market data
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Test corporate action register contract
+        run: node scripts/test-corporate-action-register.mjs
+      - name: Build corporate action register audit
+        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
+      - name: Upload independent corporate action audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-corporate-actions-audit
+          path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Test market data quality audit
+        run: node scripts/test-market-data-quality-audit.mjs
+      - name: Build independent full-universe market data quality report
+        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out /tmp/independent-market-data-quality.json
+      - name: Upload independent market data quality report
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-market-data-quality
+          path: /tmp/independent-market-data-quality.json
+          if-no-files-found: error
+      - name: Test price discontinuity ledger
+        run: node scripts/test-price-discontinuity-audit.mjs
+      - name: Build independent price discontinuity ledger
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/independent-price-discontinuity.json
+      - name: Upload independent price discontinuity ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-price-discontinuity-ledger
+          path: /tmp/independent-price-discontinuity.json
+          if-no-files-found: error
+      - name: Test decision engine safety contract
+        run: node scripts/test-decision-engine.mjs
+      - name: Validate imported data contracts
+        run: node scripts/validate-snapshot.mjs
