@@ -139,3 +139,11 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added staged capital-increase milestones so regulatory approval, subscription, allocation, capital registration and new-share listing cannot be conflated.
 - Added CI tests for source registry policy, comparison harness and corporate-event lifecycle. Current PR checks are pending/completing; no live provider credentials or real market snapshots are present.
 - EGX0 automation is blocked by its published no-scraping/no-republication terms. DataCedar remains a free-tier research candidate only; actual coverage and storage/display rights are unverified.
+
+
+## Free-first market data adapter and evidence validation — 2026-12-29
+- Added a DataCedar v3 daily-bars adapter scaffold with server-side key requirement, explicit rights-approval gate, three-symbol batching, raw-price requests, cursor pagination, one-request-per-second enforcement across all batches, 429 retry handling and response metadata retention.
+- Added mocked adapter fixtures to CI. No live request or real API key was used; adapter execution remains blocked until storage/display rights are documented and approved.
+- Corrected EGX0 source classification: its published terms prohibit automated scraping and data-file republication; manual personal reference only.
+- Hardened corporate-event admission: strict timezone-aware timestamps, valid HTTPS source URL, canonical EGX instrument ID, SHA-256 source document hash, reviewer evidence and valid calendar dates for capital-action milestones.
+- DataCedar's free one-year daily window is insufficient to reconstruct the platform's 2019–2026 historical gap; it can only support recent-session coverage checks after approval and key provisioning.
