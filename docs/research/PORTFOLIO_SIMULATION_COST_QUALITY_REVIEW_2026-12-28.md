@@ -31,10 +31,13 @@ The 2024–2026 period is explicitly labelled previously viewed diagnostic data,
 
 ## Data and execution limitations
 
-- 264 ticker files loaded; 343,931 observations; no invalid OHLCV observations detected by this audit. This does not certify completeness or corporate-action-adjusted price basis.
+- 264 ticker files loaded; 343,931 observations; **one invalid OHLCV bar** was detected for BIDI on 2021-08-05 (high and low are null). This observation must remain quarantined from research calculations until corrected from a primary source. This does not certify completeness or corporate-action-adjusted price basis.
 - 3,249 signals were flagged by at least one data-quality rule.
 - The primary baseline excludes holding paths longer than 14 calendar days or with interbar gaps over 5 days, but its core-20 feature lookback freshness is not fully screened. The strict 35-day/7-day gate retains 87.01% of signals; the moderate 45-day/10-day gate retains 98.03%; the relaxed 60-day/20-day gate retains 98.76%.
 - The 2024–2026 diagnostic period is based on a surviving ticker universe; there is no point-in-time historical universe.
+- The completed market-data quality artifact classifies 96/264 tickers as pass, 145 as review, and 23 as blocked; the one invalid bar belongs to BIDI. A pass is a technical screen only, not trade authorization.
+- The discontinuity ledger flags 2,584 transitions across 167 tickers: 1,605 large session gaps, 635 extreme close moves, and 584 extreme intraday ranges. Every flag is a review candidate, not proof of a corporate action, bad print, or manipulation. For example, ALEX on 2022-12-14 and several EITP transitions contain extreme price/volume combinations and remain quarantined pending primary-source reconciliation.
+- The corporate-action audit contains six events (two stock dividends, one rights issue, one stock split, one unclassified capital increase, and one cash dividend). It reports zero unmapped events and zero adjustment-ready events; automatic adjustment remains disabled. Mapping completeness does not mean adjustment terms or price basis are verified.
 - Five reported final-delisting paths are quarantined, but the register is not a complete point-in-time listing history.
 - No verified EGX total-return benchmark was available.
 - Entries and exits at ticker close are not proven executable; no order-book, partial-fill, queue, market-impact, tax, price-limit, or actual liquidity-capacity model is present.
