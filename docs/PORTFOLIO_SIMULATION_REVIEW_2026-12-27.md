@@ -2,8 +2,8 @@
 
 ## Run provenance and scope
 
-- Completed validation workflow: [run #896](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52299414911)
-- Commit: `d741c0f4fc40d0998dfb3ff7807afcd6c1af9efa`
+- Completed validation workflow: [run #907](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52300451039)
+- Commit: `8aad2f3b2f6a2611e7a11303e0b66d9e88eae8fb`
 - Artifact: `egx-portfolio-simulation-report`
 - Universe: 264 ticker files; 343,931 observations; 2019-01-02 through 2026-12-27; 19 short-history tickers; zero invalid observations.
 - Model: momentum20, RSI14, volumeAcceleration5v20; thresholds learned on 2019–2022 development data.
@@ -53,7 +53,7 @@ Five ticker bars can span many calendar days in thinly traded or incomplete seri
 
 The signal-path audit is now complemented by a separate audit of the indicator lookback itself. In the full archive, the 20-bar core feature window has a median calendar span of 29 days, p90 36 days, p99 77 days and maximum 1,440 days; its maximum interbar gap has p50 4 days, p90 7 days, p99 13 days and maximum 558 days. A 20-bar indicator window is therefore not reliably equivalent to a 20-calendar-day window for every ticker.
 
-The run #896 artifact includes the three freshness variants and passed the complete validation workflow. The CIRA dividend event was added after this run; the next artifact will refresh event-window counts, while the freshness metrics below use the same core-20 feature history.
+The run #907 artifact includes the three freshness variants, the CIRA dividend announcement and ex-date windows, and passed the complete validation workflow.
 - Strict: core-20 span <=35 calendar days and maximum interbar gap <=7 days.
 - Moderate: <=45 days and <=10 days.
 - Relaxed: <=60 days and <=20 days.
@@ -85,7 +85,7 @@ The strict filter excludes 6,649 baseline signals and improves returns while wor
 
 The run removed 1,698 post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE before feature and signal generation. The delisting register is based on reproduced exchange notices and related evidence; original EGX notice files and vendor instrument-status histories are still required for formal certification. The known register is not a complete point-in-time universe.
 
-The sensitivity register contained 33 research event windows, including issuer events, corporate actions, SUCE's special acceptance regime, WATP's extreme volatility window, ALEX's removed-transaction date and ORAS price-basis events. These windows excluded 111 of 53,976 baseline signals (about 0.21%). In the previously viewed diagnostic period, the event-window variant changed return from +261.98% to +276.69% at 10 bps, +139.25% to +148.96% at 25 bps and +19.91% to +24.76% at 50 bps; 2023 validation was unchanged. This is a sample-exclusion sensitivity, not evidence that events caused or improved returns.
+The sensitivity register contained 40 research event windows, including issuer events, corporate actions, SUCE's special acceptance regime, WATP's extreme volatility window, ALEX's removed-transaction date, ORAS price-basis events and CIRA's cash-dividend announcement/ex-date windows. These windows excluded 129 of 53,976 baseline signals (about 0.24%). In the previously viewed diagnostic period, the event-window variant changed return from +261.98% to +276.69% at 10 bps, +139.25% to +148.96% at 25 bps and +19.91% to +24.76% at 50 bps; 2023 validation was unchanged. This is a sample-exclusion sensitivity, not evidence that events caused or improved returns.
 
 ## Execution and benchmark limitations
 
