@@ -34,7 +34,7 @@ This rule may be conservative for sparse tickers. That is intentional: sample co
 
 ## Feasibility and horizon limits
 
-The number of complete blocks is `floor(yearSessions / L)`. Require at least eight complete blocks in every included year. If any year has fewer than eight, the pooled test for that horizon is unavailable. Under approximately 250 exchange sessions per year, this design is expected to support short horizons such as 1, 5 and potentially 20 bars, but not 60, 120 or 250 bars. The actual session counts must be read from the dataset; do not claim availability from calendar-day estimates.
+The number of complete blocks is `floor(yearSessions / L)`. Require at least eight complete blocks in every included year. If any year has fewer than eight, the pooled test for that horizon is unavailable. The current legacy `chart-data-index.json` (as-of 2026-12-27) contains 242 sessions in 2024, 242 in 2025 and 239 in 2026. Applying the rule above gives these complete-block counts in each year: horizons 1 and 5 (L=20): 12 / 12 / 11; horizon 20 (L=21): 11 / 11 / 11; horizon 60 (L=61): 3 / 3 / 3; horizon 120 (L=121): 2 / 2 / 1; horizon 250 (L=251): 0 / 0 / 0. Therefore, before measuring ticker-level common support, only 1-, 5- and 20-bar horizons pass the eight-block-per-year gate on the current index. This is a calendar feasibility result only; it does not establish that the common-support or minimum-ticker gates pass.
 
 Do not shorten L to force long-horizon coverage. For unavailable horizons, retain the existing bootstrap and report that a block-permutation test was infeasible. A future longer untouched sample may make those horizons feasible.
 
