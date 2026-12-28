@@ -10,8 +10,64 @@ on:
 permissions:
   contents: read
 
+# New commits on the same PR supersede older full-universe validation runs.
+concurrency:
+  group: egx-validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  change-scope:
+    name: Classify changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      full_validation: ${{ steps.scope.outputs.full_validation }}
+      fingerprint_checks: ${{ steps.scope.outputs.fingerprint_checks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide validation scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then
+            echo "full_validation=true" >> "$GITHUB_OUTPUT"
+            echo "fingerprint_checks=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          mapfile -t changed_paths < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          full_validation=false
+          fingerprint_checks=false
+
+          if [[ ${#changed_paths[@]} -eq 0 ]]; then
+            full_validation=true
+          fi
+
+          for path in "${changed_paths[@]}"; do
+            case "$path" in
+              scripts/stock-behavioral-fingerprint.mjs|scripts/test-stock-behavioral-fingerprint.mjs|docs/STOCK_BEHAVIORAL_FINGERPRINT_RESEARCH_SPEC.md)
+                fingerprint_checks=true
+                ;;
+              .github/workflows/validate.yml)
+                full_validation=true
+                ;;
+              *)
+                full_validation=true
+                ;;
+            esac
+          done
+
+          echo "full_validation=$full_validation" >> "$GITHUB_OUTPUT"
+          echo "fingerprint_checks=$fingerprint_checks" >> "$GITHUB_OUTPUT"
+
   validate:
+    needs: change-scope
+    if: needs.change-scope.outputs.full_validation == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -168,6 +224,10 @@ jobs:
         run: node --check scripts/strategy-excursion-diagnostics.mjs
       - name: Test strategy excursion diagnostics
         run: node scripts/test-strategy-excursion-diagnostics.mjs
+      - name: Check stock behavioral fingerprint engine
+        run: node --check scripts/stock-behavioral-fingerprint.mjs
+      - name: Test stock behavioral fingerprint causal invariants
+        run: node scripts/test-stock-behavioral-fingerprint.mjs
       - name: Run full-universe strategy excursion diagnostics
         run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
       - name: Upload strategy excursion diagnostics
@@ -303,3 +363,18 @@ jobs:
             /tmp/bonyan-2025-metrics.json
             /tmp/bonyan-2025-reconciliation.json
           if-no-files-found: error
+
+  behavioral-fingerprint-fast:
+    name: Fast behavioral fingerprint checks
+    needs: change-scope
+    if: needs.change-scope.outputs.fingerprint_checks == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check behavioral fingerprint engine
+        run: node --check scripts/stock-behavioral-fingerprint.mjs
+      - name: Test behavioral fingerprint causal invariants
+        run: node scripts/test-stock-behavioral-fingerprint.mjs
