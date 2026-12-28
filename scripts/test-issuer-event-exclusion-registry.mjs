@@ -18,7 +18,10 @@ const expectedWindows = [
   "MLIC-ipo-trading-debut-2026-12-03-study-window",
   "BONY-employee-incentive-capital-increase-2026-12-08-study-window",
   "BQDC-ipo-trading-debut-2026-11-02-study-window",
-  "BONY-cash-capital-increase-listing-2025-11-17-study-window"
+  "BONY-cash-capital-increase-listing-2025-11-17-study-window",
+  "VALU-Amazon-strategic-stake-and-ipo-debut-2025-06-23-study-window",
+  "RMDA-Art-Pharma-preliminary-acquisition-approval-2026-10-26-study-window",
+  "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -46,6 +49,9 @@ assert.ok(events.some(event => event.ticker === "RAYA" && event.eventType === "a
 assert.ok(events.some(event => event.ticker === "EFIH" && event.eventType === "acquisition_share_issuance"));
 assert.ok(events.some(event => event.ticker === "BONY" && event.eventType === "employee_incentive_share_issuance"));
 assert.ok(events.some(event => event.ticker === "BONY" && event.eventType === "cash_capital_increase_subscription"));
+assert.ok(events.some(event => event.ticker === "VALU" && event.eventType === "ipo_trading_debut_with_strategic_stake"));
+assert.ok(events.some(event => event.ticker === "RMDA" && event.eventType === "acquisition_announcement"));
+assert.ok(events.some(event => event.ticker === "ETRS" && event.eventType === "acquisition_completion_announcement"));
 assert.ok(events.some(event => event.ticker === "DGTZ" && event.classification === "inactive_market_mandatory_delisting_process"));
 
 console.log("Issuer event exclusion registry contract PASS.");
