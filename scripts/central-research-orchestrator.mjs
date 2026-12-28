@@ -35,6 +35,7 @@ function summarizeArtifact(id, label, path, report) {
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
       "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
+      "totals", "policy", "events", "unmatchedPriority", "protocol", "priceBasisDiscrimination",
       "limitations", "decision"
     ].includes(key))
   };
