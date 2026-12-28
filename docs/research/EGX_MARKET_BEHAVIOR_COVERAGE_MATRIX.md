@@ -68,7 +68,7 @@ Reviewed references:
 - EGX market totals (listed/SME/OTC/equities/debt): https://beta.egx.com.eg/en/market/market-watch/totals
 - FRA capital-market regulations: https://fra.gov.eg/en/تشريعات-في-مجال-سوق-المال/
 - FRA 2026 listing-rule update: https://fra.gov.eg/fra_news/
-- FRA short-selling framework and launch (17-Dec-2026): https://fra.gov.eg/en/fra_news/
+- FRA short-selling launch (17-Dec-2026): https://fra.gov.eg/en/fra_news/%D8%A8%D8%AD%D8%B6%D9%88%D8%B1-%D9%86%D8%A7%D8%A6%D8%A8-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D9%88%D9%88%D8%B2%D9%8A%D8%B1%D9%8A-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB/\n- FRA initial 80-security eligibility list and lending limits (13-Dec-2026): https://fra.gov.eg/en/fra_news/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AF-80-%D9%88%D8%B1%D9%82%D8%A9-%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%85%D9%86-%D9%85%D8%A4%D8%B4%D8%B1-egx100-%D9%85%D8%B3%D9%85%D9%88%D8%AD-%D8%A8%D8%A5%D9%82%D8%B1%D8%A7/
 - EGX monthly reports: https://beta.egx.com.eg/api/periodicals/reports/
 
 ## Guardrails and completion rule
