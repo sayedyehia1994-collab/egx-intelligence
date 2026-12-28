@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildTechnicalFactorStudy, buildTemporalPermutationPreflight, clusterBootstrap, twoWayBlockBootstrap } from "./technical-factor-lab.mjs";
+import { buildTechnicalFactorStudy, buildTemporalPermutationPreflight, runTemporalBlockPermutation, clusterBootstrap, twoWayBlockBootstrap } from "./technical-factor-lab.mjs";
 
 const dates=[];
 for(let year=2019;year<=2026;year++){
@@ -110,4 +110,48 @@ assert.equal(support2024.available,true);
 const tooFewBlocks=buildTemporalPermutationPreflight(supportIndex,supportColumns,{horizons:[1],years:[2024],minimumBlocks:11});
 assert.equal(tooFewBlocks.results[0].available,false);
 assert.ok(tooFewBlocks.results[0].unavailableReasons.includes("insufficient_complete_blocks"));
+// Shared-block permutation placebo: aligned feature/return blocks should be
+// unusual under displacement; an orthogonal feature/return pattern should not.
+const permutationDates=Array.from({length:160},(_,i)=>new Date(Date.UTC(2024,0,1+i)).toISOString().slice(0,10));
+const permutationColumns={year:[],tickerId:[],sessionIndex:[],features:{aligned:[],orthogonal:[]},returns:{1:[]},exitYears:{1:[]},hardPath:{1:[]}};
+const alignedBlockValues=[0,0,0,0,10,10,10,10];
+for(let ticker=0;ticker<20;ticker++){
+  for(let session=0;session<permutationDates.length;session++){
+    const block=Math.floor(session/20);
+    const year=2024;
+    permutationColumns.year.push(year);
+    permutationColumns.tickerId.push(ticker);
+    permutationColumns.sessionIndex.push(session);
+    permutationColumns.features.aligned.push(alignedBlockValues[block]);
+    permutationColumns.features.orthogonal.push(alignedBlockValues[block]);
+    const returnSign=[1,1,-1,-1,1,1,-1,-1][block];
+    permutationColumns.returns[1].push(returnSign);
+    permutationColumns.exitYears[1].push(year);
+    permutationColumns.hardPath[1].push(0);
+  }
+}
+const permutationIndex={dates:permutationDates,tickers:Array.from({length:20},(_,i)=>"T"+String(i).padStart(2,"0"))};
+const permutationPreflight=buildTemporalPermutationPreflight(permutationIndex,permutationColumns,{
+  horizons:[1],years:[2024],minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,includeSupportRows:true
+});
+const alignedResult=runTemporalBlockPermutation(permutationIndex,permutationColumns,"aligned",1,[2,4,6,8],{
+  years:[2024],preflightResults:permutationPreflight.results.filter(x=>x.feature==="aligned"),replicates:5000,seed:12345
+});
+assert.equal(alignedResult.available,true);
+assert.equal(alignedResult.replicates,5000);
+assert.equal(alignedResult.uniquePermutationsByYear[2024],5000);
+assert.equal(alignedResult.observedSpreadPct,2);
+assert.ok(alignedResult.empiricalTwoSidedP<0.05);
+const alignedRepeat=runTemporalBlockPermutation(permutationIndex,permutationColumns,"aligned",1,[2,4,6,8],{
+  years:[2024],preflightResults:permutationPreflight.results.filter(x=>x.feature==="aligned"),replicates:5000,seed:12345
+});
+assert.equal(alignedRepeat.permutationPlanDigest,alignedResult.permutationPlanDigest);
+assert.equal(alignedRepeat.empiricalTwoSidedP,alignedResult.empiricalTwoSidedP);
+const orthogonalResult=runTemporalBlockPermutation(permutationIndex,permutationColumns,"orthogonal",1,[2,4,6,8],{
+  years:[2024],preflightResults:permutationPreflight.results.filter(x=>x.feature==="orthogonal"),replicates:5000,seed:12345
+});
+assert.equal(orthogonalResult.available,true);
+assert.equal(orthogonalResult.observedSpreadPct,0);
+assert.equal(orthogonalResult.empiricalTwoSidedP,1);
+assert.equal(orthogonalResult.permutationPlanDigest,alignedResult.permutationPlanDigest);
 console.log("Multi-horizon technical factor lab contract PASS.");
