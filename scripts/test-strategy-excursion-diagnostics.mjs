@@ -15,11 +15,13 @@ assert.equal(measureExcursion(bars,{...trade,exitIndex:1}),null);
 
 const stopSummary=summarizeStopExecution([
   {outcome:"stop",priceReturnPct:-2},
-  {outcome:"stop",priceReturnPct:-2.5},
-  {outcome:"stop",priceReturnPct:-4},
+  {outcome:"stop",priceReturnPct:-2.5,sameBarTargetStopAmbiguous:true},
+  {outcome:"stop",priceReturnPct:-4,sameBarTargetStopAmbiguous:false},
   {outcome:"target",priceReturnPct:3}
 ],2);
 assert.equal(stopSummary.stopTradeCount,3);
+assert.equal(stopSummary.sameBarTargetStopAmbiguityCount,1);
+assert.ok(Math.abs(stopSummary.sameBarTargetStopAmbiguityRatePct-33.3333)<1e-4);
 assert.equal(stopSummary.closeThroughStopCount,2);
 assert.ok(Math.abs(stopSummary.closeThroughStopRatePct-66.6667)<1e-4);
 assert.ok(Math.abs(stopSummary.averageOvershootPct-0.8333)<1e-4);
