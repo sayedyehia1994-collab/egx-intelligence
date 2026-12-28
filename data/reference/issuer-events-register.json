@@ -668,6 +668,29 @@
         "outcome": "legal_quorum_not_achieved"
       },
       "notes": "The company disclosed on 20 December after the session that the EGM scheduled for 19 December failed to achieve legal quorum. No substantive resolution was passed; retain as a governance/meeting-process event and do not infer a change in fundamentals."
+    },
+    {
+      "id": "CIRA-cash-dividend-announcement-2026-12-09",
+      "issuerName": "Cairo for Investment and Real Estate Development - CIRA Education",
+      "ticker": "CIRA",
+      "type": "cash_dividend_announcement",
+      "announcementDate": "2026-12-09",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-12-09",
+      "studyDateSemantics": "official_EGX_disclosure_published_9_December_at_12_37_PM_during_the_session",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+      "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "couponNumber": 30,
+        "cashPerShareEgp": 0.5353554899,
+        "entitlementEndDate": "2026-12-21",
+        "exDividendDate": "2026-12-22",
+        "priceLimitMoveDate": "2026-12-22",
+        "paymentDate": "2026-12-24"
+      },
+      "relatedCorporateActionId": "EGX-2026-12-CIRA-cash-dividend",
+      "notes": "The EGX disclosure published at 12:37 PM on 9 December announces coupon 30 of EGP 0.5353554899 per share, with entitlement through 21 December, price-limit movement from 22 December and payment on 24 December. Daily bars cannot isolate the intraday response. The separate 22 December ex-dividend price event is registered and quarantined from this announcement window; no price adjustment is applied."
     }
   ]
 }
