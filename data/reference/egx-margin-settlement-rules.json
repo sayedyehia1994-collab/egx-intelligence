@@ -8,7 +8,7 @@
       "id": "fra_margin_decision_76_2014_amended_2023",
       "authority": "FRA",
       "sourceType": "consolidated_regulation",
-      "sourceUrl": "https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf#page=5",
+      "sourceUrl": "https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf",
       "decision": "76/2014",
       "lastAmended": "2023-11-08",
       "rules": {
@@ -66,6 +66,19 @@
         "appliesToTransactionsSettlingShorterThanStandardT2": true
       },
       "historicalMemberExposureSeriesVerified": false
+    },
+    {
+      "id": "egx_current_most_active_board_t0_t1_margin",
+      "authority": "EGX",
+      "sourceType": "current_dynamic_eligibility_category_snapshot",
+      "sourceUrl": "https://beta.egx.com.eg/en/listed/company-categories",
+      "observedAsOf": "2026-12-28",
+      "categoryLabel": "Most Active Board (Eligible for T+0, T+1 & Margin Trading)",
+      "displayedCount": 102,
+      "scope": "Combined current eligibility category only; not a separate per-mechanism margin approval ledger.",
+      "historicalEligibilitySeriesVerified": false,
+      "brokerSpecificCollateralListsVerified": false,
+      "policy": "Snapshot evidence only. Do not backfill historical eligibility, infer broker-specific approval, or assume every security is separately eligible for each mechanism."
     }
   ],
   "unavailable": [
