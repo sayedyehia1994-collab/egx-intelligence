@@ -24,7 +24,7 @@ The workflow requires all 15 reports before marking the bundle complete:
 14. Per-ticker behavior fingerprints.
 15. Full-universe market-data quality audit.
 
-The orchestrator preserves each report's status and key audit fields, surfaces event and parity diagnostics, and fails the workflow if a required report is missing or cannot be parsed. The technical-parity report also exposes the count of same-session comparable histories; a zero-comparison run is not formula certification. The discontinuity ledger retains its largest flagged transitions for triage, without asserting that a flag proves a bad print or corporate action.
+The orchestrator preserves each report's status and key audit fields, surfaces event and parity diagnostics, and fails the workflow if a required report is missing or cannot be parsed. The technical-parity report also exposes the counts of session-aligned and price-matched histories separately; zero price-matched histories are not formula certification. The discontinuity ledger retains its largest flagged transitions for triage, without asserting that a flag proves a bad print or corporate action.
 
 ## Interpretation and safety
 
