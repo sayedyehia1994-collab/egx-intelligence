@@ -5,10 +5,13 @@ const d = JSON.parse(await readFile("data/reference/egx-margin-settlement-rules.
 const margin = d.sources.find((x) => x.id === "fra_margin_decision_76_2014_amended_2023");
 const mcdr = d.sources.find((x) => x.id === "mcdr_clearing_settlement");
 const ccp = d.sources.find((x) => x.id === "fra_ccp_decree_68_2024");
+const egxBoard = d.sources.find((x) => x.id === "egx_current_most_active_board_t0_t1_margin");
 const output = {
   asOf: d.asOf,
   status: d.status,
   sourceCount: d.sources.length,
+  currentCombinedT0T1MarginBoardCount: egxBoard.displayedCount,
+  historicalEligibilitySeriesVerified: egxBoard.historicalEligibilitySeriesVerified,
   marginRuleVersion: margin.lastAmended,
   settlementCycles: Object.keys(mcdr.settlement.cycles),
   minimumEquityClientContributionPct: margin.rules.minimumClientCashOrCollateralPct.equities,
