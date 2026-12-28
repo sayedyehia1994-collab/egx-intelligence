@@ -205,10 +205,10 @@ export function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerI
 }
 
 export function buildTemporalPermutationPreflight(index,columns,{
-  horizons=[1,5,20,60,120,250],years=[2024,2025,2026],minimumBlocks=8,minimumTickers=20,minimumRetentionPct=80
+  horizons=[1,5,20,60,120,250],years=[2024,2025,2026],minimumBlocks=8,minimumTickers=20,minimumRetentionPct=80,features=null,includeSupportRows=false
 }={}){
   const dates=index?.dates||[];
-  const featureNames=Object.keys(columns?.features||{});
+  const featureNames=features||Object.keys(columns?.features||{});
   const tickerNames=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||{});
   const results=[];
   const rowByTickerSession=new Map();
@@ -236,6 +236,7 @@ export function buildTemporalPermutationPreflight(index,columns,{
         let rawEligible=0,commonSupport=0;
         const supportedTickers=new Set(),rawTickers=new Set();
         const byTicker={};
+        const supportRows=[];
         for(let row=0;row<columns.sessionIndex.length;row++){
           if(columns.year[row]!==year||!finite(returnColumn[row])||hardPath[row])continue;
           if(exitYears[row]!==year)continue;
@@ -254,6 +255,7 @@ export function buildTemporalPermutationPreflight(index,columns,{
           if(complete){
             commonSupport++;supportedTickers.add(ticker);
             byTicker[tickerKey].commonSupport++;
+            supportRows.push(row);
           }
         }
         const retentionPct=rawEligible?100*commonSupport/rawEligible:0;
@@ -268,7 +270,8 @@ export function buildTemporalPermutationPreflight(index,columns,{
           retentionPct:Number(retentionPct.toFixed(4)),
           rawEligibleTickers:rawTickers.size,supportedTickers:supportedTickers.size,
           unavailableReasons:reasons,available:reasons.length===0,
-          tickerSupport:Object.fromEntries(Object.entries(byTicker).map(([id,value])=>[tickerNames[Number(id)]||id,value]).sort((a,b)=>a[0].localeCompare(b[0])))
+          tickerSupport:Object.fromEntries(Object.entries(byTicker).map(([id,value])=>[tickerNames[Number(id)]||id,value]).sort((a,b)=>a[0].localeCompare(b[0]))),
+          ...(includeSupportRows?{supportRows}: {})
         });
       }
     }
@@ -278,6 +281,158 @@ export function buildTemporalPermutationPreflight(index,columns,{
     thresholds:{minimumCompleteBlocksPerYear:minimumBlocks,minimumSupportedTickers:minimumTickers,minimumRetentionPct},
     status:"preflight_only_no_permutations_run",
     results
+  };
+}
+
+
+function factorialCapped(n,cap=1e12){
+  let value=1;
+  for(let i=2;i<=n;i++){value*=i;if(value>cap)return cap;}
+  return value;
+}
+function permutationPlan(blockCount,requested,seed){
+  const total=factorialCapped(blockCount)-1;
+  const target=Math.min(requested,total);
+  const permutations=[];
+  if(total<=requested){
+    const current=Array.from({length:blockCount},(_,i)=>i);
+    const visit=position=>{
+      if(position===blockCount){
+        if(current.some((value,i)=>value!==i))permutations.push([...current]);
+        return;
+      }
+      for(let i=position;i<blockCount;i++){
+        [current[position],current[i]]=[current[i],current[position]];
+        visit(position+1);
+        [current[position],current[i]]=[current[i],current[position]];
+      }
+    };
+    visit(0);
+  }else{
+    let state=(seed>>>0)||0x9e3779b9;
+    const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+    const seen=new Set();
+    while(permutations.length<target){
+      const next=Array.from({length:blockCount},(_,i)=>i);
+      for(let i=next.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [next[i],next[j]]=[next[j],next[i]];
+      }
+      if(next.every((value,i)=>value===i))continue;
+      const signature=next.join(",");
+      if(seen.has(signature))continue;
+      seen.add(signature);permutations.push(next);
+    }
+  }
+  let hash=2166136261;
+  for(const permutation of permutations){
+    const signature=permutation.join(",")+";";
+    for(let i=0;i<signature.length;i++){hash^=signature.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  }
+  return {permutations,unique:permutations.length,digest:(hash>>>0).toString(16).padStart(8,"0")};
+}
+function featureBucket(value,cuts){
+  for(let i=0;i<cuts.length;i++)if(value<=cuts[i])return i;
+  return 4;
+}
+export function runTemporalBlockPermutation(index,columns,featureName,horizon,cuts,{
+  years=[2024,2025,2026],preflightResults=null,replicates=5000,minimumBlocks=8,minimumTickers=20,minimumRetentionPct=80,seed=20261228
+}={}){
+  if(!Array.isArray(cuts)||cuts.length!==4||cuts.some(value=>!finite(value))){
+    return {available:false,reason:"training_cutoffs_unavailable",feature:featureName,horizonTickerBars:horizon,pValue:null,qValue:null};
+  }
+  const support=preflightResults||buildTemporalPermutationPreflight(index,columns,{
+    horizons:[horizon],years,minimumBlocks,minimumTickers,minimumRetentionPct,features:[featureName],includeSupportRows:true
+  }).results;
+  const byYear=new Map(support.map(item=>[item.year,item]));
+  const yearData=[];
+  for(const year of years){
+    const item=byYear.get(year);
+    if(!item||!item.available||!Array.isArray(item.supportRows)){
+      return {
+        available:false,reason:"common_support_or_block_feasibility_gate_failed",
+        feature:featureName,horizonTickerBars:horizon,pValue:null,qValue:null,
+        yearSupport:support.map(({supportRows,...rest})=>rest)
+      };
+    }
+    const dates=index?.dates||[];
+    const yearPositions=[];
+    for(let i=0;i<dates.length;i++)if(Number(dates[i].slice(0,4))===year)yearPositions.push(i);
+    const blockLength=Math.max(20,horizon+1),blockCount=Math.floor(yearPositions.length/blockLength);
+    const blocks=Array.from({length:blockCount},(_,b)=>({id:b,start:yearPositions[b*blockLength]}));
+    const blockByPosition=new Map();
+    for(const block of blocks)for(let offset=0;offset<blockLength;offset++)blockByPosition.set(block.start+offset,{blockId:block.id,offset});
+    const rowsByTargetBlock=Array.from({length:blockCount},()=>[]);
+    for(const row of item.supportRows){
+      const target=blockByPosition.get(columns.sessionIndex[row]);
+      if(target)rowsByTargetBlock[target.blockId].push({row,offset:target.offset});
+    }
+    const rowByTickerSession=new Map();
+    for(let row=0;row<columns.sessionIndex.length;row++)rowByTickerSession.set(columns.tickerId[row]+":"+columns.sessionIndex[row],row);
+    const featureColumn=columns.features[featureName],returnColumn=columns.returns[horizon];
+    const matrix=Array.from({length:blockCount},()=>Array.from({length:blockCount},()=>({lowSum:0,lowCount:0,highSum:0,highCount:0})));
+    for(let targetBlock=0;targetBlock<blockCount;targetBlock++){
+      for(let sourceBlock=0;sourceBlock<blockCount;sourceBlock++){
+        const cell=matrix[targetBlock][sourceBlock];
+        const sourceStart=blocks[sourceBlock].start;
+        for(const entry of rowsByTargetBlock[targetBlock]){
+          const row=entry.row,ticker=columns.tickerId[row];
+          const sourceRow=rowByTickerSession.get(ticker+":"+(sourceStart+entry.offset));
+          if(sourceRow===undefined||!finite(featureColumn[sourceRow]))return {
+            available:false,reason:"common_support_consistency_failure",feature:featureName,horizonTickerBars:horizon,pValue:null,qValue:null
+          };
+          const bucket=featureBucket(featureColumn[sourceRow],cuts),ret=returnColumn[row];
+          if(bucket===0){cell.lowSum+=ret;cell.lowCount++;}
+          else if(bucket===4){cell.highSum+=ret;cell.highCount++;}
+        }
+      }
+    }
+    const plan=permutationPlan(blockCount,replicates,(seed^(horizon*2246822519)^(year*3266489917))>>>0);
+    yearData.push({year,item,blocks,matrix,plan});
+  }
+  const aggregate=assignment=>{
+    let lowSum=0,lowCount=0,highSum=0,highCount=0;
+    for(let y=0;y<yearData.length;y++){
+      const {matrix}=yearData[y],mapping=assignment?assignment[y]:Array.from({length:matrix.length},(_,i)=>i);
+      for(let target=0;target<matrix.length;target++){
+        const cell=matrix[target][mapping[target]];
+        lowSum+=cell.lowSum;lowCount+=cell.lowCount;highSum+=cell.highSum;highCount+=cell.highCount;
+      }
+    }
+    return lowCount&&highCount?highSum/highCount-lowSum/lowCount:null;
+  };
+  const observed=aggregate(null);
+  const count=Math.min(...yearData.map(y=>y.plan.unique));
+  const placebo=[];
+  for(let replicate=0;replicate<count;replicate++){
+    placebo.push(aggregate(yearData.map(y=>y.plan.permutations[replicate])));
+  }
+  const valid=placebo.filter(finite);
+  if(!finite(observed)||!valid.length)return {
+    available:false,reason:"no_valid_observed_or_permuted_spreads",feature:featureName,horizonTickerBars:horizon,pValue:null,qValue:null,
+    observedSpreadPct:round(observed,6),replicates:valid.length
+  };
+  const placeboMedian=quantile(valid,.5);
+  const centeredDistance=Math.abs(observed-placeboMedian);
+  const centeredExtreme=valid.filter(value=>Math.abs(value-placeboMedian)>=centeredDistance).length;
+  const uncenteredExtreme=valid.filter(value=>Math.abs(value)>=Math.abs(observed)).length;
+  const pValue=(1+centeredExtreme)/(valid.length+1);
+  const uncenteredPValue=(1+uncenteredExtreme)/(valid.length+1);
+  const planDigest=yearData.map(y=>y.year+":"+y.plan.digest).join("|");
+  return {
+    available:true,reason:"shared_calendar_block_feature_permutation_placebo",
+    feature:featureName,horizonTickerBars:horizon,blockLengthSessions:Math.max(20,horizon+1),
+    observedSpreadPct:round(observed,6),placeboMedianPct:round(placeboMedian,6),
+    placeboP02_5Pct:round(quantile(valid,.025),6),placeboP97_5Pct:round(quantile(valid,.975),6),
+    empiricalTwoSidedP:round(pValue,6),uncenteredTwoSidedP:round(uncenteredPValue,6),
+    monteCarloResolution:round(1/(valid.length+1),6),replicates:valid.length,
+    uniquePermutationsByYear:Object.fromEntries(yearData.map(y=>[y.year,y.plan.unique])),
+    permutationPlanDigest:planDigest,
+    yearSupport:yearData.map(({year,item})=>({
+      year,completeBlocks:item.completeBlocks,droppedTailSessions:item.droppedTailSessions,
+      rawEligibleObservations:item.rawEligibleObservations,commonSupportObservations:item.commonSupportObservations,
+      retentionPct:item.retentionPct,rawEligibleTickers:item.rawEligibleTickers,supportedTickers:item.supportedTickers
+    }))
   };
 }
 
