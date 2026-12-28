@@ -9,13 +9,46 @@ const documents={
  INEG:{i:[0,1,2,3,4,5],c:[1,1,1,1,1,1]},
  CIRA:{i:[6,7,8,9,10],c:[37.23,36.95,36.12,36.30,36.76]}
 };
-const register={events:[
- {id:"bonus",reportedDate:"2026-11-04",instrument:{ticker:"WKOL",name:"Wadi Kom Ombo",mappingStatus:"verified"},type:"stock_dividend",terms:{ratio1:1,ratio2:0.5,entitlementCutoff:"2026-11-03",distributionDate:"2026-11-04",exDividendDate:"2026-11-04"}},
- {id:"split",reportedDate:"2026-11-11",instrument:{ticker:"MLIC",name:"Misr Life",mappingStatus:"verified"},type:"stock_split",terms:{ratio1:1,ratio2:10,splitEffectiveDate:"2026-11-11"}},
- {id:"rights",reportedDate:"2026-11-22",instrument:{ticker:"INEG",name:"Integrated Engineering",mappingStatus:"verified"},type:"right_issue",terms:{rightSharePrice:0.1025,subscriptionEndDate:"2026-11-13"}},
- {id:"unmapped",reportedDate:"2026-11-30",instrument:{name:"Orascom",mappingStatus:"unresolved"},type:"capital_increase_unclassified",terms:{}},
- {id:"cira-cash-dividend",reportedDate:"2026-12-22",instrument:{ticker:"CIRA",name:"CIRA Education",mappingStatus:"verified"},type:"cash_dividend",terms:{cashPerShareEgp:0.5353554899,entitlementEndDate:"2026-12-21",exDividendDate:"2026-12-22",priceAdjustmentDate:"2026-12-22",paymentDate:"2026-12-24}}
-]};
+const register = {
+  events: [
+    {
+      id: "bonus", reportedDate: "2026-11-04",
+      instrument: { ticker: "WKOL", name: "Wadi Kom Ombo", mappingStatus: "verified" },
+      type: "stock_dividend",
+      terms: { ratio1: 1, ratio2: 0.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
+    },
+    {
+      id: "split", reportedDate: "2026-11-11",
+      instrument: { ticker: "MLIC", name: "Misr Life", mappingStatus: "verified" },
+      type: "stock_split",
+      terms: { ratio1: 1, ratio2: 10, splitEffectiveDate: "2026-11-11" }
+    },
+    {
+      id: "rights", reportedDate: "2026-11-22",
+      instrument: { ticker: "INEG", name: "Integrated Engineering", mappingStatus: "verified" },
+      type: "right_issue",
+      terms: { rightSharePrice: 0.1025, subscriptionEndDate: "2026-11-13" }
+    },
+    {
+      id: "unmapped", reportedDate: "2026-11-30",
+      instrument: { name: "Orascom", mappingStatus: "unresolved" },
+      type: "capital_increase_unclassified",
+      terms: {}
+    },
+    {
+      id: "cira-cash-dividend", reportedDate: "2026-12-22",
+      instrument: { ticker: "CIRA", name: "CIRA Education", mappingStatus: "verified" },
+      type: "cash_dividend",
+      terms: {
+        cashPerShareEgp: 0.5353554899,
+        entitlementEndDate: "2026-12-21",
+        exDividendDate: "2026-12-22",
+        priceAdjustmentDate: "2026-12-22",
+        paymentDate: "2026-12-24"
+      }
+    }
+  ]
+};
 const report=buildCorporateActionPriceWindowAudit(index,documents,register);
 assert.equal(report.totals.registeredEvents,5);
 assert.equal(report.totals.eventsWithPriceSeries,4);
