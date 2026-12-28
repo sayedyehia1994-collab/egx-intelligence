@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "pullRequest": 74,
+  "headCommit": "7f8573db83b4c163168d1f53d87af614f96ac4c4",
+  "workflowRun": 52314132813,
+  "workflowConclusion": "success",
+  "status": "regulatory_contract_verified_operational_time_series_unavailable",
+  "sourceCount": 4,
+  "currentCombinedT0T1MarginBoardCount": 102,
+  "historicalEligibilitySeriesVerified": false,
+  "marginRuleVersion": "2023-11-08",
+  "settlementCycles": [
+    "T0",
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "minimumEquityClientContributionPct": 50,
+  "equityMarginCallDebtPct": 60,
+  "equityForcedLiquidationDebtPct": 70,
+  "ccpSettlementCapacityMultiple": 6,
+  "unavailableDataClasses": 5,
+  "limitations": "Official margin and settlement rules and a current combined 102-company category snapshot are documented; no dated per-security historical eligibility ledger, client/broker margin positions, margin-call outcomes, forced sales, or settlement-failure time series verified. Do not infer retail leverage from CCP member capacity."
+}
