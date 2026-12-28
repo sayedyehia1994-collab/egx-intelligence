@@ -26,7 +26,7 @@ No verified historical bid/ask spread series, order-book depth, queue position, 
 
 ## Primary sources
 
-- Official Gazette / Ministry of Finance-hosted Law 153/2026 PDF: https://media.mof.gov.eg/mof-prd/qanwn_rqm_153_lsnt_2026_tedyl_bed_ahkam_drybt_alsadr_balqanwn_rqm_111_ls_1980_ela_emlyat_tdawl_alawraq_almalyt_almqydt_balbwrst_almsryt_78020a46e5.pdf
+- Official Gazette / Ministry of Finance-hosted Law 153/2026 PDF: https://media.mof.gov.eg/mof-prd/qanwn_rqm_153_lsnt_2026_tedyl_bed_ahkam_drybt_aldmght_alsadr_balqanwn_rqm_111_ls_1980_ela_emlyat_tdawl_alawraq_almalyt_almqydt_balbwrst_almsryt_78020a46e5.pdf
 - EGX announcement, 4 August 2026: https://beta.egx.com.eg/en/news/292436
 
 ## Guardrails
