@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution, summarizeSameBarResolution, isSameBarTargetStopAmbiguous } from "./strategy-excursion-diagnostics.mjs";
+import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution, summarizeSameBarResolution, summarizeSameBarResolutionByYear, isSameBarTargetStopAmbiguous } from "./strategy-excursion-diagnostics.mjs";
 
 const bars=[
   {date:"2020-01-01",high:10,low:9,close:9.5},
@@ -48,6 +48,22 @@ assert.equal(ambiguitySensitivity.targetFirstUpperBound.averageReturnPct,1.125);
 assert.equal(ambiguitySensitivity.averageReturnDeltaPct,1.25);
 assert.ok(ambiguitySensitivity.interpretation.includes("optimistic OHLC ordering sensitivity"));
 assert.equal(summarizeSameBarResolution([]).averageReturnDeltaPct,null);
+const yearlySensitivity=summarizeSameBarResolutionByYear([
+  {year:2024,outcome:"stop",priceReturnPct:-2,targetPct:3,sameBarTargetStopAmbiguous:true},
+  {year:2024,outcome:"target",priceReturnPct:3,targetPct:3,sameBarTargetStopAmbiguous:false},
+  {year:2025,outcome:"stop",priceReturnPct:-2.5,targetPct:3,sameBarTargetStopAmbiguous:false},
+  {year:2025,outcome:"stop",priceReturnPct:-2,targetPct:3,sameBarTargetStopAmbiguous:true},
+  {year:"invalid",outcome:"stop",priceReturnPct:-2,targetPct:3,sameBarTargetStopAmbiguous:true}
+]);
+assert.deepEqual(Object.keys(yearlySensitivity),["2024","2025"]);
+assert.equal(yearlySensitivity["2024"].ambiguousStopTradeCount,1);
+assert.equal(yearlySensitivity["2024"].ambiguousStopTradeRatePct,100);
+assert.equal(yearlySensitivity["2025"].ambiguousStopTradeCount,1);
+assert.equal(yearlySensitivity["2025"].ambiguousStopTradeRatePct,50);
+assert.equal(yearlySensitivity["2025"].stopFirst.sampleSize,2);
+assert.equal(yearlySensitivity["2025"].targetFirstUpperBound.sampleSize,2);
+assert.deepEqual(summarizeSameBarResolutionByYear([]),{});
+
 
 
 const synthetic=[];
