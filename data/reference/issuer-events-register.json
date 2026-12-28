@@ -494,6 +494,25 @@
         "firstTradingDate": "2026-09-27"
       },
       "notes": "Five unlisted subsidiaries merged into listed Cairo Poultry. Trading resumed and new shares were added on 2026-09-27. The official adjusted reference price of EGP 10.36 is retained; the archive has no exact ticker bar on the immediately preceding EGX session because trading was suspended, so the engine uses a separate reference-price-only diagnostic."
+    },
+    {
+      "id": "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "accelerated_bookbuild_secondary_share_sale",
+      "announcementDate": "2026-04-19",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-04-19",
+      "studyDateSemantics": "parent_company_official_announcement_date_of_successful_secondary_share_placement",
+      "primaryEvidenceUrl": "https://efgholding.com/en/media/news/ValuABB",
+      "primaryEvidenceQuality": "parent_company_official_transaction_announcement",
+      "eventTerms": {
+        "sharesPlaced": 53800000,
+        "shareCapitalPct": 2.55,
+        "transactionType": "secondary_share_sale",
+        "transactionStatus": "successfully_concluded"
+      },
+      "notes": "EFG Holding's official 19 April 2026 release states that the accelerated bookbuild secondary sale of 53.8m Valu shares, representing 2.55% of share capital, was successfully concluded. This is a secondary share placement, not a primary capital increase or a company earnings event."
     }
   ]
 }
