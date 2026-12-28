@@ -26,6 +26,22 @@ assert.ok(Number.isFinite(report.events[0].reactionProfile.maxAdverseExcursion20
 assert.ok(report.events[0].windows.every(window=>window.status==="diagnostic"));
 assert.equal(report.companyProfiles.length,4);
 assert.ok(report.companyProfiles.every(profile=>profile.evidenceStatus==="insufficient_company_event_history"));
+const sparseStock={dates:stock.dates.filter((_,i)=>![163,167].includes(i)),
+  closes:stock.closes.filter((_,i)=>![163,167].includes(i)),
+  volumes:stock.volumes.filter((_,i)=>![163,167].includes(i))};
+const sparseReport=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:sparseStock},benchmarkSeries:market});
+assert.equal(sparseReport.events[0].status,"computed");
+assert.ok(sparseReport.events[0].windows.some(window=>window.window==="[0,+5]"&&window.status==="blocked_missing_aligned_return"));
+assert.equal(sparseReport.events[0].reactionProfile.realizedReturn0to5Pct,null);
+assert.equal(sparseReport.events[0].reactionProfile.postEventSessionsAvailable,18);
+assert.equal(sparseReport.events[0].reactionProfile.maxFavorableExcursion20Pct,null);
+assert.equal(sparseReport.events[0].reactionProfile.postEventDailyVolatility20Pct,null);
+const sparseEstimation={dates:stock.dates.filter((_,i)=>!(i>=40&&i<70)),
+  closes:stock.closes.filter((_,i)=>!(i>=40&&i<70)),
+  volumes:stock.volumes.filter((_,i)=>!(i>=40&&i<70))};
+const lowCoverage=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:sparseEstimation},benchmarkSeries:market});
+assert.equal(lowCoverage.events[0].status,"blocked");
+assert.ok(lowCoverage.events[0].blockingReasons.includes("insufficient_estimation_coverage"));
 const blocked=buildCompanyEventBehaviorStudy({register:{...register,priceBasisByTicker:{TEST:"unknown"}},pricesByTicker:{TEST:stock},benchmarkSeries:market});
 assert.equal(blocked.totals.eligibleEvents,0);
 assert.ok(blocked.events[0].blockingReasons.includes("unreconciled_price_basis"));
@@ -44,4 +60,4 @@ const shortEvent=buildCompanyEventBehaviorStudy({register:{...register,events:[{
 assert.equal(shortEvent.events[0].status,"computed");
 assert.equal(shortEvent.events[0].reactionProfile.maxFavorableExcursion20Pct,null);
 assert.equal(shortEvent.events[0].reactionProfile.postEventDailyVolatility20Pct,null);
-console.log("Company event behavior study PASS: event timing, market-model AR/CAR, unknown-basis blocking, overlap quarantine and small-sample guard.");
+console.log("Company event behavior study PASS: session-aligned event windows, stale-bar coverage guard, event timing, market-model AR/CAR, unknown-basis blocking, overlap quarantine and small-sample guard.");
