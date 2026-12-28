@@ -94,6 +94,11 @@ function summarizeArtifact(id, label, path, report) {
   if (report.flaggedEventWindowSensitivity !== undefined) summary.flaggedEventWindowSensitivity = pick(report.flaggedEventWindowSensitivity, ["events", "excludedSignals", "status"]);
   if (report.crossTickerSummary !== undefined) summary.crossTickerSummary = report.crossTickerSummary;
   if (report.eventsByType !== undefined) summary.eventsByType = report.eventsByType;
+  if (id === "corporateActions") {
+    Object.assign(summary, pick(report, [
+      "totalEvents", "unmappedEvents", "adjustmentReadyEvents", "automaticAdjustmentEnabled"
+    ]));
+  }
   if (report.errors !== undefined) summary.errors = report.errors;
   if (report.aggregates !== undefined) summary.aggregates = report.aggregates;
   if (Array.isArray(report.events) && id === "corporateActions") {
