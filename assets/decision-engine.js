@@ -82,7 +82,7 @@
         ["consolidated","standalone"].includes(fundamental?.reportingBasis) &&
         ["annual","quarterly","half_year","nine_month"].includes(fundamental?.periodKind) &&
         ["audited","reviewed"].includes(fundamental?.auditStatus) &&
-        fundamental?.currency==="EGP" &&
+        /^[A-Z]{3}$/.test(String(fundamental?.currency||"")) &&
         Number.isInteger(fundamental?.metricCount) &&
         fundamental.metricCount>0 &&
         Array.isArray(fundamental?.statementTypes) &&
