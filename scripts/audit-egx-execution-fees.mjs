@@ -10,4 +10,4 @@ if(!a.findings.brokerSpecificExample.limitations.some(x=>x.includes("not a marke
 if(!a.controls.some(x=>x.includes("Do not combine the MCDR DVP PDF rate"))) throw new Error("Missing fee reconciliation guardrail");
 if(!a.controls.some(x=>x.includes("per order, per executed transaction"))) throw new Error("Missing fee-basis control");
 const result={schemaVersion:a.schemaVersion,asOf:a.asOf,status:a.status,findings:Object.fromEntries(Object.entries(a.findings).map(([k,v])=>[k,v.status])),mcdrDvpPdf:a.findings.mcdrDvpPdf,mcdrClearingSettlementWeb:a.findings.mcdrClearingSettlementWeb,brokerSpecificExample:a.findings.brokerSpecificExample,sourceCount:a.sources.length,controls:a.controls};
-const i=process.argv.indexOf("--out"); if(i>=0) await writeFile(process.argv[i+1],JSON.stringify(result,null,2)+"\\n"); else process.stdout.write(JSON.stringify(result,null,2)+"\\n");
+const i=process.argv.indexOf("--out"); if(i>=0) await writeFile(process.argv[i+1],JSON.stringify(result,null,2)+"\n"); else process.stdout.write(JSON.stringify(result,null,2)+"\n");
