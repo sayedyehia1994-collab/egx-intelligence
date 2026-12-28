@@ -49,6 +49,24 @@ Evidence:
 - PACH final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/4215774/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market-/
 - WATP final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/eg/now/announcements/1277216/
 
+## OIH and ODIN: demerger-linked capital changes
+
+- **OIH:** the EGX Listing Committee approved the OFH spin-off and the OIH capital reduction; OFH was listed and OIH trading resumed on 2021-02-17, matching the 89.64% OIH archive transition. The register records the nominal-value reduction from EGP 0.42 to EGP 0.11 and the transfer of Beltone/Sarwa investments to OFH. The original EGX adjusted-data notice is still missing, so the nominal-value ratio is not used as an adjustment factor.
+- **ODIN:** the EGX Listing Committee approved reducing nominal value from EGP 2.50 to EGP 0.98 while retaining 104m shares; the demerged company ODID was registered on 2021-12-05, matching the 80.23% ODIN archive transition. The split and demerger are linked as context only; no pure split factor is inferred without the ODID distribution terms and vendor adjusted-series reconciliation.
+
+Both records remain secondary-only for price-basis purposes and have automatic adjustment disabled.
+
+## APPC: compulsory main-market delisting
+
+The EGX Listing Committee decided on 2020-12-10 to compulsorily delist Advanced Pharmaceutical Packaging (APPC) from the main market. Its later chart archive is therefore excluded from ordinary main-market performance. The original EGX decision attachments and the subsequent OTC transfer details were not retrieved; the hard-regime label is explicitly secondary-source based.
+
+## IEEC and CFGH: relisting and ticker-change windows
+
+- **IEEC:** after its 2006 delisting and OTC period, the company received a new SME listing in December 2021. The database entry was effective 2021-12-06 after FRA disclosure approval, and EGX welcomed the relisted company on 2021-12-27. The 11-month gap transition is linked to this relisting context; the first executable session still requires the original Operations Committee notice.
+- **CFGH:** Concrete Fashion Group's issuer release confirms the demerger conclusion and trading commencement under ticker CFGH on 2024-03-24; AIVC trading was suspended from 2024-03-17 pending the demerger. Mubasher records the AIVC-to-CFGH ticker change effective 2024-03-24. Pre-demerger AIVC bars are not assumed comparable to CFGH bars.
+
+Neither event window enables a price adjustment or performance admission.
+
 ## ASPI: horizontal demerger and capital reduction
 
 The priority list also surfaced a 99.71% ASPI transition ending 2021-10-11. The EGX Listing Committee notice reproduced by Mubasher states that adjusted ASPI data would be registered from 2021-10-11 after issued capital was reduced from EGP 5.274bn to EGP 210.96m and nominal value from EGP 5 to EGP 0.20 as part of a horizontal demerger into the continuing financial-services company and two separately listed entities.
