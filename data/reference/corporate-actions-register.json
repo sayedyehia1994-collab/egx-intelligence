@@ -259,52 +259,6 @@
       "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
       "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
       "primarySourceVerified": true
-    },
-    {
-      "id": "EGX-2025-FERC-merger-capital-increase",
-      "instrument": {
-        "name": "Ferchem Misr for Fertilizers and Chemicals",
-        "isin": "EGS385S1C012",
-        "issuerCode": null,
-        "ticker": "FERC",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://ferchem.com.eg/corporate-profile/"
-      },
-      "reportedDate": "2025-09-09",
-      "dateSemantics": "EGX Operations Committee decision date as reproduced in market notices; the first resumed trading session and reference-price reset took effect on 2025-09-10.",
-      "type": "capital_increase_unclassified",
-      "terms": {
-        "currency": "EGP",
-        "authorizedCapitalBefore": 100000000,
-        "authorizedCapitalAfter": 2000000000,
-        "issuedCapitalBefore": 35100000,
-        "issuedCapitalAfter": 800000000,
-        "shareIncrease": 382450000,
-        "newSharesListed": 382450000,
-        "sharesAfter": 400000000,
-        "parValuePerShare": 2,
-        "capitalIncreaseListingDate": "2025-06-22",
-        "listingAndTradingEffectiveDate": "2025-09-10",
-        "openingReferencePriceEgp": 45.61,
-        "transactionMechanism": "merger_of_Abou_Zaabal_and_Aswan_into_Ferchem",
-        "sharesBefore": 17550000,
-        "capitalIncreaseEgp": 764900000
-      },
-      "sourcePage": null,
-      "sourceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX",
-      "eventEvidenceUrl": "https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2",
-      "eventEvidenceQuality": "okaz_invest_secondary_reproduction_of_egx_operations_committee_notice",
-      "primaryEvidenceUrl": null,
-      "primaryEvidenceQuality": "original_egx_operations_committee_disclosure_not_yet_retrieved",
-      "adjustmentStatus": "pending_original_egx_notice_and_vendor_price_basis_reconciliation",
-      "vendorParityDiagnostic": {
-        "status": "reference_price_reset_supported_research_only",
-        "adjustmentReady": false,
-        "automaticAdjustmentEnabled": false,
-        "referencePriceEgp": 45.61,
-        "note": "The EGX-reproduced notice specifies an EGP 45.61 opening reference price for the first resumed session. The legacy archive transition shows a 493.60% close-to-close jump across a 109-session gap; this supports a structural price-basis break, not an adjustment ratio or validated return."
-      },
-      "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
     }
   ]
 }
