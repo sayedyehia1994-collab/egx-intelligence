@@ -13,7 +13,7 @@ export function normalizeReutersCode(value) {
 export function isValidEgyptianIsin(value) {
   if (typeof value !== "string") return false;
   const isin = value.trim().toUpperCase();
-  if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return false;
+  if (!/^EGS[A-Z0-9]{8}[0-9]$/.test(isin)) return false;
   const expanded = [...isin].map(char => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join("");
   let sum = 0;
   let doubleDigit = false;
