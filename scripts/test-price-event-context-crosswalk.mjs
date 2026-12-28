@@ -93,6 +93,8 @@ const exclusions = {
     from: "2026-01-08",
     to: "2026-12-31",
     classification: "reported_final_delisting",
+    sourceQuality: "secondary_reproduction_of_exchange_notice",
+    primarySourceVerified: false,
     source: "https://example.invalid/delisting"
   }, {
     id: "EEE-inactive-market-delisting",
@@ -154,6 +156,8 @@ assert.equal(ddd.contextMatchCount, 0,
 assert.equal(ddd.regimeQuarantineOverlapCount, 1);
 assert.equal(ddd.regimeQuarantineOverlaps[0].relation,
   "post_delisting_bar_interval_overlaps_persistent_otc_quarantine_not_event_context");
+assert.equal(ddd.regimeQuarantineOverlaps[0].evidenceQuality, "secondary_reproduction_of_exchange_notice");
+assert.equal(ddd.regimeQuarantineOverlaps[0].primarySourceVerified, false);
 assert.equal(report.unmatchedPriority.some(row => row.ticker === "DDD"), false,
   "persistently quarantined observations must not be prioritized as unexplained events");
 assert.equal(report.policy.hardRegimeQuarantineIsNotEventContext, true);
