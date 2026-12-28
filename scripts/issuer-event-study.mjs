@@ -1,0 +1,310 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const finite = value => typeof value === "number" && Number.isFinite(value);
+const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
+const sorted = values => [...values].sort((a, b) => a - b);
+const mean = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+const median = values => {
+  if (!values.length) return null;
+  const valuesSorted = sorted(values);
+  const middle = Math.floor(valuesSorted.length / 2);
+  return valuesSorted.length % 2 ? valuesSorted[middle] : (valuesSorted[middle - 1] + valuesSorted[middle]) / 2;
+};
+const sampleVolatility = values => {
+  if (values.length < 2) return null;
+  const average = mean(values);
+  return Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1));
+};
+const validDate = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+const EVENT_DATE_FIELDS = {
+  stock_dividend: ["exDividendDate", "priceAdjustmentDate"],
+  right_issue: ["exRightDate"],
+  stock_split: ["splitEffectiveDate"],
+  capital_increase_unclassified: ["listingAndTradingEffectiveDate", "effectiveDate"]
+};
+
+export function resolveEventDate(event) {
+  if (validDate(event?.studyDate)) return { date: event.studyDate, field: "studyDate" };
+  const fields = EVENT_DATE_FIELDS[event?.type] || [];
+  for (const field of fields) {
+    if (validDate(event?.terms?.[field])) return { date: event.terms[field], field: `terms.${field}` };
+  }
+  return { date: null, field: null };
+}
+
+function normalizeTicker(index, document) {
+  const dates = index?.dates || [];
+  const keys = ["i", "h", "l", "c", "v"];
+  const lengths = keys.map(key => Array.isArray(document?.[key]) ? document[key].length : -1);
+  if (lengths.some(length => length < 0) || new Set(lengths).size !== 1) {
+    return { valid: false, reason: "array_length_mismatch", bars: [] };
+  }
+  const bars = [];
+  let previousIndex = -1;
+  for (let row = 0; row < lengths[0]; row++) {
+    const indexValue = document.i[row];
+    if (!Number.isInteger(indexValue) || indexValue < 0 || indexValue >= dates.length || indexValue <= previousIndex) {
+      return { valid: false, reason: "invalid_or_nonchronological_index", bars: [] };
+    }
+    previousIndex = indexValue;
+    const bar = {
+      date: dates[indexValue],
+      high: document.h[row],
+      low: document.l[row],
+      close: document.c[row],
+      volume: document.v[row]
+    };
+    if (!validDate(bar.date) || ![bar.high, bar.low, bar.close].every(finite) ||
+      bar.high <= 0 || bar.low <= 0 || bar.close <= 0 || bar.high < bar.low ||
+      bar.close < bar.low || bar.close > bar.high ||
+      !(bar.volume === null || bar.volume === undefined || (finite(bar.volume) && bar.volume >= 0))) {
+      return { valid: false, reason: "invalid_ohlcv_bar", bars: [] };
+    }
+    bars.push(bar);
+  }
+  return { valid: true, bars };
+}
+
+function normalizeBenchmark(document) {
+  const sessions = Array.isArray(document?.sessions) ? document.sessions : [];
+  const map = new Map();
+  let previousDate = "";
+  for (const session of sessions) {
+    if (!validDate(session?.d) || session.d <= previousDate || !finite(session?.c) || session.c <= 0) {
+      return { valid: false, reason: "invalid_or_nonchronological_benchmark", map: new Map() };
+    }
+    previousDate = session.d;
+    map.set(session.d, session.c);
+  }
+  return { valid: sessions.length > 0, reason: sessions.length ? null : "empty_benchmark", map };
+}
+
+function overlaps(start, end, event) {
+  return validDate(event?.from) && validDate(event?.to) && start <= event.to && end >= event.from;
+}
+
+function eventConfounders(event, start, end, exclusions) {
+  return (exclusions?.events || []).filter(candidate =>
+    candidate?.ticker === event.ticker && overlaps(start, end, candidate)
+  ).map(candidate => ({
+    id: candidate.id || null,
+    classification: candidate.classification || "unclassified",
+    from: candidate.from,
+    to: candidate.to
+  }));
+}
+
+function summarizeWindow(event, offset, eventPosition, dates, stockBars, benchmark) {
+  const endPosition = eventPosition + offset;
+  const basePosition = eventPosition - 1;
+  if (basePosition < 0 || endPosition < 0 || endPosition >= dates.length) {
+    return { offsetSessions: offset, available: false, reason: "benchmark_window_out_of_range" };
+  }
+  const baseDate = dates[basePosition];
+  const endDate = dates[endPosition];
+  const stockBase = stockBars.get(baseDate);
+  const stockEnd = stockBars.get(endDate);
+  const marketBase = benchmark.get(baseDate);
+  const marketEnd = benchmark.get(endDate);
+  if (!stockBase || !stockEnd) {
+    return { offsetSessions: offset, from: baseDate, to: endDate, available: false, reason: "missing_exact_ticker_session" };
+  }
+  if (!finite(marketBase) || !finite(marketEnd)) {
+    return { offsetSessions: offset, from: baseDate, to: endDate, available: false, reason: "missing_exact_benchmark_session" };
+  }
+  const stockReturnPct = (stockEnd.close / stockBase.close - 1) * 100;
+  const marketReturnPct = (marketEnd / marketBase - 1) * 100;
+  return {
+    offsetSessions: offset,
+    from: baseDate,
+    to: endDate,
+    available: true,
+    stockReturnPct: round(stockReturnPct),
+    egx30PriceReturnPct: round(marketReturnPct),
+    marketAdjustedReturnPct: round(stockReturnPct - marketReturnPct)
+  };
+}
+
+function eventVolatility(eventPosition, dates, stockBars, direction, window = 20) {
+  const returns = [];
+  for (let step = 1; step <= window; step++) {
+    const endPosition = direction === "pre" ? eventPosition - step + 1 : eventPosition + step;
+    const basePosition = direction === "pre" ? endPosition - 1 : endPosition - 1;
+    if (basePosition < 0 || endPosition >= dates.length) continue;
+    const base = stockBars.get(dates[basePosition]);
+    const end = stockBars.get(dates[endPosition]);
+    if (!base || !end) continue;
+    returns.push((end.close / base.close - 1) * 100);
+  }
+  return { observations: returns.length, dailyReturnStdDevPct: returns.length >= 15 ? round(sampleVolatility(returns), 5) : null };
+}
+
+function analyzeEvent(event, index, benchmark, documents, exclusions) {
+  const resolved = resolveEventDate(event);
+  const base = {
+    id: event?.id || null,
+    ticker: event?.ticker || event?.instrument?.ticker || null,
+    type: event?.type || "unclassified",
+    eventDate: resolved.date,
+    eventDateField: resolved.field,
+    announcementTiming: event?.announcementTiming || "unknown",
+    sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
+    evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded"
+  };
+  if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
+  if (!resolved.date) return { ...base, status: "unavailable", reason: "no_explicit_event_date_no_reported_date_fallback" };
+  const eventPosition = index.dates.indexOf(resolved.date);
+  if (eventPosition < 1) return { ...base, status: "unavailable", reason: "event_date_not_in_benchmark_session_calendar" };
+  const tickerDocument = documents[base.ticker];
+  if (!tickerDocument) return { ...base, status: "unavailable", reason: "missing_ticker_history" };
+  const normalized = normalizeTicker(index, tickerDocument);
+  if (!normalized.valid) return { ...base, status: "unavailable", reason: normalized.reason };
+  const stockBars = new Map(normalized.bars.map(bar => [bar.date, bar]));
+  const startDate = index.dates[Math.max(0, eventPosition - 20)];
+  const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
+  const confounders = eventConfounders(event, startDate, endDate, exclusions);
+  const windows = [-20, -5, -1, 0, 1, 5, 20].map(offset =>
+    summarizeWindow(event, offset, eventPosition, index.dates, stockBars, benchmark)
+  );
+  const priorVolumes = [];
+  for (let position = eventPosition - 20; position < eventPosition; position++) {
+    const bar = stockBars.get(index.dates[position]);
+    if (bar && finite(bar.volume) && bar.volume > 0) priorVolumes.push(bar.volume);
+  }
+  const eventBar = stockBars.get(resolved.date);
+  const volumeMedian = median(priorVolumes);
+  const preVolatility = eventVolatility(eventPosition, index.dates, stockBars, "pre");
+  const postVolatility = eventVolatility(eventPosition, index.dates, stockBars, "post");
+  return {
+    ...base,
+    status: confounders.length ? "quarantined_confounded_window" : "descriptive_only",
+    confounders,
+    windows,
+    eventSessionVolume: finite(eventBar?.volume) ? eventBar.volume : null,
+    prior20SessionMedianVolume: round(volumeMedian, 2),
+    eventVolumeVsPriorMedian: finite(eventBar?.volume) && volumeMedian > 0 ? round(eventBar.volume / volumeMedian, 4) : null,
+    preEvent20SessionVolatility: preVolatility,
+    postEvent20SessionVolatility: postVolatility,
+    postToPreVolatilityRatio: finite(preVolatility.dailyReturnStdDevPct) && preVolatility.dailyReturnStdDevPct > 0 &&
+      finite(postVolatility.dailyReturnStdDevPct) ? round(postVolatility.dailyReturnStdDevPct / preVolatility.dailyReturnStdDevPct, 4) : null
+  };
+}
+
+function aggregateByType(events) {
+  const groups = new Map();
+  for (const event of events) {
+    if (event.status !== "descriptive_only") continue;
+    if (!groups.has(event.type)) groups.set(event.type, []);
+    groups.get(event.type).push(event);
+  }
+  return [...groups.entries()].map(([type, items]) => ({
+    type,
+    eventCount: items.length,
+    independentTickers: new Set(items.map(item => item.ticker)).size,
+    inferenceStatus: "not_run_descriptive_summary_only",
+    windows: [-20, -5, -1, 0, 1, 5, 20].map(offset => {
+      const values = items.map(item => item.windows.find(window => window.offsetSessions === offset))
+        .filter(window => window?.available && finite(window.marketAdjustedReturnPct))
+        .map(window => window.marketAdjustedReturnPct);
+      return {
+        offsetSessions: offset,
+        observations: values.length,
+        meanMarketAdjustedReturnPct: round(mean(values)),
+        medianMarketAdjustedReturnPct: round(median(values)),
+        positiveRatePct: values.length ? round(100 * values.filter(value => value > 0).length / values.length, 2) : null
+      };
+    })
+  }));
+}
+
+export function buildIssuerEventStudy(index, benchmarkDocument, documents, register, exclusions = {}) {
+  const benchmark = normalizeBenchmark(benchmarkDocument);
+  if (!Array.isArray(index?.dates) || !benchmark.valid) {
+    return { schemaVersion: 1, status: "unavailable", reason: benchmark.reason || "missing_session_calendar", events: [] };
+  }
+  const results = (register?.events || []).map(event => analyzeEvent(event, index, benchmark.map, documents || {}, exclusions));
+  const analyzable = results.filter(event => event.status === "descriptive_only");
+  return {
+    schemaVersion: 1,
+    status: "descriptive_issuer_event_study_not_predictive",
+    asOf: index.asof || null,
+    benchmark: {
+      symbol: benchmarkDocument.symbol || "EGX30",
+      basis: "price_index_close_to_close",
+      dividendsIncluded: false,
+      limitation: "Market-adjusted returns subtract EGX30 price-index returns; this is not a total-return benchmark."
+    },
+    protocol: {
+      eventDates: "Only explicit studyDate or event-type-specific effective/ex-date fields are used; reportedDate is never used as a fallback.",
+      windows: [-20, -5, -1, 0, 1, 5, 20],
+      returnDefinition: "Close-to-close from the session before the event date to the exact offset session; no forward-fill or nearest-session substitution.",
+      marketAdjustment: "Ticker close-to-close return minus EGX30 price-index close-to-close return.",
+      timing: "Unknown announcement timing is preserved; event-session response must not be interpreted as a post-announcement reaction when timing is unknown.",
+      confounders: "Any same-ticker research-exclusion window overlapping the +/-20-session event window quarantines the event from clean descriptive aggregation.",
+      inference: "No p-values, confidence intervals, event-category rankings or predictive claims are generated; current register is too small and selectively curated.",
+      productionEligibility: "always false"
+    },
+    audit: {
+      eventsRegistered: results.length,
+      eventsWithExplicitDates: results.filter(event => event.eventDate).length,
+      analyzableEvents: analyzable.length,
+      unavailableEvents: results.filter(event => event.status === "unavailable").length,
+      quarantinedEvents: results.filter(event => event.status === "quarantined_confounded_window").length,
+      eventTypes: [...new Set(results.map(event => event.type))].sort()
+    },
+    aggregates: aggregateByType(results),
+    events: results,
+    limitations: [
+      "The event register is manually curated and incomplete; it is not a complete census of EGX issuer announcements.",
+      "Current event coverage is concentrated in corporate actions; mergers, acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes require separately sourced records.",
+      "Event timing and exact effective dates may be unknown. Reported monthly-report dates are not treated as announcement or ex-dates.",
+      "The EGX30 price index is not a total-return benchmark and does not remove sector-specific or size effects.",
+      "The historical ticker universe may contain survivorship and identity bias; ticker histories and price-adjustment bases are not fully certified.",
+      "Daily OHLCV cannot identify intraday announcement timing, execution prices or causal effects.",
+      "Results are descriptive research diagnostics only; no trading signal, factor promotion or production eligibility is created."
+    ]
+  };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const value = name => {
+    const position = args.indexOf(name);
+    return position >= 0 ? args[position + 1] : null;
+  };
+  const inputDir = resolve(value("--input-dir") || "legacy-data");
+  const registerPath = resolve(value("--events") || "data/reference/corporate-actions-register.json");
+  const exclusionsPath = resolve(value("--exclusions") || "data/reference/research-exclusion-events.json");
+  const benchmarkPath = resolve(value("--benchmark") || join(inputDir, "index_series.json"));
+  const outPath = resolve(value("--out") || "/tmp/issuer-event-study.json");
+  const [index, register, exclusions, benchmark] = await Promise.all([
+    readFile(join(inputDir, "chart-data-index.json"), "utf8").then(JSON.parse),
+    readFile(registerPath, "utf8").then(JSON.parse),
+    readFile(exclusionsPath, "utf8").then(JSON.parse),
+    readFile(benchmarkPath, "utf8").then(JSON.parse)
+  ]);
+  const documents = {};
+  for (const ticker of register.events || []) {
+    const symbol = ticker?.ticker || ticker?.instrument?.ticker;
+    if (!symbol || documents[symbol]) continue;
+    try {
+      documents[symbol] = JSON.parse(await readFile(join(inputDir, "chart-data", `${symbol}.json`), "utf8"));
+    } catch {}
+  }
+  const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
+  await writeFile(outPath, JSON.stringify(report, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ status: report.status, audit: report.audit, output: outPath }, null, 2) + "\n");
+}
+
+const isDirectExecution = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectExecution) main().catch(error => {
+  process.stderr.write(`${error.stack || error}\n`);
+  process.exitCode = 1;
+});
