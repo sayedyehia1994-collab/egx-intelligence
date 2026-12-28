@@ -168,10 +168,15 @@ function buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, hori
     }
     returns20.push((bars[i].close / bars[i - 1].close - 1) * 100);
   }
+  const eligibleHorizons = horizons.filter(horizon => bars.length >= lookbackBars + horizon + 2);
+  const historyStatus = eligibleHorizons.length === horizons.length
+    ? "measured_research_only"
+    : eligibleHorizons.length > 0 ? "partial_history_research_only" : "insufficient_history";
   return {
     ticker,
-    status: bars.length >= lookbackBars + 62 ? "measured_research_only" : "insufficient_history",
+    status: historyStatus,
     coverage: {
+      eligibleHorizonsTickerBars: eligibleHorizons,
       rawBars: normalized.audit.rawBars,
       usableBars: normalized.audit.usableBars,
       zeroVolumeBars: normalized.audit.zeroVolumeBars,
@@ -204,7 +209,8 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     tickerFilesExpected: names.length, tickerFilesLoaded: 0, tickerFilesMissing: 0,
     tickersWithMinimumHistory: 0, tickersInsufficientHistory: 0,
     rawBars: 0, usableBars: 0, zeroVolumeBars: 0, invalidBars: 0, invalidIndices: 0,
-    arrayLengthMismatches: 0, eventWindowsLoaded: exclusions?.events?.length || 0
+    arrayLengthMismatches: 0, tickersWithPartialHorizonHistory: 0,
+    tickersWithNoEligibleHorizonHistory: 0, eventWindowsLoaded: exclusions?.events?.length || 0
   };
   for (const ticker of names) {
     const doc = seriesDocs[ticker];
@@ -217,6 +223,9 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     if (normalized.audit.arrayLengthMismatch) audit.arrayLengthMismatches++;
     if (normalized.bars.length >= minimumBars) audit.tickersWithMinimumHistory++;
     else audit.tickersInsufficientHistory++;
+    const eligibleHorizonCount = horizons.filter(horizon => normalized.bars.length >= lookbackBars + horizon + 2).length;
+    if (eligibleHorizonCount > 0 && eligibleHorizonCount < horizons.length) audit.tickersWithPartialHorizonHistory++;
+    if (eligibleHorizonCount === 0) audit.tickersWithNoEligibleHorizonHistory++;
     profiles.push(buildTickerProfile(ticker, normalized, exclusions, { lookbackBars, horizons }));
   }
   const summary = {};
@@ -224,7 +233,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
     summary[eventType] = {};
     for (const horizon of horizons) {
       const periodRows = profiles
-        .filter(profile => profile.status === "measured_research_only")
+        .filter(profile => profile.coverage.eligibleHorizonsTickerBars.includes(horizon))
         .map(profile => profile.patterns[eventType]?.[String(horizon)]?.periods?.retrospective_2024_2026)
         .filter(period => period && period.all.observations > 0);
       const eventCounts = periodRows.map(period => period.all.observations);
