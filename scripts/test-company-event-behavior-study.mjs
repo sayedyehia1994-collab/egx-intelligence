@@ -8,7 +8,7 @@ for(let i=0;i<220;i++){
   close*=1+(i%7===0?0.004:-0.0005);
 }
 const market={dates,closes:dates.map((_,i)=>1000+i*1.7+(i%5)*0.8)};
-const stock={dates,closes:dates.map((_,i)=>100+i*0.12+(i%4)*0.07)};
+const stock={dates,closes:dates.map((_,i)=>100+i*0.12+(i%4)*0.07),volumes:dates.map((_,i)=>1000+i*2)};
 const event={id:"evt-1",ticker:"TEST",category:"major_contract",stage:"award",status:"confirmed",
   announcementTimestamp:"2025-07-01T15:30:00+02:00",firstTradableSession:dates[160],
   sourceUrl:"https://example.org/official-disclosure",primarySourceVerified:true,tickerMappingEvidenceUrl:"https://example.org/ticker-mapping"};
@@ -18,6 +18,11 @@ assert.equal(report.totals.eligibleEvents,1);
 assert.equal(report.events[0].status,"computed");
 assert.equal(report.events[0].estimationObservations,100);
 assert.equal(report.events[0].windows.length,4);
+assert.equal(report.events[0].reactionProfile.priorVolumeObservations,20);
+assert.ok(report.events[0].reactionProfile.eventDayRelativeVolume>0);
+assert.ok(Number.isFinite(report.events[0].reactionProfile.realizedReturn0to20Pct));
+assert.ok(Number.isFinite(report.events[0].reactionProfile.maxFavorableExcursion20Pct));
+assert.ok(Number.isFinite(report.events[0].reactionProfile.maxAdverseExcursion20Pct));
 assert.ok(report.events[0].windows.every(window=>window.status==="diagnostic"));
 assert.equal(report.companyProfiles.length,4);
 assert.ok(report.companyProfiles.every(profile=>profile.evidenceStatus==="insufficient_company_event_history"));

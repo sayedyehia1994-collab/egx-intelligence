@@ -34,9 +34,10 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 3. Estimate a market model on the 120 preceding stock trading sessions, excluding the 20 sessions immediately before the event. Require at least 60 aligned observations:
    r(i,t) = alpha(i) + beta(i) * r(EGX30,t) + epsilon(i,t).
 4. Calculate abnormal log returns and cumulative abnormal returns for [-1,+1], [-3,+3], [0,+5], and [0,+20] trading-session windows.
-5. Flag other same-company events within 20 sessions. Do not treat overlapping windows as independent; exclude them from clean company/category summaries pending event-cluster treatment.
-6. Build company × event-category response profiles from median CAR, positive-CAR frequency, and distribution quantiles. A profile is not considered estimable until at least five clean events exist; five is only a minimum screening threshold, not proof of robustness.
-7. Validate out of sample, control for sector/index/size/liquidity and concurrent disclosures, and include costs/slippage before any strategy use.
+5. Add a reaction-path profile: realised price return through sessions +5/+20, incremental follow-through from +5 to +20, maximum favourable/adverse excursion, post-event realised volatility, and event-day volume relative to the median of the preceding 20 sessions (when volume coverage permits).
+6. Flag other same-company events within 20 sessions. Do not treat overlapping windows as independent; exclude them from clean company/category summaries pending event-cluster treatment.
+7. Build company × event-category response profiles from median CAR, positive-CAR frequency, and distribution quantiles. A profile is not considered estimable until at least five clean events exist; five is only a minimum screening threshold, not proof of robustness.
+8. Validate out of sample, control for sector/index/size/liquidity and concurrent disclosures, and include costs/slippage before any strategy use.
 
 ## Non-negotiable data gates
 

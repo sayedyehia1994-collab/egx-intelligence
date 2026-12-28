@@ -19,13 +19,18 @@ function logReturns(series) {
     const date=series.dates[i], close=series.closes[i];
     if (DATE_RE.test(date||"") && finite(close) && close>0) closes.set(date,close);
   }
+  const volumes=new Map();
+  for(let i=0;i<Math.min(series?.dates?.length||0,series?.volumes?.length||0);i++){
+    const volume=series.volumes[i];
+    if(DATE_RE.test(series.dates[i]||"")&&finite(volume)&&volume>=0)volumes.set(series.dates[i],volume);
+  }
   const dates=[...closes.keys()].sort();
   const returns=[];
   for(let i=1;i<dates.length;i++) returns.push({
     date:dates[i],previousDate:dates[i-1],
     logReturn:Math.log(closes.get(dates[i])/closes.get(dates[i-1]))
   });
-  return {dates,closes,returns};
+  return {dates,closes,volumes,returns};
 }
 function estimateMarketModel(observations) {
   const n=observations.length;
@@ -47,7 +52,7 @@ function buildEventSeries(stockSeries,benchmarkSeries) {
       observations.push({date:row.date,stock:row.logReturn,market:Math.log(marketCurrent/marketPrevious)});
   }
   const dateToPosition=new Map(stock.dates.map((date,index)=>[date,index]));
-  return {dates:stock.dates,dateToPosition,observations};
+  return {dates:stock.dates,closes:stock.closes,volumes:stock.volumes,dateToPosition,observations};
 }
 
 export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},benchmarkSeries,minEstimationObservations=60}) {
@@ -107,13 +112,47 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       const cumulative=daily.reduce((sum,row)=>sum+row.abnormalLogReturn,0);
       return {window:window.label,status:"diagnostic",carPct:round((Math.exp(cumulative)-1)*100),observations:daily.length};
     });
+    const eventClose=series.closes.get(event.firstTradableSession);
+    const closeAt=offset=>series.closes.get(series.dates[eventPosition+offset]);
+    const realizedReturn=(from,to)=>{
+      const a=closeAt(from),b=closeAt(to);
+      return finite(a)&&finite(b)&&a>0?round((b/a-1)*100):null;
+    };
+    const priorVolumes=[];
+    for(let pos=Math.max(0,eventPosition-20);pos<eventPosition;pos++){
+      const volume=series.volumes.get(series.dates[pos]);
+      if(finite(volume)&&volume>0)priorVolumes.push(volume);
+    }
+    const eventVolume=series.volumes.get(event.firstTradableSession);
+    const postReturns=[];
+    for(let offset=1;offset<=20;offset++){
+      const row=byDate.get(series.dates[eventPosition+offset]);
+      if(row)postReturns.push(row.stock);
+    }
+    const postMean=postReturns.length?postReturns.reduce((sum,value)=>sum+value,0)/postReturns.length:0;
+    const postVolatility=postReturns.length>1?Math.sqrt(postReturns.reduce((sum,value)=>sum+(value-postMean)**2,0)/(postReturns.length-1))*100:null;
+    const futureCloses=[];
+    for(let offset=1;offset<=20;offset++){
+      const value=closeAt(offset);
+      if(finite(value)&&finite(eventClose))futureCloses.push(value/eventClose-1);
+    }
+    const reactionProfile={
+      realizedReturn0to5Pct:realizedReturn(0,5),
+      realizedReturn0to20Pct:realizedReturn(0,20),
+      followThroughDay5to20Pct:realizedReturn(5,20),
+      maxFavorableExcursion20Pct:futureCloses.length?round(Math.max(...futureCloses)*100):null,
+      maxAdverseExcursion20Pct:futureCloses.length?round(Math.min(...futureCloses)*100):null,
+      postEventDailyVolatility20Pct:round(postVolatility,6),
+      eventDayRelativeVolume:priorVolumes.length>=10&&finite(eventVolume)?round(eventVolume/quantile(priorVolumes,0.5),4):null,
+      priorVolumeObservations:priorVolumes.length
+    };
     eventResults.push({
       eventId:event.id,ticker:event.ticker,category:event.category,stage:event.stage||null,
       transactionId:event.transactionId||null,announcementTimestamp:event.announcementTimestamp,
       firstTradableSession:event.firstTradableSession,status:"computed",blockingReasons:[],
       estimationObservations:model.n,alpha:round(model.alpha,9),beta:round(model.beta,6),
       nearbySameTickerEvents:nearby,confoundedByNearbyEvents:nearby.length>0,
-      windows:windowResults,
+      reactionProfile,windows:windowResults,
       limitations:["EGX30 market-model benchmark only; sector and size controls are not included.",
         "Event-study association is not proof of causation or a forward-return forecast.",
         "Event stages from one transaction may overlap and contaminate windows.",
@@ -163,12 +202,12 @@ async function main(){
     if(!names.includes(ticker)) continue;
     try{
       const doc=JSON.parse(await readFile(join(inputDir,"chart-data",ticker+".json"),"utf8"));
-      const dates=[],closes=[];
+      const dates=[],closes=[],volumes=[];
       for(let i=0;i<Math.min(doc.i?.length||0,doc.c?.length||0);i++){
         const position=doc.i[i],close=doc.c[i];
-        if(Number.isInteger(position)&&position>=0&&position<tickerDates.length&&finite(close)&&close>0){dates.push(tickerDates[position]);closes.push(close);}
+        if(Number.isInteger(position)&&position>=0&&position<tickerDates.length&&finite(close)&&close>0){dates.push(tickerDates[position]);closes.push(close);volumes.push(finite(doc.v?.[i])?doc.v[i]:null);}
       }
-      pricesByTicker[ticker]={dates,closes};
+      pricesByTicker[ticker]={dates,closes,volumes};
     }catch{pricesByTicker[ticker]=null;}
   }
   const market=JSON.parse(await readFile(join(inputDir,"index_series.json"),"utf8"));
