@@ -16,13 +16,14 @@ function validateEnvelope(json, requested) {
 }
 export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,wait=sleep,maxRetries=4}) {
   if(!apiKey) throw new Error("DATACEDAR_KEY is required; no anonymous or credential bypass is supported");
+  if(process.env.DATACEDAR_TERMS_APPROVED!=="true") throw new Error("DATACEDAR_TERMS_APPROVED=true is required after documented storage/display rights review");
   if(!Array.isArray(symbols)||symbols.length===0||symbols.some(s=>typeof s!=="string"||!s.includes(":"))) throw new Error("symbols must be non-empty canonical exchange-qualified ids");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) throw new Error("start/end must be valid YYYY-MM-DD dates with start <= end");
   const unique=[...new Set(symbols)];
   if(unique.length!==symbols.length) throw new Error("duplicate symbol IDs are not allowed");
   const snapshots=[];
   for(const batch of chunkSymbols(unique,3)){
-    let cursor=null, pages=0, rows={}; let lastRequestAt=0;
+    let cursor=null, pages=0, rows={}, pageMeta=[]; let lastRequestAt=0;
     do {
       const params=new URLSearchParams({symbols:batch.join(","),timeframe:"1d",adjustment:"raw",order:"asc",start,end});
       if(cursor) params.set("cursor",cursor);
@@ -40,10 +41,11 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       if(!response.ok) throw new Error("DataCedar HTTP "+response.status+" for "+batch.join(",")+" (request "+(pages+1)+")");
       const json=validateEnvelope(await response.json(),batch);
       for(const sid of batch) rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
+      pageMeta.push(json.meta);
       cursor=json.pagination.next_cursor; pages++;
       if(pages>1000) throw new Error("pagination safety limit exceeded");
     } while(cursor);
-    snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},meta:null,barsBySymbol:rows});
+    snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},pageMeta,barsBySymbol:rows});
   }
   return {schemaVersion:"1.0.0",source:"datacedar_free",adjustmentBasis:"unadjusted",retrievedAt:new Date().toISOString(),requested:{start,end,symbolCount:unique.length,batchSize:3},batches:snapshots};
 }
