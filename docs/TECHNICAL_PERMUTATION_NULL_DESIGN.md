@@ -1,0 +1,75 @@
+# Technical factor block-permutation design
+
+## Status and scope
+
+This document specifies a research-only temporal placebo test. It is a design and feasibility gate, not a completed statistical result. No p-values, confidence intervals, factor approvals, BUY signals, production changes or trading permissions are created by this document.
+
+The currently inspected 2024-2026 period is not an untouched holdout. Any implementation and run on that period must be labelled retrospective diagnostic only. A genuinely confirmatory result requires a future period that has not been inspected, with the features, horizons, costs, exclusions, block rules, statistic and multiplicity family frozen before that period begins.
+
+## Null being challenged
+
+For a given feature and future ticker-bar horizon, the observed statistic is the top-minus-bottom development-cutoff quintile mean of gross close-to-close forward returns. The placebo null asks whether the observed alignment between the feature panel and subsequent returns is unusual relative to alignments created by reassigning whole calendar-session feature blocks within the same year.
+
+This is a temporal-displacement placebo, not an exact randomization test: financial time series are not exchangeable by construction, and moving blocks can still interact with non-stationarity. Results must be described as block-permutation empirical tail areas, not as proof of causality.
+
+## Block construction
+
+1. Use the existing chronological holdout partition and evaluate each calendar year (2024, 2025, 2026) separately before pooling.
+2. Define the common calendar-session block length as `L = max(20, horizon + 1)` exchange sessions. This keeps each permuted feature block longer than the forward-return horizon and at least as long as the existing primary dependence block.
+3. Partition each year into complete, contiguous, non-overlapping blocks of L exchange sessions. Drop the trailing incomplete block and report the dropped sessions.
+4. For each replicate and each year, permute the complete feature blocks among that year's target blocks. Apply the exact same block permutation to every ticker and every feature in that replicate. Do not permute returns.
+5. Within a block, retain the original relative exchange-session offset. A feature value can be paired only with the same ticker and exact source session; do not forward-fill, back-fill, interpolate or substitute a nearby ticker bar.
+6. Keep each target return label entirely within its original calendar year. The feature source block and target return block must both be within that same year.
+7. Preserve the original development-period quintile cutoffs. Do not recompute cutoffs from holdout or permuted data.
+
+Using a shared calendar-block permutation retains the cross-sectional feature relationships observed on each source date and preserves within-block ordering. It also preserves the return panel and its overlapping-label dependence because returns are never shuffled. Dependence across block boundaries is not preserved; the block-length sensitivity and limitations must be reported.
+
+## Common-support rule
+
+A different permutation must not silently change the ticker/date population being compared. Before calculating the observed or permuted statistic, construct a common-support sample for each feature/horizon/year: retain a target ticker/session row only when its return label is valid and that ticker has a finite feature at the matching relative session in every complete source block that could be assigned to that target block.
+
+Calculate both the observed aligned statistic and every permuted statistic on this same common-support sample. Report raw holdout observations, common-support observations, retained percentage, ticker count, block count and dropped tail sessions. If common support retains less than 80% of the original eligible observations, or fewer than 20 tickers, mark that feature/horizon/year unavailable rather than relaxing the rule after seeing results.
+
+This rule may be conservative for sparse tickers. That is intentional: sample composition must not vary with the permutation. Report the support loss by ticker and do not silently replace missing feature values.
+
+## Feasibility and horizon limits
+
+The number of complete blocks is `floor(yearSessions / L)`. Require at least eight complete blocks in every included year. If any year has fewer than eight, the pooled test for that horizon is unavailable. Under approximately 250 exchange sessions per year, this design is expected to support short horizons such as 1, 5 and potentially 20 bars, but not 60, 120 or 250 bars. The actual session counts must be read from the dataset; do not claim availability from calendar-day estimates.
+
+Do not shorten L to force long-horizon coverage. For unavailable horizons, retain the existing bootstrap and report that a block-permutation test was infeasible. A future longer untouched sample may make those horizons feasible.
+
+## Replicates and statistic
+
+- Use a deterministic, documented seed and at least 5,000 non-identity permutations when the permutation space is large enough.
+- Enumerate all distinct permutations when the complete permutation space is smaller than the requested replicate count; never duplicate permutations and present them as independent.
+- For each replicate, independently permute blocks within each year, using one shared permutation across all tickers for that year. Pool the year-level sums and counts only after calculating the same common-support statistic in each year.
+- Report the observed spread, permutation median, 2.5th/97.5th percentiles of the placebo distribution, number of unique permutations, empirical two-sided tail area, and Monte Carlo resolution. These percentile bounds describe the placebo distribution, not a confidence interval for the economic effect.
+- Center the two-sided comparison on the permutation median: `p = (1 + count(|T_perm - median(T_perm)| >= |T_obs - median(T_perm)|)) / (B + 1)`. Report the uncentered tail area as a diagnostic if the placebo median is materially different from zero.
+- Do not interpret a small tail area as causal evidence. The test is a temporal-alignment diagnostic and remains sensitive to regime shifts, block boundaries and the limited number of independent years.
+
+## Multiplicity and relationship to existing tests
+
+Treat all feature/horizon combinations that pass the predeclared feasibility gate as one permutation testing family and apply Benjamini-Hochberg correction across that complete available family. Publish unavailable tests and their reasons; do not silently omit them from the report narrative.
+
+Keep this permutation family separate from the existing two-way ticker-by-date-block bootstrap family. Do not select whichever method produces the smallest p-value, and do not merge p-values across methods. Report agreement and disagreement between the methods. The existing 10/20/40-session bootstrap sensitivity remains a sensitivity analysis, not an alternative primary result.
+
+## Required regression tests before full-universe execution
+
+1. A deterministic synthetic panel where feature and return blocks are deliberately aligned must show a larger absolute observed spread than most displaced permutations.
+2. A null synthetic panel with independent feature/return block assignments must not systematically reject at the nominal level across a seeded batch of simulations.
+3. A shared permutation must be identical for all tickers in a replicate.
+4. Values must remain in their original within-block order; no cross-ticker feature substitution is allowed.
+5. Exact-session matching must reject missing source bars rather than fill them.
+6. Common support must be identical for observed and all permuted statistics, and the 80%/20-ticker/8-block feasibility gates must be tested at their boundaries.
+7. A forward label crossing a calendar-year boundary must be excluded.
+8. Fixed development cutoffs must remain unchanged across observed and permuted calculations.
+9. Repeated runs with the same seed must produce byte-identical summaries; different seeds must change sampled permutations when the permutation space permits.
+10. FDR correction must reject null, non-finite and unavailable p-values and must cover the full available feature/horizon family.
+
+## Acceptance and reporting gates
+
+Do not implement the full-universe run until the session-count feasibility report and common-support prototype are measured on the actual archive. If the common-support gate fails, publish an explicit unavailable result with attrition details; do not weaken the gate.
+
+Do not update the production decision engine, scanner values, trade eligibility, portfolio rules or BUY logic. No paid data or services are required or permitted for this work. Continue using only the existing legally available archive and repository data.
+
+A later confirmatory study must preregister the exact protocol, thresholds, feature definitions, candidate set, costs and evaluation window before collecting any new forward-period results.
