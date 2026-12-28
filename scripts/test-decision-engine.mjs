@@ -62,6 +62,9 @@ const [fullyIntegrated] = globalThis.EGXDecisionEngine.evaluate(rows,signals,lev
 assert.equal(fullyIntegrated.fundamentalGate,true);
 assert.equal(fullyIntegrated.tradable,true,"all technical, forecast, data and point-in-time fundamental gates should pass");
 assert.equal(fullyIntegrated.fundamentalReportingBasis,"consolidated");
+assert.equal(fullyIntegrated.fundamentalQualityStatus,"pass");
+assert.deepEqual(fullyIntegrated.fundamentalBlockingFlags,[]);
+assert.equal(fullyIntegrated.fundamentalMetricCount,8);
 
 const staleFundamentals={TEST:{...validFundamentals.TEST,publicationDate:"2026-12-25"}};
 const [staleFundamentalBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,staleFundamentals);
@@ -79,6 +82,8 @@ assert.equal(scannerOnlyBlocked.fundamentalGate,false,"scanner-only ratios must 
 const flaggedFundamentals={TEST:{...validFundamentals.TEST,blockingFlags:["unreconciled_reporting_basis"]}};
 const [flaggedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,flaggedFundamentals);
 assert.equal(flaggedBlocked.fundamentalGate,false,"blocking accounting/comparability flags must close the fundamental gate");
+assert.equal(flaggedBlocked.fundamentalQualityStatus,"pass");
+assert.deepEqual(flaggedBlocked.fundamentalBlockingFlags,["unreconciled_reporting_basis"]);
 
 const partialStatements={TEST:{...validFundamentals.TEST,statementTypes:["income_statement","balance_sheet"]}};
 const [partialStatementsBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,partialStatements);
