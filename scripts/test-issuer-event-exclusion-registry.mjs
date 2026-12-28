@@ -49,7 +49,8 @@ const expectedWindows = [
   "MILS-CEO-resignation-and-interim-appointment-2026-12-03-study-window",
   "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21-study-window",
   "GPIM-EGM-failed-quorum-2026-12-21-study-window",
-  "FTNS-proposed-rights-issue-2025-08-study-window"
+  "FTNS-proposed-rights-issue-2025-08-study-window",
+  "MAAL-bonus-share-2-for-5-2022-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -97,6 +98,44 @@ assert.equal(pachDelisting.primarySourceVerified, false);
 assert.equal(pachDelisting.sourceQuality, "secondary_reproduction_of_egx_listing_committee_final_delisting_decision");
 assert.ok(pachDelisting.source.includes("/news/4215774/"));
 assert.ok(pachDelisting.reason.includes("19 November 2023"));
+
+const iraxDelisting = byId.get("IRAX-reported-final-delisting-2023");
+assert.ok(iraxDelisting);
+assert.equal(iraxDelisting.ticker, "IRAX");
+assert.equal(iraxDelisting.from, "2023-10-09");
+assert.equal(iraxDelisting.classification, "reported_final_delisting");
+assert.equal(iraxDelisting.primarySourceVerified, false);
+assert.ok(iraxDelisting.source.includes("/news/4192138/"));
+assert.ok(iraxDelisting.note.includes("rns-pdf.londonstockexchange.com"));
+
+const gtheDelisting = byId.get("GTHE-reported-final-delisting-2019");
+assert.ok(gtheDelisting);
+assert.equal(gtheDelisting.ticker, "GTHE");
+assert.equal(gtheDelisting.from, "2019-09-10");
+assert.equal(gtheDelisting.classification, "reported_final_delisting");
+assert.equal(gtheDelisting.primarySourceVerified, false);
+assert.ok(gtheDelisting.source.includes("veon.com/newsroom/press-releases"));
+assert.ok(gtheDelisting.note.includes("suspension notice is not treated as the final-delisting date"));
+
+const dcrcDelisting = byId.get("DCRC-reported-final-delisting-2023");
+assert.ok(dcrcDelisting);
+assert.equal(dcrcDelisting.ticker, "DCRC");
+assert.equal(dcrcDelisting.from, "2023-12-01");
+assert.equal(dcrcDelisting.classification, "reported_final_delisting");
+assert.equal(dcrcDelisting.primarySourceVerified, false);
+assert.ok(dcrcDelisting.source.includes("NewsID=1274344"));
+assert.ok(dcrcDelisting.note.includes("ent.news/2026/11/399.pdf"));
+
+const maalBonus = byId.get("MAAL-bonus-share-2-for-5-2022-study-window");
+assert.ok(maalBonus);
+assert.equal(maalBonus.ticker, "MAAL");
+assert.equal(maalBonus.from, "2022-01-11");
+assert.equal(maalBonus.to, "2022-01-13");
+assert.equal(maalBonus.eventDate, "2022-01-13");
+assert.equal(maalBonus.eventType, "bonus_share_issue_2_for_5_secondary_adjusted_date");
+assert.equal(maalBonus.classification, "issuer_event_study_window");
+assert.equal(maalBonus.primarySourceVerified, false);
+assert.ok(maalBonus.reason.includes("109.88% move is not explained"));
 
 const watpDelisting = byId.get("WATP-reported-final-delisting-2020");
 assert.ok(watpDelisting);
