@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { buildObservations } from "./factor-discovery-lab.mjs";
+import { classifyLookbackFreshness, runFactorFreshnessAudit } from "./factor-freshness-audit.mjs";
+
+const bars = [];
+for (let i = 0; i < 320; i++) {
+  const c = 100 + i * .2 + Math.sin(i / 5);
+  const day = i < 260 ? i : i + 25;
+  bars.push({ date: new Date(Date.UTC(2019, 0, 1 + day)).toISOString().slice(0, 10),
+    open: c - .1, high: c + 1, low: c - 1, close: c, volume: 1000 + i });
+}
+const dates = bars.map(bar => bar.date);
+const index = { dates, asof: dates.at(-1), tickers: ["T"] };
+const doc = { i: bars.map((_, i) => i), o: bars.map(x => x.open), h: bars.map(x => x.high),
+  l: bars.map(x => x.low), c: bars.map(x => x.close), v: bars.map(x => x.volume) };
+const built = buildObservations(index, { T: doc });
+assert.ok(built.rows.length > 0);
+assert.equal(built.rows[0].lookbackQuality.sma50BarWindow.windowBars, 50);
+assert.equal(built.rows[0].lookbackQuality.sma50BarWindow.calendarSpanDays, 49);
+assert.equal(built.rows[0].lookbackQuality.sma200BarWindow.windowBars, 200);
+assert.equal(classifyLookbackFreshness(built.rows[0], "momentum20"), "fresh");
+assert.equal(classifyLookbackFreshness(built.rows.at(-1), "momentum20"), "stale");
+assert.equal(classifyLookbackFreshness(built.rows.at(-1), "distanceSma50"), "stale");
+assert.equal(classifyLookbackFreshness(built.rows.at(-1), "distanceSma200"), "stale");
+assert.throws(() => classifyLookbackFreshness(built.rows[0], "unknownFeature"), /Unknown feature/);
+
+const report = runFactorFreshnessAudit(index, { T: doc });
+assert.equal(report.status, "diagnostic_factor_freshness_not_validated");
+assert.equal(report.factors.length, 12);
+assert.equal(report.protocol.developmentYears, "2019-2022");
+assert.equal(report.protocol.previouslyViewedDiagnosticYears, "2024-2026");
+assert.equal(report.factors[0].lookbackWindow, "core20BarWindow");
+assert.ok(report.freshnessCounts.momentum20.training.fresh > 0);
+assert.ok(report.factors.every(factor => factor.training.fresh.overall.n > 0));
+assert.ok(report.factors.every(factor => factor.training.stale.overall.n > 0));
+assert.match(report.decision, /No BUY/);
+console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, frozen cutoffs, and no data deletion.");
