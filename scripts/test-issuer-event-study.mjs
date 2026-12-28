@@ -37,6 +37,17 @@ assert.deepEqual(
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
 );
 
+const debutHistory = { i: [], h: [], l: [], c: [], v: [] };
+for (let position = 50; position < dates.length; position++) {
+  const close = 12 + (position - 50) * 0.1;
+  debutHistory.i.push(position);
+  debutHistory.h.push(close + 0.2);
+  debutHistory.l.push(close - 0.2);
+  debutHistory.c.push(close);
+  debutHistory.v.push(1000);
+}
+documents.MLIC = debutHistory;
+
 const register = {
   events: [
     {
@@ -63,6 +74,22 @@ const register = {
       type: "right_issue",
       reportedDate: dates[40],
       terms: { subscriptionEndDate: dates[42] }
+    },
+    {
+      id: "MLIC-IPO-01",
+      issuerName: "Misr Life Insurance",
+      ticker: "MLIC",
+      type: "ipo_trading_debut",
+      studyDate: dates[50],
+      primaryEvidenceUrl: "https://example.com/ipo-debut"
+    },
+    {
+      id: "MNT-IPO-01",
+      issuerName: "MNT-Halan",
+      ticker: null,
+      type: "ipo_trading_debut",
+      studyDate: dates[60],
+      primaryEvidenceUrl: "https://example.com/ipo-debut"
     }
   ]
 };
@@ -79,11 +106,11 @@ const exclusions = {
 };
 const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
 assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
-assert.equal(report.audit.eventsRegistered, 3);
-assert.equal(report.audit.eventsWithExplicitDates, 2);
+assert.equal(report.audit.eventsRegistered, 5);
+assert.equal(report.audit.eventsWithExplicitDates, 4);
 assert.equal(report.audit.analyzableEvents, 1);
 assert.equal(report.audit.quarantinedEvents, 1);
-assert.equal(report.audit.unavailableEvents, 1);
+assert.equal(report.audit.unavailableEvents, 3);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
@@ -103,6 +130,12 @@ assert.ok(Number.isFinite(clean.postToPreVolatilityRatio));
 const missingDate = report.events.find(event => event.id === "RIGHT-AAA-01");
 assert.equal(missingDate.status, "unavailable");
 assert.equal(missingDate.reason, "no_explicit_event_date_no_reported_date_fallback");
+const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-01");
+assert.equal(debutWithoutBaseline.status, "unavailable");
+assert.equal(debutWithoutBaseline.reason, "missing_exact_ticker_pre_event_baseline");
+const unmappedIpo = report.events.find(event => event.id === "MNT-IPO-01");
+assert.equal(unmappedIpo.status, "unavailable");
+assert.equal(unmappedIpo.reason, "missing_ticker");
 assert.equal(report.aggregates.length, 1);
 assert.equal(report.aggregates[0].eventCount, 1);
 assert.equal(report.aggregates[0].inferenceStatus, "not_run_descriptive_summary_only");
