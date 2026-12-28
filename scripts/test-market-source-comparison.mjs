@@ -15,6 +15,8 @@ assert.equal(r.summary.missingBars,2);
 assert.equal(r.summary.commonInstruments,1);
 assert.equal(compareSnapshots(a,{...b,sourceId:"A"}).ok,false);
 assert.equal(compareSnapshots(a,{...b,snapshotDate:"2026-12-27"}).ok,false);
+assert.equal(compareSnapshots(a,{...b,bars:[{...b.bars[0],date:"2026-12-27"},b.bars[1]]}).ok,false);
+assert.equal(compareSnapshots({...a,snapshotDate:"2026-02-30"},b).ok,false);
 assert.equal(compareSnapshots(a,{...b,adjustmentBasis:"split_adjusted"}).ok,false);
 assert.equal(compareSnapshots(a,{...b,bars:[...b.bars,b.bars[0]]}).ok,false);
 const mismatch={...b,bars:[{...b.bars[0],close:11.5},b.bars[1]]};
