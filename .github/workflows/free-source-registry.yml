@@ -22,3 +22,5 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('data/reference/free-market-data-sources.json','utf8'))"
       - name: Test free-source registry policy
         run: node scripts/test-free-source-registry.mjs
+      - name: Test market source comparison harness
+        run: node scripts/test-market-source-comparison.mjs
