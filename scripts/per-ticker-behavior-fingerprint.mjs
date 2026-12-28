@@ -274,7 +274,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
       lookbackBars,
       horizonsTickerTradedBars: horizons,
       eventDefinitions: {
-        low_price_zone: "signal close within 5% of the minimum close across the preceding 252 ticker-traded bars; current close is excluded from the threshold",
+        low_price_zone: "signal close within +/-5% of the minimum close across the preceding 252 ticker-traded bars; current close is excluded from the threshold",
         surge_then_pullback: "preceding 20-bar close-to-close momentum at least +8%, while signal close is at least 5% below the preceding 20-bar closing high",
         failed_20bar_high_breakout: "signal high at least 1% above the preceding 20-bar high, while signal close finishes below that prior high"
       },
