@@ -39,7 +39,7 @@ assert.equal(dgtzRegime.from, "2026-12-09");
 assert.equal(dgtzRegime.to, "2026-12-27");
 assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
 
-const eventWindows = events.filter(event => /_study_window$/.test(event.id));
+const eventWindows = events.filter(event => /-study-window$/.test(event.id));
 assert.ok(eventWindows.length >= expectedWindows.length);
 assert.ok(events.some(event => event.ticker === "RAYA" && event.eventType === "acquisition_announcement"));
 assert.ok(events.some(event => event.ticker === "EFIH" && event.eventType === "acquisition_share_issuance"));
