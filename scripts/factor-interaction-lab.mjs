@@ -40,8 +40,8 @@ function summarizePair(rows,a,b,ca,cb){
   highHighMinusLowLowAvgPct:hs.avgReturnPct!==null&&ls.avgReturnPct!==null?Number((hs.avgReturnPct-ls.avgReturnPct).toFixed(4)):null,
   cells};
 }
-export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const train=rows.filter(x=>x.year>=2019&&x.year<=2022);
  const validation=rows.filter(x=>x.year===2023);
  const previouslyViewedHoldout=rows.filter(x=>x.year>=2024&&x.year<=2026);
