@@ -73,15 +73,23 @@
         fundamental?.status==="validated" &&
         fundamental?.qualityStatus==="pass" &&
         fundamental?.sourceBacked===true &&
+        fundamental?.canonicalInstrumentId===identity?.canonical_instrument_id &&
         validIsoDate(decisionDate) &&
         validIsoDate(publicationDate) &&
         validIsoDate(periodEnd) &&
         periodEnd<=publicationDate &&
         publicationDate<=decisionDate &&
         ["consolidated","standalone"].includes(fundamental?.reportingBasis) &&
+        ["annual","quarterly","half_year","nine_month"].includes(fundamental?.periodKind) &&
+        ["audited","reviewed"].includes(fundamental?.auditStatus) &&
         fundamental?.currency==="EGP" &&
         Number.isInteger(fundamental?.metricCount) &&
         fundamental.metricCount>0 &&
+        Array.isArray(fundamental?.statementTypes) &&
+        ["income_statement","balance_sheet","cash_flow"].every(type=>fundamental.statementTypes.includes(type)) &&
+        Array.isArray(fundamental?.sourceUrls) &&
+        fundamental.sourceUrls.length>0 &&
+        fundamental.sourceUrls.every(url=>typeof url==="string"&&url.startsWith("https://")) &&
         Array.isArray(fundamental?.blockingFlags) &&
         fundamental.blockingFlags.length===0
       );
