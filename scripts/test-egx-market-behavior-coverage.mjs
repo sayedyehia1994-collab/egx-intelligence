@@ -13,6 +13,7 @@ assert.ok(manifest.families.length>=20);
 assert.equal(new Set(manifest.families.map(x=>x.id)).size,manifest.families.length);
 assert.ok(manifest.families.every(x=>["existing","partial","gap"].includes(x.status)));
 assert.ok(manifest.families.every(x=>x.requiredTests?.length>=2&&x.primarySources?.length>=1));
+for(const id of ["capital-reductions","investor-flows","derivatives","short-selling","macro"]) assert.ok(manifest.families.some(x=>x.id===id),`missing EGX behavior family: ${id}`);
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
 assert.ok(issuer.events.length>=31);
 assert.ok(issuer.events.every(x=>x.primaryEvidenceUrl?.startsWith("https://")&&x.announcementDate&&x.studyDate&&x.primaryEvidenceQuality));
