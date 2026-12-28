@@ -93,6 +93,12 @@ assert.equal(listingFiltered.variants.rawUnscreened.length,3,"raw diagnostic mus
 assert.equal(listingFiltered.variants.baseline.length,1,"post-delisting EGX bars must be excluded from the primary baseline");
 assert.equal(listingFiltered.audit.excludedCount,2);
 assert.equal(listingFiltered.audit.quarantined.length,2);
+const inactiveMarketEvent={id:"DGTZ-inactive-regime",ticker:"DGTZ",from:"2026-12-09",to:"2026-12-27",classification:"inactive_market_mandatory_delisting_process"};
+const inactiveMarketSignal={ticker:"DGTZ",entryDate:"2026-12-10",exitDate:"2026-12-17",path:[{date:"2026-12-10"},{date:"2026-12-17"}]};
+const inactiveMarketFiltered=applyListingStatusExclusions({rawUnscreened:[inactiveMarketSignal],baseline:[inactiveMarketSignal]},[inactiveMarketEvent]);
+assert.equal(inactiveMarketFiltered.variants.rawUnscreened.length,1,"raw diagnostic path remains available");
+assert.equal(inactiveMarketFiltered.variants.baseline.length,0,"inactive-market regime path is excluded from baseline");
+assert.equal(inactiveMarketFiltered.audit.quarantined[0].eventIds[0],"DGTZ-inactive-regime");
 const statusIndex={dates:["2021-06-10","2022-04-18","2026-12-24"]};
 const statusDoc={i:[0,1,2],o:[10,11,12],h:[11,12,13],l:[9,10,11],c:[10,11,12],v:[100,200,300]};
 const statusFiltered=filterDocumentsAfterDelisting(statusIndex,{NCGC:statusDoc,SMPP:statusDoc},[
@@ -104,6 +110,10 @@ assert.deepEqual(statusFiltered.documents.SMPP.c,[10]);
 assert.equal(statusFiltered.excludedBars,4);
 assert.equal(statusFiltered.excludedBarsByTicker.NCGC.lastRetainedDate,"2021-06-10");
 assert.equal(statusDoc.i.length,3,"source history must remain immutable");
+const inactiveDataIndex={dates:["2026-12-08","2026-12-10","2026-12-17","2026-12-28"]};
+const inactiveDataDoc={i:[0,1,2,3],o:[10,11,12,13],h:[11,12,13,14],l:[9,10,11,12],c:[10,11,12,13],v:[100,200,300,400]};
+const inactiveDataRetained=filterDocumentsAfterDelisting(inactiveDataIndex,{DGTZ:inactiveDataDoc},[inactiveMarketEvent]);
+assert.deepEqual(inactiveDataRetained.documents.DGTZ.i,[0,1,2,3],"bounded inactive-market quarantine must not truncate source history");
 const postDelistIndex={dates:["2020-09-09","2020-09-23","2020-10-06","2022-05-23","2026-12-24"]};
 const postDelistFiltered=filterDocumentsAfterDelisting(postDelistIndex,{
  ALEX:{i:[0,1],o:[6,6],h:[6,6],l:[6,6],c:[6,6],v:[10,20]},

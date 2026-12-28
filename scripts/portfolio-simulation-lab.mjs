@@ -195,8 +195,9 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
  }
  return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
 }
+const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 export function applyListingStatusExclusions(variants,events=[]){
- const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
+ const delistingEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
  const filtered={};
  for(const [name,signals] of Object.entries(variants)){
   filtered[name]=name==="rawUnscreened"?signals:excludeResearchQuarantine(signals,delistingEvents).kept;
@@ -293,7 +294,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
  const prepared=prepareSignals(built.rows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
  const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
- const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
+ const eventWindowEvents=researchExclusions.filter(event=>!HARD_REGIME_CLASSIFICATIONS.has(event.classification));
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
  const baselineSignals=listingStatus.variants.baseline;

@@ -52,9 +52,9 @@ function summarize(rows,rule,cuts){
 }
 export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100}={}){
  const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
- const train=rows.filter(x=>x.year>=2019&&x.year<=2022);
- const validation=rows.filter(x=>x.year===2023);
- const diagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
+ const inPartition=(row,fromYear,toYear)=>{const exitYear=Number((row.exitDate||"").slice(0,4));return row.year>=fromYear&&row.year<=toYear&&Number.isInteger(exitYear)&&exitYear>=fromYear&&exitYear<=toYear;};
+ const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawDiagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
+ const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),diagnostic=rawDiagnostic.filter(x=>inPartition(x,2024,2026));
  const baseline={training:metrics(train),validation:metrics(validation),
   previouslyViewedPeriodDiagnostic:metrics(diagnostic),
   validationNonOverlap:metrics(validation.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0)),
@@ -102,6 +102,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    sma200RegimeFreshness:{window:"sma200BarWindow",gate:SMA200_REGIME_FRESHNESS,role:"fresh-only regime breakdown alongside the unfiltered regime view"},
    selection:"rank eligible candidates on 2023 validation only; do not select using 2024-2026 diagnostic results",
    outcome:"forward gross price return, before fees and slippage"},
+  partitionIntegrity:{trainingCrossBoundaryExcluded:rawTrain.length-train.length,validationCrossBoundaryExcluded:rawValidation.length-validation.length,diagnosticCrossBoundaryExcluded:rawDiagnostic.length-diagnostic.length,rule:"both signal date and exit date must fall within the same declared partition"},
   baseline,candidates,validationRanking:ranked,freshnessSensitivity,
   decision:"No candidate is approved as a BUY signal or production forecast.",
   limitations:[

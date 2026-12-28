@@ -21,6 +21,7 @@ assert.ok(report.candidates.every(x=>x.previouslyViewedPeriodDiagnostic.byYear))
 assert.ok(report.candidates.every(x=>x.validation.regimeFreshness.eligibleRows<=x.validation.selected.n));
 assert.ok(report.candidates.every(x=>x.validation.regimeFreshness.aboveSma200.n+x.validation.regimeFreshness.atOrBelowSma200.n===x.validation.regimeFreshness.eligibleRows));
 assert.equal(report.freshnessSensitivity.length,3);
+assert.ok(report.partitionIntegrity.validationCrossBoundaryExcluded>0,"signals exiting in 2024 must not enter 2023 validation");
 const strict=report.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap");
 const relaxed=report.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_gap");
 assert.equal(strict.candidates.length,5);

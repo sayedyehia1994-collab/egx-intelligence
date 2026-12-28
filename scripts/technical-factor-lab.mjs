@@ -40,12 +40,13 @@ function normalizeTicker(index,doc){
   return {valid:invalidIndices===0&&invalidBars===0,bars,rawBars:lengths[0],invalidIndices,invalidBars,reason:invalidIndices?"invalid_indices":invalidBars?"invalid_ohlcv":null};
 }
 
+const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 function eventMap(exclusions){
   const map=new Map();
   for(const event of exclusions?.events||[]){
     if(!event?.ticker||!event?.from||!event?.to)continue;
     if(!map.has(event.ticker))map.set(event.ticker,[]);
-    map.get(event.ticker).push({...event,hard:event.classification==="reported_final_delisting"});
+    map.get(event.ticker).push({...event,hard:HARD_REGIME_CLASSIFICATIONS.has(event.classification)});
   }
   return map;
 }
