@@ -4,11 +4,11 @@ const bars=[];for(let i=0;i<280;i++){const c=100+i*.2+Math.sin(i/5);bars.push({d
 const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
 const built=buildObservations(index,{T:doc});
-const hardRegimeExclusions={events:[{id:"T-inactive-regime",ticker:"T",from:bars[205].date,to:bars[205].date,classification:"inactive_market_mandatory_delisting_process"}]};
+const hardRegimeExclusions={events:[{id:"T-inactive-regime",ticker:"T",from:bars[230].date,to:bars[230].date,classification:"inactive_market_mandatory_delisting_process"}]};
 const hardRegimeBuilt=buildObservations(index,{T:doc},{exclusions:hardRegimeExclusions});
 assert.equal(hardRegimeBuilt.audit.hardRegimeEventsLoaded,1);
 assert.ok(hardRegimeBuilt.audit.hardRegimeExcludedObservations>0);
-assert.ok(hardRegimeBuilt.rows.every(row=>!(row.date<=bars[205].date&&row.exitDate>=bars[205].date)),
+assert.ok(hardRegimeBuilt.rows.every(row=>!(row.date<=bars[230].date&&row.exitDate>=bars[230].date)),
  "forward observations overlapping an inactive-market regime must be excluded");
 
 assert.ok(built.rows.length>0);
@@ -19,20 +19,20 @@ assert.equal(built.rows[0].lookbackQuality.core20BarWindow.maxInterbarGapDays,1)
 assert.equal(built.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days,0);
 assert.equal(built.audit.featureLookbackQuality.policy,"hard_regime_signal_to_exit_paths_excluded");
 const hardRegimeEvents={events:[
- {ticker:"T",classification:"reported_final_delisting",from:bars[205].date,to:bars[210].date},
- {ticker:"T",classification:"special_trading_mechanism_review",from:bars[207].date,to:bars[208].date},
- {ticker:"OTHER",classification:"inactive_market_mandatory_delisting_process",from:bars[205].date,to:bars[210].date}
+ {ticker:"T",classification:"reported_final_delisting",from:bars[230].date,to:bars[235].date},
+ {ticker:"T",classification:"special_trading_mechanism_review",from:bars[232].date,to:bars[233].date},
+ {ticker:"OTHER",classification:"inactive_market_mandatory_delisting_process",from:bars[230].date,to:bars[235].date}
 ]};
 const quarantined=buildObservations(index,{T:doc},{exclusions:hardRegimeEvents});
 assert.equal(quarantined.audit.hardRegimeEventsLoaded,3);
-assert.equal(quarantined.audit.hardRegimeExcludedObservations,11,
+assert.equal(quarantined.audit.hardRegimeExcludedObservations,50,
  "overlapping hard-regime windows must exclude each signal-to-exit path once");
-assert.equal(quarantined.audit.observations,built.rows.length-11);
+assert.equal(quarantined.audit.observations,built.rows.length-50);
 assert.ok(quarantined.rows.every(row=>
- !(row.date<=bars[210].date&&row.exitDate>=bars[205].date)
+ !(bars[Math.max(0,row.signalIndex-199)].date<=bars[235].date&&row.exitDate>=bars[230].date)
 ));
 const quarantinedReport=runFactorStudy(index,{T:doc},{exclusions:hardRegimeEvents});
-assert.equal(quarantinedReport.dataset.audit.hardRegimeExcludedObservations,11);
+assert.equal(quarantinedReport.dataset.audit.hardRegimeExcludedObservations,50);
 assert.equal(quarantinedReport.dataset.audit.observations,quarantined.rows.length);
 assert.deepEqual(quarantinedReport.protocol.hardRegimeExclusionClassifications,[
  "inactive_market_mandatory_delisting_process","reported_final_delisting","special_trading_mechanism_review"
