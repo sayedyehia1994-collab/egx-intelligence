@@ -8,7 +8,7 @@ The first implementation is deliberately a measurement framework, not an event-d
 
 ## Event-date admission
 
-The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans a 2025 Bonyan cash capital increase as well as the 2026 issuer events, allowing a first cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
+The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date. The source register now spans 2025–2026 events including the EGYTRANS/NOSCO acquisition completion, Valu's IPO debut and Amazon block trade, Bonyan cash capital increase, Rameda/Art Pharma preliminary acquisition approval, and 2026 issuer events. This provides a broader cross-year descriptive sample while retaining strict share-count/price-basis quarantine.
 
 It accepts:
 - an explicit `studyDate` supplied by a future curated issuer-event record;
@@ -34,6 +34,8 @@ Market-adjusted return is the ticker close-to-close return minus the EGX30 price
 
 The report also measures event-session volume against the median volume in the preceding 20 calendar sessions and compares the standard deviation of daily returns in the 20 sessions before and after the event. Volatility is reported only when at least 15 exact daily return observations are available in each window.
 
+For IPO debuts without a prior ticker close, the engine may compare the debut close with a separately verified offer or block-trade reference price and report exact +1/+5/+20-session post-debut returns from the debut close. This is labelled `reference_price_only` (or quarantined if another issuer event overlaps), is not a market-adjusted pre-event return, and is excluded from the ordinary event-type aggregates. It is a distinct IPO reference-price diagnostic, not a substitute for a missing prior close.
+
 ## Confounder handling
 
 If a same-ticker research-exclusion event or another registered issuer event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. Corporate-action records whose `adjustmentStatus` contains pending, unclassified, research-only or unverified price-basis language are also quarantined. This prevents mechanical ex-dividend/split/capital-change price discontinuities from being misread as ordinary announcement reactions. The confounder IDs and classifications are retained.
@@ -46,6 +48,7 @@ If a same-ticker research-exclusion event or another registered issuer event ove
 - The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
 - The legacy universe is not certified point-in-time; survivorship and ticker-identity bias remain.
 - Daily bars cannot resolve intraday announcement timing or prove causality.
+- IPO debut close versus offer/block-trade reference price is not a market-adjusted close-to-close return; post-debut windows are reported separately and excluded from event-type aggregates.
 - The engine is not connected to the decision engine, scanner, portfolio rules or BUY logic. Production eligibility is always false.
 
 ## Run
