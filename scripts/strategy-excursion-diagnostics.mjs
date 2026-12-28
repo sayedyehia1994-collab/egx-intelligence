@@ -27,6 +27,13 @@ export function measureExcursion(bars, trade) {
   return {mfePct:(high/entry-1)*100,maePct:(low/entry-1)*100,excursionBars:window.length};
 }
 
+export function isSameBarTargetStopAmbiguous(exitBar,trade,targetPct,stopPct=2) {
+  if(trade?.outcome!=="stop")return false;
+  const entry=Number(trade.entryPrice),high=Number(exitBar?.high),low=Number(exitBar?.low);
+  if(!(entry>0)||!Number.isFinite(high)||!Number.isFinite(low))return false;
+  return low<=entry*(1-stopPct/100)&&high>=entry*(1+targetPct/100);
+}
+
 export function summarizeStopExecution(trades,stopPct=2) {
   const stops=trades.filter(t=>t.outcome==="stop"&&Number.isFinite(t.priceReturnPct));
   const overshoots=stops.map(t=>Math.max(0,-stopPct-t.priceReturnPct));
@@ -91,9 +98,7 @@ export function runExcursionDiagnostics(index, docs) {
         for (const trade of result.results) {
           const excursion=measureExcursion(bars,trade);
           if (!excursion) { skipped.invalidExcursion++; continue; }
-          const exitBar=bars[trade.exitIndex];
-          const stopPrice=trade.entryPrice*(1-2/100),targetPrice=trade.entryPrice*(1+targetPct/100);
-          const sameBarTargetStopAmbiguous=trade.outcome==="stop"&&Number(exitBar?.low)<=stopPrice&&Number(exitBar?.high)>=targetPrice;
+          const sameBarTargetStopAmbiguous=isSameBarTargetStopAmbiguous(bars[trade.exitIndex],trade,targetPct,2);
           rows.push({...trade,...excursion,ticker,targetPct,stopPct:2,sameBarTargetStopAmbiguous,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
         }
         tradesByKey.set(key,rows);
