@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {validateCorporateEvent} from "./validate-corporate-event.mjs";
+const base={eventId:"fixture-1",eventType:"capital_increase",issuerId:"EGX:TEST",sourceId:"fra_official",sourceClass:"official_regulatory",sourceUrl:"https://example.invalid/filing",publicationAt:"2026-12-28T10:00:00Z",retrievedAt:"2026-12-28T10:05:00Z",stage:"source_verified",eventDate:"2026-12-28",milestones:{regulatoryApproval:"2026-12-28"}};
+const pending=validateCorporateEvent(base);
+assert.equal(pending.ok,true);
+assert.ok(pending.warnings.some(x=>x.includes("does not prove subscription has opened")));
+assert.equal(validateCorporateEvent({...base,stage:"admitted"}).ok,false);
+const admitted={...base,sourceId:"egx_official",stage:"admitted",instrumentId:"EGX:TEST",sourceDocumentHash:"sha256:fixture",reviewedBy:"reviewer-fixture",reviewedAt:"2026-12-29T10:00:00Z"};
+assert.equal(validateCorporateEvent(admitted).ok,true);
+assert.equal(validateCorporateEvent({...admitted,sourceClass:"news_discovery"}).ok,false);
+assert.equal(validateCorporateEvent({...admitted,priceAdjustmentEnabled:true}).ok,false);
+const completed={...base,milestones:{regulatoryApproval:"2026-12-28",subscriptionOpen:"2026-12-29",subscriptionClosed:"2026-12-30"}};
+assert.ok(validateCorporateEvent(completed).warnings.some(x=>x.includes("allocation completion")));
+const badDate=validateCorporateEvent({...base,subscriptionOpen:"28/12/2026"});
+assert.equal(badDate.ok,false);
+console.log("Corporate event lifecycle PASS: primary evidence, staged capital increases, review, and price-adjustment controls.");
