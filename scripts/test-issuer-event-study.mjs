@@ -90,6 +90,13 @@ const register = {
       type: "ipo_trading_debut",
       studyDate: dates[60],
       primaryEvidenceUrl: "https://example.com/ipo-debut"
+    },
+    {
+      id: "AAA-capital-increase-unresolved-basis",
+      ticker: "AAA",
+      type: "capital_increase_unclassified",
+      studyDate: dates[80],
+      adjustmentStatus: "price_basis_unverified_research_only"
     }
   ]
 };
@@ -106,16 +113,20 @@ const exclusions = {
 };
 const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
 assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
-assert.equal(report.audit.eventsRegistered, 5);
-assert.equal(report.audit.eventsWithExplicitDates, 4);
+assert.equal(report.audit.eventsRegistered, 6);
+assert.equal(report.audit.eventsWithExplicitDates, 5);
 assert.equal(report.audit.analyzableEvents, 1);
-assert.equal(report.audit.quarantinedEvents, 1);
+assert.equal(report.audit.quarantinedEvents, 2);
 assert.equal(report.audit.unavailableEvents, 3);
+assert.equal(report.audit.unresolvedPriceBasisEvents, 1);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
-assert.equal(quarantined.confounders.length, 1);
+assert.ok(quarantined.confounders.some(item => item.id === "AAA-confounder"));
 assert.equal(quarantined.windows.find(window => window.offsetSessions === 0).available, true);
+const unresolvedBasis = report.events.find(event => event.id === "AAA-capital-increase-unresolved-basis");
+assert.equal(unresolvedBasis.status, "quarantined_confounded_window");
+assert.ok(unresolvedBasis.confounders.some(item => item.classification === "unresolved_corporate_action_price_basis"));
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
