@@ -137,7 +137,13 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
     adjustmentStatus,
     source: "corporate_action_register"
   }] : [];
-  return [...quarantines, ...overlappingEvents, ...priceBasisConfounder];
+  const sourceVerificationConfounder = event?.primarySourceVerified === false ? [{
+    id: event.id || null,
+    classification: "primary_source_not_directly_verified",
+    evidenceQuality: event?.primaryEvidenceQuality || "not_recorded",
+    source: "issuer_event_register"
+  }] : [];
+  return [...quarantines, ...overlappingEvents, ...priceBasisConfounder, ...sourceVerificationConfounder];
 }
 
 function summarizePostDebutWindow(offset, eventPosition, dates, stockBars, benchmark) {
@@ -227,6 +233,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
     tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
     evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded",
+    primarySourceVerified: event?.primarySourceVerified ?? null,
     eventTerms: event?.eventTerms || null
   };
   if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
