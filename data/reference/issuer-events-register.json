@@ -332,6 +332,30 @@
         "netProfitYoYPct": 2
       },
       "notes": "EFG Holding's official 2Q25 earnings release dated 2025-08-14 identifies HRHO.CA as the EGX listing and reports group operating revenue and net profit. No analyst consensus series is available, so no earnings-surprise label is assigned."
+    },
+    {
+      "id": "FWRY-9M25-earnings-release-2025-11-13",
+      "issuerName": "Fawry for Banking Technology and Electronic Payments",
+      "ticker": "FWRY",
+      "type": "earnings_release",
+      "announcementDate": "2025-11-13",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-11-13",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://www.fawry.com/wp-content/uploads/2025/11/Earnings-Release-3Q25-English.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "9M25",
+        "revenueEgpMillions": 6059.4,
+        "revenueYoYPct": 57.6,
+        "ebitdaEgpMillions": 3460.1,
+        "ebitdaYoYPct": 84.1,
+        "netIncomeAfterNCIEgpMillions": 2035.6,
+        "netIncomeAfterNCIYoYPct": 84,
+        "totalGrossLoanPortfolioEgpMillions": 4798,
+        "loanPortfolioYoYPct": 101.7
+      },
+      "notes": "Fawry's official 9M25 earnings release is dated 2025-11-13. It is a second earnings event for the same issuer after the 1H25 release. No analyst consensus series is available, so this is not an earnings-surprise event."
     }
   ]
 }
