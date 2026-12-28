@@ -55,7 +55,7 @@ for(const [field,value] of [["start","2025-04-01"],["kind","quarterly"]]){
  mismatch.records.ETRS.period[field]=value;
  assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false,"metrics period "+field+" must match the statement bundle");
 }
-for(const [field,value] of [["currency","USD"],["unit_scale",1]]){
+for(const [field,value] of [["currency","USD"],["unit_scale",1000]]){
  const mismatch=JSON.parse(JSON.stringify(metrics));
  mismatch.records.ETRS[field]=value;
  assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false,"metrics "+field+" must match the statement bundle");
