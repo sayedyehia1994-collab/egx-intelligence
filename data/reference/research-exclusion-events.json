@@ -738,6 +738,51 @@
       "source": "https://marseilia.com/wp-content/uploads/2024/12/%D9%85%D8%B1%D8%B3%D9%8A%D9%84%D9%8A%D8%A7-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%82%D9%84%D9%87-31-3-2022.pdf#page=40",
       "reason": "Marseilia's financial statements record the 2021 bonus issue of two shares for every five existing shares, with FRA approval and commercial-register completion in December 2021. Secondary split histories place the 7-for-5 adjusted trading date on 13 January 2022, immediately after the flagged 11-12 January price transition. This is event context only: the 109.88% move is not explained by the 1.4x share-count ratio alone, and no price-adjustment factor is inferred.",
       "note": "Secondary date corroboration: https://6ix.com/stock/egx-maal/marseilla-al-masreia-al-khalegeya-for-holding-investment and https://uk.investing.com/equities/marseilia-egyptian-gulf-real-estate-historical-data-splits. Original EGX adjusted-data notice and vendor series reconciliation remain outstanding."
+    },
+    {
+      "id": "APPC-reported-compulsory-delisting-2020",
+      "ticker": "APPC",
+      "from": "2020-12-11",
+      "to": "2026-12-24",
+      "classification": "reported_final_delisting",
+      "confidence": "egx_listing_committee_compulsory_delisting_decision_reproduced_by_secondary_sources",
+      "sourceQuality": "secondary_reproduction_of_egx_compulsory_delisting_decision",
+      "primarySourceVerified": false,
+      "source": "https://english.mubasher.info/news/3733081/Advanced-Pharmaceutical-Packaging-Co-APPC-CA-Decision-of-the-Listing-Committee/",
+      "reason": "The EGX Listing Committee decided on 10 December 2020 to compulsorily delist Advanced Pharmaceutical Packaging (APPC) from the EGX main market. Post-decision chart bars are not ordinary main-market continuous-trading observations and remain hard-regime quarantined.",
+      "note": "The original EGX Listing Committee PDF and the post-delisting OTC transfer details were not retrieved. This record quarantines main-market performance after the compulsory-delisting decision; it does not assert a price-adjustment event."
+    },
+    {
+      "id": "IEEC-relisting-2021-trading-commencement-study-window",
+      "ticker": "IEEC",
+      "from": "2021-12-06",
+      "to": "2021-12-27",
+      "eventDate": "2021-12-27",
+      "eventId": "IEEC-2021-relisting-and-sme-trading-commencement",
+      "eventType": "relisting_after_prior_delisting_and_trading_commencement",
+      "classification": "issuer_event_study_window",
+      "confidence": "egx_new_listing_notice_and_egx_relisting_ceremony_reproduced_by_secondary_sources",
+      "sourceQuality": "secondary_reproduction_of_egx_listing_and_relisting_announcement",
+      "primarySourceVerified": false,
+      "source": "https://english.mubasher.info/news/3884355/New-Listing-shares-of-Industrial-and-Engineering-Enterprises-Co/",
+      "reason": "IEEC was delisted from the EGX in 2006 and moved to OTC; the EGX approved a new SME listing on 1 December 2021, with the database entry effective 6 December after FRA disclosure approval. The EGX welcomed the relisted company on 27 December 2021. The long-gap price transition ending 27 December is linked only to this relisting/trading-commencement context.",
+      "note": "EGX relisting ceremony reproduced by Mondovisione: https://mondovisione.com/news/egx-welcomes-industrial-and-engineering-enterprises-co-on-its-smes-platform-202213/. The exact first executable trading session should be reconciled to the original EGX Operations Committee notice; no price adjustment is inferred."
+    },
+    {
+      "id": "CFGH-AIVC-demerger-ticker-change-2024-study-window",
+      "ticker": "CFGH",
+      "from": "2024-03-17",
+      "to": "2024-03-24",
+      "eventDate": "2024-03-24",
+      "eventId": "CFGH-2024-horizontal-demerger-and-ticker-change",
+      "eventType": "demerger_new_listing_ticker_change_AIVC_to_CFGH",
+      "classification": "issuer_event_study_window",
+      "confidence": "issuer_primary_first_day_trading_release_with_secondary_ticker_change_record",
+      "sourceQuality": "issuer_primary_press_release_and_secondary_exchange_corporate_action_record",
+      "primarySourceVerified": true,
+      "source": "https://www.concretefashiongroup.com/wp-content/uploads/CFG-First-day-of-trading-press-release_EN-final.pdf#page=2",
+      "reason": "Concrete Fashion Group's issuer press release states that the demerger concluded and trading under ticker CFGH began on 24 March 2024. The issuer's 17 March release states that AIVC trading was suspended from that date pending the demerger; Mubasher's corporate-action page records the AIVC-to-CFGH symbol change effective 24 March. The flagged CFGH price transition spanning 14-24 March is linked only as demerger/ticker-change context.",
+      "note": "Ticker-change cross-check: https://english-old.mubasher.info/markets/EGX/stocks/CFGH/corporate-action. AIVC suspension notice: https://www.concretefashiongroup.com/wp-content/uploads/Press-Release-CFG-Board-17_3_24-EN-Mr.-Hassan-El-Khatib.pdf#page=2. No pre-demerger price history is assumed comparable to CFGH and no adjustment factor is inferred."
     }
   ]
 }
