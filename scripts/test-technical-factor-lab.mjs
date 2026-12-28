@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildTechnicalFactorStudy } from "./technical-factor-lab.mjs";
+import { buildTechnicalFactorStudy, clusterBootstrap, twoWayBlockBootstrap } from "./technical-factor-lab.mjs";
 
 const dates=[];
 for(let year=2019;year<=2026;year++){
@@ -50,8 +50,8 @@ assert.equal(rv.holdoutTwoWayBlockBootstrap.available,true);
 assert.ok(rv.holdoutTwoWayBlockBootstrap.tickerClusters>=2);
 assert.ok(rv.holdoutTwoWayBlockBootstrap.dateBlocks>=2);
 assert.equal(rv.holdoutTwoWayBlockBootstrap.replicates,50);
-assert.ok(rv.holdoutTwoWayBlockBootstrap.pValue>=0&&rv.holdoutTwoWayBlockBootstrap.pValue<=1);
-assert.ok(rv.holdoutTwoWayBlockBootstrap.qValue>=0&&rv.holdoutTwoWayBlockBootstrap.qValue<=1);
+assert.ok(Number.isFinite(rv.holdoutTwoWayBlockBootstrap.pValue)&&rv.holdoutTwoWayBlockBootstrap.pValue>=0&&rv.holdoutTwoWayBlockBootstrap.pValue<=1);
+assert.ok(Number.isFinite(rv.holdoutTwoWayBlockBootstrap.qValue)&&rv.holdoutTwoWayBlockBootstrap.qValue>=0&&rv.holdoutTwoWayBlockBootstrap.qValue<=1);
 assert.ok(report.multipleTesting.tests>0);
 assert.deepEqual(rv.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(rv.holdoutBlockLengthSensitivity.every(x=>x.available));
@@ -59,6 +59,20 @@ assert.ok(report.results.every(r=>r.holdoutBlockLengthSensitivity.length===2));
 assert.deepEqual(report.protocol.twoWayBlockBootstrap.sensitivityBlockLengths,[10,40]);
 assert.equal(report.protocol.twoWayBlockBootstrap.sensitivityFeatures,"all_features");
 assert.deepEqual(report.protocol.twoWayBlockBootstrap.sensitivityHorizons,[1,5,20,60,120,250]);
+
+// Single-tail tickers must remain in the bootstrap population; aggregate replicates
+// without both tails are discarded rather than silently changing the target cohort.
+const tailIndices=[0,1,2,3],tailFeatures=[0,0,10,10],tailReturns=[1,2,4,5],tailTickers=[0,1,2,3],tailSessions=[0,1,0,1],tailCuts=[2,4,6,8];
+const tailCluster=clusterBootstrap(tailIndices,tailFeatures,tailReturns,tailCuts,tailTickers,{replicates:500,minClusters:4,seed:77});
+assert.equal(tailCluster.available,true);
+assert.equal(tailCluster.clusters,4);
+assert.equal(tailCluster.lowTailClusters,2);
+assert.equal(tailCluster.highTailClusters,2);
+const tailTwoWay=twoWayBlockBootstrap(tailIndices,tailFeatures,tailReturns,tailCuts,tailTickers,tailSessions,{replicates:500,minTickers:4,minBlocks:2,holdoutStartIndex:0,seed:77});
+assert.equal(tailTwoWay.available,true);
+assert.equal(tailTwoWay.tickerClusters,4);
+assert.equal(tailTwoWay.lowTailTickerClusters,2);
+assert.equal(tailTwoWay.highTailTickerClusters,2);
 const fiveRsi=report.results.find(r=>r.horizonTickerBars===5&&r.feature==="rsi14");
 assert.deepEqual(fiveRsi.holdoutBlockLengthSensitivity.map(x=>x.blockLengthSessions),[10,40]);
 assert.ok(report.rankingByHorizon["5"].length>0);
