@@ -90,7 +90,7 @@ function overlaps(start, end, event) {
   return validDate(event?.from) && validDate(event?.to) && start <= event.to && end >= event.from;
 }
 
-function eventConfounders(event, start, end, exclusions, registeredEvents) {
+function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates) {
   const ticker = event?.ticker || event?.instrument?.ticker;
   const quarantines = (exclusions?.events || []).filter(candidate =>
     candidate?.ticker === ticker && overlaps(start, end, candidate)
@@ -105,13 +105,24 @@ function eventConfounders(event, start, end, exclusions, registeredEvents) {
     if (candidate === event || (candidate?.id && candidate.id === event?.id)) return false;
     if ((candidate?.ticker || candidate?.instrument?.ticker) !== ticker) return false;
     const candidateDate = resolveEventDate(candidate).date;
-    return validDate(candidateDate) && candidateDate >= start && candidateDate <= end;
-  }).map(candidate => ({
-    id: candidate.id || null,
-    classification: "overlapping_registered_issuer_event",
-    eventDate: resolveEventDate(candidate).date,
-    source: "issuer_event_register"
-  }));
+    if (!validDate(candidateDate)) return false;
+    const candidatePosition = sessionDates.indexOf(candidateDate);
+    if (candidatePosition < 0) return false;
+    const candidateStart = sessionDates[Math.max(0, candidatePosition - 20)];
+    const candidateEnd = sessionDates[Math.min(sessionDates.length - 1, candidatePosition + 20)];
+    return candidateStart <= end && candidateEnd >= start;
+  }).map(candidate => {
+    const candidateDate = resolveEventDate(candidate).date;
+    const candidatePosition = sessionDates.indexOf(candidateDate);
+    return {
+      id: candidate.id || null,
+      classification: "overlapping_registered_issuer_event_window",
+      eventDate: candidateDate,
+      windowFrom: sessionDates[Math.max(0, candidatePosition - 20)],
+      windowTo: sessionDates[Math.min(sessionDates.length - 1, candidatePosition + 20)],
+      source: "issuer_event_register"
+    };
+  });
   const adjustmentStatus = event?.adjustmentStatus || event?.terms?.adjustmentStatus || "";
   const unresolvedPriceBasis = typeof adjustmentStatus === "string" &&
     /(pending|unclassified|research_only|unverified)/i.test(adjustmentStatus);
@@ -226,7 +237,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
   if (!stockBars.has(resolved.date)) return { ...base, status: "unavailable", reason: "missing_exact_ticker_event_session" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
-  const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents);
+  const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents, index.dates);
   const eventBar = stockBars.get(resolved.date);
   const referencePrice = event?.referencePrice;
   const hasReferencePrice = finite(referencePrice?.value) && referencePrice.value > 0;
