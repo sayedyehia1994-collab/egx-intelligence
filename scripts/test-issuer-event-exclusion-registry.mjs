@@ -24,7 +24,8 @@ const expectedWindows = [
   "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11-study-window",
   "VALU-1H25-first-listed-earnings-release-2025-08-13-study-window",
   "FWRY-1H25-earnings-release-2025-08-14-study-window",
-  "HRHO-2Q25-earnings-release-2025-08-14-study-window"
+  "HRHO-2Q25-earnings-release-2025-08-14-study-window",
+  "FWRY-9M25-earnings-release-2025-11-13-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -54,7 +55,8 @@ assert.ok(events.some(event => event.ticker === "BONY" && event.eventType === "e
 assert.ok(events.some(event => event.ticker === "BONY" && event.eventType === "cash_capital_increase_subscription"));
 assert.ok(events.some(event => event.ticker === "VALU" && event.eventType === "ipo_trading_debut_with_strategic_stake"));
 assert.ok(events.some(event => event.ticker === "VALU" && event.eventType === "earnings_release"));
-assert.ok(events.some(event => event.ticker === "FWRY" && event.eventType === "earnings_release"));
+assert.ok(events.some(event => event.ticker === "FWRY" && event.eventType === "earnings_release" && event.eventDate === "2025-08-14"));
+assert.ok(events.some(event => event.ticker === "FWRY" && event.eventType === "earnings_release" && event.eventDate === "2025-11-13"));
 assert.ok(events.some(event => event.ticker === "HRHO" && event.eventType === "earnings_release"));
 assert.ok(events.some(event => event.ticker === "RMDA" && event.eventType === "acquisition_announcement"));
 assert.ok(events.some(event => event.ticker === "ETRS" && event.eventType === "acquisition_completion_announcement"));
