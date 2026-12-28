@@ -59,5 +59,10 @@ const driftPages=[
 ];
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=>JSON.stringify(driftPages.shift())})}),/timezone metadata changed/);
 await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,text:async()=> "x".repeat(5*1024*1024+1)})}),/5 MiB per-page/);
+let streamCancelled=false;
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,headers:{get:()=>null},body:{getReader:()=>({read:async()=>({done:false,value:new Uint8Array(5*1024*1024+1)}),cancel:async()=>{streamCancelled=true;},releaseLock:()=>{}})}})}),/5 MiB per-page/);
+assert.equal(streamCancelled,true,"oversized streamed response must be cancelled before buffering the full body");
+await assert.rejects(()=>fetchDailyBars({symbols:["egx:COMI"],start:"2026-12-01",end:"2026-12-31",apiKey:"x",fetchImpl:async()=>({ok:true,status:200,headers:{get:name=>name==="content-length"?"5242881":null},text:async()=>{throw new Error("body must not be read when Content-Length exceeds the limit");}})}),/5 MiB per-page/);
+
 Date.now=originalNow;
 console.log("DataCedar adapter fixture PASS: rights/auth gates, bounded batches, raw OHLCV validation, cursor pagination, metadata, checksums and rate limit.");
