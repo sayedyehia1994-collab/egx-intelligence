@@ -79,6 +79,26 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
     previouslyViewedHoldoutDiagnostic:{baseline:previouslyViewedHoldout.length,fresh:freshHoldout.length,retentionPct:previouslyViewedHoldout.length?Number((100*freshHoldout.length/previouslyViewedHoldout.length).toFixed(2)):null}
    },pairs};
  });
+
+ const baselineRanking=[...reports].filter(x=>x.validationEligible)
+  .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+  .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
+ const baselineWinner=baselineRanking[0]||null;
+ const freshnessRankStability={baselineWinner,gates:freshnessSensitivity.map(({gate,sampleCounts,pairs})=>{
+  const rankedPairs=[...pairs].filter(x=>x.validationEligible)
+   .sort((a,b)=>(b.validationSpreadForResearchOnly??-Infinity)-(a.validationSpreadForResearchOnly??-Infinity))
+   .map((x,i)=>({rank:i+1,factors:x.factors,validationSpreadPct:x.validationSpreadForResearchOnly}));
+  const freshWinner=rankedPairs[0]||null;
+  const baselineWinnerFreshRank=baselineWinner
+   ?rankedPairs.find(x=>x.factors.join("|")===baselineWinner.factors.join("|"))?.rank??null:null;
+  return {gate,sampleCounts,eligiblePairCount:rankedPairs.length,rankedPairs,
+   baselineWinnerFactors:baselineWinner?.factors||null,
+   freshWinnerFactors:freshWinner?.factors||null,
+   baselineWinnerFreshRank,
+   winnerChanged:baselineWinner&&freshWinner
+    ?baselineWinner.factors.join("|")!==freshWinner.factors.join("|"):null};
+ })};
+
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
@@ -94,7 +114,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   baseline:{training:stats(train),validation:stats(validation),previouslyViewedHoldoutDiagnostic:stats(previouslyViewedHoldout)},
-  pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,
+  pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,freshnessRankStability,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",
@@ -104,7 +124,8 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "No multiple-testing correction or portfolio-level simulation is applied.",
    "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
-   "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample."
+   "Ticker-traded-bar lookbacks can span long calendar gaps; freshness-gate results are sensitivity diagnostics and do not alter the primary unfiltered sample.",
+   "Freshness filters can reorder pair rankings; rank stability is reported separately and is not a basis for selecting a production factor."
   ]};
 }
 async function main(){
