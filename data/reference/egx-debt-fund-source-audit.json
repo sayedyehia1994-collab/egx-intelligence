@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_fund_registry_and_nav_reporting_contract_public_snapshots_history_and_debt_market_series_unverified",
+  "policy": "free_official_and_public_source_audit_only_no_paid_feed_no_personal_unit_holder_data_no_equity_engine_mixing",
+  "scope": {
+    "coveredClasses": [
+      "money_market_funds",
+      "fixed_income_funds",
+      "debt_instrument_funds"
+    ],
+    "notCoveredOrUnverified": [
+      "listed_debt_securities_market_prices_and_trades",
+      "GDR_market_data",
+      "carbon_instrument_market_data"
+    ],
+    "note": "The existing coverage family bundles funds, debt instruments, GDRs and carbon instruments; this audit does not close the whole family."
+  },
+  "findings": {
+    "fraFundRegister": {
+      "status": "official_fund_registry_and_product_documents_public",
+      "source": "FRA investment funds register",
+      "lastModified": "2025-09-28",
+      "pagesInspected": [
+        1,
+        2
+      ],
+      "evidence": [
+        "Register lists fund names and selected licence/approval identifiers.",
+        "Examples include money-market funds, fixed-income/debt-instrument funds, USD fixed-income funds and multi-issuance products.",
+        "Prospectus and issuance-document links are available for selected entries."
+      ],
+      "limitations": [
+        "Registry page is not a dated NAV time series.",
+        "The inspected pages do not establish a complete point-in-time census of all currently active funds.",
+        "Register page last-modified date predates this audit date."
+      ]
+    },
+    "dailyNavReporting": {
+      "status": "regulatory_daily_reporting_obligation_documented",
+      "resolution": "FRA Board Resolution 236 of 2025",
+      "effectiveContext": "FRA announcement 2025-11-11; six-month compliance period stated to start 2025-11-05",
+      "requiredFields": [
+        "NAV per unit based on latest update",
+        "total NAV of fund assets",
+        "outstanding units",
+        "cash or bonus-unit distributions"
+      ],
+      "limitations": [
+        "A regulatory reporting obligation is not evidence that a complete public historical dataset is accessible.",
+        "The announcement does not provide the underlying fund-level time series or prove universal operational completion."
+      ]
+    },
+    "publicNavSnapshots": {
+      "status": "selected_fund_manager_public_nav_snapshots_observed",
+      "examples": [
+        {
+          "provider": "PFI Asset Management",
+          "page": "https://pfi-am.com.eg/funds/",
+          "examples": [
+            "GIG Money Market Fund",
+            "Mawared Money Market Fund",
+            "PFI Cashi Money Market Fund"
+          ],
+          "observedDate": "2026-12-27",
+          "fields": [
+            "NAV per certificate",
+            "date",
+            "selected disclosures and financial statements"
+          ]
+        },
+        {
+          "provider": "EFG Finance",
+          "page": "https://efgfinance.com/en/our-services/mutual-funds",
+          "observedDate": "2026-12-26",
+          "fields": [
+            "fund category",
+            "unit price",
+            "YTD/2025 return in selected tables",
+            "as-of date",
+            "inception date"
+          ]
+        },
+        {
+          "provider": "CI Capital",
+          "page": "https://www.cicapital.com/fundprice/",
+          "observedDate": "2026-12-26",
+          "fields": [
+            "fund type",
+            "fund name",
+            "price"
+          ]
+        }
+      ],
+      "limitations": [
+        "Examples prove selected public snapshots only, not a complete universe.",
+        "No uniform machine-readable historical NAV series or full point-in-time fund master was verified.",
+        "Different pages show different as-of dates and fields; no cross-provider reconciliation performed."
+      ]
+    },
+    "fraAggregateReport": {
+      "status": "official_aggregate_statistics_available",
+      "source": "FRA Q1 2026 investment funds performance report",
+      "periodEnd": "2026-03-31",
+      "reportedFunds": 187,
+      "reportedTotalNavEgpBn": 410.6,
+      "moneyMarketNavEgpBn": 276.5,
+      "limitations": [
+        "Aggregate sector statistics are not per-fund prices, holdings, flows or returns.",
+        "The report is a quarterly snapshot, not daily instrument-level history."
+      ]
+    },
+    "iInvestPlatform": {
+      "status": "official_platform_announced_public_access_not_verified_by_this_audit",
+      "source": "FRA announcement on I Invest platform",
+      "url": "https://iinvest.org.eg/",
+      "limitations": [
+        "FRA announced intended investor access to real-time unit prices following electronic linkage.",
+        "Automated public access and historical export were not verified; public page retrieval was denied during this audit."
+      ]
+    },
+    "debtSecurities": {
+      "status": "not_covered_by_fund_nav_sources",
+      "limitations": [
+        "Fund NAV data must not be used as bond/sukuk market prices or yields.",
+        "No free historical listed-debt-security trade/quote series was verified in this audit."
+      ]
+    }
+  },
+  "engineControls": [
+    "Keep fund units, listed debt securities, GDRs, carbon instruments and cash equities in separate instrument classes and price contracts.",
+    "Never ingest fund NAV as EGX equity OHLCV or as an executable exchange price.",
+    "Do not calculate fund total returns without distribution, reinvestment, fees, valuation timestamp and unit-class reconciliation.",
+    "Do not infer fund holdings, flows, duration, credit exposure or liquidity from NAV alone.",
+    "Do not store or expose personal unit-holder identifiers; they are confidential regulatory data.",
+    "Do not claim historical completeness from a current price page or regulatory daily-reporting obligation.",
+    "No production signal, trade execution, paid data or automated source ingestion is authorized by this audit."
+  ],
+  "sources": [
+    {
+      "id": "fra_fund_register",
+      "url": "https://fra.gov.eg/%D8%B5%D9%86%D8%A7%D8%AF%D9%8A%D9%82-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1/",
+      "authority": "FRA",
+      "evidence": "Official register pages 1 and 2 include money-market and fixed-income/debt-instrument fund entries, selected approval numbers and prospectus links.",
+      "limitations": [
+        "Last modified 2025-09-28",
+        "Not a NAV history endpoint"
+      ]
+    },
+    {
+      "id": "fra_resolution_236_2025_announcement",
+      "url": "https://fra.gov.eg/en/fra_news/%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%AA%D9%8F%D9%84%D8%B2%D9%85-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5/",
+      "authority": "FRA",
+      "published": "2025-11-11",
+      "evidence": "Resolution 236/2025 announcement specifies electronic linkage and daily NAV per unit, total fund NAV, outstanding units and distribution statements.",
+      "limitations": [
+        "Obligation does not establish public historical availability",
+        "Personal unit-holder data is confidential"
+      ]
+    },
+    {
+      "id": "fra_q1_2026_fund_report",
+      "url": "https://fra.gov.eg/en/fra_news/%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%AA%D8%B5%D8%AF%D8%B1-%D8%A3%D9%88%D9%84-%D8%AA%D9%82%D8%B1%D9%8A%D8%B1-%D9%84%D8%A3%D8%AF%D8%A7%D8%A1/",
+      "authority": "FRA",
+      "published": "2026-05-12",
+      "evidence": "Q1 2026 aggregate statistics report 187 funds, total NAV EGP 410.6bn and money-market NAV EGP 276.5bn.",
+      "limitations": [
+        "Aggregate quarterly figures only"
+      ]
+    },
+    {
+      "id": "pfi_public_nav",
+      "url": "https://pfi-am.com.eg/funds/",
+      "authority": "Fund manager public page",
+      "observedDate": "2026-12-27",
+      "evidence": "Selected money-market fund NAV-per-certificate snapshots and financial-statement/disclosure links.",
+      "limitations": [
+        "Selected manager only",
+        "No full historical census verified"
+      ]
+    },
+    {
+      "id": "efg_public_fund_prices",
+      "url": "https://efgfinance.com/en/our-services/mutual-funds",
+      "authority": "Fund manager public page",
+      "observedDate": "2026-12-26",
+      "evidence": "Selected money-market and fixed-income fund unit prices and returns with as-of dates.",
+      "limitations": [
+        "Selected manager only",
+        "No full historical census verified"
+      ]
+    },
+    {
+      "id": "ci_capital_public_fund_prices",
+      "url": "https://www.cicapital.com/fundprice/",
+      "authority": "Fund manager public page",
+      "observedDate": "2026-12-26",
+      "evidence": "Selected fund type/name/price table.",
+      "limitations": [
+        "Selected manager only",
+        "No historical series verified"
+      ]
+    },
+    {
+      "id": "iinvest",
+      "url": "https://iinvest.org.eg/",
+      "authority": "FRA investor platform",
+      "evidence": "FRA announced intended real-time public fund-price access through I Invest after electronic linkage.",
+      "limitations": [
+        "Automated public access and historical export not verified in this audit"
+      ]
+    }
+  ]
+}
