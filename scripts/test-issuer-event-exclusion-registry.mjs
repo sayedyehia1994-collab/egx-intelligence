@@ -67,6 +67,13 @@ assert.equal(dgtzProceedings.from, "2026-12-09");
 assert.equal(dgtzProceedings.to, "2026-12-27");
 assert.equal(dgtzProceedings.classification, "inactive_market_mandatory_delisting_process");
 assert.equal(dgtzProceedings.primarySourceVerified, true);
+const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
+assert.ok(ciraPriceBasis);
+assert.equal(ciraPriceBasis.ticker, "CIRA");
+assert.equal(ciraPriceBasis.from, "2026-12-22");
+assert.equal(ciraPriceBasis.to, "2026-12-22");
+assert.equal(ciraPriceBasis.classification, "unverified_corporate_action_price_discontinuity");
+assert.equal(ciraPriceBasis.primarySourceVerified, true);
 
 const eventWindows = events.filter(event => /-study-window$/.test(event.id));
 assert.ok(eventWindows.length >= expectedWindows.length);
