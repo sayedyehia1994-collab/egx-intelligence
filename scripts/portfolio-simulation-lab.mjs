@@ -58,6 +58,8 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   const core20MaxGapDays=finite(core20?.maxInterbarGapDays)?core20.maxInterbarGapDays:null;
   const flags=[];
   if(!finite(core20SpanDays)||!finite(core20MaxGapDays))flags.push("feature_lookback_quality_missing");
+  if(finite(core20SpanDays)&&core20SpanDays>45)flags.push("core20_lookback_span_over_45d");
+  if(finite(core20MaxGapDays)&&core20MaxGapDays>10)flags.push("core20_lookback_gap_over_10d");
   if(spanDays>maxHoldingCalendarDays)flags.push("holding_period_calendar_gap");
   if(maxGapDays>maxInterbarGapDays)flags.push("interbar_calendar_gap");
   if(maxAbsoluteDailyCloseMovePctObserved>=maxAbsoluteDailyCloseMovePct)flags.push("extreme_close_to_close_move");
@@ -69,6 +71,8 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
  const samples=audited.filter(s=>s.dataQuality.flags.length).sort((a,b)=>b.dataQuality.spanDays-a.dataQuality.spanDays).slice(0,30)
   .map(s=>({ticker:s.ticker,signalDate:s.signalDate,entryDate:s.entryDate,exitDate:s.exitDate,
    spanDays:s.dataQuality.spanDays,maxGapDays:s.dataQuality.maxGapDays,
+   core20LookbackCalendarSpanDays:s.dataQuality.core20LookbackCalendarSpanDays,
+   core20LookbackMaxInterbarGapDays:s.dataQuality.core20LookbackMaxInterbarGapDays,
    maxAbsoluteDailyCloseMovePct:s.dataQuality.maxAbsoluteDailyCloseMovePct,
    maxIntradayRangePct:s.dataQuality.maxIntradayRangePct,invalidOpenProxyBars:s.dataQuality.invalidOpenProxyBars,flags:s.dataQuality.flags}));
  const stale=audited.filter(s=>s.dataQuality.flags.includes("holding_period_calendar_gap")||s.dataQuality.flags.includes("interbar_calendar_gap")||s.dataQuality.flags.includes("invalid_open_proxy"));
@@ -79,7 +83,8 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   for(const s of items){
    const key=s.ticker;
    const row=out[key]||{signals:0,holdingPeriodCalendarGap:0,interbarCalendarGap:0,
-    extremeCloseToCloseMove:0,extremeIntradayRange:0,invalidOpenProxySignals:0,missingFeatureLookbackQuality:0,maxInvalidOpenProxyBars:0,maxSpanDays:0,maxGapDays:0,
+    extremeCloseToCloseMove:0,extremeIntradayRange:0,invalidOpenProxySignals:0,missingFeatureLookbackQuality:0,
+    core20LookbackSpanOver45Days:0,core20LookbackGapOver10Days:0,maxInvalidOpenProxyBars:0,maxSpanDays:0,maxGapDays:0,
     maxAbsoluteDailyCloseMovePct:0,maxIntradayRangePct:0};
    row.signals++;
    for(const flag of s.dataQuality.flags){
@@ -89,6 +94,8 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
     if(flag==="extreme_intraday_range")row.extremeIntradayRange++;
     if(flag==="invalid_open_proxy")row.invalidOpenProxySignals++;
     if(flag==="feature_lookback_quality_missing")row.missingFeatureLookbackQuality++;
+    if(flag==="core20_lookback_span_over_45d")row.core20LookbackSpanOver45Days++;
+    if(flag==="core20_lookback_gap_over_10d")row.core20LookbackGapOver10Days++;
    }
    row.maxInvalidOpenProxyBars=Math.max(row.maxInvalidOpenProxyBars,s.dataQuality.invalidOpenProxyBars||0);
    row.maxSpanDays=Math.max(row.maxSpanDays,s.dataQuality.spanDays);
@@ -118,6 +125,11 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   return {gate,freshSignals:fresh.length,excludedSignals:audited.length-fresh.length,
    retentionPct:audited.length?round(100*fresh.length/audited.length,2):null};
  });
+ const topStaleCore20Lookbacks=[...audited].filter(s=>s.dataQuality.core20LookbackCalendarSpanDays!==null&&s.dataQuality.core20LookbackMaxInterbarGapDays!==null)
+  .sort((a,b)=>b.dataQuality.core20LookbackCalendarSpanDays-a.dataQuality.core20LookbackCalendarSpanDays||
+   b.dataQuality.core20LookbackMaxInterbarGapDays-a.dataQuality.core20LookbackMaxInterbarGapDays).slice(0,25)
+  .map(s=>({ticker:s.ticker,signalDate:s.signalDate,core20LookbackCalendarSpanDays:s.dataQuality.core20LookbackCalendarSpanDays,
+   core20LookbackMaxInterbarGapDays:s.dataQuality.core20LookbackMaxInterbarGapDays}));
  const diagnosticBreakdown={
   flaggedSignalsByTicker:summarize(flagged),
   flaggedSignalsBySignalYear:Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,signals])=>({year,signals})),
@@ -127,12 +139,14 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   topLongestHoldingPeriods:top("spanDays"),
   topLargestInterbarGaps:top("maxGapDays"),
   topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
-  topLargestIntradayRanges:top("maxIntradayRangePct")
+  topLargestIntradayRanges:top("maxIntradayRangePct"),
+  topStaleCore20Lookbacks
  };
  return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct,core20LookbackGates:CORE20_FRESHNESS_GATES,requireFinitePositivePreviousCloseProxy:true},
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
-   invalidOpenProxySignals:count("invalid_open_proxy"),missingFeatureLookbackQuality:count("feature_lookback_quality_missing"),anyFlag:flagged.length},
+   invalidOpenProxySignals:count("invalid_open_proxy"),missingFeatureLookbackQuality:count("feature_lookback_quality_missing"),
+   core20LookbackSpanOver45Days:count("core20_lookback_span_over_45d"),core20LookbackGapOver10Days:count("core20_lookback_gap_over_10d"),anyFlag:flagged.length},
   lookbackFreshness,
   variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
    excludeStale:audited.filter(s=>!stale.includes(s)),
