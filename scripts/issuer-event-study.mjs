@@ -24,6 +24,7 @@ const validDate = value => {
 };
 
 const EVENT_DATE_FIELDS = {
+  cash_dividend: ["exDividendDate", "priceAdjustmentDate"],
   stock_dividend: ["exDividendDate", "priceAdjustmentDate"],
   right_issue: ["exRightDate"],
   stock_split: ["splitEffectiveDate"],
@@ -234,7 +235,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
     evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded",
     primarySourceVerified: event?.primarySourceVerified ?? null,
-    eventTerms: event?.eventTerms || null
+    eventTerms: event?.eventTerms || event?.terms || null
   };
   if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
   if (!resolved.date) return { ...base, status: "unavailable", reason: "no_explicit_event_date_no_reported_date_fallback" };
