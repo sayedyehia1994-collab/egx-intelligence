@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const path = new URL("../data/reference/research-exclusion-events.json", import.meta.url);
+const register = JSON.parse(await readFile(path, "utf8"));
+const events = register.events || [];
+const byId = new Map(events.map(event => [event.id, event]));
+assert.equal(byId.size, events.length, "exclusion event IDs must be unique");
+
+const expectedWindows = [
+  "EGX-2026-11-WKOL-stock-dividend-study-window",
+  "EGX-2026-11-CANA-stock-dividend-study-window",
+  "EGX-2026-11-MISRLIFE-stock-split-study-window",
+  "EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase-study-window",
+  "RAYA-GPX-acquisition-announcement-2026-11-29-study-window",
+  "EFIH-Tamweely-acquisition-share-issuance-2026-12-14-study-window",
+  "DGTZ-mandatory-delisting-proceedings-notice-2026-12-09-study-window",
+  "MLIC-ipo-trading-debut-2026-12-03-study-window",
+  "BONY-employee-incentive-capital-increase-2026-12-08-study-window",
+  "BQDC-ipo-trading-debut-2026-11-02-study-window"
+];
+for (const id of expectedWindows) {
+  const event = byId.get(id);
+  assert.ok(event, `missing issuer/corporate-action event window: ${id}`);
+  assert.ok(event.ticker);
+  assert.match(event.from, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(event.to, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(event.eventDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(event.from <= event.eventDate && event.eventDate <= event.to);
+  assert.ok(event.eventId);
+  assert.ok(event.eventType);
+  assert.notEqual(event.classification, "reported_final_delisting",
+    "event-study windows must remain soft sensitivities, not hard delisting exclusions");
+}
+const dgtzRegime = byId.get("DGTZ-inactive-market-mandatory-delisting-regime-2026");
+assert.ok(dgtzRegime);
+assert.equal(dgtzRegime.ticker, "DGTZ");
+assert.equal(dgtzRegime.from, "2026-12-09");
+assert.equal(dgtzRegime.to, "2026-12-27");
+assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
+
+const eventWindows = events.filter(event => /_study_window$/.test(event.id));
+assert.ok(eventWindows.length >= expectedWindows.length);
+assert.ok(events.some(event => event.ticker === "RAYA" && event.eventType === "acquisition_announcement"));
+assert.ok(events.some(event => event.ticker === "EFIH" && event.eventType === "acquisition_share_issuance"));
+assert.ok(events.some(event => event.ticker === "BONY" && event.eventType === "employee_incentive_share_issuance"));
+assert.ok(events.some(event => event.ticker === "DGTZ" && event.classification === "inactive_market_mandatory_delisting_process"));
+
+console.log("Issuer event exclusion registry contract PASS.");
