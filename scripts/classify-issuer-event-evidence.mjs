@@ -4,12 +4,30 @@ import { readFile, writeFile } from "node:fs/promises";
 const REPUBLISHED = /republished|market_news_service|market_data_provider|machine_translation|attachment_referenced_not_directly_verified/i;
 const PRIMARY_CANDIDATE = /official|issuer|parent_company|government/i;
 const isValidTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const APPROVED_SOURCE_HOSTS = {
+  egx_official: ["beta.egx.com.eg", "egx.com.eg"],
+  fra_official: ["fra.gov.eg"],
+  mcdr_official: ["mcdr.com.eg"]
+};
+const APPROVED_SOURCE_IDS = new Set([...Object.keys(APPROVED_SOURCE_HOSTS), "issuer_ir"]);
+const isApprovedSourceReference = evidence => {
+  if (!APPROVED_SOURCE_IDS.has(evidence?.sourceId) || typeof evidence?.sourceUrl !== "string") return false;
+  try {
+    const url = new URL(evidence.sourceUrl);
+    if (url.protocol !== "https:") return false;
+    const hosts = APPROVED_SOURCE_HOSTS[evidence.sourceId];
+    if (hosts && !hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) return false;
+    if (evidence.sourceId === "issuer_ir" &&
+        url.hostname.split(".").some(label => ["arabfinance", "mubasher", "ent", "foudalens"].includes(label.toLowerCase()))) return false;
+    return true;
+  } catch { return false; }
+};
 const hasByteVerifiedEvidence = event => {
   const evidence = event?.sourceVerification;
   return event?.primarySourceVerified !== false && evidence && evidence.algorithm === "sha256" &&
     typeof evidence.sha256 === "string" && /^[a-f0-9]{64}$/i.test(evidence.sha256) &&
     Number.isInteger(evidence.byteLength) && evidence.byteLength > 0 &&
-    typeof evidence.sourceId === "string" &&
+    isApprovedSourceReference(evidence) &&
     evidence.sourceUrl === (event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl) &&
     isValidTimestamp(evidence.publicationAt) && isValidTimestamp(evidence.retrievedAt) &&
     Date.parse(evidence.retrievedAt) >= Date.parse(evidence.publicationAt);
