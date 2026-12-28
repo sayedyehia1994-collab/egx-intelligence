@@ -30,8 +30,8 @@
 - PFI Asset Management fund prices: https://pfi-am.com.eg/funds/
 - EFG Finance mutual funds: https://efgfinance.com/en/our-services/mutual-funds
 - CI Capital fund prices: https://www.cicapital.com/fundprice/
-- I Invest: https://iinvest.org.eg/\n- CBE EGP T-Bills Secondary Market: https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/EGPTBills.aspx\n- CBE EGP T-Bills Secondary Market Historical Data: https://www.cbe.org.eg/en/economic-research/statistics/egp-t-bills-secondary-market/historical-data
+- I Invest: https://iinvest.org.eg/\n- CBE EGP T-Bills Secondary Market: https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/EGPTBills.aspx\n- CBE EGP T-Bills primary auction results: https://www.cbe.org.eg/en/auctions/egp-t-bills?lang=en\n- CBE EGP T-Bills auction historical query: https://www.cbe.org.eg/en/auctions/egp-t-bills/historical-data\n- CBE fixed-coupon T-Bonds historical query: https://www.cbe.org.eg/en/auctions/egp-t-bonds-fixed-coupon/historical-data\n- CBE EGP T-Bills Secondary Market Historical Data: https://www.cbe.org.eg/en/economic-research/statistics/egp-t-bills-secondary-market/historical-data
 
 ## Coverage interpretation
 
-This is **partial source coverage only**. Sovereign T-bill secondary-market aggregate yields and turnover are now observed from an official daily page, but the historical query is not yet validated and no individual-security price/trade series is established. The broader coverage family also includes listed debt securities, GDRs and carbon instruments. No production signals or trading decisions may be based on these source-discovery findings.
+This is **partial source coverage only**. Sovereign T-bill secondary-market aggregates and primary auction results are now observed from official CBE pages. The historical query pages are discovered but not validated for automated retrieval; no individual-security secondary-market price/trade series is established. The broader coverage family also includes listed debt securities, GDRs and carbon instruments. No production signals or trading decisions may be based on these source-discovery findings.
