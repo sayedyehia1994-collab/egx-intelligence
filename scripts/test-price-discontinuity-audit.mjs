@@ -22,7 +22,7 @@ assert.equal(report.policy.corporateActionBasisVerified,false);
 
 const reconciled=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null},{},{
  events:[{
-  id:"JUMP-2026-event",type:"capital_increase_unclassified",instrument:{ticker:"JUMP"},
+  id:"JUMP-2026-event",type:"capital_increase_unclassified",instrument:{ticker:"JUMP",mappingStatus:"verified"},
   terms:{splitEffectiveDate:dates[11]},adjustmentStatus:"price_basis_reconciled_research_only_volume_methodology_pending",
   primaryEvidenceUrl:"official-test-source",vendorParityDiagnostic:{status:"strong_historical_price_basis_match_research_only"}
  }]
@@ -32,4 +32,8 @@ assert.equal(linked.corporateActionStatus,"registered_event_price_basis_reconcil
 assert.equal(linked.corporateActionEvidence.eventId,"JUMP-2026-event");
 assert.equal(linked.disposition,"quarantine_from_validated_performance_until_volume_and_vendor_methodology_review");
 assert.equal(reconciled.policy.automaticPriceAdjustment,false);
+const unverifiedMapping=buildPriceDiscontinuityAudit(index,{CLEAN:clean,JUMP:jump,GAP:gap,INVALID:invalid,MISSING:null},{},{events:[{id:"unverified-map",type:"capital_increase_unclassified",instrument:{ticker:"JUMP",mappingStatus:"unverified"},terms:{splitEffectiveDate:dates[11]},primaryEvidenceUrl:"unverified-source"}]});
+const unlinked=unverifiedMapping.events.find(e=>e.ticker==="JUMP"&&e.date===dates[11]);
+assert.equal(unlinked.corporateActionStatus,"unverified");
+assert.equal(unlinked.corporateActionEvidence,null);
 console.log("Price discontinuity audit PASS: full transition ledger, gap/jump flags and no automatic corporate-action adjustment.");
