@@ -12,6 +12,19 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
         robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
+reports.factorInteractions = {
+  status: "exploratory_factor_interaction_diagnostics_not_validated",
+  validationResearchRanking: [{ rank: 1, factors: ["volumeAcceleration5v20", "volatility20Pct"], validationSpreadPct: 0.771 }],
+  pairs: [{
+    factors: ["volumeAcceleration5v20", "volatility20Pct"], validationEligible: true,
+    validationSpreadForResearchOnly: 0.771,
+    validation: { highHigh: { n: 7103, avgReturnPct: 1.5073, positiveRatePct: 48.13, hit3RatePct: 33.11 },
+      lowLow: { n: 9709, avgReturnPct: 0.7363, positiveRatePct: 35.16, hit3RatePct: 19.56 } },
+    previouslyViewedHoldoutDiagnostic: { highHigh: { n: 6000, avgReturnPct: 0.8, positiveRatePct: 44, hit3RatePct: 28 },
+      lowLow: { n: 7000, avgReturnPct: 1.0, positiveRatePct: 46, hit3RatePct: 29 }, highHighMinusLowLowAvgPct: -0.2 }
+  }],
+  freshnessSensitivity: [{ gate: { id: "strict_35d_7d_gap" }, sampleCounts: { training: 100, validation: 50 } }]
+};
 reports.technicalEngineAudit = {
   status: "research_only_not_production_approved",
   source: { corporateActionBasisVerified: false, rightsVerified: false },
@@ -95,8 +108,8 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 17);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 17);
+assert.equal(REQUIRED_ARTIFACTS.length, 18);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 18);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
@@ -112,8 +125,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 17);
-assert.equal(complete.coverage.loadedArtifacts, 17);
+assert.equal(complete.coverage.requiredArtifacts, 18);
+assert.equal(complete.coverage.loadedArtifacts, 18);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -143,6 +156,10 @@ assert.equal(capitalBasis.events[0].status, "secondary_source_context_only_not_p
 assert.equal(capitalBasis.events[0].adjustmentReady, false);
 assert.equal(capitalBasis.policy.automaticAdjustmentEnabled, false);
 assert.equal(complete.artifacts.find(x => x.id === "issuerEventStudy").audit.quarantinedEvents, 19);
+const interactions = complete.artifacts.find(x => x.id === "factorInteractions");
+assert.equal(interactions.validationResearchRanking[0].validationSpreadPct, 0.771);
+assert.equal(interactions.pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
+assert.equal(interactions.freshnessSensitivity[0].gate.id, "strict_35d_7d_gap");
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
@@ -172,7 +189,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 16);
+assert.equal(incomplete.coverage.missingArtifacts.length, 17);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
