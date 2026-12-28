@@ -15,6 +15,29 @@ function validateEnvelope(json, requested) {
   if(json.pagination.next_cursor!==null && typeof json.pagination.next_cursor!=="string") throw new Error("invalid pagination cursor");
   return json;
 }
+async function readResponseTextBounded(response,limitBytes) {
+  const declaredLength=Number(response.headers?.get?.("content-length"));
+  if(Number.isFinite(declaredLength)&&declaredLength>limitBytes) throw new Error("DataCedar response exceeds the 5 MiB per-page safety limit");
+  if(response.body&&typeof response.body.getReader==="function"){
+    const reader=response.body.getReader(),chunks=[];let total=0;
+    try {
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        total+=value.byteLength;
+        if(total>limitBytes){await reader.cancel();throw new Error("DataCedar response exceeds the 5 MiB per-page safety limit");}
+        chunks.push(value);
+      }
+    } finally { reader.releaseLock?.(); }
+    const bytes=new Uint8Array(total);let offset=0;
+    for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+    try{return new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    catch{throw new Error("DataCedar response is not valid UTF-8");}
+  }
+  const raw=await response.text();
+  if(typeof raw!=="string"||Buffer.byteLength(raw,"utf8")>limitBytes) throw new Error("DataCedar response exceeds the 5 MiB per-page safety limit");
+  return raw;
+}
 function validateBars(rows,sid,{start,end,timezone,lastTimestamp}) {
   let formatter;
   try { formatter=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}); }
