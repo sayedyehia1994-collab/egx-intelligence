@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveFirstAffectedSession } from "./resolve-first-affected-session.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -231,6 +232,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     adjustmentStatus: event?.adjustmentStatus || null,
     referencePrice: event?.referencePrice || null,
     announcementTiming: event?.announcementTiming || "unknown",
+    announcementReactionSession: resolveFirstAffectedSession(event?.announcementDate, event?.announcementTiming || "unknown", index?.dates || []),
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
     tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
     evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded",
@@ -354,7 +356,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       windows: [-20, -5, -1, 0, 1, 5, 20],
       returnDefinition: "For offsets -20/-5, cumulative close-to-close return from that offset session to event-session -1; offset -1 is the zero baseline; offsets 0/+1/+5/+20 run from event-session -1 to the exact offset session. No forward-fill or nearest-session substitution.",
       marketAdjustment: "Ticker close-to-close return minus EGX30 price-index close-to-close return.",
-      timing: "Unknown announcement timing is preserved; event-session response must not be interpreted as a post-announcement reaction when timing is unknown.",
+      timing: "Announcement reaction session is resolved separately from the effective/ex-date study session using the supplied exchange calendar. Before-open/during-session announcements map to the same session when it exists; after-close and unknown timing map to the next listed session. Unknown timing is low-confidence and never supports intraday attribution.",
       confounders: "Any same-ticker research-exclusion window or registered issuer-event +/-20-session window overlapping the current event window quarantines the event from clean descriptive aggregation.",
       inference: "No p-values, confidence intervals, event-category rankings or predictive claims are generated; current register is too small and selectively curated.",
       ipoReferencePrice: "If no pre-event ticker close exists, a verified IPO/block-trade reference price may be compared with debut close; this is not market-adjusted and is kept separate from close-to-close event aggregates.",
