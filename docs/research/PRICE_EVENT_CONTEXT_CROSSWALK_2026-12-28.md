@@ -49,6 +49,16 @@ Evidence:
 - PACH final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/4215774/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market-/
 - WATP final-delisting notice reproduced by Mubasher: https://www.mubasher.info/news/eg/now/announcements/1277216/
 
+## FTNS: proposed rights issue later rejected
+
+The priority list also surfaced a 109.56% FTNS transition on 2025-08-31. The board's 2025-08-03 proposal, reported on 2025-08-04, sought to increase paid capital from EGP 82.15 million to EGP 232.15 million through a cash rights issue of approximately 1.82 new shares per existing share. The FRA later rejected publication of the capital-increase disclosure report on 2025-10-15; the EGX then moved FTNS to the inactive market effective 2025-10-16.
+
+The 2025-08-31 move is therefore linked only to the proposal window as event context. The proposed increase was not treated as executed, no share-issuance factor is inferred, and no automatic adjustment is enabled.
+
+Evidence:
+- Proposed rights issue reported by Arab Finance: https://www.arabfinance.com/en/news/newdetails/27093
+- FRA rejection and inactive-market transfer reproduced by Mubasher: https://old.mubasher.info/news/4509515/
+
 This crosswalk never upgrades the source ledger's corporate-action status or disposition.
 - No price adjustment, performance admission, BUY/SELL signal, or production eligibility is authorized.
 - Unmatched transitions remain quarantined until primary-source and vendor-methodology reconciliation.
