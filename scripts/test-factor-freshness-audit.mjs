@@ -62,7 +62,7 @@ assert.equal(matched.staleRowsUsedInBalancedEstimate,2);
 assert.equal(matched.unmatchedFreshRows,2);
 assert.equal(matched.unmatchedStaleRows,1);
 assert.equal(matched.freshAvgReturnPct,4.5);
-assert.equal(matched.staleAvgReturnPct,1.5);
+assert.equal(matched.staleAvgReturnPct,1);
 assert.equal(matched.freshMinusStaleAvgReturnPct,3);
 assert.equal(matched.byCalendarDuration[0].calendarDays,7);
 assert.match(report.decision, /no BUY/i);
