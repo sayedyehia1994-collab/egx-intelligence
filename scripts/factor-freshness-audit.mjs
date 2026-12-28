@@ -58,10 +58,10 @@ export function compareMatchedCalendarDuration(rows, feature, bucketForRow) {
   for (const row of rows) {
     const state = classifyLookbackFreshness(row, feature);
     if (state === "unknown") continue;
-    if (state === "fresh") freshEligible++; else staleEligible++;
     const durationDays = (Date.parse(`${row.exitDate}T00:00:00Z`) - Date.parse(`${row.entryDate}T00:00:00Z`)) / 86400000;
     const quintile = bucketForRow(row);
     if (!finite(durationDays) || durationDays < 0 || !Number.isInteger(durationDays) || !Number.isInteger(quintile) || quintile < 0 || !row.ticker) continue;
+    if (state === "fresh") freshEligible++; else staleEligible++;
     const key = JSON.stringify([row.ticker, durationDays, quintile]);
     if (!cells.has(key)) cells.set(key, { ticker: row.ticker, durationDays, fresh: [], stale: [] });
     cells.get(key)[state].push(row.forwardReturnPct);
