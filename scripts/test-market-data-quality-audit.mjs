@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { buildMarketDataQuality } from "./build-market-data-quality.mjs";
 
 const dates=Array.from({length:40},(_,i)=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10));
-const clean={i:[34,35,36,37,38,39],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
-const stale={i:[10,11,12,13,14,15],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
-const jump={i:[34,35,36,37,38,39],h:[101,102,103,104,130,132],l:[99,100,101,102,120,125],c:[100,101,102,103,125,130],v:[1000,1100,1200,1300,1400,1500]};
-const gap={i:[34,35,36,37,38,39],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const clean={i:[34,35,36,37,38,39],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const stale={i:[10,11,12,13,14,15],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const jump={i:[34,35,36,37,38,39],o:[100,101,102,103,125,130],h:[101,102,103,104,130,132],l:[99,100,101,102,120,125],c:[100,101,102,103,125,130],v:[1000,1100,1200,1300,1400,1500]};
+const gap={i:[34,35,36,37,38,39],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
 gap.i=[10,11,12,20,30,39];
 const historicalCloses=[100,130,...Array.from({length:20},(_,i)=>130+i)];
-const historical={i:Array.from({length:22},(_,i)=>i+18),h:historicalCloses.map(x=>x+1),l:historicalCloses.map(x=>x-1),c:historicalCloses,v:Array(22).fill(1000)};
-const invalid={i:[34,35],h:[101,99],l:[99,100],c:[100,100],v:[1000,1000]};
-const nullOhlc={i:[34,35],h:[101,null],l:[99,null],c:[100,100],v:[1000,1000]};
-const extraIndex={i:[34,35,36,37,38,39,40],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
-const shortClose={i:[34,35,36,37,38,39],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104],v:[1000,1100,1200,1300,1400,1500]};
+const historical={i:Array.from({length:22},(_,i)=>i+18),o:historicalCloses,h:historicalCloses.map(x=>x+1),l:historicalCloses.map(x=>x-1),c:historicalCloses,v:Array(22).fill(1000)};
+const invalid={i:[34,35],o:[100,101],h:[101,99],l:[99,100],c:[100,100],v:[1000,1000]};
+const nullOhlc={i:[34,35],o:[100,100],h:[101,null],l:[99,null],c:[100,100],v:[1000,1000]};
+const extraIndex={i:[34,35,36,37,38,39,40],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104,105],v:[1000,1100,1200,1300,1400,1500]};
+const shortClose={i:[34,35,36,37,38,39],o:[100,101,102,103,104,105],h:[101,102,103,104,105,106],l:[99,100,101,102,103,104],c:[100,101,102,103,104],v:[1000,1100,1200,1300,1400,1500]};
 const report=buildMarketDataQuality({asof:dates.at(-1),dates,tickers:["CLEAN","HISTORICAL","STALE","JUMP","GAP","INVALID","NULL_OHLC","EXTRA_INDEX","SHORT_CLOSE","MISSING"]},{
  CLEAN:clean,HISTORICAL:historical,STALE:stale,JUMP:jump,GAP:gap,INVALID:invalid,NULL_OHLC:nullOhlc,EXTRA_INDEX:extraIndex,SHORT_CLOSE:shortClose,MISSING:null
 });
@@ -34,9 +34,10 @@ assert.equal(report.tickers.GAP.technicalStatus,"blocked");
 assert.ok(report.tickers.GAP.maxGapSessionsRecent>5);
 assert.equal(report.tickers.INVALID.technicalStatus,"blocked");
 assert.equal(report.tickers.INVALID.invalidBars,1);
-assert.deepEqual(report.tickers.INVALID.invalidBarSamples[0].reasons,["high_below_low","high_below_close"]);
+assert.deepEqual(report.tickers.INVALID.invalidBarSamples[0].reasons,["high_below_low","high_below_open","high_below_close","low_above_open"]);
 assert.equal(report.tickers.INVALID.invalidBarSamples[0].date,dates[35]);
 assert.equal(report.tickers.NULL_OHLC.technicalStatus,"blocked");
+assert.equal(report.tickers.NULL_OHLC.invalidBarSamples[0].values.open,100);
 assert.equal(report.tickers.NULL_OHLC.invalidBarSamples[0].values.high,null);
 assert.ok(report.tickers.NULL_OHLC.invalidBarSamples[0].reasons.includes("high_not_finite"));
 assert.ok(report.tickers.NULL_OHLC.invalidBarSamples[0].reasons.includes("low_not_finite"));
