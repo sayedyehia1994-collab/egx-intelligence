@@ -14,6 +14,13 @@ const master = { instruments: [
 const directory = {
   source_url: "https://beta.egx.com.eg/en/listed/stocks",
   retrieved_at: "2026-12-26T10:00:00+02:00",
+  pagination: {
+    total_pages: 1,
+    captured_pages: [1],
+    rows_per_page: 20,
+    page_row_counts: [5],
+    reported_total: 5
+  },
   securities: [
     { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers" },
     { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer" },
@@ -24,12 +31,23 @@ const directory = {
 };
 const report = reconcileTickerMaster(master, directory);
 assert.equal(report.records.find(x => x.source_ticker === "ABUK").status, "verified_exact_reuters_and_isin");
+assert.equal(report.records.find(x => x.source_ticker === "ABUK").security_classification, "unclassified_official_listed_security");
 assert.equal(report.records.find(x => x.source_ticker === "OLDX").status, "not_in_current_official_directory");
 assert.equal(report.records.find(x => x.source_ticker === "MISS").status, "exact_code_missing_valid_isin");
 assert.equal(report.records.find(x => x.source_ticker === "DUPL").status, "ambiguous_duplicate_official_code");
 assert.deepEqual(report.unlinked_official_reuters_codes, ["OTHER.CA"]);
 assert.equal(report.counts.verified_exact_reuters_and_isin, 1);
+assert.equal(report.source.total_pages, 1);
+assert.deepEqual(report.source.captured_pages, [1]);
 
-assert.throws(() => reconcileTickerMaster(master, { securities: [] }), /source_url and retrieved_at/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, source_url: "https://example.com/listed/stocks" }), /official_egx_listed/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, source_url: "http://beta.egx.com.eg/en/listed/stocks" }), /official_egx_listed/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-02-31T10:00:00+02:00" }), /timezone_aware/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { ...directory.pagination, total_pages: 2 } }), /all_official_directory_pages/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { ...directory.pagination, reported_total: 6 } }), /reported_total/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, pagination: { ...directory.pagination, page_row_counts: [4] } }), /page_row_counts/);
+assert.throws(() => reconcileTickerMaster(master, { securities: [] }), /securities_required/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [{ isin: "EGS38191C010" }] }), /requires_reuters_code/);
+
 assert.throws(() => reconcileTickerMaster({ instruments: [{ source_ticker: "ABUK" }, { source_ticker: "ABUK.CA" }] }, directory), /Duplicate source ticker after normalization/);
-console.log("Ticker identity reconciliation contract PASS: exact-code only; ambiguous and unmatched identities stay blocked.");
+console.log("Ticker identity reconciliation contract PASS: official HTTPS source, timezone-aware capture, complete pagination and exact-code matching are mandatory; security class remains unclassified.");
