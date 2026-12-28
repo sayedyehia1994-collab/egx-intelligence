@@ -165,10 +165,11 @@
     {
       "id": "short-selling",
       "domain": "Short selling and securities lending",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
         "pre/post 17-Dec-2026 eligible cohort",
-        "versioned 80-name eligibility and borrow data"
+        "versioned 80-name eligibility and borrow data",
+        "initial official 80-instrument eligible universe and launch limits contract"
       ],
       "primarySources": [
         "FRA",
