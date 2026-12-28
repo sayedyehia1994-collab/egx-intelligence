@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0.0",
+  "policy_version": "2026-12-29",
+  "policy": "free_sources_first",
+  "default_access_mode": "manual_public_web_or_document_download",
+  "production_admission_requires": [
+    "verified_source_identity",
+    "documented_access_method",
+    "freshness_and_coverage_test",
+    "source_terms_review",
+    "explicit_storage_and_display_rights",
+    "canonical_instrument_mapping",
+    "provenance_and_replay"
+  ],
+  "sources": [
+    {
+      "id": "egx_official",
+      "name": "Egyptian Exchange",
+      "class": "official_primary",
+      "domains": [
+        "beta.egx.com.eg",
+        "egx.com.eg"
+      ],
+      "free_access": "public_web_pages_and_published_documents",
+      "coverage": [
+        "market_summary",
+        "indices",
+        "listed_instruments",
+        "disclosures",
+        "listing_decisions",
+        "market_notices",
+        "published_reports"
+      ],
+      "access": "public_website_review_and_document_download; no public production API assumed",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "official_event_evidence_candidate; price_batch_requires_capture_and_completeness_validation",
+      "url": "https://beta.egx.com.eg/ar"
+    },
+    {
+      "id": "fra_official",
+      "name": "Financial Regulatory Authority",
+      "class": "official_regulatory",
+      "domains": [
+        "fra.gov.eg"
+      ],
+      "free_access": "public_website_and_published_documents",
+      "coverage": [
+        "capital_increase_approvals",
+        "subscription_documents",
+        "offering_documents",
+        "regulatory_decisions"
+      ],
+      "access": "public_website_review_and_document_download; no public production API assumed",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "regulatory_milestone_evidence_only; does_not_prove_subscription_completion",
+      "url": "https://fra.gov.eg/"
+    },
+    {
+      "id": "mcdr_official",
+      "name": "Misr for Central Clearing, Depository and Registry",
+      "class": "official_market_infrastructure",
+      "domains": [
+        "mcdr.com.eg"
+      ],
+      "free_access": "public_website_and_published_documents",
+      "coverage": [
+        "corporate_action_procedures",
+        "cash_distributions",
+        "rights_and_capital_events",
+        "execution_and_record_dates_where_published"
+      ],
+      "access": "public_website_review_and_document_download; no public production API assumed",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "corporate_action_confirmation_candidate; verify_event_specific_primary_document",
+      "url": "https://www.mcdr.com.eg/"
+    },
+    {
+      "id": "issuer_ir",
+      "name": "Issuer investor-relations websites",
+      "class": "official_issuer_primary",
+      "domains": [],
+      "free_access": "public_company_announcements_and_reports",
+      "coverage": [
+        "issuer_disclosures",
+        "financial_statements",
+        "board_and_assembly_resolutions",
+        "capital_actions",
+        "investor_presentations"
+      ],
+      "access": "per_issuer_public_website_and_document_download",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "issuer_primary_evidence_after_identity_and_publication_time_verification",
+      "url": null
+    },
+    {
+      "id": "egx0_eod",
+      "name": "EGX0 public EOD data and CSV downloads",
+      "class": "independent_secondary_market_data",
+      "domains": [
+        "egx0.com",
+        "www.egx0.com"
+      ],
+      "free_access": "public_read_and_csv_download; site_states_personal_use_limit_of_100_downloads_per_hour",
+      "coverage": [
+        "end_of_day_ohlcv",
+        "market_summary",
+        "indices",
+        "dividend_calendar",
+        "sector_snapshots"
+      ],
+      "access": "public_pages_and_csv_downloads",
+      "automation_status": "not_verified",
+      "storage_rights": "personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "cross_check_and_research_only_until_automated_use_and_redistribution_terms_are_confirmed",
+      "url": "https://www.egx0.com/data"
+    },
+    {
+      "id": "datacedar_free",
+      "name": "DataCedar EGX free API tier",
+      "class": "third_party_market_data",
+      "domains": [
+        "datacedar.com",
+        "api.datacedar.com"
+      ],
+      "free_access": "free_api_key_required; published_free_window_one_year_daily_and_seven_days_minute_where_available",
+      "coverage": [
+        "daily_bars_where_available",
+        "minute_bars_where_available",
+        "261_symbol_directory_claimed_by_provider"
+      ],
+      "access": "documented_REST_API_with_free_key",
+      "automation_status": "candidate_for_sandbox_test_only",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "candidate_for_coverage_and_terms_review; per_symbol_history_and_missing_data_must_be_measured",
+      "url": "https://datacedar.com/markets/egx"
+    },
+    {
+      "id": "yahoo_yfinance",
+      "name": "Yahoo Finance via yfinance community library",
+      "class": "unofficial_secondary_market_data",
+      "domains": [
+        "finance.yahoo.com"
+      ],
+      "free_access": "unofficial_personal_research_access",
+      "coverage": [
+        "symbol_dependent_historical_quotes"
+      ],
+      "access": "community_library_using_unofficial_yahoo_endpoints",
+      "automation_status": "experimental_only",
+      "storage_rights": "personal_use_terms_must_be_reviewed",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "never_primary; research_diagnostics_only; may_be_blocked_or_incomplete",
+      "url": "https://github.com/ranaroussi/yfinance"
+    },
+    {
+      "id": "arab_finance",
+      "name": "Arab Finance company directory and news",
+      "class": "secondary_news_discovery",
+      "domains": [
+        "arabfinance.com"
+      ],
+      "free_access": "public_pages",
+      "coverage": [
+        "company_profiles",
+        "market_news",
+        "issuer_event_leads",
+        "ownership_and_management_context"
+      ],
+      "access": "public_pages_and_links_to_original_sources",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "discovery_only; factual_event_admission_requires_original_EGX_FRA_MCDR_or_issuer_evidence",
+      "url": "https://www.arabfinance.com/en/companylist"
+    },
+    {
+      "id": "egxapi_unverified",
+      "name": "EGXAPI public claims",
+      "class": "unverified_third_party_api",
+      "domains": [
+        "egxapi.com"
+      ],
+      "free_access": "provider_claims_free_api_and_realtime_data",
+      "coverage": [
+        "provider_claims_realtime_quotes_trades_bars_and_events"
+      ],
+      "access": "provider_signup_and_API_key_claimed",
+      "automation_status": "blocked_pending_identity_and_contract_review",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "do_not_connect_or_use_as_source_until_operator_identity_terms_and_actual_data_are_independently_verified",
+      "url": "https://egxapi.com/pricing/"
+    }
+  ],
+  "explicit_exclusions": [
+    "EGID_paid_products",
+    "ICE_paid_products",
+    "any endpoint requiring credentials not issued to this project",
+    "scraping that violates source terms",
+    "unverified social posts as event proof"
+  ],
+  "invariants": [
+    "free_access_does_not_imply_automation_permission",
+    "public_view_does_not_imply_storage_or_redistribution_rights",
+    "official_disclosure_and_regulatory_approval_are_distinct_from_completed_corporate_action",
+    "third_party_news_is_discovery_not_primary_evidence",
+    "no_source_is_production_approved_by_this_registry_alone"
+  ]
+}
