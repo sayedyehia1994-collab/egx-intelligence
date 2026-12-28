@@ -48,9 +48,10 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
   if(!Number.isFinite(startMs)||!Number.isFinite(endMs)||new Date(startMs).toISOString().slice(0,10)!==start||new Date(endMs).toISOString().slice(0,10)!==end) throw new Error("start/end must be real calendar dates");
   if(endMs-startMs>90*24*60*60*1000) throw new Error("bounded research limit: date range must not exceed 90 days");
   const snapshots=[];
-  let lastRequestAt=0;
+  let lastRequestAt=0,totalRawBytes=0,totalBars=0;
   for(const batch of chunkSymbols(unique,3)){
     let cursor=null,pages=0,rows={},pageMeta=[],rawPages=[],lastTimestamps=Object.fromEntries(batch.map(sid=>[sid,null]));
+    let batchTimezone=null;
     const seenCursors=new Set();
     do {
       const params=new URLSearchParams({symbols:batch.join(","),timeframe:"1d",adjustment:"raw",order:"asc",start,end});
@@ -68,13 +69,20 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
       }
       if(!response.ok) throw new Error("DataCedar HTTP "+response.status+" for "+batch.join(",")+" (request "+(pages+1)+")");
       const rawBody=await response.text();
-      if(typeof rawBody!=="string"||rawBody.length>25*1024*1024) throw new Error("DataCedar response exceeds the 25 MiB safety limit");
+      if(typeof rawBody!=="string"||rawBody.length>5*1024*1024) throw new Error("DataCedar response exceeds the 5 MiB per-page safety limit");
+      totalRawBytes+=Buffer.byteLength(rawBody,"utf8");
+      if(totalRawBytes>25*1024*1024) throw new Error("DataCedar run exceeds the 25 MiB aggregate raw-response safety limit");
       let parsed;
       try { parsed=JSON.parse(rawBody); } catch { throw new Error("DataCedar returned invalid JSON for "+batch.join(",")); }
       const json=validateEnvelope(parsed,batch);
       if(json.meta.currency!=="EGP") throw new Error("DataCedar metadata currency must be EGP for EGX daily bars");
+      if(typeof json.meta.timezone!=="string"||!json.meta.timezone) throw new Error("DataCedar metadata must include an IANA timezone");
+      if(batchTimezone!==null&&batchTimezone!==json.meta.timezone) throw new Error("DataCedar timezone metadata changed between pages; refusing mixed session-date interpretation");
+      batchTimezone=json.meta.timezone;
       for(const sid of batch){
         lastTimestamps[sid]=validateBars(json.data[sid],sid,{start,end,timezone:json.meta.timezone,lastTimestamp:lastTimestamps[sid]});
+        totalBars+=json.data[sid].length;
+        if(totalBars>5000) throw new Error("DataCedar run exceeds the 5,000 daily-bar safety limit");
         rows[sid]=(rows[sid]||[]).concat(json.data[sid]);
       }
       rawPages.push({retrievedAt:new Date().toISOString(),sha256:createHash("sha256").update(rawBody).digest("hex"),body:rawBody});
@@ -85,7 +93,7 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
         seenCursors.add(next);
       }
       cursor=next; pages++;
-      if(pages>1000) throw new Error("pagination safety limit exceeded");
+      if(pages>50) throw new Error("pagination safety limit exceeded (50 pages per batch)");
     } while(cursor);
     snapshots.push({sourceId:"datacedar_free",sourceClass:"third_party_market_data",retrievedAt:new Date().toISOString(),requested:{symbols:batch,start,end,timeframe:"1d",adjustment:"raw"},pageMeta,rawPages,barsBySymbol:rows});
   }
