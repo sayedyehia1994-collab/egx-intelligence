@@ -11,6 +11,7 @@ const ownershipAudit=JSON.parse(await readFile("data/reference/egx-ownership-dis
 const treasuryAudit=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle-evidence.json","utf8"));
 const marginAudit=JSON.parse(await readFile("data/reference/egx-margin-settlement-evidence.json","utf8"));
 const microstructureAudit=JSON.parse(await readFile("data/reference/egx-microstructure-source-evidence.json","utf8"));
+const executionAudit=JSON.parse(await readFile("data/reference/egx-execution-fee-source-audit.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -143,6 +144,35 @@ assert.ok(microstructureAudit.topOfBookFields.includes("best_bid_price"));
 assert.ok(microstructureAudit.topOfBookFields.includes("best_ask_price"));
 assert.ok(microstructureAudit.aggregateMarketFields.includes("gainers"));
 assert.ok(microstructureAudit.limitations.includes("Never infer these from daily OHLCV"));
+ 
+const execution=manifest.families.find(x=>x.id==="execution");
+assert.equal(execution.status,"gap","published fee schedules do not establish historical execution realism");
+assert.equal(execution.evidence.pullRequest,79);
+assert.equal(execution.evidence.headCommit,"8578c3f353e4fe6cfe850472910749bf9196dd93");
+assert.equal(execution.evidence.workflowRun,52317071853);
+assert.equal(execution.evidence.workflowConclusion,"success");
+assert.equal(execution.evidence.sourceCount,5);
+assert.equal(execution.evidence.mcdrDvpPdfRatePct,0.01);
+assert.equal(execution.evidence.mcdrClearingSettlementRatePct,0.0125);
+assert.equal(execution.evidence.mcdrPublishedCapEgp,5000);
+assert.equal(execution.evidence.brokerSpecificExample,"Thndr Securities Brokerage");
+assert.equal(execution.evidence.brokerFixedEgpPerOrder,2);
+assert.equal(execution.evidence.brokerVariablePct,0.1);
+assert.equal(execution.evidence.historicalSpreadVerified,false);
+assert.equal(execution.evidence.historicalMarketImpactVerified,false);
+assert.equal(execution.evidence.historicalPartialFillSeriesVerified,false);
+assert.equal(execution.evidence.historicalAuctionExecutionVerified,false);
+assert.equal(executionAudit.status,"partial_official_fee_components_published_but_schedule_basis_reconciliation_and_full_broker_tariffs_unverified");
+assert.equal(executionAudit.findings.mcdrDvpPdf.ratePct,0.01);
+assert.equal(executionAudit.findings.mcdrClearingSettlementWeb.ratePct,0.0125);
+assert.notEqual(executionAudit.findings.mcdrDvpPdf.rate,executionAudit.findings.mcdrClearingSettlementWeb.rate);
+assert.ok(executionAudit.findings.mcdrClearingSettlementWeb.limitations.some(x=>x.includes("Do not add both rates")));
+assert.equal(executionAudit.findings.brokerSpecificExample.fees.fixedEgpPerOrder,2);
+assert.equal(executionAudit.findings.brokerSpecificExample.fees.variablePct,0.1);
+assert.ok(executionAudit.findings.brokerSpecificExample.limitations.some(x=>x.includes("one broker")));
+assert.ok(executionAudit.controls.some(x=>x.includes("per order, per executed transaction")));
+assert.ok(execution.evidence.limitations.includes("No historical order book"));
+
 
 
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
