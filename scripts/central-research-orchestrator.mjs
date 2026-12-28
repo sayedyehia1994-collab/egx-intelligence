@@ -9,7 +9,7 @@ export const REQUIRED_ARTIFACTS = [
   ["overlappingMarketData", "overlapping-market-data-audit", "/tmp/overlap-data-audit.json"],
   ["corporateActions", "corporate-actions-audit", "/tmp/egx-corporate-actions-audit.json"],
   ["corporateActionPriceWindows", "corporate-action-price-windows", "/tmp/corporate-action-price-windows.json"],
-  ["priceDiscontinuity", "price-discontinuity-audit", "/tmp/egx-price-discontinuity-audit.json"],
+  ["priceDiscontinuity", "price-discontinuity-audit", "/tmp/price-discontinuity-audit.json"],
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
@@ -186,7 +186,7 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
     qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");
   }
   const parity = reports.technicalParity;
-  if (parity && (parity.totals?.sameAsOf ?? 0) === 0) {
+  if (parity && (parity.totals?.priceMatched ?? 0) === 0) {
     qualityWarnings.push("Technical scanner parity has no same-session comparable histories; formula parity is not certified by this run.");
   }
   const discontinuities = reports.priceDiscontinuity;
