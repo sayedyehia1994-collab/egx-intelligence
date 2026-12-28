@@ -372,6 +372,20 @@
       "source": "https://beta1.efghermes.com/uploads/EFG_Holding_2_Q25_Earnings_Release_e3ed22b8e7.pdf#page=1",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exchange-session window around the issuer earnings release; soft event-path sensitivity only, not an earnings-surprise or production exclusion."
+    },
+    {
+      "id": "FWRY-9M25-earnings-release-2025-11-13-study-window",
+      "ticker": "FWRY",
+      "from": "2025-10-16",
+      "to": "2025-12-11",
+      "classification": "issuer_event_study_window",
+      "eventId": "FWRY-9M25-earnings-release-2025-11-13",
+      "eventType": "earnings_release",
+      "eventDate": "2025-11-13",
+      "confidence": "issuer_official_earnings_release",
+      "source": "https://www.fawry.com/wp-content/uploads/2025/11/Earnings-Release-3Q25-English.pdf#page=1",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session window around Fawry's 9M25 earnings release; repeat issuer event, not an earnings-surprise or production exclusion."
     }
   ]
 }
