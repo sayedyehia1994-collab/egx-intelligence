@@ -1,0 +1,67 @@
+# Portfolio simulation and excursion review — 2026-12-28
+
+## Evidence reviewed
+
+- GitHub Actions run: [52304636786](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52304636786)
+- Portfolio artifact: `egx-portfolio-simulation-report` (artifact 18053892272)
+- Excursion artifact: `strategy-excursion-diagnostics` (artifact 18053573891)
+- Historical dataset: 264 ticker files, 343,931 observations, 2019-01-02 through 2026-12-27.
+- Portfolio model: momentum20 + RSI14 + volumeAcceleration5v20; 2019–2022 development cutoffs; 2023 validation; 2024–2026 previously viewed diagnostic period.
+- Portfolio assumptions: long-only, no leverage, 10 equal target slots, entry at next available ticker close, exit after five subsequent ticker-traded bars, close-to-close execution, no dividends/corporate-action cash flows.
+
+## Decision
+
+**Do not promote this model to production signals or live BUY recommendations.** The run validates the scripts and contracts, not the economic robustness or executable performance of the strategy.
+
+## Cost and data-quality sensitivity
+
+Portfolio return results (%), initial capital 1,000,000, for the 2023 validation year:
+
+| Illustrative cost per side | Primary baseline | Exclude stale + extreme paths |
+|---:|---:|---:|
+| 10 bps | +36.7714% | +14.8249% |
+| 25 bps | +19.5576% | +0.3316% |
+| 50 bps | -4.4640% | -19.8726% |
+
+Maximum drawdown for the filtered variant was -20.6387%, -22.2670%, and -32.8305%, respectively. The model is therefore highly sensitive to both assumed transaction costs and data-quality exclusions.
+
+The primary baseline is exposed for 97.93% of the 2023 session calendar. At 50 bps per side, its profit factor falls below 1 (0.9712); the filtered variant falls to 0.8630. These are illustrative cost scenarios, not measured broker tariffs, spread, market impact, or actual fills.
+
+The 2024–2026 period is explicitly labelled previously viewed diagnostic data, not an untouched holdout. It must not be used as independent validation. Even where diagnostic returns are positive at lower assumed costs, they do not overcome survivorship bias, prior model-selection exposure, missing benchmark, or unverified corporate-action treatment.
+
+## Data and execution limitations
+
+- 264 ticker files loaded; 343,931 observations; no invalid OHLCV observations detected by this audit. This does not certify completeness or corporate-action-adjusted price basis.
+- 3,249 signals were flagged by at least one data-quality rule.
+- The primary baseline excludes holding paths longer than 14 calendar days or with interbar gaps over 5 days, but its core-20 feature lookback freshness is not fully screened. The strict 35-day/7-day gate retains 87.01% of signals; the moderate 45-day/10-day gate retains 98.03%; the relaxed 60-day/20-day gate retains 98.76%.
+- The 2024–2026 diagnostic period is based on a surviving ticker universe; there is no point-in-time historical universe.
+- Five reported final-delisting paths are quarantined, but the register is not a complete point-in-time listing history.
+- No verified EGX total-return benchmark was available.
+- Entries and exits at ticker close are not proven executable; no order-book, partial-fill, queue, market-impact, tax, price-limit, or actual liquidity-capacity model is present.
+- No dividends or corporate-action cash flows are included, and current chart-data adjustment basis is not independently certified.
+
+## Excursion diagnostics (gross price-only)
+
+The excursion artifact measures subsequent highs/lows after entry, not executable fills and not net returns. For the 2% target / 2-bar horizon variant in the previously viewed 2024–2026 period:
+
+| Candidate family | Sample | Median MFE | Median MAE | Average MFE | Average MAE |
+|---|---:|---:|---:|---:|---:|
+| Trend pullback | 4,974 | +2.0450% | -1.7758% | +2.9961% | -2.2512% |
+| Volume breakout | 2,413 | +2.7944% | -2.3006% | +4.3694% | -2.8057% |
+| Trend reclaim | 1,864 | +2.1411% | -1.6622% | +2.8953% | -2.2856% |
+
+These path statistics are descriptive gross excursions. They do not establish that a 2% target or stop can be filled, and the 2024–2026 sample is not an untouched holdout. Stop-through overshoot, intraday sequencing, corporate actions, and costs require separate verification.
+
+## Required next research gates
+
+1. Obtain a defensible point-in-time instrument/listing-status universe and independently verify delisting dates against original EGX notices.
+2. Reconcile corporate actions and dividend cash flows before using historical returns; do not auto-adjust raw prices without verified terms and dates.
+3. Replace illustrative costs with empirically supportable per-security spread/impact estimates, or keep cost assumptions as sensitivity-only.
+4. Add liquidity participation and capacity limits, price-limit/queue and partial-fill assumptions, and conservative gap/stop execution.
+5. Run a truly untouched chronological holdout after freezing features, thresholds, and candidate-selection rules.
+6. Compare against a verified EGX total-return benchmark and simple long-only baselines.
+7. Re-run negative controls, regime splits, and stability tests before any signal authority is considered.
+
+## Safety boundary
+
+This research remains long-only. No short-selling signals or positions are permitted. The report is diagnostic only and does not authorize production signals, portfolio deployment, or automated trading.
