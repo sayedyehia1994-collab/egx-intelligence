@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_source_backed_monthly_sample_not_historical_census",
+  "policy": "Free official EGX monthly reports only. Values are EGP million as printed. Listed-stock flow snapshots are reported separately including deals and excluding deals. Missing values remain null; do not infer daily/weekly or per-security flows from monthly aggregates.",
+  "definitions": {
+    "netBuy": "Buy minus Sell, as reported by EGX; positive means net buying and negative means net selling.",
+    "investorTypes": [
+      "institutions",
+      "retail"
+    ],
+    "nationalities": [
+      "egyptians",
+      "arabs",
+      "foreigners"
+    ],
+    "primaryResearchSeries": "listed_stocks_excluding_deals",
+    "limitations": [
+      "Only three monthly snapshots are currently transcribed and independently checked.",
+      "No daily or weekly investor-category series is established by this dataset.",
+      "No per-security investor flow series is supplied.",
+      "Monthly nationality and investor-type aggregates must not be used as a proxy for daily order flow or ownership changes."
+    ]
+  },
+  "reports": [
+    {
+      "period": "2026-09",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2026-09-30",
+      "issuedAt": "2026-09-30 15:21:42",
+      "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/55539/file/en",
+      "sourcePages": [
+        4,
+        5
+      ],
+      "nationalitySharePct": {
+        "egyptians": 88.2,
+        "arabs": 4.1,
+        "foreigners": 7.7
+      },
+      "headlineNetBuyExcludingDealsEgpMillion": {
+        "egyptians": -3694.9,
+        "arabs": 3344,
+        "foreigners": 350.9
+      },
+      "listedStocksExcludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 37585.1,
+            "sell": 45560.1,
+            "netBuy": -7975
+          },
+          "arabs": {
+            "buy": 6291.5,
+            "sell": 2817.8,
+            "netBuy": 3473.7
+          },
+          "foreigners": {
+            "buy": 20295.5,
+            "sell": 19993,
+            "netBuy": 302.5
+          },
+          "totalNetBuy": -4198.9
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 194210,
+            "sell": 189808.3,
+            "netBuy": 4401.7
+          },
+          "arabs": {
+            "buy": 6150.4,
+            "sell": 6401.7,
+            "netBuy": -251.3
+          },
+          "foreigners": {
+            "buy": 220,
+            "sell": 171.6,
+            "netBuy": 48.4
+          },
+          "totalNetBuy": 4198.9
+        }
+      },
+      "listedStocksIncludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 39167.4,
+            "sell": 47378,
+            "netBuy": -8210.6
+          },
+          "arabs": {
+            "buy": 6291.5,
+            "sell": 2817.8,
+            "netBuy": 3473.7
+          },
+          "foreigners": {
+            "buy": 20295.5,
+            "sell": 19993,
+            "netBuy": 302.5
+          },
+          "totalNetBuy": -4434.4
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 194413.3,
+            "sell": 189897.5,
+            "netBuy": 4515.7
+          },
+          "arabs": {
+            "buy": 6271.9,
+            "sell": 6401.7,
+            "netBuy": -129.7
+          },
+          "foreigners": {
+            "buy": 220,
+            "sell": 171.6,
+            "netBuy": 48.4
+          },
+          "totalNetBuy": 4434.4
+        }
+      }
+    },
+    {
+      "period": "2026-10",
+      "periodStart": "2026-10-01",
+      "periodEnd": "2026-10-31",
+      "issuedAt": "2026-10-29 16:04:45",
+      "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en",
+      "sourcePages": [
+        4,
+        5
+      ],
+      "sourceTimingNote": "The report prints a period end of 31-Oct-2026 and an issue timestamp of 29-Oct-2026. The last trading session may precede the calendar month end; preserve both source fields and do not reinterpret the report timestamp.",
+      "nationalitySharePct": {
+        "egyptians": 88.7,
+        "arabs": 2.7,
+        "foreigners": 8.6
+      },
+      "headlineNetBuyExcludingDealsEgpMillion": {
+        "egyptians": -23619.3,
+        "arabs": 2119.2,
+        "foreigners": 21500.1
+      },
+      "listedStocksExcludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 25740.6,
+            "sell": 26890.2,
+            "netBuy": -1149.6
+          },
+          "arabs": {
+            "buy": 884.7,
+            "sell": 1486.1,
+            "netBuy": -601.4
+          },
+          "foreigners": {
+            "buy": 13005.4,
+            "sell": 15398.3,
+            "netBuy": -2392.8
+          },
+          "totalNetBuy": -4143.9
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 123302.9,
+            "sell": 119274.5,
+            "netBuy": 4028.4
+          },
+          "arabs": {
+            "buy": 3285.8,
+            "sell": 3273.3,
+            "netBuy": 12.5
+          },
+          "foreigners": {
+            "buy": 195.9,
+            "sell": 92.9,
+            "netBuy": 103
+          },
+          "totalNetBuy": 4143.9
+        }
+      },
+      "listedStocksIncludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 31866.3,
+            "sell": 63453.6,
+            "netBuy": -31587.4
+          },
+          "arabs": {
+            "buy": 3290.1,
+            "sell": 1486.1,
+            "netBuy": 1804
+          },
+          "foreigners": {
+            "buy": 44620.5,
+            "sell": 23240.7,
+            "netBuy": 21379.8
+          },
+          "totalNetBuy": -8403.6
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 127417.5,
+            "sell": 119449.4,
+            "netBuy": 7968.1
+          },
+          "arabs": {
+            "buy": 3588.5,
+            "sell": 3273.3,
+            "netBuy": 315.2
+          },
+          "foreigners": {
+            "buy": 213.2,
+            "sell": 92.9,
+            "netBuy": 120.3
+          },
+          "totalNetBuy": 8403.6
+        }
+      }
+    },
+    {
+      "period": "2026-11",
+      "periodStart": "2026-11-01",
+      "periodEnd": "2026-11-30",
+      "issuedAt": "2026-11-30 16:21:25",
+      "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
+      "sourcePages": [
+        4,
+        5
+      ],
+      "nationalitySharePct": {
+        "egyptians": 86.8,
+        "arabs": 2.6,
+        "foreigners": 10.6
+      },
+      "headlineNetBuyExcludingDealsEgpMillion": {
+        "egyptians": null,
+        "arabs": -22.1,
+        "foreigners": 692
+      },
+      "listedStocksExcludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 29577.2,
+            "sell": 31456.7,
+            "netBuy": -1879.5
+          },
+          "arabs": {
+            "buy": 1253.4,
+            "sell": 1358.9,
+            "netBuy": -105.5
+          },
+          "foreigners": {
+            "buy": 21316.6,
+            "sell": 20640.1,
+            "netBuy": 676.5
+          },
+          "totalNetBuy": -1308.4
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 144223.6,
+            "sell": 143014.1,
+            "netBuy": 1209.6
+          },
+          "arabs": {
+            "buy": 3953.6,
+            "sell": 3870.3,
+            "netBuy": 83.4
+          },
+          "foreigners": {
+            "buy": 186.3,
+            "sell": 170.9,
+            "netBuy": 15.5
+          },
+          "totalNetBuy": 1308.4
+        }
+      },
+      "listedStocksIncludingDeals": {
+        "institutions": {
+          "egyptians": {
+            "buy": 34521,
+            "sell": 35917.4,
+            "netBuy": -1396.4
+          },
+          "arabs": {
+            "buy": 1253.4,
+            "sell": 1363.5,
+            "netBuy": -110.1
+          },
+          "foreigners": {
+            "buy": 21316.6,
+            "sell": 20641.1,
+            "netBuy": 675.5
+          },
+          "totalNetBuy": -831
+        },
+        "retail": {
+          "egyptians": {
+            "buy": 144468.2,
+            "sell": 143729.7,
+            "netBuy": 738.5
+          },
+          "arabs": {
+            "buy": 3953.6,
+            "sell": 3875.1,
+            "netBuy": 78.6
+          },
+          "foreigners": {
+            "buy": 186.3,
+            "sell": 172.4,
+            "netBuy": 13.9
+          },
+          "totalNetBuy": 831
+        }
+      }
+    }
+  ]
+}
