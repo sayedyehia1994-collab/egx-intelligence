@@ -43,6 +43,9 @@ export function buildPriceEventContextCrosswalk(
     exclusionWindowOverlaps: 0,
     transientExclusionWindowOverlaps: 0,
     persistentDelistingQuarantineOverlaps: 0,
+    inactiveMarketQuarantineOverlaps: 0,
+    specialTradingRegimeQuarantineOverlaps: 0,
+    hardRegimeQuarantineOverlaps: 0,
     totalContextLinks: 0,
     totalQuarantineLinks: 0
   };
@@ -110,13 +113,23 @@ export function buildPriceEventContextCrosswalk(
     for (const window of exclusionRows) {
       if (window.ticker !== event.ticker ||
           !intervalOverlaps(event.previousDate, event.date, window.from, window.to)) continue;
-      const isPersistentDelisting = window.classification === "reported_final_delisting";
-      addMatch(isPersistentDelisting ? quarantineOverlaps : matches, {
+      const quarantineClassifications = new Set([
+        "reported_final_delisting",
+        "inactive_market_mandatory_delisting_process",
+        "special_trading_mechanism_review"
+      ]);
+      const isRegimeQuarantine = quarantineClassifications.has(window.classification);
+      const quarantineRelation = window.classification === "reported_final_delisting"
+        ? "post_delisting_bar_interval_overlaps_persistent_otc_quarantine_not_event_context"
+        : window.classification === "inactive_market_mandatory_delisting_process"
+          ? "inactive_market_delisting_regime_overlap_not_event_context"
+          : "special_trading_mechanism_regime_overlap_not_event_context";
+      addMatch(isRegimeQuarantine ? quarantineOverlaps : matches, {
         sourceRegistry: "research_exclusion_windows",
         eventId: window.id,
         eventType: window.classification || null,
-        relation: isPersistentDelisting
-          ? "post_delisting_bar_interval_overlaps_persistent_otc_quarantine_not_event_context"
+        relation: isRegimeQuarantine
+          ? quarantineRelation
           : "price_transition_interval_overlaps_registered_research_window_context_only",
         windowFrom: window.from,
         windowTo: window.to,
@@ -150,7 +163,10 @@ export function buildPriceEventContextCrosswalk(
     totals.exclusionWindowOverlaps += matches.filter(m => m.sourceRegistry === "research_exclusion_windows").length +
       quarantineOverlaps.length;
     totals.transientExclusionWindowOverlaps += matches.filter(m => m.sourceRegistry === "research_exclusion_windows").length;
-    totals.persistentDelistingQuarantineOverlaps += quarantineOverlaps.length;
+    totals.persistentDelistingQuarantineOverlaps += quarantineOverlaps.filter(m => m.eventType === "reported_final_delisting").length;
+    totals.inactiveMarketQuarantineOverlaps += quarantineOverlaps.filter(m => m.eventType === "inactive_market_mandatory_delisting_process").length;
+    totals.specialTradingRegimeQuarantineOverlaps += quarantineOverlaps.filter(m => m.eventType === "special_trading_mechanism_review").length;
+    totals.hardRegimeQuarantineOverlaps += quarantineOverlaps.length;
 
     rows.push({
       id: event.id,
