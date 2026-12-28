@@ -12,10 +12,69 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
         robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
+reports.technicalEngineAudit = {
+  status: "research_only_not_production_approved",
+  source: { corporateActionBasisVerified: false, rightsVerified: false },
+  policy: { tradeEligibility: "always_false" },
+  totals: { expected: 264, loaded: 264, blocked: 1, review: 110, pass: 153, invalidBars: 1 },
+  metricTickerCoverage: { sma200: 246 }
+};
+reports.technicalParity = {
+  status: "research_only_reference_comparison_not_formula_certification",
+  source: { sessionDate: "2026-12-28", chartArchiveAsOf: "2026-12-27" },
+  totals: { screenerRows: 299, sameAsOf: 0, priceMatched: 0, staleHistories: 262 },
+  metricStats: { sma20: { n: 0, mae: null } },
+  longHistoryCohort: { counts: { priceMatchedHistories: 0, eligibleHistories: 0 }, metricStats: {} },
+  diagnostics: [{ status: "not_same_session" }, { status: "not_same_session" }, { status: "blocked_history" }]
+};
+reports.overlappingMarketData = {
+  status: "overlapping_hlc_volume_parity_pass",
+  coverage: { tickerOverlapCount: 264, sharedTickerDatePairs: 62445, chartOnlyTickerDatePairs: 334645 },
+  comparisonPolicy: { openFieldIsGate: false },
+  fieldParity: { h: { comparable: 62445, mismatches: 0 }, l: { comparable: 62445, mismatches: 0 }, c: { comparable: 62445, mismatches: 0 }, v: { comparable: 62445, mismatches: 0 } },
+  openFieldDiagnostics: { comparable: 62445, mismatches: 0 },
+  parityPass: true
+};
+reports.corporateActions = {
+  status: "valid_research_register_adjustment_blocked",
+  asOf: "2026-11-30",
+  totalEvents: 6, unmappedEvents: 0, adjustmentReadyEvents: 0, automaticAdjustmentEnabled: false,
+  eventsByType: { stock_dividend: 2, right_issue: 1 }, errors: [],
+  events: [{ id: "EGX-X", name: "Example issuer", ticker: "EXM", type: "stock_dividend", adjustmentStatus: "pending", mappingStatus: "verified" }]
+};
+reports.corporateActionPriceWindows = {
+  status: "corporate_action_price_windows_diagnostic_only",
+  asof: "2026-12-27",
+  totals: { registeredEvents: 6, mappedEvents: 6, eventsWithPriceSeries: 6, anchorWindows: 25 },
+  policy: { automaticAdjustmentEnabled: false, adjustmentReadyEvents: 0 },
+  events: [{ eventId: "EGX-X", ticker: "EXM", eventType: "stock_dividend", anchors: [{ anchor: "reported_date", observedCloseRatio: 1.1, eligibleAdjustmentAnchor: false }] }]
+};
+reports.priceDiscontinuity = {
+  status: "research_price_discontinuity_ledger_not_corporate_action_certified",
+  asof: "2026-12-27",
+  thresholds: { minAbsoluteCloseMovePct: 20 },
+  totals: { flaggedTransitions: 2584, tickersWithFlags: 167 },
+  policy: { automaticPriceAdjustment: false, tradeGate: "blocked_until_official_corporate_action_reconciliation" },
+  invalidSamples: [{ ticker: "BIDI", date: "2021-08-05" }],
+  events: [
+    { id: "ALEX:2022-12-14", ticker: "ALEX", previousDate: "2022-12-12", date: "2022-12-14", absoluteCloseMovePct: 2630.17, flags: ["extreme_close_move"] },
+    { id: "EITP:2023-07-26", ticker: "EITP", previousDate: "2023-07-24", date: "2023-07-26", absoluteCloseMovePct: 1705.71, flags: ["extreme_close_move"] }
+  ]
+};
+reports.issuerEventStudy = {
+  status: "descriptive_issuer_event_study_not_predictive",
+  asOf: "2026-12-27",
+  benchmark: { symbol: "EGX30", basis: "price_index_close_to_close", dividendsIncluded: false },
+  protocol: { productionEligibility: "always false" },
+  audit: { eventsRegistered: 37, analyzableEvents: 12, quarantinedEvents: 19 },
+  aggregates: [{ type: "acquisition_announcement", eventCount: 2 }],
+  limitations: ["descriptive only"]
+};
+
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 8);
-assert.equal(complete.coverage.loadedArtifacts, 8);
+assert.equal(complete.coverage.requiredArtifacts, 15);
+assert.equal(complete.coverage.loadedArtifacts, 15);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -23,6 +82,19 @@ assert.equal(complete.decision.shortSellingAuthorized, false);
 assert.equal(complete.decision.leverageAuthorized, false);
 assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
+assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
+assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.sameAsOf, 0);
+assert.deepEqual(complete.artifacts.find(x => x.id === "technicalParity").diagnosticCounts, {
+  not_same_session: 2, blocked_history: 1
+});
+assert.equal(complete.artifacts.find(x => x.id === "overlappingMarketData").parityPass, true);
+assert.equal(complete.artifacts.find(x => x.id === "corporateActions").adjustmentReadyEvents, 0);
+assert.equal(complete.artifacts.find(x => x.id === "corporateActionPriceWindows").events[0].anchors[0].eligibleAdjustmentAnchor, false);
+assert.equal(complete.artifacts.find(x => x.id === "priceDiscontinuity").largestDiscontinuities[0].ticker, "ALEX");
+assert.equal(complete.artifacts.find(x => x.id === "issuerEventStudy").audit.quarantinedEvents, 19);
+assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
 const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
 assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
@@ -47,7 +119,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 7);
+assert.equal(incomplete.coverage.missingArtifacts.length, 14);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
