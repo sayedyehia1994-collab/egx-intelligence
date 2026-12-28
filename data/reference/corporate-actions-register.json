@@ -293,7 +293,7 @@
       "sourcePage": null,
       "sourceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX",
       "eventEvidenceUrl": "https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2",
-      "eventEvidenceQuality": "secondary_reproduction_of_egx_operations_committee_notice",
+      "eventEvidenceQuality": "okaz_invest_secondary_reproduction_of_egx_operations_committee_notice",
       "primaryEvidenceUrl": null,
       "primaryEvidenceQuality": "original_egx_operations_committee_disclosure_not_yet_retrieved",
       "adjustmentStatus": "pending_original_egx_notice_and_vendor_price_basis_reconciliation",
@@ -304,7 +304,7 @@
         "referencePriceEgp": 45.61,
         "note": "The EGX-reproduced notice specifies an EGP 45.61 opening reference price for the first resumed session. The legacy archive transition shows a 493.60% close-to-close jump across a 109-session gap; this supports a structural price-basis break, not an adjustment ratio or validated return."
       },
-      "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Mubasher states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
+      "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
     }
   ]
 }
