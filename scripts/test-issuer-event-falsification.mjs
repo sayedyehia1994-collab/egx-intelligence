@@ -55,6 +55,7 @@ for (const event of report.events) {
   assert.equal("pValue" in event, false);
 }
 assert.equal(report.aggregate.find(row => row.offsetSessions === 0).eventCount, 2);
+assert.equal(report.aggregate.find(row => row.offsetSessions === 1).eventCount, 2);
 assert.equal(report.aggregate.find(row => row.offsetSessions === 5).eventCount, 2);
 assert.equal(report.aggregate.find(row => row.offsetSessions === 20).eventCount, 1,
   "aggregate requires at least two available placebo controls for each outcome window");
