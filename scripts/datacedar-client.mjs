@@ -9,7 +9,7 @@ export function chunkSymbols(symbols, size=3) {
 }
 function validateEnvelope(json, requested) {
   if(!json||typeof json!=="object"||!json.data||typeof json.data!=="object"||!json.pagination||!json.meta) throw new Error("invalid DataCedar response envelope");
-  if(!Array.isArray(json.data) && (Array.isArray(json.data)||typeof json.data!=="object")) throw new Error("invalid DataCedar data payload");
+  if(Array.isArray(json.data)||typeof json.data!=="object") throw new Error("invalid DataCedar batch data payload");
   for(const sid of requested) if(!Array.isArray(json.data[sid])) throw new Error("missing batch series for "+sid);
   if(json.pagination.next_cursor!==null && typeof json.pagination.next_cursor!=="string") throw new Error("invalid pagination cursor");
   return json;
@@ -22,8 +22,9 @@ export async function fetchDailyBars({symbols,start,end,apiKey,fetchImpl=fetch,w
   const unique=[...new Set(symbols)];
   if(unique.length!==symbols.length) throw new Error("duplicate symbol IDs are not allowed");
   const snapshots=[];
+  let lastRequestAt=0;
   for(const batch of chunkSymbols(unique,3)){
-    let cursor=null, pages=0, rows={}, pageMeta=[]; let lastRequestAt=0;
+    let cursor=null, pages=0, rows={}, pageMeta=[];
     do {
       const params=new URLSearchParams({symbols:batch.join(","),timeframe:"1d",adjustment:"raw",order:"asc",start,end});
       if(cursor) params.set("cursor",cursor);
