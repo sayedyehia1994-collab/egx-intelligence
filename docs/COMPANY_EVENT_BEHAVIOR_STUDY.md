@@ -82,3 +82,14 @@ Sources:
 - EFIH Q3 statements: https://irfiles.technologyverse.com/ef/EFIG-Consolidated-FS-Q3-2026.pdf
 - EFIH 9M release: https://irfiles.technologyverse.com/ef/eFinance-9M2026-ER-v8.pdf
 - EFIH EGX listing notice: https://beta.egx.com.eg/ar/news/299392
+
+
+## December 2026 issuer disclosures added
+
+The register now includes four dated events with first-public timestamps and first tradable sessions:
+- TMGH / ICON–Sovereign Fund partnership: official government announcement after the 2-Dec session; first EGX tradable session 3-Dec.
+- MILS / CEO resignation and interim assignment: official EGX disclosure at 18:43 on 2-Dec; first tradable session 3-Dec.
+- ORHD / Makadi Heights EGP 500m loan facility: EGX-distributed issuer disclosure at 18:51 on 20-Dec; first tradable session 21-Dec. The underlying EGX page is represented through a disclosure provider and is not marked as directly verified.
+- GPIM / failed-quorum EGM: EGX-distributed issuer disclosure at 19:03 on 20-Dec about the 19-Dec meeting; first tradable session 21-Dec. The underlying EGX page is not marked as directly verified.
+
+All four ticker price bases remain `unknown`. The two republished disclosures (ORHD and GPIM) also fail the direct-primary-source gate. They are therefore retained as source-traceable research records but cannot generate abnormal-return estimates or company profiles. No historical price adjustment is inferred from their event descriptions.
