@@ -128,6 +128,8 @@ jobs:
         run: node scripts/test-egx-debt-fund-sources.mjs
       - name: Build EGX debt and fund source audit
         run: node scripts/audit-egx-debt-fund-sources.mjs --out /tmp/egx-debt-fund-source-audit.json
+      - name: Validate generated EGX debt and fund audit JSON
+        run: node scripts/test-egx-debt-fund-audit-output.mjs
       - name: Upload EGX debt and fund source audit
         uses: actions/upload-artifact@v4
         with:
