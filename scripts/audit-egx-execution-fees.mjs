@@ -1,0 +1,13 @@
+import { readFile, writeFile } from "node:fs/promises";
+const a=JSON.parse(await readFile("data/reference/egx-execution-fee-source-audit.json","utf8"));
+for(const k of ["mcdrDvpPdf","mcdrClearingSettlementWeb","brokerSpecificExample","brokerExecutionMechanics","mcdrSettlementCycles"]) if(!a.findings[k]) throw new Error("Missing execution-cost finding: "+k);
+if(a.findings.mcdrDvpPdf.rate!==0.00010 || a.findings.mcdrDvpPdf.capEgp!==5000) throw new Error("MCDR DVP PDF fee changed");
+if(a.findings.mcdrClearingSettlementWeb.rate!==0.000125) throw new Error("MCDR web clearing rate changed");
+if(a.findings.mcdrDvpPdf.rate===a.findings.mcdrClearingSettlementWeb.rate) throw new Error("Expected distinct published rates; investigate source reconciliation");
+if(a.findings.brokerSpecificExample.broker!=="Thndr Securities Brokerage") throw new Error("Broker-specific example lost identity");
+if(a.findings.brokerSpecificExample.fees.variableRate!==0.001) throw new Error("Broker tariff changed");
+if(!a.findings.brokerSpecificExample.limitations.some(x=>x.includes("not a market-wide"))) throw new Error("Broker tariff must not be generalized");
+if(!a.controls.some(x=>x.includes("Do not combine the MCDR DVP PDF rate"))) throw new Error("Missing fee reconciliation guardrail");
+if(!a.controls.some(x=>x.includes("per order, per executed transaction"))) throw new Error("Missing fee-basis control");
+const result={schemaVersion:a.schemaVersion,asOf:a.asOf,status:a.status,findings:Object.fromEntries(Object.entries(a.findings).map(([k,v])=>[k,v.status])),mcdrDvpPdf:a.findings.mcdrDvpPdf,mcdrClearingSettlementWeb:a.findings.mcdrClearingSettlementWeb,brokerSpecificExample:a.findings.brokerSpecificExample,sourceCount:a.sources.length,controls:a.controls};
+const i=process.argv.indexOf("--out"); if(i>=0) await writeFile(process.argv[i+1],JSON.stringify(result,null,2)+"\\n"); else process.stdout.write(JSON.stringify(result,null,2)+"\\n");
