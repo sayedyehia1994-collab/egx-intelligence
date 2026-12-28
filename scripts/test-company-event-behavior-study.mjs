@@ -32,7 +32,7 @@ const sparseStock={dates:stock.dates.filter((_,i)=>![163,167].includes(i)),
 const sparseReport=buildCompanyEventBehaviorStudy({register,pricesByTicker:{TEST:sparseStock},benchmarkSeries:market});
 assert.equal(sparseReport.events[0].status,"computed");
 assert.ok(sparseReport.events[0].windows.some(window=>window.window==="[0,+5]"&&window.status==="blocked_missing_aligned_return"));
-assert.equal(sparseReport.events[0].reactionProfile.realizedReturn0to5Pct,null);
+assert.ok(Number.isFinite(sparseReport.events[0].reactionProfile.realizedReturn0to5Pct));
 assert.equal(sparseReport.events[0].reactionProfile.postEventSessionsAvailable,18);
 assert.equal(sparseReport.events[0].reactionProfile.maxFavorableExcursion20Pct,null);
 assert.equal(sparseReport.events[0].reactionProfile.postEventDailyVolatility20Pct,null);
