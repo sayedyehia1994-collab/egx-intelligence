@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-29  
 **Policy:** free sources first; no paid data subscriptions in the initial platform data plan.  
-**Status:** source registry and admission policy only. No provider adapter, automated fetcher, or production feed is claimed to be connected.
+**Status:** source registry, offline validators and a credential/rights-gated DataCedar adapter scaffold. No API credentials or approved storage/display rights are present; no live provider fetch or production feed is claimed to be connected.
 
 This policy supersedes the earlier EGID/ICE-first procurement recommendation in this document's history. EGID and ICE are excluded from the initial free-source implementation path because their relevant products are commercial. They may only be reconsidered after an explicit change to the no-paid-sources requirement.
 
@@ -14,8 +14,8 @@ This policy supersedes the earlier EGID/ICE-first procurement recommendation in 
 | FRA | Official regulator | Public website and published documents | Offering documents, subscription and capital-increase regulatory approvals | Approval is not proof of subscription completion |
 | MCDR | Official market infrastructure | Public service descriptions and published documents | Corporate-action procedures, distribution and implementation evidence where published | Event-specific primary evidence required |
 | Issuer investor-relations sites | Official issuer primary | Public announcements and financial reports | Issuer statements, board/assembly resolutions, financial statements | Verify issuer identity, publication time and document authenticity |
-| EGX0 | Independent EOD secondary source | Public pages and CSV downloads; its site states personal-use limits | EOD OHLCV cross-check, market breadth and dividend-calendar discovery | Do not automate, store or redistribute until terms explicitly permit it |
-| DataCedar free tier | Third-party data candidate | Provider describes free API key with limited daily/minute history | Controlled coverage experiment and secondary comparison | API key, terms, per-symbol history and rights must be checked; not primary |
+| EGX0 | Independent EOD secondary source | Public pages and CSV downloads; personal-use only | Manual personal reference only | Automated access, scraping, storage and republication are blocked by published terms |
+| DataCedar free tier | Third-party historical-data API candidate | Free key; provider documents one year daily, seven days minute, 3 symbols/request and 1 request/sec | Credential-gated, raw daily-bar coverage experiment only | API key and explicit storage/display-rights approval required; third-party research data, not official feed |
 | Yahoo Finance / yfinance | Unofficial secondary | Community library; Yahoo data terms apply | Optional diagnostic only where symbols resolve | Personal-use terms and unstable unofficial endpoints; never primary |
 | Arab Finance | Secondary news discovery | Public company pages and news | Discover company/event leads and locate original issuer/exchange source | Discovery only; never final proof of corporate action |
 | EGXAPI | Unverified third-party claim | Provider claims free real-time API | None until due diligence is complete | Blocked: operator, terms, data lineage, quality and redistribution rights unverified |
@@ -27,7 +27,7 @@ The machine-readable registry is `data/reference/free-market-data-sources.json`.
 1. Build the official EGX listed-instrument and disclosure capture process from public pages/documents, retaining exact URLs and retrieval timestamps.
 2. Capture FRA and MCDR documents as separate evidence types. Model regulatory approval, subscription window, allocation, registration and listing as distinct milestones.
 3. Capture issuer IR announcements and statements as primary issuer evidence, linked to verified issuer/instrument identities.
-4. Use EGX0 EOD CSV as a comparison candidate only after reviewing its personal-use and download terms. Its own published explanation says it focuses on end-of-day data rather than live quotes.
+4. Do not use EGX0 for automated comparison or ingestion: its published terms prohibit automated scraping and republication. Manual personal reference only.
 5. Evaluate DataCedar's free API tier with a small, non-production coverage matrix: symbol, earliest daily date, latest session, missing dates, null/zero-volume handling, raw versus adjusted basis, and request limits. Do not assume its directory count means complete bar coverage.
 6. Use yfinance and news directories only as diagnostics/discovery, never as authoritative evidence.
 
@@ -113,3 +113,11 @@ The normalized corporate-event contract is enforced by `scripts/validate-corpora
 An admitted event requires primary EGX/FRA/MCDR/issuer evidence, a source document hash, canonical instrument identity and reviewer/time. News discovery cannot directly admit an event. For capital increases, regulatory approval, subscription opening/closing, allocation, capital registration and new-share listing remain separate milestones; each incomplete step produces an explicit warning rather than being inferred. Price adjustments remain disabled unless an evidence hash, adjustment factor and effective date are all present.
 
 Run `node scripts/test-corporate-event-validator.mjs` to exercise the lifecycle gates. This validates the event contract; it does not yet collect or verify live event documents.
+
+
+## 10. Credential- and rights-gated DataCedar adapter
+The documented DataCedar v3 contract supports exchange-qualified IDs, a batch bars endpoint, daily raw adjustment, cursor pagination, response metadata, a three-symbol batch and a one-request-per-second Explorer limit. The provider describes its bars as historical research data, not an official exchange feed; daily and minute series may differ and intraday coverage may omit auction executions. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
+
+A scaffold is implemented in `scripts/datacedar-client.mjs`. It requires `DATACEDAR_KEY` and explicit `DATACEDAR_TERMS_APPROVED=true` before any request; batches at most three exchange-qualified symbols; requests daily raw bars; follows cursors; observes the free-tier request limit; retries 429 responses; preserves page metadata and source bars; and writes only to a new path.
+
+Run fixture tests with `node scripts/test-datacedar-client.mjs`. CI uses mocked fetch responses and a fixture-only key, not the live API. Do not set the rights approval flag until actual storage, derived-data and display permissions have been reviewed and recorded. No live request has been made. The free tier's one-year daily window cannot backfill the platform's older 2019–2026 history gap.
