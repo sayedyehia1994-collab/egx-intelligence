@@ -17,6 +17,11 @@ const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const quantile=(a,q)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),p=(s.length-1)*q,l=Math.floor(p),h=Math.ceil(p);return s[l]+(s[h]-s[l])*(p-l);};
 const round=(x,n=4)=>x===null||!Number.isFinite(x)?null:Number(x.toFixed(n));
 const finite=Number.isFinite;
+const HARD_REGIME_CLASSIFICATIONS=new Set([
+ "reported_final_delisting",
+ "inactive_market_mandatory_delisting_process",
+ "special_trading_mechanism_review"
+]);
 
 function percentile(values,q){return quantile(values,q);}
 function core20LookbackFresh(signal,gate){
@@ -289,11 +294,11 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   const {bars}=normalizeSeries(index,doc);barsByTicker[ticker]=bars;
   if(bars.length<206)audit.shortHistoryTickers++;
  }
- const built=buildObservations(index,researchDocs,{horizon:5,minIndex:200});
+ const built=buildObservations(index,researchDocs,{horizon:5,minIndex:200,exclusions:{events:researchExclusions}});
  const prepared=prepareSignals(built.rows,barsByTicker);
  const quality=auditSignalDataQuality(prepared.selected);
  const listingStatus=applyListingStatusExclusions(quality.variants,researchExclusions);
- const eventWindowEvents=researchExclusions.filter(event=>event.classification!=="reported_final_delisting");
+ const eventWindowEvents=researchExclusions.filter(event=>!HARD_REGIME_CLASSIFICATIONS.has(event.classification));
  const quarantine=excludeResearchQuarantine(listingStatus.variants.baseline,eventWindowEvents);
  const scenarios=[];
  const baselineSignals=listingStatus.variants.baseline;
@@ -345,7 +350,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,lookbackFreshness:quality.lookbackFreshness,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
-  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
+  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"hard_regime_paths_excluded_before_signal_generation; final_delisting_bars_removed_and_inactive_or_special_regime_windows_path_quarantined; primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
@@ -354,7 +359,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "2024-2026 is a previously viewed diagnostic period, not an untouched holdout.",
    "All prices are the current chart-data basis; corporate-action adjustment and dividend treatment are not independently certified.",
    "Extreme five-ticker-bar returns are explicitly counted and surfaced because unverified corporate actions or data discontinuities can dominate compounded portfolio results; inspect the concentration audit before interpreting headline returns.",
-   "All model features and signals are built after removing reported post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE; rawUnscreened is raw only with respect to stale-path and extreme-move screening, not listing-status exclusions.",
+   "All model observations exclude paths overlapping reported final-delisting, inactive-market mandatory-delisting, and special-trading-mechanism regimes; final post-delisting bars are also removed before feature generation. rawUnscreened is raw only with respect to stale-path and extreme-move screening, not hard-regime exclusions.",
    "The primary baseline also excludes five-bar paths spanning more than 14 calendar days or containing an interbar gap over 5 calendar days.",
    "The primary baseline does not exclude stale core-20 feature lookbacks; strict/moderate/relaxed lookback freshness results are reported as sensitivity variants only and do not select a production threshold.",
    "The ALEX, EITP, NCGC, SMPP and NBKE delisting dates are based on reproduced exchange-committee notices (ALEX also corroborated by the issuer's sustainability report), not yet matched to original EGX notice files and vendor instrument-status history; their post-delisting bars are quarantined from the primary EGX baseline.",
