@@ -356,6 +356,210 @@
         "loanPortfolioYoYPct": 101.7
       },
       "notes": "Fawry's official 9M25 earnings release is dated 2025-11-13. It is a second earnings event for the same issuer after the 1H25 release. No analyst consensus series is available, so this is not an earnings-surprise event."
+    },
+    {
+      "id": "COMI-board-approved-bonus-capital-increase-2025-05-12",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "bonus_share_capital_increase_board_approval",
+      "announcementDate": "2025-05-12",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-05-12",
+      "studyDateSemantics": "issuer_board_resolution_publication_date; approval remained subject to CBE approval and prior ESOP tranche registration",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/governance/board-resolutions/2025/board-resolutions--12-may-2025-english.pdf#page=1",
+      "primaryEvidenceQuality": "official_issuer_board_resolution",
+      "eventTerms": {
+        "proposedCapitalIncreaseEgp": 3070851000,
+        "proposedNewShares": 307085100,
+        "bonusRatio": "1 free share for every 10 shares",
+        "funding": "general reserve",
+        "approvalStatus": "board_approved_subject_to_CBE_approval",
+        "dependency": "registration of ESOP 16th tranche"
+      },
+      "notes": "CIB's official 12 May 2025 board resolution approved a proposed 1-for-10 bonus issue funded from the general reserve, subject to CBE approval and completion of the ESOP 16th-tranche capital increase. This is the board-announcement event, not the later effective capital increase."
+    },
+    {
+      "id": "COMI-ESOP-16th-tranche-capital-increase-2025-06-01",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "employee_stock_ownership_plan_share_issuance",
+      "announcementDate": "2025-06-01",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-06-01",
+      "studyDateSemantics": "capital-increase effective date disclosed in issuer's 2025 audited annual report",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primaryEvidenceQuality": "official_issuer_audited_annual_report",
+      "eventTerms": {
+        "increaseEgp": 276930000,
+        "nominalValuePerShareEgp": 10,
+        "estimatedSharesIssued": 27693000,
+        "tranche": "ESOP 16th tranche",
+        "approvalDate": "2025-03-23"
+      },
+      "notes": "CIB's 2025 audited annual report states that issued and paid-in capital increased on 1 June 2025 by EGP 276.93m through the 16th ESOP tranche approved by the ordinary general assembly on 23 March 2025. The date is taken from the issuer's audited report, not inferred from a secondary article."
+    },
+    {
+      "id": "COMI-bonus-share-capital-increase-effective-2025-12-17",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "bonus_share_capital_increase_effective",
+      "announcementDate": "2025-12-17",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-12-17",
+      "studyDateSemantics": "capital-increase effective date disclosed in issuer's 2025 audited annual report",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primaryEvidenceQuality": "official_issuer_audited_annual_report",
+      "eventTerms": {
+        "increaseEgp": 3070851000,
+        "newShares": 307085100,
+        "nominalValuePerShareEgp": 10,
+        "bonusRatio": "1 free share for every 10 shares",
+        "funding": "general reserve",
+        "generalAssemblyApprovalDate": "2025-09-25"
+      },
+      "notes": "CIB's audited annual report states that capital increased by EGP 3.070851bn on 17 December 2025 following the 25 September 2025 ordinary general assembly decision, through one bonus share for every ten outstanding shares."
+    },
+    {
+      "id": "SKPC-board-approved-bonus-capital-increase-2025-05-07",
+      "issuerName": "Sidi Kerir Petrochemicals Company (Sidpec)",
+      "ticker": "SKPC",
+      "type": "bonus_share_capital_increase_board_approval",
+      "announcementDate": "2025-05-07",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-05-07",
+      "studyDateSemantics": "issuer board meeting and disclosure report approval date in official notice to EGX",
+      "primaryEvidenceUrl": "https://sidpec.com/PDFHandler.ashx?FileID=6524#page=1",
+      "primaryEvidenceQuality": "official_issuer_disclosure_to_egx",
+      "eventTerms": {
+        "proposedCapitalIncreaseEgp": 453600000,
+        "proposedNewShares": 226800000,
+        "nominalValuePerShareEgp": 2,
+        "bonusRatio": "1 share for every 4 shares",
+        "approvalStatus": "board_approved_disclosure_report_for_required_procedures"
+      },
+      "notes": "Sidpec's official notice to EGX dated 7 May 2025 states that the board approved the Article 48 disclosure report for increasing issued and paid-in capital by EGP 453.6m through 226.8m shares, at one bonus share for every four shares. This records board approval of the disclosure report, not a claim that the capital increase was already effective."
+    },
+    {
+      "id": "ORAS-OCI-proposed-combination-shareholder-approval-2026-01-22",
+      "issuerName": "Orascom Construction PLC",
+      "ticker": "ORAS",
+      "type": "merger_combination_shareholder_approval",
+      "announcementDate": "2026-01-22",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-01-22",
+      "studyDateSemantics": "issuer_announcement_of_shareholder_approval_of_proposed_combination",
+      "primaryEvidenceUrl": "https://orascom.com/wp-content/uploads/OC-Shareholders-Approve-All-Special-Resolutions-for-the-Proposed-Combination-with-OCI-Global.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_shareholder_approval_release",
+      "eventTerms": {
+        "counterparty": "OCI Global",
+        "approval": "all special resolutions approved at General Assembly",
+        "transactionStatus": "proposed_combination_approved_not_yet_completed",
+        "alternativeExchangeRatio": "company stated it did not intend to accept or pursue an alternative exchange ratio"
+      },
+      "notes": "Shareholders approved the special resolutions for the proposed combination with OCI Global on 2026-01-22. This is an approval event, not evidence that the combination had closed."
+    },
+    {
+      "id": "POUL-five-subsidiary-merger-share-issuance-2026-09-27",
+      "issuerName": "Cairo Poultry Company",
+      "ticker": "POUL",
+      "type": "merger_share_issuance",
+      "announcementDate": "2026-09-23",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-27",
+      "studyDateSemantics": "first_trading_session_after_trading_resumption_and_merger_share_addition",
+      "primaryEvidenceUrl": "https://foudalens.com/en/news/63279",
+      "primaryEvidenceQuality": "egx_disclosure_republished_machine_translation_checked_against_original",
+      "referencePrice": {
+        "value": 10.36,
+        "currency": "EGP",
+        "type": "official_merger_adjusted_reference_price",
+        "sourceUrl": "https://foudalens.com/en/news/63279",
+        "sourceQuality": "egx_disclosure_republished"
+      },
+      "adjustmentStatus": "official_merger_reference_price_verified",
+      "eventTerms": {
+        "mergedCompanies": [
+          "New Cairo Poultry",
+          "Cairo Poultry Slaughterhouses",
+          "Wadi El Natroun Poultry Broilers",
+          "Wadi El Natroun Poultry Breeders",
+          "Cairo Feed Production"
+        ],
+        "capitalBeforeEgp": 479001600,
+        "capitalAfterEgp": 1789351397,
+        "newShares": 1310349797,
+        "exchangeRatioSharesPerOldShare": 2.688241358,
+        "lastPreSuspensionCloseEgp": 38.2,
+        "officialReferencePriceEgp": 10.36,
+        "firstTradingDate": "2026-09-27"
+      },
+      "notes": "Five unlisted subsidiaries merged into listed Cairo Poultry. Trading resumed and new shares were added on 2026-09-27. The official adjusted reference price of EGP 10.36 is retained; the archive has no exact ticker bar on the immediately preceding EGX session because trading was suspended, so the engine uses a separate reference-price-only diagnostic."
+    },
+    {
+      "id": "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "accelerated_bookbuild_secondary_share_sale",
+      "announcementDate": "2026-04-19",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-04-19",
+      "studyDateSemantics": "parent_company_official_announcement_date_of_successful_secondary_share_placement",
+      "primaryEvidenceUrl": "https://efgholding.com/en/media/news/ValuABB",
+      "primaryEvidenceQuality": "parent_company_official_transaction_announcement",
+      "eventTerms": {
+        "sharesPlaced": 53800000,
+        "shareCapitalPct": 2.55,
+        "transactionType": "secondary_share_sale",
+        "transactionStatus": "successfully_concluded"
+      },
+      "notes": "EFG Holding's official 19 April 2026 release states that the accelerated bookbuild secondary sale of 53.8m Valu shares, representing 2.55% of share capital, was successfully concluded. This is a secondary share placement, not a primary capital increase or a company earnings event."
+    },
+    {
+      "id": "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_approval",
+      "announcementDate": "2026-08-17",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-08-17",
+      "studyDateSemantics": "FRA approval-to-publish disclosure publication date as reproduced from EGX release",
+      "primaryEvidenceUrl": "https://english.mubasher.info/news/4660828/Al-Tawfeek-Leasing-Company-A-T-LEASE-ATLC-CA-Release-from-FRA//news",
+      "secondaryEvidenceUrl": "https://foudalens.com/en/news/342928",
+      "primaryEvidenceQuality": "egx_fra_disclosure_republished_original_attachment_referenced_not_directly_verified",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "maximumShares": 329471871,
+        "maximumStakePct": 90,
+        "minimumStakePct": 51,
+        "consideration": "share swap only; no cash option",
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "approvalDate": "2026-08-16",
+        "offerOpeningDate": "2026-08-19",
+        "offerClosingDate": "2026-09-16"
+      },
+      "notes": "An EGX-distributed FRA release, reproduced by Mubasher and cross-referenced by a second disclosure aggregator, states FRA approval to publish Al Baraka Bank Egypt's mandatory tender offer announcement. The offer sought up to 90% and at least 51% of AT Lease through a share swap. The original EGX attachment is referenced but not directly verified in this register; retain the lower evidence grade."
+    },
+    {
+      "id": "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_share_swap_execution_announcement",
+      "announcementDate": "2026-09-21",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-21",
+      "studyDateSemantics": "EGX transaction-execution disclosure publication date as reported by a market news service",
+      "primaryEvidenceUrl": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
+      "primaryEvidenceQuality": "exchange_disclosure_republished_by_market_news_service",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "sharesTendered": 273722117,
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "consideration": "share swap",
+        "transactionStatus": "reported_as_executed"
+      },
+      "notes": "Arab Finance reports that EGX announced execution of the mandatory purchase offer for 273.722m AT Lease shares through a share swap. This is recorded as a republished exchange disclosure; the underlying EGX filing is not directly linked here. Its +/-20-session window overlaps the August approval window, so neither phase should be treated as an independent clean event."
     }
   ]
 }
