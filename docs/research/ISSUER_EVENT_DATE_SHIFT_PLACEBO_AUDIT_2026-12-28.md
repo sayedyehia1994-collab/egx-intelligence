@@ -12,7 +12,7 @@ The curated issuer-event study currently admits only a small number of clean, de
 - Only events already admitted as \`descriptive_only\` by the issuer-event study are eligible. Confounded, unavailable, unverified-price-basis and reference-price-only events are not promoted into this control set.
 - For each eligible event, candidate control dates are shifted by -60, -45, +45 and +60 exchange sessions on the same ticker.
 - A control must be an exact ticker-traded session, have an exact EGX30 benchmark session, and remain in the same calendar year as the real event.
-- The same -1 baseline and +0/+5/+20 market-adjusted windows are calculated.
+- The same -1 baseline and +0/+1/+5/+20 market-adjusted windows are calculated.
 - A control is rejected if its +/-20-session window overlaps another registered same-ticker event or a research-exclusion window.
 - Aggregate event-level comparisons require at least two available placebo controls for the specific outcome window.
 
