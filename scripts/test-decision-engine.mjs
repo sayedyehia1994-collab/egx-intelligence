@@ -65,6 +65,10 @@ const [staleFundamentalBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signa
 assert.equal(staleFundamentalBlocked.fundamentalGate,false,"fundamental data published after the decision session must be blocked");
 assert.equal(staleFundamentalBlocked.tradable,false);
 
+const invalidDateFundamentals={TEST:{...validFundamentals.TEST,publicationDate:"2026-02-31"}};
+const [invalidDateBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,invalidDateFundamentals);
+assert.equal(invalidDateBlocked.fundamentalGate,false,"impossible calendar dates must be rejected");
+
 const scannerOnlyFundamentals={TEST:{...validFundamentals.TEST,sourceBacked:false}};
 const [scannerOnlyBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,scannerOnlyFundamentals);
 assert.equal(scannerOnlyBlocked.fundamentalGate,false,"scanner-only ratios must not satisfy source-backed fundamental evidence");
