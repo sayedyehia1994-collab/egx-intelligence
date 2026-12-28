@@ -36,4 +36,12 @@ const unconfirmed=buildCompanyEventBehaviorStudy({register:{...register,events:[
 assert.equal(unconfirmed.events[0].status,"blocked");
 assert.ok(unconfirmed.events[0].blockingReasons.includes("event_not_confirmed"));
 assert.equal(report.policy.factorPromotionAllowed,false);
+const badTiming=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,announcementTimestamp:dates[161]+"T10:00:00+02:00"}]},pricesByTicker:{TEST:stock},benchmarkSeries:market});
+assert.equal(badTiming.events[0].status,"blocked");
+assert.ok(badTiming.events[0].blockingReasons.includes("first_tradable_session_precedes_public_disclosure"));
+const shortHistory={dates:dates.slice(0,216),closes:stock.closes.slice(0,216),volumes:stock.volumes.slice(0,216)};
+const shortEvent=buildCompanyEventBehaviorStudy({register:{...register,events:[{...event,firstTradableSession:dates[210]}]},pricesByTicker:{TEST:shortHistory},benchmarkSeries:market});
+assert.equal(shortEvent.events[0].status,"computed");
+assert.equal(shortEvent.events[0].reactionProfile.maxFavorableExcursion20Pct,null);
+assert.equal(shortEvent.events[0].reactionProfile.postEventDailyVolatility20Pct,null);
 console.log("Company event behavior study PASS: event timing, market-model AR/CAR, unknown-basis blocking, overlap quarantine and small-sample guard.");

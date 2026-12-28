@@ -36,7 +36,7 @@ Events have lifecycle stages (rumour, proposal, board approval, shareholder appr
 4. Calculate abnormal log returns and cumulative abnormal returns for [-1,+1], [-3,+3], [0,+5], and [0,+20] trading-session windows.
 5. Add a reaction-path profile: realised price return through sessions +5/+20, incremental follow-through from +5 to +20, maximum favourable/adverse excursion, post-event realised volatility, and event-day volume relative to the median of the preceding 20 sessions (when volume coverage permits).
 6. Flag other same-company events within 20 sessions. Do not treat overlapping windows as independent; exclude them from clean company/category summaries pending event-cluster treatment.
-7. Build company × event-category response profiles from median CAR, positive-CAR frequency, and distribution quantiles. A profile is not considered estimable until at least five clean events exist; five is only a minimum screening threshold, not proof of robustness.
+7. Build company × event-category response profiles from median CAR, positive-CAR frequency, distribution quantiles, median event-day relative volume, realised +20-session return, +5-to-+20 follow-through, favourable/adverse excursion, and post-event volatility. A profile is not considered estimable until at least five clean events exist; five is only a minimum screening threshold, not proof of robustness.
 8. Validate out of sample, control for sector/index/size/liquidity and concurrent disclosures, and include costs/slippage before any strategy use.
 
 ## Non-negotiable data gates
@@ -75,7 +75,7 @@ A deeper source search shows why one headline cannot represent an entire transac
 - These multiple milestones share one transaction ID. They must be treated as a transaction path and event cluster, not as independent samples of a repeatable "acquisition rally".
 
 Sources:
-- ORAS timetable: https://orascom.com/updates/forecast-timetable-for-the-proposed-combination-with-oci-n-v/
+- ORAS timetable: https://orascom.com/updates/forecast-timetable-for-completion-of-the-proposed-combination-with-oci-n-v/
 - ORAS completion: https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/
 - ORAS EGX listing notice: https://beta.egx.com.eg/ar/news/298732
 - EFIH transaction-adviser announcement: https://efgholding.com/en/media/news/EFGHermesxeFinance

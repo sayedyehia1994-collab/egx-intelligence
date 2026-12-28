@@ -32,9 +32,9 @@ function logReturns(series) {
   });
   return {dates,closes,volumes,returns};
 }
-function estimateMarketModel(observations) {
+function estimateMarketModel(observations,minObservations=60) {
   const n=observations.length;
-  if(n<60) return {ok:false,reason:"insufficient_estimation_observations",n};
+  if(n<minObservations) return {ok:false,reason:"insufficient_estimation_observations",n};
   const meanX=observations.reduce((s,o)=>s+o.market,0)/n;
   const meanY=observations.reduce((s,o)=>s+o.stock,0)/n;
   let covariance=0,variance=0;
@@ -93,7 +93,7 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       const row=byDate.get(series.dates[pos]);
       if(row) estimation.push(row);
     }
-    const model=estimateMarketModel(estimation);
+    const model=estimateMarketModel(estimation,minEstimationObservations);
     if(!model.ok||model.n<minEstimationObservations){eventResults.push({eventId:event.id,ticker:event.ticker,category:event.category,status:"blocked",blockingReasons:[model.reason||"insufficient_estimation_observations"],estimationObservations:model.n,study:null});continue;}
     const nearby=(byTicker.get(event.ticker)||[]).filter(other=>other.id!==event.id).map(other=>({
       eventId:other.id,session:other.firstTradableSession,
@@ -166,13 +166,21 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
   for(const event of clean) for(const window of event.windows||[]){
     if(window.status!=="diagnostic"||!finite(window.carPct)) continue;
     const key=[event.ticker,event.category,window.window].join("|");
-    if(!groups.has(key)) groups.set(key,{ticker:event.ticker,category:event.category,window:window.window,values:[]});
-    groups.get(key).values.push(window.carPct);
+    if(!groups.has(key)) groups.set(key,{ticker:event.ticker,category:event.category,window:window.window,values:[],reaction:[]});
+    const group=groups.get(key);
+    group.values.push(window.carPct);
+    group.reaction.push(event.reactionProfile);
   }
   const companyProfiles=[...groups.values()].map(group=>({
     ticker:group.ticker,category:group.category,window:group.window,eventCount:group.values.length,
     medianCARPct:round(quantile(group.values,0.5)),positiveCARRate:round(group.values.filter(value=>value>0).length/group.values.length,4),
     p25CARPct:round(quantile(group.values,0.25)),p75CARPct:round(quantile(group.values,0.75)),
+    medianEventDayRelativeVolume:round(quantile(group.reaction.map(item=>item.eventDayRelativeVolume).filter(finite),0.5),4),
+    medianRealizedReturn0to20Pct:round(quantile(group.reaction.map(item=>item.realizedReturn0to20Pct).filter(finite),0.5)),
+    medianFollowThroughDay5to20Pct:round(quantile(group.reaction.map(item=>item.followThroughDay5to20Pct).filter(finite),0.5)),
+    medianMaxFavorableExcursion20Pct:round(quantile(group.reaction.map(item=>item.maxFavorableExcursion20Pct).filter(finite),0.5)),
+    medianMaxAdverseExcursion20Pct:round(quantile(group.reaction.map(item=>item.maxAdverseExcursion20Pct).filter(finite),0.5)),
+    medianPostEventDailyVolatility20Pct:round(quantile(group.reaction.map(item=>item.postEventDailyVolatility20Pct).filter(finite),0.5)),
     evidenceStatus:group.values.length>=5?"minimum_sample_met_for_further_validation":"insufficient_company_event_history"
   }));
   const eligibleEvents=eventResults.filter(event=>event.status==="computed").length;
