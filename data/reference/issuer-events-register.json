@@ -438,6 +438,62 @@
         "approvalStatus": "board_approved_disclosure_report_for_required_procedures"
       },
       "notes": "Sidpec's official notice to EGX dated 7 May 2025 states that the board approved the Article 48 disclosure report for increasing issued and paid-in capital by EGP 453.6m through 226.8m shares, at one bonus share for every four shares. This records board approval of the disclosure report, not a claim that the capital increase was already effective."
+    },
+    {
+      "id": "ORAS-OCI-proposed-combination-shareholder-approval-2026-01-22",
+      "issuerName": "Orascom Construction PLC",
+      "ticker": "ORAS",
+      "type": "merger_combination_shareholder_approval",
+      "announcementDate": "2026-01-22",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-01-22",
+      "studyDateSemantics": "issuer_announcement_of_shareholder_approval_of_proposed_combination",
+      "primaryEvidenceUrl": "https://orascom.com/wp-content/uploads/OC-Shareholders-Approve-All-Special-Resolutions-for-the-Proposed-Combination-with-OCI-Global.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_shareholder_approval_release",
+      "eventTerms": {
+        "counterparty": "OCI Global",
+        "approval": "all special resolutions approved at General Assembly",
+        "transactionStatus": "proposed_combination_approved_not_yet_completed",
+        "alternativeExchangeRatio": "company stated it did not intend to accept or pursue an alternative exchange ratio"
+      },
+      "notes": "Shareholders approved the special resolutions for the proposed combination with OCI Global on 2026-01-22. This is an approval event, not evidence that the combination had closed."
+    },
+    {
+      "id": "POUL-five-subsidiary-merger-share-issuance-2026-09-27",
+      "issuerName": "Cairo Poultry Company",
+      "ticker": "POUL",
+      "type": "merger_share_issuance",
+      "announcementDate": "2026-09-23",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-27",
+      "studyDateSemantics": "first_trading_session_after_trading_resumption_and_merger_share_addition",
+      "primaryEvidenceUrl": "https://foudalens.com/en/news/63279",
+      "primaryEvidenceQuality": "egx_disclosure_republished_machine_translation_checked_against_original",
+      "referencePrice": {
+        "value": 10.36,
+        "currency": "EGP",
+        "type": "official_merger_adjusted_reference_price",
+        "sourceUrl": "https://foudalens.com/en/news/63279",
+        "sourceQuality": "egx_disclosure_republished"
+      },
+      "adjustmentStatus": "official_merger_reference_price_verified",
+      "eventTerms": {
+        "mergedCompanies": [
+          "New Cairo Poultry",
+          "Cairo Poultry Slaughterhouses",
+          "Wadi El Natroun Poultry Broilers",
+          "Wadi El Natroun Poultry Breeders",
+          "Cairo Feed Production"
+        ],
+        "capitalBeforeEgp": 479001600,
+        "capitalAfterEgp": 1789351397,
+        "newShares": 1310349797,
+        "exchangeRatioSharesPerOldShare": 2.688241358,
+        "lastPreSuspensionCloseEgp": 38.2,
+        "officialReferencePriceEgp": 10.36,
+        "firstTradingDate": "2026-09-27"
+      },
+      "notes": "Five unlisted subsidiaries merged into listed Cairo Poultry. Trading resumed and new shares were added on 2026-09-27. The official adjusted reference price of EGP 10.36 is retained; the archive has no exact ticker bar on the immediately preceding EGX session because trading was suspended, so the engine uses a separate reference-price-only diagnostic."
     }
   ]
 }
