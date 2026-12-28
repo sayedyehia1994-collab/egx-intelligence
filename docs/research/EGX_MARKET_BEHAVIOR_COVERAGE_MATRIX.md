@@ -41,7 +41,11 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | News/disclosures | EGX/FRA/issuer primary sources, Arabic/English, timestamps, amendments, duplicate syndication, entity/ISIN mapping, claim-level evidence | Partial |
 | Vendor/survivorship | raw vs adjusted, cross-vendor, delisted symbols, ticker/ISIN history, stale bars; point-in-time universe | Partial |
 | Execution realism | dated fees/taxes, spread/impact, partial fills, price limits, auctions, no-trade sessions and settlement; gross and net separately | Gap |
-| Falsification | placebo/shuffled events, future-data injection, pre-event leakage, duplicate disclosures, remapping, stale-price and survivorship perturbations | Gap |
+| Falsification | same-ticker date-shift placebo controls implemented in PR #70 (11/12 eligible events had >=2 controls; 30 controls retained); shuffled events, future-data injection, pre-event leakage, duplicate disclosures, remapping, stale-price and survivorship perturbations remain | Partial |
+
+## Falsification evidence added after the baseline snapshot
+
+PR [#70](https://github.com/sayedyehia1994-collab/egx-intelligence/pull/70) adds same-ticker date-shift negative controls. The exact PR head `0ac9fcc5ad9fd9951611dade7f6509278dee2c88` passed workflow run `52309687112` (both validation and independent safety jobs successful). Its `issuer-event-date-shift-placebo-audit` artifact reports 37 registered events, 12 eligible descriptive events, 11 events with at least two controls, 30 retained controls and 18 skipped controls. At +20 sessions only 8 events remain in the aggregate. The audit is explicitly descriptive: deterministic controls are not randomized, upper-tail fractions are not p-values, and no causal inference or signal authority is produced. Shuffled-event, future-data, pre-event leakage, duplicate-disclosure, remapping and survivorship perturbation tests remain open; therefore this family is **Partial**, not complete. PR #70 remains a separate Draft branch and is not merged into `main`.
 
 ## Immediate implementation backlog
 1. **Point-in-time instrument master:** ticker, ISIN, issuer, security type, segment, status, listing/delisting dates, price-band regime and dated eligibility for margin/T+0/short selling.
