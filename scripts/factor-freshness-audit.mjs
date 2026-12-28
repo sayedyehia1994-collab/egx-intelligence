@@ -36,6 +36,9 @@ export function classifyLookbackFreshness(row, feature) {
 }
 function metrics(rows) {
   const returns = rows.map(row => row.forwardReturnPct);
+  const forwardCalendarDays = rows.map(row =>
+    (Date.parse(`${row.exitDate}T00:00:00Z`) - Date.parse(`${row.entryDate}T00:00:00Z`)) / 86400000
+  ).filter(value => finite(value) && value >= 0);
   return {
     n: rows.length,
     avgReturnPct: rows.length ? Number(mean(returns).toFixed(4)) : null,
@@ -43,7 +46,9 @@ function metrics(rows) {
     positiveRatePct: rows.length ? Number((100 * rows.filter(row => row.positive).length / rows.length).toFixed(2)) : null,
     hit3RatePct: rows.length ? Number((100 * rows.filter(row => row.hit3Pct).length / rows.length).toFixed(2)) : null,
     p10ReturnPct: rows.length ? Number(quantile(returns, .1).toFixed(4)) : null,
-    p90ReturnPct: rows.length ? Number(quantile(returns, .9).toFixed(4)) : null
+    p90ReturnPct: rows.length ? Number(quantile(returns, .9).toFixed(4)) : null,
+    medianForwardCalendarDays: forwardCalendarDays.length ? Number(quantile(forwardCalendarDays, .5).toFixed(1)) : null,
+    p90ForwardCalendarDays: forwardCalendarDays.length ? Number(quantile(forwardCalendarDays, .9).toFixed(1)) : null
   };
 }
 function evaluateFeature(train, validation, diagnostic, nonOverlap, feature) {
@@ -100,6 +105,7 @@ export function runFactorFreshnessAudit(index, docs, { horizon = 5, minIndex = 2
     protocol: {
       signalUsesDataThroughSignalClose: true, entry: "next available ticker-traded-bar close",
       exit: "close after five subsequent ticker-traded bars", horizonTickerBars: horizon,
+      forwardCalendarDuration: "entry-to-exit calendar days reported for every freshness group and quintile; no calendar-time normalization applied",
       developmentYears: "2019-2022", validationYear: 2023,
       previouslyViewedDiagnosticYears: "2024-2026",
       freshnessPolicy: "fixed calendar-span and maximum-interbar-gap thresholds declared before comparing factor outcomes; no observations are removed",
@@ -115,6 +121,7 @@ export function runFactorFreshnessAudit(index, docs, { horizon = 5, minIndex = 2
       "Bar-count indicators can span different calendar durations; this report measures that effect but does not repair prices or infer missing sessions.",
       "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
       "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
+      "The five-ticker-bar forward horizon can span different calendar durations; median and p90 forward calendar days are reported by group, but returns are not normalized to a common calendar-time horizon.",
       "Observations overlap across dates and are clustered by ticker; sample sizes overstate independent information.",
       "Quintile cutoffs are global across the development universe; cross-sectional composition and ticker-specific effects remain.",
       "This is a diagnostic research report, not a trading strategy, forecast, or recommendation."
