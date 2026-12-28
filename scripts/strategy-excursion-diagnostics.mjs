@@ -81,6 +81,20 @@ export function summarizeSameBarResolution(trades) {
   };
 }
 
+export function summarizeSameBarResolutionByYear(trades) {
+  const grouped=new Map();
+  for(const trade of trades) {
+    const year=Number(trade.year);
+    if(!Number.isInteger(year))continue;
+    const rows=grouped.get(year)??[];
+    rows.push(trade);
+    grouped.set(year,rows);
+  }
+  return Object.fromEntries([...grouped.entries()].sort(([a],[b])=>a-b).map(([year,rows])=>[
+    String(year),summarizeSameBarResolution(rows)
+  ]));
+}
+
 function summarize(trades,stopPct=2) {
   const mfe=trades.map(t=>t.mfePct), mae=trades.map(t=>t.maePct);
   const byOutcome={};
@@ -103,6 +117,7 @@ function summarize(trades,stopPct=2) {
     maeP75Pct:trades.length?Number(percentile(mae,.75).toFixed(4)):null,
     stopExecution:summarizeStopExecution(trades,stopPct),
     sameBarResolutionSensitivity:summarizeSameBarResolution(trades),
+    sameBarResolutionByYear:summarizeSameBarResolutionByYear(trades),
     outcomeStats
   };
 }
