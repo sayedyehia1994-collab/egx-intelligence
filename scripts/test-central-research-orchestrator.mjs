@@ -23,7 +23,7 @@ reports.factorInteractions = {
     previouslyViewedHoldoutDiagnostic: { highHigh: { n: 6000, avgReturnPct: 0.8, positiveRatePct: 44, hit3RatePct: 28 },
       lowLow: { n: 7000, avgReturnPct: 1.0, positiveRatePct: 46, hit3RatePct: 29 }, highHighMinusLowLowAvgPct: -0.2 }
   }],
-  freshnessSensitivity: [{ gate: { id: "strict_35d_7d_gap" }, sampleCounts: { training: 100, validation: 50 } }]
+  freshnessSensitivity: [{ gate: { id: "strict_35d_7d_gap" }, sampleCounts: { training: 100, validation: 50 }, pairs: [{ factors: ["volumeAcceleration5v20", "volatility20Pct"], validationEligible: true, validationSpreadForResearchOnly: 0.771, validation: { highHigh: { n: 10, avgReturnPct: 1.5, positiveRatePct: 50, hit3RatePct: 30 }, lowLow: { n: 20, avgReturnPct: 0.7, positiveRatePct: 40, hit3RatePct: 20 } }, previouslyViewedHoldoutDiagnostic: { highHigh: { n: 9, avgReturnPct: 0.8, positiveRatePct: 44, hit3RatePct: 28 }, lowLow: { n: 11, avgReturnPct: 1.0, positiveRatePct: 46, hit3RatePct: 29 }, highHighMinusLowLowAvgPct: -0.2 } }] }]
 };
 reports.technicalEngineAudit = {
   status: "research_only_not_production_approved",
@@ -161,6 +161,8 @@ const interactions = complete.artifacts.find(x => x.id === "factorInteractions")
 assert.equal(interactions.validationResearchRanking[0].validationSpreadPct, 0.771);
 assert.equal(interactions.pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
 assert.equal(interactions.freshnessSensitivity[0].gate.id, "strict_35d_7d_gap");
+assert.equal(interactions.freshnessSensitivity[0].pairs[0].validationSpreadForResearchOnly, 0.771);
+assert.equal(interactions.freshnessSensitivity[0].pairs[0].previouslyViewedHoldoutDiagnostic.highHighMinusLowLowAvgPct, -0.2);
 assert.ok(complete.qualityWarnings.some(item => item.includes("zero adjustment-ready")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")));
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
