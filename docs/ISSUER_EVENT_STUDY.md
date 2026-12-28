@@ -4,7 +4,7 @@
 
 This module measures how a listed company's observed price and volume behave around explicitly dated issuer events, while separating the broad-market move using the EGX30 price index. It is intended to test the user's research hypothesis that company-specific events (for example, mergers, acquisitions, rights issues, tender offers, capital changes, IPOs, earnings releases and major contracts) can change a stock's behaviour independently of its chart pattern.
 
-The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It combines the corporate-actions register with a separate issuer-events register containing a small number of official EGX disclosures (acquisition announcements, acquisition-related share issuance, IPO debuts and a mandatory-delisting notice). These records are a curated sample, not a complete census of issuer announcements, so the initial run cannot establish general event effects.
+The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It combines the corporate-actions register with a separate issuer-events register containing a small number of official EGX disclosures (acquisition announcements, acquisition-related share issuance, employee-incentive share issuance, IPO debuts, a market-segment transition and a mandatory-delisting notice). These records are a curated sample, not a complete census of issuer announcements, so the initial run cannot establish general event effects.
 
 ## Event-date admission
 
