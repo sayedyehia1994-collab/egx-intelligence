@@ -81,7 +81,14 @@
         "subscriptionDemandEgpBillions": 57,
         "overallOversubscriptionMultiple": 5.94
       },
-      "notes": "EGX reports the trading debut and IPO terms on 2026-12-03. The available ticker history begins on the debut date, so a prior-session closing baseline may be unavailable; the engine must report this rather than fabricate a pre-IPO return."
+      "notes": "EGX reports the trading debut and IPO terms on 2026-12-03. The available ticker history begins on the debut date, so a prior-session closing baseline may be unavailable; the engine must report this rather than fabricate a pre-IPO return.",
+      "referencePrice": {
+        "value": 12.8,
+        "currency": "EGP",
+        "type": "final_ipo_offer_price",
+        "sourceUrl": "https://beta.egx.com.eg/en/news/299076",
+        "sourceQuality": "official_egx_disclosure"
+      }
     },
     {
       "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
@@ -142,7 +149,14 @@
         "offeredStakePct": 45,
         "offerPriceEgp": 5.3
       },
-      "notes": "EGX confirms the start of trading on 2026-11-02. The ticker BQDC is confirmed separately in the bank's 9M 2026 investor-relations report. The legacy price archive has no BQDC history, so the event is retained but returns must remain unavailable."
+      "notes": "EGX confirms the start of trading on 2026-11-02. The ticker BQDC is confirmed separately in the bank's 9M 2026 investor-relations report. The legacy price archive has no BQDC history, so the event is retained but returns must remain unavailable.",
+      "referencePrice": {
+        "value": 5.3,
+        "currency": "EGP",
+        "type": "final_ipo_offer_price",
+        "sourceUrl": "https://www.bdc.com.eg/bdcwebsite/ar/dam/jcr%3Af0b52f93-bba6-46e5-8ecb-6e123dd3d0f9/Final-Price-Announcement-AR.pdf#page=2",
+        "sourceQuality": "official_issuer_offer_price_announcement"
+      }
     },
     {
       "id": "FCMI-main-market-transition-2026-08-25",
@@ -184,6 +198,73 @@
         "participation": "restricted to shareholders who sold shares in the offering and elected to participate"
       },
       "notes": "EGX disclosure published 2025-11-13 at 10:27 AM reports approval of a cash capital increase; new shares were added from the beginning of the 2025-11-17 session. Price/share-count basis must be reconciled before interpreting raw price returns."
+    },
+    {
+      "id": "VALU-Amazon-strategic-stake-and-ipo-debut-2025-06-23",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "ipo_trading_debut_with_strategic_stake",
+      "announcementDate": "2025-06-22",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-06-23",
+      "studyDateSemantics": "first_trading_session_after_issuer_announcement_and_Amazon_block_trade",
+      "primaryEvidenceUrl": "https://fgfsecuritization.efghermes.com/en/media/news/AmazonxValu",
+      "primaryEvidenceQuality": "parent_company_official_issuer_announcement",
+      "referencePrice": {
+        "value": 6.041,
+        "currency": "EGP",
+        "type": "amazon_block_trade_price",
+        "sourceUrl": "https://fgfsecuritization.efghermes.com/en/media/news/AmazonxValu",
+        "sourceQuality": "parent_company_official_issuer_announcement"
+      },
+      "eventTerms": {
+        "amazonDirectStakePct": 3.95,
+        "amazonBlockTradePriceEgp": 6.041,
+        "reportedDebutCloseEgp": 7.4,
+        "listingDate": "2025-05-21",
+        "firstTradingDate": "2025-06-23"
+      },
+      "notes": "EFG Holding's official release dated 2025-06-22 states Amazon exercised its option to acquire a 3.95% direct stake at EGP 6.041 per share and that Valu trading would commence on 2025-06-23. EFG's 2025-06-24 release reports a debut close of EGP 7.40. The archive has no prior VALU session, so the engine reports debut close versus the verified block-trade reference and separate post-debut returns."
+    },
+    {
+      "id": "RMDA-Art-Pharma-preliminary-acquisition-approval-2026-10-26",
+      "issuerName": "Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents (Rameda)",
+      "ticker": "RMDA",
+      "type": "acquisition_announcement",
+      "announcementDate": "2026-10-25",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-10-26",
+      "studyDateSemantics": "first_exchange_session_following_2026-10-25_15:00_board_resolution",
+      "primaryEvidenceUrl": "https://ent.news/2026/10/1703.pdf#page=2",
+      "primaryEvidenceQuality": "issuer_board_resolution_disclosure_republished",
+      "eventTerms": {
+        "target": "Art Pharma for Pharmaceutical Industries",
+        "proposedAcquiredStakePct": 100,
+        "minimumCompletionThresholdPct": 90,
+        "consideration": "share_swap",
+        "approvalStatus": "preliminary_board_approval"
+      },
+      "notes": "Issuer board resolution dated 2026-10-25 at 15:00 granted preliminary approval to acquire 100% of Art Pharma through a share swap, subject to a minimum 90% threshold. The next exchange session is used as the study date; this is not evidence that the acquisition closed."
+    },
+    {
+      "id": "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11",
+      "issuerName": "Egyptian Transport and Commercial Services (EGYTRANS)",
+      "ticker": "ETRS",
+      "type": "acquisition_completion_announcement",
+      "announcementDate": "2025-09-11",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-09-11",
+      "studyDateSemantics": "issuer_announcement_date_of_completed_share_swap_acquisition",
+      "primaryEvidenceUrl": "https://ent.news/2025/9/717.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_press_release_republished",
+      "eventTerms": {
+        "target": "National Company for Transport and Overseas Services (NOSCO)",
+        "acquiredStakePct": 99.9,
+        "transaction": "share_swap",
+        "capitalAfterEgpMillions": 224.9,
+        "completionStatus": "announced_as_completed"
+      },
+      "notes": "EGYTRANS press release dated 2025-09-11 announces completion of the acquisition of 99.9% of NOSCO through a share swap and a post-transaction capital of EGP 224.9 million. This is an issuer-released completion announcement; intraday disclosure timing is not verified."
     }
   ]
 }
