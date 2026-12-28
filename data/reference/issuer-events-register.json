@@ -1,0 +1,673 @@
+{
+  "schemaVersion": 1,
+  "status": "curated_official_issuer_events_research_only",
+  "asOf": "2026-12-28",
+  "policy": "Only source-backed events with explicit study dates are eligible. Announcement date, effective/listing date and first response session are stored separately. A studyDate is not a claim that the market learned the information at that exact time.",
+  "events": [
+    {
+      "id": "RAYA-GPX-acquisition-announcement-2026-11-29",
+      "issuerName": "Raya Holding for Financial Investments",
+      "ticker": "RAYA",
+      "type": "acquisition_announcement",
+      "announcementDate": "2026-11-29",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-11-29",
+      "studyDateSemantics": "official_egx_disclosure_publication_date; intraday timestamp 11:53 AM",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/298722",
+      "primaryEvidenceQuality": "official_egx_issuer_disclosure",
+      "eventTerms": {
+        "target": "GPX Egypt",
+        "proposedAcquiredStakePct": 100,
+        "announcedValueUsdMillions": 145,
+        "approvalStatus": "preliminary_approval"
+      },
+      "notes": "EGX-hosted issuer disclosure reports preliminary approval for Raya Data Centers to acquire 100% of GPX Egypt for USD 145 million. This is a preliminary transaction announcement, not evidence of closing."
+    },
+    {
+      "id": "EFIH-Tamweely-acquisition-share-issuance-2026-12-14",
+      "issuerName": "eFinance for Financial and Digital Investments",
+      "ticker": "EFIH",
+      "type": "acquisition_share_issuance",
+      "announcementDate": "2026-12-13",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-14",
+      "studyDateSemantics": "first_exchange_session_with_new_shares_added_after_official_after_close_disclosure",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299392",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "target": "Tamweely Financial Services",
+        "acquiredStakePct": 99.32,
+        "considerationShares": 146082338,
+        "exchangeRatioEFinanceSharesPerTamweelyShare": 65,
+        "newShareListingDate": "2026-12-14"
+      },
+      "notes": "EGX disclosure dated 2026-12-13 states that eFinance's capital increase was in consideration for the indirect acquisition of 99.32% of Tamweely through a subsidiary; new shares were added from the beginning of the 2026-12-14 session."
+    },
+    {
+      "id": "DGTZ-mandatory-delisting-proceedings-notice-2026-12-09",
+      "issuerName": "Digitize for Investment and Technology",
+      "ticker": "DGTZ",
+      "type": "mandatory_delisting_notice",
+      "announcementDate": "2026-12-08",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-09",
+      "studyDateSemantics": "first_exchange_session_after_official_after_close_notice_and_resumption",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299264",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "noticeDate": "2026-12-08",
+        "resumptionDate": "2026-12-09",
+        "proceeding": "mandatory_delisting_process",
+        "tradingRegime": "inactive_market"
+      },
+      "notes": "EGX states that trading resumed from 2026-12-09 while the company was notified of mandatory delisting proceedings for failure to remedy listing violations; the disclosure says the shares trade in the inactive market. This event must not be mixed with ordinary continuous-trading samples."
+    },
+    {
+      "id": "MLIC-ipo-trading-debut-2026-12-03",
+      "issuerName": "Misr Life Insurance",
+      "ticker": "MLIC",
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-12-03",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "official_egx_reported_first_trading_day",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/299076",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 750000000,
+        "offeredStakePct": 15,
+        "finalOfferPriceEgp": 12.8,
+        "offerValueEgpBillions": 9.6,
+        "subscriptionDemandEgpBillions": 57,
+        "overallOversubscriptionMultiple": 5.94
+      },
+      "notes": "EGX reports the trading debut and IPO terms on 2026-12-03. The available ticker history begins on the debut date, so a prior-session closing baseline may be unavailable; the engine must report this rather than fabricate a pre-IPO return.",
+      "referencePrice": {
+        "value": 12.8,
+        "currency": "EGP",
+        "type": "final_ipo_offer_price",
+        "sourceUrl": "https://beta.egx.com.eg/en/news/299076",
+        "sourceQuality": "official_egx_disclosure"
+      }
+    },
+    {
+      "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
+      "issuerName": "MNT-Halan",
+      "ticker": null,
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-10-20",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-10-20",
+      "studyDateSemantics": "official_egx_reported_trading_debut_date",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/296252",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 320000000,
+        "offeredStakePct": 20,
+        "capitalEgpMillions": 160,
+        "marketValueAtOfferEgpBillions": 39.2
+      },
+      "notes": "EGX confirms the IPO trading debut and offer terms. The disclosure page does not provide a mapped ticker/ISIN in the extracted record, and the current legacy ticker archive has no MNT mapping. Retain the event for audit visibility but do not invent a ticker or calculate returns."
+    },
+    {
+      "id": "BONY-employee-incentive-capital-increase-2026-12-08",
+      "issuerName": "Bonyan for Development and Trade",
+      "ticker": "BONY",
+      "type": "employee_incentive_share_issuance",
+      "announcementDate": "2026-12-02",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-08",
+      "studyDateSemantics": "first_exchange_session_with_new_employee_incentive_shares_added",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299010",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation",
+      "eventTerms": {
+        "newShares": 37496870,
+        "capitalBeforeEgp": 1874843549,
+        "capitalAfterEgp": 1912340419,
+        "allocation": "employee_and_executive_incentive_scheme",
+        "listingDate": "2026-12-08"
+      },
+      "notes": "EGX states that the 37,496,870 new shares were fully cash-paid and allocated to an employee/executive incentive scheme; they were added from the beginning of the 2026-12-08 session. The share-count/price-basis effect is quarantined pending reconciliation."
+    },
+    {
+      "id": "BQDC-ipo-trading-debut-2026-11-02",
+      "issuerName": "Banque du Caire",
+      "ticker": "BQDC",
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-11-02",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-11-02",
+      "studyDateSemantics": "official_egx_reported_first_trading_day",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/296921",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "tickerEvidenceUrl": "https://www.bdc.com.eg/bdcwebsite/dam/jcr%3A021fcf3c-47c0-443b-810d-050e7ac05fbe/BDC-Earnings%20Release-Sept-2026.pdf",
+      "tickerEvidenceQuality": "issuer_investor_relations_report",
+      "eventTerms": {
+        "offeringValueEgpBillions": 36.37125,
+        "offeredShares": 6862500000,
+        "offeredStakePct": 45,
+        "offerPriceEgp": 5.3
+      },
+      "notes": "EGX confirms the start of trading on 2026-11-02. The ticker BQDC is confirmed separately in the bank's 9M 2026 investor-relations report. The legacy price archive has no BQDC history, so the event is retained but returns must remain unavailable.",
+      "referencePrice": {
+        "value": 5.3,
+        "currency": "EGP",
+        "type": "final_ipo_offer_price",
+        "sourceUrl": "https://www.bdc.com.eg/bdcwebsite/ar/dam/jcr%3Af0b52f93-bba6-46e5-8ecb-6e123dd3d0f9/Final-Price-Announcement-AR.pdf#page=2",
+        "sourceQuality": "official_issuer_offer_price_announcement"
+      }
+    },
+    {
+      "id": "FCMI-main-market-transition-2026-08-25",
+      "issuerName": "Future Care for Medical Industries",
+      "ticker": "FCMI",
+      "type": "market_segment_transition",
+      "announcementDate": "2026-08-25",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-08-25",
+      "studyDateSemantics": "official_egx_reported_main_market_transition_and_trading_commencement",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/293875",
+      "primaryEvidenceQuality": "official_egx_trading_transition_announcement",
+      "eventTerms": {
+        "previousMarket": "SMEs market",
+        "newMarket": "main market",
+        "capitalIncreaseEgp": 57500000,
+        "freeFloatPct": 99.9974
+      },
+      "notes": "EGX confirms commencement of trading on the main market after transition from the SMEs market and completion of a capital increase. The legacy archive currently has no FCMI history."
+    },
+    {
+      "id": "BONY-cash-capital-increase-listing-2025-11-17",
+      "issuerName": "Bonyan for Development and Trade",
+      "ticker": "BONY",
+      "type": "cash_capital_increase_subscription",
+      "announcementDate": "2025-11-13",
+      "announcementTiming": "during_session",
+      "studyDate": "2025-11-17",
+      "studyDateSemantics": "first_exchange_session_with_new_capital_increase_shares_added",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/279036",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation",
+      "eventTerms": {
+        "capitalBeforeEgp": 1654000000,
+        "capitalAfterEgp": 1704403226,
+        "newShares": 50403226,
+        "subscriptionPriceEgp": 4.96,
+        "listingDate": "2025-11-17",
+        "participation": "restricted to shareholders who sold shares in the offering and elected to participate"
+      },
+      "notes": "EGX disclosure published 2025-11-13 at 10:27 AM reports approval of a cash capital increase; new shares were added from the beginning of the 2025-11-17 session. Price/share-count basis must be reconciled before interpreting raw price returns."
+    },
+    {
+      "id": "VALU-Amazon-strategic-stake-and-ipo-debut-2025-06-23",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "ipo_trading_debut_with_strategic_stake",
+      "announcementDate": "2025-06-22",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-06-23",
+      "studyDateSemantics": "first_trading_session_after_issuer_announcement_and_Amazon_block_trade",
+      "primaryEvidenceUrl": "https://fgfsecuritization.efghermes.com/en/media/news/AmazonxValu",
+      "primaryEvidenceQuality": "parent_company_official_issuer_announcement",
+      "referencePrice": {
+        "value": 6.041,
+        "currency": "EGP",
+        "type": "amazon_block_trade_price",
+        "sourceUrl": "https://fgfsecuritization.efghermes.com/en/media/news/AmazonxValu",
+        "sourceQuality": "parent_company_official_issuer_announcement"
+      },
+      "eventTerms": {
+        "amazonDirectStakePct": 3.95,
+        "amazonBlockTradePriceEgp": 6.041,
+        "reportedDebutCloseEgp": 7.4,
+        "listingDate": "2025-05-21",
+        "firstTradingDate": "2025-06-23"
+      },
+      "notes": "EFG Holding's official release dated 2025-06-22 states Amazon exercised its option to acquire a 3.95% direct stake at EGP 6.041 per share and that Valu trading would commence on 2025-06-23. EFG's 2025-06-24 release reports a debut close of EGP 7.40. The archive has no prior VALU session, so the engine reports debut close versus the verified block-trade reference and separate post-debut returns."
+    },
+    {
+      "id": "RMDA-Art-Pharma-preliminary-acquisition-approval-2026-10-26",
+      "issuerName": "Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents (Rameda)",
+      "ticker": "RMDA",
+      "type": "acquisition_announcement",
+      "announcementDate": "2026-10-25",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-10-26",
+      "studyDateSemantics": "first_exchange_session_following_2026-10-25_15:00_board_resolution",
+      "primaryEvidenceUrl": "https://ent.news/2026/10/1703.pdf#page=2",
+      "primaryEvidenceQuality": "issuer_board_resolution_disclosure_republished",
+      "eventTerms": {
+        "target": "Art Pharma for Pharmaceutical Industries",
+        "proposedAcquiredStakePct": 100,
+        "minimumCompletionThresholdPct": 90,
+        "consideration": "share_swap",
+        "approvalStatus": "preliminary_board_approval"
+      },
+      "notes": "Issuer board resolution dated 2026-10-25 at 15:00 granted preliminary approval to acquire 100% of Art Pharma through a share swap, subject to a minimum 90% threshold. The next exchange session is used as the study date; this is not evidence that the acquisition closed."
+    },
+    {
+      "id": "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11",
+      "issuerName": "Egyptian Transport and Commercial Services (EGYTRANS)",
+      "ticker": "ETRS",
+      "type": "acquisition_completion_announcement",
+      "announcementDate": "2025-09-11",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-09-11",
+      "studyDateSemantics": "issuer_announcement_date_of_completed_share_swap_acquisition",
+      "primaryEvidenceUrl": "https://ent.news/2025/9/717.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_press_release_republished",
+      "eventTerms": {
+        "target": "National Company for Transport and Overseas Services (NOSCO)",
+        "acquiredStakePct": 99.9,
+        "transaction": "share_swap",
+        "capitalAfterEgpMillions": 224.9,
+        "completionStatus": "announced_as_completed"
+      },
+      "notes": "EGYTRANS press release dated 2025-09-11 announces completion of the acquisition of 99.9% of NOSCO through a share swap and a post-transaction capital of EGP 224.9 million. This is an issuer-released completion announcement; intraday disclosure timing is not verified."
+    },
+    {
+      "id": "VALU-1H25-first-listed-earnings-release-2025-08-13",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-13",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-13",
+      "studyDateSemantics": "official_parent_company_issuer_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://securitization.efghermes.com/en/media/news/Valu1H25",
+      "primaryEvidenceQuality": "parent_company_official_issuer_earnings_release",
+      "eventTerms": {
+        "period": "1H25",
+        "grossRevenueEgpBillions": 2.6,
+        "grossRevenueYoYPct": 94,
+        "netIncomeEgpMillions": 341,
+        "netIncomeYoYPct": 64,
+        "totalLoansIssuedEgpBillions": 8.9,
+        "grossMerchandiseValueEgpBillions": 10.6,
+        "transactionCountMillions": 3.6,
+        "marketSharePct": 25
+      },
+      "notes": "Valu's first earnings release after becoming EGX-listed. EFG Holding's official release is dated 2025-08-13 and reports 1H25 revenue, net income, loan issuance and GMV. Consensus expectations are not recorded, so this is an event-date study, not an earnings-surprise calculation."
+    },
+    {
+      "id": "FWRY-1H25-earnings-release-2025-08-14",
+      "issuerName": "Fawry for Banking Technology and Electronic Payments",
+      "ticker": "FWRY",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-14",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-14",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://www.fawry.com/wp-content/uploads/2025/08/Fawry-ER-2Q25-E-final.pdf#page=6",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "1H25",
+        "revenueEgpMillions": 3765.5,
+        "revenueYoYPct": 63.8,
+        "grossProfitEgpMillions": 2567,
+        "ebitdaEgpMillions": 2115.1,
+        "ebitdaYoYPct": 96.4,
+        "netIncomeAfterNCIEgpMillions": 1257,
+        "netIncomeAfterNCIYoYPct": 99.9
+      },
+      "notes": "Fawry's official 1H25 earnings release is dated 2025-08-14. No analyst consensus series is available in this research dataset, so this is an earnings-date event, not an earnings-surprise event."
+    },
+    {
+      "id": "HRHO-2Q25-earnings-release-2025-08-14",
+      "issuerName": "EFG Holding",
+      "ticker": "HRHO",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-14",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-14",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://beta1.efghermes.com/uploads/EFG_Holding_2_Q25_Earnings_Release_e3ed22b8e7.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "2Q25",
+        "groupOperatingRevenueEgpBillions": 6.1,
+        "revenueYoYPct": 21,
+        "netProfitAfterTaxAndMinorityEgpMillions": 802,
+        "netProfitYoYPct": 2
+      },
+      "notes": "EFG Holding's official 2Q25 earnings release dated 2025-08-14 identifies HRHO.CA as the EGX listing and reports group operating revenue and net profit. No analyst consensus series is available, so no earnings-surprise label is assigned."
+    },
+    {
+      "id": "FWRY-9M25-earnings-release-2025-11-13",
+      "issuerName": "Fawry for Banking Technology and Electronic Payments",
+      "ticker": "FWRY",
+      "type": "earnings_release",
+      "announcementDate": "2025-11-13",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-11-13",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://www.fawry.com/wp-content/uploads/2025/11/Earnings-Release-3Q25-English.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "9M25",
+        "revenueEgpMillions": 6059.4,
+        "revenueYoYPct": 57.6,
+        "ebitdaEgpMillions": 3460.1,
+        "ebitdaYoYPct": 84.1,
+        "netIncomeAfterNCIEgpMillions": 2035.6,
+        "netIncomeAfterNCIYoYPct": 84,
+        "totalGrossLoanPortfolioEgpMillions": 4798,
+        "loanPortfolioYoYPct": 101.7
+      },
+      "notes": "Fawry's official 9M25 earnings release is dated 2025-11-13. It is a second earnings event for the same issuer after the 1H25 release. No analyst consensus series is available, so this is not an earnings-surprise event."
+    },
+    {
+      "id": "COMI-board-approved-bonus-capital-increase-2025-05-12",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "bonus_share_capital_increase_board_approval",
+      "announcementDate": "2025-05-12",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-05-12",
+      "studyDateSemantics": "issuer_board_resolution_publication_date; approval remained subject to CBE approval and prior ESOP tranche registration",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/governance/board-resolutions/2025/board-resolutions--12-may-2025-english.pdf#page=1",
+      "primaryEvidenceQuality": "official_issuer_board_resolution",
+      "eventTerms": {
+        "proposedCapitalIncreaseEgp": 3070851000,
+        "proposedNewShares": 307085100,
+        "bonusRatio": "1 free share for every 10 shares",
+        "funding": "general reserve",
+        "approvalStatus": "board_approved_subject_to_CBE_approval",
+        "dependency": "registration of ESOP 16th tranche"
+      },
+      "notes": "CIB's official 12 May 2025 board resolution approved a proposed 1-for-10 bonus issue funded from the general reserve, subject to CBE approval and completion of the ESOP 16th-tranche capital increase. This is the board-announcement event, not the later effective capital increase."
+    },
+    {
+      "id": "COMI-ESOP-16th-tranche-capital-increase-2025-06-01",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "employee_stock_ownership_plan_share_issuance",
+      "announcementDate": "2025-06-01",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-06-01",
+      "studyDateSemantics": "capital-increase effective date disclosed in issuer's 2025 audited annual report",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primaryEvidenceQuality": "official_issuer_audited_annual_report",
+      "eventTerms": {
+        "increaseEgp": 276930000,
+        "nominalValuePerShareEgp": 10,
+        "estimatedSharesIssued": 27693000,
+        "tranche": "ESOP 16th tranche",
+        "approvalDate": "2025-03-23"
+      },
+      "notes": "CIB's 2025 audited annual report states that issued and paid-in capital increased on 1 June 2025 by EGP 276.93m through the 16th ESOP tranche approved by the ordinary general assembly on 23 March 2025. The date is taken from the issuer's audited report, not inferred from a secondary article.",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation"
+    },
+    {
+      "id": "COMI-bonus-share-capital-increase-effective-2025-12-17",
+      "issuerName": "Commercial International Bank Egypt (CIB)",
+      "ticker": "COMI",
+      "type": "bonus_share_capital_increase_effective",
+      "announcementDate": "2025-12-17",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-12-17",
+      "studyDateSemantics": "capital-increase effective date disclosed in issuer's 2025 audited annual report",
+      "primaryEvidenceUrl": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primaryEvidenceQuality": "official_issuer_audited_annual_report",
+      "eventTerms": {
+        "increaseEgp": 3070851000,
+        "newShares": 307085100,
+        "nominalValuePerShareEgp": 10,
+        "bonusRatio": "1 free share for every 10 shares",
+        "funding": "general reserve",
+        "generalAssemblyApprovalDate": "2025-09-25"
+      },
+      "notes": "CIB's audited annual report states that capital increased by EGP 3.070851bn on 17 December 2025 following the 25 September 2025 ordinary general assembly decision, through one bonus share for every ten outstanding shares.",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation"
+    },
+    {
+      "id": "SKPC-board-approved-bonus-capital-increase-2025-05-07",
+      "issuerName": "Sidi Kerir Petrochemicals Company (Sidpec)",
+      "ticker": "SKPC",
+      "type": "bonus_share_capital_increase_board_approval",
+      "announcementDate": "2025-05-07",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-05-07",
+      "studyDateSemantics": "issuer board meeting and disclosure report approval date in official notice to EGX",
+      "primaryEvidenceUrl": "https://sidpec.com/PDFHandler.ashx?FileID=6524#page=1",
+      "primaryEvidenceQuality": "official_issuer_disclosure_to_egx",
+      "eventTerms": {
+        "proposedCapitalIncreaseEgp": 453600000,
+        "proposedNewShares": 226800000,
+        "nominalValuePerShareEgp": 2,
+        "bonusRatio": "1 share for every 4 shares",
+        "approvalStatus": "board_approved_disclosure_report_for_required_procedures"
+      },
+      "notes": "Sidpec's official notice to EGX dated 7 May 2025 states that the board approved the Article 48 disclosure report for increasing issued and paid-in capital by EGP 453.6m through 226.8m shares, at one bonus share for every four shares. This records board approval of the disclosure report, not a claim that the capital increase was already effective."
+    },
+    {
+      "id": "ORAS-OCI-proposed-combination-shareholder-approval-2026-01-22",
+      "issuerName": "Orascom Construction PLC",
+      "ticker": "ORAS",
+      "type": "merger_combination_shareholder_approval",
+      "announcementDate": "2026-01-22",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-01-22",
+      "studyDateSemantics": "issuer_announcement_of_shareholder_approval_of_proposed_combination",
+      "primaryEvidenceUrl": "https://orascom.com/wp-content/uploads/OC-Shareholders-Approve-All-Special-Resolutions-for-the-Proposed-Combination-with-OCI-Global.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_shareholder_approval_release",
+      "eventTerms": {
+        "counterparty": "OCI Global",
+        "approval": "all special resolutions approved at General Assembly",
+        "transactionStatus": "proposed_combination_approved_not_yet_completed",
+        "alternativeExchangeRatio": "company stated it did not intend to accept or pursue an alternative exchange ratio"
+      },
+      "notes": "Shareholders approved the special resolutions for the proposed combination with OCI Global on 2026-01-22. This is an approval event, not evidence that the combination had closed."
+    },
+    {
+      "id": "POUL-five-subsidiary-merger-share-issuance-2026-09-27",
+      "issuerName": "Cairo Poultry Company",
+      "ticker": "POUL",
+      "type": "merger_share_issuance",
+      "announcementDate": "2026-09-23",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-27",
+      "studyDateSemantics": "first_trading_session_after_trading_resumption_and_merger_share_addition",
+      "primaryEvidenceUrl": "https://foudalens.com/en/news/63279",
+      "primaryEvidenceQuality": "egx_disclosure_republished_machine_translation_checked_against_original",
+      "referencePrice": {
+        "value": 10.36,
+        "currency": "EGP",
+        "type": "official_merger_adjusted_reference_price",
+        "sourceUrl": "https://foudalens.com/en/news/63279",
+        "sourceQuality": "egx_disclosure_republished"
+      },
+      "adjustmentStatus": "official_merger_reference_price_verified",
+      "eventTerms": {
+        "mergedCompanies": [
+          "New Cairo Poultry",
+          "Cairo Poultry Slaughterhouses",
+          "Wadi El Natroun Poultry Broilers",
+          "Wadi El Natroun Poultry Breeders",
+          "Cairo Feed Production"
+        ],
+        "capitalBeforeEgp": 479001600,
+        "capitalAfterEgp": 1789351397,
+        "newShares": 1310349797,
+        "exchangeRatioSharesPerOldShare": 2.688241358,
+        "lastPreSuspensionCloseEgp": 38.2,
+        "officialReferencePriceEgp": 10.36,
+        "firstTradingDate": "2026-09-27"
+      },
+      "notes": "Five unlisted subsidiaries merged into listed Cairo Poultry. Trading resumed and new shares were added on 2026-09-27. The official adjusted reference price of EGP 10.36 is retained; the archive has no exact ticker bar on the immediately preceding EGX session because trading was suspended, so the engine uses a separate reference-price-only diagnostic."
+    },
+    {
+      "id": "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19",
+      "issuerName": "U Consumer Finance (Valu)",
+      "ticker": "VALU",
+      "type": "accelerated_bookbuild_secondary_share_sale",
+      "announcementDate": "2026-04-19",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-04-19",
+      "studyDateSemantics": "parent_company_official_announcement_date_of_successful_secondary_share_placement",
+      "primaryEvidenceUrl": "https://efgholding.com/en/media/news/ValuABB",
+      "primaryEvidenceQuality": "parent_company_official_transaction_announcement",
+      "eventTerms": {
+        "sharesPlaced": 53800000,
+        "shareCapitalPct": 2.55,
+        "transactionType": "secondary_share_sale",
+        "transactionStatus": "successfully_concluded"
+      },
+      "notes": "EFG Holding's official 19 April 2026 release states that the accelerated bookbuild secondary sale of 53.8m Valu shares, representing 2.55% of share capital, was successfully concluded. This is a secondary share placement, not a primary capital increase or a company earnings event."
+    },
+    {
+      "id": "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_approval",
+      "announcementDate": "2026-08-17",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-08-17",
+      "studyDateSemantics": "FRA approval-to-publish disclosure publication date as reproduced from EGX release",
+      "primaryEvidenceUrl": "https://english.mubasher.info/news/4660828/Al-Tawfeek-Leasing-Company-A-T-LEASE-ATLC-CA-Release-from-FRA//news",
+      "secondaryEvidenceUrl": "https://foudalens.com/en/news/342928",
+      "primaryEvidenceQuality": "egx_fra_disclosure_republished_original_attachment_referenced_not_directly_verified",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "maximumShares": 329471871,
+        "maximumStakePct": 90,
+        "minimumStakePct": 51,
+        "consideration": "share swap only; no cash option",
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "approvalDate": "2026-08-16",
+        "offerOpeningDate": "2026-08-19",
+        "offerClosingDate": "2026-09-16"
+      },
+      "notes": "An EGX-distributed FRA release, reproduced by Mubasher and cross-referenced by a second disclosure aggregator, states FRA approval to publish Al Baraka Bank Egypt's mandatory tender offer announcement. The offer sought up to 90% and at least 51% of AT Lease through a share swap. The original EGX attachment is referenced but not directly verified in this register; retain the lower evidence grade."
+    },
+    {
+      "id": "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_share_swap_execution_announcement",
+      "announcementDate": "2026-09-21",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-21",
+      "studyDateSemantics": "EGX transaction-execution disclosure publication date as reported by a market news service",
+      "primaryEvidenceUrl": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
+      "primaryEvidenceQuality": "exchange_disclosure_republished_by_market_news_service",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "sharesTendered": 273722117,
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "consideration": "share swap",
+        "transactionStatus": "reported_as_executed"
+      },
+      "notes": "Arab Finance reports that EGX announced execution of the mandatory purchase offer for 273.722m AT Lease shares through a share swap. This is recorded as a republished exchange disclosure; the underlying EGX filing is not directly linked here. Its +/-20-session window overlaps the August approval window, so neither phase should be treated as an independent clean event."
+    },
+    {
+      "id": "ORAS-OCI-combination-completion-2026-11-25",
+      "issuerName": "Orascom Construction PLC",
+      "ticker": "ORAS",
+      "type": "acquisition_completion_announcement",
+      "announcementDate": "2026-11-25",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-11-25",
+      "studyDateSemantics": "issuer_announcement_of_completion_of_principal_acquisition_step",
+      "primaryEvidenceUrl": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
+      "primaryEvidenceQuality": "issuer_official_completion_announcement",
+      "eventTerms": {
+        "acquiredEntity": "OCI Rembrandt Holdings B.V.",
+        "transactionStatus": "principal_combination_step_completed",
+        "newSharesIssued": 97201359,
+        "sharesBefore": 110243935,
+        "sharesAfter": 207445294,
+        "EGXListingStatus": "subject_to_required_approvals_and_procedures"
+      },
+      "notes": "Orascom announced completion of the acquisition of OCI Rembrandt Holdings B.V. on 2026-11-25 and issuance/allotment of 97,201,359 new shares. The admission of the new shares to EGX listing/trading remained subject to regulatory procedures; this completion announcement overlaps the separate 2026-11-30 capital-increase/listing event window."
+    },
+    {
+      "id": "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03",
+      "issuerName": "T M G Holding",
+      "ticker": "TMGH",
+      "type": "strategic_partnership_announcement",
+      "announcementDate": "2026-12-03",
+      "announcementTiming": "before_open",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "first_EGX_session_after_2_December_partnership_signing_and_3_December_pre_open_exchange_disclosure",
+      "primaryEvidenceUrl": "https://sis.gov.eg/en/media-center/news/pm-witnesses-signing-of-2-strategic-investment-partnerships-worth-over-1bn/",
+      "secondaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=43",
+      "primaryEvidenceQuality": "official_government_partnership_announcement_cross_checked_against_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "subsidiary": "Arab Company for Tourism and Hotels Investments (ICON)",
+        "counterparty": "The Sovereign Fund of Egypt",
+        "project": "Nile-fronting mixed-use hospitality development at Tahrir",
+        "agreementSigningDate": "2026-12-02",
+        "plannedHotels": 3,
+        "plannedHotelRooms": 1800,
+        "plannedResidentialUnits": 350,
+        "plannedRetailOfficeAreaSqm": 8000,
+        "investmentTargetUsd": ">1 billion"
+      },
+      "notes": "The Egyptian Cabinet/SIS announcement confirms the partnership signing on 2 December 2026; the EGX issuer disclosure appeared pre-open on 3 December. Study date is the first exchange session after the signing, not the prior evening. Announced project targets are plans, not realized operating results."
+    },
+    {
+      "id": "MILS-CEO-resignation-and-interim-appointment-2026-12-03",
+      "issuerName": "North Cairo Mills",
+      "ticker": "MILS",
+      "type": "chief_executive_resignation",
+      "announcementDate": "2026-12-02",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "first_EGX_session_after_official_EGX_disclosure_published_2_December_at_18_43",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299003",
+      "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "resigningChiefExecutive": "Ali Abdel Aziz Sayed Ahmed",
+        "interimResponsibleExecutive": "Salama Sultan Mustafa Sultan",
+        "interimRole": "Managing Director for Finance and Administration assigned to oversee CEO duties"
+      },
+      "notes": "EGX published the resignation and interim management assignment after the 2 December session. The study date is the next EGX session, 3 December. This is a management/governance event; the disclosure does not quantify financial impact."
+    },
+    {
+      "id": "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21",
+      "issuerName": "Orascom Development Egypt",
+      "ticker": "ORHD",
+      "type": "subsidiary_financing_agreement",
+      "announcementDate": "2026-12-20",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-21",
+      "studyDateSemantics": "first_EGX_session_after_EGX_disclosure_published_20_December_at_18_51",
+      "primaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "secondaryEvidenceUrl": "https://english.mubasher.info/news/sa/now/announcements/4199263/Release-from-Orascom-Development-Egypt-ORHD-CA-Concerning-the-Signing-of-an-Agreement",
+      "primaryEvidenceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_original_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "subsidiary": "Makadi Heights for Tourism Development S.A.E.",
+        "parentOwnershipPct": 95,
+        "facilityAmountEgp": 500000000,
+        "facilityType": "loan facility"
+      },
+      "notes": "The 95%-owned Makadi Heights subsidiary signed an EGP 500m loan facility. This is subsidiary financing, not a parent-company acquisition or a realized revenue event. EGX-distributed announcement was published after the 20 December session; next-session study date is 21 December. Original company PDF is linked by the disclosure provider but the primary EGX page is not directly verified here."
+    },
+    {
+      "id": "GPIM-EGM-failed-quorum-2026-12-21",
+      "issuerName": "GPI For Urban Growth",
+      "ticker": "GPIM",
+      "type": "extraordinary_general_meeting_failed_quorum",
+      "announcementDate": "2026-12-20",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-21",
+      "studyDateSemantics": "first_EGX_session_after_20_December_after_close_disclosure_of_19_December_failed_quorum",
+      "primaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "primaryEvidenceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "meetingDate": "2026-12-19",
+        "meetingType": "extraordinary_general_meeting",
+        "outcome": "legal_quorum_not_achieved"
+      },
+      "notes": "The company disclosed on 20 December after the session that the EGM scheduled for 19 December failed to achieve legal quorum. No substantive resolution was passed; retain as a governance/meeting-process event and do not infer a change in fundamentals."
+    }
+  ]
+}

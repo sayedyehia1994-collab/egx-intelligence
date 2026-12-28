@@ -80,6 +80,21 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
+
+      - name: Test curated issuer event register and source contracts
+        run: node scripts/test-issuer-event-register.mjs
+      - name: Check issuer event study
+        run: node --check scripts/issuer-event-study.mjs
+      - name: Test issuer event study admission and confounder controls
+        run: node scripts/test-issuer-event-study.mjs
+      - name: Build market-adjusted issuer event study
+        run: node scripts/issuer-event-study.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-study.json
+      - name: Upload issuer event study report
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-study-report
+          path: /tmp/issuer-event-study.json
+          if-no-files-found: error
       - name: Check full-history market data quality audit
         run: node --check scripts/build-market-data-quality.mjs
       - name: Test per-ticker market data quality audit
