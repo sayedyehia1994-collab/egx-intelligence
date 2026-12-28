@@ -169,14 +169,46 @@
     {
       "id": "microstructure",
       "domain": "Intraday auctions and order book",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
         "opening/closing auction imbalance",
         "spread/depth/slippage and price-limit locks"
       ],
       "primarySources": [
         "EGX"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 75,
+        "headCommit": "ce3b8548e51b9843fcd9aafa80906a76f3bdd692",
+        "workflowRun": 52314479963,
+        "workflowConclusion": "success",
+        "sourceCount": 4,
+        "topOfBookFields": [
+          "best_bid_price",
+          "best_bid_quantity",
+          "best_ask_price",
+          "best_ask_quantity",
+          "last_trade_price",
+          "last_trade_quantity",
+          "volume",
+          "turnover",
+          "VWAP"
+        ],
+        "aggregateMarketFields": [
+          "listed_market_volume",
+          "listed_market_value",
+          "trade_count",
+          "gainers",
+          "decliners",
+          "unchanged",
+          "market_cap"
+        ],
+        "fullOrderBookFreeAccessVerified": false,
+        "historicalDepthVerified": false,
+        "redistributionRightsVerified": false,
+        "coverage": "public_delayed_top_of_book_and_aggregate_market_statistics_only",
+        "limitations": "Public delayed top-of-book and aggregate market totals documented; no free full Level 2 depth, historical depth snapshots, queue position, auction imbalance, partial-fill history or verified redistribution rights. Never infer these from daily OHLCV."
+      }
     },
     {
       "id": "short-selling",
