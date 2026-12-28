@@ -285,15 +285,30 @@
     {
       "id": "falsification",
       "domain": "Negative controls and falsification",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
-        "placebo/shuffled event tests",
-        "future-data and survivorship perturbations"
+        "same-ticker date-shift placebo controls at -60/-45/+45/+60 exchange sessions with same-year, exact-session and confounder gates",
+        "future-data injection, shuffled-event and survivorship perturbation tests",
+        "pre-event leakage, duplicate-disclosure and ticker-remapping falsification"
       ],
       "primarySources": [
         "internal tests",
         "EGX registers"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 70,
+        "headCommit": "0ac9fcc5ad9fd9951611dade7f6509278dee2c88",
+        "workflowRun": 52309687112,
+        "workflowConclusion": "success",
+        "artifact": "issuer-event-date-shift-placebo-audit",
+        "artifactStatus": "exploratory_issuer_event_date_shift_placebo_audit_not_inferential",
+        "registeredEvents": 37,
+        "eligibleEvents": 12,
+        "eventsWithAtLeastTwoControls": 11,
+        "retainedPlaceboControls": 30,
+        "skippedControls": 18,
+        "interpretation": "Descriptive negative controls only; no p-values, causal claims, forecasts, trading signals or production authority."
+      }
     },
     {
       "id": "capital-reductions",
