@@ -5,6 +5,15 @@ const path = new URL("../data/reference/research-exclusion-events.json", import.
 const register = JSON.parse(await readFile(path, "utf8"));
 const events = register.events || [];
 const byId = new Map(events.map(event => [event.id, event]));
+const hardRegimeClassifications = new Set([
+  "reported_final_delisting",
+  "inactive_market_mandatory_delisting_process",
+  "special_trading_mechanism_review"
+]);
+for (const event of events.filter(item => hardRegimeClassifications.has(item.classification))) {
+  assert.equal(typeof event.sourceQuality, "string", `${event.id} must state evidence quality`);
+  assert.equal(typeof event.primarySourceVerified, "boolean", `${event.id} must state primary-source verification`);
+}
 assert.equal(byId.size, events.length, "exclusion event IDs must be unique");
 
 const expectedWindows = [
