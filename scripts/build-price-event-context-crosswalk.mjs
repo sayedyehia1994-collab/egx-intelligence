@@ -71,6 +71,7 @@ export function buildPriceEventContextCrosswalk(
             primaryEvidenceAvailable: Boolean(action.primaryEvidenceUrl || action.issuerReleaseUrl),
             primaryEvidenceQuality: action.primaryEvidenceQuality || null,
             eventEvidenceQuality: action.eventEvidenceQuality || null,
+            issuerCorroborationUrl: action.issuerCorroborationUrl || null,
             evidenceUrl: action.primaryEvidenceUrl || action.eventEvidenceUrl || action.issuerReleaseUrl || null
           });
         }
