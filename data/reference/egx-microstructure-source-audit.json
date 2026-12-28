@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-28",
+  "status": "partial_public_top_of_book_and_aggregate_market_statistics_full_depth_and_history_unavailable",
+  "policy": "free_public_source_audit_only_no_paid_feed_no_order_execution_no_historical_orderbook_inference",
+  "findings": {
+    "top_of_book": {
+      "status": "public_delayed_snapshot_documented",
+      "source": "DirectFN Egypt delayed feed",
+      "fields": [
+        "best_bid_price",
+        "best_bid_quantity",
+        "best_ask_price",
+        "best_ask_quantity",
+        "last_trade_price",
+        "last_trade_quantity",
+        "volume",
+        "turnover",
+        "VWAP"
+      ],
+      "public_page": "https://www.directfn.com.eg/delayed.aspx",
+      "historical_depth_verified": false,
+      "redistribution_rights_verified": false
+    },
+    "aggregate_market": {
+      "status": "public_exchange_market_totals",
+      "source": "EGX Market Watch",
+      "fields": [
+        "listed_market_volume",
+        "listed_market_value",
+        "trade_count",
+        "gainers",
+        "decliners",
+        "unchanged",
+        "market_cap"
+      ],
+      "public_page": "https://beta.egx.com.eg/en/market/market-watch/totals",
+      "order_level_data": false,
+      "historical_archive_verified": false
+    },
+    "full_order_book": {
+      "status": "not_available_free_publicly_verified",
+      "source": "EGID product specification",
+      "level2_includes_full_order_book": true,
+      "delayed_feed_excludes_order_book": true,
+      "public_free_level2_access_verified": false,
+      "source_page": "https://egidegypt.com/market-data.html"
+    },
+    "institutional_level2": {
+      "status": "commercial_vendor_catalog_only",
+      "source": "ICE EGX catalog",
+      "level2_and_market_by_order_documented": true,
+      "free_access_verified": false,
+      "source_page": "https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx"
+    }
+  },
+  "engine_controls": [
+    "Do not treat best bid/ask as full order-book depth.",
+    "Do not calculate historical spread, depth imbalance, queue position, cancellation rates, or order-flow toxicity without timestamped order-level or depth snapshots.",
+    "Public delayed snapshots are research/source-discovery evidence only; no automated ingestion or redistribution rights are assumed.",
+    "Use aggregate EGX totals only for market-wide breadth and turnover context, not per-security liquidity or executable capacity.",
+    "No production signal, execution simulation, or order routing is authorized by this audit."
+  ],
+  "sources": [
+    {
+      "id": "directfn_public_delayed",
+      "url": "https://www.directfn.com.eg/delayed.aspx",
+      "authority": "public delayed market-data provider",
+      "evidence": "Page states delayed EGX data fields include best ask/bid price and quantity, last trade, OHLC, volume, turnover and VWAP.",
+      "limitations": [
+        "No explicit delay duration stated on page",
+        "No historical depth snapshots verified",
+        "No data redistribution rights verified",
+        "Best bid/ask is Level 1 top-of-book, not full depth"
+      ]
+    },
+    {
+      "id": "egx_market_totals",
+      "url": "https://beta.egx.com.eg/en/market/market-watch/totals",
+      "authority": "Egyptian Exchange",
+      "evidence": "Public market totals show listed-market volume, value, trade counts, market cap, gainers, decliners and unchanged securities.",
+      "limitations": [
+        "Aggregate market totals only",
+        "No order-level or per-security depth in this view",
+        "No historical archive verified in this audit"
+      ]
+    },
+    {
+      "id": "egid_market_data",
+      "url": "https://egidegypt.com/market-data.html",
+      "authority": "EGID",
+      "evidence": "EGID distinguishes Level 1 top bid/ask from Level 2 full market depth; its delayed feed explicitly excludes order book.",
+      "limitations": [
+        "Level 2 access/price terms not verified free",
+        "Delayed feed excludes order book",
+        "No assumption of free access"
+      ]
+    },
+    {
+      "id": "ice_egx_catalog",
+      "url": "https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx",
+      "authority": "ICE vendor catalog",
+      "evidence": "Catalog describes Level 2 and market-by-order data for EGX.",
+      "limitations": [
+        "Commercial/institutional access; free access not verified",
+        "Not eligible under no-paid-data project policy"
+      ]
+    }
+  ]
+}
