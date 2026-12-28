@@ -16,7 +16,7 @@ This research module measures recurring historical behavior separately for each 
 
 All labels are calculated using information available through the signal close. The current close is excluded from the trailing threshold where specified.
 
-1. **Low-price zone:** signal close within 5% of the minimum close across the preceding 252 ticker-traded bars.
+1. **Low-price zone:** signal close within +/-5% of the minimum close across the preceding 252 ticker-traded bars.
 2. **Surge then pullback:** preceding 20-bar close-to-close momentum is at least +8%, while the signal close is at least 5% below the preceding 20-bar closing high.
 3. **Failed 20-bar high breakout:** signal high is at least 1% above the preceding 20-bar high, but the signal close finishes below that prior high.
 
