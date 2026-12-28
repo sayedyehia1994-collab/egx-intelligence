@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "status": "curated_official_issuer_events_research_only",
+  "asOf": "2026-12-28",
+  "policy": "Only source-backed events with explicit study dates are eligible. Announcement date, effective/listing date and first response session are stored separately. A studyDate is not a claim that the market learned the information at that exact time.",
+  "events": [
+    {
+      "id": "RAYA-GPX-acquisition-announcement-2026-11-29",
+      "issuerName": "Raya Holding for Financial Investments",
+      "ticker": "RAYA",
+      "type": "acquisition_announcement",
+      "announcementDate": "2026-11-29",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-11-29",
+      "studyDateSemantics": "official_egx_disclosure_publication_date; intraday timestamp 11:53 AM",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/298722",
+      "primaryEvidenceQuality": "official_egx_issuer_disclosure",
+      "eventTerms": {
+        "target": "GPX Egypt",
+        "proposedAcquiredStakePct": 100,
+        "announcedValueUsdMillions": 145,
+        "approvalStatus": "preliminary_approval"
+      },
+      "notes": "EGX-hosted issuer disclosure reports preliminary approval for Raya Data Centers to acquire 100% of GPX Egypt for USD 145 million. This is a preliminary transaction announcement, not evidence of closing."
+    },
+    {
+      "id": "EFIH-Tamweely-acquisition-share-issuance-2026-12-14",
+      "issuerName": "eFinance for Financial and Digital Investments",
+      "ticker": "EFIH",
+      "type": "acquisition_share_issuance",
+      "announcementDate": "2026-12-13",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-14",
+      "studyDateSemantics": "first_exchange_session_with_new_shares_added_after_official_after_close_disclosure",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299392",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "target": "Tamweely Financial Services",
+        "acquiredStakePct": 99.32,
+        "considerationShares": 146082338,
+        "exchangeRatioEFinanceSharesPerTamweelyShare": 65,
+        "newShareListingDate": "2026-12-14"
+      },
+      "notes": "EGX disclosure dated 2026-12-13 states that eFinance's capital increase was in consideration for the indirect acquisition of 99.32% of Tamweely through a subsidiary; new shares were added from the beginning of the 2026-12-14 session."
+    },
+    {
+      "id": "DGTZ-mandatory-delisting-proceedings-notice-2026-12-09",
+      "issuerName": "Digitize for Investment and Technology",
+      "ticker": "DGTZ",
+      "type": "mandatory_delisting_notice",
+      "announcementDate": "2026-12-08",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-09",
+      "studyDateSemantics": "first_exchange_session_after_official_after_close_notice_and_resumption",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299264",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "eventTerms": {
+        "noticeDate": "2026-12-08",
+        "resumptionDate": "2026-12-09",
+        "proceeding": "mandatory_delisting_process",
+        "tradingRegime": "inactive_market"
+      },
+      "notes": "EGX states that trading resumed from 2026-12-09 while the company was notified of mandatory delisting proceedings for failure to remedy listing violations; the disclosure says the shares trade in the inactive market. This event must not be mixed with ordinary continuous-trading samples."
+    },
+    {
+      "id": "MLIC-ipo-trading-debut-2026-12-03",
+      "issuerName": "Misr Life Insurance",
+      "ticker": "MLIC",
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-12-03",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "official_egx_reported_first_trading_day",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/299076",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 750000000,
+        "offeredStakePct": 15,
+        "finalOfferPriceEgp": 12.8,
+        "offerValueEgpBillions": 9.6,
+        "subscriptionDemandEgpBillions": 57,
+        "overallOversubscriptionMultiple": 5.94
+      },
+      "notes": "EGX reports the trading debut and IPO terms on 2026-12-03. The available ticker history begins on the debut date, so a prior-session closing baseline may be unavailable; the engine must report this rather than fabricate a pre-IPO return."
+    },
+    {
+      "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
+      "issuerName": "MNT-Halan",
+      "ticker": null,
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-10-20",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-10-20",
+      "studyDateSemantics": "official_egx_reported_trading_debut_date",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/296252",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "eventTerms": {
+        "offeredShares": 320000000,
+        "offeredStakePct": 20,
+        "capitalEgpMillions": 160,
+        "marketValueAtOfferEgpBillions": 39.2
+      },
+      "notes": "EGX confirms the IPO trading debut and offer terms. The disclosure page does not provide a mapped ticker/ISIN in the extracted record, and the current legacy ticker archive has no MNT mapping. Retain the event for audit visibility but do not invent a ticker or calculate returns."
+    },
+    {
+      "id": "BONY-employee-incentive-capital-increase-2026-12-08",
+      "issuerName": "Bonyan for Development and Trade",
+      "ticker": "BONY",
+      "type": "employee_incentive_share_issuance",
+      "announcementDate": "2026-12-02",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-08",
+      "studyDateSemantics": "first_exchange_session_with_new_employee_incentive_shares_added",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299010",
+      "primaryEvidenceQuality": "official_egx_listing_committee_disclosure",
+      "adjustmentStatus": "price_basis_pending_share_count_reconciliation",
+      "eventTerms": {
+        "newShares": 37496870,
+        "capitalBeforeEgp": 1874843549,
+        "capitalAfterEgp": 1912340419,
+        "allocation": "employee_and_executive_incentive_scheme",
+        "listingDate": "2026-12-08"
+      },
+      "notes": "EGX states that the 37,496,870 new shares were fully cash-paid and allocated to an employee/executive incentive scheme; they were added from the beginning of the 2026-12-08 session. The share-count/price-basis effect is quarantined pending reconciliation."
+    },
+    {
+      "id": "BQDC-ipo-trading-debut-2026-11-02",
+      "issuerName": "Banque du Caire",
+      "ticker": "BQDC",
+      "type": "ipo_trading_debut",
+      "announcementDate": "2026-11-02",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-11-02",
+      "studyDateSemantics": "official_egx_reported_first_trading_day",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/296921",
+      "primaryEvidenceQuality": "official_egx_trading_debut_announcement",
+      "tickerEvidenceUrl": "https://www.bdc.com.eg/bdcwebsite/dam/jcr%3A021fcf3c-47c0-443b-810d-050e7ac05fbe/BDC-Earnings%20Release-Sept-2026.pdf",
+      "tickerEvidenceQuality": "issuer_investor_relations_report",
+      "eventTerms": {
+        "offeringValueEgpBillions": 36.37125,
+        "offeredShares": 6862500000,
+        "offeredStakePct": 45,
+        "offerPriceEgp": 5.3
+      },
+      "notes": "EGX confirms the start of trading on 2026-11-02. The ticker BQDC is confirmed separately in the bank's 9M 2026 investor-relations report. The legacy price archive has no BQDC history, so the event is retained but returns must remain unavailable."
+    },
+    {
+      "id": "FCMI-main-market-transition-2026-08-25",
+      "issuerName": "Future Care for Medical Industries",
+      "ticker": "FCMI",
+      "type": "market_segment_transition",
+      "announcementDate": "2026-08-25",
+      "announcementTiming": "during_session",
+      "studyDate": "2026-08-25",
+      "studyDateSemantics": "official_egx_reported_main_market_transition_and_trading_commencement",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/en/news/293875",
+      "primaryEvidenceQuality": "official_egx_trading_transition_announcement",
+      "eventTerms": {
+        "previousMarket": "SMEs market",
+        "newMarket": "main market",
+        "capitalIncreaseEgp": 57500000,
+        "freeFloatPct": 99.9974
+      },
+      "notes": "EGX confirms commencement of trading on the main market after transition from the SMEs market and completion of a capital increase. The legacy archive currently has no FCMI history."
+    }
+  ]
+}
