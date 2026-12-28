@@ -409,7 +409,7 @@
       "primaryEvidenceUrl": null,
       "issuerReleaseUrl": null,
       "eventEvidenceUrl": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
-      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_split_approval",
+      "eventEvidenceQuality": "secondary_reproduction_of_egx_listing_committee_capital_reduction_and_demerger_approval",
       "primaryEvidenceQuality": "Issuer disclosure filed with EGX and secondary EGX-committee reproduction corroborate the capital reduction and demerger terms; original EGX adjusted-data price-basis notice and complete vendor series reconciliation remain unavailable.",
       "adjustmentStatus": "pending_original_egx_adjusted_data_notice_and_demerger_vendor_series_reconciliation",
       "adjustmentReady": false,
