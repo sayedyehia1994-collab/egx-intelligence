@@ -25,12 +25,12 @@
       "funding": "Company own resources only; borrowing is prohibited for treasury-share purchases.",
       "dailyDisclosure": "Disclose the percentage purchased/sold at the end of every trading day on which execution occurs.",
       "openMarket": {
-        "maximumExecutionWindowDays": 30,
         "minimumCompletionPctForRepeatRequest": 50,
         "repeatRequestCoolingOffMonths": 3,
         "basicSessionOnly": true,
         "excludeDiscoveryAndClosingAuction": true,
-        "insiderSellingRestrictedDuringExecution": true
+        "insiderSellingRestrictedDuringExecution": true,
+        "maximumExecutionWindowCalendarMonths": 1
       },
       "specialDeals": {
         "maximumExecutionWindowBusinessDays": 5,
