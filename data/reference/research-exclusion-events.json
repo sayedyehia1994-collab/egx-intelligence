@@ -123,6 +123,18 @@
       "source": "https://orascom.com/updates/orascom-construction-confirms-admission-of-new-shares-to-listing-and-trading-on-adx-and-egx/",
       "secondarySource": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2",
       "note": "The price discontinuity ledger independently flags ORAS:2026-11-29:2026-11-30 as an 89.37% extreme close move. This is a research quarantine, not an official correction, not a price adjustment, and not proof of a bad print."
+    },
+    {
+      "id": "DGTZ-mandatory-delisting-proceedings-2026",
+      "ticker": "DGTZ",
+      "from": "2026-12-09",
+      "to": "2026-12-27",
+      "classification": "inactive_market_mandatory_delisting_process",
+      "confidence": "official_egx_disclosure",
+      "reason": "The EGX disclosure states that DGTZ trading resumed from 2026-12-09 while the shares were traded in the inactive market and the issuer had been notified of mandatory delisting proceedings for failure to remedy listing violations. Do not mix this period with ordinary continuous-trading event or strategy samples.",
+      "source": "https://beta.egx.com.eg/ar/news/299264",
+      "primarySourceVerified": true,
+      "note": "This is a research-regime quarantine only; it does not rewrite prices or assert that every individual print is invalid."
     }
   ]
 }
