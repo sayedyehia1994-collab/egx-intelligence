@@ -20,7 +20,7 @@ assert.equal(audit.findings.sovereignTbillSecondaryMarket.observedTradeDate, "20
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.tenorBuckets.length, 6);
 assert.equal(audit.findings.sovereignTbillSecondaryMarket.totalValueEgpMillion, 124041.750);
 assert.ok(audit.findings.sovereignTbillSecondaryMarket.limitations.some(x => x.includes("not individual ISIN")));
-assert.ok(audit.findings.sovereignTbillSecondaryMarket.historicalDataPage.limitations.some(x => x.includes("rejected")));
+assert.ok(audit.findings.sovereignTbillSecondaryMarket.historicalDataPage.limitation.includes("rejected"));
 assert.ok(audit.scope.partiallyCoveredClasses.includes("sovereign_tbill_secondary_market_aggregate_yields_and_turnover"));
 assert.ok(audit.engineControls.some(x => x.includes("Never ingest fund NAV as EGX equity OHLCV")));
 assert.ok(audit.engineControls.some(x => x.includes("personal unit-holder identifiers")));
