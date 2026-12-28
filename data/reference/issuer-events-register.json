@@ -513,6 +513,53 @@
         "transactionStatus": "successfully_concluded"
       },
       "notes": "EFG Holding's official 19 April 2026 release states that the accelerated bookbuild secondary sale of 53.8m Valu shares, representing 2.55% of share capital, was successfully concluded. This is a secondary share placement, not a primary capital increase or a company earnings event."
+    },
+    {
+      "id": "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_approval",
+      "announcementDate": "2026-08-17",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-08-17",
+      "studyDateSemantics": "FRA approval-to-publish disclosure publication date as reproduced from EGX release",
+      "primaryEvidenceUrl": "https://english.mubasher.info/news/4660828/Al-Tawfeek-Leasing-Company-A-T-LEASE-ATLC-CA-Release-from-FRA//news",
+      "secondaryEvidenceUrl": "https://foudalens.com/en/news/342928",
+      "primaryEvidenceQuality": "egx_fra_disclosure_republished_original_attachment_referenced_not_directly_verified",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "maximumShares": 329471871,
+        "maximumStakePct": 90,
+        "minimumStakePct": 51,
+        "consideration": "share swap only; no cash option",
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "approvalDate": "2026-08-16",
+        "offerOpeningDate": "2026-08-19",
+        "offerClosingDate": "2026-09-16"
+      },
+      "notes": "An EGX-distributed FRA release, reproduced by Mubasher and cross-referenced by a second disclosure aggregator, states FRA approval to publish Al Baraka Bank Egypt's mandatory tender offer announcement. The offer sought up to 90% and at least 51% of AT Lease through a share swap. The original EGX attachment is referenced but not directly verified in this register; retain the lower evidence grade."
+    },
+    {
+      "id": "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21",
+      "issuerName": "Al Tawfeek Leasing Company (A.T. Lease)",
+      "ticker": "ATLC",
+      "type": "mandatory_tender_offer_share_swap_execution_announcement",
+      "announcementDate": "2026-09-21",
+      "announcementTiming": "unknown",
+      "studyDate": "2026-09-21",
+      "studyDateSemantics": "EGX transaction-execution disclosure publication date as reported by a market news service",
+      "primaryEvidenceUrl": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
+      "primaryEvidenceQuality": "exchange_disclosure_republished_by_market_news_service",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "offeror": "Al Baraka Bank Egypt",
+        "sharesTendered": 273722117,
+        "exchangeRatioAlBarakaSharesPerAtLeaseShare": 0.1919,
+        "consideration": "share swap",
+        "transactionStatus": "reported_as_executed"
+      },
+      "notes": "Arab Finance reports that EGX announced execution of the mandatory purchase offer for 273.722m AT Lease shares through a share swap. This is recorded as a republished exchange disclosure; the underlying EGX filing is not directly linked here. Its +/-20-session window overlaps the August approval window, so neither phase should be treated as an independent clean event."
     }
   ]
 }
