@@ -49,6 +49,17 @@ Flag counts overlap and must not be summed as unique signals. The primary baseli
 
 Five ticker bars can span many calendar days in thinly traded or incomplete series. The baseline excludes paths longer than 14 calendar days or with an interbar gap greater than 5 days. No missing bars are forward-filled or synthesized.
 
+## Feature-lookback freshness sensitivity
+
+The signal-path audit is now complemented by a separate audit of the indicator lookback itself. In the full archive, the 20-bar core feature window has a median calendar span of 29 days, p90 36 days, p99 77 days and maximum 1,440 days; its maximum interbar gap has p50 4 days, p90 7 days, p99 13 days and maximum 558 days. A 20-bar indicator window is therefore not reliably equivalent to a 20-calendar-day window for every ticker.
+
+The portfolio report now computes three sensitivity variants from the existing path-quality baseline:
+- Strict: core-20 span <=35 calendar days and maximum interbar gap <=7 days.
+- Moderate: <=45 days and <=10 days.
+- Relaxed: <=60 days and <=20 days.
+
+Each cost scenario reports eligible-signal retention and metrics for 2023 validation and the previously viewed 2024–2026 diagnostic period. These are summary-only variants; they do not replace the baseline, change feature calculations or establish a preferred threshold. The baseline still does not exclude stale feature lookbacks. The audit separately flags core-20 spans over 45 days and maximum gaps over 10 days, while preserving all raw bars.
+
 ## Listing status and event quarantines
 
 The run removed 1,693 post-delisting bars for ALEX, EITP, NCGC, SMPP and NBKE before feature and signal generation. The delisting register is based on reproduced exchange notices and related evidence; original EGX notice files and vendor instrument-status histories are still required for formal certification. The known register is not a complete point-in-time universe.
