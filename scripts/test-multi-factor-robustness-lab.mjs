@@ -9,8 +9,11 @@ for(let i=0;i<2600;i++){
 }
 const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
-const report=runMultiFactorRobustness(index,{T:doc},{minValidationN:1});
+const exclusions={events:[{id:"T-special-regime",ticker:"T",from:bars[1000].date,to:bars[1000].date,classification:"special_trading_mechanism_review"}]};
+const report=runMultiFactorRobustness(index,{T:doc},{minValidationN:1,exclusions});
 assert.equal(report.status,"exploratory_multi_factor_robustness_not_validated");
+assert.equal(report.dataset.audit.hardRegimeEventsLoaded,1);
+assert.ok(report.dataset.audit.hardRegimeExcludedObservations>0);
 assert.equal(report.candidates.length,5);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
