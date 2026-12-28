@@ -151,3 +151,5 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Tightened event validator after review: impossible calendar dates, timezone-less review timestamps, non-SHA256 evidence identifiers and non-canonical EGX instrument IDs are rejected; CI fixture covers each failure mode.
 
 - DataCedar adapter now retains each raw response body as received with a SHA-256 checksum and provider page metadata; CI also syntax-checks the adapter, event validator and snapshot comparator.
+
+- Reviewed DataCedar Terms of Service (2026-12-23): internal research query rights only; archive-scale mirroring and raw-data redistribution are prohibited. Re-scoped the adapter to at most 9 symbols and 90 days per run, with explicit internal-research-only gates; it is not a platform ingestion/display source.
