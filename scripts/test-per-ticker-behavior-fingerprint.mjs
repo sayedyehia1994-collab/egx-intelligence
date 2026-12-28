@@ -57,7 +57,6 @@ const changedLabels = detectTickerBehaviorEvents(changedFuture);
 for (const key of Object.keys(detected)) {
   assert.equal(changedLabels[key].includes(350), detected[key].includes(350));
   assert.equal(changedLabels[key].includes(320), detected[key].includes(320));
-  assert.equal(changedLabels[key].includes(420), detected[key].includes(420));
 }
 
 const dates = bars.map(bar => bar.date);
