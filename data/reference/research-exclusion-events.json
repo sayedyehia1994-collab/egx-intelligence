@@ -135,6 +135,62 @@
       "source": "https://beta.egx.com.eg/ar/news/299264",
       "primarySourceVerified": true,
       "note": "This is a research-regime quarantine only; it does not rewrite prices or assert that every individual print is invalid."
+    },
+    {
+      "id": "COMI-board-approved-bonus-capital-increase-2025-05-12-study-window",
+      "ticker": "COMI",
+      "from": "2025-04-08",
+      "to": "2025-06-12",
+      "classification": "issuer_event_study_window",
+      "eventId": "COMI-board-approved-bonus-capital-increase-2025-05-12",
+      "eventType": "bonus_share_capital_increase_board_approval",
+      "eventDate": "2025-05-12",
+      "confidence": "official_issuer_board_resolution",
+      "source": "https://www.cibeg.com/-/media/project/downloads/investor-relations/governance/board-resolutions/2025/board-resolutions--12-may-2025-english.pdf#page=1",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exact EGX exchange-session event window; soft event-path sensitivity only. This is not a production exclusion, a price adjustment or a causal claim."
+    },
+    {
+      "id": "COMI-ESOP-16th-tranche-capital-increase-2025-06-01-study-window",
+      "ticker": "COMI",
+      "from": "2025-05-04",
+      "to": "2025-07-06",
+      "classification": "issuer_event_study_window",
+      "eventId": "COMI-ESOP-16th-tranche-capital-increase-2025-06-01",
+      "eventType": "employee_stock_ownership_plan_share_issuance",
+      "eventDate": "2025-06-01",
+      "confidence": "official_issuer_audited_annual_report",
+      "source": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exact EGX exchange-session event window; soft event-path sensitivity only. This is not a production exclusion, a price adjustment or a causal claim."
+    },
+    {
+      "id": "COMI-bonus-share-capital-increase-effective-2025-12-17-study-window",
+      "ticker": "COMI",
+      "from": "2025-11-19",
+      "to": "2026-01-18",
+      "classification": "issuer_event_study_window",
+      "eventId": "COMI-bonus-share-capital-increase-effective-2025-12-17",
+      "eventType": "bonus_share_capital_increase_effective",
+      "eventDate": "2025-12-17",
+      "confidence": "official_issuer_audited_annual_report",
+      "source": "https://www.cibeg.com/-/media/project/downloads/investor-relations/ir-library/annual-reports/2025/cib-ar-2025-final.pdf#page=130",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exact EGX exchange-session event window; soft event-path sensitivity only. This is not a production exclusion, a price adjustment or a causal claim."
+    },
+    {
+      "id": "SKPC-board-approved-bonus-capital-increase-2025-05-07-study-window",
+      "ticker": "SKPC",
+      "from": "2025-04-03",
+      "to": "2025-06-04",
+      "classification": "issuer_event_study_window",
+      "eventId": "SKPC-board-approved-bonus-capital-increase-2025-05-07",
+      "eventType": "bonus_share_capital_increase_board_approval",
+      "eventDate": "2025-05-07",
+      "confidence": "official_issuer_disclosure_to_egx",
+      "source": "https://sidpec.com/PDFHandler.ashx?FileID=6524#page=1",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exact EGX exchange-session event window; soft event-path sensitivity only. This is not a production exclusion, a price adjustment or a causal claim."
     }
   ]
 }
