@@ -328,16 +328,32 @@
     {
       "id": "investor-flows",
       "domain": "Investor flows and participant categories",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
-        "daily/weekly retail, institutional, foreign and local net-flow series",
-        "flow concentration and price/volume response by participant type",
-        "published-time and category-definition consistency across EGX monthly reports"
+        "monthly EGX source reports split listed-stock buy/sell/net-buy by institutions and retail and Egyptians/Arabs/Foreigners, with deals and excluding-deals scopes",
+        "reconcile buy minus sell, nationality subtotals, institutional/retail net offsets and nationality shares to source totals",
+        "extend monthly history and test category-definition consistency; daily/weekly and per-security flows remain unavailable"
       ],
       "primarySources": [
         "EGX monthly reports",
         "EGX market watch"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 71,
+        "headCommit": "85c0e667fc8583115377a4bd6ec9ec0603399ae3",
+        "workflowRun": 52311060863,
+        "workflowConclusion": "success",
+        "artifact": "egx-investor-flows-source-audit",
+        "monthlyReports": 3,
+        "periods": [
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "accountingChecksPassed": 57,
+        "coverage": "monthly_market_level_only",
+        "limitations": "No daily/weekly or per-security investor flow series; three months are not a historical census."
+      }
     },
     {
       "id": "derivatives",
