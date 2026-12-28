@@ -37,6 +37,24 @@ assert.equal(debtFundAudit.findings.publicNavSnapshots.examples.length,3);
 assert.ok(debtFundAudit.engineControls.some(x=>x.includes("Never ingest fund NAV as EGX equity OHLCV")));
 assert.ok(debtFunds.evidence.limitations.includes("No complete point-in-time fund universe"));
 
+
+const derivatives=manifest.families.find(x=>x.id==="derivatives");
+const derivativesAudit=JSON.parse(await readFile("data/reference/egx-derivatives-market-audit.json","utf8"));
+assert.equal(derivatives.status,"gap","contract specifications do not establish historical derivatives market-data coverage");
+assert.equal(derivatives.evidence.pullRequest,78);
+assert.equal(derivatives.evidence.headCommit,"bd7f3a0252830cd69c69a106c816b482b388b089");
+assert.equal(derivatives.evidence.workflowRun,52316478695);
+assert.equal(derivatives.evidence.workflowConclusion,"success");
+assert.equal(derivatives.evidence.sourceCount,5);
+assert.deepEqual(derivatives.evidence.contractFamilies,["EGX30_index_futures","COMI_single_stock_futures","TMGH_single_stock_futures"]);
+assert.equal(derivatives.evidence.historicalContractSeriesVerified,false);
+assert.equal(derivatives.evidence.openInterestHistoryVerified,false);
+assert.equal(derivatives.evidence.historicalMarginSeriesVerified,false);
+assert.equal(derivativesAudit.status,"partial_contract_specifications_and_volatile_current_market_snapshot_historical_contract_series_and_open_interest_unverified");
+assert.equal(derivativesAudit.findings.officialContractSpecifications.indexFutures.settlement,"cash T+1");
+assert.equal(derivativesAudit.findings.officialContractSpecifications.singleStockFutures.contractSizeShares,100);
+assert.ok(derivativesAudit.engineControls.some(x=>x.includes("never merge futures rows into cash-equity OHLCV")));
+
 const falsification=manifest.families.find(x=>x.id==="falsification");
 assert.equal(falsification.status,"partial","date-shift placebo evidence must not imply full falsification coverage");
 assert.equal(falsification.evidence.pullRequest,70);
