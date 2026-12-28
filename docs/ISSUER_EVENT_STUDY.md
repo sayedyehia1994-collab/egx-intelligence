@@ -40,6 +40,10 @@ For IPO debuts or merger-related share issuances without a prior ticker close, t
 
 If a same-ticker research-exclusion event (excluding the current event's own linked study-window record and avoiding duplicate links when that same event is already in the issuer register) or another registered issuer event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. Corporate-action records whose `adjustmentStatus` contains pending, unclassified, research-only or unverified price-basis language are also quarantined. This prevents mechanical ex-dividend/split/capital-change price discontinuities from being misread as ordinary announcement reactions. The confounder IDs and classifications are retained.
 
+## Source-verification audit snapshot (29-Dec-2026)
+
+The current 31-record issuer-event register contains 31 unique IDs and 22 mapped tickers. The audit flags 7 republished/mediated records, 1 unmapped issuer event and 4 events with pending corporate-action price basis. **All 31 records currently lack a valid `sourceVerification` record**, so none is eligible for clean event-type aggregation, even where a legacy boolean says `primarySourceVerified=true`. This is intentional quarantine, not a claim that the underlying disclosures are false; the original source documents still need to be retrieved, hashed and passed through the admission verifier before the evidence records are attached.
+
 ## Statistical and production boundaries
 
 - No p-values, confidence intervals, category rankings or predictive claims are produced.
