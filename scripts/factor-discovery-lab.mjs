@@ -23,7 +23,7 @@ function summarizeLookbackQuality(rows){
    observationsWithSpanOver60Days:spans.filter(x=>x>60).length,observationsWithInterbarGapOver5Days:gaps.filter(x=>x>5).length,
    observationsWithInterbarGapOver10Days:gaps.filter(x=>x>10).length,observationsWithInterbarGapOver20Days:gaps.filter(x=>x>20).length};
  };
- return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
+ return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma50BarWindow:summarize("sma50BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
 }
 const avg=(b,i,n,key)=>mean(b.slice(i-n+1,i+1).map(x=>x[key]));
 const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
