@@ -293,12 +293,31 @@
       "status": "gap",
       "requiredTests": [
         "instrument-class pricing contracts",
-        "block accidental equity-engine ingestion"
+        "block accidental equity-engine ingestion",
+        "FRA fund register, daily NAV reporting contract and selected fund-manager NAV snapshots with explicit historical-completeness limits",
+        "keep fund NAV, listed debt securities, GDRs, carbon instruments and cash equities in separate price contracts"
       ],
       "primarySources": [
         "EGX",
         "FRA"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 77,
+        "headCommit": "f6dd4c855b4655559359754cf6dc43ace50be34a",
+        "workflowRun": 52316212937,
+        "workflowConclusion": "success",
+        "sourceCount": 7,
+        "reportedFunds": 187,
+        "reportedTotalNavEgpBn": 410.6,
+        "moneyMarketNavEgpBn": 276.5,
+        "publicSnapshotProviders": [
+          "PFI Asset Management",
+          "EFG Finance",
+          "CI Capital"
+        ],
+        "coverage": "official_registry_reporting_contract_and_selected_public_nav_snapshots",
+        "limitations": "No complete point-in-time fund universe or uniform public historical NAV series verified; FRA aggregate totals are not fund-level time series; listed debt-security prices, GDR and carbon-instrument coverage remain unverified."
+      }
     },
     {
       "id": "macro",
