@@ -101,15 +101,31 @@
     {
       "id": "ownership",
       "domain": "Insider and major-holder activity",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
-        "point-in-time insider ledger",
-        "ownership transaction event studies"
+        "quarterly issuer ownership/shareholding structure and treasury-share disclosures with source date and statement vintage",
+        "point-in-time insider and >=20% major-holder registers and update history",
+        "ownership transaction event studies only where holder identities, effective dates and quantities are verifiable"
       ],
       "primarySources": [
+        "FRA",
         "EGX",
-        "FRA"
-      ]
+        "issuer"
+      ],
+      "evidence": {
+        "pullRequest": 73,
+        "headCommit": "1973c6de24e58a1e4de07d1d611d550fca0d385c",
+        "workflowRun": 52312742755,
+        "workflowConclusion": "success",
+        "sourceCount": 3,
+        "issuerLevelDisclosureSources": 2,
+        "marketAggregateSources": 1,
+        "sourcesWithVerifiedHistoricalMachineReadableSeries": 0,
+        "requiredTests": 5,
+        "unavailableDataClasses": 4,
+        "coverage": "regulatory_disclosure_contract_only",
+        "limitations": "No complete historical machine-readable named-holder ledger or transaction series; quarterly snapshots do not provide daily ownership changes; aggregate EGX investor flows are not issuer ownership."
+      }
     },
     {
       "id": "earnings",
@@ -313,17 +329,30 @@
     {
       "id": "capital-reductions",
       "domain": "Capital reductions, buybacks and treasury shares",
-      "status": "gap",
+      "status": "partial",
       "requiredTests": [
-        "capital reduction and cancellation lifecycle with share-count reconciliation",
-        "treasury-share and buyback disclosure/holding/resale timeline",
-        "free-float and market-cap effects without look-ahead"
+        "capital reduction proposal/approval/registration/effective date/cancellation lifecycle with share-count reconciliation",
+        "treasury-share buyback notice/execution/holding/resale/cancellation and free-float timeline",
+        "reconcile notice quantities and values against daily execution disclosures and quarterly issuer balances"
       ],
       "primarySources": [
         "EGX corporate disclosures",
         "FRA decisions",
         "issuer general assemblies"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 72,
+        "headCommit": "934ee679c1a6139bc9c8a10181df1550ee7b149c",
+        "workflowRun": 52311570995,
+        "workflowConclusion": "success",
+        "regulatoryVersion": "2026-08",
+        "noticeCount": 12,
+        "issuerCount": 6,
+        "noticesWithUnverifiedQuantities": 12,
+        "verifiedCapitalReductionEvents": 0,
+        "coverage": "treasury_share_notice_metadata_only",
+        "limitations": "The 12 EGX pages establish notice metadata only; linked PDFs were not accessible for quantity/value extraction; no opening balance, accumulated shares, average cost, disposal, or verified capital-reduction execution event."
+      }
     },
     {
       "id": "investor-flows",
