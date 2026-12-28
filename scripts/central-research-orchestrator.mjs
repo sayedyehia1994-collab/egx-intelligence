@@ -127,12 +127,10 @@ function summarizeArtifact(id, label, path, report) {
       ]));
   }
   if (Array.isArray(report.diagnostics) && id === "technicalParity") {
-    summary.diagnosticCounts = Object.fromEntries(
-      report.diagnostics.reduce((counts, item) => {
-        counts[item.status] = (counts[item.status] ?? 0) + 1;
-        return counts;
-      }, {})
-    );
+    summary.diagnosticCounts = report.diagnostics.reduce((counts, item) => {
+      counts[item.status] = (counts[item.status] ?? 0) + 1;
+      return counts;
+    }, {});
   }
   if (report.audit !== undefined && id === "issuerEventStudy") summary.audit = report.audit;
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
