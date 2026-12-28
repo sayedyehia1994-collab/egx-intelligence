@@ -140,9 +140,10 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
       realizedReturn0to5Pct:realizedReturn(0,5),
       realizedReturn0to20Pct:realizedReturn(0,20),
       followThroughDay5to20Pct:realizedReturn(5,20),
-      maxFavorableExcursion20Pct:futureCloses.length?round(Math.max(...futureCloses)*100):null,
-      maxAdverseExcursion20Pct:futureCloses.length?round(Math.min(...futureCloses)*100):null,
-      postEventDailyVolatility20Pct:round(postVolatility,6),
+      postEventSessionsAvailable:postReturns.length,
+      maxFavorableExcursion20Pct:futureCloses.length===20?round(Math.max(...futureCloses)*100):null,
+      maxAdverseExcursion20Pct:futureCloses.length===20?round(Math.min(...futureCloses)*100):null,
+      postEventDailyVolatility20Pct:postReturns.length===20?round(postVolatility,6):null,
       eventDayRelativeVolume:priorVolumes.length>=10&&finite(eventVolume)?round(eventVolume/quantile(priorVolumes,0.5),4):null,
       priorVolumeObservations:priorVolumes.length
     };
