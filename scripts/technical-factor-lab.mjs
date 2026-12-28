@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import "../assets/technical-engine.js";
 
 const engine=globalThis.EGXTechnicalEngine;
@@ -68,7 +69,7 @@ function makeIndices(columns,horizon){
   return {train,validation,holdout,holdoutNonOverlap,holdoutEventQuarantined,annual};
 }
 
-function twoWayBlockBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,sessionIndices,{
+export function twoWayBlockBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,sessionIndices,{
   blockLength=20,replicates=500,minTickers=20,minBlocks=10,holdoutStartIndex=0,seed=987654321
 }={}){
   if(cuts.some(value=>!finite(value)))return {available:false,reason:"training_cutoffs_unavailable",tickerClusters:0,dateBlocks:0,replicates:0,pValue:null,qValue:null,ci95LowerPct:null,ci95UpperPct:null};
@@ -91,10 +92,12 @@ function twoWayBlockBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,
     if(bucket===0)tc.low++;else tc.high++;
     blockSet.add(block);
   }
-  const tickers=[...tickerCounts].filter(([,v])=>v.low>0&&v.high>0).map(([id])=>id);
+  const tickers=[...tickerCounts.keys()];
+  const lowTailTickers=[...tickerCounts.values()].filter(v=>v.low>0).length;
+  const highTailTickers=[...tickerCounts.values()].filter(v=>v.high>0).length;
   const blocks=[...blockSet].sort((a,b)=>a-b);
   if(tickers.length<minTickers||blocks.length<minBlocks||!lowCount||!highCount){
-    return {available:false,reason:"insufficient_ticker_or_date_blocks",tickerClusters:tickers.length,dateBlocks:blocks.length,replicates:0,pValue:null,qValue:null,ci95LowerPct:null,ci95UpperPct:null};
+    return {available:false,reason:"insufficient_ticker_or_date_blocks",tickerClusters:tickers.length,lowTailTickerClusters:lowTailTickers,highTailTickerClusters:highTailTickers,dateBlocks:blocks.length,replicates:0,pValue:null,qValue:null,ci95LowerPct:null,ci95UpperPct:null};
   }
   const observed=highSum/highCount-lowSum/lowCount;
   const maxTicker=Math.max(...tickers),maxBlock=Math.max(...blocks);
@@ -119,7 +122,7 @@ function twoWayBlockBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,
   const pValue=spreads.length?(1+deviations.filter(value=>value>=Math.abs(observed)).length)/(spreads.length+1):null;
   return {
     available:spreads.length>0,reason:"two_way_ticker_and_session_block_bootstrap",
-    tickerClusters:tickers.length,dateBlocks:blocks.length,blockLengthSessions:blockLength,
+    tickerClusters:tickers.length,lowTailTickerClusters:lowTailTickers,highTailTickerClusters:highTailTickers,dateBlocks:blocks.length,blockLengthSessions:blockLength,
     replicates:spreads.length,observedSpreadPct:round(observed,4),
     ci95LowerPct:round(quantile(spreads,.025),4),ci95UpperPct:round(quantile(spreads,.975),4),
     pValue:round(pValue,6),qValue:null,
@@ -161,7 +164,7 @@ function summarizeSpreadIndices(indices,featureColumn,returnColumn,cuts){
   };
 }
 
-function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{replicates=500,minClusters=20,seed=1234567}={}){
+export function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{replicates=500,minClusters=20,seed=1234567}={}){
   if(cuts.some(value=>!finite(value)))return {available:false,reason:"training_cutoffs_unavailable",clusters:0,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
   const byTicker=new Map();
   for(const index of indices){
@@ -176,8 +179,10 @@ function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{rep
     if(bucket===0){group.lowSum+=ret;group.lowCount++;}
     else{group.highSum+=ret;group.highCount++;}
   }
-  const clusters=[...byTicker.values()].filter(x=>x.lowCount>0&&x.highCount>0);
-  if(clusters.length<minClusters)return {available:false,reason:"insufficient_ticker_clusters",clusters:clusters.length,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
+  const clusters=[...byTicker.values()];
+  const lowTailClusters=clusters.filter(x=>x.lowCount>0).length;
+  const highTailClusters=clusters.filter(x=>x.highCount>0).length;
+  if(clusters.length<minClusters||!lowTailClusters||!highTailClusters)return {available:false,reason:"insufficient_ticker_clusters",clusters:clusters.length,lowTailClusters,highTailClusters,replicates:0,ci95LowerPct:null,ci95UpperPct:null,probabilityPositivePct:null};
   let state=(seed>>>0)||0x9e3779b9;
   const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
   const spreads=[];
@@ -192,7 +197,7 @@ function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerIds,{rep
   }
   return {
     available:spreads.length>0,reason:spreads.length?"ticker_cluster_bootstrap":"no_valid_replicates",
-    clusters:clusters.length,replicates:spreads.length,
+    clusters:clusters.length,lowTailClusters,highTailClusters,replicates:spreads.length,
     meanSpreadPct:round(mean(spreads),4),medianSpreadPct:round(quantile(spreads,.5),4),
     ci95LowerPct:round(quantile(spreads,.025),4),ci95UpperPct:round(quantile(spreads,.975),4),
     probabilityPositivePct:spreads.length?round(100*spreads.filter(v=>v>0).length/spreads.length,2):null
@@ -394,4 +399,4 @@ async function main(){
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,status:report.status,dataset:report.dataset,audit:report.audit,exclusions:report.exclusions,rankingByHorizon:report.rankingByHorizon},null,2));
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
+if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
