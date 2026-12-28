@@ -5,6 +5,8 @@ const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(
   Number.isFinite(Date.parse(value + "T00:00:00Z")) &&
   new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 
+const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+
 const hasByteVerifiedEvidence = event => {
   const evidence = event?.sourceVerification;
   return event?.primarySourceVerified !== false && evidence && evidence.algorithm === "sha256" &&
@@ -34,6 +36,11 @@ export function auditIssuerEventRegister(register) {
     }
     for (const field of ["announcementDate", "studyDate"]) {
       if (!isDate(event[field])) errors.push(label + ": " + field + " must be a valid YYYY-MM-DD date");
+    }
+    if (event.primaryPagePublishedAt !== undefined) {
+      if (!isTimestamp(event.primaryPagePublishedAt)) errors.push(label + ": primaryPagePublishedAt must be an ISO timestamp with timezone");
+      else if (isDate(event.announcementDate) && event.primaryPagePublishedAt.slice(0, 10) !== event.announcementDate) errors.push(label + ": primaryPagePublishedAt local date must match announcementDate");
+      if (event.primaryPageTimestampBasis !== "EGX_page_display_local_time") errors.push(label + ": primaryPageTimestampBasis must identify the EGX page display time");
     }
     if (isDate(event.announcementDate) && isDate(event.studyDate) && event.studyDate < event.announcementDate) {
       errors.push(label + ": studyDate cannot precede announcementDate");
