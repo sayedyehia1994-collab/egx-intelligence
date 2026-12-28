@@ -175,6 +175,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
       mfe:"maximum subsequent high relative to entry price",
       mae:"minimum subsequent low relative to entry price; negative values indicate adverse movement",
       execution:"same candidate signals, target/stop/horizon, stop-first and one-position-per-ticker rules as strategy candidate lab",
+      periodInterpretation:"2024-2026 is previously viewed diagnostic data, not an untouched holdout; no untouched out-of-sample period is available",
       returnBasis:"gross price-only; no fees or slippage",
       stopExecution:"reports close-through-stop overshoot versus the nominal 2% stop; next_close uses min(stop,close), while open is unavailable/untrusted and no executable gap fill is claimed"
     },
@@ -185,7 +186,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
       "Excursions are descriptive path diagnostics, not executable fill prices or a new strategy.",
       "The legacy open field is a previous-close proxy and is not used.",
       "The current surviving ticker universe and corporate-action adjustment basis remain unverified.",
-      "Do not use these diagnostics to promote a production BUY signal."
+      "2024-2026 is previously viewed diagnostic data, not an untouched holdout; do not use these diagnostics to promote a production BUY signal."
     ]
   };
 }
