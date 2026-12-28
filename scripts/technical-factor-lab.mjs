@@ -621,6 +621,9 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     return {
       feature,
       horizonsAvailable:rows.length,
+      validationHorizonsAvailable:validation.length,
+      holdoutHorizonsAvailable:holdout.length,
+      eventQuarantinedHorizonsAvailable:eventQuarantined.length,
       positiveValidationHorizons:validation.filter(value=>value>0).length,
       positiveHoldoutHorizons:holdout.filter(value=>value>0).length,
       positiveEventQuarantinedHorizons:eventQuarantined.filter(value=>value>0).length,
