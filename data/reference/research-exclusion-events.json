@@ -288,6 +288,48 @@
       "source": "https://beta.egx.com.eg/en/news/279036",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Capital-increase share-count/price basis remains unverified; this is a soft sensitivity, not an official price adjustment."
+    },
+    {
+      "id": "VALU-Amazon-strategic-stake-and-ipo-debut-2025-06-23-study-window",
+      "ticker": "VALU",
+      "from": "2025-05-21",
+      "to": "2025-07-27",
+      "classification": "issuer_event_study_window",
+      "eventId": "VALU-Amazon-strategic-stake-and-ipo-debut-2025-06-23",
+      "eventType": "ipo_trading_debut_with_strategic_stake",
+      "eventDate": "2025-06-23",
+      "confidence": "parent_company_official_issuer_announcement",
+      "source": "https://fgfsecuritization.efghermes.com/en/media/news/AmazonxValu",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Soft quarantine sensitivity only; not a production exclusion or a claim of event causality."
+    },
+    {
+      "id": "RMDA-Art-Pharma-preliminary-acquisition-approval-2026-10-26-study-window",
+      "ticker": "RMDA",
+      "from": "2026-09-27",
+      "to": "2026-11-23",
+      "classification": "issuer_event_study_window",
+      "eventId": "RMDA-Art-Pharma-preliminary-acquisition-approval-2026-10-26",
+      "eventType": "acquisition_announcement",
+      "eventDate": "2026-10-26",
+      "confidence": "issuer_board_resolution_disclosure_republished",
+      "source": "https://ent.news/2026/10/1703.pdf#page=2",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Soft quarantine sensitivity only; not a production exclusion or a claim of event causality."
+    },
+    {
+      "id": "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11-study-window",
+      "ticker": "ETRS",
+      "from": "2025-08-13",
+      "to": "2025-10-12",
+      "classification": "issuer_event_study_window",
+      "eventId": "ETRS-NOSCO-acquisition-completion-announcement-2025-09-11",
+      "eventType": "acquisition_completion_announcement",
+      "eventDate": "2025-09-11",
+      "confidence": "issuer_press_release_republished",
+      "source": "https://ent.news/2025/9/717.pdf#page=1",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20 exchange-session event window for event-aware factor robustness. Soft quarantine sensitivity only; not a production exclusion or a claim of event causality."
     }
   ]
 }
