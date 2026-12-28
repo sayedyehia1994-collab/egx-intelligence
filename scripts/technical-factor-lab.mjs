@@ -268,7 +268,6 @@ export function buildTemporalPermutationPreflight(index,columns,{
           retentionPct:Number(retentionPct.toFixed(4)),
           rawEligibleTickers:rawTickers.size,supportedTickers:supportedTickers.size,
           unavailableReasons:reasons,available:reasons.length===0,
-          supportRows,
           tickerSupport:Object.fromEntries(Object.entries(byTicker).sort((a,b)=>Number(a[0])-Number(b[0])))
         });
       }
