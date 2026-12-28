@@ -90,15 +90,38 @@ function overlaps(start, end, event) {
   return validDate(event?.from) && validDate(event?.to) && start <= event.to && end >= event.from;
 }
 
-function eventConfounders(event, start, end, exclusions) {
-  return (exclusions?.events || []).filter(candidate =>
-    candidate?.ticker === event.ticker && overlaps(start, end, candidate)
+function eventConfounders(event, start, end, exclusions, registeredEvents) {
+  const ticker = event?.ticker || event?.instrument?.ticker;
+  const quarantines = (exclusions?.events || []).filter(candidate =>
+    candidate?.ticker === ticker && overlaps(start, end, candidate)
   ).map(candidate => ({
     id: candidate.id || null,
     classification: candidate.classification || "unclassified",
     from: candidate.from,
-    to: candidate.to
+    to: candidate.to,
+    source: "research_exclusion_register"
   }));
+  const overlappingEvents = (registeredEvents || []).filter(candidate => {
+    if (candidate === event || (candidate?.id && candidate.id === event?.id)) return false;
+    if ((candidate?.ticker || candidate?.instrument?.ticker) !== ticker) return false;
+    const candidateDate = resolveEventDate(candidate).date;
+    return validDate(candidateDate) && candidateDate >= start && candidateDate <= end;
+  }).map(candidate => ({
+    id: candidate.id || null,
+    classification: "overlapping_registered_issuer_event",
+    eventDate: resolveEventDate(candidate).date,
+    source: "issuer_event_register"
+  }));
+  const adjustmentStatus = event?.adjustmentStatus || event?.terms?.adjustmentStatus || "";
+  const unresolvedPriceBasis = typeof adjustmentStatus === "string" &&
+    /(pending|unclassified|research_only|unverified)/i.test(adjustmentStatus);
+  const priceBasisConfounder = unresolvedPriceBasis ? [{
+    id: event.id || null,
+    classification: "unresolved_corporate_action_price_basis",
+    adjustmentStatus,
+    source: "corporate_action_register"
+  }] : [];
+  return [...quarantines, ...overlappingEvents, ...priceBasisConfounder];
 }
 
 function summarizeWindow(event, offset, eventPosition, dates, stockBars, benchmark) {
@@ -147,7 +170,7 @@ function eventVolatility(eventPosition, dates, stockBars, direction, window = 20
   return { observations: returns.length, dailyReturnStdDevPct: returns.length >= 15 ? round(sampleVolatility(returns), 5) : null };
 }
 
-function analyzeEvent(event, index, benchmark, documents, exclusions) {
+function analyzeEvent(event, index, benchmark, documents, exclusions, registeredEvents) {
   const resolved = resolveEventDate(event);
   const base = {
     id: event?.id || null,
@@ -158,6 +181,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
     eventDate: resolved.date,
     eventDateField: resolved.field,
     eventDateSemantics: event?.studyDateSemantics || event?.dateSemantics || null,
+    adjustmentStatus: event?.adjustmentStatus || null,
     announcementTiming: event?.announcementTiming || "unknown",
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
     evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded"
@@ -177,7 +201,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions) {
   if (!stockBars.has(index.dates[eventPosition - 1])) return { ...base, status: "unavailable", reason: "missing_exact_ticker_pre_event_baseline" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
-  const confounders = eventConfounders(event, startDate, endDate, exclusions);
+  const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents);
   const windows = [-20, -5, -1, 0, 1, 5, 20].map(offset =>
     summarizeWindow(event, offset, eventPosition, index.dates, stockBars, benchmark)
   );
@@ -237,7 +261,10 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
   if (!Array.isArray(index?.dates) || !benchmark.valid) {
     return { schemaVersion: 1, status: "unavailable", reason: benchmark.reason || "missing_session_calendar", events: [] };
   }
-  const results = (register?.events || []).map(event => analyzeEvent(event, index, benchmark.map, documents || {}, exclusions));
+  const registeredEvents = register?.events || [];
+  const results = registeredEvents.map(event =>
+    analyzeEvent(event, index, benchmark.map, documents || {}, exclusions, registeredEvents)
+  );
   const analyzable = results.filter(event => event.status === "descriptive_only");
   return {
     schemaVersion: 1,
@@ -265,6 +292,12 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       analyzableEvents: analyzable.length,
       unavailableEvents: results.filter(event => event.status === "unavailable").length,
       quarantinedEvents: results.filter(event => event.status === "quarantined_confounded_window").length,
+      unresolvedPriceBasisEvents: results.filter(event =>
+        event.confounders?.some(confounder => confounder.classification === "unresolved_corporate_action_price_basis")
+      ).length,
+      overlappingRegisteredEventWindows: results.filter(event =>
+        event.confounders?.some(confounder => confounder.classification === "overlapping_registered_issuer_event")
+      ).length,
       eventTypes: [...new Set(results.map(event => event.type))].sort()
     },
     aggregates: aggregateByType(results),
