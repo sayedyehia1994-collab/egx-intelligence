@@ -209,8 +209,8 @@ export function buildTemporalPermutationPreflight(index,columns,{
 }={}){
   const dates=index?.dates||[];
   const featureNames=Object.keys(columns?.features||{});
+  const tickerNames=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||{});
   const results=[];
-  const dateToPosition=new Map(dates.map((date,i)=>[date,i]));
   const rowByTickerSession=new Map();
   for(let row=0;row<(columns?.sessionIndex?.length||0);row++){
     rowByTickerSession.set(columns.tickerId[row]+":"+columns.sessionIndex[row],row);
@@ -268,7 +268,7 @@ export function buildTemporalPermutationPreflight(index,columns,{
           retentionPct:Number(retentionPct.toFixed(4)),
           rawEligibleTickers:rawTickers.size,supportedTickers:supportedTickers.size,
           unavailableReasons:reasons,available:reasons.length===0,
-          tickerSupport:Object.fromEntries(Object.entries(byTicker).sort((a,b)=>Number(a[0])-Number(b[0])))
+          tickerSupport:Object.fromEntries(Object.entries(byTicker).map(([id,value])=>[tickerNames[Number(id)]||id,value]).sort((a,b)=>a[0].localeCompare(b[0])))
         });
       }
     }
