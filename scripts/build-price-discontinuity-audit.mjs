@@ -51,7 +51,6 @@ export function buildPriceDiscontinuityAudit(index,documents,{
         return effective===b.date;
       });
       const vendorParityStatus=action?.vendorParityDiagnostic?.status||null;
-      const primaryEvidenceAvailable=Boolean(action?.primaryEvidenceUrl||action?.issuerReleaseUrl);
       const event={
         id:`${ticker}:${a.date}:${b.date}`,ticker,previousDate:a.date,date:b.date,
         previousClose:a.close,high:b.high,low:b.low,close:b.close,volume:b.volume,
@@ -59,8 +58,8 @@ export function buildPriceDiscontinuityAudit(index,documents,{
         intradayRangePct:round(intradayRangePct),missingSessions,
         calendarGapDays:Math.round((Date.parse(b.date)-Date.parse(a.date))/86400000),
         flags,
-        corporateActionStatus:action?(vendorParityStatus==="strong_historical_price_basis_match_research_only"?"registered_event_price_basis_reconciled_research_only":primaryEvidenceAvailable?"registered_primary_event_adjustment_pending":"registered_secondary_event_context_only"):"unverified",
-        corporateActionEvidence:action?{eventId:action.id,type:action.type,effectiveDate:action.terms?.listingAndTradingEffectiveDate||action.terms?.splitEffectiveDate||action.terms?.priceAdjustmentDate||action.terms?.exDividendDate||action.terms?.recordDate,adjustmentStatus:action.adjustmentStatus,primaryEvidenceAvailable,primaryEvidenceUrl:action.primaryEvidenceUrl||null,issuerReleaseUrl:action.issuerReleaseUrl||null,eventEvidenceUrl:action.eventEvidenceUrl||null,eventEvidenceQuality:action.eventEvidenceQuality||null,primaryEvidenceQuality:action.primaryEvidenceQuality||null,referencePriceEgp:action.terms?.openingReferencePriceEgp||null,vendorParityStatus}:null,
+        corporateActionStatus:action?(vendorParityStatus==="strong_historical_price_basis_match_research_only"?"registered_event_price_basis_reconciled_research_only":"registered_primary_event_adjustment_pending"):"unverified",
+        corporateActionEvidence:action?{eventId:action.id,type:action.type,effectiveDate:action.terms?.listingAndTradingEffectiveDate||action.terms?.splitEffectiveDate||action.terms?.priceAdjustmentDate||action.terms?.exDividendDate||action.terms?.recordDate,adjustmentStatus:action.adjustmentStatus,primaryEvidenceUrl:action.primaryEvidenceUrl||null,issuerReleaseUrl:action.issuerReleaseUrl||null,vendorParityStatus}:null,
         disposition:action&&vendorParityStatus==="strong_historical_price_basis_match_research_only"?"quarantine_from_validated_performance_until_volume_and_vendor_methodology_review":"quarantine_from_validated_performance_until_primary_source_reconciliation",
         note:action?"Registered corporate-action evidence is linked; price-basis diagnostic does not authorize adjustment or performance inclusion.":"Flag only: this record does not establish a split, dividend, capital increase, bad print, or invalid market move."
       };
