@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
-import { candidateSignals } from "./strategy-candidate-lab.mjs";
+import { candidateSignals, filterHardRegimeSignals } from "./strategy-candidate-lab.mjs";
 
 const engine = globalThis.EGXBacktestEngine;
 const mean = xs => xs.length ? xs.reduce((s,x)=>s+x,0)/xs.length : null;
@@ -122,10 +122,14 @@ function summarize(trades,stopPct=2) {
   };
 }
 
-export function runExcursionDiagnostics(index, docs) {
+export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const tradesByKey=new Map();
   const skipped={missingSeries:0,insufficientHistory:0,invalidExcursion:0};
+  const hardClasses=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process","special_trading_mechanism_review"]);
+  const hardEvents=(exclusions?.events||[]).filter(event=>hardClasses.has(event.classification)&&event.ticker&&event.from&&event.to);
+  const hardEventsByTicker=new Map();for(const event of hardEvents){if(!hardEventsByTicker.has(event.ticker))hardEventsByTicker.set(event.ticker,[]);hardEventsByTicker.get(event.ticker).push(event);}
+  const hardRegimeExcludedSignalsByHorizon={2:0,3:0,4:0,5:0};
   for (const ticker of names) {
     const doc=docs[ticker];
     if (!doc) { skipped.missingSeries++; continue; }
@@ -133,8 +137,11 @@ export function runExcursionDiagnostics(index, docs) {
     if (bars.length<202) { skipped.insufficientHistory++; continue; }
     const candidates=candidateSignals(bars,ticker);
     for (const [strategy,signals] of Object.entries(candidates)) {
-      for (const targetPct of [2,3]) for (const horizon of [2,3,4,5]) {
-        const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+      for (const horizon of [2,3,4,5]) {
+        const filtered=filterHardRegimeSignals(bars,signals,horizon,hardEventsByTicker.get(ticker)||[]);
+        hardRegimeExcludedSignalsByHorizon[horizon]+=filtered.excluded.length;
+        for (const targetPct of [2,3]) {
+        const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
         const key=[strategy,targetPct,horizon].join("|");
         const rows=tradesByKey.get(key)??[];
         for (const trade of result.results) {
@@ -144,6 +151,7 @@ export function runExcursionDiagnostics(index, docs) {
           rows.push({...trade,...excursion,ticker,targetPct,stopPct:2,sameBarTargetStopAmbiguous,year:Number((bars[trade.entryIndex]?.date||"0000").slice(0,4))});
         }
         tradesByKey.set(key,rows);
+        }
       }
     }
   }
@@ -160,6 +168,7 @@ export function runExcursionDiagnostics(index, docs) {
   return {
     schema_version:1,
     status:"exploratory_excursion_diagnostics_not_validated",
+    hardRegimeExclusionAudit:{eventsLoaded:hardEvents.length,excludedSignalsByHorizon:hardRegimeExcludedSignalsByHorizon,policy:"exclude full SMA200 feature-lookback through exit paths overlapping hard trading-regime windows"},
     methodology:{
       entry:"next available traded-bar close",
       excursionWindow:"bars strictly after entry bar through exit bar; entry-day intraday range excluded because entry is at close",
@@ -185,12 +194,14 @@ async function main() {
   const args=process.argv.slice(2), val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const dir=resolve(val("--input-dir","../egx-screener-site"));
   const out=resolve(val("--out","data/strategy-excursion-diagnostics.json"));
+  const exclusionsPath=resolve(val("--exclusions","data/reference/research-exclusion-events.json"));
+  const exclusions={events:JSON.parse(await readFile(exclusionsPath,"utf8")).events||[]};
   const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});
   index.tickers=names;
   const docs={};
   for (const ticker of names) docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
-  const report=runExcursionDiagnostics(index,docs);
+  const report=runExcursionDiagnostics(index,docs,{exclusions});
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,skipped:report.skipped,strategies:Object.fromEntries(Object.entries(report.strategies).map(([k,v])=>[k,Object.keys(v).length]))},null,2));
