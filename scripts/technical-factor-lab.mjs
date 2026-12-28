@@ -425,7 +425,8 @@ export function runTemporalBlockPermutation(index,columns,featureName,horizon,cu
     observedSpreadPct:round(observed,6),placeboMedianPct:round(placeboMedian,6),
     placeboP02_5Pct:round(quantile(valid,.025),6),placeboP97_5Pct:round(quantile(valid,.975),6),
     empiricalTwoSidedP:round(pValue,6),uncenteredTwoSidedP:round(uncenteredPValue,6),
-    monteCarloResolution:round(1/(valid.length+1),6),replicates:valid.length,
+    monteCarloResolution:round(1/(valid.length+1),6),replicates:valid.length,seed:seed>>>0,
+    randomGenerator:"xorshift32-seeded Fisher-Yates; unique non-identity permutations sampled without replacement",
     uniquePermutationsByYear:Object.fromEntries(yearData.map(y=>[y.year,y.plan.unique])),
     permutationPlanDigest:planDigest,
     yearSupport:yearData.map(({year,item})=>({
@@ -621,7 +622,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
-      temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
+      temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,blockLengthSensitivity:"40-session blocks fail the 8-block annual feasibility gate; 10-session blocks violate the 20-session minimum",periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
       twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
