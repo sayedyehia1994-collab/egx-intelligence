@@ -15,8 +15,12 @@ for(const ticker of Object.keys(expected.records).sort()) assert.deepEqual(commi
 assert.deepEqual(Object.keys(committed.records).sort(),Object.keys(expected.records).sort(),"Committed overlay ticker set must match the source rebuild.");
 assert.deepEqual(Object.keys(committed.records).sort(),["BONY","ETRS","FWRY","TMGH"]);
 const reviewedDocuments=JSON.parse(JSON.stringify(documents));
-reviewedDocuments[0][0].publication.audit_status="reviewed";
-assert.throws(()=>buildFinancialMetricsIndex(reviewedDocuments),/unaudited_statement_not_admitted/);
+for(const doc of reviewedDocuments[0])doc.publication.audit_status="reviewed";
+const reviewedIndex=buildFinancialMetricsIndex([reviewedDocuments[0]]);
+assert.equal(reviewedIndex.records.ETRS.audit_status,"reviewed","independently reviewed statement packages retain their review status");
+const managementDocuments=JSON.parse(JSON.stringify(documents));
+for(const doc of managementDocuments[0])doc.publication.audit_status="management";
+assert.throws(()=>buildFinancialMetricsIndex([managementDocuments[0]]),/unaudited_statement_not_admitted/);
 const metric=(record,code)=>record.metrics.find(item=>item.code===code);
 assert.equal(metric(committed.records.ETRS,"gross_margin_pct").value,20.672289);
 assert.equal(metric(committed.records.ETRS,"free_cash_flow").value,null);
