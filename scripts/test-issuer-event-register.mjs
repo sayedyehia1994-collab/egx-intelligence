@@ -14,7 +14,9 @@ const required = [
   ["COMI-bonus-share-capital-increase-effective-2025-12-17", "COMI", "2025-12-17"],
   ["SKPC-board-approved-bonus-capital-increase-2025-05-07", "SKPC", "2025-05-07"],
   ["VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19", "VALU", "2026-04-19"],
-  ["ORAS-OCI-combination-completion-2026-11-25", "ORAS", "2026-11-25"]
+  ["ORAS-OCI-combination-completion-2026-11-25", "ORAS", "2026-11-25"],
+  ["TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03", "TMGH", "2026-12-03"],
+  ["MILS-CEO-resignation-and-interim-appointment-2026-12-03", "MILS", "2026-12-03"]
 ];
 for (const [id, ticker, date] of required) {
   const event = register.events.find(item => item.id === id);
@@ -39,6 +41,27 @@ assert.equal(valuAbb.eventTerms.sharesPlaced, 53800000);
 const orasCompletion = register.events.find(item => item.id === required[5][0]);
 assert.equal(orasCompletion.eventTerms.newSharesIssued, 97201359);
 assert.equal(orasCompletion.eventTerms.transactionStatus, "principal_combination_step_completed");
+
+const tmg = register.events.find(item => item.id === "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03");
+assert.equal(tmg.eventTerms.counterparty, "The Sovereign Fund of Egypt");
+assert.equal(tmg.eventTerms.plannedHotelRooms, 1800);
+assert.equal(tmg.announcementTiming, "before_open");
+const mils = register.events.find(item => item.id === "MILS-CEO-resignation-and-interim-appointment-2026-12-03");
+assert.equal(mils.announcementDate, "2026-12-02");
+assert.equal(mils.announcementTiming, "after_close");
+assert.equal(mils.studyDate, "2026-12-03");
+
+const orhd = register.events.find(item => item.id === "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21");
+assert.equal(orhd.ticker, "ORHD");
+assert.equal(orhd.studyDate, "2026-12-21");
+assert.equal(orhd.eventTerms.facilityAmountEgp, 500000000);
+assert.equal(orhd.primarySourceVerified, false);
+assert.ok(orhd.primaryEvidenceQuality.includes("republished"));
+const gpim = register.events.find(item => item.id === "GPIM-EGM-failed-quorum-2026-12-21");
+assert.equal(gpim.ticker, "GPIM");
+assert.equal(gpim.studyDate, "2026-12-21");
+assert.equal(gpim.eventTerms.outcome, "legal_quorum_not_achieved");
+assert.equal(gpim.primarySourceVerified, false);
 
 const atLeaseApproval = register.events.find(item => item.id === "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17");
 const atLeaseExecution = register.events.find(item => item.id === "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21");
