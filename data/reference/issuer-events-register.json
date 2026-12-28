@@ -289,6 +289,49 @@
         "marketSharePct": 25
       },
       "notes": "Valu's first earnings release after becoming EGX-listed. EFG Holding's official release is dated 2025-08-13 and reports 1H25 revenue, net income, loan issuance and GMV. Consensus expectations are not recorded, so this is an event-date study, not an earnings-surprise calculation."
+    },
+    {
+      "id": "FWRY-1H25-earnings-release-2025-08-14",
+      "issuerName": "Fawry for Banking Technology and Electronic Payments",
+      "ticker": "FWRY",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-14",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-14",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://www.fawry.com/wp-content/uploads/2025/08/Fawry-ER-2Q25-E-final.pdf#page=6",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "1H25",
+        "revenueEgpMillions": 3765.5,
+        "revenueYoYPct": 63.8,
+        "grossProfitEgpMillions": 2567,
+        "ebitdaEgpMillions": 2115.1,
+        "ebitdaYoYPct": 96.4,
+        "netIncomeAfterNCIEgpMillions": 1257,
+        "netIncomeAfterNCIYoYPct": 99.9
+      },
+      "notes": "Fawry's official 1H25 earnings release is dated 2025-08-14. No analyst consensus series is available in this research dataset, so this is an earnings-date event, not an earnings-surprise event."
+    },
+    {
+      "id": "HRHO-2Q25-earnings-release-2025-08-14",
+      "issuerName": "EFG Holding",
+      "ticker": "HRHO",
+      "type": "earnings_release",
+      "announcementDate": "2025-08-14",
+      "announcementTiming": "unknown",
+      "studyDate": "2025-08-14",
+      "studyDateSemantics": "issuer_official_earnings_release_publication_date",
+      "primaryEvidenceUrl": "https://beta1.efghermes.com/uploads/EFG_Holding_2_Q25_Earnings_Release_e3ed22b8e7.pdf#page=1",
+      "primaryEvidenceQuality": "issuer_official_earnings_release",
+      "eventTerms": {
+        "period": "2Q25",
+        "groupOperatingRevenueEgpBillions": 6.1,
+        "revenueYoYPct": 21,
+        "netProfitAfterTaxAndMinorityEgpMillions": 802,
+        "netProfitYoYPct": 2
+      },
+      "notes": "EFG Holding's official 2Q25 earnings release dated 2025-08-14 identifies HRHO.CA as the EGX listing and reports group operating revenue and net profit. No analyst consensus series is available, so no earnings-surprise label is assigned."
     }
   ]
 }
