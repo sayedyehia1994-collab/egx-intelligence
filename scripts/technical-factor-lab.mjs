@@ -516,6 +516,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
   }
   audit.observations=columns.year.length;
 
+  const trainingCutoffsByKey=new Map();
   const results=[];
   for(const horizon of horizons){
     const split=makeIndices(columns,horizon);
@@ -524,6 +525,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       const trainValues=[];
       for(const index of split.train){const value=featureColumn[index];if(finite(value))trainValues.push(value);}
       const cuts=[.2,.4,.6,.8].map(q=>quantile(trainValues,q));
+      trainingCutoffsByKey.set(horizon+":"+featureName,cuts);
       const summarize=indices=>summarizeIndices(indices,featureColumn,returnColumn,cuts);
       const bootstrap=(indices,setCode)=>clusterBootstrap(indices,featureColumn,returnColumn,cuts,columns.tickerId,{replicates:bootstrapReplicates,minClusters:minBootstrapClusters,seed:(2166136261^(horizon*16777619)^(featureNames.indexOf(featureName)*374761393)^setCode)>>>0});
       // Extend 10/40-session dependence sensitivity across every feature and horizon.
@@ -562,7 +564,12 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     runningQ=Math.min(runningQ,q);
     tested[i].holdoutTwoWayBlockBootstrap.qValue=round(runningQ,6);
   }
-  const temporalPermutationPreflight=buildTemporalPermutationPreflight(index,columns,{horizons,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80});
+  const temporalPermutationPreflightInternal=buildTemporalPermutationPreflight(index,columns,{horizons,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,includeSupportRows:true});
+  const temporalPermutationPreflight={
+    ...temporalPermutationPreflightInternal,
+    status:"common_support_preflight_complete",
+    results:temporalPermutationPreflightInternal.results.map(({supportRows,...item})=>item)
+  };
   const rankingByHorizon={};
   for(const h of horizons){
     rankingByHorizon[h]=results.filter(r=>r.horizonTickerBars===h).sort((a,b)=>(b.training.topMinusBottomMeanPct??-Infinity)-(a.training.topMinusBottomMeanPct??-Infinity)).map((r,i)=>({
@@ -577,6 +584,32 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       twoWayCiLowerPct:r.holdoutTwoWayBlockBootstrap.ci95LowerPct,twoWayCiUpperPct:r.holdoutTwoWayBlockBootstrap.ci95UpperPct
     }));
   }
+  const temporalBlockPermutationResults=[];
+  for(const horizon of horizons){
+    for(const featureName of featureNames){
+      const supportRows=temporalPermutationPreflightInternal.results.filter(item=>item.horizonTickerBars===horizon&&item.feature===featureName);
+      temporalBlockPermutationResults.push(runTemporalBlockPermutation(
+        index,columns,featureName,horizon,trainingCutoffsByKey.get(horizon+":"+featureName),
+        {years:[2024,2025,2026],preflightResults:supportRows,replicates:5000,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,
+          seed:(20261228^(horizon*2246822519))>>>0}
+      ));
+    }
+  }
+  const permutationTested=temporalBlockPermutationResults.filter(item=>item.available&&finite(item.empiricalTwoSidedP)).sort((a,b)=>a.empiricalTwoSidedP-b.empiricalTwoSidedP);
+  let permutationRunningQ=1;
+  for(let i=permutationTested.length-1;i>=0;i--){
+    const q=Math.min(1,permutationTested[i].empiricalTwoSidedP*permutationTested.length/(i+1));
+    permutationRunningQ=Math.min(permutationRunningQ,q);
+    permutationTested[i].qValue=round(permutationRunningQ,6);
+  }
+  const temporalBlockPermutation={
+    status:"retrospective_diagnostic_only_not_independent_validation",
+    method:"shared within-year calendar-session feature-block permutation; returns remain fixed; one shared block mapping across tickers and features per replicate",
+    requestedReplicates:5000,minimumCompleteBlocksPerYear:8,
+    testingFamily:"all available feature x horizon combinations; Benjamini-Hochberg correction across available permutation p-values",
+    tests:permutationTested.length,unavailableTests:temporalBlockPermutationResults.length-permutationTested.length,alpha:0.05,
+    results:temporalBlockPermutationResults
+  };
   return {
     schema_version:1,status:"exploratory_multihorizon_factor_study_not_validated",
     generated_at:new Date().toISOString(),asof:index?.asof||index?.dates?.at(-1)||null,
@@ -588,6 +621,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       binning:"quintile cutoffs estimated on development observations only, separately per horizon and feature; frozen for validation and holdout",
       nonOverlap:"holdout sensitivity sample selects one signal every horizon+1 ticker bars per ticker",
       bootstrap:{method:"ticker-cluster bootstrap of top-minus-bottom training-defined quintile spread",replicates:bootstrapReplicates,minimumEligibleTickerClusters:minBootstrapClusters,seed:"deterministic per horizon/feature/sample",notDateClustered:true},
+      temporalBlockPermutation:{method:"shared calendar-session feature-block permutation placebo",blockLengthSessions:"max(20,horizon+1)",replicates:5000,minimumCompleteBlocksPerYear:8,minimumCommonSupportRetentionPct:80,minimumSupportedTickers:20,sharedAcrossTickersAndFeatures:true,returnsShuffled:false,periodStatus:"2024-2026 previously inspected; retrospective diagnostic only",multipleTesting:"Benjamini-Hochberg FDR across all available feature-horizon permutation tests"},
       twoWayBlockBootstrap:{method:"two-way pigeonhole bootstrap over ticker clusters and contiguous holdout session blocks",blockLengthSessions:dateBlockLength,sensitivityBlockLengths:[10,40],sensitivityFeatures:"all_features",sensitivityHorizons:horizons,replicates:dateBootstrapReplicates,minimumEligibleTickerClusters:minDateBootstrapTickers,minimumEligibleDateBlocks:minDateBlocks,pValue:"centered two-sided bootstrap p-value; approximate",multipleTesting:"Benjamini-Hochberg false-discovery-rate q-values across available feature-horizon tests"},
       outcome:"gross close-to-close price return over future ticker-traded bars; not an executable trade simulation",
       eventPolicy:"reported-final-delisting windows are hard exclusions; other registered event windows are retained in baseline and removed only in event-quarantined sensitivity",
@@ -596,7 +630,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     },
     exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
-    audit,results,rankingByHorizon,temporalPermutationPreflight,
+    audit,results,rankingByHorizon,temporalPermutationPreflight,temporalBlockPermutation,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",
       "Historical price adjustment and corporate-action basis are not certified.",
