@@ -42,6 +42,12 @@ jobs:
         run: node scripts/test-classify-issuer-event-evidence.mjs
       - name: Build issuer event evidence classification report
         run: node scripts/classify-issuer-event-evidence.mjs --out /tmp/issuer-event-evidence-classification.json
+      - name: Upload issuer event evidence classification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-evidence-classification
+          path: /tmp/issuer-event-evidence-classification.json
+          if-no-files-found: error
       - name: Syntax-check ingestion and validator modules
         run: |
           node --check scripts/datacedar-client.mjs
