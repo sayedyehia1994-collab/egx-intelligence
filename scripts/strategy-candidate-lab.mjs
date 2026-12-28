@@ -12,7 +12,7 @@ const HARD_REGIME_CLASSIFICATIONS=new Set([
 export function filterHardRegimeSignals(bars,signals,horizon,events=[]){
  const kept=[],excluded=[];
  for(const signal of signals){
-  const start=bars[signal.index]?.date,end=bars[signal.index+horizon+1]?.date;
+  const start=bars[Math.max(0,signal.index-199)]?.date,end=bars[signal.index+horizon+1]?.date;
   const blocked=!!start&&!!end&&events.some(event=>start<=event.to&&end>=event.from);
   (blocked?excluded:kept).push(signal);
  }
