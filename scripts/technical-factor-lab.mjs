@@ -204,6 +204,86 @@ export function clusterBootstrap(indices,featureColumn,returnColumn,cuts,tickerI
   };
 }
 
+export function buildTemporalPermutationPreflight(index,columns,{
+  horizons=[1,5,20,60,120,250],years=[2024,2025,2026],minimumBlocks=8,minimumTickers=20,minimumRetentionPct=80
+}={}){
+  const dates=index?.dates||[];
+  const featureNames=Object.keys(columns?.features||{});
+  const results=[];
+  const dateToPosition=new Map(dates.map((date,i)=>[date,i]));
+  const rowByTickerSession=new Map();
+  for(let row=0;row<(columns?.sessionIndex?.length||0);row++){
+    rowByTickerSession.set(columns.tickerId[row]+":"+columns.sessionIndex[row],row);
+  }
+  for(const year of years){
+    const yearPositions=[];
+    for(let i=0;i<dates.length;i++)if(Number(dates[i].slice(0,4))===year)yearPositions.push(i);
+    for(const horizon of horizons){
+      const blockLength=Math.max(20,horizon+1);
+      const blockCount=Math.floor(yearPositions.length/blockLength);
+      const blocks=Array.from({length:blockCount},(_,b)=>({
+        id:b,start:yearPositions[b*blockLength],end:yearPositions[(b+1)*blockLength-1],
+        positions:yearPositions.slice(b*blockLength,(b+1)*blockLength)
+      }));
+      const blockByPosition=new Map();
+      for(const block of blocks)for(let offset=0;offset<blockLength;offset++)blockByPosition.set(block.start+offset,{blockId:block.id,offset});
+      const droppedSessions=yearPositions.length-blockCount*blockLength;
+      for(const featureName of featureNames){
+        const featureColumn=columns.features[featureName];
+        const returnColumn=columns.returns[horizon]||[];
+        const exitYears=columns.exitYears[horizon]||[];
+        const hardPath=columns.hardPath[horizon]||[];
+        let rawEligible=0,commonSupport=0;
+        const supportedTickers=new Set(),rawTickers=new Set();
+        const byTicker={};
+        const supportRows=[];
+        for(let row=0;row<columns.sessionIndex.length;row++){
+          if(columns.year[row]!==year||!finite(returnColumn[row])||hardPath[row])continue;
+          if(exitYears[row]!==year)continue;
+          const position=columns.sessionIndex[row],target=blockByPosition.get(position);
+          if(!target)continue;
+          rawEligible++;rawTickers.add(columns.tickerId[row]);
+          const ticker=columns.tickerId[row],tickerKey=String(ticker);
+          let complete=true;
+          for(const sourceBlock of blocks){
+            const sourcePosition=sourceBlock.start+target.offset;
+            const sourceRow=rowByTickerSession.get(ticker+":"+sourcePosition);
+            if(sourceRow===undefined||!finite(featureColumn[sourceRow])){complete=false;break;}
+          }
+          if(!byTicker[tickerKey])byTicker[tickerKey]={rawEligible:0,commonSupport:0};
+          byTicker[tickerKey].rawEligible++;
+          if(complete){
+            commonSupport++;supportedTickers.add(ticker);
+            byTicker[tickerKey].commonSupport++;
+            supportRows.push(row);
+          }
+        }
+        const retentionPct=rawEligible?100*commonSupport/rawEligible:0;
+        const reasons=[];
+        if(blockCount<minimumBlocks)reasons.push("insufficient_complete_blocks");
+        if(retentionPct<minimumRetentionPct)reasons.push("common_support_below_minimum_retention");
+        if(supportedTickers.size<minimumTickers)reasons.push("insufficient_supported_tickers");
+        results.push({
+          year,horizonTickerBars:horizon,feature:featureName,blockLengthSessions:blockLength,
+          completeBlocks:blockCount,droppedTailSessions:droppedSessions,
+          rawEligibleObservations:rawEligible,commonSupportObservations:commonSupport,
+          retentionPct:Number(retentionPct.toFixed(4)),
+          rawEligibleTickers:rawTickers.size,supportedTickers:supportedTickers.size,
+          unavailableReasons:reasons,available:reasons.length===0,
+          supportRows,
+          tickerSupport:Object.fromEntries(Object.entries(byTicker).sort((a,b)=>Number(a[0])-Number(b[0])))
+        });
+      }
+    }
+  }
+  return {
+    method:"exact-session common-support preflight for shared calendar-block feature permutations",
+    thresholds:{minimumCompleteBlocksPerYear:minimumBlocks,minimumSupportedTickers:minimumTickers,minimumRetentionPct},
+    status:"preflight_only_no_permutations_run",
+    results
+  };
+}
+
 export function buildTechnicalFactorStudy(index,documents,exclusions={},{
   horizons=[1,5,20,60,120,250],minimumBars=200,bootstrapReplicates=500,minBootstrapClusters=20,dateBlockLength=20,dateBootstrapReplicates=500,minDateBootstrapTickers=20,minDateBlocks=10
 }={}){
