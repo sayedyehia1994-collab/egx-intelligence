@@ -31,7 +31,7 @@ const directory = {
     { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers" },
     { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer" },
     { reuters_code: "DUPL.CA", isin: "EGS12346C010", company_name: "Duplicate A" },
-    { reuters_code: "DUPL.CA", isin: "EGS38191C010", company_name: "Duplicate B" },
+    { reuters_code: "DUPL.CA", isin: "EGS01071C017", company_name: "Duplicate B" },
     { reuters_code: "OTHER.CA", isin: "EGS12347C010", company_name: "Official only" },
     { reuters_code: "BADISIN.CA", isin: "EGS12345C010", company_name: "Checksum invalid" },
     { reuters_code: "DUIS.CA", isin: "EGS12346C010", company_name: "Duplicate ISIN A" },
