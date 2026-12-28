@@ -24,6 +24,7 @@ These are research labels, not assertions that a price level is fundamental supp
 
 ## Outcomes and sampling
 
+- Event labels are detected through the available history without imposing a future-bar requirement; each horizon includes only observations with a fully available entry and exit path.
 - Entry reference: next available ticker-traded-bar close after the label.
 - Exit reference: close after 5, 20, or 60 subsequent ticker-traded bars.
 - Event paths are non-overlapping within each ticker, label, and horizon, with a minimum signal separation of horizon + 2 ticker bars.
