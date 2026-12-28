@@ -53,6 +53,12 @@ Treat all feature/horizon combinations that pass the predeclared feasibility gat
 
 Keep this permutation family separate from the existing two-way ticker-by-date-block bootstrap family. Do not select whichever method produces the smallest p-value, and do not merge p-values across methods. Report agreement and disagreement between the methods. The existing 10/20/40-session bootstrap sensitivity remains a sensitivity analysis, not an alternative primary result.
 
+## Cross-horizon stability summary
+
+The factor-lab report also emits `crossHorizonStability`, a descriptive summary for each feature across the predeclared ticker-bar horizons. It records the number of horizons with positive validation, primary holdout and event-quarantined holdout spreads; median spread across available horizons; and the primary/event-quarantined two-way-bootstrap FDR pass counts, with per-horizon values retained for audit.
+
+This is a stability diagnostic, not a new ranking, feature-selection rule, independent test family or substitute for the per-horizon holdout inference. A feature with positive spreads across several horizons can still fail the two-way bootstrap FDR gate; correlated horizons are not independent replications. Do not promote a factor to production based on this summary.
+
 ## Implemented preflight (research code only)
 
 The first executable stage is implemented in `scripts/technical-factor-lab.mjs` as `buildTemporalPermutationPreflight`. It runs as part of the existing factor-lab report and writes a `temporalPermutationPreflight` section. It does not generate permutations or p-values.
