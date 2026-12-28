@@ -26,6 +26,12 @@ const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
 assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].previouslyViewedDiagnostic2024to2026.totalReturnPct, 4.2);
+assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[0].id, "fresh_only");
+assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[1].validation2023.profitFactor, 0.8);
+const marketQuality = buildResearchBundle({ marketDataQuality: { status: "exploratory", global: { corporateActionBasisVerified: false }, totals: { tickerCount: 264, pass: 96, review: 145, blocked: 23 }, thresholds: { maxStaleSessions: 5 } } }).artifacts.find(x => x.id === "marketDataQuality");
+assert.equal(marketQuality.totals.blocked, 23);
+assert.equal(marketQuality.global.corporateActionBasisVerified, false);
+assert.equal(marketQuality.thresholds.maxStaleSessions, 5);
 
 const technical = buildResearchBundle({ technicalFactors: {
   status: "exploratory",
