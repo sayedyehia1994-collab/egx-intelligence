@@ -17,7 +17,28 @@ assert.equal(built.rows[0].exitDate,bars[206].date);
 assert.equal(built.rows[0].lookbackQuality.core20BarWindow.calendarSpanDays,20);
 assert.equal(built.rows[0].lookbackQuality.core20BarWindow.maxInterbarGapDays,1);
 assert.equal(built.audit.featureLookbackQuality.core20BarWindow.observationsWithInterbarGapOver5Days,0);
-assert.equal(built.audit.featureLookbackQuality.policy,"diagnostic_only_no_observations_excluded");
+assert.equal(built.audit.featureLookbackQuality.policy,"hard_regime_signal_to_exit_paths_excluded");
+const hardRegimeEvents={events:[
+ {ticker:"T",classification:"reported_final_delisting",from:bars[205].date,to:bars[210].date},
+ {ticker:"T",classification:"special_trading_mechanism_review",from:bars[207].date,to:bars[208].date},
+ {ticker:"OTHER",classification:"inactive_market_mandatory_delisting_process",from:bars[205].date,to:bars[210].date}
+]};
+const quarantined=buildObservations(index,{T:doc},{exclusions:hardRegimeEvents});
+assert.equal(quarantined.audit.hardRegimeEventsLoaded,3);
+assert.equal(quarantined.audit.hardRegimeExcludedObservations,11,
+ "overlapping hard-regime windows must exclude each signal-to-exit path once");
+assert.equal(quarantined.audit.observations,built.rows.length-11);
+assert.ok(quarantined.rows.every(row=>
+ !(row.date<=bars[210].date&&row.exitDate>=bars[205].date)
+));
+const quarantinedReport=runFactorStudy(index,{T:doc},{exclusions:hardRegimeEvents});
+assert.equal(quarantinedReport.dataset.audit.hardRegimeExcludedObservations,11);
+assert.equal(quarantinedReport.dataset.audit.observations,quarantined.rows.length);
+assert.deepEqual(quarantinedReport.protocol.hardRegimeExclusionClassifications,[
+ "inactive_market_mandatory_delisting_process","reported_final_delisting","special_trading_mechanism_review"
+]);
+assert.ok(quarantinedReport.protocol.hardRegimeExclusionPath.includes("signal-to-exit"));
+
 const sparseBars=Array.from({length:280},(_,i)=>{const c=100+i*.2;return {date:new Date(Date.UTC(2019,0,1+i*10)).toISOString().slice(0,10),open:c,high:c+1,low:c-1,close:c,volume:1000+i};});
 const sparseIndex={dates:sparseBars.map(x=>x.date),asof:sparseBars.at(-1).date,tickers:["SPARSE"]};
 const sparseDoc={i:sparseBars.map((_,i)=>i),o:sparseBars.map(x=>x.open),h:sparseBars.map(x=>x.high),l:sparseBars.map(x=>x.low),c:sparseBars.map(x=>x.close),v:sparseBars.map(x=>x.volume)};
