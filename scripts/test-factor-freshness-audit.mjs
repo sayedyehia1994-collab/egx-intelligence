@@ -35,5 +35,5 @@ assert.equal(report.factors[0].lookbackWindow, "core20BarWindow");
 assert.ok(report.freshnessCounts.momentum20.training.fresh > 0);
 assert.ok(report.factors.every(factor => factor.training.fresh.overall.n > 0));
 assert.ok(report.factors.every(factor => factor.training.stale.overall.n > 0));
-assert.match(report.decision, /No BUY/);
+assert.match(report.decision, /no BUY/i);
 console.log("Factor freshness audit PASS: feature-specific windows, explicit calendar/gap gates, frozen cutoffs, and no data deletion.");
