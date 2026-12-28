@@ -182,6 +182,18 @@ jobs:
           name: price-event-context-crosswalk
           path: /tmp/price-event-context-crosswalk.json
           if-no-files-found: error
+      - name: Check capital increase price-basis diagnostic
+        run: node --check scripts/run-capital-increase-price-basis-audit.mjs
+      - name: Test capital increase price-basis diagnostic
+        run: node scripts/test-capital-increase-price-basis-audit.mjs
+      - name: Build full-universe capital increase price-basis diagnostic
+        run: node scripts/run-capital-increase-price-basis-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/egx-capital-increase-price-basis-audit.json
+      - name: Upload capital increase price-basis diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-capital-increase-price-basis-audit
+          path: /tmp/egx-capital-increase-price-basis-audit.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
