@@ -128,14 +128,15 @@ const exclusions = {
 };
 const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
 assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
-assert.equal(report.audit.eventsRegistered, 7);
-assert.equal(report.audit.eventsWithExplicitDates, 6);
+assert.equal(report.audit.eventsRegistered, 8);
+assert.equal(report.audit.eventsWithExplicitDates, 7);
 assert.equal(report.audit.analyzableEvents, 1);
-assert.equal(report.audit.quarantinedEvents, 3);
+assert.equal(report.audit.quarantinedEvents, 5);
 assert.equal(report.audit.unavailableEvents, 2);
 assert.equal(report.audit.referencePriceOnlyEvents, 1);
-assert.equal(report.audit.unresolvedPriceBasisEvents, 1);
-assert.equal(report.audit.overlappingRegisteredEventWindows, 2);
+assert.equal(report.audit.referencePriceOnlyQuarantinedEvents, 1);
+assert.equal(report.audit.unresolvedPriceBasisEvents, 2);
+assert.equal(report.audit.overlappingRegisteredEventWindows, 4);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
