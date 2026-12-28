@@ -18,6 +18,8 @@ assert.equal(verifySourceDocument({...base, expectedSha256: "a".repeat(64)}).ok,
 assert.equal(verifySourceDocument({...base, sourceId: "news_discovery"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceUrl: "http://example.com/file.pdf"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceUrl: "https://example.com/file.pdf"}).ok, false);
+assert.equal(verifySourceDocument({...base, sourceId: "issuer_ir", sourceUrl: "https://mubasher.info/issuer/disclosure"}).ok, false);
+assert.equal(verifySourceDocument({...base, sourceId: "issuer_ir", sourceUrl: "https://arabfinance.com/news/issuer"}).ok, false);
 assert.equal(verifySourceDocument({...base, retrievedAt: "2026-12-28T09:00:00Z"}).ok, false);
 assert.equal(verifySourceDocument({...base, publicationAt: "2026-12-28"}).ok, false);
 assert.equal(verifySourceDocument({...base, expectedSha256: "not-a-hash"}).ok, false);
