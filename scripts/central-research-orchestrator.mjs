@@ -36,6 +36,34 @@ function summarizeArtifact(id, label, path, report) {
     }));
   }
   if (report.decision !== undefined) summary.decision = report.decision;
+  if (report.asof !== undefined) summary.asof = report.asof;
+  if (report.audit !== undefined) summary.audit = report.audit;
+  if (report.crossHorizonStability !== undefined) summary.crossHorizonStability = report.crossHorizonStability;
+  if (report.rankingByHorizon !== undefined) {
+    summary.rankingByHorizon = Object.fromEntries(Object.entries(report.rankingByHorizon).map(([horizon, rows]) => [
+      horizon, Array.isArray(rows) ? rows.map(row => pick(row, [
+        "trainingRank", "feature", "trainingSpreadPct", "validationSpreadPct",
+        "holdoutSpreadPct", "holdoutNonOverlappingSpreadPct", "holdoutEventQuarantinedSpreadPct",
+        "twoWayPValue", "twoWayBHqValue", "twoWayCiLowerPct", "twoWayCiUpperPct",
+        "eventQuarantinedTwoWayPValue", "eventQuarantinedTwoWayBHqValue"
+      ])) : rows
+    ]));
+  }
+  if (report.model !== undefined) summary.model = report.model;
+  if (report.portfolioRules !== undefined) summary.portfolioRules = report.portfolioRules;
+  if (report.signalAudit !== undefined) summary.signalAudit = report.signalAudit;
+  if (report.benchmarkStatus !== undefined) summary.benchmarkStatus = report.benchmarkStatus;
+  if (report.limitations !== undefined) summary.limitations = report.limitations;
+  if (report.dataQualityAudit !== undefined) {
+    summary.dataQualityAudit = {
+      thresholds: report.dataQualityAudit.thresholds,
+      flaggedCounts: report.dataQualityAudit.flaggedCounts,
+      lookbackFreshness: report.dataQualityAudit.lookbackFreshness,
+      diagnosticBreakdown: report.dataQualityAudit.diagnosticBreakdown
+    };
+  }
+  if (report.listingStatusAudit !== undefined) summary.listingStatusAudit = pick(report.listingStatusAudit, ["events", "excludedBars", "excludedSignals", "status"]);
+  if (report.flaggedEventWindowSensitivity !== undefined) summary.flaggedEventWindowSensitivity = pick(report.flaggedEventWindowSensitivity, ["events", "excludedSignals", "status"]);
   if (report.crossTickerSummary !== undefined) summary.crossTickerSummary = report.crossTickerSummary;
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
@@ -45,7 +73,22 @@ function summarizeArtifact(id, label, path, report) {
   if (report.scenarios !== undefined) {
     summary.scenarios = report.scenarios.map(scenario => ({
       costBpsPerSide: scenario.costBpsPerSide ?? null,
-      variants: Object.fromEntries(Object.entries(scenario).filter(([key, value]) => key !== "costBpsPerSide" && key !== "freshnessSensitivity" && isObject(value)).map(([key, value]) => [key, pick(value, ["eligibleSignals", "tradeCount", "totalReturnPct", "maxDrawdownPct", "winRatePct", "profitFactor"])]))
+      signalCounts: Object.fromEntries(Object.entries(scenario).filter(([key, value]) => key !== "costBpsPerSide" && key !== "freshnessSensitivity" && isObject(value)).map(([key, value]) => [key, value.eligibleSignals ?? null])),
+      freshnessSensitivity: (scenario.freshnessSensitivity ?? []).map(item => ({
+        gate: item.gate,
+        eligibleSignals: item.eligibleSignals,
+        retentionPct: item.retentionPct,
+        validation2023: pick(item.validation2023, [
+          "startingCapital", "endingEquity", "totalReturnPct", "cagrPct", "maxDrawdownPct",
+          "tradeCount", "openPositionsAtEnd", "winRatePct", "averageNetTradeReturnPct",
+          "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"
+        ]),
+        previouslyViewedDiagnostic2024to2026: pick(item.previouslyViewedDiagnostic2024to2026, [
+          "startingCapital", "endingEquity", "totalReturnPct", "cagrPct", "maxDrawdownPct",
+          "tradeCount", "openPositionsAtEnd", "winRatePct", "averageNetTradeReturnPct",
+          "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"
+        ])
+      }))
     }));
   }
   return summary;
