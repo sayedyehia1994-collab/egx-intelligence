@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { buildFundamentalAssessmentRegistry } from "./build-fundamental-assessment-registry.mjs";
+import { buildFinancialMetricsIndex } from "./build-financial-metrics-index.mjs";
 const sets=[
  JSON.parse(fs.readFileSync("data/financial-statements/samples/egytrans-2025-consolidated.json","utf8")),
  JSON.parse(fs.readFileSync("data/financial-statements/samples/tmg-holding-2025-consolidated.json","utf8")),
@@ -30,7 +31,8 @@ for(const [ticker,record] of Object.entries(result.records)){
 }
 const reviewed=JSON.parse(JSON.stringify(sets));
 for(const doc of reviewed[0])doc.publication.audit_status="reviewed";
-const reviewedResult=buildFundamentalAssessmentRegistry([reviewed[0]],metrics);
+const reviewedMetrics=buildFinancialMetricsIndex([reviewed[0]]);
+const reviewedResult=buildFundamentalAssessmentRegistry([reviewed[0]],reviewedMetrics);
 assert.equal(reviewedResult.valid,true,reviewedResult.errors.join(","));
 assert.equal(reviewedResult.records.ETRS.auditStatus,"reviewed","independently reviewed statement sets are admissible but retain their review status");
 const managementOnly=JSON.parse(JSON.stringify(sets));
@@ -48,6 +50,16 @@ assert.equal(buildFundamentalAssessmentRegistry(scannerOnly,metrics).valid,false
 const unaudited=JSON.parse(JSON.stringify(sets));
 unaudited[0][0].publication.audit_status="management";
 assert.equal(buildFundamentalAssessmentRegistry(unaudited,metrics).valid,false);
+for(const [field,value] of [["start","2025-04-01"],["kind","quarterly"]]){
+ const mismatch=JSON.parse(JSON.stringify(metrics));
+ mismatch.records.ETRS.period[field]=value;
+ assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false,"metrics period "+field+" must match the statement bundle");
+}
+for(const [field,value] of [["currency","USD"],["unit_scale",1]]){
+ const mismatch=JSON.parse(JSON.stringify(metrics));
+ mismatch.records.ETRS[field]=value;
+ assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false,"metrics "+field+" must match the statement bundle");
+}
 const mismatch=JSON.parse(JSON.stringify(metrics));
 mismatch.records.ETRS.canonical_id="WRONG";
 assert.equal(buildFundamentalAssessmentRegistry(sets,mismatch).valid,false);
