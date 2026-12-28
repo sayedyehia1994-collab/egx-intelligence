@@ -182,6 +182,10 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   qualityWarnings.push("Price-only returns do not establish executable net performance or total returns.");
   qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
   const corporateActions = reports.corporateActions;
+  const marketDataAsOf = reports.marketDataQuality?.asof ?? reports.priceDiscontinuity?.asof ?? reports.technicalParity?.source?.chartArchiveAsOf;
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(corporateActions?.asOf ?? "") && /^\\d{4}-\\d{2}-\\d{2}$/.test(marketDataAsOf ?? "") && corporateActions.asOf < marketDataAsOf) {
+    qualityWarnings.push(`Corporate-action register is stale relative to the market-data archive: register ${corporateActions.asOf}, archive ${marketDataAsOf}; new actions may be missing and must be reconciled before any adjustment or trade decision.`);
+  }
   if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
     qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");
   }
