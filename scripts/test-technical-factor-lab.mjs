@@ -51,6 +51,8 @@ assert.ok(report.audit.hardExcludedPaths["5"]>finalDelistingOnly.audit.hardExclu
  "inactive-market and special-trading feature/path windows must add hard exclusions");
 assert.ok(report.audit.hardLookbackExcludedPaths["5"]>0,
   "hard-regime windows must exclude technical observations whose 200-bar feature lookback overlaps the regime");
+assert.ok(report.audit.hardLookbackFeatureRowsMasked>0,
+  "quarantined lookback feature values must be masked so temporal permutations cannot reuse them");
 assert.equal(report.exclusions.hardEvents,3);
 const finalDelistingOnly=buildTechnicalFactorStudy(index,docs,{events:exclusions.events.filter(e=>e.classification==="reported_final_delisting")},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
 assert.ok(report.audit.hardExcludedPaths["5"]>finalDelistingOnly.audit.hardExcludedPaths["5"],
