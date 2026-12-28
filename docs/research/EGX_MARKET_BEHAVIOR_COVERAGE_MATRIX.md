@@ -34,6 +34,9 @@ Create an evidence-backed model of the Egyptian Exchange itself. Every market me
 | Indices/passive flows | EGX30, EGX70 EWI, EGX100 EWI, EGX33 Shariah, EGX35-LV, EGX30 CAP/TR, sectors and Tamayuz; point-in-time constituents/weights/rebalances | Partial |
 | Breadth/sectors | advancers/decliners, turnover breadth, concentration, sector-relative strength, large-vs-small divergence | Partial |
 | Debt/funds/GDR/carbon | instrument type, yield/duration/coupon/NAV/underlying; prevent accidental equity-engine ingestion | Gap |
+| Capital reductions/buybacks/treasury shares | capital reduction, share cancellation, treasury-share purchases/resales, free-float changes | share-count and ownership reconciliation; price/float effects; event timing | Gap |
+| Investor flows | retail/institutional/foreign/local buy-sell activity and net flows from EGX monthly reports | flow concentration and lead/lag studies; published-time and category consistency | Gap |
+| Derivatives/structured products | contract specs, underlying, expiry, margin, open interest, settlement and launch dates | contract lifecycle and price discovery; isolate derivatives from cash-equity OHLCV | Gap |
 | Macro/FX/rates/inflation | four official CBE MPC decisions are registered; historical CPI/FX release vintages, T-bill yields and commodities remain incomplete | lagged-publication-only joins; rate/FX/inflation regime splits; sector sensitivity | Partial |
 | News/disclosures | EGX/FRA/issuer primary sources, Arabic/English, timestamps, amendments, duplicate syndication, entity/ISIN mapping, claim-level evidence | Partial |
 | Vendor/survivorship | raw vs adjusted, cross-vendor, delisted symbols, ticker/ISIN history, stale bars; point-in-time universe | Partial |
