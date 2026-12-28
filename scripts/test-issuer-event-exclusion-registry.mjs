@@ -25,7 +25,16 @@ const expectedWindows = [
   "VALU-1H25-first-listed-earnings-release-2025-08-13-study-window",
   "FWRY-1H25-earnings-release-2025-08-14-study-window",
   "HRHO-2Q25-earnings-release-2025-08-14-study-window",
-  "FWRY-9M25-earnings-release-2025-11-13-study-window"
+  "FWRY-9M25-earnings-release-2025-11-13-study-window",
+  "COMI-board-approved-bonus-capital-increase-2025-05-12-study-window",
+  "COMI-ESOP-16th-tranche-capital-increase-2025-06-01-study-window",
+  "COMI-bonus-share-capital-increase-effective-2025-12-17-study-window",
+  "SKPC-board-approved-bonus-capital-increase-2025-05-07-study-window",
+  "ORAS-OCI-proposed-combination-shareholder-approval-2026-01-22-study-window",
+  "POUL-five-subsidiary-merger-share-issuance-2026-09-27-study-window",
+  "VALU-accelerated-bookbuild-secondary-share-sale-2026-04-19-study-window",
+  "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17-study-window",
+  "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -58,6 +67,14 @@ assert.ok(events.some(event => event.ticker === "VALU" && event.eventType === "e
 assert.ok(events.some(event => event.ticker === "FWRY" && event.eventType === "earnings_release" && event.eventDate === "2025-08-14"));
 assert.ok(events.some(event => event.ticker === "FWRY" && event.eventType === "earnings_release" && event.eventDate === "2025-11-13"));
 assert.ok(events.some(event => event.ticker === "HRHO" && event.eventType === "earnings_release"));
+assert.ok(events.some(event => event.ticker === "COMI" && event.eventType === "bonus_share_capital_increase_board_approval"));
+assert.ok(events.some(event => event.ticker === "COMI" && event.eventType === "employee_stock_ownership_plan_share_issuance"));
+assert.ok(events.some(event => event.ticker === "SKPC" && event.eventType === "bonus_share_capital_increase_board_approval"));
+assert.ok(events.some(event => event.ticker === "ORAS" && event.eventType === "merger_combination_shareholder_approval"));
+assert.ok(events.some(event => event.ticker === "POUL" && event.eventType === "merger_share_issuance"));
+assert.ok(events.some(event => event.ticker === "VALU" && event.eventType === "accelerated_bookbuild_secondary_share_sale"));
+assert.ok(events.some(event => event.ticker === "ATLC" && event.eventType === "mandatory_tender_offer_approval"));
+assert.ok(events.some(event => event.ticker === "ATLC" && event.eventType === "mandatory_tender_offer_share_swap_execution_announcement"));
 assert.ok(events.some(event => event.ticker === "RMDA" && event.eventType === "acquisition_announcement"));
 assert.ok(events.some(event => event.ticker === "ETRS" && event.eventType === "acquisition_completion_announcement"));
 assert.ok(events.some(event => event.ticker === "DGTZ" && event.classification === "inactive_market_mandatory_delisting_process"));
