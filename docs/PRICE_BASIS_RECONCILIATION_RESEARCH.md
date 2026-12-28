@@ -61,4 +61,4 @@ The observed move is directionally larger than the theoretical dividend-only mov
 5. Record source, effective session, factor, derivation, approval state, and uncertainty in a versioned reconciliation ledger.
 6. Only then change the ticker price-basis declaration. Keep all transformations explicit and reversible.
 
-Current decision: ORAS has a high-confidence candidate multiplier requiring official confirmation; EFIH has no obvious event-day discontinuity in the checked window but remains unreconciled. All three event studies remain blocked.
+Current decision: ORAS has a high-confidence candidate multiplier requiring official confirmation; EFIH has no obvious event-day discontinuity in the checked window but remains unreconciled; CIRA has a dividend-only theoretical ratio that does not reconcile to the observed close ratio. All seven registered company events remain blocked from market-model return estimation.
