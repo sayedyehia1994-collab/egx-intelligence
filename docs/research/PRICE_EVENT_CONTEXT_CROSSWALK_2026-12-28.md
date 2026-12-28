@@ -87,6 +87,12 @@ Three more high-priority archive jumps are now classified as non-EGX trading-reg
 
 These records carry explicit secondary-source quality labels; the original EGX delisting decrees were not retrieved. They are hard-regime quarantines only.
 
+## COSG and REAC: EGX auction-based price discovery
+
+The EGX Annual Report 2022 states that on 6 November 2022 the Exchange applied auction-session criteria for the first time to COSG and REAC, both low-liquidity securities, to establish prices more representative of value where liquidity and turnover were weak. COSG's 81.98% transition ending 10 November overlaps this special price-discovery regime. It is classified as a trading-mechanism quarantine, not a corporate action or a conventional continuous-market return. No price factor is inferred.
+
+Evidence: EGX Annual Report 2022, page 10: https://enterprise.press/wp-content/uploads/2023/02/EGX-annual-report-2022.pdf#page=10
+
 ## MAAL: bonus-share context around the January 2022 discontinuity
 
 The MAAL 109.88% transition ending 2022-01-12 falls immediately before a secondary-vendor split-history date of 2022-01-13. Marseilia's financial statements confirm a bonus issue of two shares for every five existing shares, with the FRA approval and commercial-register steps recorded in late 2021. This is a 1.4x share-count event, but that ratio alone does not explain a 109.88% price jump. The event is therefore linked only as context; no price factor is inferred pending the original EGX adjusted-data notice and vendor-series reconciliation.
