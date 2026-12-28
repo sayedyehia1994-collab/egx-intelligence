@@ -79,11 +79,15 @@ const scannerOnlyFundamentals={TEST:{...validFundamentals.TEST,sourceBacked:fals
 const [scannerOnlyBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,scannerOnlyFundamentals);
 assert.equal(scannerOnlyBlocked.fundamentalGate,false,"scanner-only ratios must not satisfy source-backed fundamental evidence");
 
-const flaggedFundamentals={TEST:{...validFundamentals.TEST,blockingFlags:["unreconciled_reporting_basis"]}};
+const flaggedFundamentals={TEST:{...validFundamentals.TEST,qualityStatus:"review",blockingFlags:["unreconciled_reporting_basis"]}};
 const [flaggedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,flaggedFundamentals);
 assert.equal(flaggedBlocked.fundamentalGate,false,"blocking accounting/comparability flags must close the fundamental gate");
-assert.equal(flaggedBlocked.fundamentalQualityStatus,"pass");
+assert.equal(flaggedBlocked.fundamentalQualityStatus,"review");
 assert.deepEqual(flaggedBlocked.fundamentalBlockingFlags,["unreconciled_reporting_basis"]);
+
+const reviewOnly={TEST:{...validFundamentals.TEST,qualityStatus:"review"}};
+const [reviewOnlyBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,reviewOnly);
+assert.equal(reviewOnlyBlocked.fundamentalGate,false,"review-only financial evidence must not pass even when no blocker list was supplied");
 
 const partialStatements={TEST:{...validFundamentals.TEST,statementTypes:["income_statement","balance_sheet"]}};
 const [partialStatementsBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,partialStatements);
