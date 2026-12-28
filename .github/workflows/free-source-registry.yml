@@ -24,3 +24,5 @@ jobs:
         run: node scripts/test-free-source-registry.mjs
       - name: Test market source comparison harness
         run: node scripts/test-market-source-comparison.mjs
+      - name: Test corporate event evidence lifecycle
+        run: node scripts/test-corporate-event-validator.mjs
