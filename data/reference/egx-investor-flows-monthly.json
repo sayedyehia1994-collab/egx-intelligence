@@ -38,11 +38,6 @@
         "arabs": 4.1,
         "foreigners": 7.7
       },
-      "headlineNetBuyExcludingDealsEgpMillion": {
-        "egyptians": -3694.9,
-        "arabs": 3344,
-        "foreigners": 350.9
-      },
       "listedStocksExcludingDeals": {
         "institutions": {
           "egyptians": {
@@ -118,6 +113,15 @@
           },
           "totalNetBuy": 4434.4
         }
+      },
+      "reportedNarrativeNetBuyExcludingDealsEgpMillion": {
+        "arabs": 3222.5,
+        "foreigners": 350.9
+      },
+      "derivedNetBuyByNationalityExcludingDealsEgpMillion": {
+        "egyptians": -3573.3,
+        "arabs": 3222.4,
+        "foreigners": 350.9
       }
     },
     {
@@ -135,11 +139,6 @@
         "egyptians": 88.7,
         "arabs": 2.7,
         "foreigners": 8.6
-      },
-      "headlineNetBuyExcludingDealsEgpMillion": {
-        "egyptians": -23619.3,
-        "arabs": 2119.2,
-        "foreigners": 21500.1
       },
       "listedStocksExcludingDeals": {
         "institutions": {
@@ -216,6 +215,15 @@
           },
           "totalNetBuy": 8403.6
         }
+      },
+      "reportedNarrativeNetBuyExcludingDealsEgpMillion": {
+        "arabs": -588.9,
+        "foreigners": -2289.8
+      },
+      "derivedNetBuyByNationalityExcludingDealsEgpMillion": {
+        "egyptians": 2878.8,
+        "arabs": -588.9,
+        "foreigners": -2289.8
       }
     },
     {
@@ -232,11 +240,6 @@
         "egyptians": 86.8,
         "arabs": 2.6,
         "foreigners": 10.6
-      },
-      "headlineNetBuyExcludingDealsEgpMillion": {
-        "egyptians": null,
-        "arabs": -22.1,
-        "foreigners": 692
       },
       "listedStocksExcludingDeals": {
         "institutions": {
@@ -313,6 +316,15 @@
           },
           "totalNetBuy": 831
         }
+      },
+      "reportedNarrativeNetBuyExcludingDealsEgpMillion": {
+        "arabs": -22.1,
+        "foreigners": 692
+      },
+      "derivedNetBuyByNationalityExcludingDealsEgpMillion": {
+        "egyptians": -669.9,
+        "arabs": -22.1,
+        "foreigners": 692
       }
     }
   ]
