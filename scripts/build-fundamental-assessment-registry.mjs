@@ -81,6 +81,6 @@ if(process.argv[1]&&import.meta.url===new URL(process.argv[1],"file:").href){
  const sets=args.inputs.split(",").map(file=>JSON.parse(fs.readFileSync(file,"utf8")));
  const metrics=JSON.parse(fs.readFileSync(args.metrics,"utf8"));
  const result=buildFundamentalAssessmentRegistry(sets,metrics);
- if(!result.valid){console.error(result.errors.join("\\n"));process.exit(1);}
- fs.writeFileSync(args.out,JSON.stringify({schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},null,2)+"\\n");
+ if(!result.valid){console.error(result.errors.join("\n"));process.exit(1);}
+ fs.writeFileSync(args.out,JSON.stringify({schema_version:1,generated_from:"audited_issuer_statement_samples",records:result.records},null,2)+"\n");
 }
