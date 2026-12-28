@@ -3,6 +3,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const PRIMARY_SOURCES = new Set(["egx_official", "fra_official", "mcdr_official", "issuer_ir"]);
+const OFFICIAL_HOSTS = {
+  egx_official: ["beta.egx.com.eg", "egx.com.eg"],
+  fra_official: ["fra.gov.eg"],
+  mcdr_official: ["mcdr.com.eg"]
+};
 const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 
 export function verifySourceDocument({ bytes, expectedSha256, sourceId, sourceUrl, publicationAt, retrievedAt }) {
@@ -11,8 +16,17 @@ export function verifySourceDocument({ bytes, expectedSha256, sourceId, sourceUr
   if (!PRIMARY_SOURCES.has(sourceId)) errors.push("sourceId must identify an approved primary source");
   if (typeof sourceUrl !== "string") errors.push("sourceUrl is required");
   else {
-    try { if (new URL(sourceUrl).protocol !== "https:") errors.push("sourceUrl must use HTTPS"); }
-    catch { errors.push("sourceUrl must be a valid URL"); }
+    try {
+      const url = new URL(sourceUrl);
+      if (url.protocol !== "https:") errors.push("sourceUrl must use HTTPS");
+      const allowedHosts = OFFICIAL_HOSTS[sourceId];
+      if (allowedHosts && !allowedHosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
+        errors.push("sourceUrl host is not an approved domain for sourceId");
+      }
+      if (sourceId === "issuer_ir" && /(^|\\.)(arabfinance|mubasher|ent|foudalens)\\./i.test(url.hostname)) {
+        errors.push("issuer_ir cannot use a known republished or secondary-news domain");
+      }
+    } catch { errors.push("sourceUrl must be a valid URL"); }
   }
   if (!isTimestamp(publicationAt)) errors.push("publicationAt must be an ISO timestamp with timezone");
   if (!isTimestamp(retrievedAt)) errors.push("retrievedAt must be an ISO timestamp with timezone");
