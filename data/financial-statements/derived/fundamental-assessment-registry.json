@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "generated_from": "audited_issuer_statement_samples",
+  "records": {
+    "ETRS": {
+      "ticker": "ETRS",
+      "status": "validated",
+      "qualityStatus": "review",
+      "sourceBacked": true,
+      "canonicalInstrumentId": "EGS42051C010",
+      "publicationDate": "2026-04-27",
+      "periodEnd": "2025-12-31",
+      "periodStart": "2025-01-01",
+      "periodKind": "annual",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "currency": "EGP",
+      "metricCount": 11,
+      "statementTypes": [
+        "balance_sheet",
+        "cash_flow",
+        "income_statement"
+      ],
+      "sourceUrls": [
+        "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf",
+        "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/WEB-Annual-2025.pdf"
+      ],
+      "blockingFlags": [
+        "acquisition_during_period",
+        "capex_cash_paid_unverified",
+        "consolidation_perimeter_changed",
+        "non_recurring_bargain_purchase_gain",
+        "pro_forma_disclosure_available",
+        "weighted_average_share_count_required",
+        "year_over_year_comparability_limited"
+      ],
+      "qualityFlags": [
+        "acquisition_during_period",
+        "capex_cash_paid_unverified",
+        "consolidation_perimeter_changed",
+        "non_recurring_bargain_purchase_gain",
+        "pro_forma_disclosure_available",
+        "weighted_average_share_count_required",
+        "year_over_year_comparability_limited"
+      ],
+      "metricWarnings": [
+        "capex_cash_paid_unverified",
+        "non_recurring_bargain_purchase_gain"
+      ],
+      "comparabilityFlags": [
+        "acquisition_during_period",
+        "consolidation_perimeter_changed",
+        "year_over_year_comparability_limited"
+      ],
+      "sourceDocumentCount": 3
+    },
+    "TMGH": {
+      "ticker": "TMGH",
+      "status": "validated",
+      "qualityStatus": "review",
+      "sourceBacked": true,
+      "canonicalInstrumentId": "EGS691S1C011",
+      "publicationDate": "2026-02-23",
+      "periodEnd": "2025-12-31",
+      "periodStart": "2025-01-01",
+      "periodKind": "annual",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "currency": "EGP",
+      "metricCount": 11,
+      "statementTypes": [
+        "balance_sheet",
+        "cash_flow",
+        "income_statement"
+      ],
+      "sourceUrls": [
+        "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf"
+      ],
+      "blockingFlags": [
+        "capex_cash_paid_unverified",
+        "material_fair_value_revaluation_gain",
+        "net_profit_includes_non_controlling_interest",
+        "year_over_year_comparability_limited"
+      ],
+      "qualityFlags": [
+        "capex_cash_paid_unverified",
+        "material_fair_value_revaluation_gain",
+        "net_profit_includes_non_controlling_interest",
+        "year_over_year_comparability_limited"
+      ],
+      "metricWarnings": [
+        "capex_cash_paid_unverified",
+        "material_fair_value_revaluation_gain",
+        "net_profit_includes_non_controlling_interest"
+      ],
+      "comparabilityFlags": [
+        "year_over_year_comparability_limited"
+      ],
+      "sourceDocumentCount": 3
+    },
+    "FWRY": {
+      "ticker": "FWRY",
+      "status": "validated",
+      "qualityStatus": "review",
+      "sourceBacked": true,
+      "canonicalInstrumentId": "EGS745L1C014",
+      "publicationDate": "2026-03-05",
+      "periodEnd": "2025-12-31",
+      "periodStart": "2025-01-01",
+      "periodKind": "annual",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "currency": "EGP",
+      "metricCount": 12,
+      "statementTypes": [
+        "balance_sheet",
+        "cash_flow",
+        "income_statement"
+      ],
+      "sourceUrls": [
+        "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf"
+      ],
+      "blockingFlags": [
+        "net_profit_includes_non_controlling_interest"
+      ],
+      "qualityFlags": [
+        "net_profit_includes_non_controlling_interest"
+      ],
+      "metricWarnings": [
+        "net_profit_includes_non_controlling_interest"
+      ],
+      "comparabilityFlags": [],
+      "sourceDocumentCount": 3
+    },
+    "BONY": {
+      "ticker": "BONY",
+      "status": "validated",
+      "qualityStatus": "review",
+      "sourceBacked": true,
+      "canonicalInstrumentId": "EGS656M1C010",
+      "publicationDate": "2026-02-23",
+      "periodEnd": "2025-12-31",
+      "periodStart": "2025-01-01",
+      "periodKind": "annual",
+      "reportingBasis": "standalone",
+      "auditStatus": "audited",
+      "currency": "EGP",
+      "metricCount": 10,
+      "statementTypes": [
+        "balance_sheet",
+        "cash_flow",
+        "income_statement"
+      ],
+      "sourceUrls": [
+        "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf"
+      ],
+      "blockingFlags": [
+        "material_fair_value_revaluation_gain"
+      ],
+      "qualityFlags": [
+        "material_fair_value_revaluation_gain"
+      ],
+      "metricWarnings": [
+        "material_fair_value_revaluation_gain"
+      ],
+      "comparabilityFlags": [],
+      "sourceDocumentCount": 3
+    }
+  }
+}
