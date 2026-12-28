@@ -409,6 +409,8 @@ jobs:
           --corporateActions /tmp/egx-corporate-actions-audit.json
           --corporateActionPriceWindows /tmp/corporate-action-price-windows.json
           --priceDiscontinuity /tmp/price-discontinuity-audit.json
+          --priceEventContextCrosswalk /tmp/price-event-context-crosswalk.json
+          --capitalIncreasePriceBasis /tmp/egx-capital-increase-price-basis-audit.json
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
