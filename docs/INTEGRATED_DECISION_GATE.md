@@ -18,7 +18,7 @@ A ticker passes only when its record includes:
 - all three primary statement types (income statement, balance sheet and cash flow), a consistent audited or independently reviewed status across every contributing statement, and at least one HTTPS source URL;
 - `publicationDate` and `periodEnd` in ISO date form, with `periodEnd <= publicationDate <= decision session`;
 - `reportingBasis` equal to `consolidated` or `standalone`, plus a supported annual/interim `periodKind`;
-- `currency` as a valid three-letter uppercase ISO currency code (for example, `EGP` or `USD`);
+- `currency` as a three-letter uppercase code matching the source validator format (for example, `EGP` or `USD`);
 - a positive integer `metricCount`;
 - an explicit empty `blockingFlags` array.
 
