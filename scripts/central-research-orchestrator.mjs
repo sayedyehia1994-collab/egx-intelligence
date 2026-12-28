@@ -37,6 +37,10 @@ function summarizeArtifact(id, label, path, report) {
   }
   if (report.decision !== undefined) summary.decision = report.decision;
   if (report.asof !== undefined) summary.asof = report.asof;
+  if (report.global !== undefined) summary.global = report.global;
+  if (report.totals !== undefined) summary.totals = report.totals;
+  if (report.thresholds !== undefined) summary.thresholds = report.thresholds;
+  if (report.source !== undefined) summary.source = report.source;
   if (report.audit !== undefined) summary.audit = report.audit;
   if (report.crossHorizonStability !== undefined) summary.crossHorizonStability = report.crossHorizonStability;
   if (report.rankingByHorizon !== undefined) {
@@ -87,7 +91,12 @@ function summarizeArtifact(id, label, path, report) {
           "startingCapital", "endingEquity", "totalReturnPct", "cagrPct", "maxDrawdownPct",
           "tradeCount", "openPositionsAtEnd", "winRatePct", "averageNetTradeReturnPct",
           "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"
-        ])
+        ]),
+        robustnessVariants: (item.robustnessVariants ?? []).map(variant => ({
+          id: variant.id, eligibleSignals: variant.eligibleSignals, retentionOfFreshPct: variant.retentionOfFreshPct,
+          validation2023: pick(variant.validation2023, ["totalReturnPct", "maxDrawdownPct", "tradeCount", "winRatePct", "averageNetTradeReturnPct", "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"]),
+          previouslyViewedDiagnostic2024to2026: pick(variant.previouslyViewedDiagnostic2024to2026, ["totalReturnPct", "maxDrawdownPct", "tradeCount", "winRatePct", "averageNetTradeReturnPct", "medianNetTradeReturnPct", "profitFactor", "totalEntryAndExitCosts", "timeInMarketPct"])
+        }))
       }))
     }));
   }
