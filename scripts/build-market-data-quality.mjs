@@ -52,7 +52,7 @@ export function buildMarketDataQuality(index, documents, {
         });
         continue;
       }
-      bars.push({index:idx,date:dates[idx],high,low,close,volume});
+      bars.push({index:idx,date:dates[idx],open,high,low,close,volume});
     }
     const reasons=[];
     if(arrayLengthMismatch)reasons.push("أطوال مصفوفات OHLCV غير متطابقة؛ تم رفض السلسلة بدلًا من تجاهل الصفوف الزائدة");
@@ -109,7 +109,7 @@ export function buildMarketDataQuality(index, documents, {
   return {
     schemaVersion:1,status:"research_data_quality_audit_not_corporate_action_certified",
     generatedAt:new Date().toISOString(),asof:index?.asof||dates.at(-1)||null,
-    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsed:false},
+    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsed:true},
     thresholds:{maxStaleSessions,maxGapSessions,recentBars,maxRecentCloseMovePct,maxRecentIntradayRangePct},
     global:{corporateActionBasisVerified:false,pointInTimeUniverseAvailable:false,licensedForAutomatedTradeDecision:false,
       tradeGate:"blocked_until_corporate_actions_data_rights_and_models_are_verified"},
