@@ -236,7 +236,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     if (hasReferencePrice) {
       return {
         ...base,
-        status: "reference_price_only",
+        status: confounders.length ? "reference_price_only_quarantined" : "reference_price_only",
         confounders,
         debutClose: round(eventBar.close),
         debutCloseVsReferencePricePct: round((eventBar.close / referencePrice.value - 1) * 100),
@@ -340,9 +340,14 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       eventsRegistered: results.length,
       eventsWithExplicitDates: results.filter(event => event.eventDate).length,
       analyzableEvents: analyzable.length,
-      referencePriceOnlyEvents: results.filter(event => event.status === "reference_price_only").length,
+      referencePriceOnlyEvents: results.filter(event =>
+        event.status === "reference_price_only" || event.status === "reference_price_only_quarantined"
+      ).length,
       unavailableEvents: results.filter(event => event.status === "unavailable").length,
-      quarantinedEvents: results.filter(event => event.status === "quarantined_confounded_window").length,
+      quarantinedEvents: results.filter(event =>
+        event.status === "quarantined_confounded_window" || event.status === "reference_price_only_quarantined"
+      ).length,
+      referencePriceOnlyQuarantinedEvents: results.filter(event => event.status === "reference_price_only_quarantined").length,
       unresolvedPriceBasisEvents: results.filter(event =>
         event.confounders?.some(confounder => confounder.classification === "unresolved_corporate_action_price_basis")
       ).length,
