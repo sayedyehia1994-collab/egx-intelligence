@@ -526,6 +526,62 @@
       "source": "https://orascom.com/updates/orascom-construction-announces-closing-of-the-combination-with-oci-n-v/",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exchange-session window around Orascom/OCI combination completion announcement; overlaps the separate ORAS capital-increase window and must remain a soft sensitivity."
+    },
+    {
+      "id": "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03-study-window",
+      "ticker": "TMGH",
+      "from": "2026-11-05",
+      "to": "2026-12-27",
+      "classification": "issuer_event_study_window",
+      "eventId": "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03",
+      "eventType": "strategic_partnership_announcement",
+      "eventDate": "2026-12-03",
+      "confidence": "official_government_partnership_announcement_cross_checked_against_EGX_issuer_disclosure",
+      "source": "https://sis.gov.eg/en/media-center/news/pm-witnesses-signing-of-2-strategic-investment-partnerships-worth-over-1bn/",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20-session sensitivity window for strategic_partnership_announcement; event study date is aligned to the next EGX session after the disclosed timing. No hard trading exclusion or causal claim."
+    },
+    {
+      "id": "MILS-CEO-resignation-and-interim-appointment-2026-12-03-study-window",
+      "ticker": "MILS",
+      "from": "2026-11-05",
+      "to": "2026-12-27",
+      "classification": "issuer_event_study_window",
+      "eventId": "MILS-CEO-resignation-and-interim-appointment-2026-12-03",
+      "eventType": "chief_executive_resignation",
+      "eventDate": "2026-12-03",
+      "confidence": "official_EGX_issuer_disclosure",
+      "source": "https://beta.egx.com.eg/ar/news/299003",
+      "primarySourceVerified": true,
+      "reason": "Research-only +/-20-session sensitivity window for chief_executive_resignation; event study date is aligned to the next EGX session after the disclosed timing. No hard trading exclusion or causal claim."
+    },
+    {
+      "id": "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21-study-window",
+      "ticker": "ORHD",
+      "from": "2026-11-23",
+      "to": "2026-12-27",
+      "classification": "issuer_event_study_window",
+      "eventId": "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21",
+      "eventType": "subsidiary_financing_agreement",
+      "eventDate": "2026-12-21",
+      "confidence": "EGX_issuer_disclosure_republished_by_market_data_provider_original_company_PDF_linked",
+      "source": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "primarySourceVerified": false,
+      "reason": "Research-only +/-20-session sensitivity window for subsidiary_financing_agreement; event study date is aligned to the next EGX session after the disclosed timing. No hard trading exclusion or causal claim."
+    },
+    {
+      "id": "GPIM-EGM-failed-quorum-2026-12-21-study-window",
+      "ticker": "GPIM",
+      "from": "2026-11-23",
+      "to": "2026-12-27",
+      "classification": "issuer_event_study_window",
+      "eventId": "GPIM-EGM-failed-quorum-2026-12-21",
+      "eventType": "extraordinary_general_meeting_failed_quorum",
+      "eventDate": "2026-12-21",
+      "confidence": "EGX_issuer_disclosure_republished_by_market_data_provider_company_PDF_linked",
+      "source": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "primarySourceVerified": false,
+      "reason": "Research-only +/-20-session sensitivity window for extraordinary_general_meeting_failed_quorum; event study date is aligned to the next EGX session after the disclosed timing. No hard trading exclusion or causal claim."
     }
   ]
 }
