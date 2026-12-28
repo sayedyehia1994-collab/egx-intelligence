@@ -79,7 +79,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   for(const s of items){
    const key=s.ticker;
    const row=out[key]||{signals:0,holdingPeriodCalendarGap:0,interbarCalendarGap:0,
-    extremeCloseToCloseMove:0,extremeIntradayRange:0,invalidOpenProxySignals:0,maxInvalidOpenProxyBars:0,maxSpanDays:0,maxGapDays:0,
+    extremeCloseToCloseMove:0,extremeIntradayRange:0,invalidOpenProxySignals:0,missingFeatureLookbackQuality:0,maxInvalidOpenProxyBars:0,maxSpanDays:0,maxGapDays:0,
     maxAbsoluteDailyCloseMovePct:0,maxIntradayRangePct:0};
    row.signals++;
    for(const flag of s.dataQuality.flags){
@@ -88,6 +88,7 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
     if(flag==="extreme_close_to_close_move")row.extremeCloseToCloseMove++;
     if(flag==="extreme_intraday_range")row.extremeIntradayRange++;
     if(flag==="invalid_open_proxy")row.invalidOpenProxySignals++;
+    if(flag==="feature_lookback_quality_missing")row.missingFeatureLookbackQuality++;
    }
    row.maxInvalidOpenProxyBars=Math.max(row.maxInvalidOpenProxyBars,s.dataQuality.invalidOpenProxyBars||0);
    row.maxSpanDays=Math.max(row.maxSpanDays,s.dataQuality.spanDays);
@@ -128,10 +129,10 @@ export function auditSignalDataQuality(signals,{maxHoldingCalendarDays=14,maxInt
   topLargestCloseMoves:top("maxAbsoluteDailyCloseMovePct"),
   topLargestIntradayRanges:top("maxIntradayRangePct")
  };
- return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct,requireFinitePositivePreviousCloseProxy:true},
+ return {signalsAudited:audited.length,thresholds:{maxHoldingCalendarDays,maxInterbarGapDays,maxAbsoluteDailyCloseMovePct,maxIntradayRangePct,core20LookbackGates:CORE20_FRESHNESS_GATES,requireFinitePositivePreviousCloseProxy:true},
   flaggedCounts:{holdingPeriodCalendarGap:count("holding_period_calendar_gap"),interbarCalendarGap:count("interbar_calendar_gap"),
    extremeCloseToCloseMove:count("extreme_close_to_close_move"),extremeIntradayRange:count("extreme_intraday_range"),
-   invalidOpenProxySignals:count("invalid_open_proxy"),anyFlag:flagged.length},
+   invalidOpenProxySignals:count("invalid_open_proxy"),missingFeatureLookbackQuality:count("feature_lookback_quality_missing"),anyFlag:flagged.length},
   lookbackFreshness,
   variants:{rawUnscreened:audited,baseline:audited.filter(s=>!stale.includes(s)),
    excludeStale:audited.filter(s=>!stale.includes(s)),
