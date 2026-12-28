@@ -71,6 +71,13 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 
+assert.equal(REQUIRED_ARTIFACTS.length, 15);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 15);
+assert.equal(
+  REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
+  "/tmp/price-discontinuity-audit.json"
+);
+
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
 assert.equal(complete.coverage.requiredArtifacts, 15);
