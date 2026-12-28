@@ -97,6 +97,12 @@ const register = {
       type: "capital_increase_unclassified",
       studyDate: dates[80],
       adjustmentStatus: "price_basis_unverified_research_only"
+    },
+    {
+      id: "AAA-board-change-overlap",
+      ticker: "AAA",
+      type: "board_change",
+      studyDate: dates[90]
     }
   ]
 };
@@ -113,12 +119,13 @@ const exclusions = {
 };
 const report = buildIssuerEventStudy(index, benchmark, documents, register, exclusions);
 assert.equal(report.status, "descriptive_issuer_event_study_not_predictive");
-assert.equal(report.audit.eventsRegistered, 6);
-assert.equal(report.audit.eventsWithExplicitDates, 5);
+assert.equal(report.audit.eventsRegistered, 7);
+assert.equal(report.audit.eventsWithExplicitDates, 6);
 assert.equal(report.audit.analyzableEvents, 1);
-assert.equal(report.audit.quarantinedEvents, 2);
+assert.equal(report.audit.quarantinedEvents, 3);
 assert.equal(report.audit.unavailableEvents, 3);
 assert.equal(report.audit.unresolvedPriceBasisEvents, 1);
+assert.equal(report.audit.overlappingRegisteredEventWindows, 2);
 
 const quarantined = report.events.find(event => event.id === "MNA-AAA-01");
 assert.equal(quarantined.status, "quarantined_confounded_window");
@@ -127,6 +134,9 @@ assert.equal(quarantined.windows.find(window => window.offsetSessions === 0).ava
 const unresolvedBasis = report.events.find(event => event.id === "AAA-capital-increase-unresolved-basis");
 assert.equal(unresolvedBasis.status, "quarantined_confounded_window");
 assert.ok(unresolvedBasis.confounders.some(item => item.classification === "unresolved_corporate_action_price_basis"));
+const overlappingEvent = report.events.find(event => event.id === "AAA-board-change-overlap");
+assert.equal(overlappingEvent.status, "quarantined_confounded_window");
+assert.ok(overlappingEvent.confounders.some(item => item.classification === "overlapping_registered_issuer_event"));
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
