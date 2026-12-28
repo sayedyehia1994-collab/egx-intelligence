@@ -72,6 +72,18 @@ jobs:
           name: egx-technical-factor-lab
           path: /tmp/egx-technical-factor-lab.json
           if-no-files-found: error
+      - name: Check per-ticker behavior fingerprint
+        run: node --check scripts/per-ticker-behavior-fingerprint.mjs
+      - name: Test per-ticker behavior fingerprint contract
+        run: node scripts/test-per-ticker-behavior-fingerprint.mjs
+      - name: Run full-universe per-ticker behavior fingerprint
+        run: node scripts/per-ticker-behavior-fingerprint.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-per-ticker-behavior.json
+      - name: Upload per-ticker behavior fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-per-ticker-behavior-fingerprint
+          path: /tmp/egx-per-ticker-behavior.json
+          if-no-files-found: error
       - name: Check technical scanner-reference parity audit
         run: node --check scripts/run-technical-parity-audit.mjs
       - name: Test technical scanner-reference parity audit
