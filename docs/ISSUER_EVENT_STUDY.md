@@ -80,3 +80,21 @@ In the full-universe diagnostic artifact from run #903, the CIRA announcement's 
 
 The separate ex-date price-window report measured a 0.977537 observed close ratio against a 0.985511 theoretical cash-dividend ratio (difference -0.007974). The directional divergence is a review flag, not evidence of raw/adjusted vendor basis. The report retains `adjustmentReadyEvents=0` and `automaticAdjustmentEnabled=false`; no historical price is modified.
 
+
+## Additional cash-dividend candidates — pending primary ex-date verification
+
+The November 2026 EGX Monthly Report's Paid Coupons table records three further listed-equity distributions. These are useful candidates, but the report labels the date field `Div Date`, not `Ex-Date`; secondary sources distinguish rights-end, effective and record dates. They are therefore **not admitted** to the event study or the corporate-action adjustment register until the exact EGX ex-date/disclosure is verified.
+
+| Issuer | Coupon | EGX report Div Date | Payment date | Secondary-source date detail | Status |
+|---|---:|---|---|---|---|
+| Middle Egypt Flour Mills (CEFM) | EGP 5.00/share | 28-Oct-2026 | 02-Nov-2026 | Decypha reports rights-end 28-Oct, effective 29-Oct, record 01-Nov; MarketScreener labels 29-Oct ex-date. | Pending direct EGX confirmation |
+| East Delta Flour Mills (EDFM) | EGP 25.00/share | 29-Oct-2026 | 03-Nov-2026 | Decypha reports rights-end 29-Oct, effective 01-Nov, record 02-Nov. | Pending direct EGX confirmation |
+| North Cairo Mills (MILS) | EGP 2.25/share | 02-Nov-2026 | 05-Nov-2026 | Decypha reports rights-end 02-Nov, effective 03-Nov, record 04-Nov. | Pending direct EGX confirmation |
+
+Sources:
+- [EGX Monthly Report, November 2026, Paid Coupons table](https://beta.egx.com.eg/api/periodicals/reports/56142/file/en#page=10) — primary evidence for issuer, coupon amount, Div Date and payment date.
+- [CEFM corporate-action dates](https://www.decypha.com/en/corporate-actions/232997) and [MarketScreener ex-date report](https://www.marketscreener.com/news/middle-egypt-flour-mills-announces-annual-dividend-payable-on-november-02-2026-ce785dd2dc88f326).
+- [EDFM corporate-action dates](https://www.decypha.com/en/corporate-actions/233179) and [issuer dividend notice mirrored by FinancialReports](https://cdn.financialreports.eu/financialreports/media/filings/139027/2026/RNS/139027_rns_2026-10-15_367f2b5c-f593-49cc-aa04-df915789b909.html).
+- [MILS corporate-action dates](https://www.decypha.com/en/corporate-actions/233958) and [MILS coupon notice](https://www.okazinvest.com/okaz/newDetails.aspx?id=1288403&nb=2).
+
+No inferred date is used as a clean event date, no signal window is created from these candidates, and no historical OHLCV adjustment is applied.
