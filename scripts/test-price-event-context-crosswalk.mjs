@@ -117,20 +117,20 @@ const report = buildPriceEventContextCrosswalk(ledger, corporateActions, issuerE
 assert.equal(report.status, "research_price_event_context_crosswalk_not_causal_or_adjustment_evidence");
 assert.equal(report.totals.priceTransitions, 6);
 assert.equal(report.totals.transitionsWithContext, 2);
-assert.equal(report.totals.transitionsWithHardRegimeQuarantine, 3);
+assert.equal(report.totals.transitionsWithHardRegimeQuarantine, 4);
 assert.equal(report.totals.transitionsWithAnyRegisteredDisposition, 5);
 assert.equal(report.totals.transitionsWithoutRegisteredContext, 4);
 assert.equal(report.totals.transitionsWithoutRegisteredDisposition, 1);
 assert.equal(report.totals.corporateActionEffectiveDateMatches, 1);
 assert.equal(report.totals.issuerEventDateMatches, 1);
 assert.equal(report.totals.exclusionWindowOverlaps, 4);
-assert.equal(report.totals.transientExclusionWindowOverlaps, 1);
+assert.equal(report.totals.transientExclusionWindowOverlaps, 0);
 assert.equal(report.totals.persistentDelistingQuarantineOverlaps, 1);
-assert.equal(report.totals.inactiveMarketQuarantineOverlaps, 1);
+assert.equal(report.totals.inactiveMarketQuarantineOverlaps, 2);
 assert.equal(report.totals.specialTradingRegimeQuarantineOverlaps, 1);
-assert.equal(report.totals.hardRegimeQuarantineOverlaps, 3);
-assert.equal(report.totals.totalContextLinks, 3);
-assert.equal(report.totals.totalRegimeQuarantineLinks, 3);
+assert.equal(report.totals.hardRegimeQuarantineOverlaps, 4);
+assert.equal(report.totals.totalContextLinks, 2);
+assert.equal(report.totals.totalRegimeQuarantineLinks, 4);
 
 const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
@@ -142,9 +142,11 @@ assert.equal(aaa.contextMatches[0].evidenceUrl, "https://example.invalid/aaa-sec
 assert.equal(aaa.disposition, "quarantine_from_validated_performance_until_primary_source_reconciliation");
 
 const bbb = report.events.find(row => row.ticker === "BBB");
-assert.equal(bbb.contextMatchCount, 2);
+assert.equal(bbb.contextMatchCount, 1);
 assert.ok(bbb.contextMatches.some(match => match.sourceRegistry === "issuer_events"));
-assert.ok(bbb.contextMatches.some(match => match.sourceRegistry === "research_exclusion_windows"));
+assert.equal(bbb.contextMatches.some(match => match.sourceRegistry === "research_exclusion_windows"), false);
+assert.equal(bbb.regimeQuarantineOverlapCount, 1);
+assert.equal(bbb.regimeQuarantineOverlaps[0].relation, "inactive_market_delisting_regime_overlap_not_event_context");
 
 const ccc = report.events.find(row => row.ticker === "CCC");
 assert.equal(ccc.contextMatchCount, 0, "unverified ticker mappings must not create context matches");
