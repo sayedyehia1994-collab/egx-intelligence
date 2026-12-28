@@ -149,7 +149,50 @@ assert.equal(shortStudy.audit.tickersWithPartialHorizonHistory, 1);
 assert.equal(shortStudy.crossTickerSummary.low_price_zone["5"].tickersWithEvents, 1);
 assert.equal(shortStudy.crossTickerSummary.low_price_zone["5"].eventObservations, 1);
 assert.equal(shortStudy.crossTickerSummary.low_price_zone["20"].tickersWithEvents, 0);
+
 assert.equal(shortStudy.crossTickerSummary.low_price_zone["60"].tickersWithEvents, 0);
+
+// Verify every exact minimum-history boundary: 5-bar outcomes start at 259,
+// 20-bar outcomes at 274, and 60-bar outcomes at 314 usable ticker bars.
+function buildBoundaryStudy(count) {
+  const boundaryBars = Array.from({ length: count }, (_, i) => ({
+    date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10),
+    high: 101, low: 99, close: 100, volume: 1000
+  }));
+  const boundaryDates = boundaryBars.map(bar => bar.date);
+  const boundaryDoc = { i: [], o: [], h: [], l: [], c: [], v: [] };
+  for (let i = 0; i < boundaryBars.length; i++) {
+    boundaryDoc.i.push(i);
+    boundaryDoc.o.push(100);
+    boundaryDoc.h.push(boundaryBars[i].high);
+    boundaryDoc.l.push(boundaryBars[i].low);
+    boundaryDoc.c.push(boundaryBars[i].close);
+    boundaryDoc.v.push(boundaryBars[i].volume);
+  }
+  return buildTickerBehaviorStudy(
+    { asof: boundaryDates.at(-1), dates: boundaryDates, tickers: ["BOUNDARY"] },
+    { BOUNDARY: boundaryDoc },
+    { events: [] }
+  );
+}
+for (const boundary of [
+  { bars: 258, eligible: [], status: "insufficient_history" },
+  { bars: 259, eligible: [5], status: "partial_history_research_only" },
+  { bars: 273, eligible: [5], status: "partial_history_research_only" },
+  { bars: 274, eligible: [5, 20], status: "partial_history_research_only" },
+  { bars: 313, eligible: [5, 20], status: "partial_history_research_only" },
+  { bars: 314, eligible: [5, 20, 60], status: "measured_research_only" }
+]) {
+  const boundaryStudy = buildBoundaryStudy(boundary.bars);
+  assert.equal(boundaryStudy.tickers[0].status, boundary.status, `unexpected profile status at ${boundary.bars} bars`);
+  assert.deepEqual(boundaryStudy.tickers[0].coverage.eligibleHorizonsTickerBars, boundary.eligible,
+    `unexpected eligible horizons at ${boundary.bars} bars`);
+  for (const horizon of [5, 20, 60]) {
+    const expected = boundary.eligible.includes(horizon) ? 1 : 0;
+    assert.equal(boundaryStudy.crossTickerSummary.low_price_zone[String(horizon)].eventObservations, expected,
+      `unexpected ${horizon}-bar event inclusion at ${boundary.bars} bars`);
+  }
+}
 assert.ok(!("signals" in report));
 assert.ok(!("shortSignals" in report));
 console.log("Per-ticker behavior fingerprint contract PASS.");
