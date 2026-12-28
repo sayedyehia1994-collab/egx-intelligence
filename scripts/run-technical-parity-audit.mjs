@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import "../assets/technical-engine.js";
 
 const engine=globalThis.EGXTechnicalEngine;
@@ -115,4 +116,4 @@ async function main(){
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,source:report.source,totals:report.totals,metricStats:report.metricStats},null,2));
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
+if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
