@@ -61,9 +61,12 @@ export function classifyIssuerEvents(register) {
 }
 
 async function main() {
-  const input = process.argv[2] || "data/reference/issuer-events-register.json";
-  const output = process.argv.find((arg, index) => arg === "--out" && process.argv[index + 1]) ?
-    process.argv[process.argv.indexOf("--out") + 1] : null;
+  const args = process.argv.slice(2);
+  const outputIndex = args.indexOf("--out");
+  const output = outputIndex >= 0 ? args[outputIndex + 1] : null;
+  if (outputIndex >= 0 && (!output || output.startsWith("--"))) throw new Error("--out requires a file path");
+  const input = args.find((arg, index) => arg !== "--out" && index !== outputIndex + 1) ||
+    "data/reference/issuer-events-register.json";
   const report = classifyIssuerEvents(JSON.parse(await readFile(input, "utf8")));
   const json = JSON.stringify(report, null, 2) + "\n";
   if (output) await writeFile(output, json);
