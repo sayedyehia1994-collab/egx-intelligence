@@ -24,7 +24,7 @@ const ledger = {
       flags: ["extreme_close_move"], absoluteCloseMovePct: 75,
       corporateActionStatus: "unverified"
     }
-,    {
+    , {
       id: "DDD:2026-01-07:2026-01-08", ticker: "DDD",
       previousDate: "2026-01-07", date: "2026-01-08",
       flags: ["large_session_gap"], absoluteCloseMovePct: 125,
