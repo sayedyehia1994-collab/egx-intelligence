@@ -184,7 +184,9 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     adjustmentStatus: event?.adjustmentStatus || null,
     announcementTiming: event?.announcementTiming || "unknown",
     sourceUrl: event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl || null,
-    evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded"
+    tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
+    evidenceQuality: event?.primaryEvidenceQuality || event?.eventEvidenceQuality || "not_recorded",
+    eventTerms: event?.eventTerms || null
   };
   if (!base.ticker) return { ...base, status: "unavailable", reason: "missing_ticker" };
   if (!resolved.date) return { ...base, status: "unavailable", reason: "no_explicit_event_date_no_reported_date_fallback" };
@@ -298,7 +300,10 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       overlappingRegisteredEventWindows: results.filter(event =>
         event.confounders?.some(confounder => confounder.classification === "overlapping_registered_issuer_event")
       ).length,
-      eventTypes: [...new Set(results.map(event => event.type))].sort()
+      eventTypes: [...new Set(results.map(event => event.type))].sort(),
+      unavailableReasons: Object.fromEntries([...new Set(
+        results.filter(event => event.status === "unavailable").map(event => event.reason)
+      )].sort().map(reason => [reason, results.filter(event => event.reason === reason).length]))
     },
     aggregates: aggregateByType(results),
     events: results,
