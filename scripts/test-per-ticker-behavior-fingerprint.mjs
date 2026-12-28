@@ -91,6 +91,7 @@ assert.deepEqual(Object.keys(report.tickers[0].patterns), [
   "low_price_zone", "surge_then_pullback", "failed_20bar_high_breakout"
 ]);
 assert.deepEqual(report.protocol.horizonsTickerTradedBars, [5, 20, 60]);
+assert.equal(report.tickers[0].patterns.low_price_zone["5"].minimumSignalSeparationTickerBars, 7);
 assert.equal(report.protocol.productionEligibility, "always false");
 assert.equal(report.dataset.openFieldUsed, false);
 assert.ok(report.limitations.some(item => item.includes("survivorship bias")));
