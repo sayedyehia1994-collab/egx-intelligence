@@ -588,7 +588,8 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     tests:eventQuarantinedTested.length,
     unavailableTests:results.length-eventQuarantinedTested.length,
     alpha:0.05,
-    interpretation:"Robustness sensitivity only. Event-window removal changes the target sample and cannot replace the primary holdout result or establish event causality."
+    interpretation:"Robustness sensitivity only. Event-window removal changes the target sample and cannot replace the primary holdout result or establish event causality.",
+    results:results.map(r=>({horizonTickerBars:r.horizonTickerBars,feature:r.feature,...r.holdoutEventQuarantinedTwoWayBlockBootstrap}))
   };
   const temporalPermutationPreflightInternal=buildTemporalPermutationPreflight(index,columns,{horizons,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80,includeSupportRows:true});
   const temporalPermutationPreflight={
