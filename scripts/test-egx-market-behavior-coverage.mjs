@@ -9,6 +9,7 @@ const regimes=JSON.parse(await readFile("data/reference/market-regime-events.jso
 const macro=JSON.parse(await readFile("data/reference/macro-events-register.json","utf8"));
 const ownershipAudit=JSON.parse(await readFile("data/reference/egx-ownership-disclosure-coverage-evidence.json","utf8"));
 const treasuryAudit=JSON.parse(await readFile("data/reference/egx-treasury-share-lifecycle-evidence.json","utf8"));
+const marginAudit=JSON.parse(await readFile("data/reference/egx-margin-settlement-evidence.json","utf8"));
 assert.equal(manifest.schemaVersion,1);
 assert.equal(manifest.asOf,"2026-12-28");
 assert.ok(manifest.families.length>=20);
@@ -68,6 +69,27 @@ assert.equal(treasuryAudit.noticeCount,12);
 assert.equal(treasuryAudit.verifiedCapitalReductionEvents,0);
 assert.equal(treasuryAudit.noticesWithUnverifiedQuantities,12);
 assert.ok(capital.evidence.limitations.includes("no opening balance"));
+
+const marginSettlement=manifest.families.find(x=>x.id==="margin-settlement");
+assert.equal(marginSettlement.status,"partial","verified regulatory contract and current combined eligibility snapshot support partial coverage only");
+assert.equal(marginSettlement.evidence.pullRequest,74);
+assert.equal(marginSettlement.evidence.headCommit,"7f8573db83b4c163168d1f53d87af614f96ac4c4");
+assert.equal(marginSettlement.evidence.workflowRun,52314132813);
+assert.equal(marginSettlement.evidence.workflowConclusion,"success");
+assert.equal(marginSettlement.evidence.sourceCount,4);
+assert.equal(marginSettlement.evidence.currentCombinedT0T1MarginBoardCount,102);
+assert.equal(marginSettlement.evidence.historicalEligibilitySeriesVerified,false);
+assert.deepEqual(marginSettlement.evidence.settlementCycles,["T0","T1","T2","T3","T4"]);
+assert.equal(marginSettlement.evidence.minimumEquityClientContributionPct,50);
+assert.equal(marginSettlement.evidence.equityMarginCallDebtPct,60);
+assert.equal(marginSettlement.evidence.equityForcedLiquidationDebtPct,70);
+assert.equal(marginSettlement.evidence.ccpSettlementCapacityMultiple,6);
+assert.equal(marginAudit.status,"regulatory_contract_verified_operational_time_series_unavailable");
+assert.equal(marginAudit.currentCombinedT0T1MarginBoardCount,102);
+assert.equal(marginAudit.historicalEligibilitySeriesVerified,false);
+assert.equal(marginAudit.unavailableDataClasses,5);
+assert.ok(marginSettlement.evidence.limitations.includes("Do not infer retail leverage") || marginSettlement.evidence.limitations.includes("Do not infer retail leverage from CCP member capacity"));
+
 assert.equal(new Set(issuer.events.map(x=>x.id)).size,issuer.events.length);
 assert.ok(issuer.events.length>=31);
 assert.ok(issuer.events.every(x=>x.primaryEvidenceUrl?.startsWith("https://")&&x.announcementDate&&x.studyDate&&x.primaryEvidenceQuality));
