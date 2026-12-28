@@ -12,7 +12,8 @@ const out={
  ruleChecks:{
   minimumHoldingMonths:d.regulatorySource.rules.minimumHoldingMonths,
   maximumHoldingMonths:d.regulatorySource.rules.maximumHoldingMonths,
-  maximumTreasurySharesPctOfListedShares:d.regulatorySource.rules.maximumTreasurySharesPctOfListedShares,\n  maximumOpenMarketExecutionWindowCalendarMonths:d.regulatorySource.rules.openMarket.maximumExecutionWindowCalendarMonths,
+  maximumTreasurySharesPctOfListedShares:d.regulatorySource.rules.maximumTreasurySharesPctOfListedShares,
+  maximumOpenMarketExecutionWindowCalendarMonths:d.regulatorySource.rules.openMarket.maximumExecutionWindowCalendarMonths,
   ownResourcesOnly:true,
   dailyExecutionDisclosure:true,
   quarterlyTreasuryShareDisclosure:true,
