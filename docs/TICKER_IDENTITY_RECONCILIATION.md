@@ -41,6 +41,16 @@ Capture all pages for a reconciliation from one locale route only. Do not combin
 
 Official views checked: https://beta.egx.com.eg/en/listed/stocks and https://beta.egx.com.eg/ar/listed/stocks. The observed counts and examples are dated evidence, not permanent directory constants.
 
+### Capture-accessibility check (2026-12-28)
+
+A fresh retrieval check found an important distinction between discovery and a valid capture:
+
+- The official English and Arabic routes, when opened as ordinary page content, exposed the directory shell but no readable rows or pagination state (the rendered extraction showed `0` rows / `N/A` last-updated).
+- Search-indexed snapshots of those same official routes exposed 20 first-page rows, the reported total of 268, and the label `Page 1 of 14` / `صفحة 1 من 14`.
+- Targeted searches for official page 2, page 3, and the Arabic page-2 label did not return independently retrievable page snapshots.
+
+These indexed first-page snapshots are useful evidence that the directory exists and that the two locale views differ, but they are not a reproducible capture of all 14 pages. They do not expose a verifiable pagination request, a complete ordered page set, or page-by-page row counts. Consequently they must not be converted into a reconciliation input or used to claim complete coverage. The capture remains blocked until the official site provides a reproducible, internally consistent full-page export or a directly verifiable pagination mechanism.
+
 ## Run
 
 ```sh
