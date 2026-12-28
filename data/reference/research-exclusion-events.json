@@ -205,6 +205,34 @@
       "source": "https://efgholding.com/en/media/news/ValuABB",
       "primarySourceVerified": true,
       "reason": "Research-only +/-20 exact EGX exchange-session window around Valu's secondary share placement announcement; soft sensitivity only, not a production exclusion or causal claim."
+    },
+    {
+      "id": "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17-study-window",
+      "ticker": "ATLC",
+      "from": "2026-07-19",
+      "to": "2026-09-15",
+      "classification": "issuer_event_study_window",
+      "eventId": "ATLC-AlBaraka-mandatory-tender-offer-approval-2026-08-17",
+      "eventType": "mandatory_tender_offer_approval",
+      "eventDate": "2026-08-17",
+      "confidence": "egx_fra_disclosure_republished_original_attachment_referenced_not_directly_verified",
+      "source": "https://english.mubasher.info/news/4660828/Al-Tawfeek-Leasing-Company-A-T-LEASE-ATLC-CA-Release-from-FRA//news",
+      "primarySourceVerified": false,
+      "reason": "Research-only +/-20 exact-session window around a republished EGX/FRA tender-offer disclosure; lower evidence grade, soft sensitivity only, and no causal or production claim."
+    },
+    {
+      "id": "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21-study-window",
+      "ticker": "ATLC",
+      "from": "2026-08-23",
+      "to": "2026-10-20",
+      "classification": "issuer_event_study_window",
+      "eventId": "ATLC-AlBaraka-share-swap-tender-offer-execution-2026-09-21",
+      "eventType": "mandatory_tender_offer_share_swap_execution_announcement",
+      "eventDate": "2026-09-21",
+      "confidence": "exchange_disclosure_republished_by_market_news_service",
+      "source": "https://www.arabfinance.com/en/news/newdetails/al-baraka-bank-egypt-executes-share-swap-transaction-for-at-lease-shares",
+      "primarySourceVerified": false,
+      "reason": "Research-only +/-20 exact-session window around a republished EGX/FRA tender-offer disclosure; lower evidence grade, soft sensitivity only, and no causal or production claim."
     }
   ]
 }
