@@ -58,7 +58,7 @@ The portfolio simulation code now computes three sensitivity variants from the e
 - Moderate: <=45 days and <=10 days.
 - Relaxed: <=60 days and <=20 days.
 
-Each cost scenario reports eligible-signal retention and metrics for 2023 validation and the previously viewed 2024–2026 diagnostic period. These are summary-only variants; they do not replace the baseline, change feature calculations or establish a preferred threshold. The baseline still does not exclude stale feature lookbacks. The audit separately flags core-20 spans over 45 days and maximum gaps over 10 days, while preserving all raw bars.
+Each cost scenario reports eligible-signal retention and metrics for 2023 validation and the previously viewed 2024–2026 diagnostic period. These are summary-only variants; they do not replace the baseline, change feature calculations or establish a preferred threshold. The baseline still does not exclude stale feature lookbacks. The audit separately flags core-20 spans over 45 days and maximum gaps over 10 days, while preserving all raw bars. Freshness variants emit metrics-only summaries rather than duplicate full trade/equity-curve arrays; the latest full-universe serializer fix is awaiting exact-head CI verification.
 
 ## Listing status and event quarantines
 
