@@ -37,6 +37,10 @@ function fixtureBars(count = 900) {
   bars[breakoutIndex].high = 132;
   bars[breakoutIndex].close = 125;
   bars[breakoutIndex].low = 124;
+  const lateLowIndex = 760;
+  bars[lateLowIndex].close = 50;
+  bars[lateLowIndex].high = 52;
+  bars[lateLowIndex].low = 49;
   return bars;
 }
 
