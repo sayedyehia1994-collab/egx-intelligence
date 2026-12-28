@@ -28,11 +28,14 @@ jobs:
         run: node scripts/test-corporate-event-validator.mjs
       - name: Test DataCedar credential and rights-gated adapter
         run: node scripts/test-datacedar-client.mjs
+      - name: Test primary source document integrity
+        run: node scripts/test-source-document-verifier.mjs
       - name: Syntax-check ingestion and validator modules
         run: |
           node --check scripts/datacedar-client.mjs
           node --check scripts/validate-corporate-event.mjs
           node --check scripts/compare-market-source-snapshots.mjs
+          node --check scripts/verify-source-document.mjs
       - name: Confirm bounded research-only policy is documented
         run: grep -q 'not an ingestion source for the EGX Intelligence platform' docs/FREE_EGX_DATA_SOURCE_STRATEGY.md
       - name: Confirm bounded DataCedar query limits are enforced in adapter
