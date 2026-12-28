@@ -101,6 +101,21 @@ assert.equal(pachDelisting.sourceQuality, "secondary_reproduction_of_egx_listing
 assert.ok(pachDelisting.source.includes("/news/4215774/"));
 assert.ok(pachDelisting.reason.includes("19 November 2023"));
 
+const cosgAuction = byId.get("EGX-2022-auction-price-discovery-COSG");
+assert.ok(cosgAuction);
+assert.equal(cosgAuction.ticker, "COSG");
+assert.equal(cosgAuction.from, "2022-11-06");
+assert.equal(cosgAuction.to, "2022-11-10");
+assert.equal(cosgAuction.classification, "special_trading_mechanism_review");
+assert.equal(cosgAuction.primarySourceVerified, true);
+assert.ok(cosgAuction.source.includes("EGX-annual-report-2022.pdf"));
+
+const reacAuction = byId.get("EGX-2022-auction-price-discovery-REAC");
+assert.ok(reacAuction);
+assert.equal(reacAuction.ticker, "REAC");
+assert.equal(reacAuction.classification, "special_trading_mechanism_review");
+assert.equal(reacAuction.primarySourceVerified, true);
+
 const appcDelisting = byId.get("APPC-reported-compulsory-delisting-2020");
 assert.ok(appcDelisting);
 assert.equal(appcDelisting.ticker, "APPC");
