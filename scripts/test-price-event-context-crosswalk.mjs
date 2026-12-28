@@ -35,7 +35,10 @@ const corporateActions = {
       instrument: { ticker: "AAA", mappingStatus: "verified" },
       terms: { splitEffectiveDate: "2026-01-05" },
       adjustmentStatus: "pending_primary_circular",
-      primaryEvidenceUrl: "https://example.invalid/aaa"
+      primaryEvidenceUrl: null,
+      eventEvidenceUrl: "https://example.invalid/aaa-secondary",
+      eventEvidenceQuality: "secondary_reproduction_of_exchange_notice",
+      primaryEvidenceQuality: "original_exchange_notice_not_retrieved"
     },
     {
       id: "CCC-unverified-map",
@@ -83,6 +86,9 @@ const aaa = report.events.find(row => row.ticker === "AAA");
 assert.equal(aaa.contextMatches[0].relation, "effective_price_basis_date_match");
 assert.equal(aaa.corporateActionStatus, "unverified",
   "context matches must never upgrade the underlying price reconciliation status");
+assert.equal(aaa.contextMatches[0].primaryEvidenceAvailable, false);
+assert.equal(aaa.contextMatches[0].eventEvidenceQuality, "secondary_reproduction_of_exchange_notice");
+assert.equal(aaa.contextMatches[0].evidenceUrl, "https://example.invalid/aaa-secondary");
 assert.equal(aaa.disposition, "quarantine_from_validated_performance_until_primary_source_reconciliation");
 
 const bbb = report.events.find(row => row.ticker === "BBB");
