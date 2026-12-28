@@ -81,6 +81,8 @@ jobs:
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
 
+      - name: Test curated issuer event register and source contracts
+        run: node scripts/test-issuer-event-register.mjs
       - name: Check issuer event study
         run: node --check scripts/issuer-event-study.mjs
       - name: Test issuer event study admission and confounder controls
