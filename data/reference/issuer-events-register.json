@@ -583,6 +583,91 @@
         "EGXListingStatus": "subject_to_required_approvals_and_procedures"
       },
       "notes": "Orascom announced completion of the acquisition of OCI Rembrandt Holdings B.V. on 2026-11-25 and issuance/allotment of 97,201,359 new shares. The admission of the new shares to EGX listing/trading remained subject to regulatory procedures; this completion announcement overlaps the separate 2026-11-30 capital-increase/listing event window."
+    },
+    {
+      "id": "TMGH-ICON-Sovereign-Fund-Nile-project-partnership-2026-12-03",
+      "issuerName": "T M G Holding",
+      "ticker": "TMGH",
+      "type": "strategic_partnership_announcement",
+      "announcementDate": "2026-12-03",
+      "announcementTiming": "before_open",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "first_EGX_session_after_2_December_partnership_signing_and_3_December_pre_open_exchange_disclosure",
+      "primaryEvidenceUrl": "https://sis.gov.eg/en/media-center/news/pm-witnesses-signing-of-2-strategic-investment-partnerships-worth-over-1bn/",
+      "secondaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=43",
+      "primaryEvidenceQuality": "official_government_partnership_announcement_cross_checked_against_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "subsidiary": "Arab Company for Tourism and Hotels Investments (ICON)",
+        "counterparty": "The Sovereign Fund of Egypt",
+        "project": "Nile-fronting mixed-use hospitality development at Tahrir",
+        "agreementSigningDate": "2026-12-02",
+        "plannedHotels": 3,
+        "plannedHotelRooms": 1800,
+        "plannedResidentialUnits": 350,
+        "plannedRetailOfficeAreaSqm": 8000,
+        "investmentTargetUsd": ">1 billion"
+      },
+      "notes": "The Egyptian Cabinet/SIS announcement confirms the partnership signing on 2 December 2026; the EGX issuer disclosure appeared pre-open on 3 December. Study date is the first exchange session after the signing, not the prior evening. Announced project targets are plans, not realized operating results."
+    },
+    {
+      "id": "MILS-CEO-resignation-and-interim-appointment-2026-12-03",
+      "issuerName": "North Cairo Mills",
+      "ticker": "MILS",
+      "type": "chief_executive_resignation",
+      "announcementDate": "2026-12-02",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-03",
+      "studyDateSemantics": "first_EGX_session_after_official_EGX_disclosure_published_2_December_at_18_43",
+      "primaryEvidenceUrl": "https://beta.egx.com.eg/ar/news/299003",
+      "primaryEvidenceQuality": "official_EGX_issuer_disclosure",
+      "primarySourceVerified": true,
+      "eventTerms": {
+        "resigningChiefExecutive": "Ali Abdel Aziz Sayed Ahmed",
+        "interimResponsibleExecutive": "Salama Sultan Mustafa Sultan",
+        "interimRole": "Managing Director for Finance and Administration assigned to oversee CEO duties"
+      },
+      "notes": "EGX published the resignation and interim management assignment after the 2 December session. The study date is the next EGX session, 3 December. This is a management/governance event; the disclosure does not quantify financial impact."
+    },
+    {
+      "id": "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21",
+      "issuerName": "Orascom Development Egypt",
+      "ticker": "ORHD",
+      "type": "subsidiary_financing_agreement",
+      "announcementDate": "2026-12-20",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-21",
+      "studyDateSemantics": "first_EGX_session_after_EGX_disclosure_published_20_December_at_18_51",
+      "primaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "secondaryEvidenceUrl": "https://english.mubasher.info/news/sa/now/announcements/4199263/Release-from-Orascom-Development-Egypt-ORHD-CA-Concerning-the-Signing-of-an-Agreement",
+      "primaryEvidenceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_original_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "subsidiary": "Makadi Heights for Tourism Development S.A.E.",
+        "parentOwnershipPct": 95,
+        "facilityAmountEgp": 500000000,
+        "facilityType": "loan facility"
+      },
+      "notes": "The 95%-owned Makadi Heights subsidiary signed an EGP 500m loan facility. This is subsidiary financing, not a parent-company acquisition or a realized revenue event. EGX-distributed announcement was published after the 20 December session; next-session study date is 21 December. Original company PDF is linked by the disclosure provider but the primary EGX page is not directly verified here."
+    },
+    {
+      "id": "GPIM-EGM-failed-quorum-2026-12-21",
+      "issuerName": "GPI For Urban Growth",
+      "ticker": "GPIM",
+      "type": "extraordinary_general_meeting_failed_quorum",
+      "announcementDate": "2026-12-20",
+      "announcementTiming": "after_close",
+      "studyDate": "2026-12-21",
+      "studyDateSemantics": "first_EGX_session_after_20_December_after_close_disclosure_of_19_December_failed_quorum",
+      "primaryEvidenceUrl": "https://eac-finance.com/en/news-en/?egid_news_page=12",
+      "primaryEvidenceQuality": "EGX_issuer_disclosure_republished_by_market_data_provider_company_PDF_linked",
+      "primarySourceVerified": false,
+      "eventTerms": {
+        "meetingDate": "2026-12-19",
+        "meetingType": "extraordinary_general_meeting",
+        "outcome": "legal_quorum_not_achieved"
+      },
+      "notes": "The company disclosed on 20 December after the session that the EGM scheduled for 19 December failed to achieve legal quorum. No substantive resolution was passed; retain as a governance/meeting-process event and do not infer a change in fundamentals."
     }
   ]
 }
