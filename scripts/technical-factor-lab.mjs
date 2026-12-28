@@ -236,7 +236,6 @@ export function buildTemporalPermutationPreflight(index,columns,{
         let rawEligible=0,commonSupport=0;
         const supportedTickers=new Set(),rawTickers=new Set();
         const byTicker={};
-        const supportRows=[];
         for(let row=0;row<columns.sessionIndex.length;row++){
           if(columns.year[row]!==year||!finite(returnColumn[row])||hardPath[row])continue;
           if(exitYears[row]!==year)continue;
@@ -255,7 +254,6 @@ export function buildTemporalPermutationPreflight(index,columns,{
           if(complete){
             commonSupport++;supportedTickers.add(ticker);
             byTicker[tickerKey].commonSupport++;
-            supportRows.push(row);
           }
         }
         const retentionPct=rawEligible?100*commonSupport/rawEligible:0;
@@ -410,6 +408,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     runningQ=Math.min(runningQ,q);
     tested[i].holdoutTwoWayBlockBootstrap.qValue=round(runningQ,6);
   }
+  const temporalPermutationPreflight=buildTemporalPermutationPreflight(index,columns,{horizons,minimumBlocks:8,minimumTickers:20,minimumRetentionPct:80});
   const rankingByHorizon={};
   for(const h of horizons){
     rankingByHorizon[h]=results.filter(r=>r.horizonTickerBars===h).sort((a,b)=>(b.training.topMinusBottomMeanPct??-Infinity)-(a.training.topMinusBottomMeanPct??-Infinity)).map((r,i)=>({
@@ -443,7 +442,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
     },
     exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
-    audit,results,rankingByHorizon,
+    audit,results,rankingByHorizon,temporalPermutationPreflight,
     limitations:[
       "Current surviving ticker universe is not point-in-time and retains survivorship bias.",
       "Historical price adjustment and corporate-action basis are not certified.",
