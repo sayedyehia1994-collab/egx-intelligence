@@ -11,6 +11,7 @@ const APPROVED_SOURCE_HOSTS = {
   fra_official: ["fra.gov.eg"],
   mcdr_official: ["mcdr.com.eg"]
 };
+const APPROVED_ISSUER_IR_HOSTS = new Set([]); // Fail closed until each issuer domain is independently verified and explicitly registered.
 const APPROVED_SOURCE_IDS = new Set([...Object.keys(APPROVED_SOURCE_HOSTS), "issuer_ir"]);
 const isApprovedSourceReference = evidence => {
   if (!APPROVED_SOURCE_IDS.has(evidence?.sourceId) || typeof evidence?.sourceUrl !== "string") return false;
@@ -19,6 +20,7 @@ const isApprovedSourceReference = evidence => {
     if (url.protocol !== "https:") return false;
     const hosts = APPROVED_SOURCE_HOSTS[evidence.sourceId];
     if (hosts && !hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) return false;
+    if (evidence.sourceId === "issuer_ir" && !APPROVED_ISSUER_IR_HOSTS.has(url.hostname)) return false;
     if (evidence.sourceId === "issuer_ir" &&
         url.hostname.split(".").some(label => ["arabfinance", "mubasher", "ent", "foudalens"].includes(label.toLowerCase()))) return false;
     return true;
