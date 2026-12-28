@@ -178,7 +178,8 @@ const debutWithoutBaseline = report.events.find(event => event.id === "MLIC-IPO-
 assert.equal(debutWithoutBaseline.status, "reference_price_only_quarantined");
 assert.ok(debutWithoutBaseline.confounders.some(item => item.classification === "overlapping_registered_issuer_event_window"));
 assert.equal(debutWithoutBaseline.debutCloseVsReferencePricePct, 20);
-assert.equal(debutWithoutBaseline.postDebutWindows.find(window => window.offsetSessionsAfterDebut === 1).available, true);
+assert.deepEqual(debutWithoutBaseline.postDebutWindows.map(window => window.offsetSessionsAfterDebut), [1, 5, 20]);
+assert.ok(debutWithoutBaseline.postDebutWindows.every(window => window.available));
 const valuIpo = report.events.find(event => event.id === "VALU-IPO-01");
 const valuEarnings = report.events.find(event => event.id === "VALU-earnings-01");
 assert.equal(valuIpo.status, "quarantined_confounded_window");
