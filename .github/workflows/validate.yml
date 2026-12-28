@@ -96,6 +96,18 @@ jobs:
           if-no-files-found: error
       - name: Test overlapping market data audit
         run: node scripts/test-overlapping-market-data.mjs
+      - name: Check EGX margin and settlement rules audit
+        run: node --check scripts/audit-egx-margin-settlement-rules.mjs
+      - name: Test EGX margin and settlement regulatory contract
+        run: node scripts/test-egx-margin-settlement-rules.mjs
+      - name: Build EGX margin and settlement rules audit
+        run: node scripts/audit-egx-margin-settlement-rules.mjs --out /tmp/egx-margin-settlement-rules-audit.json
+      - name: Upload EGX margin and settlement rules audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-margin-settlement-rules-audit
+          path: /tmp/egx-margin-settlement-rules-audit.json
+          if-no-files-found: error
       - name: Check corporate action register audit
         run: node --check scripts/audit-corporate-action-register.mjs
       - name: Test corporate action register audit
