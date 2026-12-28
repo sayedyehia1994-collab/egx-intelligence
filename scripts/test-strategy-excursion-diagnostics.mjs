@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution } from "./strategy-excursion-diagnostics.mjs";
+import { measureExcursion, runExcursionDiagnostics, summarizeStopExecution, isSameBarTargetStopAmbiguous } from "./strategy-excursion-diagnostics.mjs";
 
 const bars=[
   {date:"2020-01-01",high:10,low:9,close:9.5},
@@ -12,6 +12,11 @@ assert.ok(Math.abs(excursion.mfePct-20)<1e-9);
 assert.ok(Math.abs(excursion.maePct+10)<1e-9);
 assert.equal(excursion.excursionBars,1);
 assert.equal(measureExcursion(bars,{...trade,exitIndex:1}),null);
+
+assert.equal(isSameBarTargetStopAmbiguous({high:104,low:97},{outcome:"stop",entryPrice:100},3,2),true);
+assert.equal(isSameBarTargetStopAmbiguous({high:102.9,low:97},{outcome:"stop",entryPrice:100},3,2),false);
+assert.equal(isSameBarTargetStopAmbiguous({high:104,low:98.1},{outcome:"stop",entryPrice:100},3,2),false);
+assert.equal(isSameBarTargetStopAmbiguous({high:104,low:97},{outcome:"target",entryPrice:100},3,2),false);
 
 const stopSummary=summarizeStopExecution([
   {outcome:"stop",priceReturnPct:-2},
