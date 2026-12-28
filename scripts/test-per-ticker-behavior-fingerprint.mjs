@@ -42,6 +42,12 @@ function fixtureBars(count = 900) {
   bars[breakoutIndex].high = 132;
   bars[breakoutIndex].close = 125;
   bars[breakoutIndex].low = 124;
+  // Ensure the retrospective partition contains a valid, non-excluded 60-bar low-zone event.
+  const retrospectiveLowIndex = 640;
+  const retrospectivePriorLow = Math.min(...bars.slice(retrospectiveLowIndex - 252, retrospectiveLowIndex).map(bar => bar.close));
+  bars[retrospectiveLowIndex].close = retrospectivePriorLow * 1.02;
+  bars[retrospectiveLowIndex].high = bars[retrospectiveLowIndex].close + 2;
+  bars[retrospectiveLowIndex].low = bars[retrospectiveLowIndex].close - 1;
   const lateLowIndex = 800;
   bars[lateLowIndex].close = 50;
   bars[lateLowIndex].high = 52;
