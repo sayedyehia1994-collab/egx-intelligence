@@ -39,6 +39,9 @@ const managementOnly=JSON.parse(JSON.stringify(sets));
 for(const doc of managementOnly[0])doc.publication.audit_status="management";
 assert.equal(buildFundamentalAssessmentRegistry([managementOnly[0]],metrics).valid,false,"management-only statements must not be admitted");
 
+const prePublication=JSON.parse(JSON.stringify(sets));
+for(const doc of prePublication[0])doc.publication.published_at="2025-06-30";
+assert.ok(buildFundamentalAssessmentRegistry(prePublication,metrics).errors.some(e=>e.includes("publication_precedes_reporting_period")));
 const incomplete=JSON.parse(JSON.stringify(sets));
 incomplete[0].pop();
 const rejected=buildFundamentalAssessmentRegistry(incomplete,metrics);
