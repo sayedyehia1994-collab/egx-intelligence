@@ -815,6 +815,22 @@
       "source": "https://enterprise.press/wp-content/uploads/2023/02/EGX-annual-report-2022.pdf#page=10",
       "reason": "The EGX Annual Report 2022 states that auction-session criteria were applied for the first time on 6 November 2022 to REAC and the other low-liquidity security, to establish prices more representative of value where liquidity and turnover were weak. The COSG 3-10 November transition overlaps this special price-discovery mechanism and is not treated as ordinary continuous-trading performance.",
       "note": "This is a trading-mechanism regime event, not a corporate action. No price-adjustment factor is inferred."
+    },
+    {
+      "id": "ODIN-capital-reduction-approval-ODID-listing-context-2021",
+      "ticker": "ODIN",
+      "from": "2021-12-01",
+      "to": "2021-12-05",
+      "eventDate": "2021-12-01",
+      "eventId": "ODIN-2021-capital-reduction-approval-and-separate-ODID-listing",
+      "eventType": "capital_reduction_approval_and_separate_demerged_company_listing",
+      "classification": "issuer_event_study_window",
+      "confidence": "secondary_egx_listing_committee_notice_and_separate_odid_registration_date",
+      "sourceQuality": "secondary_reproduction_of_egx_capital_reduction_approval_and_odid_listing_context",
+      "primarySourceVerified": false,
+      "source": "https://english.mubasher.info/news/3883937/EGX-approves-Odin-Investments-capital-reduction-on-stock-split/",
+      "reason": "Mubasher reproduces the EGX Listing Committee approval for ODIN's capital reduction on 1 December 2021. ODID, the separate demerged company, was registered on 5 December. The 80.23% ODIN archive transition on 5 December overlaps this event window, but ODID's listing date is not evidence of ODIN's price-adjustment or trading-resumption date. Link as context only; no exact price-basis match or factor is inferred.",
+      "note": "The original EGX notice specifying ODIN's adjusted-data registration/trading-resumption date was not retrieved. ODIN's corporate-action register entry intentionally leaves priceAdjustmentDate unset."
     }
   ]
 }
