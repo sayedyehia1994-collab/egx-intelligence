@@ -50,7 +50,9 @@ const expectedWindows = [
   "ORHD-Makadi-Heights-500m-loan-facility-2026-12-21-study-window",
   "GPIM-EGM-failed-quorum-2026-12-21-study-window",
   "FTNS-proposed-rights-issue-2025-08-study-window",
-  "MAAL-bonus-share-2-for-5-2022-study-window"
+  "MAAL-bonus-share-2-for-5-2022-study-window",
+  "IEEC-relisting-2021-trading-commencement-study-window",
+  "CFGH-AIVC-demerger-ticker-change-2024-study-window"
 ];
 for (const id of expectedWindows) {
   const event = byId.get(id);
@@ -99,6 +101,14 @@ assert.equal(pachDelisting.sourceQuality, "secondary_reproduction_of_egx_listing
 assert.ok(pachDelisting.source.includes("/news/4215774/"));
 assert.ok(pachDelisting.reason.includes("19 November 2023"));
 
+const appcDelisting = byId.get("APPC-reported-compulsory-delisting-2020");
+assert.ok(appcDelisting);
+assert.equal(appcDelisting.ticker, "APPC");
+assert.equal(appcDelisting.from, "2020-12-11");
+assert.equal(appcDelisting.classification, "reported_final_delisting");
+assert.equal(appcDelisting.primarySourceVerified, false);
+assert.ok(appcDelisting.source.includes("/news/3733081/"));
+
 const iraxDelisting = byId.get("IRAX-reported-final-delisting-2023");
 assert.ok(iraxDelisting);
 assert.equal(iraxDelisting.ticker, "IRAX");
@@ -125,6 +135,25 @@ assert.equal(dcrcDelisting.classification, "reported_final_delisting");
 assert.equal(dcrcDelisting.primarySourceVerified, false);
 assert.ok(dcrcDelisting.source.includes("NewsID=1274344"));
 assert.ok(dcrcDelisting.note.includes("ent.news/2026/11/399.pdf"));
+
+const ieecRelisting = byId.get("IEEC-relisting-2021-trading-commencement-study-window");
+assert.ok(ieecRelisting);
+assert.equal(ieecRelisting.ticker, "IEEC");
+assert.equal(ieecRelisting.from, "2021-12-06");
+assert.equal(ieecRelisting.to, "2021-12-27");
+assert.equal(ieecRelisting.eventDate, "2021-12-27");
+assert.equal(ieecRelisting.classification, "issuer_event_study_window");
+assert.equal(ieecRelisting.primarySourceVerified, false);
+
+const cfghDemerger = byId.get("CFGH-AIVC-demerger-ticker-change-2024-study-window");
+assert.ok(cfghDemerger);
+assert.equal(cfghDemerger.ticker, "CFGH");
+assert.equal(cfghDemerger.from, "2024-03-17");
+assert.equal(cfghDemerger.to, "2024-03-24");
+assert.equal(cfghDemerger.eventDate, "2024-03-24");
+assert.equal(cfghDemerger.classification, "issuer_event_study_window");
+assert.equal(cfghDemerger.primarySourceVerified, true);
+assert.ok(cfghDemerger.source.includes("concretefashiongroup.com"));
 
 const maalBonus = byId.get("MAAL-bonus-share-2-for-5-2022-study-window");
 assert.ok(maalBonus);
