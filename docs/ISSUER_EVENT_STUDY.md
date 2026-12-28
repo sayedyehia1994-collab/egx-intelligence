@@ -1,0 +1,64 @@
+# Issuer event study — research-only v1
+
+## Purpose
+
+This module measures how a listed company's observed price and volume behave around explicitly dated issuer events, while separating the broad-market move using the EGX30 price index. It is intended to test the user's research hypothesis that company-specific events (for example, mergers, acquisitions, rights issues, tender offers, capital changes, IPOs, earnings releases and major contracts) can change a stock's behaviour independently of its chart pattern.
+
+The first implementation is deliberately a measurement framework, not an event-driven trading strategy. It currently consumes the curated corporate-actions register. The register is not a complete census of issuer announcements, so the initial run cannot establish general event effects.
+
+## Event-date admission
+
+The event engine never treats a monthly-report `reportedDate` as an announcement date, ex-date or effective date.
+
+It accepts:
+- an explicit `studyDate` supplied by a future curated issuer-event record;
+- `terms.exDividendDate` or `terms.priceAdjustmentDate` for stock dividends;
+- `terms.exRightDate` for rights issues;
+- `terms.splitEffectiveDate` for stock splits;
+- `terms.listingAndTradingEffectiveDate` or `terms.effectiveDate` for unclassified capital increases.
+
+A rights issue without an explicit ex-right date remains unavailable even if the register contains an entitlement cutoff or subscription dates. Do not infer the market-reaction date from those fields. Add exact dates only when the underlying official disclosure supports the date semantics.
+
+For new event classes such as mergers/acquisitions, tender offers, IPOs, earnings releases, major contracts and management changes, add an explicit `studyDate`, `announcementTiming` (`before_open`, `during_session`, `after_close` or `unknown`), evidence URL and evidence-quality label. Do not backfill dates from memory or from a secondary article's publication date without recording that limitation.
+
+## Calculations
+
+The study maps every event to the exact legacy archive session calendar and requires exact ticker and EGX30 observations. It never forward-fills, interpolates, selects a nearest trading day or synthesizes a missing ticker bar.
+
+Reported cumulative windows:
+- `-20` and `-5`: from that pre-event session close through the close of session `-1`;
+- `-1`: zero baseline;
+- `0`, `+1`, `+5`, `+20`: from the close of session `-1` through the exact offset session close.
+
+Market-adjusted return is the ticker close-to-close return minus the EGX30 price-index close-to-close return. The benchmark excludes dividends; this is not a total-return abnormal-return model.
+
+The report also measures event-session volume against the median volume in the preceding 20 calendar sessions and compares the standard deviation of daily returns in the 20 sessions before and after the event. Volatility is reported only when at least 15 exact daily return observations are available in each window.
+
+## Confounder handling
+
+If a same-ticker research-exclusion event overlaps the event's +/-20-session window, the event is still reported with its raw descriptive windows but is marked `quarantined_confounded_window` and excluded from clean event-type aggregates. The confounder IDs and classifications are retained.
+
+## Statistical and production boundaries
+
+- No p-values, confidence intervals, category rankings or predictive claims are produced.
+- Event-type aggregates are descriptive only. The current register is too small, selectively curated and concentrated in corporate actions for inferential claims.
+- A category should not be considered for inferential research until a preregistered, source-complete event sample covers multiple issuers and years, with event overlap, announcement timing, sector effects, liquidity and price-basis controls.
+- The EGX30 is a price-index benchmark, not a total-return or sector-adjusted benchmark.
+- The legacy universe is not certified point-in-time; survivorship and ticker-identity bias remain.
+- Daily bars cannot resolve intraday announcement timing or prove causality.
+- The engine is not connected to the decision engine, scanner, portfolio rules or BUY logic. Production eligibility is always false.
+
+## Run
+
+```sh
+node --check scripts/issuer-event-study.mjs
+node scripts/test-issuer-event-study.mjs
+node scripts/issuer-event-study.mjs \
+  --input-dir legacy-data \
+  --events data/reference/corporate-actions-register.json \
+  --exclusions data/reference/research-exclusion-events.json \
+  --benchmark legacy-data/index_series.json \
+  --out /tmp/issuer-event-study.json
+```
+
+CI uploads the resulting JSON as `issuer-event-study-report`. Inspect each event's admission status, event-date field, evidence quality, exact-session availability and confounders before interpreting the descriptive output.
