@@ -67,12 +67,17 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
     const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
-    for(const [name,signals] of Object.entries(candidates)){signalCounts[name]+=signals.length;for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
-      const filtered=filterHardRegimeSignals(bars,signals,horizon,hardEventsByTicker.get(ticker)||[]);
-      hardRegimeExcludedSignalsByHorizon[horizon]+=filtered.excluded.length;
-      const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
-      byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
-    }}
+    for(const [name,signals] of Object.entries(candidates)){
+      signalCounts[name]+=signals.length;
+      for(const horizon of [2,3,4,5]){
+        const filtered=filterHardRegimeSignals(bars,signals,horizon,hardEventsByTicker.get(ticker)||[]);
+        hardRegimeExcludedSignalsByHorizon[horizon]+=filtered.excluded.length;
+        for(const targetPct of [2,3]){
+          const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+          byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
+        }
+      }
+    }
   }
   const strategies=Object.fromEntries(Object.entries(byStrategy).map(([name,trades])=>[name,[2,3].flatMap(target=>[2,3,4,5].map(horizon=>metrics(trades.filter(t=>t.targetPct===target&&t.horizon===horizon),target,horizon)))]));
   const sortedCoverage=[...coverage].sort((a,b)=>a.barCount-b.barCount);
