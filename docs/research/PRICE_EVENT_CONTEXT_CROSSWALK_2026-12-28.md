@@ -35,11 +35,11 @@ This is a research triage artifact. It does not replace the official EGX circula
 
 ## Initial case study: FERC merger/resumption transition
 
-The 2025-09-10 FERC transition is now linked to a registered merger-related capital increase and trading resumption. The EGX listing-committee notice reproduced by Sigma states that issued capital increased from EGP 35.1 million to EGP 800 million, with 382.45 million new shares added from 2025-06-22. A separate Operations Committee notice reproduced by Mubasher states that trading resumed on 2025-09-10 and that the opening reference price was EGP 45.61.
+The 2025-09-10 FERC transition is now linked to a registered merger-related capital increase and trading resumption. The EGX listing-committee notice reproduced by Sigma states that issued capital increased from EGP 35.1 million to EGP 800 million, with 382.45 million new shares added from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states that trading resumed on 2025-09-10 and that the opening reference price was EGP 45.61.
 
 The historical discontinuity ledger flags the 2025-09-10 transition as a 493.60% close-to-close move after a 109-session gap. This is consistent with a structural price-basis break across the merger suspension and reference-price reset, not a comparable ordinary-session return. The original EGX Operations Committee notice and vendor raw-versus-adjusted methodology have not yet been retrieved, so the event remains pending reconciliation and adjustment-ineligible.
 
 Evidence:
 - EGX listing-committee notice reproduced by Sigma: https://www.sigma-cap.com/main/news_page_exact?newsId=45643015&newsType=EGX
-- Operations Committee notice reproduced by Mubasher: https://old.mubasher.info/news/4496221/
+- Operations Committee notice reproduced by Mubasher: https://okazinvest.com/okaz/newDetails.aspx?id=1129247&nb=2
 - Ferchem company profile confirming EGX:FERC: https://ferchem.com.eg/corporate-profile/
