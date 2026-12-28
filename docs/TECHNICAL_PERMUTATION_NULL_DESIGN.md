@@ -80,18 +80,18 @@ Synthetic contract tests cover a deliberately aligned feature/return panel (the 
 
 ### First full-universe permutation diagnostic (retrospective only)
 
-The first full-universe permutation artifact was generated in CI run #700 using 5,000 unique non-identity permutations per year for each available feature/horizon test. The artifact contained 33 available tests (11 features × 1/5/20 bars) and 33 unavailable tests (11 features × 60/120/250 bars), with unavailable cases blocked by the predeclared annual block-count gate. The three-year permutation plans were shared across all tickers and features at a given horizon; the plan digest was identical across features within each horizon.
+The first full-universe permutation artifact was generated in CI run #700; the reproducible follow-up with the finalized block-length/year seed derivation was generated in CI run #708. Both use 5,000 unique non-identity permutations per year for each available feature/horizon test. The run #708 artifact is the current reported result. The artifact contained 33 available tests (11 features × 1/5/20 bars) and 33 unavailable tests (11 features × 60/120/250 bars), with unavailable cases blocked by the predeclared annual block-count gate. The three-year permutation plans were shared across all tickers and features at a given horizon; the plan digest was identical across features within each horizon.
 
-The median-centered primary p-values produced 12 Benjamini-Hochberg q-values below 0.05 among 33 available tests. However, the uncentered tail-area sensitivity produced only 2 q-values below 0.05 (CCI20 and RelativeVolume30 at the 1-bar horizon), and the existing two-way ticker/date-block bootstrap produced zero q-values below 0.05 across the same available tests. The difference is important: several centered results are driven by a placebo distribution whose median is far from zero, consistent with substantial regime/time dependence.
+The median-centered primary p-values produced 12 Benjamini-Hochberg q-values below 0.05 among 33 available tests. However, the uncentered tail-area sensitivity produced only 2 q-values below 0.05 (CCI20 and RelativeVolume30 at the 1-bar horizon; uncentered q=0.0099 and 0.0066 respectively), and the existing two-way ticker/date-block bootstrap produced zero q-values below 0.05 across the same available tests. The difference is important: several centered results are driven by a placebo distribution whose median is far from zero, consistent with substantial regime/time dependence.
 
 | Feature / horizon | Observed spread | Placebo median | Centered p | Centered q | Uncentered p |
 |---|---:|---:|---:|---:|---:|
-| CCI20 / 1 bar | +0.307434% | +0.000803% | 0.0002 | 0.0011 | 0.0002 |
-| RelativeVolume30 / 1 bar | +0.315147% | -0.026427% | 0.0002 | 0.0011 | 0.0002 |
-| DistanceSMA200 / 20 bars | -1.850212% | +7.609081% | 0.0002 | 0.0011 | 0.996201 |
-| ATR14% / 20 bars | -3.674859% | +3.882545% | 0.0002 | 0.0011 | 0.537293 |
+| CCI20 / 1 bar | +0.307434% | +0.003808% | 0.0006 | 0.0033 | 0.0006 |
+| RelativeVolume30 / 1 bar | +0.315147% | -0.023286% | 0.0002 | 0.00132 | 0.0002 |
+| DistanceSMA200 / 20 bars | -1.850212% | +7.687094% | 0.0002 | 0.00132 | 0.996401 |
+| ATR14% / 20 bars | -3.674859% | +3.891371% | 0.0002 | 0.00132 | 0.538492 |
 
-The first two rows are the only tests that also remain below 0.05 after BH correction of the uncentered sensitivity p-values (uncentered q=0.0033 each). Even these do not converge with the two-way bootstrap FDR result (q=0.102461 for each), and they come from a previously inspected period. Therefore, this is a method-comparison diagnostic, not factor validation: no factor is approved, no BUY logic is changed, and no production decision is authorized. The centered-q findings must not be presented without the placebo medians and uncentered sensitivity.
+The first two rows are the only tests that also remain below 0.05 after BH correction of the uncentered sensitivity p-values (uncentered q=0.0099 for CCI20 and 0.0066 for RelativeVolume30). Even these do not converge with the two-way bootstrap FDR result (q=0.102461 for each), and they come from a previously inspected period. Therefore, this is a method-comparison diagnostic, not factor validation: no factor is approved, no BUY logic is changed, and no production decision is authorized. The centered-q findings must not be presented without the placebo medians and uncentered sensitivity.
 
 The current design does not have a feasible longer-block sensitivity while preserving its minimum block count: 40-session blocks yield only six complete blocks in a typical 242-session year, below the required eight; 10-session blocks violate the minimum 20-session block length. This limitation is explicitly retained rather than weakening the primary design.
 
