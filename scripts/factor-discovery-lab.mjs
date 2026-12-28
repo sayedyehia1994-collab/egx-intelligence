@@ -57,7 +57,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
     turnoverProxy:c*bars[i].volume
    };
    if(!Object.values(features).every(v=>v===null||finite(v))){invalid++;continue;}
-   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
+   const lookbackQuality={core20BarWindow:measureLookbackWindow(bars,i,20),sma50BarWindow:measureLookbackWindow(bars,i,50,50),sma200BarWindow:measureLookbackWindow(bars,i,200,200)};
    const ret=(exit/entry-1)*100;
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
