@@ -466,13 +466,41 @@
       "requiredTests": [
         "contract specification, underlying, expiry and settlement calendar",
         "open interest, volume, margin and price discovery where published",
-        "prevent mixing derivative contracts with cash-equity OHLCV"
+        "prevent mixing derivative contracts with cash-equity OHLCV",
+        "EGX30 and single-stock futures contract specifications versioned separately from cash-equity instruments",
+        "historical contract price/settlement, open-interest and margin series availability verified independently of current dynamic monitor"
       ],
       "primarySources": [
         "EGX product notices",
         "FRA product regulations",
         "MCDR/clearing rules"
-      ]
+      ],
+      "evidence": {
+        "pullRequest": 78,
+        "headCommit": "bd7f3a0252830cd69c69a106c816b482b388b089",
+        "workflowRun": 52316478695,
+        "workflowConclusion": "success",
+        "sourceCount": 5,
+        "contractFamilies": [
+          "EGX30_index_futures",
+          "COMI_single_stock_futures",
+          "TMGH_single_stock_futures"
+        ],
+        "currentMonitorFields": [
+          "contract_code",
+          "initial_margin_per_contract",
+          "best_bid",
+          "best_ask",
+          "turnover",
+          "volume",
+          "trade_count"
+        ],
+        "historicalContractSeriesVerified": false,
+        "openInterestHistoryVerified": false,
+        "historicalMarginSeriesVerified": false,
+        "coverage": "official_contract_specifications_and_dynamic_current_monitor_only",
+        "limitations": "Contract specifications and a volatile current monitor are documented; historical contract prices/settlements, open interest, historical margin/position series, historical depth and options data remain unverified. Keep futures separate from cash-equity OHLCV."
+      }
     }
   ]
 }
