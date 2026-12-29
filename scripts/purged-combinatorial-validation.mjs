@@ -194,17 +194,30 @@ export function buildTrialFamilyPurgedSplits(registry, matrix, options = {}) {
 
 async function main() {
   const args=process.argv.slice(2),value=(key,fallback)=>{const i=args.indexOf(key);return i>=0?args[i+1]:fallback;};
-  const input=resolve(value("--input","data/research/validation-samples.json"));
-  const output=resolve(value("--out","/tmp/egx-purged-combinatorial-splits.json"));
-  const source=JSON.parse(await readFile(input,"utf8"));
-  const report=buildPurgedCombinatorialSplits(source.samples ?? source,{
-    nGroups:Number(value("--groups",6)),
-    nTestGroups:Number(value("--test-groups",2)),
-    embargoDays:Number(value("--embargo-days",5)),
-    maxSplits:Number(value("--max-splits",2000))
-  });
+  const output=resolve(value("--out","/tmp/egx-trial-family-cpcv.json"));
+  const registryPath=value("--registry",null),matrixPath=value("--matrix",null);
+  let report;
+  if (registryPath) {
+    const registry=JSON.parse(await readFile(resolve(registryPath),"utf8"));
+    let matrix=null;
+    if (matrixPath) {
+      try { matrix=JSON.parse(await readFile(resolve(matrixPath),"utf8")); }
+      catch(error) { if (error.code!=="ENOENT") throw error; }
+    }
+    if (!Array.isArray(registry.events) || registry.events.length===0) {
+      if (matrix) throw new Error("a return matrix cannot be consumed when no prospective trials are registered");
+      report={schemaVersion:1,status:"no_prospective_trial_family_available",trialFamily:null,configuration:null,splits:[],biasAssessment:{status:"not_estimable",pbo:null,dsr:null,reason:"The prospective trial registry is empty; no trial-family CPCV splits are expected."},decision:"No trial-family CPCV plan, PBO/DSR estimate, holdout access or strategy approval is available."};
+    } else {
+      if (!matrix) throw new Error("registered prospective trials require a complete return matrix before CPCV");
+      report=buildTrialFamilyPurgedSplits(registry,matrix,{nGroups:Number(value("--groups",6)),nTestGroups:Number(value("--test-groups",2)),embargoDays:Number(value("--embargo-days",5)),maxSplits:Number(value("--max-splits",2000))});
+    }
+  } else {
+    const input=resolve(value("--input","data/research/validation-samples.json"));
+    const source=JSON.parse(await readFile(input,"utf8"));
+    report=buildPurgedCombinatorialSplits(source.samples ?? source,{nGroups:Number(value("--groups",6)),nTestGroups:Number(value("--test-groups",2)),embargoDays:Number(value("--embargo-days",5)),maxSplits:Number(value("--max-splits",2000))});
+  }
   await mkdir(dirname(output),{recursive:true});
-  await writeFile(output,JSON.stringify(report,null,2)+"\n",{flag:"wx"});
-  console.log(JSON.stringify({output,status:report.status,dataset:report.dataset,configuration:report.configuration,summary:report.summary},null,2));
+  await writeFile(output,JSON.stringify(report,null,2)+"\\n",{flag:"wx"});
+  console.log(JSON.stringify({output,status:report.status,trialFamily:report.trialFamily??null,configuration:report.configuration??null,splitCount:report.splits?.length??0,biasAssessment:report.biasAssessment},null,2));
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
