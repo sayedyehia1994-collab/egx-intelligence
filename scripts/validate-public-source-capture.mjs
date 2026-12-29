@@ -23,12 +23,20 @@ export function verifyCaptureHash(expected, bytes) {
 export function validateCaptureManifest(manifest, registry, root) {
   const errors = [];
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.captures)) {
-    return { status: "blocked", admitted: 0, rejected: 0, errors: ["invalid_manifest_schema"] };
+    const rejected = Array.isArray(manifest?.captures) ? manifest.captures.length : 0;
+    return { status: "blocked", admitted: 0, rejected, errors: ["invalid_manifest_schema"] };
   }
-  const sources = new Map((registry?.sources ?? []).map((s) => [s.id, s]));
+  if (!Array.isArray(registry?.sources)) {
+    return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["invalid_source_registry_schema"] };
+  }
+  const sources = new Map(registry.sources.filter((s) => s && typeof s.id === "string").map((s) => [s.id, s]));
   let admitted = 0;
   for (const [index, capture] of manifest.captures.entries()) {
     const prefix = `captures[${index}]`;
+    if (!capture || typeof capture !== "object" || Array.isArray(capture)) {
+      errors.push(`${prefix}:invalid_capture_schema`);
+      continue;
+    }
     const source = sources.get(capture.sourceId);
     if (!source) { errors.push(`${prefix}:unknown_source`); continue; }
     if (!["official_primary", "official_regulatory", "official_market_infrastructure", "official_issuer_primary"].includes(source.class)) {
@@ -37,7 +45,7 @@ export function validateCaptureManifest(manifest, registry, root) {
     if (!["manual_public_review", "manual_document_download"].includes(capture.accessMode)) errors.push(`${prefix}:non_manual_access_mode`);
     let url;
     try { url = new URL(capture.sourceUrl); } catch { errors.push(`${prefix}:invalid_source_url`); continue; }
-    const allowed = new Set(source.domains ?? []);
+    const allowed = new Set(Array.isArray(source.domains) ? source.domains.filter((d) => typeof d === "string") : []);
     if (source.url) { try { allowed.add(new URL(source.url).hostname); } catch {} }
     if (url.protocol !== "https:" || !allowed.has(url.hostname)) errors.push(`${prefix}:source_host_not_allowlisted`);
     if (!Number.isFinite(Date.parse(capture.retrievedAt))) errors.push(`${prefix}:invalid_retrieval_timestamp`);
@@ -86,7 +94,9 @@ async function main() {
     const close = error.indexOf("]:", open);
     if (open >= 0 && close > open) rejectedIndexes.add(error.slice(open + 1, close));
   }
-  result.rejected = rejectedIndexes.size;
+  result.rejected = result.errors.includes("invalid_manifest_schema") || result.errors.includes("invalid_source_registry_schema")
+    ? manifest.captures.length
+    : rejectedIndexes.size;
   result.admitted = manifest.captures.length - result.rejected;
   if (result.errors.length) result.status = "blocked";
   console.log(JSON.stringify(result, null, 2));
