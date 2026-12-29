@@ -11,7 +11,7 @@ export function normalizeReutersCode(value) {
 export function isValidEgyptianIsin(value) {
   if (typeof value !== "string") return false;
   const isin = value.trim().toUpperCase();
-  if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return false;
+  if (!/^EGS[A-Z0-9]{8}[0-9]$/.test(isin)) return false;
   const expanded = [...isin].map(char => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join("");
   const digits = [...expanded].map(Number);
   let sum = 0;
@@ -56,6 +56,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   const capture = directory.capture;
   if (!capture || !/^[a-f0-9]{64}$/i.test(capture.sha256 ?? "")) throw new Error("directory capture.sha256 must be a 64-character SHA-256 of retained original capture bytes");
   if (!Buffer.isBuffer(captureBytes) && !(captureBytes instanceof Uint8Array)) throw new Error("original capture bytes are required to verify directory.capture.sha256");
+  if (captureBytes.byteLength <= 0) throw new Error("original capture bytes must not be empty");
   const actualCaptureSha256 = createHash("sha256").update(captureBytes).digest("hex");
   if (actualCaptureSha256.toLowerCase() !== capture.sha256.toLowerCase()) throw new Error("directory capture SHA-256 does not match retained original capture bytes");
   if (typeof capture.normalization_method !== "string" || !capture.normalization_method.trim()) throw new Error("directory capture normalization_method is required");
