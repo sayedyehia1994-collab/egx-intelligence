@@ -144,6 +144,12 @@ export function buildPurgedCombinatorialSplits(samples, {
       maxPurgedSamples:Math.max(...splits.map(x=>x.sampleCounts.purged)),
       maxEmbargoedSamples:Math.max(...splits.map(x=>x.sampleCounts.embargoed))
     },
+    biasAssessment:{
+      status:"not_estimable",
+      pbo:null,
+      dsr:null,
+      reason:"A split plan alone is not a trial-return matrix and cannot estimate selection bias or risk-adjusted performance."
+    },
     splits,
     decision:"No PBO/DSR estimate, BUY signal or production eligibility is produced by this split plan."
   };
