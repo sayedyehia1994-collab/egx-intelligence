@@ -59,6 +59,19 @@ assert.equal(ineg.terms.sharesCovered, 390398475);
 assert.equal(ineg.terms.sharesRemaining, 9601525);
 assert.equal(ineg.terms.coverageRatio, 0.9759961875);
 
+
+const impossibleReportedDate = structuredClone(register);
+impossibleReportedDate.events[0].reportedDate = "2026-02-30";
+assert.ok(auditCorporateActions(impossibleReportedDate).errors.some(error => error.includes("reportedDate: must be a real calendar date")));
+
+const impossibleTermDate = structuredClone(register);
+impossibleTermDate.events.find(event => event.instrument.ticker === "MLIC").terms.splitEffectiveDate = "2026-13-01";
+assert.ok(auditCorporateActions(impossibleTermDate).errors.some(error => error.includes("splitEffectiveDate: must be a real calendar date")));
+
+const nonStringTermDate = structuredClone(register);
+nonStringTermDate.events.find(event => event.instrument.ticker === "CIRA").terms.paymentDate = 20261224;
+assert.ok(auditCorporateActions(nonStringTermDate).errors.some(error => error.includes("paymentDate: must be a real calendar date")));
+
 const duplicate = structuredClone(register);
 duplicate.events.push(structuredClone(duplicate.events[0]));
 assert.ok(auditCorporateActions(duplicate).errors.some(error => error.includes("duplicate id")));

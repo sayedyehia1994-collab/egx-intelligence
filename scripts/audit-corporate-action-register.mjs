@@ -5,6 +5,28 @@ const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","st
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISIN_RE = /^EGS[A-Z0-9]{9}$/;
 
+function isValidCalendarDate(value) {
+  if (typeof value !== "string" || !DATE_RE.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function collectDateFieldErrors(value, path, errors) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => collectDateFieldErrors(item, `${path}[${index}]`, errors));
+    return;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    const childPath = `${path}.${key}`;
+    if (/(date|cutoff|through)$/i.test(key) && child !== null && child !== undefined && !isValidCalendarDate(child)) {
+      errors.push(`${childPath}: must be a real calendar date in YYYY-MM-DD format`);
+    } else if (child && typeof child === "object") {
+      collectDateFieldErrors(child, childPath, errors);
+    }
+  }
+}
+
 export function auditCorporateActions(register) {
   const errors = [];
   if (!register || register.schemaVersion !== 1 || !Array.isArray(register.events)) {
@@ -17,7 +39,7 @@ export function auditCorporateActions(register) {
     seen.add(event.id);
     if (!event.instrument?.name) errors.push(`${prefix}: instrument name is required`);
     if (event.instrument?.isin && !ISIN_RE.test(event.instrument.isin)) errors.push(`${prefix}: invalid EGX ISIN format`);
-    if (!DATE_RE.test(event.reportedDate || "")) errors.push(`${prefix}: reportedDate must be YYYY-MM-DD`);
+    collectDateFieldErrors(event, prefix, errors);
     if (!ALLOWED_TYPES.has(event.type)) errors.push(`${prefix}: unsupported event type`);
     if (!event.sourceUrl || !event.sourceUrl.startsWith("https://")) errors.push(`${prefix}: https sourceUrl is required`);
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
