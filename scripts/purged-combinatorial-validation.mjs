@@ -23,6 +23,14 @@ const combinations = (values, choose) => {
   visit(0, []);
   return out;
 };
+const chooseCount = (n,k,cap) => {
+  let count=1;
+  for(let i=1;i<=Math.min(k,n-k);i++){
+    count=count*(n-i+1)/i;
+    if(count>cap)return cap+1;
+  }
+  return Math.round(count);
+};
 const overlaps = (aStart, aEnd, bStart, bEnd) => aStart <= bEnd && aEnd >= bStart;
 
 function normalizeSamples(samples) {
@@ -79,7 +87,7 @@ function testWindows(testGroups, sampleById) {
 export function buildPurgedCombinatorialSplits(samples, {
   nGroups=6, nTestGroups=2, embargoDays=5, maxSplits=2000
 }={}) {
-  if (!Number.isInteger(nGroups) || nGroups < 2) throw new Error("nGroups must be an integer >= 2");
+  if (!Number.isInteger(nGroups) || nGroups < 2 || nGroups > 1000) throw new Error("nGroups must be an integer from 2 to 1000");
   if (!Number.isInteger(nTestGroups) || nTestGroups < 1 || nTestGroups >= nGroups) throw new Error("nTestGroups must be an integer between 1 and nGroups-1");
   if (!Number.isInteger(embargoDays) || embargoDays < 0 || embargoDays > 365) throw new Error("embargoDays must be an integer from 0 to 365");
   if (!Number.isInteger(maxSplits) || maxSplits < 1) throw new Error("maxSplits must be a positive integer");
