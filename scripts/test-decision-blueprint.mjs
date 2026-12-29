@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const blueprint = readFileSync("docs/DECISION_INTELLIGENCE_BLUEPRINT.md", "utf8");
-const ids = [...blueprint.matchAll(/^([0-9]+)\\. \\*\\*[^*\\n]+\\*\\* — /gm)].map((m) => Number(m[1]));
+const ids = [...blueprint.matchAll(/^([0-9]+)\. \*\*[^*\n]+\*\* — /gm)].map((m) => Number(m[1]));
 assert.equal(ids.length, 72, "Expected exactly 72 numbered decision capabilities");
 assert.deepEqual([...ids].sort((a,b) => a-b), Array.from({length:72}, (_,i) => i+1), "Capability IDs must be unique and contiguous from 1 to 72");
 
