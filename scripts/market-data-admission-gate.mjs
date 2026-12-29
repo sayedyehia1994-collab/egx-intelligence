@@ -98,10 +98,10 @@ export function evaluateMarketDataAdmission({
   } else {
     if (source.automation_status !== "production_approved") block("production_source_approval", "source_registry_does_not_mark_source_production_approved");
     else pass("production_source_approval", "source has explicit production approval");
-    if (rights.displayAllowed !== true) block("display_rights", "explicit_display_permission_required_for_production");
-    else pass("display_rights", "display permission explicitly reviewed");
-    if (rights.redistributionAllowed !== true) block("redistribution_rights", "explicit_redistribution_permission_required_for_production");
-    else pass("redistribution_rights", "redistribution permission explicitly reviewed");
+    if (rights.displayAllowed !== true || source.display_rights !== "authorized") block("display_rights", "explicit_display_permission_required_by_both_registry_and_terms_review");
+    else pass("display_rights", "display permission explicitly reviewed and consistent with registry");
+    if (rights.redistributionAllowed !== true || source.display_rights !== "authorized") block("redistribution_rights", "explicit_redistribution_permission_required_by_both_registry_and_terms_review");
+    else pass("redistribution_rights", "redistribution permission explicitly reviewed and consistent with registry");
   }
   if (required.includes("verified_source_identity") && (!Array.isArray(source.domains) || !source.domains.length)) block("source_identity", "registered_source_domains_missing");
   else if (required.includes("verified_source_identity")) pass("source_identity", "registered source identity metadata present");
