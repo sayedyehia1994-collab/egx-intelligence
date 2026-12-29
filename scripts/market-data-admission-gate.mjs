@@ -135,8 +135,20 @@ export function evaluateMarketDataAdmission({
     else pass("production_source_approval", "source has explicit production approval");
     if (rights.displayAllowed !== true || source.display_rights !== "authorized") block("display_rights", "explicit_display_permission_required_by_both_registry_and_terms_review");
     else pass("display_rights", "display permission explicitly reviewed and consistent with registry");
-    if (rights.redistributionAllowed !== true || source.display_rights !== "authorized") block("redistribution_rights", "explicit_redistribution_permission_required_by_both_registry_and_terms_review");
-    else pass("redistribution_rights", "redistribution permission explicitly reviewed and consistent with registry");
+    if (rights.redistributionAllowed === true) {
+      const redistributionPermission = decideSourcePermission(permissionRegistry, sourceId, "redistribute");
+      if (!redistributionPermission.allowed) {
+        block("source_permission:redistribute", "source_permission_" + redistributionPermission.code.toLowerCase());
+        block("redistribution_rights", "independent_redistribution_permission_required_by_source_registry");
+      } else {
+        pass("source_permission:redistribute", "raw redistribution is explicitly approved by the independent source registry");
+        pass("redistribution_rights", "redistribution permission explicitly reviewed and independently approved");
+      }
+    } else if (rights.redistributionAllowed === false) {
+      pass("redistribution_rights", "raw redistribution is explicitly disabled");
+    } else {
+      block("redistribution_rights", "explicit_redistribution_policy_required");
+    }
   }
   if (required.includes("verified_source_identity") && (!Array.isArray(source.domains) || !source.domains.length)) block("source_identity", "registered_source_domains_missing");
   else if (required.includes("verified_source_identity")) pass("source_identity", "registered source identity metadata present");
