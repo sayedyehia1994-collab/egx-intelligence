@@ -3,6 +3,8 @@
   "use strict";
   const num=v=>v!==null&&v!==undefined&&v!==""&&typeof v!=="boolean"&&Number.isFinite(Number(v))?Number(v):null;
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // User trading scope: long-only. Short selling is observational research context, never a trade direction.
+  const POLICY=Object.freeze({positionDirections:Object.freeze(["long"]),shortSellingEnabled:false,shortSellingUse:"research_only_market_regime_context"});
   const HORIZONS=[
     {id:"swing",label:"سريع",range:"1–5 جلسات"},
     {id:"short",label:"قصير",range:"1–4 أسابيع"},
@@ -77,5 +79,5 @@
       return {ticker:t,name:r.name_ar||r.name||t,price,score,evidence,grade,tradable,reasons,risks,tradeEligibilityReasons,turnover,relvol,rsi,adx,support,resistance,supportGapPct:supportGap,roomToResistancePct:room,downsideToSupportPct:downside,rewardRiskRatio,target2:price!==null?price*1.02:null,target3:price!==null?price*1.03:null,dataQualityStatus:dataQuality?.status||"unavailable",dataQualityTechnicalStatus,dataQualityReasons,dataQualityEligible,corporateActionBasisVerified,horizonForecasts,modelHorizonStatus:forecastGate?"validated_for_at_least_one_horizon":"not_calibrated",forecastConfidencePct:null,identityVerified,asof:l.asof||status?.session||null};
     }).sort((a,b)=>b.score-a.score||((b.turnover||0)-(a.turnover||0)));
   }
-  global.EGXDecisionEngine={evaluate};
+  global.EGXDecisionEngine={evaluate,policy:POLICY};
 })(window);
