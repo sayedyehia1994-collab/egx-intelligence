@@ -87,7 +87,7 @@ reports.experimentTrialRegistry = {
 };
 
 assert.equal(REQUIRED_ARTIFACTS.length, 18);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 17);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 18);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
