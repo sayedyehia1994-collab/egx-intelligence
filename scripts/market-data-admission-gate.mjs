@@ -59,11 +59,23 @@ export function evaluateMarketDataAdmission({
     else pass("raw_provenance_hash", "raw snapshot hash is present");
     if (!Number.isSafeInteger(snapshot.byteLength) || snapshot.byteLength <= 0) block("raw_provenance_length", "byteLength_must_be_a_positive_safe_integer");
     else pass("raw_provenance_length", "raw snapshot byte length is present");
-    if (maxStalenessDays !== null) {
+    if (maxStalenessDays === null) block("freshness", "explicit_maxStalenessDays_policy_required");
+    else {
       if (!Number.isFinite(maxStalenessDays) || maxStalenessDays < 0) throw new TypeError("maxStalenessDays must be a non-negative finite number");
       if (!timestamp(snapshot.observedThrough) || !timestamp(decisionAt)) block("freshness", "freshness_cannot_be_assessed_without_valid_timestamps");
       else if (Date.parse(decisionAt) - Date.parse(snapshot.observedThrough) > maxStalenessDays * 86400000) block("freshness", "snapshot_exceeds_declared_max_staleness");
       else pass("freshness", "snapshot is within the explicitly supplied staleness budget");
+    }
+    const coverage = snapshot.coverageCheck;
+    if (!coverage || typeof coverage !== "object" || Array.isArray(coverage)) block("coverage_completeness", "explicit_coverage_check_required");
+    else {
+      const requestedCount = Array.isArray(requestedTickers) ? requestedTickers.length : 0;
+      if (!timestamp(coverage.checkedAt) || timestamp(decisionAt) && Date.parse(coverage.checkedAt) > Date.parse(decisionAt)) block("coverage_check_time", "coverage_check_must_be_point_in_time_safe");
+      else pass("coverage_check_time", "coverage check was available by decision timestamp");
+      if (coverage.requestedCount !== requestedCount || coverage.returnedCount !== requestedCount || !Array.isArray(coverage.missingTickers) || coverage.missingTickers.length !== 0) block("coverage_completeness", "requested_and_returned_instrument_coverage_must_match_with_no_missing_tickers");
+      else pass("coverage_completeness", "all requested tickers are covered with no missing instruments");
+      if (coverage.sameSession !== true || coverage.asOf !== snapshot.observedThrough) block("same_session_coverage", "same_session_coverage_must_be_explicit_and_match_observation_cutoff");
+      else pass("same_session_coverage", "coverage is explicitly same-session and matches observation cutoff");
     }
   }
 
@@ -140,7 +152,8 @@ export function evaluateMarketDataAdmission({
       mode,
       status: eligible ? (mode === "research" ? "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH" : "ELIGIBLE_FOR_PRODUCTION_REVIEW") : "BLOCKED",
       eligibleForResearch: eligible && mode === "research",
-      eligibleForProduction: eligible && mode === "production",
+      eligibleForProduction: false,
+      eligibleForProductionReview: eligible && mode === "production",
       productionApprovalGranted: false,
       gates,
       blockers
