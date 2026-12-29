@@ -29,6 +29,12 @@ assert.equal(report.run.id, "123");
 assert.equal(report.run.commit, "abc123");
 assert.equal(report.sourceFreshness.status, "unknown");
 assert.equal(report.gateCounts.pass, 1);
+assert.equal(report.gates.find(x => x.id === "source_freshness").status, "unknown");
+assert.equal(report.gates.find(x => x.id === "liquidity_tradability").status, "unknown");
+assert.equal(report.gates.find(x => x.id === "personal_workspace").status, "not_started");
+assert.equal(report.capabilities.find(x => x.id === "total_return").status, "blocked");
+assert.equal(report.capabilities.find(x => x.id === "portfolio_risk").status, "unknown");
+assert.ok(report.capabilities.find(x => x.id === "valuation").blockedBy.some(x => x.id === "source_freshness"));
 assert.equal(report.gates.find(x => x.id === "research_bundle").status, "pass");
 assert.equal(report.gates.find(x => x.id === "corporate_action_basis").status, "blocked");
 assert.equal(report.gates.find(x => x.id === "market_data_quality").status, "review_required");
@@ -44,6 +50,7 @@ const missing = buildControlCenter({ bundle: null, generatedAt: "2026-12-29T12:0
 assert.equal(missing.gates.find(x => x.id === "research_bundle").status, "unknown");
 assert.equal(missing.gates.find(x => x.id === "market_data_quality").status, "unknown");
 assert.equal(missing.gates.find(x => x.id === "news_ingestion").status, "unknown");
+assert.equal(missing.capabilities.find(x => x.id === "personal_research_workspace").status, "not_started");
 assert.equal(missing.sourceFreshness.status, "unknown");
 assert.equal(missing.productionEligible, false);
 
