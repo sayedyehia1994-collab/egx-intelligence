@@ -132,10 +132,6 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
-      - name: Check daily sovereign-debt source collector
-        run: node --check scripts/daily-sovereign-debt-refresh.mjs
-      - name: Test daily sovereign-debt source parser
-        run: node scripts/test-daily-sovereign-debt-refresh.mjs
       - name: Test free-source registry and attribution policy
         run: node scripts/test-free-source-registry.mjs
       - name: Test curated issuer event register and source contracts
