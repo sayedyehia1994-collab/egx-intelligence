@@ -24,59 +24,75 @@ assert.match(lines.slice(fundamentalGate, checkout).join("\n"), /fundamental-sou
 
 const fundamentalSynthetic = new Set([
   "Check financial statement validator",
+  "Test financial statement admission contract",
   "Check financial metrics engine",
+  "Test financial metrics comparability and formulas",
   "Check audited financial metrics index builder",
   "Check financial statement normalizer",
+  "Test financial statement normalization and unmapped labels",
   "Check financial peer comparability audit",
   "Test EGX sector classification evidence registry",
+  "Test financial peer comparability gates",
   "Check financial reconciliation audit",
+  "Test financial statement reconciliation diagnostics",
   "Check financial reconciliation dashboard builder",
   "Check earnings-quality review engine",
-  "Test descriptive earnings-quality observations",
-  "Test financial statement admission contract",
-  "Test financial metrics comparability and formulas",
-  "Test financial statement normalization and unmapped labels",
-  "Test financial peer comparability gates",
-  "Test financial statement reconciliation diagnostics"
+  "Test descriptive earnings-quality observations"
 ]);
 const fundamentalActual = new Set([
+  "Test audited financial metrics index against source statements",
+  "Build financial reconciliation dashboard data",
+  "Test financial reconciliation dashboard data",
+  "Upload financial reconciliation dashboard index",
   "Validate source-grounded Egytrans 2025 consolidated statements",
   "Test Egytrans source-grounded financial sample",
   "Build Egytrans 2025 financial metrics",
   "Audit Egytrans 2025 accounting reconciliations",
+  "Upload Egytrans source-grounded accounting run",
   "Validate source-grounded TMG Holding 2025 consolidated statements",
   "Test TMG Holding source-grounded financial sample",
   "Build TMG Holding 2025 financial metrics",
   "Audit TMG Holding 2025 accounting reconciliations",
+  "Upload TMG Holding source-grounded accounting run",
   "Validate source-grounded Fawry 2025 consolidated statements",
   "Test Fawry source-grounded financial sample",
   "Build Fawry 2025 financial metrics",
   "Audit Fawry 2025 accounting reconciliations",
+  "Upload Fawry source-grounded accounting run",
   "Validate source-grounded Bonyan FY2025 audited statements",
   "Test Bonyan source-grounded financial sample",
   "Build Bonyan FY2025 financial metrics",
-  "Audit Bonyan FY2025 accounting reconciliations"
+  "Audit Bonyan FY2025 accounting reconciliations",
+  "Upload Bonyan source-grounded accounting run",
+  "Build audited earnings-quality review",
+  "Upload audited earnings-quality review"
+]);
+const dualGate = new Set([
+  "Build unified full-universe research bundle",
+  "Build EGX Control Center health report",
+  "Upload EGX Control Center health report"
 ]);
 const gatedSteps = lines.slice(checkout, report);
 let technicalCount = 0;
 for (let i = 0; i < gatedSteps.length; i += 1) {
   if (!gatedSteps[i].startsWith("      - name:")) continue;
   const name = gatedSteps[i].slice("      - name: ".length);
-  const next = gatedSteps.slice(i + 1).find(line => line.startsWith("        if:") || line.startsWith("        run:") || line.startsWith("        uses:"));
+  let end = i + 1;
+  while (end < gatedSteps.length && !gatedSteps[end].startsWith("      - name:")) end += 1;
+  const body = gatedSteps.slice(i, end).join("\n");
+  const condition = body.split("\n").find(line => line.startsWith("        if:"));
   if (fundamentalSynthetic.has(name)) {
-    assert.notEqual(next, "        if: steps.source_rights.outputs.approved == 'true'", name + " must not depend on price-source rights");
-    assert.notEqual(next, "        if: steps.fundamental_rights.outputs.approved == 'true'", name + " must run with synthetic fixtures");
+    assert.equal(condition, undefined, name + " must run with synthetic fixtures independently of both rights gates");
   } else if (fundamentalActual.has(name)) {
-    assert.equal(next, "        if: steps.fundamental_rights.outputs.approved == 'true'", name + " must use issuer-document rights only");
+    assert.equal(condition, "        if: steps.fundamental_rights.outputs.approved == 'true'", name + " must use issuer-document rights only");
+  } else if (dualGate.has(name)) {
+    assert.match(condition ?? "", /source_rights\.outputs\.approved == 'true'/, name + " must require price rights");
+    assert.match(condition ?? "", /fundamental_rights\.outputs\.approved == 'true'/, name + " must require fundamental rights");
   } else {
-    assert.equal(next, "        if: steps.source_rights.outputs.approved == 'true'", "technical/history step must remain price-rights gated: " + name);
+    assert.equal(condition, "        if: steps.source_rights.outputs.approved == 'true'", "technical/history step must remain price-rights gated: " + name);
     technicalCount += 1;
   }
 }
 assert.ok(technicalCount > 0, "technical historical-data steps must remain gated");
-assert.equal(
-  lines[report + 1],
-  "        if: steps.source_rights.outputs.approved != 'true'",
-  "withheld status report must run when price-source rights are not approved"
-);
+assert.equal(lines[report + 1], "        if: steps.source_rights.outputs.approved != 'true'", "withheld status report must run when price-source rights are not approved");
 console.log(JSON.stringify({ status: "pass", technicalHistoricalSteps: technicalCount, independentFundamentalSyntheticTests: fundamentalSynthetic.size }));
