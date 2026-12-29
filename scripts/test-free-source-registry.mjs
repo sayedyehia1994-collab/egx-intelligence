@@ -16,6 +16,9 @@ for(const source of registry.sources){
 }
 for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
+assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"));
+assert.equal(egid.free_access,"not_claimed; commercial and delayed-feed terms must be requested from EGID");
+assert.equal(egid.url,"https://egidegypt.com/market-data.html");
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));
 assert.ok(registry.invariants.includes("public_view_does_not_imply_storage_or_redistribution_rights"));
