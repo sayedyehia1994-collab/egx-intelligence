@@ -38,6 +38,9 @@ const unregisteredEgxSubdomain = classifyIssuerEvents({events:[{...base,id:"E10"
 assert.equal(unregisteredEgxSubdomain.counts.byte_verification_record_present,0);
 const emptyBytesRecord = classifyIssuerEvents({events:[{...base,id:"E11",sourceVerification:{sourceId:"egx_official",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:0}}]});
 assert.equal(emptyBytesRecord.counts.byte_verification_record_present,0);
+const missingExpectedUrl = classifyIssuerEvents({events:[{...base,id:"E12",primaryEvidenceUrl:null,sourceVerification:{sourceId:"egx_official",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}}]});
+assert.equal(missingExpectedUrl.counts.byte_verification_record_present,0);
+
 assert.deepEqual(parseClassifierArguments(["alternate.json"]),{input:"alternate.json",output:null});
 assert.deepEqual(parseClassifierArguments(["alternate.json","--out","/tmp/report.json"]),{input:"alternate.json",output:"/tmp/report.json"});
 
