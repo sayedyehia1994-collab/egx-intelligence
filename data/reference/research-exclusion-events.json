@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "manual_research_quarantine_not_official_corporate_action_adjustment",
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-27",
   "events": [
     {
       "id": "SUCE-special-acceptance-regime-2026",
@@ -21,9 +21,9 @@
       "to": "2026-12-14",
       "classification": "confirmed_extreme_market_move_risk_window",
       "confidence": "market_report_cross_checked",
-      "reason": "The 2026-11-30 EGP 180 quote and +645.34% daily move are independently reflected in a same-day Egyptian market bulletin; subsequent prices fell sharply (EGP 71.11 on 2026-12-02 and EGP 40 on 2026-12-14). Treat this as a confirmed extreme-volatility/risk window for robustness testing, not as a proven bad print. No official corporate-action explanation was confirmed in this review.",
+      "reason": "The 2026-11-30 EGP 180 OTC quote and +645.34% move are independently reflected in a same-day Egyptian market bulletin; subsequent OTC quotes fell sharply (EGP 71.11 on 2026-12-02 and EGP 40 on 2026-12-14). WATP had been finally delisted from the EGX listed database effective 2020-12-03, so this is an OTC extreme-volatility/risk window, not an ordinary EGX-listed session or a proven bad print. No official corporate-action explanation was confirmed in this review.",
       "source": "https://www.sigma-cap.com/main/x_homepage_ar",
-      "note": "Same-day market page lists WATP at EGP 180, +645.34%, turnover EGP 0.92M; other market sources also report the EGP 180 level. Exclusion is sensitivity-only and does not erase or correct the raw observation."
+      "note": "Sensitivity-only OTC risk window; preserve the raw OTC observations, but do not include them in ordinary EGX-listed model universes. The independent final-delisting record controls listed-universe eligibility from 2020-12-03 onward."
     },
     {
       "id": "NCGC-reported-final-delisting-2021",
@@ -606,6 +606,67 @@
       "source": "https://beta.egx.com.eg/ar/news/299299",
       "primarySourceVerified": true,
       "reason": "Research-only -20/+20 exchange-session window around the official EGX cash-dividend announcement; the post-event side is truncated at the 2026-12-27 archive cutoff (12 post-event sessions available). The 22 December ex-dividend/price-limit session is separately quarantined until total-return price basis is reconciled; no price adjustment is applied."
+    },
+    {
+      "id": "PACH-reported-final-delisting-2023",
+      "ticker": "PACH",
+      "from": "2023-11-19",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_of_exchange_notice",
+      "reason": "A reproduced EGX Listing Committee notice states final delisting and removal of PACH from the EGX database at the end of the 2023-11-16 session, with subsequent dealing transferred to the OTC ownership-transfer system from 2023-11-19. The supplied chart archive nevertheless contains 236 later bars through 2026-12-27, including a 178.87% close-to-close move on 2025-07-07. These later observations must not be treated as ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "primarySourceVerified": false,
+      "note": "Preserve raw OTC observations, but hard-exclude bars from the first OTC/OPR session onward from EGX-listed model universes. Retrieve the original EGX notice and vendor instrument-status history before formal production certification.",
+      "secondarySource": "https://english.mubasher.info/news/eg/now/announcements/1564653/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market",
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "EGX October 2026 Monthly Report Annex (9) lists Paint & Chemicals Industries (Pachin) under OTC Orders. The exact 2023-11-19 transition date is from a Mubasher reproduction of the EGX Listing Committee notice; the original 2023 notice has not yet been independently retrieved."
+    },
+    {
+      "id": "SUCE-reported-final-delisting-2021",
+      "ticker": "SUCE",
+      "from": "2021-02-08",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Suez Cement on 2021-02-07, with subsequent dealing moved to the OTC/special-transactions market. The EGX October 2026 Monthly Report still lists Suez Cement under Annex (9) OTC Orders. The chart archive contains 486 later bars from 2021-08-04 through 2026-12-27, including a 194.63% close-to-close move on 2021-08-09. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.arabfinance.com/en/News/newdetailsH/533412",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Arab Finance reproduces the 2021-02-07 final-delisting decision; the original 2021 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
+    },
+    {
+      "id": "TORA-reported-final-delisting-2021",
+      "ticker": "TORA",
+      "from": "2021-02-08",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Torah Portland Cement on 2021-02-07 and removed it from the EGX listed database from 2021-02-08, with subsequent trading routed through the OTC/unlisted-securities order-acceptance system. The EGX October 2026 Monthly Report still lists Torah Cement under Annex (9) OTC Orders. The chart archive contains 573 later bars from 2021-02-10 through 2026-12-27. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.mubasher.info/news/eg/now/announcements/1298122/%D9%85%D9%88%D8%B6%D9%88%D8%B9-%D8%A7%D9%84%D8%A7%D8%B9%D9%84%D8%A7%D9%86-%D8%B4%D8%B7%D8%A8-%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%89%D8%A7%D8%B3%D9%85-%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9-%D8%A7%D8%B3%D9%85%D9%86%D8%AA-%D8%A8%D9%88%D8%B1%D8%AA%D9%84%D8%A7%D9%86%D8%AF-%D8%B7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9%D9%82%D8%B1%D8%B1%D8%AA-%D9%84%D8%AC%D9%86%D8%A9-%D9%82%D9%8A%D8%AF-%D8%A7%D9%84%D8%A7%D9%88%D8%B1%D8%A7%D9%82-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%A8%D8%AC%D9%84%D8%B3%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D9%85%D9%86%D8%B9%D9%82%D8%AF%D8%A9-%D8%A8%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE-07-02-2021-%D8%A7%D9%84%D9%85%D9%88",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Mubasher reproduces the EGX Listing Committee decision specifying deletion from the listed database from 2021-02-08; the original 2021 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
+    },
+    {
+      "id": "WATP-reported-final-delisting-2020",
+      "ticker": "WATP",
+      "from": "2020-12-03",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Modern Waterproofing (Bitumode) and removal from the EGX database at the end of the 2020-12-02 session; subsequent trading moved to unlisted-securities/OTC mechanisms from 2020-12-03. EGX notices later allowed order-acceptance trading through 2024-08-17, and the EGX October 2026 Monthly Report lists WATP under Annex (9) OTC Orders. The chart archive contains 215 later bars from 2022-06-13 through 2026-12-27. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.mubasher.info/markets/EGX/stocks/WATP/announcements",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Mubasher reproduces EGX announcements confirming final delisting from 2020-12-03 and subsequent unlisted-security trading arrangements; the original 2020 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
     }
   ]
 }
