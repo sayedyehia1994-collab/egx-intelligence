@@ -77,6 +77,32 @@ assert.equal(completedAudit.biasAssessment.pbo, null);
 assert.equal(completedAudit.biasAssessment.dsr, null);
 assert.ok(completedAudit.biasAssessment.reasons.some(x => x.includes("common-sample trial-return matrix")));
 
+const accessed = appendRegistryEvent(completed, "holdout_accessed", {
+  familyId: registration.familyId,
+  artifactSha256: "f".repeat(64),
+  reason: "Final untouched holdout evaluation after all family trials completed."
+}, "2028-01-01T00:00:00.000Z");
+assert.equal(auditExperimentRegistry(accessed).integrity.valid, true);
+assert.equal(auditExperimentRegistry(accessed).trialCounts.holdoutAccessEvents, 1);
+assert.throws(
+  () => appendRegistryEvent(accessed, "holdout_accessed", {
+    familyId: registration.familyId, artifactSha256: "f".repeat(64), reason: "duplicate reveal"
+  }, "2028-01-02T00:00:00.000Z"),
+  /already consumed/
+);
+assert.throws(
+  () => appendRegistryEvent(accessed, "trial_registered", {
+    ...registration, trialId: "EGX-MOMENTUM-005"
+  }, "2028-01-03T00:00:00.000Z"),
+  /reuse a consumed holdout/
+);
+assert.throws(
+  () => appendRegistryEvent(registered, "holdout_accessed", {
+    familyId: registration.familyId, artifactSha256: "f".repeat(64), reason: "too early"
+  }, "2027-06-01T00:00:00.000Z"),
+  /all trials in family/
+);
+
 const tampered = structuredClone(completed);
 tampered.events[0].payload.hypothesis = "silently edited after registration";
 assert.equal(auditExperimentRegistry(tampered).integrity.valid, false);
