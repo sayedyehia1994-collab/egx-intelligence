@@ -9,6 +9,9 @@ assert.deepEqual(rows.map(r => r.id), Array.from({length:75}, (_,i) => i+1), "ca
 for (const name of ["Canonical Identity & Data Admission Gate", "Critical blockers — ordered by dependency", "Next implementation tranche", "Safety boundary"]) {
   assert.ok(audit.includes(name), `missing required audit section: ${name}`);
 }
+for (const evidence of ["PR #109 — executable admission policy", "PR #110 — bitemporal identity validator", "as-known-at-decision identity resolution", "no complete official effective-dated ledger is populated"]) {
+  assert.ok(audit.toLowerCase().includes(evidence.toLowerCase()), `missing updated implementation evidence: ${evidence}`);
+}
 for (const guard of ["long-only", "unlevered", "No short-selling recommendation", "No automatic order execution"]) {
   assert.ok(audit.toLowerCase().includes(guard.toLowerCase()), `missing safety boundary: ${guard}`);
 }
