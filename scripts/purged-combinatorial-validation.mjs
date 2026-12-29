@@ -93,8 +93,9 @@ export function buildPurgedCombinatorialSplits(samples, {
   if (!Number.isInteger(maxSplits) || maxSplits < 1) throw new Error("maxSplits must be a positive integer");
   const rows = normalizeSamples(samples);
   const groups = makeGroups(rows,nGroups);
+  const plannedSplitCount = chooseCount(nGroups,nTestGroups,maxSplits);
+  if (plannedSplitCount > maxSplits) throw new Error(`planned split count exceeds maxSplits ${maxSplits}`);
   const testCombinations = combinations(groups,nTestGroups);
-  if (testCombinations.length > maxSplits) throw new Error(`split count ${testCombinations.length} exceeds maxSplits ${maxSplits}`);
   const sampleById = new Map(rows.map(x=>[x.sampleId,x]));
   const splits = testCombinations.map((selected,ordinal) => {
     const testGroupIds = selected.map(x=>x.groupId);
