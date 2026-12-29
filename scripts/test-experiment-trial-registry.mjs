@@ -73,6 +73,25 @@ assert.equal(auditRegistryAppendOnly(registered, alteredHistory).valid, false);
 const alteredPolicy = structuredClone(registered);
 alteredPolicy.policy.activationDate = "2026-12-30";
 assert.equal(auditRegistryAppendOnly(registered, alteredPolicy).valid, false);
+const invalidatedHoldout = appendRegistryEvent(appendOnlyNext, "holdout_accessed", {
+  familyId: registration.familyId,
+  artifactSha256: "f".repeat(64),
+  reason: "Holdout disclosed after invalidating the trial."
+}, "2028-01-01T00:00:00.000Z");
+assert.equal(auditExperimentRegistry(invalidatedHoldout).integrity.valid, true);
+assert.throws(
+  () => appendRegistryEvent(invalidatedHoldout, "result_attached", {
+    trialId: registration.trialId,
+    startedAt: "2026-12-29T10:05:00.000Z",
+    completedAt: "2026-12-29T10:10:00.000Z",
+    protocolHash: registration.protocolHash,
+    artifactSha256: "d".repeat(64),
+    resultStatus: "complete",
+    summary: { netReturnPct: 1 }
+  }, "2028-01-02T00:00:00.000Z"),
+  /invalidated trial cannot receive a result/
+);
+
 assert.throws(
   () => appendRegistryEvent(appendOnlyNext, "result_attached", {
     trialId: registration.trialId,
