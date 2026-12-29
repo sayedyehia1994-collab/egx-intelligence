@@ -26,12 +26,13 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 - Audit warnings are reported separately from contract failures; historical date differences are not silently rewritten.
 
 ## Next implementation priorities
-1. Reconcile the conservative source ticker master against authoritative EGX/provider identifiers.
-2. Define normalized instrument, session, quote and fundamental record contracts.
-3. Add source adapters that preserve raw payloads and provenance.
-4. Add explicit freshness gates before data can enter any screener or signal.
-5. Recompute financial and technical outputs only after source and formula verification.
+1. Reconcile the conservative source ticker master against publicly available authoritative EGX/issuer identifiers; do not purchase provider data.
+2. Define normalized instrument, session, quote, corporate-action and fundamental record contracts.
+3. Add permitted free-source adapters that preserve immutable raw payloads and complete provenance.
+4. Add explicit freshness, coverage, rights and data-quality gates before any field enters a screener or signal.
+5. Recompute financial and technical outputs only after source, period, unit and formula verification.
 6. Build independent datasets and walk-forward models for fast (1–5 sessions), short (1–4 weeks), medium (1–3 months), extended (3–6 months) and long (over 6 months) horizons; expose forecasts only after positive expected gross price return and calibration gates pass. Report transaction costs and net expectancy separately.
+7. Implement the capability tracks in `docs/PRODUCT_CAPABILITY_BLUEPRINT.md` in dependency order, prioritizing data integrity and testability over UI breadth.
 
 ## Stage 8 — Daily EGX news desk and original video-news studio
 
@@ -59,6 +60,14 @@ This is an approved product-design requirement, not an implemented feature yet.
 - Unverified or conflicting claims are flagged or withheld, not silently promoted as facts.
 - Video playback, original-production labeling, source attribution and ticker-page linking work end to end.
 - Publication remains blocked when media rights/access or factual verification requirements are not satisfied.
+
+## Earnings-quality research increment — 2026-12-29
+
+- Added a deterministic, descriptive review generated from the audited financial-metrics index.
+- The report preserves issuer, period, reporting basis, source URLs, quality flags, operating-cash-to-net-profit observations and free-cash-flow availability.
+- Material non-recurring gains, fair-value revaluation gains, non-controlling-interest basis, acquisition/consolidation changes and limited comparability are surfaced as observations, not scores or fraud conclusions.
+- CI tests and publishes `egx-earnings-quality-review`; the Control Center receives the report as a separate fail-closed gate and dependency for earnings-quality capability.
+- Current source index contains four audited issuers for FY2025 only; this is not full-EGX or multi-period coverage. No arbitrary thresholds, rankings or inferred capex are introduced.
 
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
@@ -100,7 +109,7 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added a fail-closed normalized market-batch validator. It requires provenance, retrieval/session dates, currency, adjustment basis, approved display licensing, canonical instrument IDs and chronologically valid OHLCV bars.
 - Stale sessions, malformed OHLCV, duplicate instruments, missing IDs and unapproved licensing block admission. The validator is exercised in CI.
 - Existing imported snapshots remain unchanged and research-only. No live vendor feed is claimed as connected.
-- Next acceptance gate: obtain written EGID/ICE product and redistribution terms, request sample data, compare symbol coverage and corporate-action treatment, then implement the licensed adapter.
+- Next acceptance gate under the no-subscription policy: validate publicly available free sources and their permitted uses, document coverage and limitations, then implement only the compliant adapters. Paid EGID/ICE feeds remain out of scope unless the user explicitly changes the policy.
 
 ## Full-history candidate research correction — 2026-12-26
 - The initial strategy candidate run used `ohlc.json`, capped at 250 bars per ticker. Its aggregate date range overstated the per-ticker history; annual trade results were only 2026. That run is superseded for strategy evaluation.
@@ -124,3 +133,79 @@ A feature is not done merely because it appears on screen. It must have a docume
 - Added `data/reference/research-exclusion-events.json` with the ticker/date windows, classifications, evidence URLs, and uncertainty notes.
 - Portfolio simulation now emits an additional `excludeFlaggedEventWindows` sensitivity variant. It excludes a simulated trade if any bar in its entry-to-exit path overlaps a flagged event window. Original raw data is preserved and the baseline result is not overwritten.
 - This is a research quarantine, not an official adjusted-price series. It does not certify corporate actions or justify production trading.
+
+
+## Expanded advanced-platform scope — 2026-12-29
+
+The detailed capability blueprint is maintained in `docs/PRODUCT_CAPABILITY_BLUEPRINT.md`. These capabilities are approved product scope, not claims that every module is already implemented.
+
+### Additional delivery tracks
+
+| Track | Scope | Initial status | Acceptance gate |
+|---|---|---|---|
+| 9 | Financial statement intelligence and issuer fundamentals | IN PROGRESS (partial foundation only) | Period-aware statements, reconciled units/currency, ratios with source lineage, quality flags and peer comparisons |
+| 10 | Advanced technical and market-behaviour research | NOT STARTED (beyond existing research components) | Reproducible indicators, levels, volume/liquidity, relative strength, regime-aware patterns and false-breakout tests |
+| 11 | Calibrated multi-horizon forecasting | NOT STARTED | Point-in-time features, independent chronological holdouts, calibrated probabilities, uncertainty intervals and positive-expectancy evidence |
+| 12 | Portfolio construction and risk intelligence | NOT STARTED | Long-only sizing, concentration/correlation, drawdown, stress scenarios and independently tested exits |
+| 13 | Disclosure/news intelligence and claim verification | IN PROGRESS (news desk foundation only) | Source-linked claims, issuer/ticker mapping, event classification, conflict handling and auditable impact studies |
+| 14 | Opportunity radar and market/sector regime monitor | NOT STARTED | Explainable ranking, breadth, liquidity, sector leadership and explicit unavailable/blocked states |
+| 15 | Macro, ownership and governance context | NOT STARTED | Public-source calendar and issuer ownership/board records with effective dates and provenance |
+| 16 | Research survivorship and historical integrity | IN PROGRESS (partial safeguards exist) | Delisted/suspended universe, point-in-time membership, inactive regimes and survivorship/leakage tests |
+| 17 | Platform reliability, security and observability | NOT STARTED | Reproducible scheduled jobs, monitoring, backups/restore drills, secrets hygiene, rollback and alert tests |
+| 18 | Research UX, explanations and reporting | IN PROGRESS (initial UI only) | Source-aware company pages, screener, watchlists, comparison, reports and transparent model explanations |
+
+### Free-data and no-subscription policy
+
+- No paid subscriptions, paid APIs, market-data feeds, commercial data packages, paid trials, or payment methods may be initiated for this project.
+- Use only publicly accessible sources whose terms permit the specific collection, processing, storage and display use. Public accessibility alone is not permission for automated extraction or redistribution.
+- Official EGX disclosures, issuer-hosted filings and public government/statistical releases are preferred where available and permitted.
+- Record source URL, publisher, publication/retrieval timestamps, session/effective date, document checksum, rights/terms assessment and confidence.
+- If a complete daily price series is not lawfully available for free, report the exact coverage gap. Do not scrape around access controls, infer missing prices, substitute unsourced media values, or mark the market refresh complete.
+- Keep the ingestion interfaces provider-neutral so a future lawful source can be added only if the user explicitly changes the no-paid-data rule. Do not solicit or purchase it now.
+
+### Cross-cutting requirements
+
+1. **Delisted, suspended and inactive securities:** preserve historical membership and lifecycle states to reduce survivorship bias; do not treat inactive-market regimes as ordinary trading.
+2. **Investor-flow context:** use investor-category activity only when a public, permitted, sufficiently granular source exists; label it as market context, not proof of accumulation/distribution.
+3. **Macro calendar:** maintain public-source policy-rate, inflation, FX and other macro events with release timestamps, revisions and sector-exposure mapping.
+4. **Ownership and governance:** track publicly disclosed major ownership, board/management changes and corporate governance events with effective dates and original filings.
+5. **Decision explainability:** every score, forecast, alert or research signal must expose its evidence, data freshness, assumptions, counter-evidence, invalidation conditions and model version.
+
+### Global release gates
+
+- No output may imply a BUY/SELL recommendation or execution readiness solely from a technical score, news sentiment, or model probability.
+- No production forecast until point-in-time data, corporate-action treatment, calibration, chronological holdout and robustness gates pass.
+- Long-only research only; no short selling, leverage, broker execution or autonomous order placement.
+- Missing, stale, conflicting, unlicensed or unverified data must fail closed for dependent calculations while remaining visible in coverage/audit views.
+- Synthetic data may test code contracts only and must never be presented as EGX performance evidence.
+- Every feature needs an input/output contract, provenance, timestamp semantics, missing-data behavior, regression tests, and a visible limitation statement.
+- These tracks are additive and must not silently change existing engine contracts or mutate immutable raw snapshots.
+
+
+### Additional advanced intelligence tracks (2026-12-29)
+
+The blueprint now also includes:
+- Liquidity and tradability intelligence; market microstructure and auction regimes.
+- Total-return accounting with verified corporate actions.
+- Earnings quality, accounting red flags and valuation ranges.
+- Event studies with confounder/multiple-testing controls.
+- Evidence-backed cross-company/sector transmission maps.
+- Anomaly and data-integrity surveillance.
+- Scenario simulation and stress laboratory.
+- Immutable research decision ledger and model drift/health monitoring.
+- Personal research workspace and the supervisory EGX Intelligence Control Center.
+
+These are approved scope only, not implemented features. Follow the dependency order in the blueprint and do not duplicate existing engines. The control center must suppress downstream outputs when source quality, liquidity, corporate-action completeness, model health or risk gates fail.
+
+
+## EGX Intelligence Control Center — first implementation slice
+
+- Added `scripts/build-control-center.mjs` as a deterministic, read-only supervisory aggregator over the central research bundle, corporate-action audit, full-universe market-data quality report, price-discontinuity ledger, financial-metrics index and news-feed contract.
+- Added contract tests proving missing evidence remains `unknown`, unresolved corporate actions and price discontinuities remain blocked/review-required, an unconnected news feed is unavailable (not interpreted as no news), and forecast/portfolio outputs cannot self-authorize production.
+- CI now emits a run-stamped Control Center JSON artifact alongside the central research bundle.
+- This is an initial machine-readable control plane, not a live UI, scheduler monitor or complete dependency graph. It does not claim source freshness from report generation time. Source-level freshness, per-instrument dependency propagation, model drift, valuation, liquidity and personal workspace gates remain future work.
+
+
+### Control Center dependency propagation update
+
+The initial health report now exposes an explicit capability dependency graph for price history, total return, technical research, earnings quality, valuation, event studies, forecasting, portfolio risk, news publication, macro/ownership, research decisions and the personal workspace. Missing source-rights, source-freshness, liquidity, microstructure, model-health, valuation and governance evidence is reported as `unknown`; the personal workspace is `not_started`. Downstream capability status is derived from its upstream gates and cannot silently turn an unknown or blocked dependency green.

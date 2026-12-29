@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check EGX Control Center
+        run: node --check scripts/build-control-center.mjs
+      - name: Test EGX Control Center fail-closed gates
+        run: node scripts/test-control-center.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
@@ -407,6 +411,19 @@ jobs:
           if-no-files-found: error
 
 
+      - name: Check earnings-quality review engine
+        run: node --check scripts/build-earnings-quality-review.mjs
+      - name: Test descriptive earnings-quality observations
+        run: node scripts/test-earnings-quality-review.mjs
+      - name: Build audited earnings-quality review
+        run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out /tmp/egx-earnings-quality-review.json
+      - name: Upload audited earnings-quality review
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-earnings-quality-review
+          path: /tmp/egx-earnings-quality-review.json
+          if-no-files-found: error
+
       - name: Check central research orchestrator
         run: node --check scripts/central-research-orchestrator.mjs
       - name: Test central research orchestrator completeness and safety gates
@@ -430,11 +447,26 @@ jobs:
           --tickerBehavior /tmp/egx-per-ticker-behavior.json
           --marketDataQuality /tmp/market-data-quality.json
           --out /tmp/egx-central-research-bundle.json
-      - name: Upload unified research bundle
+      - name: Build EGX Control Center health report
+        run: >-
+          node scripts/build-control-center.mjs
+          --bundle /tmp/egx-central-research-bundle.json
+          --corporate-actions /tmp/egx-corporate-actions-audit.json
+          --market-data-quality /tmp/market-data-quality.json
+          --price-discontinuity /tmp/price-discontinuity-audit.json
+          --financial-metrics data/financial-statements/derived/financial-metrics-index.json
+          --earnings-quality /tmp/egx-earnings-quality-review.json
+          --news-feed data/news-feed.json
+          --run-id "$GITHUB_RUN_ID"
+          --attempt "$GITHUB_RUN_ATTEMPT"
+          --commit "$GITHUB_SHA"
+          --ref "$GITHUB_REF"
+          --out /tmp/egx-control-center.json
+      - name: Upload EGX Control Center health report
         uses: actions/upload-artifact@v4
         with:
-          name: egx-central-research-bundle
-          path: /tmp/egx-central-research-bundle.json
+          name: egx-control-center-health
+          path: /tmp/egx-control-center.json
           if-no-files-found: error
 
   safety_controls:
