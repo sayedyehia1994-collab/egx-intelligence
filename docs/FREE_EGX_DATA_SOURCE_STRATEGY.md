@@ -128,3 +128,9 @@ The EGX MCP provider describes a free delayed-data service with stock quotes, in
 ## 11. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
+
+
+## 11. borsa open-source EGX wrapper assessment (2026-12-29)
+
+The MIT-licensed `7ashraf/borsa` project is a self-hosted quote aggregator, not a historical OHLCV provider. Its documented endpoints are quote/catalog oriented; Alpha Vantage uses `GLOBAL_QUOTE`, Finnhub uses `/quote` (without volume), and the optional unofficial Yahoo/yfinance adapter downloads only one month for quote computation and is disabled by default. The MIT license covers the wrapper code, not underlying market data. No project API keys were supplied and no live provider requests were made. It is not suitable for the historical technical engine. Full review: `docs/BORSA_OPEN_SOURCE_EGX_WRAPPER_REVIEW_2026-12-29.md`.
+
