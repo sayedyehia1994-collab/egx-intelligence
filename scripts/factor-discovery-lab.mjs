@@ -9,7 +9,7 @@ const rsi=(b,i,n=14)=>{ if(i<n)return null; let up=0,dn=0; for(let k=i-n+1;k<=i;
 const finite=Number.isFinite;
 const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 export function applyHardListingStatusToBars(ticker,bars,exclusions={}){
- const events=(exclusions?.events||[]).filter(event=>event?.ticker===ticker&&HARD_REGIME_CLASSIFICATIONS.has(event.classification)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(event.from||""));
+ const events=(exclusions?.events||[]).filter(event=>event?.ticker===ticker&&HARD_REGIME_CLASSIFICATIONS.has(event.classification)&&/^\d{4}-\d{2}-\d{2}$/.test(event.from||""));
  const cutoff=events.reduce((earliest,event)=>!earliest||event.from<earliest.from?event:earliest,null);
  const retained=cutoff?bars.filter(bar=>bar.date<cutoff.from):bars;
  return {bars:retained,events,excludedBars:bars.length-retained.length,
