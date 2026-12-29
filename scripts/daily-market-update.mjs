@@ -9,7 +9,6 @@ import { dirname } from "node:path";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
 import { validateRegistry, decide } from "./source-permission-gate.mjs";
 
-const ROOT = new URL("../", import.meta.url);
 const PERMISSIONS_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
 const CALENDAR_PATH = new URL("../data/reference/market-calendar-overrides.json", import.meta.url);
 const STATUS_PATH = new URL("../data/reference/update-status.json", import.meta.url);
@@ -70,7 +69,7 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
   await mkdir(ledgerDir, { recursive: true });
   const existing = await readFile(ledgerPath, "utf8").catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
   const parsed = existing.split("\n").filter(Boolean).map(line => JSON.parse(line));
-  const already = parsed.some(item => item.asOf === report.asOf && item.recordedAt === report.recordedAt);
+  const already = report.sources.every(source => parsed.some(item => item.runId === source.runId));
   if (!already) {
     const rows = report.sources.map(source => JSON.stringify(source)).join("\n") + "\n";
     await appendFile(ledgerPath, rows, "utf8");
