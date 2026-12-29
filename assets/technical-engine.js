@@ -103,6 +103,66 @@
     return out;
   }
 
+  // Chaikin Money Flow: rolling money-flow volume divided by rolling volume.
+  // A zero-range bar contributes a zero multiplier; missing volume invalidates only windows containing it.
+  function cmf(bars,period=20){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("CMF period must be a positive integer");
+    const out=Array(bars.length).fill(null);
+    for(let i=period-1;i<bars.length;i++){
+      let flow=0,totalVolume=0,valid=true;
+      for(let j=i-period+1;j<=i;j++){
+        const bar=bars[j],high=number(bar.high),low=number(bar.low),close=number(bar.close),volume=number(bar.volume);
+        if(high===null||low===null||close===null||volume===null){valid=false;break;}
+        const multiplier=high===low?0:((close-low)-(high-close))/(high-low);
+        flow+=multiplier*volume;totalVolume+=volume;
+      }
+      if(valid&&totalVolume>0)out[i]=flow/totalVolume;
+    }
+    return out;
+  }
+
+  // Money Flow Index uses period price changes and their associated typical-price volume.
+  function mfi(bars,period=14){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("MFI period must be a positive integer");
+    const typical=bars.map(bar=>(Number(bar.high)+Number(bar.low)+Number(bar.close))/3),out=Array(bars.length).fill(null);
+    for(let i=period;i<bars.length;i++){
+      let positive=0,negative=0,totalVolume=0,valid=true;
+      for(let j=i-period+1;j<=i;j++){
+        const volume=number(bars[j].volume);
+        if(volume===null||!Number.isFinite(typical[j])||!Number.isFinite(typical[j-1])){valid=false;break;}
+        const flow=typical[j]*volume;totalVolume+=volume;
+        if(typical[j]>typical[j-1])positive+=flow;else if(typical[j]<typical[j-1])negative+=flow;
+      }
+      if(!valid||totalVolume===0)continue;
+      out[i]=positive===0&&negative===0?50:negative===0?100:positive===0?0:100-(100/(1+positive/negative));
+    }
+    return out;
+  }
+
+  // OBV starts at zero; a missing volume observation breaks the cumulative series thereafter.
+  function obv(bars){
+    const out=Array(bars.length).fill(null);if(!bars.length)return out;
+    let current=0,broken=false;
+    for(let i=0;i<bars.length;i++){
+      const volume=number(bars[i].volume);
+      if(volume===null){broken=true;continue;}
+      if(broken)continue;
+      if(i>0){const close=number(bars[i].close),previous=number(bars[i-1].close);
+        if(close===null||previous===null){broken=true;continue;}
+        if(close>previous)current+=volume;else if(close<previous)current-=volume;
+      }
+      out[i]=current;
+    }
+    return out;
+  }
+
+  function obvChange(bars,period=20){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("OBV change period must be a positive integer");
+    const values=obv(bars),out=Array(bars.length).fill(null);
+    for(let i=period;i<bars.length;i++)if(values[i]!==null&&values[i-period]!==null)out[i]=values[i]-values[i-period];
+    return out;
+  }
+
   // Current volume divided by the mean of the preceding n completed bars.
   // The current bar is intentionally excluded from its own reference average.
   function relativeVolume(bars,period=20){
@@ -153,12 +213,16 @@
     if(!validation.valid){const error=new TypeError("Invalid OHLCV bars; calculation blocked");error.validation=validation;throw error;}
     const smaPeriods=options.smaPeriods||[20,50,200],emaPeriods=options.emaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
     const macdFastPeriod=options.macdFastPeriod??12,macdSlowPeriod=options.macdSlowPeriod??26,macdSignalPeriod=options.macdSignalPeriod??9;
+    const cmfPeriod=options.cmfPeriod??20,mfiPeriod=options.mfiPeriod??14,obvChangePeriod=options.obvChangePeriod??20;
     if(!Array.isArray(smaPeriods)||smaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("smaPeriods must be an array of positive integers");
     if(!Array.isArray(emaPeriods)||emaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("emaPeriods must be an array of positive integers");
+    if(!Number.isInteger(cmfPeriod)||cmfPeriod<1)throw new TypeError("cmfPeriod must be a positive integer");
+    if(!Number.isInteger(mfiPeriod)||mfiPeriod<1)throw new TypeError("mfiPeriod must be a positive integer");
+    if(!Number.isInteger(obvChangePeriod)||obvChangePeriod<1)throw new TypeError("obvChangePeriod must be a positive integer");
     const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)])),emaByPeriod=Object.fromEntries(emaPeriods.map(p=>[String(p),ema(closes,p)]));
-    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod);
-    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
-    return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod),cmfValues=cmf(bars,cmfPeriod),mfiValues=mfi(bars,mfiPeriod),obvValues=obv(bars),obvChangeValues=obvChange(bars,obvChangePeriod);
+    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],cmf:cmfValues[i],mfi:mfiValues[i],obv:obvValues[i],obvChange:obvChangeValues[i],rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
+    return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars; CMF rolling money-flow-volume ratio; MFI typical-price directional money-flow ratio; OBV cumulative signed volume",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,cmfPeriod,mfiPeriod,obvChangePeriod,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
-  root.EGXTechnicalEngine={validateBars,sma,ema,macd,rsi,atr,adx,cci,relativeVolume,calculate};
+  root.EGXTechnicalEngine={validateBars,sma,ema,macd,rsi,atr,adx,cci,relativeVolume,cmf,mfi,obv,obvChange,calculate};
 })(typeof window!=="undefined"?window:globalThis);

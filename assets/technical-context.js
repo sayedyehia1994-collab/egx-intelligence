@@ -17,6 +17,7 @@
     const ema20=value(last.ema?.["20"]),ema50=value(last.ema?.["50"]),ema200=value(last.ema?.["200"]);
     const macdLine=value(last.macdLine),macdSignal=value(last.macdSignal);
     const rsi=value(last.rsi),adx=value(last.adx),plusDI=value(last.plusDI),minusDI=value(last.minusDI),atr=value(last.atr),relativeVolume=value(last.relativeVolume);
+    const cmfValue=value(last.cmf),mfiValue=value(last.mfi),obvDelta=value(last.obvChange);
     const thresholds={adxStrong:options.adxStrong??25,adxWeak:options.adxWeak??20,rsiPositive:options.rsiPositive??55,rsiNegative:options.rsiNegative??45,rsiOverbought:options.rsiOverbought??70,rsiOversold:options.rsiOversold??30,relativeVolumeElevated:options.relativeVolumeElevated??1.5,relativeVolumeSubdued:options.relativeVolumeSubdued??0.75};
     if(!(thresholds.adxStrong>thresholds.adxWeak)||!(thresholds.rsiPositive>thresholds.rsiNegative)||!(thresholds.rsiOverbought>thresholds.rsiPositive)||!(thresholds.rsiOversold<thresholds.rsiNegative)||!(thresholds.relativeVolumeElevated>thresholds.relativeVolumeSubdued))throw new TypeError("context thresholds are inconsistent");
     const trendReady=[close,sma20,sma50,sma200].every(v=>v!==null);
@@ -33,6 +34,9 @@
     const momentum=rsi===null?"unavailable":rsi>=thresholds.rsiPositive?"positive":rsi<=thresholds.rsiNegative?"negative":"neutral";
     const momentumExtreme=rsi===null?"unavailable":rsi>=thresholds.rsiOverbought?"overbought":rsi<=thresholds.rsiOversold?"oversold":"within_range";
     const participation=relativeVolume===null?"unavailable":relativeVolume>=thresholds.relativeVolumeElevated?"elevated":relativeVolume<=thresholds.relativeVolumeSubdued?"subdued":"typical";
+    const moneyFlowPressure=cmfValue===null?"unavailable":cmfValue>0?"positive":cmfValue<0?"negative":"neutral";
+    const moneyFlowIndexState=mfiValue===null?"unavailable":mfiValue>50?"positive":mfiValue<50?"negative":"balanced";
+    const obvDirection=obvDelta===null?"unavailable":obvDelta>0?"rising":obvDelta<0?"falling":"flat";
     const volatilityPct=atr===null||close===null||close<=0?null:100*atr/close,observations=[];
     if((trendAlignment==="bullish_stack"&&directionalPressure==="negative")||(trendAlignment==="bearish_stack"&&directionalPressure==="positive"))observations.push("trend_directional_pressure_conflict");
     if((trendAlignment==="bullish_stack"&&momentum==="negative")||(trendAlignment==="bearish_stack"&&momentum==="positive"))observations.push("trend_momentum_conflict");
@@ -40,7 +44,9 @@
     if(momentumExtreme==="oversold")observations.push("momentum_oversold");
     if(participation==="elevated")observations.push("volume_above_reference");
     if(participation==="subdued")observations.push("volume_below_reference");
-    return {schemaVersion:1,status:"descriptive_context_only",asOf:lastBar.date,context:{trendAlignment,emaTrendAlignment,priceVsSma50,trendStrength,directionalPressure,momentum,momentumExtreme,macdState,macdSignalRelation,participation,atrPct:volatilityPct===null?null:Number(volatilityPct.toFixed(6)),observations},inputs:{close,sma20,sma50,sma200,ema20,ema50,ema200,macdLine,macdSignal,rsi,adx,plusDI,minusDI,atr,relativeVolume,rsi14:rsi,adx14:adx,plusDI14:plusDI,minusDI14:minusDI,atr14:atr,indicatorPeriods:{rsi:calculation.parameters?.rsiPeriod??14,adx:calculation.parameters?.adxPeriod??14,atr:calculation.parameters?.atrPeriod??14,relativeVolume:calculation.parameters?.relativeVolumePeriod??20,emaPeriods:calculation.parameters?.emaPeriods??[20,50,200],macdFast:calculation.parameters?.macdFastPeriod??12,macdSlow:calculation.parameters?.macdSlowPeriod??26,macdSignal:calculation.parameters?.macdSignalPeriod??9}},thresholds,validation,limitations:["No composite score or probability is calculated.","No BUY, SELL, short-selling, leverage or execution instruction is produced.","Interpretation inherits all source, identity, price-basis and corporate-action limitations of the input bars."]};
+    if(moneyFlowPressure==="positive"&&obvDirection==="falling")observations.push("money_flow_obv_conflict");
+    if(moneyFlowPressure==="negative"&&obvDirection==="rising")observations.push("money_flow_obv_conflict");
+    return {schemaVersion:1,status:"descriptive_context_only",asOf:lastBar.date,context:{trendAlignment,emaTrendAlignment,priceVsSma50,trendStrength,directionalPressure,momentum,momentumExtreme,macdState,macdSignalRelation,participation,moneyFlowPressure,moneyFlowIndexState,obvDirection,atrPct:volatilityPct===null?null:Number(volatilityPct.toFixed(6)),observations},inputs:{close,sma20,sma50,sma200,ema20,ema50,ema200,macdLine,macdSignal,cmf:cmfValue,mfi:mfiValue,obvChange:obvDelta,rsi,adx,plusDI,minusDI,atr,relativeVolume,rsi14:rsi,adx14:adx,plusDI14:plusDI,minusDI14:minusDI,atr14:atr,indicatorPeriods:{rsi:calculation.parameters?.rsiPeriod??14,adx:calculation.parameters?.adxPeriod??14,atr:calculation.parameters?.atrPeriod??14,relativeVolume:calculation.parameters?.relativeVolumePeriod??20,emaPeriods:calculation.parameters?.emaPeriods??[20,50,200],macdFast:calculation.parameters?.macdFastPeriod??12,macdSlow:calculation.parameters?.macdSlowPeriod??26,macdSignal:calculation.parameters?.macdSignalPeriod??9,cmf:calculation.parameters?.cmfPeriod??20,mfi:calculation.parameters?.mfiPeriod??14,obvChange:calculation.parameters?.obvChangePeriod??20}},thresholds,validation,limitations:["No composite score or probability is calculated.","No BUY, SELL, short-selling, leverage or execution instruction is produced.","Interpretation inherits all source, identity, price-basis and corporate-action limitations of the input bars."]};
   }
   root.EGXTechnicalContext={evaluate};
 })(typeof window!=="undefined"?window:globalThis);
