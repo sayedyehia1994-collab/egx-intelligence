@@ -64,7 +64,7 @@
    const [leftShoulder,leftNeck,head,rightNeck,rightShoulder]=hs;
    const shoulderSpread=Math.abs(pct(rightShoulder.price,leftShoulder.price)??Infinity);
    const headDepth=pct(Math.min(leftShoulder.price,rightShoulder.price),head.price);
-   const necklineAtEnd=rightNeck.price+(leftNeck.price-rightNeck.price)*((bars.length-1-rightNeck.index)/(rightNeck.index-leftNeck.index));
+   const necklineAtEnd=rightNeck.price+(rightNeck.price-leftNeck.price)*((bars.length-1-rightNeck.index)/(rightNeck.index-leftNeck.index));
    if(shoulderSpread<=tolerance&&headDepth>=minHead&&head.price<leftShoulder.price&&head.price<rightShoulder.price){
     add("inverse_head_and_shoulders",hs,necklineAtEnd,firstBreak(hs,i=>rightNeck.price+(rightNeck.price-leftNeck.price)*((i-rightNeck.index)/(rightNeck.index-leftNeck.index)),"up"),{shoulderSpreadPct:Number(shoulderSpread.toFixed(4)),headBelowShouldersPct:Number(headDepth.toFixed(4)),necklineSlope:"interpolated_between_confirmed_peaks"});
    }
@@ -116,7 +116,7 @@
    if((bull||bear)&&channelHighs.length===2&&channelLows.length===2&&Math.abs(polePct)>=minimumPole){
     const upperChange=pct(channelHighs[1].price,channelHighs[0].price),lowerChange=pct(channelLows[1].price,channelLows[0].price);
     const startWidth=channelHighs[0].price-channelLows[0].price,endWidth=channelHighs[1].price-channelLows[1].price;
-    const retracement=bull?pct(poleEnd.price,channelLows[1].price):pct(channelHighs[1].price,poleEnd.price);
+    const retracedDistance=bull?poleEnd.price-Math.min(...channelLows.map(p=>p.price)):Math.max(...channelHighs.map(p=>p.price))-poleEnd.price;\n    const retracement=Math.max(0,retracedDistance/Math.abs(poleEnd.price-poleStart.price)*100);
     const convergence=startWidth>0?(startWidth-endWidth)/startWidth*100:null;
     const poleDetails={poleChangePct:Number(polePct.toFixed(4)),channelUpperChangePct:Number(upperChange.toFixed(4)),channelLowerChangePct:Number(lowerChange.toFixed(4)),poleRetracementPct:Number(retracement.toFixed(4))};
     if(startWidth>0&&endWidth>0&&retracement>=0&&retracement<=maximumPoleRetracement){
