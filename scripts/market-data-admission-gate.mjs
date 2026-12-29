@@ -69,7 +69,7 @@ export function evaluateMarketDataAdmission({
     const coverage = snapshot.coverageCheck;
     if (!coverage || typeof coverage !== "object" || Array.isArray(coverage)) block("coverage_completeness", "explicit_coverage_check_required");
     else {
-      const requestedCount = Array.isArray(requestedTickers) ? requestedTickers.length : 0;
+      const requestedCount = Array.isArray(requestedTickers) && requestedTickers.length ? requestedTickers.length : (Array.isArray(reconciliationReport?.records) ? reconciliationReport.records.length : 0);
       if (!timestamp(coverage.checkedAt) || timestamp(decisionAt) && Date.parse(coverage.checkedAt) > Date.parse(decisionAt)) block("coverage_check_time", "coverage_check_must_be_point_in_time_safe");
       else pass("coverage_check_time", "coverage check was available by decision timestamp");
       if (coverage.requestedCount !== requestedCount || coverage.returnedCount !== requestedCount || !Array.isArray(coverage.missingTickers) || coverage.missingTickers.length !== 0) block("coverage_completeness", "requested_and_returned_instrument_coverage_must_match_with_no_missing_tickers");
