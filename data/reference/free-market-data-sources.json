@@ -377,8 +377,8 @@
       ],
       "access": "website data basket and optional automated S3 delivery",
       "automation_status": "blocked_paid_service_not_approved",
-      "storage_rights": "contract_specific_not_verified",
-      "display_rights": "contract_specific_not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
       "priority": 4,
       "admission": "excluded_under_free_sources_first_policy; do not subscribe, ingest, or redistribute without explicit future approval and written licence",
       "url": "https://www.egx.news/en/our-data"
@@ -398,8 +398,8 @@
       ],
       "access": "hosted actor execution and dataset output",
       "automation_status": "blocked_paid_service_not_approved",
-      "storage_rights": "contract_specific_not_verified",
-      "display_rights": "contract_specific_not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
       "priority": 4,
       "admission": "excluded_under_free_sources_first_policy; actor output does not establish upstream data rights or continuity",
       "url": "https://apify.com/mansalabs/egx-stock-data"
