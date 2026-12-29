@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-29  
 **Policy:** free sources first; no paid data subscriptions in the initial platform data plan.  
-**Status:** source registry, offline validators and a credential/rights-gated DataCedar adapter scaffold. No API credentials or approved storage/display rights are present; no live provider fetch or production feed is claimed to be connected.
+**Status:** source registry and offline registry-policy test only. No provider adapter, API credentials, approved storage/display rights, live provider fetch, or production feed is implemented or connected.
 
 This policy supersedes the earlier EGID/ICE-first procurement recommendation in this document's history. EGID and ICE are excluded from the initial free-source implementation path because their relevant products are commercial. They may only be reconsidered after an explicit change to the no-paid-sources requirement.
 
