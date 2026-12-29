@@ -10,9 +10,9 @@
   const validation=engine.validateBars(bars);
   if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,patterns:[]};
   const left=options.leftBars??3,right=options.rightBars??3,tolerance=options.levelTolerancePct??1.5;
-  const minDepth=options.minimumDepthPct??2,minHead=options.minimumHeadShoulderPct??1.5,minimumConvergence=options.minimumConvergencePct??10;
+  const minDepth=options.minimumDepthPct??2,minHead=options.minimumHeadShoulderPct??1.5,minimumConvergence=options.minimumConvergencePct??10,minimumPole=minimumPole,maximumPoleRetracement=maximumPoleRetracement,maximumHandleRetracement=maximumHandleRetracement;
   const buffer=options.breakoutBufferPct??0,maxAge=options.maxPatternAgeBars??100;
-  if(!Number.isFinite(tolerance)||tolerance<0||!Number.isFinite(minDepth)||minDepth<0||!Number.isFinite(minHead)||minHead<0||!Number.isFinite(buffer)||buffer<0||!Number.isInteger(maxAge)||maxAge<1||!Number.isFinite(minimumConvergence)||minimumConvergence<0)throw new TypeError("invalid chart-pattern options");
+  if(!Number.isFinite(tolerance)||tolerance<0||!Number.isFinite(minDepth)||minDepth<0||!Number.isFinite(minHead)||minHead<0||!Number.isFinite(buffer)||buffer<0||!Number.isInteger(maxAge)||maxAge<1||!Number.isFinite(minimumConvergence)||minimumConvergence<0||!Number.isFinite(minimumPole)||minimumPole<0||!Number.isFinite(maximumPoleRetracement)||maximumPoleRetracement<0||maximumPoleRetracement>100||!Number.isFinite(maximumHandleRetracement)||maximumHandleRetracement<0||maximumHandleRetracement>100)throw new TypeError("invalid chart-pattern options");
   const swing=zones.analyze(bars,{leftBars:left,rightBars:right,tolerancePct:options.zoneTolerancePct??0.75,maxZones:100});
   if(swing.status!=="descriptive_zones_only")return {status:"blocked",reason:"swing_analysis_blocked",validation,patterns:[]};
   const pivots=swing.pivots.filter(p=>bars.length-1-p.index<=maxAge).sort((a,b)=>a.index-b.index);
