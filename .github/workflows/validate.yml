@@ -455,6 +455,7 @@ jobs:
           --market-data-quality /tmp/market-data-quality.json
           --price-discontinuity /tmp/price-discontinuity-audit.json
           --financial-metrics data/financial-statements/derived/financial-metrics-index.json
+          --earnings-quality /tmp/egx-earnings-quality-review.json
           --news-feed data/news-feed.json
           --run-id "$GITHUB_RUN_ID"
           --attempt "$GITHUB_RUN_ATTEMPT"
