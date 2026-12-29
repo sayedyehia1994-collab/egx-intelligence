@@ -105,3 +105,11 @@ The source workflows now fail closed before Mubasher/TradingView collection. The
 - EGX Intelligence PR #126 — historical research withheld pending source rights.
 - EGX Intelligence PR #127 — require both Mubasher and TradingView rights.
 
+## Validation refresh — PR #130 / 29 December 2026
+
+- The independent `safety_controls` job now evaluates the Mubasher and TradingView rights evidence locally before any legacy-data checkout. Its historical checkout was skipped in run #2450 because the required approvals remain unverified.
+- The main validation job also reports the rights-withheld state in the GitHub Actions step summary. The independent safety job reports the same state separately.
+- Run #2450 completed successfully with no failed steps. Technical-engine unit/prefix tests, prospective trial registry, trial-return matrix readiness, CPCV plan and source-rights contract tests passed.
+- The full-universe technical audit and legacy historical-data steps were skipped by design. Only prospective governance artifacts were produced; this run is not a fresh 264-ticker audit, same-session parity result or strategy validation.
+- PR #131's isolated technical indicator edge-case/no-lookahead suite also passed in run #2449. It changes tests only; no production indicator formula was modified.
+- PR #130 and PR #131 remain Draft and unmerged. Main is unchanged by these follow-ups. No historical processing, paid data access, automated collection or trade authorization was enabled.
