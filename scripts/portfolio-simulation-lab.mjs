@@ -165,22 +165,23 @@ export function excludeResearchQuarantine(signals,events=[]){
  return {kept,quarantined,excludedCount:quarantined.length,eventsApplied:events.length};
 }
 export function filterDocumentsAfterDelisting(index,documents,events=[]){
- const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
- const cutoffByTicker=new Map();
- for(const event of delistingEvents){
-  const current=cutoffByTicker.get(event.ticker);
-  if(!current||event.from<current.from)cutoffByTicker.set(event.ticker,event);
- }
+ const hardEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
+ const eventsByTicker=new Map();
+ for(const event of hardEvents){const rows=eventsByTicker.get(event.ticker)||[];rows.push(event);eventsByTicker.set(event.ticker,rows);}
  const filteredDocuments={...documents},excludedBarsByTicker={};
  let excludedBars=0;
- for(const [ticker,event] of cutoffByTicker){
+ for(const [ticker,tickerEvents] of eventsByTicker){
   const doc=documents[ticker];
   if(!doc||!Array.isArray(doc.i))continue;
   const keepPositions=new Set(),removed=[];
   for(let i=0;i<doc.i.length;i++){
    const date=index?.dates?.[doc.i[i]]||null;
-   if(date&&date<event.from)keepPositions.add(i);
-   else removed.push({index:doc.i[i],date});
+   const matched=tickerEvents.filter(event=>date&&(
+    event.classification==="reported_final_delisting"
+     ?date>=event.from
+     :date>=event.from&&(!event.to||date<=event.to)));
+   if(matched.length)removed.push({position:i,index:doc.i[i],date,eventIds:matched.map(event=>event.id)});
+   else keepPositions.add(i);
   }
   if(!removed.length)continue;
   const filtered={...doc};
@@ -189,11 +190,16 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
   }
   filteredDocuments[ticker]=filtered;
   excludedBars+=removed.length;
-  excludedBarsByTicker[ticker]={eventId:event.id,effectiveDate:event.from,removedBars:removed.length,
-   firstRemovedDate:removed.find(x=>x.date)?.date||null,lastRemovedDate:removed.filter(x=>x.date).at(-1)?.date||null,
-   lastRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null})).filter(x=>keepPositions.has(x.i)).at(-1)?.date||null};
+  const firstRemovedDate=removed.find(x=>x.date)?.date||null;
+  excludedBarsByTicker[ticker]={eventIds:[...new Set(removed.flatMap(x=>x.eventIds))],
+   effectiveDate:firstRemovedDate,removedBars:removed.length,firstRemovedDate,
+   lastRemovedDate:removed.filter(x=>x.date).at(-1)?.date||null,
+   lastRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null}))
+    .filter(x=>keepPositions.has(x.i)&&firstRemovedDate&&x.date<firstRemovedDate).at(-1)?.date||null,
+   latestRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null}))
+    .filter(x=>keepPositions.has(x.i)).at(-1)?.date||null};
  }
- return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
+ return {documents:filteredDocuments,events:hardEvents,excludedBars,excludedBarsByTicker};
 }
 const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 export function applyListingStatusExclusions(variants,events=[]){
