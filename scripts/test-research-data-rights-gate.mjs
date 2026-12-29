@@ -8,33 +8,65 @@ const registry = lines.findIndex(line => line.includes("Check prospective experi
 const checkout = lines.findIndex(line => line.includes("Checkout legacy historical market data"));
 const report = lines.findIndex(line => line.includes("Report historical research withheld by source-rights gate"));
 
-assert.ok(gate >= 0, "source-rights gate must exist");
-assert.ok(registry >= 0 && registry < gate, "prospective governance tests must run before the data gate");
-assert.ok(checkout > gate, "legacy market data checkout must follow the rights gate");
+assert.ok(gate >= 0, "price-source rights gate must exist");
+assert.ok(registry >= 0 && registry < gate, "prospective governance tests must run before the price-data gate");
+assert.ok(checkout > gate, "legacy market data checkout must follow the price-source rights gate");
 assert.ok(report > checkout, "withheld status must be reported after gated research steps");
 assert.match(lines.slice(gate, checkout).join("\n"), /id: source_rights/);
-assert.match(lines.slice(gate, checkout).join("\n"), /approved=true/);
 assert.match(lines.slice(gate, checkout).join("\n"), /TRADINGVIEW_RESEARCH_RIGHTS_APPROVED/);
 assert.match(lines.slice(gate, checkout).join("\n"), /tradingview\.json/);
 assert.match(lines.slice(gate, checkout).join("\n"), /--source tradingview/);
-assert.match(lines.slice(gate, checkout).join("\n"), /approved=false/);
 
+const fundamentalGate = lines.findIndex(line => line.includes("Evaluate issuer-document rights before fundamental processing"));
+assert.ok(fundamentalGate > gate, "issuer-document rights must have a separate gate");
+assert.match(lines.slice(fundamentalGate, checkout).join("\n"), /id: fundamental_rights/);
+assert.match(lines.slice(fundamentalGate, checkout).join("\n"), /fundamental-source-rights\.json/);
+
+const fundamentalSynthetic = new Set([
+  "Test financial statement admission contract",
+  "Test financial metrics comparability and formulas",
+  "Test financial statement normalization and unmapped labels",
+  "Test financial peer comparability gates",
+  "Test financial statement reconciliation diagnostics"
+]);
+const fundamentalActual = new Set([
+  "Validate source-grounded Egytrans 2025 consolidated statements",
+  "Test Egytrans source-grounded financial sample",
+  "Build Egytrans 2025 financial metrics",
+  "Audit Egytrans 2025 accounting reconciliations",
+  "Validate source-grounded TMG Holding 2025 consolidated statements",
+  "Test TMG Holding source-grounded financial sample",
+  "Build TMG Holding 2025 financial metrics",
+  "Audit TMG Holding 2025 accounting reconciliations",
+  "Validate source-grounded Fawry 2025 consolidated statements",
+  "Test Fawry source-grounded financial sample",
+  "Build Fawry 2025 financial metrics",
+  "Audit Fawry 2025 accounting reconciliations",
+  "Validate source-grounded Bonyan FY2025 audited statements",
+  "Test Bonyan source-grounded financial sample",
+  "Build Bonyan FY2025 financial metrics",
+  "Audit Bonyan FY2025 accounting reconciliations"
+]);
 const gatedSteps = lines.slice(checkout, report);
-let count = 0;
+let technicalCount = 0;
 for (let i = 0; i < gatedSteps.length; i += 1) {
-  if (gatedSteps[i].startsWith("      - name:")) {
-    count += 1;
-    assert.equal(
-      gatedSteps[i + 1],
-      "        if: steps.source_rights.outputs.approved == 'true'",
-      "every historical-data step must be rights-gated: " + gatedSteps[i]
-    );
+  if (!gatedSteps[i].startsWith("      - name:")) continue;
+  const name = gatedSteps[i].slice("      - name: ".length);
+  const next = gatedSteps.slice(i + 1).find(line => line.startsWith("        if:") || line.startsWith("        run:") || line.startsWith("        uses:"));
+  if (fundamentalSynthetic.has(name)) {
+    assert.notEqual(next, "        if: steps.source_rights.outputs.approved == 'true'", name + " must not depend on price-source rights");
+    assert.notEqual(next, "        if: steps.fundamental_rights.outputs.approved == 'true'", name + " must run with synthetic fixtures");
+  } else if (fundamentalActual.has(name)) {
+    assert.equal(next, "        if: steps.fundamental_rights.outputs.approved == 'true'", name + " must use issuer-document rights only");
+  } else {
+    assert.equal(next, "        if: steps.source_rights.outputs.approved == 'true'", "technical/history step must remain price-rights gated: " + name);
+    technicalCount += 1;
   }
 }
-assert.ok(count > 0, "historical-data steps must be present and gated");
+assert.ok(technicalCount > 0, "technical historical-data steps must remain gated");
 assert.equal(
   lines[report + 1],
   "        if: steps.source_rights.outputs.approved != 'true'",
-  "withheld status report must run when rights are not approved"
+  "withheld status report must run when price-source rights are not approved"
 );
-console.log(JSON.stringify({ status: "pass", gatedHistoricalSteps: count }));
+console.log(JSON.stringify({ status: "pass", technicalHistoricalSteps: technicalCount, independentFundamentalSyntheticTests: fundamentalSynthetic.size }));
