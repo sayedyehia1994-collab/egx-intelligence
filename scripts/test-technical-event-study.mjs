@@ -48,4 +48,15 @@ const shortExpected=short.events.find(e=>e.eventType==="potential_bullish_rsi_di
 assert.ok(shortExpected,"confirmed events with no forward horizon must remain in the event list");
 assert.equal(shortExpected.outcomes.length,2);
 assert.ok(shortExpected.outcomes.every(o=>o.status==="insufficient_forward_bars"));
+const multiCloses=[10,8,6,8,12,9,5,9,13,10,4,10,14,9,3,9];
+const multiBars=multiCloses.map((close,i)=>({date:new Date(Date.UTC(2026,5,1+i)).toISOString().slice(0,10),open:close,high:close+.4,low:close-.4,close,volume:1000}));
+const multiBase=engine.calculate(multiBars);
+const multiRows=multiBase.rows.map(r=>({...r}));
+const multiLows=context.window.EGXTechnicalZones.analyze(multiBars,{leftBars:1,rightBars:1}).pivots.filter(p=>p.kind==="low");
+assert.ok(multiLows.length>=4);
+multiLows.forEach((p,i)=>{multiRows[p.index].rsi=20+i*10;});
+const multiStudy=study.analyze(multiBars,{rows:multiRows},{horizons:[1],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const retainedDivergences=multiStudy.events.filter(e=>e.eventType==="potential_bullish_rsi_divergence");
+assert.ok(retainedDivergences.length>=3,"Event study must retain every confirmed consecutive divergence pair, not only the latest pair");
+assert.equal(new Set(retainedDivergences.map(e=>e.confirmedDate)).size,retainedDivergences.length,"Each confirmed divergence must retain its own confirmation date");
 console.log("Technical event-study tests passed.");
