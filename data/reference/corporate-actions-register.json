@@ -148,9 +148,11 @@
       "sourcePage": 8,
       "sourceUrl": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
       "adjustmentStatus": "pending_primary_circular_and_ticker_mapping",
-      "notes": "Reproduced EGX Listing Committee decision dated 2026-11-03 states the nominal-value split from EGP 10 to EGP 1 and database inclusion from the start of 2026-11-11. The chart archive has no pre-event market-price series; its MLIC history starts 2026-12-03. No historical price adjustment is approved.",
+      "notes": "Reproduced EGX Listing Committee decision dated 2026-11-03 states the nominal-value split from EGP 10 to EGP 1 and database inclusion from the start of 2026-11-11. The chart archive has no pre-event market-price series; its MLIC history starts 2026-12-03. No historical price adjustment is approved. EGX also published an official post-execution disclosure attachment on 2026-12-07 (NewsID 299186; attachment 348418_1.pdf). This is an event-specific official issuer disclosure reference, not the original split circular; attachment contents have not been independently fetched in this audit.",
       "eventEvidenceUrl": "https://www.mubasher.info/news/eg/now/announcements/4187370/",
-      "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider"
+      "eventEvidenceQuality": "egx_listing_committee_decision_reproduced_by_market_information_provider",
+      "primaryAttachmentUrl": "https://beta.egx.com.eg/api/news-attachments/348418_1.pdf",
+      "primaryEvidenceQuality": "official_egx_post_execution_disclosure_attachment; original_split_circular_not_yet_retrieved"
     },
     {
       "id": "EGX-2026-11-ORASCOMCONSTRUCTION-capital-increase",
@@ -304,7 +306,9 @@
         "referencePriceEgp": 45.61,
         "note": "The EGX-reproduced notice specifies an EGP 45.61 opening reference price for the first resumed session. The legacy archive transition shows a 493.60% close-to-close jump across a 109-session gap; this supports a structural price-basis break, not an adjustment ratio or validated return."
       },
-      "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first."
+      "notes": "The EGX listing notice reproduced by Sigma states that the issued capital increased from EGP 35.1m to EGP 800m through merger, with 382.45m new shares listed from 2025-06-22. A separate Operations Committee notice reproduced by Okaz Invest states trading resumed on 2025-09-10 with a fair opening reference price of EGP 45.61. The archive's prior close is not a valid comparison baseline across the suspension and merger. Do not auto-adjust or admit the transition into validated performance; retrieve the original EGX notice, disclosure report, and vendor raw-versus-adjusted methodology first. Issuer financial statements for the period ended 2025-09-30, carrying the limited-review report dated 2025-11-12, independently state that the merger was registered on 2025-03-23 and document the resulting EGP 800m issued capital / 400m shares. The accessible copy is hosted by Mubasher, not EGX or the issuer domain; it is recorded as an issuer-origin document mirror, not an official EGX event circular. The EGX Operations Committee notice and the EGP 45.61 reference-price source remain separately unretrieved.",
+      "issuerPrimaryEvidenceUrl": "https://static.mubasher.info/File.Mix_Announcement_File/0664963F-EDB4-4C48-93E3-30893523430A.pdf",
+      "issuerPrimaryEvidenceQuality": "issuer_financial_statements_signed_and_limited_reviewed_by_bakertilly_mirrored_by_market_information_provider"
     }
   ]
 }
