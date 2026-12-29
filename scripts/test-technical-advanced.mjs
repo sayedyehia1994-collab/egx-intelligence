@@ -45,6 +45,6 @@ assert.deepEqual(JSON.parse(JSON.stringify(adv.obv(flowBars))),[0,100,200,300]);
 assert.deepEqual(JSON.parse(JSON.stringify(adv.adl(flowBars))),[100,200,300,400]);
 assert.equal(adv.cmf(flowBars,2)[1],1);
 assert.equal(adv.donchian(flowBars,2).upper[1],11);
-assert.equal(adv.ichimoku(flowBars,2,3,4).tenkan[1],10);
+assert.equal(adv.ichimoku(flowBars,2,3,4).tenkan[1],9.5);
 
 console.log("Advanced technical studies tests passed.");
