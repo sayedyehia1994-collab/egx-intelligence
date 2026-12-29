@@ -102,6 +102,11 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
+      - name: Check corporate-action calendar-date validator
+        run: node --check scripts/audit-corporate-action-register.mjs
+      - name: Test corporate-action calendar dates with synthetic fixtures
+        run: node scripts/test-corporate-action-calendar-date-validation.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         env:
