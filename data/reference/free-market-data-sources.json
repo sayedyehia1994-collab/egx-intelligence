@@ -278,7 +278,106 @@
         "integration_status": "documentation_discovered_not_authenticated_not_tested",
         "credential_status": "no_project_credentials_supplied_or_requested",
         "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+      },
+      "additional_public_api_documentation": {
+        "swagger_ui": "https://ticker.egidegypt.com/index.html",
+        "specification": "Public Swagger UI indexed with feed endpoints; page content was not independently retrievable as readable lines in this review",
+        "documented_endpoints": [
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetMarketDepth",
+            "scope": "market depth; entitlement and response schema not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetSymbolTrades",
+            "scope": "symbol trades; entitlement and response schema not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetSymbolHistory",
+            "scope": "symbol history; request schema, OHLCV fields, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetSymbolHistories",
+            "scope": "symbol histories; request schema, completeness and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetIndexHistory",
+            "scope": "index history; request schema and entitlement not independently verified"
+          }
+        ],
+        "integration_status": "public_documentation_discovered_not_authenticated_not_tested",
+        "restrictions": "Do not call endpoints, request tokens, automate collection, or infer public-use permission from Swagger visibility. Obtain EGID written confirmation of credentials, historical depth, full-market coverage, non-display research use, retention, derived analytics and display rights first."
       }
+    },
+    {
+      "id": "egx_data_yahoo_proxy_demo",
+      "name": "essamanalyst/egx-data community historical-data demo",
+      "class": "unofficial_secondary_market_data_demo",
+      "domains": [
+        "github.com",
+        "finance.yahoo.com",
+        "corsproxy.io"
+      ],
+      "free_access": "repository code is public under its stated open-source project terms; underlying Yahoo data access is separate",
+      "coverage": [
+        "project claims daily historical EGX data for 35+ companies",
+        "Yahoo Finance symbol-dependent data only",
+        "no independently verified full-market completeness or continuous archive"
+      ],
+      "access": "browser application using Yahoo Finance API through corsproxy.io",
+      "automation_status": "experimental_only",
+      "storage_rights": "personal_use_terms_must_be_reviewed",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "reject_as_independent_or_authoritative_source; wrapper and CORS proxy do not grant Yahoo data rights or guarantee uptime, coverage, provenance or archive continuity",
+      "url": "https://github.com/essamanalyst/egx-data"
+    },
+    {
+      "id": "egx_news_paid",
+      "name": "EGX.news historical and intraday data products",
+      "class": "commercial_third_party_market_data",
+      "domains": [
+        "egx.news",
+        "www.egx.news"
+      ],
+      "free_access": "limited sample and developer API entry points are advertised; full historical daily and minute datasets are priced products",
+      "coverage": [
+        "provider advertises full IPO-to-present adjusted daily series",
+        "provider advertises 1-minute intraday CSV",
+        "coverage and historical depth require product-specific confirmation"
+      ],
+      "access": "website data basket and optional automated S3 delivery",
+      "automation_status": "blocked_paid_service_not_approved",
+      "storage_rights": "contract_specific_not_verified",
+      "display_rights": "contract_specific_not_verified",
+      "priority": 4,
+      "admission": "excluded_under_free_sources_first_policy; do not subscribe, ingest, or redistribute without explicit future approval and written licence",
+      "url": "https://www.egx.news/en/our-data"
+    },
+    {
+      "id": "apify_egx_stock_data_actor",
+      "name": "Apify EGX Stock Data actor",
+      "class": "commercial_third_party_data_extractor",
+      "domains": [
+        "apify.com"
+      ],
+      "free_access": "try-for-free listing; published usage price starts at USD 15 per 1000 results",
+      "coverage": [
+        "actor claims 230+ EGX securities",
+        "actor claims daily OHLCV history for selected tickers",
+        "coverage, source provenance, continuity and licensing not independently verified"
+      ],
+      "access": "hosted actor execution and dataset output",
+      "automation_status": "blocked_paid_service_not_approved",
+      "storage_rights": "contract_specific_not_verified",
+      "display_rights": "contract_specific_not_verified",
+      "priority": 4,
+      "admission": "excluded_under_free_sources_first_policy; actor output does not establish upstream data rights or continuity",
+      "url": "https://apify.com/mansalabs/egx-stock-data"
     }
   ],
   "explicit_exclusions": [
@@ -286,7 +385,10 @@
     "ICE_paid_products",
     "any endpoint requiring credentials not issued to this project",
     "scraping that violates source terms",
-    "unverified social posts as event proof"
+    "unverified social posts as event proof",
+    "EGX_NEWS_PAID_PRODUCTS",
+    "APIFY_EGX_STOCK_DATA_ACTOR_PAID_PRODUCTS",
+    "YAHOO_FINANCE_PROXY_DEMOS_AS_AUTHORITY"
   ],
   "invariants": [
     "free_access_does_not_imply_automation_permission",
@@ -299,6 +401,10 @@
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_candidate_is_not_approved_for_platform_ingestion",
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
-    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"
+    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
+    "public_swagger_documentation_does_not_grant_EGID_API_entitlement_or_data_rights",
+    "egx_data_yahoo_proxy_demo_is_not_an_independent_data_source",
+    "egx_news_paid_products_are_excluded_under_free_sources_first_policy",
+    "apify_paid_actor_does_not_establish_upstream_data_rights_or_continuity"
   ]
 }
