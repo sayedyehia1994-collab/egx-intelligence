@@ -14,6 +14,8 @@ on:
       - 'assets/technical-engine.js'
       - 'assets/technical-advanced.js'
       - 'scripts/test-technical-advanced.mjs'
+      - 'assets/technical-candles.js'
+      - 'scripts/test-technical-candles.mjs'
       - 'docs/TECHNICAL_COMPREHENSIVE_COVERAGE.md'
       - '.github/workflows/technical-comprehensive.yml'
   workflow_dispatch:
