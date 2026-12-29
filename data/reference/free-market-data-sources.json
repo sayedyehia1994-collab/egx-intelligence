@@ -191,12 +191,18 @@
         "symbol_dependent_historical_quotes"
       ],
       "access": "community_library_using_unofficial_yahoo_endpoints",
-      "automation_status": "experimental_only",
-      "storage_rights": "personal_use_terms_must_be_reviewed",
-      "display_rights": "not_verified",
+      "automation_status": "prohibited_without_express_prior_permission",
+      "storage_rights": "automated_collection_and_database_or_archive_creation_restricted_by_yahoo_terms; redistribution_not_permitted_without_explicit_rights",
+      "display_rights": "not_verified_for_platform_display",
       "priority": 3,
-      "admission": "never_primary; research_diagnostics_only; may_be_blocked_or_incomplete",
-      "url": "https://github.com/ranaroussi/yfinance"
+      "admission": "not_admitted_for_automated_platform_ingestion; Yahoo terms prohibit automated data collection without express prior permission and restrict creating competing databases, archives, data feeds or widgets; yfinance is an unofficial wrapper and its code license does not grant Yahoo data rights",
+      "url": "https://github.com/ranaroussi/yfinance",
+      "terms_review_url": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+      "terms_reviewed_at": "2026-12-29",
+      "evidence_urls": [
+        "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+        "https://github.com/ranaroussi/yfinance"
+      ]
     },
     {
       "id": "arab_finance",
@@ -305,6 +311,29 @@
         "credential_status": "no_project_credentials_supplied_or_requested",
         "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
       }
+    },
+    {
+      "id": "tradingview_market_data",
+      "name": "TradingView charts and market data",
+      "class": "unofficial_secondary_market_data",
+      "domains": [
+        "tradingview.com"
+      ],
+      "free_access": "public_chart_viewing_and_account_tiers; no unrestricted EGX historical data API assumed",
+      "coverage": [
+        "market_charts",
+        "symbol_dependent_historical_bars",
+        "market_indicators"
+      ],
+      "access": "manual display and expressly published official interfaces only; undocumented endpoints, scraping, screen extraction and automation are not approved",
+      "automation_status": "prohibited_without_express_prior_written_consent",
+      "storage_rights": "prohibited_for_automated_collection_or_dataset_creation_without_express_prior_written_consent",
+      "display_rights": "display_only_subject_to_account_and_exchange_entitlements; project display rights not verified",
+      "priority": 3,
+      "admission": "not_admitted_for_EGX_Intelligence_ingestion_or_research_engine_processing; published terms prohibit automated extraction and non-display processing, database creation for shared/commercial use, and competing products; no official public EGX OHLCV API entitlement identified",
+      "url": "https://www.tradingview.com/policies/",
+      "terms_review_url": "https://www.tradingview.com/policies/",
+      "terms_reviewed_at": "2026-12-29"
     }
   ],
   "explicit_exclusions": [
