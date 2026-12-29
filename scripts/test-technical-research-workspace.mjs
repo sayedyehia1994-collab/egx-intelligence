@@ -22,7 +22,7 @@ const pageStart=app.indexOf("function technicalResearchPage(){");
 const pageEnd=app.indexOf("function methodology(){",pageStart);
 assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must be present");
 const pageSource=app.slice(pageStart,pageEnd);
-const rendered=vm.runInNewContext(pageSource+"\\ntechnicalResearchPage()",{
+const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
  state:{data:{technicalResearch:status}},
  pageHead:()=>"",
  esc:value=>String(value??""),
