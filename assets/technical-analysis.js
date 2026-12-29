@@ -21,10 +21,19 @@
   const priorExternal=options.eventStudyOptions?.additionalEvents??[];
   if(!Array.isArray(priorExternal))throw new TypeError("eventStudyOptions.additionalEvents must be an array");
   const breakoutEvents=breakouts.events.map(event=>({...event,source:"technical_breakout"}));
+  const chartPatternEvents=chartPatterns.patterns.filter(event=>event.confirmationDate).map(event=>({
+   ...event,
+   eventDate:event.lastPivotDate,
+   confirmedDate:event.confirmationDate,
+   breakoutDate:event.confirmationDate,
+   direction:["double_bottom","triple_bottom","inverse_head_and_shoulders"].includes(event.type)?"up":"down",
+   level:event.neckline,
+   source:"technical_chart_pattern"
+  }));
   const eventStudy=studyEngine.analyze(bars,indicators,{
    ...(options.eventStudyOptions??{}),
    patternOptions:options.eventStudyOptions?.patternOptions??options.patternOptions??{},
-   additionalEvents:[...priorExternal,...breakoutEvents]
+   additionalEvents:[...priorExternal,...breakoutEvents,...chartPatternEvents]
   });
   const observations=[];
   if(context.context.trendAlignment==="bullish_stack"&&patterns.marketStructure==="lower_highs_lower_lows")observations.push("moving_average_and_swing_structure_conflict");
