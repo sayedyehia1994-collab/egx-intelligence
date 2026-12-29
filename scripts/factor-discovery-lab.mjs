@@ -10,10 +10,14 @@ const finite=Number.isFinite;
 const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 export function applyHardListingStatusToBars(ticker,bars,exclusions={}){
  const events=(exclusions?.events||[]).filter(event=>event?.ticker===ticker&&HARD_REGIME_CLASSIFICATIONS.has(event.classification)&&/^\d{4}-\d{2}-\d{2}$/.test(event.from||""));
- const cutoff=events.reduce((earliest,event)=>!earliest||event.from<earliest.from?event:earliest,null);
- const retained=cutoff?bars.filter(bar=>bar.date<cutoff.from):bars;
- return {bars:retained,events,excludedBars:bars.length-retained.length,
-  lastRetainedDate:retained.at(-1)?.date||null,firstExcludedDate:retained.length<bars.length?bars[retained.length]?.date||null:null};
+ const excluded=bars.filter(bar=>events.some(event=>event.classification==="reported_final_delisting"
+  ?bar.date>=event.from
+  :bar.date>=event.from&&(!event.to||bar.date<=event.to)));
+ const retained=bars.filter(bar=>!excluded.includes(bar));
+ return {bars:retained,events,excludedBars:excluded.length,
+  lastRetainedDate:retained.at(-1)?.date||null,
+  lastRetainedDateBeforeFirstExcluded:excluded.length?retained.filter(bar=>bar.date<excluded[0].date).at(-1)?.date||null:null,
+  firstExcludedDate:excluded[0]?.date||null,lastExcludedDate:excluded.at(-1)?.date||null};
 }
 
 function measureLookbackWindow(bars,endIndex,lookbackBars,windowBars=lookbackBars+1){
