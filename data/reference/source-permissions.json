@@ -142,13 +142,13 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "Experimental only; personal-use terms must be reviewed before any use. The registry records automation_status experimental_only.",
+      "reason": "Yahoo terms prohibit automated data collection without express prior permission and restrict use of data to create databases, archives, data feeds, widgets or material substitutes. The yfinance library is an unofficial wrapper; its MIT-style/open-source code terms do not grant rights to Yahoo market data.",
       "uses": {
-        "collect": "denied",
-        "store": "denied",
+        "collect": "prohibited",
+        "store": "prohibited",
         "process": "denied",
         "display": "denied",
-        "redistribute": "denied"
+        "redistribute": "prohibited"
       }
     },
     {
@@ -213,6 +213,22 @@
         "process": "denied",
         "display": "denied",
         "redistribute": "denied"
+      }
+    },
+    {
+      "id": "tradingview_market_data",
+      "name": "TradingView charts and market data",
+      "class": "unofficial_secondary_market_data",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-29",
+      "reason": "Published TradingView terms prohibit automated extraction without express prior written consent and restrict non-display processing, dataset creation and competing services. Display-only access does not authorize use by EGX Intelligence research engines.",
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
       }
     }
   ]
