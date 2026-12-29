@@ -297,9 +297,9 @@
     },
     {
       "id": "twelve_data_global_api",
-      "name": "Twelve Data global market-data API",
+      "name": "Twelve Data global market-data API (Egypt/XCAI licensing conflict)",
       "class": "third_party_global_market_data",
-      "reason": "XCAI is listed by Twelve Data, but its exchange page sets the minimum individual plan to Pro and business plan to Venture and displays only one trial symbol; the delay field is blank. Business pricing advertises global EOD equities, yet non-US commercial price data requires additional provider approval and redistribution a separate agreement. No authenticated symbol-list/history test or Egypt-specific project rights are verified. Paid data is excluded by project policy; keep all uses denied.",
+      "reason": "XCAI is listed with individual Pro/business Venture minimums, but the EOD support article separately lists Egypt Exchange under MIC MCIA among markets requiring a license or not supported (its exception list excludes EOD), while the exchange page shows only Beltone as a trial symbol and no delay value. The XCAI vs MCIA mapping, full symbol coverage, Egypt EOD eligibility/history, retention and display rights are unverified. Business pricing requires additional approval for non-US commercial price data; redistribution needs a separate agreement and EOD external distribution is custom. Paid access is excluded by project policy. Keep all uses denied.",
       "uses": {
         "collect": "denied",
         "store": "denied",
@@ -309,7 +309,7 @@
       },
       "manualReviewOnly": false,
       "approval": null,
-      "lastReviewed": "2026-12-29"
+      "lastReviewed": "2026-12-30"
     },
     {
       "id": "eodhd_global_api",
