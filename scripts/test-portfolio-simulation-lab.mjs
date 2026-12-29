@@ -147,6 +147,13 @@ for(const ticker of ["SUCE","TORA"]){
  assert.deepEqual(filtered.documents[ticker].i,[0],ticker+" post-delisting OTC bars must be excluded from EGX portfolio inputs");
  assert.equal(filtered.excludedBars,2);
 }
+const watpIndex={dates:["2020-12-02","2022-06-13","2026-12-27"]};
+const watpDoc={i:[0,1,2],o:[3.9,1,36],h:[3.91,3.91,36.05],l:[3.9,1,35.02],c:[3.91,3.91,36],v:[100,26884,241]};
+const watpFiltered=filterDocumentsForHardListingStatus(watpIndex,{WATP:watpDoc},[
+ {id:"WATP-delist",ticker:"WATP",from:"2020-12-03",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(watpFiltered.documents.WATP.i,[0],"WATP post-delisting unlisted/OTC bars must be excluded from EGX portfolio inputs");
+assert.equal(watpFiltered.excludedBars,2);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
