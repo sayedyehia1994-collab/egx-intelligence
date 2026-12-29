@@ -39,9 +39,9 @@
    events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,zoneTouches:event.zoneTouches??null},outcomes});
   }
   const summary=[];
-  const groups=[...new Set(events.map(e=>e.eventSource+"|"+e.eventType))].sort();
-  for(const group of groups){
-   const [eventSource,eventType]=group.split("|");
+  const groups=[...new Map(events.map(e=>[JSON.stringify([e.eventSource,e.eventType]),[e.eventSource,e.eventType]])).values()];
+  groups.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  for(const [eventSource,eventType] of groups){
    for(const horizon of horizons){
     const sample=events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType).map(e=>e.outcomes.find(o=>o.horizon===horizon)).filter(o=>o?.status==="measured").map(o=>o.forwardReturnPct);
     summary.push({eventSource,eventType,horizon,sampleSize:sample.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null});
