@@ -164,4 +164,4 @@ assert.equal(swingCalc.rows[3].confirmedSwingHigh.pivotDate,"2026-01-03");
 assert.equal(swingCalc.rows[9].swingStructure,"higher_high_higher_low");
 const tied=[{date:"2026-02-01",high:2,low:1,close:1.5},{date:"2026-02-02",high:5,low:2,close:3},{date:"2026-02-03",high:5,low:1.5,close:3},{date:"2026-02-04",high:2,low:1,close:1.5}];
 assert.equal(engine.confirmedSwings(tied,1,1)[2].confirmedHigh,null,"equal adjacent highs are not a unique pivot");
-\nconsole.log("Technical engine tests passed.");
+console.log("Technical engine tests passed.");
