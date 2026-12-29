@@ -41,6 +41,8 @@ assert.equal(adv.stochastic(flowBars,2,2).k[1],100);
 assert.equal(adv.williamsR(flowBars,2)[1],0);
 assert.equal(adv.roc([10,11,12],2)[2],20);
 assert.equal(adv.moneyFlowIndex(flowBars,2)[2],100);
+const missingVolume=flowBars.map((b,i)=>i===2?{...b,volume:null}:b);
+assert.equal(adv.moneyFlowIndex(missingVolume,2)[2],null);
 assert.deepEqual(JSON.parse(JSON.stringify(adv.obv(flowBars))),[0,100,200,300]);
 assert.deepEqual(JSON.parse(JSON.stringify(adv.adl(flowBars))),[100,200,300,400]);
 assert.equal(adv.cmf(flowBars,2)[1],1);
