@@ -29,5 +29,5 @@ assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,embargoDays:
 assert.throws(()=>buildPurgedCombinatorialSplits([...samples,samples[0]],{nGroups:4}),/duplicate sampleId/);
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-02-30",labelEndDate:"2027-03-01"}],{nGroups:2}),/invalid dates/);
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-03-02",labelEndDate:"2027-03-01"}],{nGroups:2}),/precedes/);
-assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:5}),/exceeds maxSplits/);
+assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:5}),/exceeds maxSplits/);\nassert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:0}),/maxSplits/);
 console.log("Purged combinatorial validation PASS: chronology, label-overlap purging, calendar embargo and split integrity.");
