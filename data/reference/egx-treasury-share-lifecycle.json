@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "treasury_share_notice_metadata_only_capital_reduction_census_unavailable",
+  "policy": "Official FRA listing rules and EGX disclosure metadata only. A published execution notice is not a substitute for its attachment. Quantities, prices, values and cumulative holdings remain null until the official attachment is parsed and reconciled.",
+  "regulatorySource": {
+    "authority": "Financial Regulatory Authority",
+    "ruleSet": "EGX Listing and Delisting Rules under FRA Board Decision 11/2014 and amendments",
+    "consolidatedVersionDate": "2026-08",
+    "sourceUrl": "https://fra.gov.eg/wp-content/uploads/2026/11/النسخة-النهائية-لقواعد-القيد-اغسطس-2026-.pdf",
+    "articles": {
+      "capitalAdjustment": 48,
+      "treasuryShares": 51,
+      "subsidiaryTreasuryShares": "51-bis",
+      "quarterlyShareholderAndTreasuryDisclosure": 30,
+      "capitalReductionRegistration": 26
+    },
+    "rules": {
+      "priorNotice": "Company notifies EGX before purchase/sale and attaches the board resolution.",
+      "localSharesOnly": true,
+      "minimumHoldingMonths": 3,
+      "maximumHoldingMonths": 12,
+      "maximumTreasurySharesPctOfListedShares": 10,
+      "preserveMinimumFreeFloat": true,
+      "funding": "Company own resources only; borrowing is prohibited for treasury-share purchases.",
+      "dailyDisclosure": "Disclose the percentage purchased/sold at the end of every trading day on which execution occurs.",
+      "openMarket": {
+        "minimumCompletionPctForRepeatRequest": 50,
+        "repeatRequestCoolingOffMonths": 3,
+        "basicSessionOnly": true,
+        "excludeDiscoveryAndClosingAuction": true,
+        "insiderSellingRestrictedDuringExecution": true,
+        "maximumExecutionWindowCalendarMonths": 1
+      },
+      "specialDeals": {
+        "maximumExecutionWindowBusinessDays": 5,
+        "extensionPossibleWithEgxJustification": true
+      },
+      "subsidiaryPurchasesTreatedAsTreasuryShares": true,
+      "subsidiaryTreasuryDispositionMaximumMonths": 12,
+      "quarterlyDisclosureDeadlineDaysAfterPeriodEnd": 10,
+      "quarterlyDisclosureIncludesTreasurySharePosition": true,
+      "overdueHoldingConsequence": "If treasury shares are not disposed of within one calendar year, reduce capital by their nominal value and follow applicable legal procedures.",
+      "capitalReductionRegistrationDeadlineMonthsAfterExtraordinaryGeneralAssembly": 3,
+      "capitalAdjustmentProcess": [
+        "FRA approval to publish a disclosure report for the proposed capital/nominal-value change",
+        "EGX publishes the disclosure report after checking completeness",
+        "Call the competent general assembly within one week after publication",
+        "After approval, complete listing registration of capital reduction within three months of the extraordinary general assembly decision"
+      ],
+      "freeShareDistributionPossible": true,
+      "freeShareDistributionConditions": "Requires the applicable FRA approval and general-assembly process; only shares held for less than one calendar year may be transferred under the specific treasury-share distribution rule, and the prescribed timing and EGX/MCDR procedures must be followed."
+    }
+  },
+  "notices": [
+    {
+      "id": "EGX-298909",
+      "issuer": "AJWA",
+      "isin": "EGS30211C014",
+      "publishedDate": "2026-12-01",
+      "publishedTime": "09:23",
+      "executionSessionDate": "2026-11-30",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298909",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298907",
+      "issuer": "MASR",
+      "isin": "EGS65571C019",
+      "publishedDate": "2026-12-01",
+      "publishedTime": "09:19",
+      "executionSessionDate": "2026-11-30",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298907",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-296544",
+      "issuer": "BONY",
+      "isin": "EGS656M1C010",
+      "publishedDate": "2026-10-27",
+      "publishedTime": "09:18",
+      "executionSessionDate": "2026-10-26",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/296544",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298955",
+      "issuer": "GPIM",
+      "isin": "EGS213S1C010",
+      "publishedDate": "2026-12-02",
+      "publishedTime": "09:31",
+      "executionSessionDate": "2026-12-01",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298955",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298906",
+      "issuer": "ISPH",
+      "isin": "EGS512O1C012",
+      "publishedDate": "2026-12-01",
+      "publishedTime": "09:10",
+      "executionSessionDate": "2026-11-30",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298906",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298953",
+      "issuer": "TALM",
+      "isin": "EGS597R1C017",
+      "publishedDate": "2026-12-02",
+      "publishedTime": "09:25",
+      "executionSessionDate": "2026-12-01",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298953",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298959",
+      "issuer": "MASR",
+      "isin": "EGS65571C019",
+      "publishedDate": "2026-12-02",
+      "publishedTime": "09:54",
+      "executionSessionDate": "2026-12-01",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298959",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-299140",
+      "issuer": "MASR",
+      "isin": "EGS65571C019",
+      "publishedDate": "2026-12-07",
+      "publishedTime": "09:01",
+      "executionSessionDate": "2026-12-06",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299140",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-299020",
+      "issuer": "ISPH",
+      "isin": "EGS512O1C012",
+      "publishedDate": "2026-12-03",
+      "publishedTime": "09:31",
+      "executionSessionDate": "2026-12-02",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299020",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-299210",
+      "issuer": "MASR",
+      "isin": "EGS65571C019",
+      "publishedDate": "2026-12-08",
+      "publishedTime": "10:34",
+      "executionSessionDate": "2026-12-07",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299210",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-299330",
+      "issuer": "MASR",
+      "isin": "EGS65571C019",
+      "publishedDate": "2026-12-09",
+      "publishedTime": "16:50",
+      "executionSessionDate": "2026-12-09",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299330",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    },
+    {
+      "id": "EGX-298956",
+      "issuer": "ISPH",
+      "isin": "EGS512O1C012",
+      "publishedDate": "2026-12-02",
+      "publishedTime": "09:33",
+      "executionSessionDate": "2026-12-01",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298956",
+      "noticeType": "treasury_share_purchase_execution_disclosure",
+      "transactionDetails": {
+        "quantity": null,
+        "executionPrice": null,
+        "totalValue": null,
+        "cumulativeHolding": null,
+        "percentOfListedShares": null,
+        "verificationStatus": "attachment_not_transcribed"
+      }
+    }
+  ],
+  "capitalReductionEvents": [],
+  "limitations": [
+    "The 12 EGX pages establish execution-notice metadata only; linked PDF attachments were not accessible for quantity/value extraction in this audit.",
+    "No opening treasury-share balance, accumulated quantity, average cost, or disposal event has been verified.",
+    "No capital-reduction execution event has been source-verified in this sample.",
+    "Quarterly Article 30 disclosures are needed to reconcile point-in-time treasury-share balances and shareholding structure.",
+    "A purchase notice must not be interpreted as the entire program amount or the company's final treasury-share balance."
+  ]
+}

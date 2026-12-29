@@ -134,6 +134,18 @@ jobs:
           if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
+      - name: Check EGX treasury-share lifecycle audit
+        run: node --check scripts/audit-egx-treasury-share-lifecycle.mjs
+      - name: Test EGX treasury-share regulatory and notice contract
+        run: node scripts/test-egx-treasury-share-lifecycle.mjs
+      - name: Build EGX treasury-share lifecycle audit
+        run: node scripts/audit-egx-treasury-share-lifecycle.mjs --out /tmp/egx-treasury-share-lifecycle-audit.json
+      - name: Upload EGX treasury-share lifecycle audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-treasury-share-lifecycle-audit
+          path: /tmp/egx-treasury-share-lifecycle-audit.json
+          if-no-files-found: error
       - name: Check issuer event study
         run: node --check scripts/issuer-event-study.mjs
       - name: Test issuer event study admission and confounder controls
