@@ -462,6 +462,7 @@ jobs:
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --factorInteraction /tmp/egx-factor-interactions.json
           --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
           --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
           --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
