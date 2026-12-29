@@ -9,7 +9,7 @@ const OFFICIAL_HOSTS = {
   fra_official: ["fra.gov.eg"],
   mcdr_official: ["mcdr.com.eg"]
 };
-const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 
 export function isApprovedPrimarySourceUrl(sourceId, sourceUrl) {
   if (!PRIMARY_SOURCES.has(sourceId) || typeof sourceUrl !== "string") return false;
