@@ -53,3 +53,8 @@ Output is research-only and must not be interpreted as a strategy ranking or pro
 ## Prospective trial-family binding
 
 `buildTrialFamilyPurgedSplits(registry, matrix, options)` is the only supported bridge from a prospective common-sample return matrix into CPCV. It first reruns the registry/matrix audit, rejects stale registry heads, mismatched family columns, incomplete results, and any sample outside the preregistered validation window, then builds chronological purged/embargoed splits over the matrix observation IDs. The split plan carries the exact trial IDs and data/universe fingerprints so downstream calculations can align each observation's `returnsByTrial` columns without inventing samples. It remains a split-plan artifact only: PBO/DSR are null, and holdout access is not authorized.
+
+
+## Automated trial-family CPCV artifact
+
+The validation workflow invokes the trial-family bridge after the return-matrix audit and uploads `egx-trial-family-cpcv`. With an empty prospective registry, it emits `no_prospective_trial_family_available` and no fabricated splits. If trials exist but the matrix is missing or fails its registry-bound readiness audit, the step fails closed. A valid matrix produces chronological purged/embargoed splits carrying exact trial IDs and source fingerprints. The central bundle includes this CPCV artifact as a required item; split plans still do not compute PBO/DSR.
