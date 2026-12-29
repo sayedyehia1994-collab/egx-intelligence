@@ -34,6 +34,16 @@ function requireString(value, label) {
   return value;
 }
 
+function isHttpsEvidenceUrl(value) {
+  if (!HTTPS.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function validateApproval(source) {
   const approval = source.approval;
   if (!approval || typeof approval !== "object") {
@@ -52,7 +62,7 @@ function validateApproval(source) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.reviewedAt for " + source.id + " is not an ISO-8601 date");
   }
   requireEvidence(approval.evidenceUrl, "approval.evidenceUrl for " + source.id);
-  if (!HTTPS.test(approval.evidenceUrl)) {
+  if (!isHttpsEvidenceUrl(approval.evidenceUrl)) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.evidenceUrl for " + source.id + " must be an https URL");
   }
   if (!Array.isArray(approval.uses) || approval.uses.length === 0) {
@@ -64,6 +74,11 @@ function validateApproval(source) {
     }
     if (source.uses[use] !== "approved") {
       throw new PermissionError("INVALID_REGISTRY", "approval.uses for " + source.id + " claims " + use + " but the key does not say approved");
+    }
+  }
+  for (const use of USES) {
+    if (source.uses[use] === "approved" && !approval.uses.includes(use)) {
+      throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.uses for " + source.id + " does not cover the approved use " + use);
     }
   }
 }

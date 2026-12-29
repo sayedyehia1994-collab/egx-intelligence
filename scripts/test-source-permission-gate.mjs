@@ -97,9 +97,21 @@ noEvidence.sources[0].approval = null;
 assert.throws(() => validateRegistry(noEvidence), error => error instanceof PermissionError && error.code === "APPROVED_WITHOUT_EVIDENCE");
 assert.equal(decide(noEvidence, "evidenced_source", "collect").allowed, false, "an unevidenced approval must still deny");
 
-const badUrl = structuredClone(fixture);
-badUrl.sources[0].approval.evidenceUrl = "http://example.com/terms";
-assert.throws(() => validateRegistry(badUrl), error => error.code === "APPROVED_WITHOUT_EVIDENCE");
+for (const evidenceUrl of ["http://example.com/terms", "https://%"]) {
+  const badUrl = structuredClone(fixture);
+  badUrl.sources[0].approval.evidenceUrl = evidenceUrl;
+  assert.throws(() => validateRegistry(badUrl), error => error.code === "APPROVED_WITHOUT_EVIDENCE");
+  assert.equal(decide(badUrl, "evidenced_source", "collect").code, "APPROVED_WITHOUT_EVIDENCE");
+}
+
+const uncoveredUse = structuredClone(fixture);
+uncoveredUse.sources[0].uses.store = "approved";
+assert.throws(() => validateRegistry(uncoveredUse), error => error.code === "APPROVED_WITHOUT_EVIDENCE");
+assert.equal(decide(uncoveredUse, "evidenced_source", "store").code, "APPROVED_WITHOUT_EVIDENCE");
+assert.equal(decide(uncoveredUse, "evidenced_source", "store").allowed, false);
+uncoveredUse.sources[0].approval.uses.push("store");
+validateRegistry(uncoveredUse);
+assert.equal(decide(uncoveredUse, "evidenced_source", "store").allowed, true);
 
 const noReviewer = structuredClone(fixture);
 noReviewer.sources[0].approval.reviewer = "  ";
