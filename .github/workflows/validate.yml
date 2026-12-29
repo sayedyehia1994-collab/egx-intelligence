@@ -755,6 +755,16 @@ jobs:
           path: /tmp/egx-control-center.json
           if-no-files-found: error
 
+
+      - name: Report historical research withheld in main validation job
+        if: steps.source_rights.outputs.approved != 'true'
+        run: |
+          {
+            echo "## Historical research status: WITHHELD"
+            echo "Source-rights evidence is pending or could not be verified. The main validation job did not check out or process the legacy market dataset."
+            echo "A successful workflow result in this state validates code, synthetic fixtures and prospective governance only; it does not represent a fresh full-universe or same-session technical audit."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   safety_controls:
     name: Independent data and decision safety gates
     runs-on: ubuntu-latest
@@ -763,6 +773,46 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Evaluate source-data rights before independent safety audits
+        id: source_rights
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+          TRADINGVIEW_RESEARCH_RIGHTS_APPROVED: ${{ vars.TRADINGVIEW_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ] || [ "$TRADINGVIEW_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Independent historical safety audits withheld: Mubasher and TradingView rights are not approved."
+            exit 0
+          fi
+          mkdir -p /tmp/egx-source-rights
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve Mubasher rights evidence; independent safety audits withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/tradingview.json -o /tmp/egx-source-rights/tradingview.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve TradingView rights evidence; independent safety audits withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve rights validator; independent safety audits withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mubasher rights evidence is incomplete; independent safety audits withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/tradingview.json --source tradingview; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::TradingView rights evidence is incomplete; independent safety audits withheld."
+            exit 0
+          fi
+          echo "approved=true" >> "$GITHUB_OUTPUT"
+
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
         uses: actions/checkout@v4
