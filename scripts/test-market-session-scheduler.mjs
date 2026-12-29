@@ -40,7 +40,7 @@ assert.equal(specialOpen.decision, "confirmed_trading");
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
-  calendar: { closures: [{ date: "2026-12-29" }] }
+  calendar: { closures: [{ date: "2026-12-29", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
 }), /require HTTPS evidenceUrl/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
