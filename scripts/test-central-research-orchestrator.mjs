@@ -61,6 +61,12 @@ reports.priceDiscontinuity = {
     { id: "EITP:2023-07-26", ticker: "EITP", previousDate: "2023-07-24", date: "2023-07-26", absoluteCloseMovePct: 1705.71, flags: ["extreme_close_move"] }
   ]
 };
+reports.portfolioSimulation.economicRobustnessAudit = {
+  status: "fragile_to_cost_or_data_screening",
+  evidenceCoverage: { complete: true, missing: [] },
+  costStress: { scenarios: [{ costBpsPerSide: 10, totalReturnPct: 8 }, { costBpsPerSide: 25, totalReturnPct: 2 }, { costBpsPerSide: 50, totalReturnPct: -3 }] },
+  productionGate: { eligible: false, blockers: ["No untouched holdout"] }
+};
 reports.marketDataQuality.asof = "2026-12-27";
 reports.issuerEventStudy = {
   status: "descriptive_issuer_event_study_not_predictive",
@@ -107,6 +113,10 @@ assert.ok(complete.qualityWarnings.some(item => item.includes("no same-session")
 assert.ok(complete.qualityWarnings.some(item => item.includes("price discontinuities remain flagged")));
 const portfolio = complete.artifacts.find(x => x.id === "portfolioSimulation");
 assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
+assert.equal(portfolio.keySections.includes("economicRobustnessAudit"), true);
+assert.equal(portfolio.economicRobustnessAudit.status, "fragile_to_cost_or_data_screening");
+assert.equal(portfolio.economicRobustnessAudit.productionGate.eligible, false);
+assert.ok(complete.qualityWarnings.some(item => item.includes("portfolio economic robustness audit is fragile")));
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].previouslyViewedDiagnostic2024to2026.totalReturnPct, 4.2);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[0].id, "fresh_only");
