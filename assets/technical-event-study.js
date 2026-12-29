@@ -15,6 +15,8 @@
   const validation=engine.validateBars(bars);
   if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,events:[],summary:[]};
   const horizons=options.horizons??[5,10,20],roundTripCostBps=options.roundTripCostBps??0;
+  const ticker=options.ticker===undefined||options.ticker===null?null:options.ticker;
+  if(ticker!==null&&(typeof ticker!=="string"||!ticker.trim()))throw new TypeError("ticker must be a non-empty string when supplied");
   if(!Array.isArray(horizons)||!horizons.length||horizons.some(h=>!Number.isInteger(h)||h<1)||new Set(horizons).size!==horizons.length)throw new TypeError("horizons must be unique positive integers");
   if(!Number.isFinite(roundTripCostBps)||roundTripCostBps<0||roundTripCostBps>=10000)throw new TypeError("roundTripCostBps must be in [0,10000)");
   const detected=patternsEngine.analyze(bars,calculation,options.patternOptions??{});
@@ -86,7 +88,7 @@
   events.forEach((event,eventOrdinal)=>{
    for(const outcome of event.outcomes){
     if(outcome.status!=="measured")continue;
-    validationSamples.push({sampleId:`event_${String(eventOrdinal+1).padStart(6,"0")}_h${outcome.horizon}`,ticker:typeof options.ticker==="string"&&options.ticker.trim()?options.ticker.trim():null,eventSource:event.eventSource,eventType:event.eventType,horizon:outcome.horizon,signalDate:event.confirmedDate,labelEndDate:outcome.outcomeAvailableDate});
+    validationSamples.push({sampleId:`event_${encodeURIComponent(ticker??"UNSPECIFIED")}_${String(eventOrdinal+1).padStart(6,"0")}_h${outcome.horizon}`,ticker:ticker?.trim()??null,eventSource:event.eventSource,eventType:event.eventType,horizon:outcome.horizon,signalDate:event.confirmedDate,labelEndDate:outcome.outcomeAvailableDate});
    }
   });
   const stratifiedSummary=[];
