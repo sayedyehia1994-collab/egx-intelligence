@@ -78,6 +78,7 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 reports.trialReturnMatrixAudit = { schemaVersion: 1, status: "matrix_not_available_no_prospective_trials", estimableForPbo: false, matrix: { trialCount: 0, observationCount: 0, observedReturnCells: 0 }, biasAssessment: { status: "not_estimable", pbo: null, dsr: null }, warnings: [], errors: [] };
+reports.trialFamilyCpcv = { schemaVersion: 1, status: "no_prospective_trial_family_available", trialFamily: null, configuration: null, splits: [], biasAssessment: { status: "not_estimable", pbo: null, dsr: null } };
 reports.experimentTrialRegistry = {
   status: "empty_registry_no_bias_estimate",
   integrity: { valid: true, eventCount: 0, headHash: "GENESIS", errors: [] },
@@ -85,7 +86,7 @@ reports.experimentTrialRegistry = {
   biasAssessment: { status: "not_estimable", pbo: null, dsr: null, reasons: ["No prospective trials have been registered yet."] }
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 17);
+assert.equal(REQUIRED_ARTIFACTS.length, 18);
 assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 17);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
@@ -94,8 +95,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 17);
-assert.equal(complete.coverage.loadedArtifacts, 17);
+assert.equal(complete.coverage.requiredArtifacts, 18);
+assert.equal(complete.coverage.loadedArtifacts, 18);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -134,6 +135,9 @@ assert.equal(matrixAudit.status, "matrix_not_available_no_prospective_trials");
 assert.equal(matrixAudit.estimableForPbo, false);
 assert.equal(matrixAudit.biasAssessment.pbo, null);
 assert.ok(complete.qualityWarnings.some(item => item.includes("trial-return matrix is not ready")));
+const trialCpcv = complete.artifacts.find(x => x.id === "trialFamilyCpcv");
+assert.equal(trialCpcv.status, "no_prospective_trial_family_available");
+assert.ok(complete.qualityWarnings.some(item => item.includes("trial-family CPCV splits are unavailable")));
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].previouslyViewedDiagnostic2024to2026.totalReturnPct, 4.2);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[0].id, "fresh_only");
