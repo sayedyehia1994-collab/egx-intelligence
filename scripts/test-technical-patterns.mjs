@@ -40,4 +40,4 @@ const bullish=divergenceCase([10,8,6,8,12,9,7,9,13,10,8,10,14,9,6,9],"low");
 assert.ok(bullish.divergences.some(d=>d.type==="potential_bullish_rsi_divergence"));
 const bearish=divergenceCase([10,8,6,8,12,9,7,9,13,10,8,10,14,11],"high");
 assert.ok(bearish.divergences.some(d=>d.type==="potential_bearish_rsi_divergence"));
-\nconsole.log("Technical pattern and divergence tests passed.");
+console.log("Technical pattern and divergence tests passed.");
