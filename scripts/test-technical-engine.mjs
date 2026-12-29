@@ -179,10 +179,12 @@ const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swi
 assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");
 assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");
 assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");
-assert.equal(breakoutEvents[6].failedUpwardBreakout.level,10,"close back at/below resistance marks failure");
+const failedBars=[...breakoutBars.slice(0,5),{date:"2026-03-06",open:10.5,high:11,low:9.5,close:9.8,volume:130}];
+const failedEvents=engine.confirmedBreakouts(failedBars,Array(6).fill(1),swingFixture.slice(0,6));
+assert.equal(failedEvents[5].failedUpwardBreakout.level,10,"close back at/below resistance after retest marks failure");
 assert.equal(engine.confirmedBreakouts(breakoutBars.slice(0,3),Array(3).fill(1),swingFixture.slice(0,3))[2].upwardBreakout,null,"no event before a post-confirmation crossing");
 assert.throws(()=>engine.confirmedBreakouts(breakoutBars,[],swingFixture),/align/);
 assert.throws(()=>engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture,{maxRetestBars:0}),/maxRetestBars/);
 const breakoutFull=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture);
 for(let cut=1;cut<breakoutBars.length;cut++)assert.deepEqual(JSON.parse(JSON.stringify(engine.confirmedBreakouts(breakoutBars.slice(0,cut),Array(cut).fill(1),swingFixture.slice(0,cut)))),JSON.parse(JSON.stringify(breakoutFull.slice(0,cut))),"breakout lifecycle must be prefix invariant");
-\nconsole.log("Technical engine tests passed.");
+console.log("Technical engine tests passed.");
