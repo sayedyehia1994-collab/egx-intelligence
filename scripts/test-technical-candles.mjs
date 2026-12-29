@@ -21,6 +21,12 @@ const morning=api.analyze([mk("2026-01-01",12,12.5,9,9.5),mk("2026-01-02",9.4,9.
 assert.ok(morning.patterns.some(p=>p.type==="morning_star"));
 const tweezer=api.analyze([mk("2026-01-01",10,12,9,11),mk("2026-01-02",11,12.001,9.5,10)]);
 assert.ok(tweezer.patterns.some(p=>p.type==="tweezer_top"));
+const lowPricedTweezer=api.analyze([mk("2026-01-03",0.010,0.012,0.009,0.011),mk("2026-01-04",0.011,0.0121,0.0095,0.010)]);
+assert.ok(!lowPricedTweezer.patterns.some(p=>p.type==="tweezer_top"),"Relative equal-price tolerance must not become a large absolute tolerance below one currency unit");
+const closeLowPricedTweezer=api.analyze([mk("2026-01-03",0.010,0.012,0.009,0.011),mk("2026-01-04",0.011,0.012001,0.0095,0.010)]);
+assert.ok(closeLowPricedTweezer.patterns.some(p=>p.type==="tweezer_top"));
+assert.throws(()=>api.analyze([mk("2026-01-01",10,12,9,11),mk("2026-01-02",11,12,9.5,10)],{equalPriceTolerance:-0.1}),/equalPriceTolerance/);
+assert.throws(()=>api.analyze([mk("2026-01-01",10,12,9,11)],{smallBodyRatio:1.1}),/smallBodyRatio/);
 const harami=api.analyze([mk("2026-01-01",12,12.5,9,9.5),mk("2026-01-02",10,11,9.8,10.5)]);
 assert.ok(harami.patterns.some(p=>p.type==="bullish_harami"));
 const evening=api.analyze([mk("2026-01-01",9,12,8.5,11.5),mk("2026-01-02",11.6,11.8,11.2,11.5),mk("2026-01-03",11.4,11.5,8.8,9)]);
