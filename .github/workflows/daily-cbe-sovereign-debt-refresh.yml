@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "15 18 * * *"
   workflow_dispatch:
+  push:
+    branches: ["feat/daily-sovereign-debt-refresh-2026-12-29"]
   pull_request:
     branches: [main, "feat/**"]
 
@@ -25,20 +27,33 @@ jobs:
           node-version: "22"
       - name: Test daily source parser
         run: node scripts/test-daily-sovereign-debt-refresh.mjs
+      - name: Test free-source registry and attribution policy
+        run: node scripts/test-free-source-registry.mjs
       - name: Syntax-check daily source collector
         run: node --check scripts/daily-sovereign-debt-refresh.mjs
       - name: Capture official CBE sovereign-debt pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node scripts/daily-sovereign-debt-refresh.mjs
-      - name: Commit changed source snapshots
+      - name: Publish immutable snapshots to data-only branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
+          mkdir -p /tmp/egx-daily-publish
+          cp -R data/market-intelligence/sovereign-debt /tmp/egx-daily-publish/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data/daily-sovereign-debt || true
+          if git show-ref --verify --quiet refs/remotes/origin/data/daily-sovereign-debt; then
+            git switch --force-create data/daily-sovereign-debt origin/data/daily-sovereign-debt
+          else
+            git switch --orphan data/daily-sovereign-debt
+            git clean -fdx
+          fi
+          mkdir -p data/market-intelligence
+          cp -R /tmp/egx-daily-publish/sovereign-debt data/market-intelligence/
           git add data/market-intelligence/sovereign-debt/
           if git diff --cached --quiet; then
-            echo "No source changes; no commit required."
+            echo "No source changes; no data-branch commit required."
           else
-            git commit -m "data: refresh daily CBE sovereign-debt source snapshot"
-            git push origin HEAD:main
+            git commit -m "data: refresh attributed CBE sovereign-debt snapshot"
+            git push origin HEAD:data/daily-sovereign-debt
           fi
