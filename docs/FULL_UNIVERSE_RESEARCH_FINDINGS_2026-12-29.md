@@ -141,3 +141,30 @@ corporate-action adjustments, or production claims. The next material blockers a
 3. official session-calendar and event-time resolution;
 4. corporate-action price and volume basis reconciliation;
 5. a genuinely untouched forward validation period with realistic costs and capacity limits.
+
+
+## Additional chronological factor discovery — validation run 52490739865
+
+A later full validation execution on research branch commit `3880946753d5434c575bc363f1dbb74910781a1e` completed the dedicated chronological factor-discovery step and uploaded artifact `egx-factor-discovery-report` (artifact ID `18131337384`). The enclosing validation job was still running subsequent diagnostics when this note was prepared; this section records only the completed artifact, not a completed full workflow.
+
+- Dataset: 264 ticker files, 345,423 factor observations, 2019-01-02 through 2026-12-27.
+- Protocol: development 2019–2022, validation 2023, diagnostic holdout 2024–2026; quintile cutoffs are learned on development data and frozen; entry is the next available ticker-traded-bar close and outcome is the close after five subsequent ticker-traded bars.
+- The baseline forward gross price-return mean is 0.7028% in development, 1.3846% in validation, and 0.9633% in 2024–2026; the non-overlapping holdout subset mean is 1.0107%. The median return is 0% in all these partitions, so the positive means should not be read as a typical trade outcome.
+- The strongest training-ranked feature, 20-bar volatility, has a +1.4249 pp development top-vs-bottom quintile spread and +1.5501 pp validation spread, but its holdout spread falls to -0.0234 pp.
+- RSI14 has a +0.3882 pp holdout spread but a -0.9469 pp validation spread; momentum20 has a +0.3784 pp holdout spread but a -2.2281 pp validation spread. Their direction changes across partitions are not stable evidence.
+- The 12-feature discovery report applies no multiple-testing correction. Forward observations overlap and cluster by ticker; the surviving-ticker universe creates survivorship bias; price returns are gross and corporate-action adjusted total returns and executable liquidity are not validated.
+- Feature lookbacks are ticker-bar counts, not fixed calendar periods. For the 20-bar core window, p99 calendar span is 82 days and maximum 1,440 days; for the 200-bar SMA window, p99 is 793 days and maximum 2,489 days. There are 70,102 observations with a greater-than-five-day interbar gap. This can make nominally identical features represent materially different calendar histories across securities.
+
+**Decision:** this second diagnostic does not establish a stable factor. Do not promote any feature, threshold, ranking or factor combination to a production signal. The 2024–2026 period is already inspected elsewhere in the research program and must not be described as a pristine untouched holdout.
+
+### Holdout read-through for the three long-only candidate families
+
+The same run's strategy-candidate artifact (ID `18132750836`) reports negative average gross price return and profit factor below 1 in every evaluated configuration, including the best 2024–2026 candidate within each family:
+
+| Candidate family | Best holdout average price return | Best holdout profit factor | Configuration |
+|---|---:|---:|---|
+| Trend pullback | -0.5619% | 0.6682 | target 3%, stop 2%, 5 ticker bars |
+| Volume breakout | -0.9578% | 0.5273 | target 3%, stop 2%, 5 ticker bars |
+| Trend reclaim | -0.6105% | 0.6630 | target 3%, stop 2%, 5 ticker bars |
+
+These are candidate-family diagnostics, not approved strategies. They remain gross of fees/slippage and inherit the dataset, survivorship, price-basis and holdout-contamination limitations above. No short-selling configuration is tested or authorized.
