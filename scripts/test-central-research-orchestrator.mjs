@@ -71,8 +71,8 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 15);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 15);
+assert.equal(REQUIRED_ARTIFACTS.length, 19);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 19);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
@@ -80,8 +80,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 15);
-assert.equal(complete.coverage.loadedArtifacts, 15);
+assert.equal(complete.coverage.requiredArtifacts, 19);
+assert.equal(complete.coverage.loadedArtifacts, 19);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -127,7 +127,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 14);
+assert.equal(incomplete.coverage.missingArtifacts.length, 18);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
