@@ -33,7 +33,7 @@ The estimator computes a conditional Probability of Backtest Overfitting (PBO) d
 - The split outcomes are dependent; the raw split fraction is not a conventional independent-sample confidence interval or p-value.
 - This module does not calculate DSR. DSR needs a separately validated Sharpe-ratio estimator, effective independent trial count and defensible return-distribution assumptions.
 - The already viewed 2024–2026 period is not an untouched holdout. The estimator cannot grant holdout access or production eligibility.
-- No EGX dataset is loaded by the synthetic tests. The current prospective registry is empty, so the CI artifact reports PBO as null.
+- No EGX dataset is loaded by the synthetic tests. The current prospective registry is empty, so the CI artifact reports PBO as null. The PBO artifact is also a required input to the central research bundle; the bundle surfaces its estimand and emits an explicit quality warning when no estimate is available. Synthetic bundle tests run even while historical source-rights gates keep the full-universe research stages withheld.
 
 ## Reproducibility
 
