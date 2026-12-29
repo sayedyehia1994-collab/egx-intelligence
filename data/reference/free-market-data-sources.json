@@ -236,6 +236,29 @@
       "priority": 3,
       "admission": "unofficial_discovery_and_bounded_research_only; provider_states_EGX_has_not_authorized_redistribution; never_primary",
       "url": "https://egx-mcp.essawy.workers.dev/data"
+    },
+    {
+      "id": "egid_authorized_distributor",
+      "name": "Egypt for Information Dissemination (EGID)",
+      "class": "official_egx_market_data_distributor",
+      "domains": [
+        "egidegypt.com"
+      ],
+      "free_access": "not_claimed; commercial and delayed-feed terms must be requested from EGID",
+      "coverage": [
+        "real_time_and_delayed_market_data_feeds",
+        "listed_company_information",
+        "corporate_actions_reports",
+        "EOD_and_intraday_reports",
+        "historical_market_indicators"
+      ],
+      "access": "direct_market_data_department_inquiry; marketdata@egidegypt.com; no API credentials or feed access supplied",
+      "automation_status": "blocked_pending_api_key_and_rights_approval",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "official_distribution_route_candidate; written contract must explicitly authorize platform display, storage, retention, derived analytics, user counts and delayed-data use; paid products remain excluded absent approval",
+      "url": "https://egidegypt.com/market-data.html"
     }
   ],
   "explicit_exclusions": [
@@ -255,6 +278,7 @@
     "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed",
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion",
-    "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution"
+    "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
+    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"
   ]
 }
