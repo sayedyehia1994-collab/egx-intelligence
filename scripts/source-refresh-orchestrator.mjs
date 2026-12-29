@@ -1,0 +1,143 @@
+import { decide, validateRegistry } from "./source-permission-gate.mjs";
+
+export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
+
+function validSessionDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+}
+
+function safeErrorCode(error) {
+  return typeof error?.code === "string" && /^[A-Z0-9_]{1,64}$/.test(error.code)
+    ? error.code
+    : "ADAPTER_FAILED";
+}
+
+/**
+ * Run each configured source independently and sequentially.
+ *
+ * A denied source is never called. A missing adapter is reported explicitly.
+ * An adapter failure is recorded for that source and never aborts later sources.
+ * This orchestration layer does not fetch data itself; provider adapters must be
+ * separately implemented, rights-approved, and injected by the caller.
+ */
+export async function runSourceRefresh({
+  permissionRegistry,
+  sourceIds,
+  adapters = {},
+  requestedSession = null,
+  startedAt = new Date().toISOString()
+}) {
+  validateRegistry(permissionRegistry);
+  if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
+    throw new TypeError("sourceIds must be a non-empty array");
+  }
+  if (new Set(sourceIds).size !== sourceIds.length) {
+    throw new TypeError("sourceIds must be unique");
+  }
+  if (requestedSession !== null && !validSessionDate(requestedSession)) {
+    throw new TypeError("requestedSession must be a real YYYY-MM-DD date or null");
+  }
+  if (typeof startedAt !== "string" || !Number.isFinite(Date.parse(startedAt))) {
+    throw new TypeError("startedAt must be a valid timestamp");
+  }
+
+  const results = [];
+  for (const sourceId of sourceIds) {
+    if (typeof sourceId !== "string" || !sourceId.trim()) {
+      results.push({ sourceId: null, status: "blocked", reason: "invalid_source_id", permissionChecks: [] });
+      continue;
+    }
+
+    const permissionChecks = REQUIRED_REFRESH_USES.map(use => decide(permissionRegistry, sourceId, use));
+    const denied = permissionChecks.filter(check => !check.allowed);
+    if (denied.length > 0) {
+      results.push({
+        sourceId,
+        status: "blocked",
+        reason: "required_source_permissions_not_approved",
+        permissionChecks
+      });
+      continue;
+    }
+
+    const adapter = adapters[sourceId];
+    if (typeof adapter !== "function") {
+      results.push({ sourceId, status: "not_configured", reason: "no_adapter_registered", permissionChecks });
+      continue;
+    }
+
+    try {
+      const output = await adapter({ sourceId, requestedSession });
+      if (!output || typeof output !== "object" || Array.isArray(output)) {
+        results.push({ sourceId, status: "failed", reason: "invalid_adapter_result", errorCode: "INVALID_ADAPTER_RESULT", permissionChecks });
+        continue;
+      }
+      const adapterStatus = output.status;
+      if (!["succeeded", "partial", "failed"].includes(adapterStatus)) {
+        results.push({ sourceId, status: "failed", reason: "invalid_adapter_status", errorCode: "INVALID_ADAPTER_STATUS", permissionChecks });
+        continue;
+      }
+      if (adapterStatus === "succeeded" &&
+          (typeof output.batchId !== "string" || !output.batchId.trim() ||
+           !validSessionDate(output.asOf) ||
+           !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
+        continue;
+      }
+      results.push({
+        sourceId,
+        status: adapterStatus,
+        reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
+        errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
+        batchId: typeof output?.batchId === "string" ? output.batchId : null,
+        asOf: typeof output?.asOf === "string" ? output.asOf : null,
+        recordCount: Number.isSafeInteger(output?.recordCount) && output.recordCount >= 0 ? output.recordCount : null,
+        permissionChecks
+      });
+    } catch (error) {
+      results.push({
+        sourceId,
+        status: "failed",
+        reason: "adapter_threw",
+        errorCode: safeErrorCode(error),
+        permissionChecks
+      });
+    }
+  }
+
+  const count = status => results.filter(result => result.status === status).length;
+  const succeededCount = count("succeeded");
+  const partialCount = count("partial");
+  const failedCount = count("failed");
+  const blockedCount = count("blocked");
+  const notConfiguredCount = count("not_configured");
+  const hasSuccess = succeededCount + partialCount > 0;
+  const status = hasSuccess
+    ? (partialCount + failedCount + blockedCount + notConfiguredCount > 0 ? "partial" : "success")
+    : failedCount > 0
+      ? "failed"
+      : blockedCount > 0
+        ? "blocked"
+        : "not_configured";
+
+  return {
+    schemaVersion: "1.0.0",
+    status,
+    requestedSession,
+    startedAt,
+    completedAt: new Date().toISOString(),
+    sourceCount: results.length,
+    attemptedCount: succeededCount + partialCount + failedCount,
+    succeededCount,
+    partialCount,
+    failedCount,
+    blockedCount,
+    notConfiguredCount,
+    complete: status === "success",
+    results
+  };
+}
