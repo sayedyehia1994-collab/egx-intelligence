@@ -1,4 +1,4 @@
-import { auditExperimentRegistry } from "./experiment-trial-registry.mjs";
+import { auditExperimentRegistry, sha256 } from "./experiment-trial-registry.mjs";
 
 const finiteP = value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 const clamp = value => Math.min(1, Math.max(0, value));
@@ -42,6 +42,7 @@ export function adjustPreregisteredFamilyPValues(registry, evidence, {
     throw new Error("testDefinition must document the preregistered primary statistical test");
   }
   if (typeof evidence.testMethod !== "string" || evidence.testMethod.trim().length < 3) throw new Error("testMethod is required");
+  if (typeof evidence.statisticalTestHash !== "string" || !/^[a-f0-9]{64}$/i.test(evidence.statisticalTestHash)) throw new Error("statisticalTestHash must bind the evidence to a preregistered statistical test");
 
   const registrations = (registry.events ?? []).filter(event =>
     event.eventType === "trial_registered" && event.payload?.familyId === evidence.familyId);
@@ -49,6 +50,24 @@ export function adjustPreregisteredFamilyPValues(registry, evidence, {
   const primaryMetrics = new Set(registrations.map(event => event.payload?.protocol?.primaryMetric));
   if (primaryMetrics.size !== 1 || !primaryMetrics.has(evidence.primaryMetric)) {
     throw new Error("evidence primaryMetric must match one common preregistered family metric");
+  }
+  const statisticalTests = registrations.map(event => event.payload?.protocol?.statisticalTest);
+  if (statisticalTests.some(test => !test || typeof test !== "object" || Array.isArray(test))) {
+    throw new Error("every family trial must preregister protocol.statisticalTest before execution");
+  }
+  const statisticalTestHashes = new Set(statisticalTests.map(test => sha256(test)));
+  if (statisticalTestHashes.size !== 1) throw new Error("all trials in the family must share one preregistered statistical test");
+  const preregisteredTest = statisticalTests[0];
+  if (typeof preregisteredTest.method !== "string" || !preregisteredTest.method.trim() ||
+      typeof preregisteredTest.definition !== "string" || preregisteredTest.definition.trim().length < 20 ||
+      !Number.isFinite(preregisteredTest.alpha) || preregisteredTest.alpha <= 0 || preregisteredTest.alpha >= 1 ||
+      !["independent_or_prds", "arbitrary_or_unknown"].includes(preregisteredTest.dependenceAssumption)) {
+    throw new Error("preregistered statisticalTest requires method, definition, alpha and dependenceAssumption");
+  }
+  if (evidence.statisticalTestHash !== sha256(preregisteredTest) || evidence.testMethod !== preregisteredTest.method ||
+      evidence.testDefinition !== preregisteredTest.definition || alpha !== preregisteredTest.alpha ||
+      dependenceAssumption !== preregisteredTest.dependenceAssumption) {
+    throw new Error("p-value evidence method, definition, alpha or dependence assumption differs from the preregistered test");
   }
   const registeredIds = registrations.map(event => event.payload.trialId).sort();
   if (new Set(registeredIds).size !== registeredIds.length) throw new Error("registered family contains duplicate trial IDs");
@@ -126,10 +145,12 @@ export function adjustPreregisteredFamilyPValues(registry, evidence, {
       invalidatedCount: rows.filter(row => row.status === "invalidated").length
     },
     protocol: {
-      testMethod: evidence.testMethod,
-      testDefinition: evidence.testDefinition,
+      testMethod: preregisteredTest.method,
+      testDefinition: preregisteredTest.definition,
+      statisticalTestHash: evidence.statisticalTestHash,
       alpha,
       dependenceAssumption,
+      preregistration: "The statistical test definition, method, alpha and dependence assumption must be identical in every trial registration and hash-bound in the supplied evidence.",
       sorting: "Ascending raw pValue, then trialId for deterministic ties.",
       holm: "Holm step-down adjusted p-values; family-wise error control under arbitrary dependence.",
       bh: "Benjamini-Hochberg adjusted p-values; FDR interpretation requires independence or a suitable positive-dependence (PRDS) condition.",
