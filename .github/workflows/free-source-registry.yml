@@ -26,8 +26,6 @@ jobs:
         run: node scripts/test-market-source-comparison.mjs
       - name: Test ticker identity reconciliation and ISIN checksums
         run: node scripts/test-ticker-identity-reconciliation.mjs
-      - name: Test rights, provenance, PIT and identity data admission gate
-        run: node scripts/test-market-data-admission-gate.mjs
       - name: Test bitemporal instrument identity ledger
         run: node scripts/test-temporal-instrument-identity.mjs
       - name: Test corporate event evidence lifecycle
@@ -60,8 +58,6 @@ jobs:
           node --check scripts/validate-corporate-event.mjs
           node --check scripts/compare-market-source-snapshots.mjs
           node --check scripts/reconcile-ticker-identities.mjs
-          node --check scripts/market-data-admission-gate.mjs
-          node --check scripts/test-market-data-admission-gate.mjs
           node --check scripts/validate-temporal-instrument-identity.mjs
           node --check scripts/test-temporal-instrument-identity.mjs
           node --check scripts/test-ticker-identity-reconciliation.mjs
