@@ -23,6 +23,10 @@ assert.ok(inverse.patterns.some(p=>p.type==="inverse_head_and_shoulders"&&p.stat
 const triangle=api.analyze(make([10,15,11,14.9,12,15.1,13,14]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2});
 assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="developing_candidate"));
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
+const bullFlag=api.analyze(make([11,10,20,16,18,15.5,17.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
+assert.ok(bullFlag.patterns.some(p=>p.type==="bull_flag"&&p.status==="developing_candidate"));
+const bullPennant=api.analyze(make([11,10,20,16,18,17,17.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
+assert.ok(bullPennant.patterns.some(p=>p.type==="bull_pennant"&&p.status==="developing_candidate"));
 const fallingWedge=api.analyze(make([15,10,14,9,13,8.5,12,8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumConvergencePct:5});
 assert.ok(fallingWedge.patterns.some(p=>p.type==="falling_wedge"&&p.status==="developing_candidate"));
 const risingWedge=api.analyze(make([8,13,9,14,11,14.5,12,15]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumConvergencePct:5});
