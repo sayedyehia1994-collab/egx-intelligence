@@ -16,7 +16,8 @@
     "finishedAt": {"type": ["string", "null"], "format": "date-time"},
     "session": {"type": ["string", "null"], "format": "date"},
     "rowsWritten": {"type": ["integer", "null"], "minimum": 0},
-    "failureReason": {"type": ["string", "null"]}
+    "failureReason": {"type": ["string", "null"]},
+    "permissionChecks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["use", "decision", "code"], "properties": {"use": {"enum": ["collect", "store", "process"]}, "decision": {"enum": ["approved", "denied", "prohibited"]}, "code": {"type": "string", "minLength": 1}}}}
   },
-  "x-invariants": ["failedRunNeedsReason", "successfulRunNeedsSession"]
+  "x-invariants": ["failedRunNeedsReason", "skippedRunNeedsReason", "successfulRunNeedsSession"]
 }
