@@ -228,6 +228,14 @@ jobs:
           name: egx-experiment-trial-registry-audit
           path: /tmp/egx-experiment-trial-registry-audit.json
           if-no-files-found: error
+      - name: Audit prospective trial-return matrix readiness
+        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
+      - name: Upload prospective trial-return matrix audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-return-matrix-audit
+          path: /tmp/egx-trial-return-matrix-audit.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
@@ -447,6 +455,7 @@ jobs:
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
           --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
+          --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json
