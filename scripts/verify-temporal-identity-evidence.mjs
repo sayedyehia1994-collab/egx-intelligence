@@ -15,6 +15,7 @@ export async function verifyTemporalIdentityEvidence({ ledger, captures, verifie
   for (const record of ledger.records) {
     const capture = captures[record.record_id];
     const result = { record_id: record.record_id, verified: false, source_url: capture?.source_url ?? null, sha256: null, byte_length: null, verified_at: verifiedAt, errors: [] };
+    if (Date.parse(verifiedAt) < Date.parse(record.evidence.captured_at)) result.errors.push("verification_precedes_source_capture");
     if (!capture || typeof capture.path !== "string" || !capture.path.trim()) result.errors.push("retained_original_bytes_path_missing");
     else {
       if (capture.source_url !== record.evidence.source_url) result.errors.push("capture_source_url_does_not_match_ledger");
