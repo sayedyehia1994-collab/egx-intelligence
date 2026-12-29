@@ -60,6 +60,20 @@ assert.ok(production.blockers.some(x => x.gate === "production_source_approval")
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
 assert.ok(production.blockers.some(x => x.gate === "redistribution_rights"));
 
+const spoofedProductionRegistry = {
+  ...registry,
+  sources: registry.sources.map(source => source.id === "datacedar_free" ? { ...source, automation_status: "production_approved" } : source)
+};
+const spoofedProduction = evaluateMarketDataAdmission({
+  registry: spoofedProductionRegistry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview: { ...rightsReview, displayAllowed: true, redistributionAllowed: true },
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
+});
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "storage_rights_scope"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "display_rights"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "redistribution_rights"));
+assert.ok(registry.sources.every(source => source.automation_status !== "production_approved"), "no current registry source is production-approved");
+
 const officialUnverified = evaluateMarketDataAdmission({
   registry, sourceId: "egx_official", reconciliationReport,
   requestedTickers: ["ABUK"], snapshot: { ...snapshot, sourceId: "egx_official" },
