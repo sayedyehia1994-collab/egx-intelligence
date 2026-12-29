@@ -100,4 +100,4 @@ The gate is deliberately fail-closed:
 - A production review state is not a production approval; `productionApprovalGranted` is always false.
 - A missing or stale snapshot, future-known observation, incomplete coverage, invalid source hash, unresolved/duplicate canonical identity, or unverified rights blocks admission.
 
-The gate is a policy evaluator, not a feed downloader, legal opinion, exchange-data license, trading signal, or order-execution system. A successful bounded research admission does not authorize customer display or redistribution.
+The gate is a policy evaluator, not a feed downloader, legal opinion, exchange-data license, trading signal, or order-execution system. It cannot override a restrictive source-registry entry with a local terms-review attestation. A successful bounded research admission does not authorize customer display or redistribution.
