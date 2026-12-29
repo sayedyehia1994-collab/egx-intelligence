@@ -13,6 +13,7 @@ export const REQUIRED_ARTIFACTS = [
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
+  ["experimentTrialRegistry", "experiment-trial-registry", "/tmp/egx-experiment-trial-registry-audit.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
   ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
@@ -33,7 +34,7 @@ function summarizeArtifact(id, label, path, report) {
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
       "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
-      "limitations", "decision", "economicRobustnessAudit"
+      "limitations", "decision", "economicRobustnessAudit", "integrity", "trialCounts", "biasAssessment"
     ].includes(key))
   };
   if (Array.isArray(report.rankingByHorizon)) {
@@ -135,6 +136,9 @@ function summarizeArtifact(id, label, path, report) {
   if (report.audit !== undefined && id === "issuerEventStudy") summary.audit = report.audit;
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
   if (report.economicRobustnessAudit !== undefined) summary.economicRobustnessAudit = report.economicRobustnessAudit;
+  if (report.integrity !== undefined) summary.integrity = report.integrity;
+  if (report.trialCounts !== undefined) summary.trialCounts = report.trialCounts;
+  if (report.biasAssessment !== undefined) summary.biasAssessment = report.biasAssessment;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
   if (report.ranking !== undefined) summary.ranking = report.ranking;
@@ -203,6 +207,12 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
     qualityWarnings.push("Portfolio economic robustness audit is incomplete; missing required evidence blocks any robustness conclusion.");
   } else if (portfolioRobustness?.status === "fragile_to_cost_or_data_screening") {
     qualityWarnings.push("Portfolio economic robustness audit is fragile to transaction costs or data screening; the portfolio simulation remains exploratory and is not production eligible.");
+  }
+  const experimentRegistry = reports.experimentTrialRegistry;
+  if (!experimentRegistry?.integrity?.valid) {
+    qualityWarnings.push("Experiment trial registry integrity is invalid; no trial-selection-bias assessment is permitted.");
+  } else if (experimentRegistry.biasAssessment?.status !== "estimable") {
+    qualityWarnings.push("Prospective experiment trial registry does not yet support PBO/DSR estimation; trial-selection bias remains unquantified.");
   }
   const issuerEvents = reports.issuerEventStudy;
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
