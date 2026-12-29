@@ -20,7 +20,7 @@
   const breakoutFields=["upwardBreakout","upwardRetest","failedUpwardBreakout","upwardContinuation"];
   const engineBreakoutEvents=(Array.isArray(calculation?.rows)?calculation.rows:[]).flatMap((row,index)=>breakoutFields.filter(field=>row?.[field]).map(field=>{
    const observationDate=row[field].date??bars[index]?.date;
-   return {type:field,source:"technical_breakout",direction:"up",level:row[field].level??null,eventDate:observationDate,confirmedDate:observationDate,breakoutDate:row[field].breakoutDate??observationDate,zoneTouches:row[field].barsSinceBreakout??null};
+   return {type:field,source:"technical_breakout",direction:"up",level:row[field].level??null,eventDate:observationDate,confirmedDate:observationDate,breakoutDate:row[field].breakoutDate??observationDate,barsSinceBreakout:row[field].barsSinceBreakout??null,zoneTouches:row[field].zoneTouches??null,relativeVolume:num(row[field].relativeVolume)};
   }));
   for(const event of additionalEvents){
    if(!event||typeof event.type!=="string"||!event.type.trim()||typeof event.eventDate!=="string"||typeof event.confirmedDate!=="string"||event.eventDate>event.confirmedDate||!dateToIndex.has(event.eventDate)||!dateToIndex.has(event.confirmedDate))throw new TypeError("additional events require eventDate and confirmedDate within the supplied bars, with eventDate no later than confirmation");
@@ -49,7 +49,7 @@
     const maePct=Number(((Math.min(...lows)/entryPrice-1)*100).toFixed(6));
     outcomes.push({horizon,status:"measured",forwardReturnPct,netForwardReturnPct,mfePct,maePct,entryIndex,entryDate:bars[entryIndex].date,entryPrice,targetDate:bars[targetIndex].date,outcomeAvailableDate:bars[targetIndex].date,roundTripCostBps});
    }
-   events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,confirmationIndex:eventIndex,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,zoneTouches:event.zoneTouches??null},outcomes});
+   events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,confirmationIndex:eventIndex,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,barsSinceBreakout:num(event.barsSinceBreakout),zoneTouches:num(event.zoneTouches),relativeVolume:num(event.relativeVolume)},outcomes});
   }
   const summary=[];
   const groups=[...new Map(events.map(e=>[JSON.stringify([e.eventSource,e.eventType]),[e.eventSource,e.eventType]])).values()];
