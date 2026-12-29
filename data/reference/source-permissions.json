@@ -230,6 +230,22 @@
         "display": "denied",
         "redistribute": "prohibited"
       }
+    },
+    {
+      "id": "sikafinance_egx_index_csv",
+      "name": "SikaFinance EGX 30 index historical CSV page",
+      "class": "independent_secondary_market_data",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-29",
+      "reason": "A public page exposes an EGX 30 index historical CSV download interface with a one-month maximum period, but no data reuse or automated collection licence was located; the website states all rights reserved. Per-equity coverage is not verified.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
