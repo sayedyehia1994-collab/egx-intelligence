@@ -7,3 +7,8 @@ The matrix must bind to the exact registry event-chain head, one registered fami
 A ready status means only that structural input checks passed. It is not a PBO estimate, strategy ranking, validation result, or production approval. PBO/DSR remain null. Invalidated trials remain visible and cannot silently disappear from the search family. The already viewed 2024–2026 period is not an untouched holdout; this audit never reads a holdout.
 
 Run: node --check scripts/trial-return-matrix-audit.mjs; node scripts/test-trial-return-matrix-audit.mjs; node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix path/to/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json.
+
+
+## Central bundle integration
+
+The validation workflow always emits `egx-trial-return-matrix-audit`. When the prospective registry is empty and no matrix exists, the report is explicitly `matrix_not_available_no_prospective_trials` and the workflow continues without fabricating observations. If trials are registered but the matrix is absent, the audit fails closed. The central research bundle includes this report as a separate required artifact and raises a quality warning until a common-sample matrix is ready. This is structural readiness only; PBO/DSR remain null and holdout access remains prohibited.
