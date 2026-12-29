@@ -32,7 +32,7 @@ export function reconcileTickerMaster(master, directory) {
   if (sourceUrl.protocol !== "https:" || !["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(sourceUrl.hostname)) {
     throw new Error("directory source_url must use an approved official EGX hostname over HTTPS");
   }
-  if (typeof directory.retrieved_at !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at))) {
+  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at))) {
     throw new Error("directory retrieved_at must be a valid timezone-aware ISO-8601 timestamp");
   }
   const capture = directory.capture;
