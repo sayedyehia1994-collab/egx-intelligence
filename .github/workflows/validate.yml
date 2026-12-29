@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check EGX Control Center
+        run: node --check scripts/build-control-center.mjs
+      - name: Test EGX Control Center fail-closed gates
+        run: node scripts/test-control-center.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
@@ -430,10 +434,6 @@ jobs:
           --tickerBehavior /tmp/egx-per-ticker-behavior.json
           --marketDataQuality /tmp/market-data-quality.json
           --out /tmp/egx-central-research-bundle.json
-      - name: Check EGX Control Center
-        run: node --check scripts/build-control-center.mjs
-      - name: Test EGX Control Center fail-closed gates
-        run: node scripts/test-control-center.mjs
       - name: Build EGX Control Center health report
         run: >-
           node scripts/build-control-center.mjs
