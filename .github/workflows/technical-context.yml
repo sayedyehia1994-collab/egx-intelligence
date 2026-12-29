@@ -25,6 +25,10 @@ on:
       - '.github/workflows/technical-context.yml'
   pull_request:
     paths:
+      - 'index.html'
+      - 'assets/app.js'
+      - 'data/reference/technical-research-status.json'
+      - 'scripts/test-technical-research-workspace.mjs'
       - 'assets/technical-engine.js'
       - 'assets/technical-advanced.js'
       - 'assets/technical-candles.js'
@@ -85,6 +89,8 @@ jobs:
         run: node --check assets/technical-analysis.js
       - name: Test unified technical analysis integration
         run: node scripts/test-technical-analysis.mjs
+      - name: Test deployed technical research workspace and evidence contract
+        run: node scripts/test-technical-research-workspace.mjs
       - name: Check technical event-study syntax
         run: node --check assets/technical-event-study.js
       - name: Test event timing and forward-return accounting

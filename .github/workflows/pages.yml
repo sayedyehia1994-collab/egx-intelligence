@@ -34,6 +34,8 @@ jobs:
         run: node scripts/test-earnings-quality-review.mjs
       - name: Build earnings-quality review data for the website
         run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out data/financial-statements/derived/earnings-quality-review.json
+      - name: Remove legacy source archive from the published site
+        run: rm -rf legacy-data
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact

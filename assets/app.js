@@ -12,6 +12,7 @@ const DATA_FILES = {
   backtest: "./data/backtest-results.json",
   dataQuality: "./data/reference/market-data-quality.json",
   researchExclusions: "./data/reference/research-exclusion-events.json",
+  technicalResearch: "./data/reference/technical-research-status.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
   earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json"
@@ -300,6 +301,49 @@ function earningsQuality(){
   '<div style="margin-top:14px">'+cards+'</div>';
 }
 
+
+function technicalResearchPage(){
+ const r=state.data.technicalResearch;
+ if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+
+  '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها.</div>';
+ const modules=(r.modules||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.scope)+'</td><td><span class="tag teal">منفذ بحثيًا</span></td></tr>');
+ const cov=r.metricTickerCoverage||{};
+ const coverageRows=Object.entries(cov).map(([name,count])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(count,0)+'</td><td>'+pct(count/Math.max(1,r.engineAudit.expected)*100)+'</td></tr>');
+ const limitations=(r.limitations||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
+ return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","محركات وصفية موحدة للمؤشرات والاتجاه والزخم والتذبذب والشموع والنماذج السعرية والاختراقات ودراسة الأحداث. لا تتحول المخرجات إلى توصيات تداول.", "آخر تدقيق تاريخي: "+esc(r.engineAudit.asof))+
+ '<div class="note-box warn" style="margin-bottom:14px"><b>حالة الاعتماد: بحثي فقط — غير معتمد إنتاجيًا.</b><br>'+esc(r.sourceNotice)+'</div>'+
+ '<div class="grid stats-grid">'+
+ stat("ملفات الأسهم المحملة",fmt(r.engineAudit.loaded,0),"من أصل "+fmt(r.engineAudit.expected,0)+" ملف في الأرشيف التاريخي")+
+ stat("عدد الشموع المفحوصة",fmt(r.engineAudit.totalBars,0),"سجلات HLCV دون سعر الافتتاح")+
+ stat("اجتازت فحص المحرك",fmt(r.engineAudit.pass,0),"اجتياز حسابي أولي فقط")+
+ stat("تحتاج مراجعة",fmt(r.engineAudit.review,0),"فجوات أو قيود تغطية")+
+ '</div><div class="grid stats-grid">'+
+ stat("موقوفة في فحص المحرك",fmt(r.engineAudit.blocked,0),"منها "+fmt(r.engineAudit.invalidBars,0)+" شمعة غير صالحة")+
+ stat("اجتازت فحص جودة السوق الأشد",fmt(r.marketQuality.pass,0),"ليس اعتمادًا للتداول")+
+ stat("مراجعة / موقوفة بجودة السوق",fmt(r.marketQuality.review,0)+" / "+fmt(r.marketQuality.blocked,0),"بوابة مستقلة وأكثر تحفظًا")+
+ stat("اختبارات عاملية أولية اجتازت FDR",fmt(r.factorValidation.fdrPass,0),"من "+fmt(r.factorValidation.primaryTests,0)+" اختبارًا أساسيًا")+
+ '</div>'+
+ section("مكونات المحرك الموحد",table(["المكوّن","النطاق","حالة التنفيذ"],modules),"تُعرض المخرجات باعتبارها أوصافًا بحثية لا إشارات تنفيذية.")+
+ section("تغطية المؤشرات حسب الأسهم",table(["المؤشر","أسهم لها قيمة","نسبة التغطية"],coverageRows),"تغطية ناتجة عن الأرشيف القديم حتى "+esc(r.engineAudit.asof))+
+ '<div class="grid two-col">'+
+ section("بوابات لا تزال مغلقة",'<div class="section-body"><div class="metric-list">'+
+ '<div class="metric-row"><span>حقوق تخزين وعرض البيانات</span><b class="negative">غير مثبتة</b></div>'+
+ '<div class="metric-row"><span>هوية الأسهم عبر الزمن</span><b class="negative">غير مكتملة</b></div>'+
+ '<div class="metric-row"><span>أساس تعديل الأسعار والإجراءات الرأسمالية</span><b class="negative">غير معتمد</b></div>'+
+ '<div class="metric-row"><span>إشارات تداول إنتاجية</span><b class="negative">موقوفة</b></div>'+
+ '<div class="metric-row"><span>تداول آلي / بيع على المكشوف</span><b class="negative">غير متاح</b></div>'+
+ '</div></div>')+
+ section("التحقق الإحصائي",'<div class="section-body"><div class="metric-list">'+
+ '<div class="metric-row"><span>اختبارات holdout الأساسية</span><b>'+fmt(r.factorValidation.primaryTests,0)+'</b></div>'+
+ '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>0</b></div>'+
+ '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>0 من '+fmt(r.corporateActions.events,0)+'</b></div>'+
+ '<div class="metric-row"><span>تغطية تأكيدية مستقلة مستقبلية</span><b class="negative">غير متاحة</b></div>'+
+ '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
+ '</div>'+
+ '<div class="note-box warn" style="margin-top:14px"><b>قيود جوهرية</b><ul class="list-clean">'+limitations+'</ul></div>'+
+ '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
+}
+
 function methodology(){
  const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
@@ -315,8 +359,8 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
