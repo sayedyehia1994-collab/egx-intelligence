@@ -13,7 +13,8 @@ export function applyHardListingStatusToBars(ticker,bars,exclusions={}){
  const excluded=bars.filter(bar=>events.some(event=>event.classification==="reported_final_delisting"
   ?bar.date>=event.from
   :bar.date>=event.from&&(!event.to||bar.date<=event.to)));
- const retained=bars.filter(bar=>!excluded.includes(bar));
+ const excludedSet=new Set(excluded);
+ const retained=bars.filter(bar=>!excludedSet.has(bar));
  return {bars:retained,events,excludedBars:excluded.length,
   lastRetainedDate:retained.at(-1)?.date||null,
   lastRetainedDateBeforeFirstExcluded:excluded.length?retained.filter(bar=>bar.date<excluded[0].date).at(-1)?.date||null:null,
