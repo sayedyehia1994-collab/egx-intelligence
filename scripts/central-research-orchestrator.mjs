@@ -33,7 +33,7 @@ function summarizeArtifact(id, label, path, report) {
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
       "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
-      "limitations", "decision"
+      "limitations", "decision", "economicRobustnessAudit"
     ].includes(key))
   };
   if (Array.isArray(report.rankingByHorizon)) {
@@ -134,6 +134,7 @@ function summarizeArtifact(id, label, path, report) {
   }
   if (report.audit !== undefined && id === "issuerEventStudy") summary.audit = report.audit;
   if (report.dataQualityAudit !== undefined) summary.dataQualityAudit = report.dataQualityAudit;
+  if (report.economicRobustnessAudit !== undefined) summary.economicRobustnessAudit = report.economicRobustnessAudit;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
   if (report.ranking !== undefined) summary.ranking = report.ranking;
@@ -196,6 +197,12 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   const discontinuities = reports.priceDiscontinuity;
   if (discontinuities && (discontinuities.totals?.flaggedTransitions ?? 0) > 0) {
     qualityWarnings.push("Historical price discontinuities remain flagged for primary-source reconciliation; flags do not prove bad prints or corporate actions.");
+  }
+  const portfolioRobustness = reports.portfolioSimulation?.economicRobustnessAudit;
+  if (portfolioRobustness?.status === "incomplete_evidence") {
+    qualityWarnings.push("Portfolio economic robustness audit is incomplete; missing required evidence blocks any robustness conclusion.");
+  } else if (portfolioRobustness?.status === "fragile_to_cost_or_data_screening") {
+    qualityWarnings.push("Portfolio economic robustness audit is fragile to transaction costs or data screening; the portfolio simulation remains exploratory and is not production eligible.");
   }
   const issuerEvents = reports.issuerEventStudy;
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
