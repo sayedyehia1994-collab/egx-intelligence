@@ -18,6 +18,7 @@ All dates are strict ISO calendar dates. The label end cannot precede the signal
 
 - Partition unique signal dates into contiguous chronological groups, balanced by date count.
 - Enumerate every combination of `nTestGroups` held-out groups from `nGroups`.
+- This is combinatorial cross-validation, not a forward-only walk-forward simulation: training may include groups later than a selected test group. It is intended as a PBO research primitive only, never as a deployment-performance estimate.
 - For each selected test group, form an inclusive test window from its earliest signal date through the latest label end date.
 - Merge overlapping test windows.
 - Purge any non-test sample whose full `[signalDate,labelEndDate]` interval overlaps a test window.
