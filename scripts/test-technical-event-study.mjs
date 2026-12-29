@@ -46,5 +46,5 @@ assert.equal(tupleEvents.events.filter(e=>e.eventSource==="manual|feed"&&e.event
 assert.equal(tupleEvents.summary.find(e=>e.eventSource==="manual|feed"&&e.eventType==="cross|type").sampleSize,2);
 const shortExpected=short.events.find(e=>e.eventType==="potential_bullish_rsi_divergence");
 assert.ok(shortExpected,"confirmed events with no forward horizon must remain in the event list");
-assert.deepEqual(shortExpected.outcomes.map(o=>o.status),["insufficient_forward_bars","insufficient_forward_bars"]);
+assert.equal(shortExpected.outcomes.length,2);\nassert.ok(shortExpected.outcomes.every(o=>o.status==="insufficient_forward_bars"));
 console.log("Technical event-study tests passed.");
