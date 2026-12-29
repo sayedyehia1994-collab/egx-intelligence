@@ -10,12 +10,13 @@ const validDate = value => {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 
-function validatePeriodicReturnSeries(matrix, readiness, nGroups) {
+function validatePeriodicReturnSeries(registry, matrix, readiness, nGroups) {
   const errors = [];
   const rows = matrix.observations;
   const ids = readiness.trialIds;
   const metric = (matrix.primaryMetric ?? "").trim();
-  if (metric !== "mean_net_return") errors.push("matrix.primaryMetric must be mean_net_return; PBO ranks the preregistered arithmetic mean of periodic net returns");
+  const registeredMetrics = new Set((registry.events ?? []).filter(event => event.eventType === "trial_registered" && event.payload?.familyId === matrix.familyId).map(event => event.payload?.protocol?.primaryMetric));
+  if (metric !== "mean_net_return" || registeredMetrics.size !== 1 || !registeredMetrics.has(metric)) errors.push("matrix.primaryMetric and every family registration must bind to mean_net_return; PBO ranks the preregistered arithmetic mean of periodic net returns");
   if (!Number.isInteger(nGroups) || nGroups < 4 || nGroups > 12 || nGroups % 2 !== 0) {
     errors.push("nGroups must be an even integer from 4 to 12 for symmetric combinatorial partitions");
   }
@@ -68,7 +69,7 @@ export function estimateProbabilityOfBacktestOverfitting(registry, matrix, {
   }
   const invalidated = readiness.invalidatedTrialIds ?? [];
   if (invalidated.length) throw new Error("PBO is blocked while registered family members are invalidated; resolve data/protocol validity without silently removing trials: " + invalidated.join(", "));
-  const validationErrors = validatePeriodicReturnSeries(matrix, readiness, nGroups);
+  const validationErrors = validatePeriodicReturnSeries(registry, matrix, readiness, nGroups);
   if (validationErrors.length) throw new Error("PBO periodic-return contract failed: " + validationErrors.join("; "));
 
   const nTestGroups = nGroups / 2;
