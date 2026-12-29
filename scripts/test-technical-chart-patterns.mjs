@@ -58,4 +58,8 @@ assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBa
 assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,minimumConvergencePct:-1}),/invalid/);
 assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,maximumHandleRetracementPct:101}),/invalid/);
 assert.equal(api.analyze([{...make([10])[0],high:1}],{leftBars:1,rightBars:1}).status,"blocked");
+const historyBars=make([10,12,10,15,11,15.1,10,9,11,13,10,14,11,14.2,10]);
+const history=api.analyzeHistory(historyBars,{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
+assert.ok(history.patterns.some(p=>p.type==="double_top"&&p.confirmationDate==="2026-01-07"),"Historical confirmed patterns must survive later pivots");
+assert.ok(history.patterns.find(p=>p.type==="double_top").confirmationLevel!==undefined);
 console.log("Classical chart-pattern tests passed.");
