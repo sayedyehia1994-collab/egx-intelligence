@@ -1,4 +1,4 @@
-name: Validate EGX Intelligence
+      - name: Test fail-closed source permission registry\n        run: node scripts/test-source-automation-approvals.mjs\nname: Validate EGX Intelligence
 
 on:
   push:
