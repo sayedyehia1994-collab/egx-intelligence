@@ -39,7 +39,7 @@ const flowBars=[
 ];
 assert.equal(adv.stochastic(flowBars,2,2).k[1],100);
 assert.equal(adv.williamsR(flowBars,2)[1],0);
-assert.equal(adv.roc([10,11,12],2)[2],20);
+assert.ok(Math.abs(adv.roc([10,11,12],2)[2]-20)<1e-10);
 assert.equal(adv.moneyFlowIndex(flowBars,2)[2],100);
 const missingVolume=flowBars.map((b,i)=>i===2?{...b,volume:null}:b);
 assert.equal(adv.moneyFlowIndex(missingVolume,2)[2],null);
