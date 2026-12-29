@@ -1,0 +1,38 @@
+/* Interpretable technical context; deliberately not a trade-signal engine. */
+(function(root){
+  "use strict";
+  const finite = value => value !== null && value !== undefined && value !== "" &&
+    typeof value !== "boolean" && Number.isFinite(Number(value));
+  const value = input => finite(input) ? Number(input) : null;
+  function evaluate(bars, calculation, options = {}) {
+    const engine=root.EGXTechnicalEngine;
+    if(!engine||typeof engine.validateBars!=="function")throw new Error("EGXTechnicalEngine must be loaded first");
+    const validation=engine.validateBars(bars);
+    if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,context:null};
+    const rows=calculation?.rows;
+    if(!Array.isArray(rows)||rows.length!==bars.length)return {status:"blocked",reason:"indicator_row_count_mismatch",validation,context:null};
+    for(let i=0;i<bars.length;i++)if(rows[i]?.date!==bars[i]?.date)return {status:"blocked",reason:"indicator_date_alignment_mismatch",index:i,validation,context:null};
+    const lastBar=bars[bars.length-1],last=rows[rows.length-1],close=value(lastBar.close);
+    const sma20=value(last.sma?.["20"]),sma50=value(last.sma?.["50"]),sma200=value(last.sma?.["200"]);
+    const rsi=value(last.rsi),adx=value(last.adx),plusDI=value(last.plusDI),minusDI=value(last.minusDI),atr=value(last.atr),relativeVolume=value(last.relativeVolume);
+    const thresholds={adxStrong:options.adxStrong??25,adxWeak:options.adxWeak??20,rsiPositive:options.rsiPositive??55,rsiNegative:options.rsiNegative??45,rsiOverbought:options.rsiOverbought??70,rsiOversold:options.rsiOversold??30,relativeVolumeElevated:options.relativeVolumeElevated??1.5,relativeVolumeSubdued:options.relativeVolumeSubdued??0.75};
+    if(!(thresholds.adxStrong>thresholds.adxWeak)||!(thresholds.rsiPositive>thresholds.rsiNegative)||!(thresholds.rsiOverbought>thresholds.rsiPositive)||!(thresholds.rsiOversold<thresholds.rsiNegative)||!(thresholds.relativeVolumeElevated>thresholds.relativeVolumeSubdued))throw new TypeError("context thresholds are inconsistent");
+    const trendReady=[close,sma20,sma50,sma200].every(v=>v!==null);
+    let trendAlignment="insufficient_history",priceVsSma50="unavailable";
+    if(trendReady){if(close>sma20&&sma20>sma50&&sma50>sma200)trendAlignment="bullish_stack";else if(close<sma20&&sma20<sma50&&sma50<sma200)trendAlignment="bearish_stack";else trendAlignment="mixed";priceVsSma50=close>sma50?"above":close<sma50?"below":"at";}
+    const trendStrength=adx===null?"unavailable":adx>=thresholds.adxStrong?"strong":adx<thresholds.adxWeak?"weak":"developing";
+    const directionalPressure=plusDI===null||minusDI===null?"unavailable":plusDI>minusDI?"positive":minusDI>plusDI?"negative":"balanced";
+    const momentum=rsi===null?"unavailable":rsi>=thresholds.rsiPositive?"positive":rsi<=thresholds.rsiNegative?"negative":"neutral";
+    const momentumExtreme=rsi===null?"unavailable":rsi>=thresholds.rsiOverbought?"overbought":rsi<=thresholds.rsiOversold?"oversold":"within_range";
+    const participation=relativeVolume===null?"unavailable":relativeVolume>=thresholds.relativeVolumeElevated?"elevated":relativeVolume<=thresholds.relativeVolumeSubdued?"subdued":"typical";
+    const volatilityPct=atr===null||close===null||close<=0?null:100*atr/close,observations=[];
+    if((trendAlignment==="bullish_stack"&&directionalPressure==="negative")||(trendAlignment==="bearish_stack"&&directionalPressure==="positive"))observations.push("trend_directional_pressure_conflict");
+    if((trendAlignment==="bullish_stack"&&momentum==="negative")||(trendAlignment==="bearish_stack"&&momentum==="positive"))observations.push("trend_momentum_conflict");
+    if(momentumExtreme==="overbought")observations.push("momentum_overbought");
+    if(momentumExtreme==="oversold")observations.push("momentum_oversold");
+    if(participation==="elevated")observations.push("volume_above_reference");
+    if(participation==="subdued")observations.push("volume_below_reference");
+    return {schemaVersion:1,status:"descriptive_context_only",asOf:lastBar.date,context:{trendAlignment,priceVsSma50,trendStrength,directionalPressure,momentum,momentumExtreme,participation,atrPct:volatilityPct===null?null:Number(volatilityPct.toFixed(6)),observations},inputs:{close,sma20,sma50,sma200,rsi14:rsi,adx14:adx,plusDI14:plusDI,minusDI14:minusDI,atr14:atr,relativeVolume},thresholds,validation,limitations:["No composite score or probability is calculated.","No BUY, SELL, short-selling, leverage or execution instruction is produced.","Interpretation inherits all source, identity, price-basis and corporate-action limitations of the input bars."]};
+  }
+  root.EGXTechnicalContext={evaluate};
+})(typeof window!=="undefined"?window:globalThis);
