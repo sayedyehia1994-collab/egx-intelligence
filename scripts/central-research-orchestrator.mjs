@@ -60,6 +60,7 @@ function summarizeArtifact(id, label, path, report) {
     if (report.trialFamily !== undefined) summary.trialFamily = report.trialFamily;
     if (report.configuration !== undefined) summary.configuration = report.configuration;
     if (report.summary !== undefined) summary.summary = report.summary;
+    else if (Array.isArray(report.splits)) summary.summary = { splitCount: report.splits.length };
   }
   if (report.decision !== undefined) summary.decision = report.decision;
   if (report.asof !== undefined) summary.asof = report.asof;
