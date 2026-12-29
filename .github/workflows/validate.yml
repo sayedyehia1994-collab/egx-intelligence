@@ -138,6 +138,40 @@ jobs:
           if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
+      - name: Check primary source document verifier
+        run: node --check scripts/verify-source-document.mjs
+      - name: Test primary source document byte integrity
+        run: node scripts/test-source-document-verifier.mjs
+      - name: Check issuer event evidence classifier
+        run: node --check scripts/classify-issuer-event-evidence.mjs
+      - name: Test issuer event evidence classification
+        run: node scripts/test-classify-issuer-event-evidence.mjs
+      - name: Check issuer event register audit
+        run: node --check scripts/audit-issuer-event-register.mjs
+      - name: Test issuer event register audit
+        run: node scripts/test-issuer-event-register-audit.mjs
+      - name: Audit curated issuer event register evidence
+        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
+      - name: Build issuer event evidence classification artifact
+        run: node scripts/classify-issuer-event-evidence.mjs data/reference/issuer-events-register.json --out /tmp/issuer-event-evidence-classification.json
+      - name: Upload issuer event evidence classification
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-evidence-classification
+          path: /tmp/issuer-event-evidence-classification.json
+          if-no-files-found: error
+      - name: Check corporate event lifecycle validator
+        run: node --check scripts/validate-corporate-event.mjs
+      - name: Test corporate event lifecycle admission gates
+        run: node scripts/test-corporate-event-validator.mjs
+      - name: Check first affected exchange session resolver
+        run: node --check scripts/resolve-first-affected-session.mjs
+      - name: Test first affected exchange session resolver
+        run: node scripts/test-first-affected-session.mjs
+      - name: Check market source snapshot comparator
+        run: node --check scripts/compare-market-source-snapshots.mjs
+      - name: Test market source snapshot comparison
+        run: node scripts/test-market-source-comparison.mjs
       - name: Test free-first market source registry policy
         run: node scripts/test-free-source-registry.mjs
       - name: Check issuer event study
