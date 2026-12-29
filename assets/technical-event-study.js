@@ -56,8 +56,9 @@
   groups.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
   for(const [eventSource,eventType] of groups){
    for(const horizon of horizons){
-    const matching=events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType),measured=matching.map(e=>({event:e,outcome:e.outcomes.find(o=>o.horizon===horizon)})).filter(x=>x.outcome?.status==="measured");
-    const sample=measured.map(x=>x.outcome.netForwardReturnPct),nonOverlapping=measured.filter(x=>!events.some(prior=>prior!==x.event&&prior.confirmationIndex<x.event.confirmationIndex&&prior.confirmationIndex+horizon>=x.event.confirmationIndex+1));
+    const matching=events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType),measured=matching.map(e=>({event:e,outcome:e.outcomes.find(o=>o.horizon===horizon)})).filter(x=>x.outcome?.status==="measured").sort((a,b)=>a.event.confirmationIndex-b.event.confirmationIndex||a.event.eventDate.localeCompare(b.event.eventDate));
+    const sample=measured.map(x=>x.outcome.netForwardReturnPct),nonOverlapping=[];let lastIncludedOutcomeIndex=-1;
+    for(const item of measured){const entryIndex=item.event.confirmationIndex+1,exitIndex=item.event.confirmationIndex+horizon;if(entryIndex>lastIncludedOutcomeIndex){nonOverlapping.push(item);lastIncludedOutcomeIndex=exitIndex;}}
     summary.push({eventSource,eventType,horizon,sampleSize:sample.length,overlappingSampleSize:sample.length-nonOverlapping.length,nonOverlappingSampleSize:nonOverlapping.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null,nonOverlappingMeanReturnPct:nonOverlapping.length?Number((nonOverlapping.reduce((a,x)=>a+x.outcome.netForwardReturnPct,0)/nonOverlapping.length).toFixed(6)):null});
    }
   }
