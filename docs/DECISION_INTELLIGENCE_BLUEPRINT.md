@@ -292,3 +292,75 @@ The following are not platform goals: maximizing the number of engines, generati
 This blueprint is a target architecture and gap-assessment contract. It is not evidence of implementation. Each capability must be mapped to repository paths, tests, data prerequisites, CI artifacts and current blockers before it is marked implemented. Existing code must be reused where sound; overlapping engines should be consolidated behind shared contracts rather than duplicated.
 
 The platform should prefer a smaller set of validated, independent sources of decision value over a larger collection of correlated or untested scores.
+
+
+## 14. Additional high-impact decision-assurance capabilities
+
+The following capabilities are additive controls around the 60-engine catalog. They are not 12 new standalone alpha models. Where an existing capability already owns part of the work, the implementation must extend that owner or expose a shared service rather than create a duplicate.
+
+### 14.1 Research validity and anti-overfitting controls
+
+61. **Backtest Selection-Bias & PBO Auditor** — records the full candidate search universe and estimates the Probability of Backtest Overfitting (PBO) and Deflated Sharpe Ratio (DSR) where sample size and trial metadata permit. A winner selected from many trials must not be treated like a single pre-registered hypothesis.
+62. **Purged / Embargoed Combinatorial Validation** — adds purged chronological folds, embargo windows, nested model selection and Combinatorial Purged Cross-Validation (CPCV) where the data structure supports it. The embargo must cover overlapping label/outcome horizons; no random shuffle may replace chronological deployment simulation.
+63. **Researcher Degrees-of-Freedom Ledger** — captures every tried universe, feature, target, lag, filter, parameter, cost assumption, benchmark and discarded experiment. Multiple-testing correction must use the actual search history, not only the final published candidates.
+64. **Falsification & Placebo Engine** — attempts to disprove each proposed edge using shuffled labels, placebo dates, alternative event windows, negative controls, peer controls, feature ablation and simple benchmark models. A result that survives only one narrow specification remains research-only.
+65. **Stable-Region & Parameter-Cliff Auditor** — measures whether useful performance exists across broad neighboring parameter regions or depends on a narrow optimum; flags cliff-like degradation under small changes.
+
+### 14.2 Evidence quality and epistemic controls
+
+66. **Independent Evidence Consensus & Dependency Graph** — groups claims by original source lineage, detects syndicated/quoted duplicates and correlated indicators, and counts independent evidence families rather than raw article/indicator volume.
+67. **Unknowns & Decision-Reversal Register** — explicitly lists missing facts, unresolved conflicts, stale observations and assumptions that could reverse the decision; quantifies impact only when a defensible method exists and otherwise reports qualitative criticality.
+68. **Adversarial Decision Challenge** — creates a separate challenge pass whose objective is to find the strongest counter-case, missing disconfirming evidence, alternative explanations and hidden assumptions. It cannot be the same model merely restating its own thesis.
+69. **Source Revision & Historical Replay Auditor** — preserves original filing/data vintages, later corrections and restatements, and measures which historical decisions would have changed if revised data had been incorrectly backfilled.
+
+### 14.3 Forecast-to-decision and risk assurance
+
+70. **Forecast-to-Utility Bridge** — tests whether forecast improvements translate into better long-only decisions after position constraints, fees, spread, market impact, turnover, cash alternatives and downside preferences. Forecast accuracy alone is not a promotion criterion.
+71. **Tail Dependence & Liquidity-Crisis Lab** — tests joint downside, correlation breakdown, gap risk, limit-down/halts, disappearance of turnover and delayed exit under severe but plausible EGX-specific shocks. Do not infer intraday execution from daily bars.
+72. **Decision Reliability & Lifecycle Auditor** — evaluates realized outcomes and calibration by horizon, regime, sector, liquidity cohort and decision state; detects degradation and can suspend stale theses or unreliable model versions. It supplements, rather than replaces, forecast accountability and model-drift monitoring.
+
+### 14.4 Mandatory assurance gate
+
+**Supreme Decision Assurance** is the orchestration and policy gate over existing and added capabilities, not another predictive score. Before a candidate can become `ELIGIBLE_FOR_REVIEW`, it must:
+
+1. Confirm identity, source rights, point-in-time availability, freshness, corporate-action basis and data quality.
+2. Separate independent evidence from duplicated/correlated evidence.
+3. Show the strongest supporting case, strongest opposing case, critical unknowns and decision-reversal conditions.
+4. Confirm statistical validity, full trial accounting, leakage controls, untouched holdout status and baseline comparisons.
+5. Propagate forecast uncertainty into valuation, portfolio utility, liquidity, transaction costs and downside/tail risk.
+6. Compare the candidate with current holdings, cash and no-action alternatives.
+7. Verify model/decision reliability, version status, drift and incident state.
+8. Emit one of `BLOCKED`, `INSUFFICIENT_EVIDENCE`, `CONFLICTED`, `RESEARCH_ONLY`, `WATCH`, `ELIGIBLE_FOR_REVIEW`, `HOLD / NO_CHANGE`, `REJECT / AVOID` or `SUSPENDED`, with machine-readable reason codes and source lineage.
+
+No weighted score can compensate for a failed hard gate. A pass means only that the evidence is eligible for human review, never that the stock is "100% good" or that a return is guaranteed.
+
+## 15. Research basis and implementation implications
+
+These additions are motivated by established and recent research on backtest selection bias, validation leakage, and the gap between prediction metrics and portfolio utility. The sources below inform controls; they do not prove that any particular EGX strategy will work.
+
+- Bailey et al., *The Probability of Backtest Overfitting* (2016): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253
+- Bailey & López de Prado, *The Deflated Sharpe Ratio* (2014): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551
+- Arian, Mobarekeh & Seco, *Backtest overfitting in the machine learning era* (2024): https://doi.org/10.1016/j.knosys.2024.112477
+- Guo, *When Not to Trade: Leakage-Aware Selective Machine Learning for Factor Rotation* (2026 working paper): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7021298
+- Zanfardino et al., *From Prediction to Decision: Leakage-Controlled Machine Learning with Uncertainty-Calibrated Black-Litterman Allocation* (2026): https://doi.org/10.3390/electronics15215113
+- *The Evolution of Quantitative Equity Investing: Half a Century of Alpha Research and Institutional Adaptation* (2026): https://doi.org/10.1111/joes.70178
+
+### Promotion requirements added by this review
+
+- PBO/DSR/CPCV results must disclose trial count, split construction, embargo, sample adequacy and limitations; unavailable inputs mean "not computed", not a fabricated pass.
+- All research experiments, including failed and abandoned variants, must be registered before final holdout inspection.
+- A final holdout is consumed only once for a declared evaluation; repeated tuning against it invalidates its status.
+- Forecast calibration and decision utility are separate gates. A calibrated forecast may still have no economic value after costs.
+- The system must demonstrate incremental value against simple baselines and the no-action alternative, with uncertainty intervals and dependence-aware inference.
+- Extreme scenarios are stress tests, not probability forecasts unless their probabilities are independently estimable.
+- Every challenge, override, correction and assurance result is versioned and replayable.
+
+## 16. Updated delivery priority
+
+1. **First: trustworthy inputs** — source rights, canonical identity, point-in-time history, official session calendar, corporate actions and restatement vintages.
+2. **Second: trustworthy research** — experiment registry, purged/embargoed validation, PBO/DSR where justified, full search ledger, placebo/falsification and stable-region tests.
+3. **Third: trustworthy evidence** — source dependency graph, unknowns register, independent adversarial challenge and conflict handling.
+4. **Fourth: trustworthy decisions** — forecast-to-utility bridge, long-only portfolio constraints, realistic EGX execution costs, tail/liquidity stress and no-action comparisons.
+5. **Fifth: accountability** — immutable decision lifecycle, calibration/reliability monitoring, drift suspension and independent Supreme Decision Assurance.
+
+This ordering deliberately places data integrity and research validity ahead of adding more predictive model families.
