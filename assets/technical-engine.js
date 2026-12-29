@@ -251,18 +251,18 @@
     if(!Number.isInteger(maxRetestBars)||maxRetestBars<1)throw new TypeError("maxRetestBars must be a positive integer");
     const out=Array(bars.length).fill(null);let active=null;
     for(let i=0;i<bars.length;i++){
-      const close=number(bars[i].close),low=number(bars[i].low),high=number(bars[i].high),atrNow=number(atrValues[i]);
+      const close=number(bars[i].close),low=number(bars[i].low),high=number(bars[i].high),atrNow=number(atrValues[i]),relativeVolume=number(options.relativeVolumeValues?.[i]);
       const event={upwardBreakout:null,upwardRetest:null,failedUpwardBreakout:null,upwardContinuation:null,activeLevel:active?.level??null,phase:active?(active.retested?"retested":"awaiting_retest"):"idle"};
       if(active&&i-active.breakoutIndex>maxRetestBars)active=null;
       if(active&&close!==null&&close<=active.level){
-        event.failedUpwardBreakout={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:i-active.breakoutIndex,afterRetest:active.retested};
+        event.failedUpwardBreakout={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:i-active.breakoutIndex,afterRetest:active.retested,relativeVolume};
         active=null;
       }else if(active){
         const age=i-active.breakoutIndex;
         if(!active.retested&&i>active.breakoutIndex&&low!==null&&close!==null&&atrNow!==null&&low<=active.level+atrNow*retestAtrTolerance&&close>active.level){
-          active.retested=true;active.retestDate=bars[i].date;event.upwardRetest={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:age};
+          active.retested=true;active.retestDate=bars[i].date;event.upwardRetest={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:age,relativeVolume};
         }else if(active.retested&&i>active.retestIndex&&close!==null&&close>active.breakoutHigh){
-          event.upwardContinuation={level:active.level,breakoutDate:active.breakoutDate,retestDate:active.retestDate,date:bars[i].date,barsSinceBreakout:age,breakoutHigh:active.breakoutHigh};
+          event.upwardContinuation={level:active.level,breakoutDate:active.breakoutDate,retestDate:active.retestDate,date:bars[i].date,barsSinceBreakout:age,breakoutHigh:active.breakoutHigh,relativeVolume};
           active=null;
         }
       }
@@ -272,7 +272,7 @@
           const priorThreshold=level+priorAtr*breakoutAtrBuffer,currentThreshold=level+atrNow*breakoutAtrBuffer;
           if(number(bars[i-1].close)<=priorThreshold&&close>currentThreshold){
             active={level,breakoutIndex:i,breakoutDate:bars[i].date,breakoutHigh:high,retested:false,retestIndex:null,retestDate:null};
-            event.upwardBreakout={level,date:bars[i].date,confirmationDate:priorSwing.confirmationDate,breakoutHigh:high,buffer:atrNow*breakoutAtrBuffer};
+            event.upwardBreakout={level,date:bars[i].date,confirmationDate:priorSwing.confirmationDate,breakoutHigh:high,buffer:atrNow*breakoutAtrBuffer,relativeVolume};
           }
         }
       }
@@ -300,7 +300,7 @@
     if(!Number.isFinite(retestAtrTolerance)||retestAtrTolerance<0)throw new TypeError("retestAtrTolerance must be non-negative");
     if(!Number.isInteger(maxRetestBars)||maxRetestBars<1)throw new TypeError("maxRetestBars must be a positive integer");
     const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)])),emaByPeriod=Object.fromEntries(emaPeriods.map(p=>[String(p),ema(closes,p)]));
-    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod),cmfValues=cmf(bars,cmfPeriod),mfiValues=mfi(bars,mfiPeriod),obvValues=obv(bars),obvChangeValues=obvChange(bars,obvChangePeriod),swingValues=confirmedSwings(bars,swingLeftBars,swingRightBars),breakoutValues=confirmedBreakouts(bars,atrValues,swingValues,{breakoutAtrBuffer,retestAtrTolerance,maxRetestBars});
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod),cmfValues=cmf(bars,cmfPeriod),mfiValues=mfi(bars,mfiPeriod),obvValues=obv(bars),obvChangeValues=obvChange(bars,obvChangePeriod),swingValues=confirmedSwings(bars,swingLeftBars,swingRightBars),breakoutValues=confirmedBreakouts(bars,atrValues,swingValues,{breakoutAtrBuffer,retestAtrTolerance,maxRetestBars,relativeVolumeValues});
     const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],cmf:cmfValues[i],mfi:mfiValues[i],obv:obvValues[i],obvChange:obvChangeValues[i],confirmedSwingHigh:swingValues[i]?.confirmedHigh??null,confirmedSwingLow:swingValues[i]?.confirmedLow??null,swingStructure:swingValues[i]?.structure??"insufficient_history",latestConfirmedSwingHigh:swingValues[i]?.latestHigh??null,previousConfirmedSwingHigh:swingValues[i]?.previousHigh??null,latestConfirmedSwingLow:swingValues[i]?.latestLow??null,previousConfirmedSwingLow:swingValues[i]?.previousLow??null,upwardBreakout:breakoutValues[i]?.upwardBreakout??null,upwardRetest:breakoutValues[i]?.upwardRetest??null,failedUpwardBreakout:breakoutValues[i]?.failedUpwardBreakout??null,upwardContinuation:breakoutValues[i]?.upwardContinuation??null,breakoutPhase:breakoutValues[i]?.phase??"idle",activeBreakoutLevel:breakoutValues[i]?.activeLevel??null,rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
     return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars; CMF rolling money-flow-volume ratio; MFI typical-price directional money-flow ratio; OBV cumulative signed volume; confirmed swing pivots emitted only after right-side confirmation bars; upward breakout lifecycle uses prior-bar confirmed resistance and ATR-scaled buffers/tolerances",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,cmfPeriod,mfiPeriod,obvChangePeriod,swingLeftBars,swingRightBars,breakoutAtrBuffer,retestAtrTolerance,maxRetestBars,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
