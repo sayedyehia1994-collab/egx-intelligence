@@ -69,6 +69,9 @@ assert.equal(pachDelisting.from,"2023-11-19","first OTC/OPR session must be excl
 assert.equal(pachDelisting.to,"2026-12-27");
 assert.equal(pachDelisting.classification,"reported_final_delisting");
 assert.equal(pachDelisting.primarySourceVerified,false,"reproduced exchange notice is not the original EGX notice");
+assert.equal(pachDelisting.primaryOtcClassificationVerified,true);
+assert.equal(pachDelisting.effectiveDatePrimarySourceVerified,false);
+assert.ok(pachDelisting.source.includes("beta.egx.com.eg"));
 assert.ok(pachDelisting.reason.includes("236 later bars"));
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
