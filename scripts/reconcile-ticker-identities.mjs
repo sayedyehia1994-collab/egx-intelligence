@@ -27,6 +27,22 @@ export function reconcileTickerMaster(master, directory) {
   if (!Array.isArray(master?.instruments)) throw new Error("ticker master instruments[] is required");
   if (!Array.isArray(directory?.securities)) throw new Error("official directory securities[] is required");
   if (!directory.source_url || !directory.retrieved_at) throw new Error("directory source_url and retrieved_at are required");
+  let sourceUrl;
+  try { sourceUrl = new URL(directory.source_url); } catch { throw new Error("directory source_url must be a valid HTTPS EGX URL"); }
+  if (sourceUrl.protocol !== "https:" || !["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(sourceUrl.hostname)) {
+    throw new Error("directory source_url must use an approved official EGX hostname over HTTPS");
+  }
+  if (typeof directory.retrieved_at !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at))) {
+    throw new Error("directory retrieved_at must be a valid timezone-aware ISO-8601 timestamp");
+  }
+  const capture = directory.capture;
+  if (!capture || !/^[a-f0-9]{64}$/i.test(capture.sha256 ?? "")) throw new Error("directory capture.sha256 must be a 64-character SHA-256 of retained original capture bytes");
+  if (!Number.isInteger(capture.page_count) || capture.page_count < 1 || !Number.isInteger(capture.pages_captured) || capture.pages_captured !== capture.page_count) {
+    throw new Error("directory capture must include every page (pages_captured must equal page_count)");
+  }
+  if (!Number.isInteger(capture.reported_total) || capture.reported_total < 1 || capture.reported_total !== directory.securities.length) {
+    throw new Error("directory capture reported_total must equal the number of captured security rows");
+  }
 
   const official = new Map();
   const duplicateCodes = new Set();
@@ -66,7 +82,7 @@ export function reconcileTickerMaster(master, directory) {
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
-    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, reported_count: directory.securities.length },
+    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: directory.capture.sha256.toLowerCase(), page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, reported_count: directory.securities.length },
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,
