@@ -343,7 +343,7 @@ function technicalResearchPage(){
  '</div></div>')+
  section("التحقق الإحصائي",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>اختبارات holdout الأساسية</span><b>'+fmt(r.factorValidation.primaryTests,0)+'</b></div>'+
- '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>'+fmt(r.factorValidation.fdrPass,0)+</b></div>'+
+ '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>'+fmt(r.factorValidation.fdrPass,0)+'</b></div>'+
  '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>'+fmt(r.corporateActions.adjustmentReady,0)+' من '+fmt(r.corporateActions.events,0)+'</b></div>'+
  '<div class="metric-row"><span>تغطية تأكيدية مستقلة مستقبلية</span><b class="negative">غير متاحة</b></div>'+
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
