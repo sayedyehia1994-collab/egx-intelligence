@@ -66,6 +66,21 @@ assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
 assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_success_result");
+
+// A provider cannot mark a different trading session as a successful refresh.
+const wrongSession = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_ok"],
+  requestedSession: "2026-12-28",
+  adapters: {
+    source_ok: async () => ({ status: "succeeded", batchId: "wrong-session-batch", asOf: "2026-12-27", recordCount: 12 })
+  }
+});
+assert.equal(wrongSession.status, "failed");
+assert.equal(wrongSession.succeededCount, 0);
+assert.equal(wrongSession.failedCount, 1);
+assert.equal(wrongSession.results[0].reason, "requested_session_mismatch");
+assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
 
 const allBlocked = await runSourceRefresh({
