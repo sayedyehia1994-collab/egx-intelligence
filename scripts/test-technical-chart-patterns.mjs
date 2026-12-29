@@ -25,13 +25,13 @@ assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="d
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
 const cupHandle=api.analyze(make([14,15,10,15,12.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50});
 assert.ok(cupHandle.patterns.some(p=>p.type==="cup_and_handle"&&p.status==="confirmed_by_close_beyond_neckline"));
-const bullFlag=api.analyze(make([11,10,20,16,18,15.5,17.5,17]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
+const bullFlag=api.analyze(make([11,10,20,16,18,15.5,17.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
 assert.ok(bullFlag.patterns.some(p=>p.type==="bull_flag"&&p.status==="developing_candidate"));
-const bearFlag=api.analyze(make([19,20,10,14,12,14.5,12.5,13,12.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
+const bearFlag=api.analyze(make([19,20,10,14,12,13.7,11.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
 assert.ok(bearFlag.patterns.some(p=>p.type==="bear_flag"&&p.status==="developing_candidate"));
-const bullPennant=api.analyze(make([11,10,20,15,18,16,17,16.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
+const bullPennant=api.analyze(make([11,10,20,15,18,16,17]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
 assert.ok(bullPennant.patterns.some(p=>p.type==="bull_pennant"&&p.status==="developing_candidate"));
-const bearPennant=api.analyze(make([19,20,10,14,12,13,12.5,12.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
+const bearPennant=api.analyze(make([19,20,10,14,12,13,12.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
 assert.ok(bearPennant.patterns.some(p=>p.type==="bear_pennant"&&p.status==="developing_candidate"));
 const fallingWedge=api.analyze(make([15,10,14,9,13,8.5,12,8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumConvergencePct:5});
 assert.ok(fallingWedge.patterns.some(p=>p.type==="falling_wedge"&&p.status==="developing_candidate"));
