@@ -109,7 +109,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    "Exploratory research only; the 2024-2026 period was inspected in prior work and is not an untouched holdout.",
    "Rules are pre-registered for this run but motivated by prior exploratory analysis; selection bias remains.",
    "Non-overlapping observations reduce serial overlap but do not make different tickers or observations fully independent.",
-   "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
+   "Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.",
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "Worst observed trade is not portfolio drawdown; no capital-constrained portfolio simulation is included.",
    "Thresholds can create unequal sample sizes and tied values; inspect counts and regime/year breakdowns.",
