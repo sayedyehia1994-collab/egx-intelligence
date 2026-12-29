@@ -80,4 +80,10 @@ const outsideUp=api.analyze([mk("2026-04-13",12,12.5,7.5,8),mk("2026-04-14",7.4,
 assert.ok(outsideUp.patterns.some(p=>p.type==="three_outside_up_candidate"));
 const sandwich=api.analyze([mk("2026-04-16",12,12.5,9.8,10),mk("2026-04-17",10,13.2,9.8,13),mk("2026-04-18",12,12.2,9.8,10)]);
 assert.ok(sandwich.patterns.some(p=>p.type==="stick_sandwich_candidate"));
+const failedStickSandwich=api.analyze([
+ mk("2026-04-19",12,12.5,9.8,10),
+ mk("2026-04-20",9.85,10.1,9.7,9.9),
+ mk("2026-04-21",10.3,10.5,9.9,10.01)
+]);
+assert.ok(!failedStickSandwich.patterns.some(p=>p.type==="stick_sandwich_candidate"),"The bullish middle candle must close above both matching outer support closes");
 console.log("Candlestick pattern tests passed.");
