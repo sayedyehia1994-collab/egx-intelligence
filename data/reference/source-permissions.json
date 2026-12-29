@@ -246,6 +246,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "borsa_open_source_aggregator",
+      "name": "borsa — self-hosted EGX market-data API aggregator",
+      "class": "open_source_market_data_aggregation_software",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-29",
+      "reason": "MIT covers the borsa software only, not upstream market data. Alpha Vantage and Finnhub project-use, EGX symbol coverage, retention and display rights have not been verified; Yahoo/yfinance remains excluded pending express permission. Keep all uses denied until provider-specific written rights and coverage evidence are recorded.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
