@@ -135,7 +135,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
     const rawBars=normalizeSeries(index,doc).bars;
     const filtered=applyHardListingStatusToBars(ticker,rawBars,exclusions);
     const bars=filtered.bars;
-    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastRetainedDate:filtered.lastRetainedDate};}
+    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastExcludedDate:filtered.lastExcludedDate,lastRetainedDate:filtered.lastRetainedDate,lastRetainedDateBeforeFirstExcluded:filtered.lastRetainedDateBeforeFirstExcluded};}
     if (bars.length<202) { skipped.insufficientHistory++; continue; }
     const candidates=candidateSignals(bars,ticker);
     for (const [strategy,signals] of Object.entries(candidates)) {
