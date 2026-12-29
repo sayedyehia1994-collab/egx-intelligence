@@ -1,14 +1,16 @@
-# Daily source refresh — operational boundary
+# Daily source readiness and permission boundaries
 
-## Enabled source lane
+## Current operational state
 
-The daily workflow captures the Central Bank of Egypt's public EGP T-bill auction/results page and EGP T-bills secondary-market aggregate page. The CBE website disclaimer permits personal-use extracts and accurate attributed reproduction, and requires transformed information to be identified as transformed. Every snapshot therefore retains the canonical source URL, retrieval time, source page's displayed last-updated date when present, SHA-256 of the fetched response, and source-ordered table cells. It does not silently convert table text into inferred security-level records.
+The daily GitHub Actions workflow is a **source-readiness monitor**, not an active data collector. It runs at 18:15 UTC and validates parser fixtures, the source registry, and the fail-closed permission register. It makes zero network requests and reports which source lanes are still blocked.
 
-The scheduled workflow runs daily at 18:15 UTC and can also be manually dispatched. After an approved merge to main, it publishes immutable snapshots to the isolated `data/daily-sovereign-debt` branch; it never writes daily data commits to main. The platform still needs a read-only consumer for that branch before these snapshots appear in its screens. It is intended to execute after the Egyptian market's regular session window; source publication timestamps remain authoritative for freshness. A source page may legitimately remain unchanged on weekends, holidays, or non-auction days.
+The repository is public. The Central Bank of Egypt website disclaimer permits personal-use extracts and accurate attributed reproduction, and requires transformed information to be identified as transformed. It does not explicitly establish permission for automated recurring retrieval, storage in a public repository, or redistribution through a public platform. Therefore the CBE source remains `not_verified` for automation, storage, and display. The parser is retained as an offline-tested adapter, but the collector refuses to run unless an evidence-backed approval record exists and the explicit capture flag is enabled.
 
-## Not yet enabled
+No extracted CBE tables are committed to this public repository. No public data branch is created. A private persistent storage adapter must be designed and verified before any collected source payload can be retained for platform use.
 
-The following source lanes remain blocked from automated capture or platform display until the exact access, storage, and display terms are reviewed and verified:
+## Sources still gated
+
+The following lanes remain blocked from automated capture or platform display until exact access, storage, and display terms are reviewed and documented:
 
 - EGX disclosures, listed-company directory, financial-statement notices, prices and indices.
 - FRA offering/subscription approvals and regulatory decisions.
@@ -22,10 +24,21 @@ The workflow reports these lanes as deferred rather than pretending they were se
 
 ## Fundamental-analysis boundary
 
-This source refresh is not a substitute for the issuer financial-statement admission pipeline. Fundamental metrics must remain point-in-time, period/basis/currency comparable, mapped to a verified EGX instrument identity, and supported by the original issuer/EGX statement. Current sample packages do not establish full-market fundamental coverage.
+The existing fundamental evidence gate is not full-market coverage. Financial metrics must remain point-in-time, period/basis/currency comparable, mapped to a verified EGX instrument identity, and supported by the original issuer/EGX statement. The current four issuer samples do not establish a complete market-wide fundamental database.
+
+## Required approvals before activating a source
+
+Each source requires an explicit record containing:
+- Evidence for automated retrieval permission.
+- Evidence for storage permission.
+- Evidence for platform display/redistribution permission.
+- A private storage target with access controls and retention policy.
+- Exact source identity, scope, review date, and responsible reviewer.
+
+An empty or missing approval record fails closed. A GitHub variable or manual checkbox alone is not evidence of a source owner's permission.
 
 ## Safety
 
-- Research snapshots only; no BUY signal, order execution, short selling, leverage, or automatic corporate-action price adjustment.
-- The workflow never fetches a source whose automation/storage rights are marked unverified.
+- No BUY signal, order execution, short selling, leverage, or automatic corporate-action price adjustment.
+- No automated network retrieval while permission is unverified.
 - Missing, unchanged, partial, or failed source pages remain visible as such.
