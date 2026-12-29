@@ -37,8 +37,21 @@ const identityByteVerification = {
     { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" }
   ]
 };
+const permissionRegistry = {
+  schemaVersion: "1.0.0",
+  policy: "fail_closed_independent_source_permission_keys",
+  uses: ["collect", "store", "process", "display", "redistribute"],
+  defaultDecision: "denied",
+  sources: [{
+    id: "datacedar_free", name: "DataCedar free API tier", class: "third_party_market_data",
+    reason: "Synthetic test fixture with narrowly scoped internal research approval.",
+    approval: { evidenceUrl: "https://example.com/permission-letter", reviewer: "test fixture", reviewedAt: "2026-12-28", scope: "bounded internal research only", uses: ["collect", "store", "process"] },
+    uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" }
+  }]
+};
+const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
-  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, marketSessionDate: "2026-12-28", ...args
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry, marketSessionDate: "2026-12-28", ...args
 });
 
 const rightsReview = {
@@ -62,6 +75,19 @@ assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
 
+// Independent source keys must block an otherwise valid rights-review fixture.
+const permissionBlocked = rawEvaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport, requestedTickers: ["ABUK", "COMI"],
+  snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2,
+  marketSessionDate: "2026-12-28", temporalIdentityLedger, identityByteVerification,
+  permissionRegistry: actualPermissionRegistry
+});
+assert.equal(permissionBlocked.status, "BLOCKED", "rights-review metadata must not override the independent denied source keys");
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:collect"));
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:store"));
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:process"));
+assert.ok(!permissionBlocked.blockers.some(x => x.gate === "source_permission:display"), "internal research does not require display permission");
+
 const noCoverage = evaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport,
   requestedTickers: ["ABUK", "COMI"], snapshot: { ...snapshot, coverageCheck: undefined }, rightsReview,
@@ -78,6 +104,7 @@ assert.equal(production.status, "BLOCKED");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
 assert.ok(production.blockers.some(x => x.gate === "redistribution_rights"));
+assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission also requires explicit display permission");
 
 const spoofedProductionRegistry = {
   ...registry,
