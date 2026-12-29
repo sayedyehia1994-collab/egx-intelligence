@@ -31,7 +31,7 @@ assert.ok(delisted.rows.every(row=>row.date<cutoffDate),"post-delisting OTC bars
 const report=runFactorStudy(index,{T:doc},{exclusions:{events:[{id:"T-delist",ticker:"T",from:cutoffDate,classification:"reported_final_delisting"}]}});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
-assert.ok(Number.isInteger(report.baseline.holdoutNonOverlapping.n));
+assert.ok(Number.isInteger(report.baseline.previouslyViewedDiagnosticNonOverlapping.n));
 assert.ok(report.factors.every(x=>Number.isInteger(x.previouslyViewedDiagnosticNonOverlapping.overall.n)));
 assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
