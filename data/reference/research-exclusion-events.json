@@ -615,9 +615,13 @@
       "classification": "reported_final_delisting",
       "confidence": "high_republication_of_exchange_notice",
       "reason": "A reproduced EGX Listing Committee notice states final delisting and removal of PACH from the EGX database at the end of the 2023-11-16 session, with subsequent dealing transferred to the OTC ownership-transfer system from 2023-11-19. The supplied chart archive nevertheless contains 236 later bars through 2026-12-27, including a 178.87% close-to-close move on 2025-07-07. These later observations must not be treated as ordinary EGX-listed sessions.",
-      "source": "https://english.mubasher.info/news/eg/now/announcements/1564653/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
       "primarySourceVerified": false,
-      "note": "Preserve raw OTC observations, but hard-exclude bars from the first OTC/OPR session onward from EGX-listed model universes. Retrieve the original EGX notice and vendor instrument-status history before formal production certification."
+      "note": "Preserve raw OTC observations, but hard-exclude bars from the first OTC/OPR session onward from EGX-listed model universes. Retrieve the original EGX notice and vendor instrument-status history before formal production certification.",
+      "secondarySource": "https://english.mubasher.info/news/eg/now/announcements/1564653/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market",
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "EGX October 2026 Monthly Report Annex (9) lists Paint & Chemicals Industries (Pachin) under OTC Orders. The exact 2023-11-19 transition date is from a Mubasher reproduction of the EGX Listing Committee notice; the original 2023 notice has not yet been independently retrieved."
     }
   ]
 }
