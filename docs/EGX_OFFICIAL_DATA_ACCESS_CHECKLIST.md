@@ -84,3 +84,10 @@ The following official EGX issuer notices independently corroborate four existin
 - BONY.CA — EGS656M1C010: https://beta.egx.com.eg/ar/news/299010
 
 Use these notices as corroborating identity evidence only. Financial-statement admission, assurance, period comparability and quality gates remain independent and unchanged.
+
+
+### Retrieval reproducibility caveat — 2026-12-29
+
+A separate live page-open attempt against the English listed-stocks directory rendered the page shell but returned `Last Updated: N/A`, a displayed row count of `0`, and no table rows. Search-indexed page content observed during the same review showed 268 stocks, 20 rows per page, and 14 pages. Treat these as two different observations, not as a captured snapshot or proof of a stable endpoint. The search-index extract is not original EGX response bytes and cannot be hashed as an official 268-row export. No endpoint has been reverse-engineered or called, and no automated retrieval should be implemented until EGX confirms an approved method and relevant rights in writing.
+
+Operational consequence: the directory's existence and reported universe size are corroborated, but current complete-row retrieval remains unproven. Keep identity reconciliation blocked until all 14 pages or an official export are obtained through an approved method, original bytes are retained, per-page row counts reconcile to the reported total, and storage/use rights are established.
