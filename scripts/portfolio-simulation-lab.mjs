@@ -281,24 +281,36 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
 }
 
 export function buildEconomicRobustnessAudit(scenarios=[]){
+ const requiredCosts=[10,25,50];
+ const byCost=new Map(scenarios.map(s=>[s.costBpsPerSide,s]));
  const metric=(cost,variant="baseline",period="validation2023")=>{
-  const scenario=scenarios.find(x=>x.costBpsPerSide===cost);
-  const result=scenario?.[variant]?.[period];
+  const result=byCost.get(cost)?.[variant]?.[period];
   return result?{costBpsPerSide:cost,variant,totalReturnPct:result.totalReturnPct,
    maxDrawdownPct:result.maxDrawdownPct,profitFactor:result.profitFactor,tradeCount:result.tradeCount}:null;
  };
- const costStress=[10,25,50].map(cost=>metric(cost)).filter(Boolean);
+ const costStress=requiredCosts.map(cost=>metric(cost)).filter(Boolean);
  const base25=metric(25),extreme25=metric(25,"excludeExtreme"),combined25=metric(25,"excludeStaleAndExtreme");
- const freshness25=scenarios.find(x=>x.costBpsPerSide===25)?.freshnessSensitivity??[];
- const freshnessThresholds=freshness25.map(g=>({gateId:g.gate.id,
-  totalReturnPct:g.validation2023.totalReturnPct,profitFactor:g.validation2023.profitFactor,
-  tradeCount:g.validation2023.tradeCount}));
+ const freshness25=byCost.get(25)?.freshnessSensitivity??[];
+ const freshnessThresholds=freshness25.map(g=>({gateId:g.gate?.id??null,
+  totalReturnPct:g.validation2023?.totalReturnPct??null,profitFactor:g.validation2023?.profitFactor??null,
+  tradeCount:g.validation2023?.tradeCount??null}));
  const returns=freshnessThresholds.map(x=>x.totalReturnPct).filter(Number.isFinite);
  const freshnessSpread=returns.length>1?round(Math.max(...returns)-Math.min(...returns),4):null;
  const cost50=costStress.find(x=>x.costBpsPerSide===50);
- const costSensitive=Boolean(cost50&&(cost50.totalReturnPct<=0||cost50.profitFactor===null||cost50.profitFactor<=1));
- const extremeMoveDependence=Boolean(base25&&extreme25&&base25.totalReturnPct-extreme25.totalReturnPct>=10);
+ const costSensitive=Boolean(cost50&&(cost50.totalReturnPct<=0||!Number.isFinite(cost50.profitFactor)||cost50.profitFactor<=1));
+ const extremeMoveDrop=base25&&extreme25?round(base25.totalReturnPct-extreme25.totalReturnPct,4):null;
+ const combinedScreenDrop=base25&&combined25?round(base25.totalReturnPct-combined25.totalReturnPct,4):null;
+ const extremeMoveDependence=extremeMoveDrop!==null&&extremeMoveDrop>=10;
+ const combinedScreenDependence=combinedScreenDrop!==null&&combinedScreenDrop>=10;
  const freshnessSensitive=freshnessSpread!==null&&freshnessSpread>=10;
+ const requiredMetrics=[
+  ...requiredCosts.map(cost=>({key:`cost_${cost}`,ok:Boolean(metric(cost)&&Number.isFinite(metric(cost).totalReturnPct)&&Number.isFinite(metric(cost).tradeCount))})),
+  {key:"baseline_25bps",ok:Boolean(base25&&Number.isFinite(base25.totalReturnPct))},
+  {key:"exclude_extreme_25bps",ok:Boolean(extreme25&&Number.isFinite(extreme25.totalReturnPct))},
+  {key:"exclude_stale_and_extreme_25bps",ok:Boolean(combined25&&Number.isFinite(combined25.totalReturnPct))},
+  {key:"freshness_threshold_variants",ok:freshnessThresholds.length>=2&&freshnessThresholds.every(x=>Number.isFinite(x.totalReturnPct))}
+ ];
+ const missingEvidence=requiredMetrics.filter(x=>!x.ok).map(x=>x.key);
  const blockers=[
   "No untouched out-of-sample holdout is available; 2024-2026 is previously viewed diagnostic data.",
   "No verified EGX total-return benchmark is available for relative performance assessment.",
@@ -306,13 +318,17 @@ export function buildEconomicRobustnessAudit(scenarios=[]){
   "A complete point-in-time listed/suspended universe and effective-dated identity ledger are not populated.",
   "Execution realism remains incomplete: close-based fills, liquidity capacity, partial fills, queue position, taxes and measured market impact are not modeled."
  ];
+ if(missingEvidence.length)blockers.unshift("Economic robustness evidence is incomplete: "+missingEvidence.join(", ")+".");
+ const fragile=costSensitive||extremeMoveDependence||combinedScreenDependence||freshnessSensitive;
  return {
-  status:costSensitive||extremeMoveDependence||freshnessSensitive?"fragile_to_cost_or_data_screening":"exploratory_not_yet_robust",
+  status:missingEvidence.length?"incomplete_evidence":fragile?"fragile_to_cost_or_data_screening":"exploratory_not_yet_robust",
+  evidenceCoverage:{complete:missingEvidence.length===0,required:requiredMetrics.map(x=>x.key),missing:missingEvidence},
   costStress:{scenarios:costStress,50BpsFailsPositiveNetEdge:costSensitive},
   extremeMoveSensitivity:{baselineAt25Bps:base25,excludingExtremeMovesAt25Bps:extreme25,
    excludingStaleAndExtremeAt25Bps:combined25,
-   returnDifferencePercentagePoints:base25&&extreme25?round(base25.totalReturnPct-extreme25.totalReturnPct,4):null,
-   materialDependence:extremeMoveDependence},
+   returnDifferencePercentagePoints:extremeMoveDrop,
+   combinedScreenReturnDifferencePercentagePoints:combinedScreenDrop,
+   materialDependence:extremeMoveDependence||combinedScreenDependence},
   freshnessThresholdSensitivity:{costBpsPerSide:25,thresholds:freshnessThresholds,
    returnSpreadPercentagePoints:freshnessSpread,materialThresholdDependence:freshnessSensitive,
    selectionPolicy:"Do not choose a freshness threshold using the 2023 validation year; pre-register it on development data, then test once on a genuinely untouched holdout."},
