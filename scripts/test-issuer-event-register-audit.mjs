@@ -25,6 +25,11 @@ const spoofedEvidence = {...base,sourceVerification:{sourceId:"news_discovery",s
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[spoofedEvidence]}).summary.missingByteVerifiedEvidence,1);
 const wrongHostEvidence = {...base,sourceVerification:{sourceId:"egx_official",sourceUrl:"https://example.com/disclosure",publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}};
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[wrongHostEvidence]}).summary.missingByteVerifiedEvidence,1);
+const unregisteredEgxSubdomain = {...base,sourceVerification:{sourceId:"egx_official",sourceUrl:"https://other.egx.com.eg/news/1",publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:128}};
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[unregisteredEgxSubdomain]}).summary.missingByteVerifiedEvidence,1);
+const emptyBytesEvidence = {...base,sourceVerification:{sourceId:"egx_official",sourceUrl:base.primaryEvidenceUrl,publicationAt:"2026-12-01T08:00:00Z",retrievedAt:"2026-12-01T08:05:00Z",algorithm:"sha256",sha256:"a".repeat(64),byteLength:0}};
+assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[emptyBytesEvidence]}).summary.missingByteVerifiedEvidence,1);
+
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[base,base]}).ok,false);
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,studyDate:"2026-11-30"}]}).ok,false);
 assert.equal(auditIssuerEventRegister({asOf:"2026-12-29",events:[{...base,primaryEvidenceUrl:"http://example.com"}]}).ok,false);
