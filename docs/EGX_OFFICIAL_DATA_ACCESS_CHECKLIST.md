@@ -65,3 +65,22 @@
 ---
 
 **تنبيه:** هذه المسودة لا تُرسل تلقائيًا. يجب إدخال بيانات تواصل حقيقية ومراجعتها قبل الإرسال.
+
+
+## Official listed-stocks directory observation — 2026-12-29
+
+A review of the current EGX listed-stocks page found that the exchange displays **268 companies** and exposes company name, Reuters code, ISIN, sector and index membership in its table. The page reports 20 rows per page across 14 pages:
+
+- Directory: https://beta.egx.com.eg/en/listed/stocks
+- Arabic directory: https://beta.egx.com.eg/ar/listed/stocks
+
+This confirms that an official directory surface exists and gives a target universe count for reconciliation. It does **not** yet constitute an admitted 268-row snapshot: the current review did not capture every page or the original export/response bytes, compute a checksum, or establish repeatable machine retrieval and reuse rights. Keep the scanner-derived 299-symbol master explicitly separate until a complete official snapshot is captured and reconciled by exact Reuters code plus valid ISIN. Do not infer identity from company names.
+
+The following official EGX issuer notices independently corroborate four existing FY2025 statement-sample ticker/ISIN pairs, but they do not replace the complete directory snapshot:
+
+- ETRS.CA — EGS42051C010: https://beta.egx.com.eg/ar/news/298020
+- TMGH.CA — EGS691S1C011: https://beta.egx.com.eg/ar/news/297747
+- FWRY.CA — EGS745L1C014: https://beta.egx.com.eg/ar/news/299418
+- BONY.CA — EGS656M1C010: https://beta.egx.com.eg/ar/news/299010
+
+Use these notices as corroborating identity evidence only. Financial-statement admission, assurance, period comparability and quality gates remain independent and unchanged.
