@@ -43,15 +43,15 @@ function summarizePair(rows,a,b,ca,cb){
 export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100,exclusions={}}={}){
  const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const inPartition=(row,fromYear,toYear)=>{const exitYear=Number((row.exitDate||"").slice(0,4));return row.year>=fromYear&&row.year<=toYear&&Number.isInteger(exitYear)&&exitYear>=fromYear&&exitYear<=toYear;};
- const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawPreviouslyViewedHoldout=rows.filter(x=>x.year>=2024&&x.year<=2026);
- const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),previouslyViewedHoldout=rawPreviouslyViewedHoldout.filter(x=>inPartition(x,2024,2026));
+ const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawPreviouslyViewedDiagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
+ const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),previouslyViewedDiagnostic=rawPreviouslyViewedDiagnostic.filter(x=>inPartition(x,2024,2026));
  const reports=PAIRS.map(([a,b])=>{
   const cutsA=makeCuts(train,a),cutsB=makeCuts(train,b);
   const summarize=set=>summarizePair(set,a,b,cutsA,cutsB);
-  const v=summarize(validation),h=summarize(previouslyViewedHoldout);
+  const v=summarize(validation),h=summarize(previouslyViewedDiagnostic);
   const eligible=v.highHigh.n>=minCellN&&v.lowLow.n>=minCellN;
   return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},
-   training:summarize(train),validation:v,previouslyViewedHoldoutDiagnostic:h,
+   training:summarize(train),validation:v,previouslyViewedDiagnosticDiagnostic:h,
    validationEligible:eligible,
    validationSpreadForResearchOnly:eligible?v.highHighMinusLowLowAvgPct:null};
  });
@@ -62,27 +62,28 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
  const freshnessSensitivity=FRESHNESS_GATES.map(gate=>{
   const fresh=row=>row.lookbackQuality.core20BarWindow.calendarSpanDays<=gate.maxCalendarSpanDays&&
     row.lookbackQuality.core20BarWindow.maxInterbarGapDays<=gate.maxInterbarGapDays;
-  const freshTrain=train.filter(fresh),freshValidation=validation.filter(fresh),freshHoldout=previouslyViewedHoldout.filter(fresh);
+  const freshTrain=train.filter(fresh),freshValidation=validation.filter(fresh),freshDiagnostic=previouslyViewedDiagnostic.filter(fresh);
   const pairs=PAIRS.map(([a,b])=>{
    const cutsA=makeCuts(freshTrain,a),cutsB=makeCuts(freshTrain,b);
    const validationResult=summarizePair(freshValidation,a,b,cutsA,cutsB);
-   const holdoutResult=summarizePair(freshHoldout,a,b,cutsA,cutsB);
+   const diagnosticResult=summarizePair(freshDiagnostic,a,b,cutsA,cutsB);
    const eligible=validationResult.highHigh.n>=minCellN&&validationResult.lowLow.n>=minCellN;
    return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},
-    validation:validationResult,previouslyViewedHoldoutDiagnostic:holdoutResult,
+    validation:validationResult,previouslyViewedDiagnosticDiagnostic:diagnosticResult,
     validationEligible:eligible,
     validationSpreadForResearchOnly:eligible?validationResult.highHighMinusLowLowAvgPct:null};
   });
   return {gate,sampleCounts:{
     training:{baseline:train.length,fresh:freshTrain.length,retentionPct:train.length?Number((100*freshTrain.length/train.length).toFixed(2)):null},
     validation:{baseline:validation.length,fresh:freshValidation.length,retentionPct:validation.length?Number((100*freshValidation.length/validation.length).toFixed(2)):null},
-    previouslyViewedHoldoutDiagnostic:{baseline:previouslyViewedHoldout.length,fresh:freshHoldout.length,retentionPct:previouslyViewedHoldout.length?Number((100*freshHoldout.length/previouslyViewedHoldout.length).toFixed(2)):null}
+    previouslyViewedDiagnosticDiagnostic:{baseline:previouslyViewedDiagnostic.length,fresh:freshDiagnostic.length,retentionPct:previouslyViewedDiagnostic.length?Number((100*freshDiagnostic.length/previouslyViewedDiagnostic.length).toFixed(2)):null}
    },pairs};
  });
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
   dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,
    dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
    tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},
+  periodPolicy:{development:"2019-2022",validation:"2023",previouslyViewedDiagnostic:"2024-2026",untouchedHoldoutAvailable:false},
   protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",
    exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
    developmentYears:"2019-2022",validationYear:2023,
@@ -93,8 +94,8 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; fresh-only cutoffs are refit on the filtered development sample; 2024-2026 remains diagnostic and never selects pairs"},
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
-  partitionIntegrity:{trainingCrossBoundaryExcluded:rawTrain.length-train.length,validationCrossBoundaryExcluded:rawValidation.length-validation.length,diagnosticCrossBoundaryExcluded:rawPreviouslyViewedHoldout.length-previouslyViewedHoldout.length,rule:"both signal date and exit date must fall within the same declared partition"},
-   baseline:{training:stats(train),validation:stats(validation),previouslyViewedHoldoutDiagnostic:stats(previouslyViewedHoldout)},
+  partitionIntegrity:{trainingCrossBoundaryExcluded:rawTrain.length-train.length,validationCrossBoundaryExcluded:rawValidation.length-validation.length,diagnosticCrossBoundaryExcluded:rawPreviouslyViewedDiagnostic.length-previouslyViewedDiagnostic.length,rule:"both signal date and exit date must fall within the same declared partition"},
+   baseline:{training:stats(train),validation:stats(validation),previouslyViewedDiagnosticDiagnostic:stats(previouslyViewedDiagnostic)},
   pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
