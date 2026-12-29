@@ -23,7 +23,7 @@
   const seen=new Set(),events=[];
   for(const item of raw){
    const event=item.event;
-   const key=item.source+"|"+event.type+"|"+event.confirmedDate;
+   const key=JSON.stringify([item.source,event.type,event.confirmedDate,event.eventDate??event.confirmedDate,num(event.level)]);
    if(seen.has(key))continue;seen.add(key);
    const eventIndex=dateToIndex.get(event.confirmedDate);
    if(eventIndex===undefined)continue;
