@@ -3,6 +3,7 @@ import { resolve, join, dirname } from "node:path";
 import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
 import { candidateSignals } from "./strategy-candidate-lab.mjs";
+import { applyHardListingStatusToBars } from "./factor-discovery-lab.mjs";
 
 const engine = globalThis.EGXBacktestEngine;
 const mean = xs => xs.length ? xs.reduce((s,x)=>s+x,0)/xs.length : null;
@@ -122,14 +123,19 @@ function summarize(trades,stopPct=2) {
   };
 }
 
-export function runExcursionDiagnostics(index, docs) {
+export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const tradesByKey=new Map();
+  const hardEvents=(exclusions?.events||[]).filter(e=>["reported_final_delisting","inactive_market_mandatory_delisting_process"].includes(e.classification));
+  const listingStatusAudit={eventsLoaded:(exclusions?.events||[]).length,hardEventsLoaded:hardEvents.length,excludedBars:0,excludedBarsByTicker:{}};
   const skipped={missingSeries:0,insufficientHistory:0,invalidExcursion:0};
   for (const ticker of names) {
     const doc=docs[ticker];
     if (!doc) { skipped.missingSeries++; continue; }
-    const bars=normalizeSeries(index,doc).bars;
+    const rawBars=normalizeSeries(index,doc).bars;
+    const filtered=applyHardListingStatusToBars(ticker,rawBars,exclusions);
+    const bars=filtered.bars;
+    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastRetainedDate:filtered.lastRetainedDate};}
     if (bars.length<202) { skipped.insufficientHistory++; continue; }
     const candidates=candidateSignals(bars,ticker);
     for (const [strategy,signals] of Object.entries(candidates)) {
@@ -169,7 +175,7 @@ export function runExcursionDiagnostics(index, docs) {
       returnBasis:"gross price-only; no fees or slippage",
       stopExecution:"reports close-through-stop overshoot versus the nominal 2% stop; next_close uses min(stop,close), while open is unavailable/untrusted and no executable gap fill is claimed"
     },
-    dataset:{tickerCount:names.length,asof:index.asof||null,from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},
+    dataset:{tickerCount:names.length,asof:index.asof||null,from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,listingStatusAudit},
     skipped,
     strategies,
     limitations:[
@@ -186,11 +192,12 @@ async function main() {
   const dir=resolve(val("--input-dir","../egx-screener-site"));
   const out=resolve(val("--out","data/strategy-excursion-diagnostics.json"));
   const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
+  const exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});
   index.tickers=names;
   const docs={};
   for (const ticker of names) docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
-  const report=runExcursionDiagnostics(index,docs);
+  const report=runExcursionDiagnostics(index,docs,{exclusions});
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,skipped:report.skipped,strategies:Object.fromEntries(Object.entries(report.strategies).map(([k,v])=>[k,Object.keys(v).length]))},null,2));
