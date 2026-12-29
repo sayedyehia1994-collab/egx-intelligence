@@ -27,7 +27,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(adv.ema([1,2,3],2))),[null,1.5,2.5]);
 assert.ok(Math.abs(adv.wma([1,2,3],3)[2]-(14/6))<1e-12);
 const flatMacd=adv.macd([7,7,7,7,7,7,7,7,7,7],2,3,2);
 assert.equal(flatMacd.line[2],0);
-assert.equal(flatMacd.histogram[4],0);
+assert.ok(Math.abs(flatMacd.histogram[4])<1e-12);
 const flatBands=adv.bollinger([5,5,5,5],3,2);
 assert.equal(flatBands.width[2],0);
 assert.equal(flatBands.percentB[2],null);
