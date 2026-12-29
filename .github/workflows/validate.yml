@@ -22,6 +22,10 @@ jobs:
         run: node --check scripts/purged-combinatorial-validation.mjs
       - name: Test purged combinatorial validation splitter
         run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Check trial return matrix readiness audit
+        run: node --check scripts/trial-return-matrix-audit.mjs
+      - name: Test trial return matrix readiness audit
+        run: node scripts/test-trial-return-matrix-audit.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
