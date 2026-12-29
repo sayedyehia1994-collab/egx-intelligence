@@ -176,6 +176,20 @@ export function evaluateMarketDataAdmission({
   } else {
     pass("identity_byte_verification", "retained original-byte verification report is valid and point-in-time safe");
   }
+
+  if (temporalIdentityLedger && Array.isArray(temporalIdentityLedger.records) &&
+      byteReport.schema_version === "1.0.0" && Array.isArray(byteReport.records)) {
+    const expectedIds = temporalIdentityLedger.records.map(record => record.record_id);
+    const reportedIds = byteReport.records.map(record => record.record_id);
+    const uniqueReported = new Set(reportedIds);
+    if (byteReport.record_count !== expectedIds.length || byteReport.verified_count !== expectedIds.length ||
+        reportedIds.length !== expectedIds.length || uniqueReported.size !== reportedIds.length ||
+        expectedIds.some(id => !uniqueReported.has(id))) {
+      block("identity_byte_verification_completeness", "byte_verification_report_must_cover_every_ledger_record_exactly_once");
+    } else {
+      pass("identity_byte_verification_completeness", "every ledger record has exactly one byte-verification result");
+    }
+  }
   if (temporalRequested.length === 0 || temporalRequested.some(code => !code)) {
     block("temporal_requested_instruments", "non_empty_normalized_ticker_set_required_for_temporal_identity");
   } else if (temporalIdentityLedger && Array.isArray(temporalIdentityLedger.records)) {
@@ -202,7 +216,7 @@ export function evaluateMarketDataAdmission({
       if (!verified || verified.verified !== true || verified.source_url !== resolved.evidence.source_url ||
           String(verified.sha256 ?? "").toLowerCase() !== String(resolved.evidence.capture_sha256 ?? "").toLowerCase() ||
           !Number.isSafeInteger(verified.byte_length) || verified.byte_length <= 0 ||
-          !timestamp(verified.verified_at) || Date.parse(verified.verified_at) > Date.parse(decisionAt)) {
+          !timestamp(verified.verified_at) || Date.parse(verified.verified_at) < Date.parse(resolved.evidence.captured_at) || Date.parse(verified.verified_at) > Date.parse(decisionAt)) {
         block("identity_bytes:" + code, "retained_original_bytes_not_verified_against_temporal_identity_evidence");
         continue;
       }
