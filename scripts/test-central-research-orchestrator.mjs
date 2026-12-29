@@ -68,6 +68,7 @@ reports.portfolioSimulation.economicRobustnessAudit = {
   productionGate: { eligible: false, blockers: ["No untouched holdout"] }
 };
 reports.marketDataQuality.asof = "2026-12-27";
+reports.strategyCandidates.periodPolicy = { development: "2019-2023", previouslyViewedDiagnostic: "2024-2026", untouchedHoldoutAvailable: false };
 reports.issuerEventStudy = {
   status: "descriptive_issuer_event_study_not_predictive",
   asOf: "2026-12-27",
