@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "policy": "fail_closed",
+  "approvals": [],
+  "requiredEvidence": [
+    "written_permission_for_automated_retrieval",
+    "written_permission_for_storage",
+    "written_permission_for_platform_display_or_redistribution",
+    "private_storage_destination_and_access_controls"
+  ],
+  "note": "No source is approved for automated capture or platform redistribution by default."
+}
