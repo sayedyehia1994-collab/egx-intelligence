@@ -1,0 +1,29 @@
+name: Validate decision intelligence blueprint
+
+on:
+  push:
+    branches: ["architecture/decision-intelligence-blueprint-*"]
+    paths:
+      - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
+      - "scripts/test-decision-blueprint.mjs"
+      - ".github/workflows/decision-blueprint.yml"
+  pull_request:
+    paths:
+      - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
+      - "scripts/test-decision-blueprint.mjs"
+      - ".github/workflows/decision-blueprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decision-blueprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate decision capability inventory and safety contract
+        run: node scripts/test-decision-blueprint.mjs
