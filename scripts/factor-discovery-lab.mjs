@@ -25,6 +25,21 @@ function summarizeLookbackQuality(rows){
  };
  return {observations:rows.length,policy:"diagnostic_only_no_observations_excluded",core20BarWindow:summarize("core20BarWindow"),sma200BarWindow:summarize("sma200BarWindow")};
 }
+function summarizeLookbackSensitivity(rows){
+ const gates=[
+  ["core20_span_le_35d",x=>x.lookbackQuality.core20BarWindow.calendarSpanDays<=35],
+  ["core20_span_le_45d",x=>x.lookbackQuality.core20BarWindow.calendarSpanDays<=45],
+  ["core20_span_le_60d",x=>x.lookbackQuality.core20BarWindow.calendarSpanDays<=60],
+  ["core20_max_gap_le_5d",x=>x.lookbackQuality.core20BarWindow.maxInterbarGapDays<=5],
+  ["core20_max_gap_le_10d",x=>x.lookbackQuality.core20BarWindow.maxInterbarGapDays<=10],
+  ["core20_span_le_45d_and_gap_le_5d",x=>x.lookbackQuality.core20BarWindow.calendarSpanDays<=45&&x.lookbackQuality.core20BarWindow.maxInterbarGapDays<=5],
+  ["sma200_span_le_365d",x=>x.lookbackQuality.sma200BarWindow.calendarSpanDays<=365],
+  ["sma200_span_le_500d",x=>x.lookbackQuality.sma200BarWindow.calendarSpanDays<=500],
+  ["sma200_span_le_750d",x=>x.lookbackQuality.sma200BarWindow.calendarSpanDays<=750]
+ ];
+ return {policy:"sensitivity_only_no_observations_excluded_from_primary_results",baseline:stats(rows),
+  gates:gates.map(([id,accept])=>{const selected=rows.filter(accept);return {id,observations:selected.length,excluded:rows.length-selected.length,retentionPct:rows.length?Number((selected.length/rows.length*100).toFixed(2)):null,performance:stats(selected)};})};
+}
 const avg=(b,i,n,key)=>mean(b.slice(i-n+1,i+1).map(x=>x[key]));
 const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
 
@@ -62,7 +77,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
  }
- return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows)}};
+ return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows),featureLookbackSensitivity:summarizeLookbackSensitivity(rows)}};
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
