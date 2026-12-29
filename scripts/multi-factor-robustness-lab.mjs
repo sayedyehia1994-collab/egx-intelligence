@@ -95,7 +95,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
    developmentYears:"2019-2022",validationYear:2023,
    previouslyViewedDiagnosticYears:"2024-2026",
-   preRegisteredRules:RULES,threshold:"all rule factors must be at or above their 60th percentile, with cutoffs learned only from development data",
+   preRegisteredRules:RULES,listingStatusPolicy:"hard final-delisting and inactive-market regime windows are excluded before feature generation",threshold:"all rule factors must be at or above their 60th percentile, with cutoffs learned only from development data",
    additionalRiskViews:["median return","10th percentile","worst observed trade","positive-return rate","3% target hit rate","above/below SMA200 regime","calendar year"],
    nonOverlap:"one observation per six ticker signal bars; deterministic ticker-local spacing",
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; cutoffs are refit on filtered development rows; the unfiltered primary sample remains unchanged"},
