@@ -61,6 +61,14 @@ This is an approved product-design requirement, not an implemented feature yet.
 - Video playback, original-production labeling, source attribution and ticker-page linking work end to end.
 - Publication remains blocked when media rights/access or factual verification requirements are not satisfied.
 
+## Earnings-quality research increment — 2026-12-29
+
+- Added a deterministic, descriptive review generated from the audited financial-metrics index.
+- The report preserves issuer, period, reporting basis, source URLs, quality flags, operating-cash-to-net-profit observations and free-cash-flow availability.
+- Material non-recurring gains, fair-value revaluation gains, non-controlling-interest basis, acquisition/consolidation changes and limited comparability are surfaced as observations, not scores or fraud conclusions.
+- CI tests and publishes `egx-earnings-quality-review`; the Control Center receives the report as a separate fail-closed gate and dependency for earnings-quality capability.
+- Current source index contains four audited issuers for FY2025 only; this is not full-EGX or multi-period coverage. No arbitrary thresholds, rankings or inferred capex are introduced.
+
 ## Definition of done
 A feature is not done merely because it appears on screen. It must have a documented input contract, a source and timestamp, missing-value handling, tests, and a visible explanation of its limitations.
 
