@@ -34,7 +34,7 @@ jobs:
         run: node --check assets/technical-patterns.js
       - name: Test swing structure and RSI divergence
         run: node scripts/test-technical-patterns.mjs
-      - name: Check technical event-study syntax
+      - name: Check technical breakout event syntax\n        run: node --check assets/technical-breakouts.js\n      - name: Test causal breakouts, retests and failed breakouts\n        run: node scripts/test-technical-breakouts.mjs\n      - name: Check technical event-study syntax
         run: node --check assets/technical-event-study.js
       - name: Test event timing and forward-return accounting
         run: node scripts/test-technical-event-study.mjs
