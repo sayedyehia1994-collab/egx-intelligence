@@ -48,4 +48,9 @@ const cupEvent=cupIntegrated.components.eventStudy.events.find(e=>e.eventSource=
 assert.ok(cupEvent);
 assert.equal(cupEvent.eventDetails.direction,"up");
 assert.equal(cupEvent.outcomes.find(o=>o.horizon===1).status,"measured");
+const extendedChartRows=chartRows.concat([11,13,10,14,11,15,10,13,9]);
+const extendedChartBars=extendedChartRows.map((close,i)=>({date:new Date(Date.UTC(2026,3,1+i)).toISOString().slice(0,10),open:close,high:close+.1,low:close-.1,close,volume:1000}));
+const extendedChart=api.analyze(extendedChartBars,{chartPatternOptions:{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2},eventStudyOptions:{horizons:[1]}});
+assert.ok(extendedChart.components.chartPatternHistory.patterns.some(p=>p.type==="double_top"&&p.confirmationDate==="2026-04-07"));
+assert.ok(extendedChart.components.eventStudy.events.some(e=>e.eventSource==="technical_chart_pattern"&&e.eventType==="double_top"&&e.confirmedDate==="2026-04-07"),"Unified event study must retain older confirmed chart formations after later pivots");
 console.log("Unified technical analysis integration tests passed.");
