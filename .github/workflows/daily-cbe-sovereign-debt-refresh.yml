@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "15 18 * * *"
   workflow_dispatch:
+  pull_request:
+    branches: [main, "feat/**"]
 
 permissions:
   contents: write
@@ -18,16 +20,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Test daily source parser
         run: node scripts/test-daily-sovereign-debt-refresh.mjs
+      - name: Syntax-check daily source collector
+        run: node --check scripts/daily-sovereign-debt-refresh.mjs
       - name: Capture official CBE sovereign-debt pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node scripts/daily-sovereign-debt-refresh.mjs
       - name: Commit changed source snapshots
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
