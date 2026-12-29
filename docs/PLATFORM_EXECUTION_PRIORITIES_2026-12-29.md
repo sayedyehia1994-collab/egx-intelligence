@@ -1,0 +1,152 @@
+# EGX Intelligence — Platform execution priorities
+
+**Assessment date:** 29 December 2026  
+**Scope:** Full platform: source access, data history, identity, corporate actions, analysis engines, research validity, interface and operational controls.  
+**Status:** Evidence-based engineering priorities; not a production-readiness claim.
+
+## Executive decision
+
+The platform's highest-risk gap is not a missing indicator or dashboard. It is the absence of an admitted, rights-cleared, point-in-time market-data foundation covering the full EGX universe. The current research engines can calculate on supplied arrays, but they cannot turn an incomplete, stale, identity-uncertain or unlicensed archive into reliable decision evidence.
+
+No new technical indicator, strategy score or chart control should be promoted ahead of this foundation.
+
+## P0 — Blocking foundations
+
+### 1. Source rights and permitted access
+
+**Observed state**
+- The independent source-permission registry contains 11 sources and zero approved uses.
+- EGX, FRA, MCDR and issuer primary sources have public evidence surfaces, but automated collection, durable storage, processing and platform display rights remain unverified.
+- EGX0 published terms prohibit automated collection and data republication.
+- DataCedar's 23 December 2026 terms allow reasonable bounded internal research queries and derived analytics, but prohibit substantial archive replication and raw/substantially similar redistribution. Its current EGX coverage page lists 261 directory entries yet reports only 3 of 261 with enough recent daily prices for a full page; free Explorer is limited to 3 symbols/request, 1 request/second, one year of daily history and 7 days of minute history. The project keeps all DataCedar permission keys denied pending explicit scope approval; it is not a full-universe source or a platform raw-data feed.
+- EGID is an official distribution route, but its relevant products are commercial and excluded from the no-paid-subscriptions plan unless that requirement is explicitly changed.
+- TradingView and Mubasher are not approved sources in the current free-first source registry; absence from the registry is not permission.
+
+**Acceptance**
+- Obtain a free/open official access route or written permission that covers each intended use.
+- Record exact source terms/version, evidence URL, review timestamp and scope in the independent permission registry.
+- Keep each source/use decision independent. A denied provider must not block a different permitted provider.
+- Never infer rights from public visibility, an HTTP response, a free API key or a successful parser.
+
+### 2. Source-isolated refresh and run accounting
+
+**Observed state**
+- No live provider adapter or scheduled collector is connected.
+- The source-refresh orchestrator now runs adapters sequentially, blocks denied sources before invocation, isolates provider failures, and reports partial outcomes without false success.
+- The actual permission registry currently blocks all source adapters.
+
+**Acceptance**
+- Add adapters only after source-specific permissions pass.
+- Maintain per-source retry limits, rate limits, last success, last attempt, requested session, missing instruments and error codes.
+- A single provider failure must never abort other permitted providers.
+- A refresh is complete only when every required source/session/instrument passes; partial data must remain explicitly partial.
+
+### 3. Point-in-time instrument identity and provenance
+
+**Observed state**
+- The current identity gate reports zero verified canonical instrument IDs among 299 imported source symbols.
+- The official EGX listed-stocks page is a candidate source, but complete repeatable capture of its displayed 268-company directory and original bytes has not been established.
+- Metadata-only ticker/ISIN matching is insufficient for historical replay.
+
+**Acceptance**
+- Capture the complete official directory through an approved method; retain original bytes and SHA-256.
+- Build an effective-dated and knowledge-dated ledger for current, renamed, suspended, delisted and newly listed instruments.
+- Verify the retained original bytes independently against every ledger record.
+- Join prices, statements and events only by exact canonical identity valid for both the market session and the decision-time knowledge boundary.
+- Missing or conflicting identity must abstain; never infer from company names.
+
+### 4. Complete historical OHLCV and session coverage
+
+**Observed state**
+- The legacy archive quality snapshot covers 264 ticker histories: 96 pass, 145 review and 23 blocked. A quality pass alone does not establish source rights, correct corporate-action basis or point-in-time universe membership.
+- Technical parity snapshot: 299 screener rows for 2026-12-28; 262 histories stale, 36 historical files missing, one blocked, and zero same-as-of price matches.
+- The current platform's deployed data directory contains imported summary snapshots, not an admitted, full-universe OHLCV session store.
+
+**Acceptance**
+- Build a complete exchange-session calendar and bounded catch-up for every expected session after an outage.
+- Preserve raw source payloads immutably; normalize into separate versioned records.
+- Reconcile expected vs received instruments per session, including zero-trade and suspended states.
+- Distinguish missing sessions from weekends/holidays.
+- Require same-session source parity before technical calculations or historical research.
+- Keep delisted and suspended instruments in the point-in-time universe where evidence permits.
+
+### 5. Corporate actions and price-basis integrity
+
+**Observed state**
+- Seven corporate-action events are registered; zero are adjustment-ready.
+- Automatic historical adjustment remains disabled.
+- Several issuer-event cases have unresolved source evidence, overlapping windows or price-basis questions.
+
+**Acceptance**
+- Model announcement, approval, subscription, allocation, capital registration, ex-date/effective session and first tradable session as separate milestones.
+- Verify terms and source bytes against EGX/FRA/MCDR/issuer primary evidence.
+- Preserve raw and adjusted series separately with explicit vendor basis.
+- Never apply a price adjustment from a headline, approximate date or unverified ratio.
+
+## P1 — Research validity after P0 data gates
+
+### 6. Historical session selector and point-in-time recalculation
+
+**Current interface limitation**
+- The technical-research page is an audit/status page; it does not yet run a per-stock historical analysis from an admitted OHLCV store.
+- Adding a date picker before the data store exists would create a control that cannot truthfully recalculate the analysis.
+
+**Acceptance**
+- Once admitted session bars exist, add ticker, start/end session and analysis-horizon controls.
+- Recompute every indicator using only observations available by the selected cutoff.
+- Display selected session, last available bar, missing coverage, price basis, calculation version and lookback warm-up.
+- Test prefix invariance and future-data leakage for every horizon.
+- Keep unsupported intervals disabled rather than fabricating bars.
+
+### 7. Statistical confirmation and strategy research
+
+**Observed state**
+- 66 primary technical feature/horizon tests produced zero Benjamini–Hochberg FDR passes.
+- 24 current strategy configurations had negative gross price-only expectancy and profit factor below one.
+- The 2024–2026 period has already been inspected; there is no independent untouched second holdout.
+
+**Acceptance**
+- Preserve the immutable trial registry, including abandoned variants.
+- Freeze a genuinely future untouched holdout before new tuning.
+- Use purged/embargoed validation and aligned trial-return matrices before CPCV/PBO/DSR claims.
+- Add dependence-aware inference, block-bootstrap confidence intervals and placebo/falsification tests.
+- Do not present current candidates as validated signals.
+
+### 8. Fundamental coverage and comparability
+
+**Observed state**
+- Four FY2025 source-backed statement bundles (ETRS, TMGH, FWRY, BONY) are present, all with review status due to unresolved flags.
+- No current issuer bundle passes the integrated market-wide quality gate.
+
+**Acceptance**
+- Expand source-backed coverage without filling missing values by estimation.
+- Preserve reporting period, consolidation basis, currency, units, audit status and original document provenance.
+- Reconcile balance sheet, income statement and cash flow before peer comparisons.
+- Keep ratios unavailable when their denominators or source periods are not comparable.
+
+## P2 — Decision assurance and interface polish
+
+- Evidence lineage and source-vintage drill-down for every displayed metric.
+- Unknowns/conflicts register and explicit abstention reasons.
+- Liquidity, fees, spread, impact, concentration and tail-risk propagation.
+- Compare any candidate with cash and no-change/current-portfolio alternatives.
+- Alerts for stale sources, identity changes, corporate-action conflicts, corrections and coverage drops.
+- Clear separation between research observations, eligible-for-human-review results and any future production approval.
+
+## Delivery order
+
+1. Complete and validate source-permission, data-contract and data-centre controls.
+2. Complete point-in-time data admission and independent source refresh orchestration.
+3. Secure at least one permitted free/open primary data route; add source adapters one by one.
+4. Capture and verify the complete official instrument directory and historical membership.
+5. Build session history and same-session OHLCV coverage; reconcile corporate actions and price basis.
+6. Connect the historical analysis engine to admitted bars.
+7. Add date/horizon controls and no-lookahead recalculation.
+8. Resume statistical research only on the admitted point-in-time dataset.
+9. Promote decision-assurance and interface layers after their upstream evidence gates pass.
+
+## No-go conditions
+
+Production use remains blocked while any required source permission is unknown, canonical identity is unverified, source bytes are not retained/verified, session coverage is incomplete, corporate-action basis is unresolved, statistical results fail the declared inference procedure, or a holdout has been inspected during tuning.
+
+Passing a code test proves only that the tested contract behaves as specified. It does not prove that a source is licensed, an archive is complete, a factor predicts returns, or a stock should be bought.
