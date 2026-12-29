@@ -24,6 +24,18 @@ export function isValidEgyptianIsin(value) {
   return sum % 10 === 0;
 }
 
+export function hashNormalizedSecurities(securities) {
+  if (!Array.isArray(securities)) throw new Error("normalized securities must be an array");
+  const canonicalize = value => {
+    if (Array.isArray(value)) return value.map(canonicalize);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonicalize(value[key])]));
+    }
+    return value;
+  };
+  return createHash("sha256").update(JSON.stringify(canonicalize(securities))).digest("hex");
+}
+
 export function reconcileTickerMaster(master, directory, captureBytes) {
   if (!Array.isArray(master?.instruments)) throw new Error("ticker master instruments[] is required");
   if (!Array.isArray(directory?.securities)) throw new Error("official directory securities[] is required");
@@ -46,6 +58,11 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   if (!Buffer.isBuffer(captureBytes) && !(captureBytes instanceof Uint8Array)) throw new Error("original capture bytes are required to verify directory.capture.sha256");
   const actualCaptureSha256 = createHash("sha256").update(captureBytes).digest("hex");
   if (actualCaptureSha256.toLowerCase() !== capture.sha256.toLowerCase()) throw new Error("directory capture SHA-256 does not match retained original capture bytes");
+  if (typeof capture.normalization_method !== "string" || !capture.normalization_method.trim()) throw new Error("directory capture normalization_method is required");
+  if (typeof capture.normalizer_version !== "string" || !capture.normalizer_version.trim()) throw new Error("directory capture normalizer_version is required");
+  if (!/^[a-f0-9]{64}$/i.test(capture.normalized_securities_sha256 ?? "")) throw new Error("directory capture normalized_securities_sha256 must be a 64-character SHA-256");
+  const actualNormalizedSecuritiesSha256 = hashNormalizedSecurities(directory.securities);
+  if (actualNormalizedSecuritiesSha256.toLowerCase() !== capture.normalized_securities_sha256.toLowerCase()) throw new Error("normalized securities SHA-256 does not match captured directory rows");
   if (!Number.isInteger(capture.page_count) || capture.page_count < 1 || !Number.isInteger(capture.pages_captured) || capture.pages_captured !== capture.page_count) {
     throw new Error("directory capture must include every page (pages_captured must equal page_count)");
   }
@@ -119,7 +136,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
-    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, page_row_counts: [...directory.capture.pages].sort((a, b) => a.page_number - b.page_number).map(page => ({ page_number: page.page_number, row_count: page.row_count })), reported_count: directory.securities.length },
+    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, normalization_method: capture.normalization_method, normalizer_version: capture.normalizer_version, normalized_securities_sha256: actualNormalizedSecuritiesSha256, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, page_row_counts: [...directory.capture.pages].sort((a, b) => a.page_number - b.page_number).map(page => ({ page_number: page.page_number, row_count: page.row_count })), reported_count: directory.securities.length },
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { reconcileTickerMaster, normalizeReutersCode, isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
+import { reconcileTickerMaster, normalizeReutersCode, isValidEgyptianIsin, hashNormalizedSecurities } from "./reconcile-ticker-identities.mjs";
 
 assert.equal(normalizeReutersCode("abuk"), "ABUK.CA");
 assert.equal(normalizeReutersCode("ABUK.CA"), "ABUK.CA");
@@ -22,7 +22,7 @@ const captureSha256 = createHash("sha256").update(captureBytes).digest("hex");
 const directory = {
   source_url: "https://beta.egx.com.eg/en/listed/stocks",
   retrieved_at: "2026-12-26T10:00:00+02:00",
-  capture: { sha256: captureSha256, page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
+  capture: { sha256: captureSha256, normalization_method: "test_fixture_json_mapping", normalizer_version: "test-1.0.0", normalized_securities_sha256: "", page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
   securities: [
     { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers", page_number: 1 },
     { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer", page_number: 1 },
@@ -33,6 +33,7 @@ const directory = {
     { reuters_code: "OTHER.CA", isin: "EGS12347C018", company_name: "Official only", page_number: 1 }
   ]
 };
+directory.capture.normalized_securities_sha256 = hashNormalizedSecurities(directory.securities);
 const report = reconcileTickerMaster(master, directory, captureBytes);
 assert.equal(report.records.find(x => x.source_ticker === "ABUK").status, "verified_exact_reuters_and_isin");
 assert.equal(report.records.find(x => x.source_ticker === "OLDX").status, "not_in_current_official_directory");
@@ -44,11 +45,17 @@ assert.deepEqual(report.unlinked_official_reuters_codes, ["OTHER.CA"]);
 assert.equal(report.counts.verified_exact_reuters_and_isin, 1);
 assert.equal(report.source.capture_sha256, captureSha256);
 assert.equal(report.source.capture_byte_length, captureBytes.byteLength);
+assert.equal(report.source.normalization_method, "test_fixture_json_mapping");
+assert.equal(report.source.normalizer_version, "test-1.0.0");
+assert.equal(report.source.normalized_securities_sha256, directory.capture.normalized_securities_sha256);
 assert.deepEqual(report.source.page_row_counts, [{ page_number: 1, row_count: 7 }]);
 
 assert.throws(() => reconcileTickerMaster(master, { securities: [] }, captureBytes), /source_url and retrieved_at/);
 assert.throws(() => reconcileTickerMaster(master, directory), /original capture bytes are required/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "a".repeat(64) } }, captureBytes), /does not match retained original capture bytes/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, normalized_securities_sha256: "a".repeat(64) } }, captureBytes), /normalized securities SHA-256 does not match/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, normalization_method: "" } }, captureBytes), /normalization_method is required/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, normalizer_version: "" } }, captureBytes), /normalizer_version is required/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages_captured: 0 } }, captureBytes), /every page/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, reported_total: 8 } }, captureBytes), /reported_total/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [] } }, captureBytes), /per-page evidence/);
