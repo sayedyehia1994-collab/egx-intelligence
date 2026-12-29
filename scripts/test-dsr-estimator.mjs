@@ -22,6 +22,21 @@ assert.throws(() => computeDeflatedSharpeRatio({ observedSharpe: 1, varianceAcro
 assert.throws(() => computeDeflatedSharpeRatio({ observedSharpe: 1, varianceAcrossTrialSharpe: 0, independentTrialCount: 2, sampleSize: 100, skewness: 0, kurtosis: 0 }), /Pearson kurtosis/);
 
 const dataHash = "a".repeat(64), universeHash = "c".repeat(64);
+function rehashRegistry(value) {
+  let previousHash = "GENESIS";
+  value.events.forEach((event, index) => {
+    event.sequence = index + 1;
+    event.previousHash = previousHash;
+    const unsigned = {
+      sequence: event.sequence, eventType: event.eventType,
+      occurredAt: event.occurredAt, payload: event.payload,
+      previousHash: event.previousHash
+    };
+    event.eventHash = sha256(unsigned);
+    previousHash = event.eventHash;
+  });
+  return value;
+}
 const protocol = {
   development: { startDate: "2019-01-01", endDate: "2020-12-31" },
   validation: { startDate: "2021-01-01", endDate: "2022-12-31" },
@@ -94,7 +109,7 @@ assert.equal(report.family.trialCount, 3);
 assert.equal(report.family.observationCount, 60);
 assert.ok(report.multiplicity.effectiveIndependentTrialCount >= 1 && report.multiplicity.effectiveIndependentTrialCount <= 3);
 assert.ok(report.estimand.dsr >= 0 && report.estimand.dsr <= 1);
-assert.equal(report.selection.selectedTrialId, report.selection.selectedTrialId);
+assert.ok(trialIds.includes(report.selection.selectedTrialId));
 assert.equal(report.protocol.sharpeBasis, "Non-annualized per-period Sharpe ratio; all return observations are common-period, portfolio-level and net of costs.");
 
 const invalidated = appendRegistryEvent(registry, "trial_invalidated", {
@@ -112,8 +127,52 @@ const singular = structuredClone(matrix);
 for (const row of singular.observations) row.returnsByTrial.TRIAL_B = row.returnsByTrial.TRIAL_A;
 assert.throws(() => estimateTrialFamilyDsr(registry, singular), /not positive definite/);
 const noProtocol = structuredClone(registry);
-for (const event of noProtocol.events) if (event.eventType === "trial_registered") delete event.payload.protocol.dsr;
-assert.throws(() => estimateTrialFamilyDsr(noProtocol, matrix), /preregister protocol.dsr/);
+for (const event of noProtocol.events) {
+  if (event.eventType === "trial_registered") {
+    delete event.payload.protocol.dsr;
+    event.payload.protocolHash = sha256(event.payload.protocol);
+  }
+  if (event.eventType === "result_attached") {
+    const registration = noProtocol.events.find(item => item.eventType === "trial_registered" && item.payload.trialId === event.payload.trialId);
+    event.payload.protocolHash = registration.payload.protocolHash;
+  }
+}
+rehashRegistry(noProtocol);
+assert.throws(() => estimateTrialFamilyDsr(noProtocol, {
+  ...matrix, registryHeadHash: noProtocol.events.at(-1).eventHash
+}), /preregister protocol.dsr/);
+
+const changedProtocol = structuredClone(registry);
+for (const event of changedProtocol.events) {
+  if (event.eventType === "trial_registered" && event.payload.trialId === "TRIAL_B") {
+    event.payload.protocol.dsr.nullSharpe = 0.01;
+    event.payload.protocolHash = sha256(event.payload.protocol);
+  }
+  if (event.eventType === "result_attached" && event.payload.trialId === "TRIAL_B") {
+    const registration = changedProtocol.events.find(item => item.eventType === "trial_registered" && item.payload.trialId === "TRIAL_B");
+    event.payload.protocolHash = registration.payload.protocolHash;
+  }
+}
+rehashRegistry(changedProtocol);
+assert.throws(() => estimateTrialFamilyDsr(changedProtocol, {
+  ...matrix, registryHeadHash: changedProtocol.events.at(-1).eventHash
+}), /identical preregistered DSR protocol/);
+
+const higherMinimum = structuredClone(registry);
+for (const event of higherMinimum.events) {
+  if (event.eventType === "trial_registered") {
+    event.payload.protocol.dsr.minimumObservations = 90;
+    event.payload.protocolHash = sha256(event.payload.protocol);
+  }
+  if (event.eventType === "result_attached") {
+    const registration = higherMinimum.events.find(item => item.eventType === "trial_registered" && item.payload.trialId === event.payload.trialId);
+    event.payload.protocolHash = registration.payload.protocolHash;
+  }
+}
+rehashRegistry(higherMinimum);
+assert.throws(() => estimateTrialFamilyDsr(higherMinimum, {
+  ...matrix, registryHeadHash: higherMinimum.events.at(-1).eventHash
+}), /shorter than the preregistered/);
 
 const temp = mkdtempSync(join(tmpdir(), "egx-dsr-cli-"));
 try {
