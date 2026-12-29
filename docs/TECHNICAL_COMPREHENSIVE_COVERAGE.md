@@ -79,7 +79,7 @@ ATR/range context, MAE/MFE, drawdown, gap risk, liquidity/turnover, spread and i
 8. Net-of-cost executable replay only after rights, price basis, liquidity, calendar and point-in-time universe gates pass.
 
 ## Not implemented in this increment
-The catalogue above is a completeness target, not a claim that every named school is coded. Implemented in the current technical stack: ATR-based Supertrend, PSAR, Chandelier, Keltner, DEMA/TEMA/HMA, Parkinson high-low volatility, deterministic candlestick observations, double/triple tops and bottoms, head-and-shoulders/inverse, and triangle geometry. Remaining research increments should prioritize additional objective classical formations (wedges, flags, pennants, rectangles, cup-and-handle and broadening formations); Wyckoff and Elliott as evidence-labelled observational engines; harmonic/Fibonacci/Gann methods with explicit geometry; volume profile/anchored VWAP only when suitable licensed intraday data exists; breadth/relative strength once point-in-time sector/universe data is available; then cycles and ML with strict nested validation.
+The catalogue above is a completeness target, not a claim that every named school is coded. Implemented in the current technical stack: ATR-based Supertrend, PSAR, Chandelier, Keltner, DEMA/TEMA/HMA, Parkinson high-low volatility, deterministic candlestick observations, double/triple tops and bottoms, head-and-shoulders/inverse, triangle geometry, rising/falling wedges, rectangles, bull/bear flags and pennants, and cup-and-handle. Remaining classical geometry includes channels, broadening formations, rounding tops/bases and diamond formations; these should be added only with explicit pivot/line definitions and synthetic plus EGX historical validation. Other research increments remain Wyckoff and Elliott as evidence-labelled observational engines; harmonic/Fibonacci/Gann methods with explicit geometry; volume profile/anchored VWAP only when suitable licensed intraday data exists; breadth/relative strength once point-in-time sector/universe data is available; then cycles and ML with strict nested validation.
 
 
 ## Causal breakout and retest observations
@@ -125,10 +125,16 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - Added bull/bear flag and pennant candidates using a significant prior impulse pole followed by a four-pivot consolidation.
 - Flags require near-parallel consolidation boundaries; pennants require converging boundaries. Both enforce configurable pole magnitude and maximum retracement.
 - Candidates remain unconfirmed geometry observations; no continuation probability, breakout forecast or measured-move target is asserted.
-- Synthetic tests cover bullish flag and pennant fixtures; broader bear fixtures and real-universe validation remain required.
+- Synthetic tests cover bullish and bearish flag and pennant fixtures; real-universe validation remains required.
 
 
 ## Cup-and-handle geometry
 - Added a deterministic cup-and-handle candidate from confirmed high-low-high-low pivots: rim similarity, minimum cup depth, a shallower handle retracement and close confirmation above the average rim.
 - Handle retracement is configurable and separately reported; candidate formation dates remain tied to confirmed pivots.
 - Synthetic test covers a confirmed upside rim break. This is a simplified OHLC geometry proxy, not discretionary volume/texture interpretation.
+
+
+## Event-study direction and validation refinements
+- Cup-and-handle is explicitly classified as an upward-direction confirmed formation when passed into the retrospective event-study stream.
+- Integration tests verify that its confirmed event retains the upward direction and that forward measurement begins only after the confirmation close.
+- Triangle candidates retain a null confirmation date; a developing geometric observation is never represented as a confirmed breakout.
