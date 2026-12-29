@@ -24,4 +24,20 @@ assert.equal(patterns.analyze(bars,{rows:calc.rows.map((r,i)=>i===0?{...r,date:"
 assert.throws(()=>patterns.analyze(bars,calc,{minSeparation:0}),/invalid/);
 const malformed=[...bars.slice(0,-1),{...bars.at(-1),high:1}];
 assert.equal(patterns.analyze(malformed,calc).status,"blocked");
-console.log("Technical pattern and divergence tests passed.");
+
+const divergenceCase=(closes,kind)=>{
+ const sample=closes.map((close,i)=>({date:new Date(Date.UTC(2026,2,1+i)).toISOString().slice(0,10),open:close,high:close+.4,low:close-.4,close,volume:1000}));
+ const base=engine.calculate(sample),pivots=context.window.EGXTechnicalZones.analyze(sample,{leftBars:1,rightBars:1}).pivots.filter(p=>p.kind===kind);
+ assert.ok(pivots.length>=2);
+ const [first,second]=pivots.slice(-2);
+ const rows=base.rows.map(r=>({...r}));
+ if(kind==="low"){assert.ok(second.price<first.price);rows[first.index].rsi=30;rows[second.index].rsi=50;}
+ else{assert.ok(second.price>first.price);rows[first.index].rsi=70;rows[second.index].rsi=50;}
+ const observed=patterns.analyze(sample,{rows},{leftBars:1,rightBars:1,minSeparation:2,minPriceChangePct:.1,minRsiChange:1});
+ return observed;
+};
+const bullish=divergenceCase([10,8,6,8,12,9,7,9,13,10,8,10,14,9,6,9],"low");
+assert.ok(bullish.divergences.some(d=>d.type==="potential_bullish_rsi_divergence"));
+const bearish=divergenceCase([10,8,6,8,12,9,7,9,13,10,8,10,14,11],"high");
+assert.ok(bearish.divergences.some(d=>d.type==="potential_bearish_rsi_divergence"));
+\nconsole.log("Technical pattern and divergence tests passed.");
