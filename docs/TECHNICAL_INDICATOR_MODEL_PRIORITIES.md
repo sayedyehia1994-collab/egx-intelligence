@@ -158,3 +158,10 @@ The engine now identifies unique local high/low pivots using configurable left/r
 ## Implementation checkpoint — confirmation-aware upward breakout lifecycle (2026-12-30)
 
 The technical engine now tracks upward resistance breaks, retests, failed breaks and post-retest continuation. A resistance level is eligible only when it was confirmed before the current bar. Breakouts require a close crossing above resistance plus an ATR-scaled buffer; retests require a later low to revisit the ATR-scaled tolerance zone while closing back above the level; continuation requires a later close above the original breakout-bar high. A close at or below resistance marks a failed breakout. Candidate lifecycles expire after a configurable bar window. Events are emitted on the bar they become observable and are prefix-invariant. This is an upward/long-side research event taxonomy only, not a trade signal, execution model or evidence of predictive edge.
+
+
+## Event-study execution timing and overlap controls (2026-12-30)
+
+The existing retrospective technical event study now measures outcomes from the next bar's open after event confirmation to the close of the Nth forward bar. It reports gross and fixed-round-trip-cost-adjusted returns, forward-window MFE/MAE, and the date on which each outcome becomes observable. It also reports overlapping and non-overlapping sample counts and a separate non-overlapping mean. This avoids assuming a fill at the event bar close and makes repeated, overlapping observations more visible.
+
+The next-bar open remains a reference price, not a guaranteed fill. Fixed basis-point costs do not model broker-specific fees, spread, market impact, halts or liquidity. The non-overlap statistic is descriptive only and does not replace clustered inference, bootstrap confidence intervals, multiple-testing correction or out-of-sample validation. No live EGX dataset is processed unless the source-rights gate is explicitly satisfied.
