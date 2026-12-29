@@ -41,13 +41,13 @@
   if(triple.length===5&&triple.map(p=>p.kind).join("")==="highlowhighlowhigh"){
    const highs=[triple[0].price,triple[2].price,triple[4].price],lows=[triple[1].price,triple[3].price],neckline=Math.min(...lows);
    if(near(highs)&&((Math.min(...highs)-neckline)/Math.min(...highs))*100>=minDepth){
-    add("triple_top",triple,neckline,firstBreak(triple,()=>neckline,"down"),{levelSpreadPct:Number((Math.max(...highs)/Math.min(...highs)-1)*100).toFixed(4),breakoutBufferPct:buffer});
+    add("triple_top",triple,neckline,firstBreak(triple,()=>neckline,"down"),{levelSpreadPct:Number(((Math.max(...highs)/Math.min(...highs)-1)*100).toFixed(4)),breakoutBufferPct:buffer});
    }
   }
   if(triple.length===5&&triple.map(p=>p.kind).join("")==="lowhighlowhighlow"){
    const lows=[triple[0].price,triple[2].price,triple[4].price],highs=[triple[1].price,triple[3].price],neckline=Math.max(...highs);
    if(near(lows)&&((neckline-Math.max(...lows))/Math.max(...lows))*100>=minDepth){
-    add("triple_bottom",triple,neckline,firstBreak(triple,()=>neckline,"up"),{levelSpreadPct:Number((Math.max(...lows)/Math.min(...lows)-1)*100).toFixed(4),breakoutBufferPct:buffer});
+    add("triple_bottom",triple,neckline,firstBreak(triple,()=>neckline,"up"),{levelSpreadPct:Number(((Math.max(...lows)/Math.min(...lows)-1)*100).toFixed(4)),breakoutBufferPct:buffer});
    }
   }
   const hs=alternating.slice(-5);
@@ -72,11 +72,11 @@
   const double=alternating.slice(-3);
   if(double.length===3&&double.map(p=>p.kind).join("")==="highlowhigh"){
    const [a,b,c]=double,spread=Math.abs(pct(c.price,a.price)??Infinity),depth=pct(Math.min(a.price,c.price),b.price);
-   if(spread<=tolerance&&depth>=minDepth)add("double_top",double,b.price,firstBreak(double,()=>b.price,"down"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
+   if(spread<=tolerance&&depth>=minDepth&&!patterns.some(p=>["triple_top","head_and_shoulders"].includes(p.type)))add("double_top",double,b.price,firstBreak(double,()=>b.price,"down"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
   }
   if(double.length===3&&double.map(p=>p.kind).join("")==="lowhighlow"){
    const [a,b,c]=double,spread=Math.abs(pct(c.price,a.price)??Infinity),depth=pct(b.price,Math.max(a.price,c.price));
-   if(spread<=tolerance&&depth>=minDepth)add("double_bottom",double,b.price,firstBreak(double,()=>b.price,"up"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
+   if(spread<=tolerance&&depth>=minDepth&&!patterns.some(p=>["triple_bottom","inverse_head_and_shoulders"].includes(p.type)))add("double_bottom",double,b.price,firstBreak(double,()=>b.price,"up"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
   }
   const recent=alternating.slice(-4);
   if(recent.length===4&&recent.map(p=>p.kind).join("")==="highlowhighlow"){
