@@ -47,8 +47,8 @@ export function reconcileTickerMaster(master, directory) {
   const sourceSeen = new Set();
   const records = master.instruments.map(item => {
     const sourceCode = normalizeReutersCode(item.source_ticker);
-    if (!sourceCode) throw new Error(\`Invalid source ticker: \${item.source_ticker}\`);
-    if (sourceSeen.has(sourceCode)) throw new Error(\`Duplicate source ticker after normalization: \${sourceCode}\`);
+    if (!sourceCode) throw new Error(`Invalid source ticker: ${item.source_ticker}`);
+    if (sourceSeen.has(sourceCode)) throw new Error(`Duplicate source ticker after normalization: ${sourceCode}`);
     sourceSeen.add(sourceCode);
     const match = official.get(sourceCode);
     if (!match) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "not_in_current_official_directory", canonical_instrument_id: null, isin: null, matched_name: null, reason: "No exact Reuters-code match; do not infer by company name." };
