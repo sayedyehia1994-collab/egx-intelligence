@@ -291,8 +291,8 @@
         "delayed_market_watch_and_historical_chart_endpoints_documented_in_public_swagger",
         "historical_symbol_and_index_endpoints_listed_but_schema_coverage_and_history_depth_not_verified"
       ],
-      "access": "EGID public market-data pages describe real-time and 15-minute delayed feeds for subscribers; public Swagger UI documents delayed market-watch and historical-data endpoints, but no credentials, API access or usage rights are assumed",
-      "automation_status": "blocked_pending_credentials_and_written_scope_approval",
+      "access": "EGID public market-data pages describe real-time and 15-minute delayed feeds for subscribers; public Swagger UI documents delayed market-watch and historical-data endpoints, but no credentials, API access or usage rights are assumed; market data department contact listed publicly: marketdata@egidegypt.com (no outreach initiated)",
+      "automation_status": "blocked_pending_api_key_and_rights_approval",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
