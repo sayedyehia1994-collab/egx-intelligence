@@ -76,13 +76,13 @@ export function auditRegistryAppendOnly(baseRegistry, proposedRegistry) {
   if (baseRegistry?.schemaVersion !== undefined && baseRegistry.schemaVersion !== proposedRegistry?.schemaVersion) {
     errors.push("schemaVersion cannot change across revisions");
   }
-  if (baseRegistry?.policy && sha256(baseRegistry.policy) !== sha256(proposedRegistry?.policy)) {
+  if (baseRegistry?.policy && (!proposedRegistry?.policy || sha256(baseRegistry.policy) !== sha256(proposedRegistry.policy))) {
     errors.push("registry policy cannot change across revisions");
   }
   if (proposedEvents.length < baseEvents.length) {
     errors.push("proposed registry removes previously committed events");
   }
-  for (let index = 0; index < baseEvents.length; index += 1) {
+  for (let index = 0; index < Math.min(baseEvents.length, proposedEvents.length); index += 1) {
     if (sha256(baseEvents[index]) !== sha256(proposedEvents[index])) {
       errors.push(`proposed registry changes or reorders committed event ${index + 1}`);
       break;
