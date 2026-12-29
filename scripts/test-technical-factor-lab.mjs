@@ -44,6 +44,9 @@ assert.ok(five.holdout.overall.n>0);
 assert.ok(five.holdoutNonOverlapping.overall.n>0);
 assert.ok(report.audit.hardExcludedPaths["5"]>0);
 assert.ok(report.audit.eventQuarantinedPaths["5"]>0);
+assert.equal(report.exclusions.hardEvents,1);
+assert.equal(report.exclusions.finalDelistings,1);
+assert.equal(report.exclusions.inactiveMarketRegimes,0);
 const finalOnly=buildTechnicalFactorStudy(index,docs,{events:[
   {ticker:"BBB",from:"2024-10-01",to:"2026-12-31",classification:"reported_final_delisting"}
 ]},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
@@ -51,6 +54,8 @@ const withInactiveRegime=buildTechnicalFactorStudy(index,docs,{events:[
   {ticker:"BBB",from:"2024-10-01",to:"2026-12-31",classification:"reported_final_delisting"},
   {ticker:"AAA",from:"2025-01-01",to:"2025-12-31",classification:"inactive_market_mandatory_delisting_process"}
 ]},{bootstrapReplicates:50,minBootstrapClusters:2,dateBootstrapReplicates:50,minDateBootstrapTickers:2,minDateBlocks:2});
+assert.equal(withInactiveRegime.exclusions.hardEvents,2);
+assert.equal(withInactiveRegime.exclusions.inactiveMarketRegimes,1);
 assert.ok(withInactiveRegime.audit.hardExcludedPaths["5"]>finalOnly.audit.hardExcludedPaths["5"],
   "inactive-market intervals must be hard-quarantined from ordinary factor paths");
 assert.ok(five.holdoutEventQuarantined.overall.n<=five.holdout.overall.n);
