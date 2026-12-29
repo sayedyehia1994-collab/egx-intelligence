@@ -1,0 +1,18 @@
+name: Classical chart-pattern validation
+on:
+  pull_request:
+    branches: ["research/technical-trend-volatility-2026-12-29"]
+permissions:
+  contents: read
+jobs:
+  chart-patterns:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check chart-pattern engine syntax
+        run: node --check assets/technical-chart-patterns.js
+      - name: Test confirmed geometry and neckline logic
+        run: node scripts/test-technical-chart-patterns.mjs
