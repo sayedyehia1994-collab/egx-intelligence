@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { buildPurgedCombinatorialSplits } from "./purged-combinatorial-validation.mjs";
 
 const date = index => new Date(Date.UTC(2027,0,1+index)).toISOString().slice(0,10);
@@ -40,4 +44,19 @@ assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-03-02",labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),/precedes/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:5}),/exceeds maxSplits/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:0}),/maxSplits/);
+
+const tempDir=mkdtempSync(join(tmpdir(),"egx-cpcv-invalid-registry-"));
+try {
+  const registryPath=join(tempDir,"registry.json");
+  writeFileSync(registryPath,JSON.stringify({
+    schemaVersion:1,registryId:"invalid-registry",
+    policy:{captureMode:"prospective_only",holdoutMustBeUntouched:true},events:[]
+  }));
+  const cli=spawnSync(process.execPath,[resolve("scripts/purged-combinatorial-validation.mjs"),"--registry",registryPath],{encoding:"utf8"});
+  assert.notEqual(cli.status,0,"CPCV CLI must reject a malformed empty registry");
+  assert.match(cli.stderr,/prospective registry integrity is invalid/);
+} finally {
+  rmSync(tempDir,{recursive:true,force:true});
+}
+
 console.log("Purged combinatorial validation PASS: chronology, label-overlap purging, calendar embargo and split integrity.");
