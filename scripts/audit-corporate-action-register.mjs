@@ -40,7 +40,6 @@ export function auditCorporateActions(register) {
     if (!event.instrument?.name) errors.push(`${prefix}: instrument name is required`);
     if (event.instrument?.isin && !ISIN_RE.test(event.instrument.isin)) errors.push(`${prefix}: invalid EGX ISIN format`);
     collectDateFieldErrors(event, prefix, errors);
-    if (!isValidCalendarDate(event.reportedDate)) errors.push(`${prefix}: reportedDate must be a real calendar date in YYYY-MM-DD format`);
     if (!ALLOWED_TYPES.has(event.type)) errors.push(`${prefix}: unsupported event type`);
     if (!event.sourceUrl || !event.sourceUrl.startsWith("https://")) errors.push(`${prefix}: https sourceUrl is required`);
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
