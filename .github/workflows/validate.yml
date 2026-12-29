@@ -236,6 +236,14 @@ jobs:
           name: egx-trial-return-matrix-audit
           path: /tmp/egx-trial-return-matrix-audit.json
           if-no-files-found: error
+      - name: Build prospective trial-family CPCV plan
+        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Upload prospective trial-family CPCV plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-family-cpcv
+          path: /tmp/egx-trial-family-cpcv.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
@@ -456,6 +464,7 @@ jobs:
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
           --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
           --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
+           --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json
