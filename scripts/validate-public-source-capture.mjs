@@ -66,7 +66,6 @@ async function main() {
     if (!inside(root, file)) continue;
     try {
       const bytes = await readFile(file);
-      const digest = createHash("sha256").update(bytes).digest("hex");
       if (!verifyCaptureHash(capture.sha256, bytes)) result.errors.push(`captures[${i}]:sha256_mismatch`);
     } catch { result.errors.push(`captures[${i}]:evidence_file_unavailable`); }
   }
