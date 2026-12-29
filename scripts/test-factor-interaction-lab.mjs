@@ -25,7 +25,7 @@ assert.ok(!("previouslyViewedHoldoutDiagnostic" in report.baseline));
 assert.ok(report.pairs.every(p=>!("previouslyViewedHoldoutDiagnostic" in p)));
 assert.ok(report.pairs.every(p=>p.trainingCutoffs&&p.validation.cells.length===25&&p.previouslyViewedDiagnostic.cells.length===25));
 assert.ok(report.validationResearchRanking.every((x,i)=>x.rank===i+1));
-assert.ok(report.limitations.some(x=>x.includes("not an untouched diagnostic")));
+assert.ok(report.limitations.some(x=>x.includes("not an untouched holdout")));
 assert.equal(report.freshnessSensitivity.length,3);
 assert.ok(report.partitionIntegrity.validationCrossBoundaryExcluded>0,"signals exiting in 2024 must not enter 2023 validation");
 const strict=report.freshnessSensitivity.find(x=>x.gate.id==="strict_35d_7d_gap");
