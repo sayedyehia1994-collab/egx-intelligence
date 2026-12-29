@@ -7,19 +7,29 @@ assert.equal(weekday.decision, "candidate_requires_official_confirmation");
 assert.equal(weekday.confirmed, false);
 assert.equal(weekday.evidenceUrl, null);
 
+const coveredCalendar = {
+  officialCalendar: {
+    from: "2026-01-01", through: "2026-12-31",
+    evidenceUrl: "https://example.com/official-egx-calendar",
+    reviewer: "reviewer", reviewedAt: "2026-01-01"
+  }
+};
+const coveredWeekday = decideMarketSession({ now, date: "2026-12-29", calendar: coveredCalendar });
+assert.equal(coveredWeekday.decision, "confirmed_trading");
+assert.equal(coveredWeekday.evidenceUrl, coveredCalendar.officialCalendar.evidenceUrl);
+
+const coveredHoliday = decideMarketSession({
+  now, date: "2026-12-29",
+  calendar: { ...coveredCalendar, closures: [{ date: "2026-12-29", evidenceUrl: "https://example.com/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
+});
+assert.equal(coveredHoliday.decision, "confirmed_holiday");
+
 const sunday = decideMarketSession({ now, date: "2026-12-27" });
 assert.equal(sunday.decision, "candidate_requires_official_confirmation");
 const friday = decideMarketSession({ now, date: "2026-12-25" });
 assert.equal(friday.decision, "weekend_no_session");
 const saturday = decideMarketSession({ now, date: "2026-12-26" });
 assert.equal(saturday.decision, "weekend_no_session");
-
-const closure = decideMarketSession({
-  now, date: "2026-12-29",
-  calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://example.com/egx-holiday", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
-});
-assert.equal(closure.decision, "confirmed_holiday");
-assert.equal(closure.confirmed, true);
 
 const specialOpen = decideMarketSession({
   now, date: "2026-12-26",
@@ -39,5 +49,9 @@ assert.throws(() => decideMarketSession({
     specialOpenDays: [{ date: "2026-12-29", evidenceUrl: "https://example.com/o", reviewer: "r", reviewedAt: "2026-12-28" }]
   }
 }), /both closed and specially open/);
+assert.throws(() => decideMarketSession({
+  now, date: "2026-12-29",
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://example.com/cal" } }
+}), /require a valid date range/);
 
-console.log(JSON.stringify({ status: "pass", checks: 10 }));
+console.log(JSON.stringify({ status: "pass", checks: 13 }));
