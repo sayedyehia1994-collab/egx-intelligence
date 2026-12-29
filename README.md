@@ -45,6 +45,7 @@ python -m http.server 8000
 - [المعمارية](docs/ARCHITECTURE.md)
 - [خارطة الطريق](docs/ROADMAP.md)
 - [قاموس البيانات وعقود اللقطة](docs/DATA_DICTIONARY.md)
+- [سجل الهوية التاريخية للأدوات المالية](docs/TEMPORAL_INSTRUMENT_IDENTITY.md)
 - [مراجعة المستودع القديم](docs/LEGACY_AUDIT.md)
 - [سجل اللقطة المستوردة](data/legacy-snapshot/manifest.json)
 
