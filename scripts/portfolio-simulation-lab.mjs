@@ -279,6 +279,47 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
     entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))}:{})
  };
 }
+
+export function buildEconomicRobustnessAudit(scenarios=[]){
+ const metric=(cost,variant="baseline",period="validation2023")=>{
+  const scenario=scenarios.find(x=>x.costBpsPerSide===cost);
+  const result=scenario?.[variant]?.[period];
+  return result?{costBpsPerSide:cost,variant,totalReturnPct:result.totalReturnPct,
+   maxDrawdownPct:result.maxDrawdownPct,profitFactor:result.profitFactor,tradeCount:result.tradeCount}:null;
+ };
+ const costStress=[10,25,50].map(cost=>metric(cost)).filter(Boolean);
+ const base25=metric(25),extreme25=metric(25,"excludeExtreme"),combined25=metric(25,"excludeStaleAndExtreme");
+ const freshness25=scenarios.find(x=>x.costBpsPerSide===25)?.freshnessSensitivity??[];
+ const freshnessThresholds=freshness25.map(g=>({gateId:g.gate.id,
+  totalReturnPct:g.validation2023.totalReturnPct,profitFactor:g.validation2023.profitFactor,
+  tradeCount:g.validation2023.tradeCount}));
+ const returns=freshnessThresholds.map(x=>x.totalReturnPct).filter(Number.isFinite);
+ const freshnessSpread=returns.length>1?round(Math.max(...returns)-Math.min(...returns),4):null;
+ const cost50=costStress.find(x=>x.costBpsPerSide===50);
+ const costSensitive=Boolean(cost50&&(cost50.totalReturnPct<=0||cost50.profitFactor===null||cost50.profitFactor<=1));
+ const extremeMoveDependence=Boolean(base25&&extreme25&&base25.totalReturnPct-extreme25.totalReturnPct>=10);
+ const freshnessSensitive=freshnessSpread!==null&&freshnessSpread>=10;
+ const blockers=[
+  "No untouched out-of-sample holdout is available; 2024-2026 is previously viewed diagnostic data.",
+  "No verified EGX total-return benchmark is available for relative performance assessment.",
+  "Corporate-action adjustment and dividend cash flows are not independently certified.",
+  "A complete point-in-time listed/suspended universe and effective-dated identity ledger are not populated.",
+  "Execution realism remains incomplete: close-based fills, liquidity capacity, partial fills, queue position, taxes and measured market impact are not modeled."
+ ];
+ return {
+  status:costSensitive||extremeMoveDependence||freshnessSensitive?"fragile_to_cost_or_data_screening":"exploratory_not_yet_robust",
+  costStress:{scenarios:costStress,50BpsFailsPositiveNetEdge:costSensitive},
+  extremeMoveSensitivity:{baselineAt25Bps:base25,excludingExtremeMovesAt25Bps:extreme25,
+   excludingStaleAndExtremeAt25Bps:combined25,
+   returnDifferencePercentagePoints:base25&&extreme25?round(base25.totalReturnPct-extreme25.totalReturnPct,4):null,
+   materialDependence:extremeMoveDependence},
+  freshnessThresholdSensitivity:{costBpsPerSide:25,thresholds:freshnessThresholds,
+   returnSpreadPercentagePoints:freshnessSpread,materialThresholdDependence:freshnessSensitive,
+   selectionPolicy:"Do not choose a freshness threshold using the 2023 validation year; pre-register it on development data, then test once on a genuinely untouched holdout."},
+  productionGate:{eligible:false,blockers}
+ };
+}
+
 export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE,researchExclusions=[]}={}){
  const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
  const listingData=filterDocumentsAfterDelisting(index,docs,researchExclusions);
