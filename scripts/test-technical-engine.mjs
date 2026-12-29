@@ -23,7 +23,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(engine.obv([{close:10,volume:100},{cl
 assert.deepEqual(JSON.parse(JSON.stringify(engine.cmf([{high:10,low:8,close:9,volume:10},{high:10,low:8,close:9,volume:null}],1))),[0,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(engine.mfi([{high:10,low:8,close:9,volume:10},{high:12,low:10,close:11,volume:null}],1))),[null,null]);
 assert.equal(engine.mfi([{high:10,low:8,close:9,volume:0},{high:12,low:10,close:11,volume:0}],1)[1],null,"zero total volume must remain unavailable, not neutral");
-assert.throws(()=>engine.cmf([],0),/CMF period/);assert.throws(()=>engine.mfi([],0),/MFI period/);assert.throws(()=>engine.obvChange([],0),/OBV change period/);
+assert.throws(()=>engine.cmf([],0),/CMF period/);assert.throws(()=>engine.mfi([],0),/MFI period/);assert.throws(()=>engine.obvChange([],0),/OBV change period/);\nassert.throws(()=>engine.confirmedSwings([],0,1),/swing leftBars/);assert.throws(()=>engine.confirmedSwings([],1,0),/swing rightBars/);
 
 
 const bars=Array.from({length:40},(_,i)=>{
@@ -138,4 +138,29 @@ assert.throws(()=>engine.cci(bars,1),/CCI period/);
 assert.throws(()=>engine.relativeVolume(bars,0),/relative-volume period/);
 assert.throws(()=>engine.calculate(bars,{cmfPeriod:0}),/cmfPeriod/);assert.throws(()=>engine.calculate(bars,{mfiPeriod:0}),/mfiPeriod/);assert.throws(()=>engine.calculate(bars,{obvChangePeriod:0}),/obvChangePeriod/);
 
-console.log("Technical engine tests passed.");
+
+const swingBars=[
+ {date:"2026-01-01",high:2,low:1,close:1.5,volume:10},
+ {date:"2026-01-02",high:3,low:2,close:2.5,volume:10},
+ {date:"2026-01-03",high:5,low:3,close:4,volume:10},
+ {date:"2026-01-04",high:3,low:2,close:2.5,volume:10},
+ {date:"2026-01-05",high:2,low:0.5,close:1,volume:10},
+ {date:"2026-01-06",high:3,low:2,close:2.5,volume:10},
+ {date:"2026-01-07",high:6,low:4,close:5,volume:10},
+ {date:"2026-01-08",high:3,low:2,close:2.5,volume:10},
+ {date:"2026-01-09",high:2,low:0.75,close:1.5,volume:10},
+ {date:"2026-01-10",high:3,low:2,close:2.5,volume:10},
+ {date:"2026-01-11",high:4,low:1,close:2,volume:10}
+];
+const swings=engine.confirmedSwings(swingBars,1,1);
+assert.equal(swings[2].confirmedHigh,null,"pivot must not be visible on its own date");
+assert.equal(swings[3].confirmedHigh.pivotDate,"2026-01-03");
+assert.equal(swings[3].confirmedHigh.confirmationDate,"2026-01-04");
+assert.equal(swings[9].structure,"higher_high_higher_low");
+const swingCalc=engine.calculate(swingBars,{smaPeriods:[2],emaPeriods:[2],macdFastPeriod:1,macdSlowPeriod:2,macdSignalPeriod:1,rsiPeriod:2,atrPeriod:2,adxPeriod:2,cciPeriod:2,relativeVolumePeriod:2,cmfPeriod:2,mfiPeriod:2,obvChangePeriod:2,swingLeftBars:1,swingRightBars:1});
+assert.equal(swingCalc.rows[2].confirmedSwingHigh,null);
+assert.equal(swingCalc.rows[3].confirmedSwingHigh.pivotDate,"2026-01-03");
+assert.equal(swingCalc.rows[9].swingStructure,"higher_high_higher_low");
+const tied=[{date:"2026-02-01",high:2,low:1,close:1.5},{date:"2026-02-02",high:5,low:2,close:3},{date:"2026-02-03",high:5,low:1.5,close:3},{date:"2026-02-04",high:2,low:1,close:1.5}];
+assert.equal(engine.confirmedSwings(tied,1,1)[2].confirmedHigh,null,"equal adjacent highs are not a unique pivot");
+\nconsole.log("Technical engine tests passed.");
