@@ -21,6 +21,14 @@ export function auditTrialReturnMatrix(registry,matrix){
  if(dataHashes.size>1||universeHashes.size>1)errors.push("registered family has inconsistent data/universe fingerprints");
  if(dataHashes.size===1&&![...dataHashes].includes(matrix?.dataSnapshotSha256))errors.push("matrix data snapshot differs from registered family");
  if(universeHashes.size===1&&![...universeHashes].includes(matrix?.universeDefinitionSha256))errors.push("matrix universe differs from registered family");
+ const validationWindows=new Set(family.map(e=>`${e.payload.protocol?.validation?.startDate}/${e.payload.protocol?.validation?.endDate}`));
+ const primaryMetrics=new Set(family.map(e=>e.payload.protocol?.primaryMetric));
+ const costs=new Set(family.map(e=>e.payload.protocol?.costBpsPerSide));
+ if(validationWindows.size>1)errors.push("registered family has inconsistent validation windows");
+ if(primaryMetrics.size>1)errors.push("registered family has inconsistent primary metrics");
+ if(costs.size>1)errors.push("registered family has inconsistent per-side transaction costs");
+ const validationWindow=family[0]?.payload?.protocol?.validation;
+ if(validationWindow&&(!validDate(validationWindow.startDate)||!validDate(validationWindow.endDate)||validationWindow.startDate>validationWindow.endDate))errors.push("registered validation window is invalid");
  const results=new Map();
  for(const e of registry?.events??[])if(e.eventType==="result_attached")results.set(e.payload?.trialId,e.payload);
  for(const e of family){const id=e.payload.trialId,r=results.get(id);if(!r)errors.push("registered trial "+id+" has no result");else{if(r.resultStatus!=="complete")errors.push("trial "+id+" did not complete");if(r.protocolHash!==e.payload.protocolHash)errors.push("trial "+id+" result protocol mismatch");}}
@@ -33,7 +41,9 @@ export function auditTrialReturnMatrix(registry,matrix){
   if(typeof r.observationId!=="string"||!r.observationId.trim())errors.push("observation "+(i+1)+" requires observationId");
   else if(ids.has(r.observationId))errors.push("duplicate observationId "+r.observationId);else ids.add(r.observationId);
   if(!validDate(r.signalDate)||!validDate(r.labelEndDate))errors.push("observation "+(i+1)+" has invalid dates");
-  else{if(r.labelEndDate<r.signalDate)errors.push("observation "+(i+1)+" labelEndDate precedes signalDate");if(previous&&r.signalDate<previous)errors.push("observations are not chronologically sorted");previous=r.signalDate;}
+  else{if(r.labelEndDate<r.signalDate)errors.push("observation "+(i+1)+" labelEndDate precedes signalDate");if(previous&&r.signalDate<previous)errors.push("observations are not chronologically sorted");previous=r.signalDate;
+   if(validationWindow&&validDate(validationWindow.startDate)&&validDate(validationWindow.endDate)&&(r.signalDate<validationWindow.startDate||r.labelEndDate>validationWindow.endDate))errors.push("observation "+(i+1)+" falls outside the preregistered validation window; holdout and development rows are prohibited");
+  }
   if(!r.returnsByTrial||typeof r.returnsByTrial!=="object"||Array.isArray(r.returnsByTrial)){errors.push("observation "+(i+1)+" requires returnsByTrial");return;}
   const keys=Object.keys(r.returnsByTrial).sort();
   if(keys.join("|")!==trialIds.join("|"))errors.push("observation "+(i+1)+" trial columns do not exactly match registered family");
