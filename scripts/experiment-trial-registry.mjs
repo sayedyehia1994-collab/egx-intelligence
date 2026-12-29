@@ -27,7 +27,7 @@ function date(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function instant(value) {
-  return typeof value === "string" && !Number.isNaN(Date.parse(value)) && value.includes("T");
+  return typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 function addError(errors, message) { errors.push(message); }
 
@@ -120,8 +120,8 @@ export function auditExperimentRegistry(registry) {
         }
         if (payload.protocolHash !== registered.payload?.protocolHash) addError(errors, `result protocolHash differs from preregistered protocol: ${payload.trialId}`);
         if (!HEX_64.test(payload.artifactSha256 ?? "")) addError(errors, `result artifactSha256 is invalid: ${payload.trialId}`);
-        if (!instant(payload.startedAt) || !instant(payload.completedAt) || Date.parse(payload.completedAt) < Date.parse(payload.startedAt)) {
-          addError(errors, `result timestamps are invalid: ${payload.trialId}`);
+        if (!instant(payload.startedAt) || !instant(payload.completedAt) || Date.parse(payload.completedAt) < Date.parse(payload.startedAt) || !instant(event?.occurredAt) || Date.parse(payload.completedAt) > Date.parse(event.occurredAt)) {
+          addError(errors, `result timestamps are invalid or completion follows attachment: ${payload.trialId}`);
         }
         if (!["complete", "failed"].includes(payload.resultStatus)) addError(errors, `resultStatus must be complete or failed: ${payload.trialId}`);
         if (!payload.summary || typeof payload.summary !== "object" || Array.isArray(payload.summary)) addError(errors, `result summary must be an object: ${payload.trialId}`);
