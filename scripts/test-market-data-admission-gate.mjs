@@ -31,7 +31,7 @@ const temporalIdentityLedger = {
   ]
 };
 const identityByteVerification = {
-  schema_version: "1.0.0", verified: true, verification_method: "sha256_of_retained_original_bytes", verified_at: "2026-12-28T10:00:00+02:00",
+  schema_version: "1.0.0", verified: true, record_count: 2, verified_count: 2, verification_method: "sha256_of_retained_original_bytes", verified_at: "2026-12-28T10:00:00+02:00",
   records: [
     { record_id: "ABUK-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" },
     { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" }
@@ -169,6 +169,14 @@ const noTemporalLedger = evaluateMarketDataAdmission({ registry, sourceId: "data
 assert.ok(noTemporalLedger.blockers.some(x => x.gate === "temporal_identity_ledger"));
 const noByteVerification = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", identityByteVerification: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
 assert.ok(noByteVerification.blockers.some(x => x.gate === "identity_byte_verification"));
+
+const partialByteVerification = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.slice(0, 1), record_count: 1, verified_count: 1 },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(partialByteVerification.blockers.some(x => x.gate === "identity_byte_verification_completeness"));
+
 const mismatchedTemporalIdentity = evaluateMarketDataAdmission({
   temporalIdentityLedger: { ...temporalIdentityLedger, records: temporalIdentityLedger.records.map(record => record.reuters_code === "ABUK.CA" ? { ...record, isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018" } : record) },
   requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
