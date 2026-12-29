@@ -104,8 +104,8 @@ The repository has meaningful research and control foundations, but the inspecte
 |---|---|---|
 | Source registry & rights policy | PARTIAL | Free-source registry and rights restrictions exist; permissions remain source-specific and not all feeds are decision-cleared. |
 | Raw immutable data lake | BLOCKED | Original source-document bytes are not retained/re-verifiable for the registered event candidates in the reviewed snapshot. |
-| Point-in-time data engine | BLOCKED | PIT universe and source-vintage history are not established end-to-end. |
-| Canonical instrument master | PARTIAL / BLOCKED | ISIN checksum and official-directory capture/reconciliation logic exist; reviewed identity gate still showed 0 verified canonical IDs for imported market symbols. |
+| Point-in-time data engine | BLOCKED | PR #110 adds instrument-identity effective-time + knowledge-time resolution; a complete PIT market-data universe and source-vintage history are still not established end-to-end. |
+| Canonical instrument master | PARTIAL / BLOCKED | Exact-code/ISIN reconciliation exists; PR #110 adds a tested bitemporal validator/resolver, but no complete official effective-dated ledger is populated and the imported 299 symbols remain unverified. |
 | Exchange calendar & session service | PARTIAL | First-affected-session resolver exists; full official calendar/exception coverage not evidenced. |
 | Corporate actions & price basis | BLOCKED | Validator/register exist; 0 adjustment-ready events and auto-adjustment disabled. |
 | Financial statement normalization | PARTIAL | Statement metrics, coverage and reconciliation samples exist; broad issuer-period completeness remains insufficient. |
@@ -130,6 +130,8 @@ The repository has meaningful research and control foundations, but the inspecte
 - **PR #89 — fundamental evidence gate:** financial metrics, coverage and assessment registries, decision-engine changes, integrated decision-gate documentation and tests.
 - **PR #106 — technical research:** deterministic technical indicators, descriptive context, trend/volatility, zones, patterns, breakouts, event studies, factor/interaction/robustness labs, strategy diagnostics and tests.
 - **PR #107 — target architecture:** 75 capability catalog, shared-service target, promotion ladder, hard constraints and dated evidence-backed gap register.
+- **PR #109 — executable admission policy:** fail-closed source/rights/provenance/PIT/freshness/coverage/canonical-ID gate. It allows only bounded internal research for explicitly eligible sources; no source is production-approved.
+- **PR #110 — bitemporal identity validator:** tests effective-session and as-known-at-decision identity resolution, including correction boundaries and overlapping conflicts. The validator is code only; no populated official identity ledger is claimed.
 
 The reviewed PRs are open Drafts and are not merged into `main`. The status above is based on their branch contents and the dated artifacts available during this audit; refresh the snapshots after each successful new run.
 
@@ -145,17 +147,19 @@ The reviewed PRs are open Drafts and are not merged into `main`. The status abov
 
 ## 5. Next implementation tranche
 
-Do not add more catalog entries until the above gaps move. The next code tranche should be a **Canonical Identity & Data Admission Gate** that consumes only complete official directory captures and source/rights metadata, emits a versioned canonical instrument map plus explicit pass/review/block reasons, and refuses to admit data when capture bytes, page totals, ISIN validity, effective dates, rights, or PIT timestamps are missing. It should integrate with—not duplicate—the reconciliation and source-verification modules already in PR #93/#90.
+The **policy and validator foundations now exist in PR #109 and PR #110**. Do not rebuild or duplicate them. The next tranche is evidence acquisition and operational integration: capture the complete official EGX directory and authoritative historical ticker/security-class changes, verify retained original bytes and normalized extraction, populate the bitemporal ledger, then make the admission gate consume its as-known identity resolutions.
 
-Acceptance for that tranche:
-- deterministic output for identical versioned inputs;
-- complete official capture byte hash and normalized-row hash;
-- exact page-count/reported-total reconciliation;
-- duplicate/ambiguous ISIN and alias collision detection;
-- effective-dated ticker alias history without overwriting prior identities;
-- explicit source-rights and PIT admission state;
-- tests for truncation, tampering, missing pages, duplicate IDs, future-dated aliases, revoked rights and stale captures;
-- no downstream signal/decision eligibility when any hard admission gate fails.
+Acceptance:
+- complete official capture with raw-byte verification, normalized-row hash, page counts and reported totals;
+- every populated identity record carries official source evidence, effective interval and knowledge interval;
+- historical ticker changes and corrections replay to the identity known at the decision timestamp;
+- no overlapping conflicting ticker/ISIN mappings, including share-class collisions;
+- missing historical evidence returns identity-not-established and blocks downstream admission;
+- the market-data admission gate requires the temporal identity result for every requested ticker/session;
+- rights, storage/display/redistribution, freshness, same-session coverage and provenance gates remain independent hard constraints;
+- no ticker-master mutation or signal eligibility is inferred from a successful reconciliation alone.
+
+Current hard blocker: the repository still has no complete, independently verified official effective-dated identity ledger. The 299-symbol imported scanner master must not be treated as 299 verified instruments.
 
 ## 6. Safety boundary
 
