@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const register = JSON.parse(await readFile("data/reference/corporate-actions-register.json", "utf8"));
 const report = auditCorporateActions(register);
 assert.equal(report.status, "valid_research_register_adjustment_blocked");
+assert.equal(report.asOf, "2026-12-27");
 assert.equal(report.totalEvents, 7);
 assert.equal(report.unmappedEvents, 0);
 assert.equal(report.events.filter(event => event.mappingStatus === "verified").length, 7);
@@ -93,6 +94,15 @@ const ineg = register.events.find(event => event.instrument.ticker === "INEG");
 assert.equal(ineg.terms.sharesCovered, 390398475);
 assert.equal(ineg.terms.sharesRemaining, 9601525);
 assert.equal(ineg.terms.coverageRatio, 0.9759961875);
+
+const staleAsOf = structuredClone(register);
+staleAsOf.asOf = "2026-11-30";
+const staleAsOfReport = auditCorporateActions(staleAsOf);
+assert.equal(staleAsOfReport.status, "invalid_register");
+assert.ok(staleAsOfReport.errors.some(error => error.includes("reportedDate exceeds register asOf")));
+const invalidAsOf = structuredClone(register);
+invalidAsOf.asOf = "not-a-date";
+assert.ok(auditCorporateActions(invalidAsOf).errors.some(error => error.includes("asOf must be YYYY-MM-DD")));
 
 const duplicate = structuredClone(register);
 duplicate.events.push(structuredClone(duplicate.events[0]));
