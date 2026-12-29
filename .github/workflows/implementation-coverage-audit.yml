@@ -1,0 +1,31 @@
+name: Validate implementation coverage audit
+
+on:
+  push:
+    branches: ["architecture/implementation-coverage-audit-*"]
+    paths:
+      - "docs/IMPLEMENTATION_COVERAGE_AUDIT_2026-12-29.md"
+      - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
+      - "scripts/test-implementation-coverage-audit.mjs"
+      - ".github/workflows/implementation-coverage-audit.yml"
+  pull_request:
+    paths:
+      - "docs/IMPLEMENTATION_COVERAGE_AUDIT_2026-12-29.md"
+      - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
+      - "scripts/test-implementation-coverage-audit.mjs"
+      - ".github/workflows/implementation-coverage-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  implementation-coverage-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate 75-capability implementation coverage
+        run: node scripts/test-implementation-coverage-audit.mjs
