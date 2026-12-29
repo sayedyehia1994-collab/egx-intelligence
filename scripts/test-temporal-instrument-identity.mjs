@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+
+const emptyTemplate = JSON.parse(readFileSync("data/reference/temporal-instrument-identity-ledger.template.json", "utf8"));
+assert.equal(emptyTemplate.ledger_status, "EMPTY_AWAITING_OFFICIAL_EFFECTIVE_DATED_EVIDENCE");
+assert.equal(validateTemporalIdentityLedger(emptyTemplate).record_count, 0);
+assert.equal(resolveInstrumentIdentity(emptyTemplate, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF", "an empty template must never invent or admit identity");
 
 const evidence = { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-02T09:00:00+02:00", capture_sha256: "a".repeat(64) };
 const record = {
