@@ -338,6 +338,32 @@
       "url": "https://www.tradingview.com/policies/",
       "terms_review_url": "https://www.tradingview.com/policies/",
       "terms_reviewed_at": "2026-12-29"
+    },
+    {
+      "id": "sikafinance_egx_index_csv",
+      "name": "SikaFinance EGX 30 index historical CSV page",
+      "class": "independent_secondary_market_data",
+      "domains": [
+        "sikafinance.com",
+        "www.sikafinance.com"
+      ],
+      "free_access": "public_download_page_observed; historical CSV period limited to one month per download",
+      "coverage": [
+        "EGX30_index_historical_OHLCV_candidate_only",
+        "per_equity_EGX_coverage_not_verified"
+      ],
+      "access": "manual page review only; one-month CSV download interface observed for EGX 30 index; no public API or automated access permission verified",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified; website states all rights reserved",
+      "priority": 3,
+      "admission": "index_cross_check_lead_only; does not establish full-universe equity history; no automated collection, storage, processing or display until explicit rights and upstream provenance are documented",
+      "url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "terms_review_url": "https://www.sikafinance.com/politique_confidentialite",
+      "terms_reviewed_at": "2026-12-29",
+      "evidence_url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "observed_at": "2026-12-29",
+      "notes": "Page describes CSV fields as code, date, open, high, low, close and volume and caps each requested period at one month; no data reuse licence was found, and page footer states all rights reserved."
     }
   ],
   "explicit_exclusions": [
