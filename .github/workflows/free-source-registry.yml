@@ -26,6 +26,8 @@ jobs:
         run: node scripts/test-market-source-comparison.mjs
       - name: Test ticker identity reconciliation and ISIN checksums
         run: node scripts/test-ticker-identity-reconciliation.mjs
+      - name: Test rights, provenance, PIT and identity data admission gate
+        run: node scripts/test-market-data-admission-gate.mjs
       - name: Test corporate event evidence lifecycle
         run: node scripts/test-corporate-event-validator.mjs
       - name: Test DataCedar credential and rights-gated adapter
