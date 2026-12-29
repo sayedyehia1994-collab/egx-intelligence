@@ -94,6 +94,9 @@ jobs:
           name: egx-trial-family-cpcv
           path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
+      - name: Test historical research source-rights gate
+        run: node scripts/test-research-data-rights-gate.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         env:
