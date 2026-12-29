@@ -41,7 +41,7 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
     return {
       schemaVersion: "1.0.0", sourceId: source.id, asOf, retrievedAt: startedAt,
       runId: safeId(runId + "-" + source.id), status, startedAt, finishedAt: startedAt,
-      session: calendarDecision.decision === "confirmed_trading" ? asOf : null,
+      session: null,
       rowsWritten: null,
       failureReason: denied.length
         ? "Required permissions are not approved: " + denied.map(item => item.use + "=" + item.decision).join(", ")
