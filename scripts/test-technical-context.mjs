@@ -15,4 +15,9 @@ const malformed=[...bars.slice(0,-1),{...bars.at(-1),high:1}];assert.equal(conte
 assert.equal(contextEngine.evaluate(bars,{rows:calculated.rows.slice(1)}).reason,"indicator_row_count_mismatch");
 const misaligned={rows:calculated.rows.map((r,i)=>i===10?{...r,date:"1900-01-01"}:r)};assert.equal(contextEngine.evaluate(bars,misaligned).reason,"indicator_date_alignment_mismatch");
 assert.throws(()=>contextEngine.evaluate(bars,calculated,{adxStrong:15,adxWeak:20}),/inconsistent/);
+const shortBars=bars.slice(0,100),shortCalc=engine.calculate(shortBars,{smaPeriods:[50],rsiPeriod:2,adxPeriod:3,atrPeriod:4});
+const shortContext=contextEngine.evaluate(shortBars,shortCalc);
+assert.equal(shortContext.context.priceVsSma50,"above");
+assert.equal(shortContext.context.trendAlignment,"insufficient_history");
+assert.deepEqual(JSON.parse(JSON.stringify(shortContext.inputs.indicatorPeriods)),{rsi:2,adx:3,atr:4,relativeVolume:20});
 console.log("Technical context engine tests passed.");
