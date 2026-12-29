@@ -18,7 +18,7 @@ assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));
 assert.ok(app.includes("technicalResearch:technicalResearchPage"));
 assert.ok(app.includes("مطابقة الحسابات مع المرجع"));
 assert.ok(app.includes("const parityRows=["));
-assert.ok(app.includes("]).map(([label,value])=>"));
+assert.ok(app.includes("].map(([label,value])=>"));
 assert.ok(app.includes("لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ."));
 assert.ok(app.includes("r.technicalParity.sameAsOf"));
 assert.ok(app.includes("fmt(r.factorValidation.fdrPass,0)"));
