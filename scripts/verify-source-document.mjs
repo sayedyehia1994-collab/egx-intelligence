@@ -27,7 +27,7 @@ export function isApprovedPrimarySourceUrl(sourceId, sourceUrl) {
 export function isValidSourceVerificationRecord(evidence, expectedSourceUrl = null) {
   if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) return false;
   if (!PRIMARY_SOURCES.has(evidence.sourceId) || !isApprovedPrimarySourceUrl(evidence.sourceId, evidence.sourceUrl)) return false;
-  if (expectedSourceUrl && evidence.sourceUrl !== expectedSourceUrl) return false;
+  if (typeof expectedSourceUrl !== "string" || !expectedSourceUrl.trim() || evidence.sourceUrl !== expectedSourceUrl) return false;
   if (evidence.algorithm !== "sha256" || typeof evidence.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(evidence.sha256)) return false;
   if (!Number.isInteger(evidence.byteLength) || evidence.byteLength <= 0) return false;
   if (!isTimestamp(evidence.publicationAt) || !isTimestamp(evidence.retrievedAt)) return false;
