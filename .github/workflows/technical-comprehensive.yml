@@ -4,7 +4,9 @@ on:
     paths:
       - 'assets/technical-engine.js'
       - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
       - 'scripts/test-technical-advanced.mjs'
+      - 'scripts/test-technical-candles.mjs'
       - 'docs/TECHNICAL_COMPREHENSIVE_COVERAGE.md'
       - '.github/workflows/technical-comprehensive.yml'
   pull_request:
@@ -29,3 +31,7 @@ jobs:
         run: node --check assets/technical-advanced.js
       - name: Test advanced formulas and prefix invariance
         run: node scripts/test-technical-advanced.mjs
+      - name: Check candlestick pattern syntax
+        run: node --check assets/technical-candles.js
+      - name: Test candlestick pattern classification
+        run: node scripts/test-technical-candles.mjs
