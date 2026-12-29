@@ -46,9 +46,15 @@
    }
    const previousClose=num(bars[i-1].close);
    const historical=bars.slice(0,i);
-   const zones=zonesEngine.analyze(historical,{leftBars,rightBars,tolerancePct:zoneTolerancePct,maxZones:100});
-   if(zones.status!=="descriptive_zones_only")continue;
-   const eligible=zones.zones.filter(z=>z.touches>=minTouches&&Math.abs(z.distancePct)<=maxDistancePct);
+   let addedPivot=false;
+   while(pivotCursor<allPivots.length&&allPivots[pivotCursor].confirmedDate<=bars[i-1].date){confirmedPivots.push(allPivots[pivotCursor++]);addedPivot=true;}
+   if(addedPivot){
+    const snapshot=zonesEngine.analyze(historical,{leftBars,rightBars,tolerancePct:zoneTolerancePct,maxZones:100000,_validated:true,_pivots:confirmedPivots});
+    if(snapshot.status!=="descriptive_zones_only")continue;
+    clusteredZones=snapshot.zones.map(({role,distancePct,...zone})=>zone);
+   }
+   const zonesForBar=clusteredZones.map(z=>({...z,role:z.level>previousClose?"resistance":z.level<previousClose?"support":"at_market",distancePct:Number(((z.level/previousClose-1)*100).toFixed(4))})).sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct)||b.touches-a.touches).slice(0,100);
+   const eligible=zonesForBar.filter(z=>z.touches>=minTouches&&Math.abs(z.distancePct)<=maxDistancePct);
    const resistance=eligible.filter(z=>previousClose<=z.upper*(1+breakoutBufferPct/100)&&close>z.upper*(1+breakoutBufferPct/100)).sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
    const support=eligible.filter(z=>previousClose>=z.lower*(1-breakoutBufferPct/100)&&close<z.lower*(1-breakoutBufferPct/100)).sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
    const upThreshold=resistance?resistance.upper*(1+breakoutBufferPct/100):null;
