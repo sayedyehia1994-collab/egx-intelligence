@@ -109,3 +109,6 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.
 
 - Confirmed neckline event dates are the first eligible close beyond the neckline after the final pivot's right-side confirmation window; later bars do not rewrite the original event timestamp.
+
+
+- Confirmed classical chart-pattern events are passed to the retrospective event-study module with source/type, pattern formation date, first neckline-break confirmation date and direction preserved; outcome measurement begins at the confirmation close.
