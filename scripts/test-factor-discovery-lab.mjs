@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { buildObservations, runFactorStudy } from "./factor-discovery-lab.mjs";
+import { overlapsHardListingStatus } from "./listing-status-exclusions.mjs";
 const bars=[];for(let i=0;i<280;i++){const c=100+i*.2+Math.sin(i/5);bars.push({date:new Date(Date.UTC(2019,0,1+i)).toISOString().slice(0,10),open:c-.1,high:c+1,low:c-1,close:c,volume:1000+i});}
 const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
@@ -23,7 +24,13 @@ assert.ok(sparse.audit.featureLookbackQuality.core20BarWindow.observationsWithIn
 const empty=buildObservations({dates:[],asof:null,tickers:["MISSING"]},{});
 assert.equal(empty.audit.featureLookbackQuality.observations,0);
 assert.equal(empty.audit.featureLookbackQuality.core20BarWindow.calendarSpanDays.p50,null);
-const report=runFactorStudy(index,{T:doc});
+const delisting={events:[{id:"T-final-delisting",ticker:"T",from:bars[240].date,to:bars.at(-1).date,classification:"reported_final_delisting"}]};
+const excluded=buildObservations(index,{T:doc},{exclusions:delisting});
+assert.ok(excluded.audit.hardListingStatusExcludedObservations>0);
+assert.ok(excluded.rows.length<built.rows.length);
+assert.equal(overlapsHardListingStatus("T",bars[100].date,bars[239].date,delisting.events),false);
+assert.equal(overlapsHardListingStatus("T",bars[239].date,bars[241].date,delisting.events),true);
+const report=runFactorStudy(index,{T:doc},{exclusions:delisting});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
 assert.ok(Number.isInteger(report.baseline.holdoutNonOverlapping.n));
@@ -32,5 +39,6 @@ assert.equal(report.ranking.length,12);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
 assert.equal(report.protocol.untouchedHoldoutYears,"2024-2026");
-assert.equal(report.dataset.audit.observations,built.rows.length);
+assert.equal(report.dataset.audit.observations,excluded.rows.length);
+assert.ok(report.dataset.audit.hardListingStatusExcludedObservations>0);
 console.log("Factor discovery lab PASS: forward-only labels, frozen train cutoffs, and separated chronological samples.");
