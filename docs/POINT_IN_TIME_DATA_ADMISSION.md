@@ -1,0 +1,52 @@
+# Point-in-time market-data admission
+
+## Purpose
+
+A market-data batch is not admissible merely because its parser succeeds, its provider describes it as free, or a separate rights-review record says it may be used. Admission requires independent checks for source permissions, documented terms, source provenance, point-in-time freshness, same-session coverage, canonical instrument identity, bitemporal identity, and retained original-byte verification.
+
+This module is a fail-closed research control. It is not a downloader, does not grant permission, and does not approve production use.
+
+## Independent permission keys
+
+`scripts/market-data-admission-gate.mjs` now calls the independent source permission registry through `scripts/source-permission-gate.mjs`.
+
+Required uses:
+- Bounded internal research: `collect`, `store`, and `process`.
+- Production review eligibility: `collect`, `store`, `process`, and `display`.
+
+Raw-data redistribution is a separate permission and is not implied by display permission. Any workflow that offers raw downloads must require the separate `redistribute` key.
+
+A missing, malformed, unknown, denied, or prohibited permission key blocks admission. A legacy `rightsReview` object cannot override the independent source registry. The source registry and the terms review are separate gates and both must pass.
+
+## Evidence and point-in-time controls
+
+Each evaluated batch must provide:
+- a registered source ID and a versioned terms review;
+- source-matched snapshot metadata, timezone-aware retrieval/knowledge/observation timestamps, and a SHA-256 plus byte length for the retained raw response;
+- an explicit freshness budget and complete same-session coverage for the requested instruments;
+- a directory reconciliation record with exact Reuters-code and checksum-valid Egyptian ISIN matches;
+- a bitemporal identity ledger with effective-session and knowledge-time intervals;
+- an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL.
+
+A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility.
+
+## Current data state
+
+The temporal identity ledger template is intentionally empty. No official effective-dated identity history is fabricated or inferred. The current source permission registry also remains closed; the new tests use synthetic fixtures only. Therefore, no live or historical market batch becomes eligible through this change.
+
+DataCedar's published terms (updated 2026-12-23) permit reasonable bounded query results and derived analytics for internal research, while prohibiting substantial archive mirroring and raw or substantially similar redistribution. Its EGX coverage page lists 261 directory entries but currently reports only 3 of 261 with enough recent daily prices for a full page; the first available date varies by symbol, and minute history is not backfilled. The free Explorer plan is limited to one year of daily history, seven days of minute history, three symbols per request, and one request per second. This is not a full-universe historical source. Despite the bounded internal-use language, the project permission registry remains denied pending explicit project-scope approval and a measurable coverage evaluation; no DataCedar request or processing is currently admitted.
+
+## CI contract
+
+The validation workflow runs:
+- market-data admission tests, including a regression proving that an otherwise valid legacy rights-review fixture cannot bypass denied independent permission keys;
+- bitemporal identity tests for historical as-known replay, correction boundaries, empty-ledger abstention, and conflicting mappings;
+- retained-byte verification tests for source URL, SHA-256, byte length, missing files, and impossible verification chronology.
+
+## Non-goals
+
+- No live provider connection or scheduled price collector.
+- No scraping, hidden endpoints, paid data subscription, or credential use.
+- No automatic corporate-action adjustment.
+- No BUY/SELL signal, short selling, leverage, or order execution.
+- No production approval by construction.
