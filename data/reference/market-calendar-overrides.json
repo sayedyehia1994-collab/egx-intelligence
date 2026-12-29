@@ -2,8 +2,9 @@
   "schemaVersion": "1.0.0",
   "timeZone": "Africa/Cairo",
   "marketWeekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+  "officialCalendar": null,
   "closures": [],
   "specialOpenDays": [],
   "policy": "weekday_is_candidate_only_official_evidence_required",
-  "note": "لا توجد في هذا الملف حتى الآن قائمة عطلات رسمية موثقة من البورصة. لا يحوّل المجدول يوم العمل إلى جلسة تداول مؤكدة دون دليل رسمي لكل استثناء أو اعتماد تقويم رسمي."
+  "note": "لا توجد حتى الآن تغطية تقويم رسمية موثقة. لا تتحول أيام الأحد إلى الخميس إلى جلسات مؤكدة إلا داخل نطاق تقويم رسمي موثق ومراجع. وتظل العطلات والاستثناءات مدعومة بأدلة مستقلة."
 }
