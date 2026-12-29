@@ -48,6 +48,7 @@ function summarizeArtifact(id, label, path, report) {
   }
   if (id === "experimentTrialRegistry") {
     if (report.integrity !== undefined) summary.integrity = report.integrity;
+    if (report.appendOnly !== undefined) summary.appendOnly = report.appendOnly;
     if (report.trialCounts !== undefined) summary.trialCounts = report.trialCounts;
   }
   if (id === "trialReturnMatrixAudit") {
