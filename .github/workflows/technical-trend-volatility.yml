@@ -2,8 +2,22 @@ name: Technical trend and volatility validation
 on:
   push:
     branches: ["research/**"]
+    paths:
+      - 'assets/technical-trend-volatility.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-trend-volatility.mjs'
+      - '.github/workflows/technical-trend-volatility.yml'
   pull_request:
+    paths:
+      - 'assets/technical-trend-volatility.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-trend-volatility.mjs'
+      - '.github/workflows/technical-trend-volatility.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
