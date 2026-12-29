@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T14:36:51.176Z",
+  "generatedAt": "2026-12-29T17:15:00Z",
   "engineAudit": {
     "sourceRepository": "sayedyehia1994-collab/egx-screener-site",
     "asof": "2026-12-27",
@@ -45,7 +45,35 @@
     "usableTickers": 246,
     "observations": 346033,
     "temporalPermutationStatus": "retrospective_diagnostic_only_not_independent_validation",
-    "holdoutFdrFamily": "66 feature-horizon tests; Benjamini-Hochberg alpha 0.05; 0 passed"
+    "holdoutFdrFamily": "66 feature-horizon tests; Benjamini-Hochberg alpha 0.05; 0 passed",
+    "primaryTwoWayBlockBootstrap": {
+      "tests": 66,
+      "fdrPass": 0,
+      "minimumQValue": 0.065868,
+      "alpha": 0.05
+    },
+    "eventQuarantinedTwoWayBlockBootstrap": {
+      "tests": 66,
+      "fdrPass": 0,
+      "minimumQValue": 0.065868,
+      "alpha": 0.05
+    },
+    "temporalPermutation": {
+      "tests": 66,
+      "availableTests": 33,
+      "unavailableTests": 33,
+      "nominalFdrPasses": 12,
+      "status": "retrospective_diagnostic_only_not_independent_validation",
+      "confirmatory": false
+    },
+    "prospectiveTrialRegistry": {
+      "registered": 0,
+      "completed": 0,
+      "returnMatrixAvailable": false,
+      "pbo": null,
+      "dsr": null,
+      "cpcvPlanAvailable": false
+    }
   },
   "corporateActions": {
     "events": 7,
@@ -82,7 +110,7 @@
       "scope": "قياس عوائد تاريخية بعد تأكيد الحدث، مع إبقاء النتائج المستقبلية خارج زمن الحدث"
     }
   ],
-  "sourceNotice": "الأرقام التاريخية مأخوذة من أرشيف مستودع سابق، بآخر جلسة 2026-12-27. يستخدم الأرشيف داخل CI لبناء تقارير الجودة وإجراء الدراسات والمحاكاة البحثية، وتزيل خطوة النشر مجلد الأرشيف قبل رفع ملفات الموقع؛ ولا يتم نشر ملفات الشموع الخام. حقوق التخزين والعرض أو هوية الأسهم عبر الزمن أو أساس الإجراءات الرأسمالية لم يتم التحقق منها.",
+  "sourceNotice": "آخر تدقيق للمحرك مبني على أرشيف حتى جلسة 2026-12-27. وصل مؤشر الشموع في المستودع المصدر إلى 2026-12-29، لكن market_summary.json ما زال عند 2026-12-27، وملف panel مفقود، والأرشيف لم يُبنَ؛ لذلك لا توجد جلسة كاملة متطابقة ولا تدقيق فني جديد على 29 ديسمبر. حقوق Mubasher وTradingView ما زالت pending؛ الجمع الآلي والمعالجة البحثية غير العرضية وعرض المؤشرات وإعادة توزيع البيانات غير معتمدة. تم إيقاف الجمع والمعالجة البحثية تلقائيًا حتى تتوفر موافقة مكتوبة تغطي الاستخدامات المطلوبة. المحرك منفذ برمجيًا، لكنه غير معتمد لإنتاج إشارات تداول.",
   "limitations": [
     "153 سهمًا اجتاز فحوص المحرك الحسابية فقط؛ لا يعني ذلك أن بياناته مرخصة أو أن هويته وأساس سعره صحيحان.",
     "110 أسهم تحتاج مراجعة وواحد موقوف بسبب شمعة غير صالحة؛ لا يتم إسقاط الشموع المعيبة بصمت.",
@@ -90,16 +118,22 @@
     "لا يوجد اختبار أساسي من 66 اختبارًا للعوامل اجتاز بوابة FDR المحددة؛ لم تثبت أفضلية تنبؤية مستقلة.",
     "سجل الإجراءات الرأسمالية يحوي 7 أحداث، ولا يوجد حدث واحد جاهز للتعديل الآلي.",
     "العينة التاريخية ليست point-in-time كاملة، وتحتوي مخاطر تحيز البقاء؛ كما أن التكاليف والانزلاق والأثر السعري والتنفيذ غير محسوبة.",
-    "المؤشرات والنماذج أوصاف بحثية فقط، ولا تنتج BUY أو SELL أو بيعًا على المكشوف أو رافعة أو أوامر تداول."
+    "المؤشرات والنماذج أوصاف بحثية فقط، ولا تنتج BUY أو SELL أو بيعًا على المكشوف أو رافعة أو أوامر تداول.",
+    "آخر تدقيق فعلي للمحرك حتى 2026-12-27؛ لم يُعاد تشغيله على جلسة 2026-12-29 بعد تفعيل بوابات حقوق البيانات.",
+    "مقارنة المرجع سجلت screener session 2026-12-29 مقابل chart archive حتى 2026-12-27؛ sameAsOf=0، لذلك لا توجد مقارنة أسعار أو مؤشرات على جلسة مشتركة.",
+    "الاختبار الأساسي two-way block bootstrap: 66 اختبارًا و0 اجتياز FDR؛ واختبار event-quarantined: 66 اختبارًا و0 اجتياز FDR. أقل q-value كان 0.065868.",
+    "اختبار temporal block permutation أظهر 12 قيمة q أقل من 0.05 من 66، لكنه مصنف تشخيصًا استعاديًا فقط وليس تحققًا تأكيديًا مستقلاً؛ 33 اختبارًا غير متاحة.",
+    "سجل التجارب الاستباقية فارغ: لا توجد مصفوفة عوائد أو تقديرات PBO/DSR أو خطة CPCV فعلية.",
+    "حقوق استخدام بيانات Mubasher وTradingView غير معتمدة؛ تم إيقاف الجمع الآلي والمعالجة البحثية التاريخية حتى موافقة مكتوبة تغطي الجمع والمعالجة والعرض وإعادة التوزيع."
   ],
   "status": "research_only_not_production_approved",
   "auditProvenance": {
-    "workflowRunId": 52542677226,
-    "commit": "d56ee6d5bbabf8657d9d0e99c10823fba93fb6e5",
+    "workflowRunId": 52567590088,
+    "commit": "e5160fa436b4ace7770e0f7c83300cf8ef3a6755",
     "asof": "2026-12-27"
   },
   "technicalParity": {
-    "status": "research_only_reference_comparison_not_formula_certification",
+    "status": "no_same_session_comparison; formula_parity_not_certified",
     "screenerRows": 299,
     "missingFiles": 36,
     "blockedHistories": 1,
@@ -108,6 +142,41 @@
     "missingSourcePrices": 0,
     "priceMatched": 0,
     "priceMismatched": 0,
-    "engineCalculationBlocked": 0
+    "engineCalculationBlocked": 0,
+    "sourceSessionDate": "2026-12-29",
+    "chartArchiveAsOf": "2026-12-27"
+  },
+  "dataRights": {
+    "status": "withheld_pending_written_permission",
+    "sources": {
+      "mubasher": {
+        "status": "pending",
+        "automatedCollection": false,
+        "internalResearchProcessing": false,
+        "nonDisplayProcessing": false,
+        "derivedMetricsDisplay": false,
+        "publicRedistribution": false,
+        "manifest": "../egx-screener-site/docs/data-source-rights/mubasher.json"
+      },
+      "tradingview": {
+        "status": "pending",
+        "automatedCollection": false,
+        "internalResearchProcessing": false,
+        "nonDisplayProcessing": false,
+        "derivedMetricsDisplay": false,
+        "publicRedistribution": false,
+        "manifest": "../egx-screener-site/docs/data-source-rights/tradingview.json"
+      }
+    },
+    "automatedCollectionEnabled": false,
+    "historicalResearchProcessingEnabled": false,
+    "reason": "Both upstream providers' current terms do not affirmatively authorize this project's automated collection, non-display research processing and public redistribution. Workflows now fail closed or skip historical-data steps until written permission covers all uses."
+  },
+  "researchProcessing": {
+    "status": "withheld_pending_source_rights",
+    "latestCodeValidationRun": 52572212182,
+    "historicalDatasetCheckout": "skipped",
+    "fullUniverseAudit": "not_run_after_rights_gate",
+    "factorResearch": "not_run_after_rights_gate"
   }
 }
