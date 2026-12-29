@@ -158,12 +158,12 @@ function validateMatrixAndProtocol(registry, matrix, readiness) {
     if (protocols.some(value => JSON.stringify(value, Object.keys(value).sort()) !== canonical)) {
       errors.push("all family trials must share one identical preregistered DSR protocol");
     }
-    const protocol = protocols[0];
-    if (protocol.selectionMetric !== "sharpe_ratio") errors.push("protocol.dsr.selectionMetric must be sharpe_ratio");
-    if (protocol && protocol.independentTrialCountMethod !== "average_pairwise_correlation_eq9") errors.push("unsupported effective independent-trial estimator");
-    if (protocol && !Number.isFinite(protocol.nullSharpe) || protocol.nullSharpe < 0) errors.push("protocol.dsr.nullSharpe must be a finite non-negative per-period threshold");
-    if (protocol && !Number.isInteger(protocol.minimumObservations) || protocol.minimumObservations < 30) errors.push("protocol.dsr.minimumObservations must be at least 30");
-    else if (protocol && Array.isArray(matrix.observations) && matrix.observations.length < protocol.minimumObservations) errors.push("return matrix is shorter than the preregistered protocol.dsr.minimumObservations");
+    const preregistered = protocols[0];
+    if (preregistered.selectionMetric !== "sharpe_ratio") errors.push("protocol.dsr.selectionMetric must be sharpe_ratio");
+    if (preregistered.independentTrialCountMethod !== "average_pairwise_correlation_eq9") errors.push("unsupported effective independent-trial estimator");
+    if (!Number.isFinite(preregistered.nullSharpe) || preregistered.nullSharpe < 0) errors.push("protocol.dsr.nullSharpe must be a finite non-negative per-period threshold");
+    if (!Number.isInteger(preregistered.minimumObservations) || preregistered.minimumObservations < 30) errors.push("protocol.dsr.minimumObservations must be at least 30");
+    else if (Array.isArray(matrix.observations) && matrix.observations.length < preregistered.minimumObservations) errors.push("return matrix is shorter than the preregistered protocol.dsr.minimumObservations");
   }
   if (matrix.returnBasis !== "net_of_costs" || !["daily", "weekly", "monthly"].includes(matrix.frequency) || matrix.currency !== "EGP") {
     errors.push("DSR requires periodic net-of-cost returns with declared daily, weekly or monthly frequency in EGP");
