@@ -167,7 +167,7 @@ export function evaluateMarketDataAdmission({
   }
 }
 
-if (process.argv[1]?.endsWith("market-data-admission-gate.mjs")) {
+if (process.argv[1]?.split(/[\\/]/).at(-1) === "market-data-admission-gate.mjs") {
   const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
