@@ -26,3 +26,7 @@ jobs:
         run: node scripts/test-technical-engine.mjs
       - name: Test technical context guards and classifications
         run: node scripts/test-technical-context.mjs
+      - name: Check technical zones syntax
+        run: node --check assets/technical-zones.js
+      - name: Test swing confirmation, zones and prefix integrity
+        run: node scripts/test-technical-zones.mjs
