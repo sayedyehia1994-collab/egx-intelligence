@@ -80,3 +80,7 @@ ATR/range context, MAE/MFE, drawdown, gap risk, liquidity/turnover, spread and i
 
 ## Not implemented in this increment
 The catalogue above is a completeness target, not a claim that every named school is coded. Next implementation increments should prioritize ATR-based Supertrend/Chandelier/PSAR; Keltner and volatility estimators; volume profile/anchored VWAP only when suitable intraday data is licensed; formal candlestick and chart-pattern detectors; Wyckoff and Elliott as evidence-labelled observational engines; breadth/relative strength once point-in-time sector/universe data exists; then cycles and ML with strict nested validation.
+
+
+## Indicator and model priority
+See [TECHNICAL_INDICATOR_MODEL_PRIORITIES.md](TECHNICAL_INDICATOR_MODEL_PRIORITIES.md) for the evidence-led priority tiers, orthogonal model-combination design, EGX-specific validation tournament and promotion gates. The priority order is a research queue, not a claim of proven predictive edge.
