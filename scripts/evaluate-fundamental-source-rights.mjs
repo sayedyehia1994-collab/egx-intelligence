@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 export const REQUIRED_PERMISSIONS = ["read", "process", "store", "retain", "derived_analytics", "display", "automation"];
 
@@ -24,15 +25,18 @@ export function evaluateFundamentalRights(manifest) {
   return { approved: errors.length === 0, errors, documents };
 }
 
-const args = process.argv.slice(2);
-const manifestIndex = args.indexOf("--manifest");
-const outputIndex = args.indexOf("--github-output");
-if (manifestIndex < 0 || !args[manifestIndex + 1]) {
-  console.error("Usage: node evaluate-fundamental-source-rights.mjs --manifest <path> [--github-output <path>]");
-  process.exit(2);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const manifestIndex = args.indexOf("--manifest");
+  const outputIndex = args.indexOf("--github-output");
+  if (manifestIndex < 0 || !args[manifestIndex + 1]) {
+    console.error("Usage: node evaluate-fundamental-source-rights.mjs --manifest <path> [--github-output <path>]");
+    process.exit(2);
+  }
+  const manifest = JSON.parse(fs.readFileSync(args[manifestIndex + 1], "utf8"));
+  const result = evaluateFundamentalRights(manifest);
+  if (outputIndex >= 0 && args[outputIndex + 1]) fs.appendFileSync(args[outputIndex + 1], `approved=${result.approved}\n`);
+  console.log(JSON.stringify(result, null, 2));
+  if (!result.approved) console.warn("Fundamental source processing remains withheld: every source document needs independently approved terms and all required permissions.");
+  
 }
-const manifest = JSON.parse(fs.readFileSync(args[manifestIndex + 1], "utf8"));
-const result = evaluateFundamentalRights(manifest);
-if (outputIndex >= 0 && args[outputIndex + 1]) fs.appendFileSync(args[outputIndex + 1], `approved=${result.approved}\n`);
-console.log(JSON.stringify(result, null, 2));
-if (!result.approved) console.warn("Fundamental source processing remains withheld: every source document needs independently approved terms and all required permissions.");
