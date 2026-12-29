@@ -5,6 +5,8 @@ import { buildFundamentalCoverageIndex } from "./build-fundamental-coverage-inde
 const master = JSON.parse(fs.readFileSync("data/reference/ticker-master.json", "utf8"));
 const assessments = JSON.parse(fs.readFileSync("data/financial-statements/derived/fundamental-assessment-registry.json", "utf8"));
 const report = buildFundamentalCoverageIndex(master, assessments);
+const committed = JSON.parse(fs.readFileSync("data/financial-statements/derived/fundamental-coverage-index.json", "utf8"));
+assert.deepEqual(committed, report, "committed full-universe coverage index must rebuild exactly from source registries");
 assert.equal(report.universe.kind, "scanner_symbol_snapshot_not_official_egx_directory");
 assert.equal(report.summary.universeCount, master.instruments.length);
 assert.equal(report.summary.sourceStatementCount, 4);
