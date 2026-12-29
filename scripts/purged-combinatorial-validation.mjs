@@ -204,6 +204,8 @@ async function main() {
       try { matrix=JSON.parse(await readFile(resolve(matrixPath),"utf8")); }
       catch(error) { if (error.code!=="ENOENT") throw error; }
     }
+    const registryReadiness=reportTrialReturnMatrixAvailability(registry);
+    if (registryReadiness.errors.length) throw new Error("prospective registry integrity is invalid: "+registryReadiness.errors.join("; "));
     if (!Array.isArray(registry.events) || registry.events.length===0) {
       if (matrix) throw new Error("a return matrix cannot be consumed when no prospective trials are registered");
       report={schemaVersion:1,status:"no_prospective_trial_family_available",trialFamily:null,configuration:null,splits:[],biasAssessment:{status:"not_estimable",pbo:null,dsr:null,reason:"The prospective trial registry is empty; no trial-family CPCV splits are expected."},decision:"No trial-family CPCV plan, PBO/DSR estimate, holdout access or strategy approval is available."};
