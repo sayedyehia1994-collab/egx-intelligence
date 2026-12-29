@@ -11,7 +11,7 @@ Provide a UTF-8 JSON capture with this shape:
   "source_url": "https://beta.egx.com.eg/en/listed/stocks",
   "retrieved_at": "2026-12-26T10:00:00+02:00",
   "capture": {
-    "sha256": "<64-hex SHA-256 of retained original capture bytes>",
+    "sha256": "<64-hex SHA-256 calculated from retained original capture bytes>",
     "page_count": 14,
     "pages_captured": 14,
     "reported_total": 268
@@ -26,7 +26,7 @@ Provide a UTF-8 JSON capture with this shape:
 }
 ```
 
-The capture must come from an approved HTTPS EGX hostname, preserve a timezone-aware retrieval timestamp and source URL, retain the original response/export bytes, and record their SHA-256. `pages_captured` must equal `page_count`, and `reported_total` must equal the number of captured rows. A partial capture, unapproved hostname, missing checksum, or timestamp without timezone is rejected. Do not manually fill missing identifiers from a third-party name match.
+The capture must come from an approved HTTPS EGX hostname, preserve a timezone-aware retrieval timestamp and source URL, and retain the original response/export bytes separately from the normalized JSON. The CLI reads those original bytes and recomputes SHA-256; a supplied digest is rejected unless it matches the retained bytes exactly. `pages_captured` must equal `page_count`, and `reported_total` must equal the number of captured rows. A partial capture, unapproved hostname, missing checksum, or timestamp without timezone is rejected. Do not manually fill missing identifiers from a third-party name match.
 
 ## Run
 ```sh
