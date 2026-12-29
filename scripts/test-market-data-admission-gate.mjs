@@ -107,9 +107,9 @@ const production = evaluateMarketDataAdmission({
 assert.equal(production.status, "BLOCKED");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
-assert.ok(production.blockers.some(x => x.gate === "redistribution_rights"));
-assert.ok(production.blockers.some(x => x.gate === "source_permission:redistribute"), "raw redistribution must have its own independent permission key");
-assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission also requires explicit display permission");
+assert.equal(production.gates.find(x => x.id === "redistribution_rights")?.passed, true, "production display must not imply raw redistribution; explicitly disabled redistribution is acceptable");
+assert.ok(!production.blockers.some(x => x.gate === "source_permission:redistribute"), "a disabled redistribution path must not require redistribution permission");
+assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission requires explicit display permission");
 
 const spoofedProductionRegistry = {
   ...registry,
@@ -123,6 +123,7 @@ const spoofedProduction = evaluateMarketDataAdmission({
 assert.ok(spoofedProduction.blockers.some(x => x.gate === "storage_rights_scope"));
 assert.ok(spoofedProduction.blockers.some(x => x.gate === "display_rights"));
 assert.ok(spoofedProduction.blockers.some(x => x.gate === "redistribution_rights"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "source_permission:redistribute"), "display approval must not authorize raw redistribution");
 assert.ok(registry.sources.every(source => source.automation_status !== "production_approved"), "no current registry source is production-approved");
 
 const officialUnverified = evaluateMarketDataAdmission({
