@@ -12,8 +12,10 @@ const doubleBottom=api.analyze(make([15,10,14,9,13,9.1,14]),{leftBars:1,rightBar
 assert.ok(doubleBottom.patterns.some(p=>p.type==="double_bottom"&&p.status==="confirmed_by_close_beyond_neckline"));
 const tripleTop=api.analyze(make([10,15,10,15.1,10,14.9,10,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
 assert.ok(tripleTop.patterns.some(p=>p.type==="triple_top"&&p.status==="confirmed_by_close_beyond_neckline"));
+assert.equal(tripleTop.patterns.filter(p=>p.type==="double_top").length,0);
 const tripleBottom=api.analyze(make([15,10,15,9.9,15,10.1,15,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
 assert.ok(tripleBottom.patterns.some(p=>p.type==="triple_bottom"&&p.status==="confirmed_by_close_beyond_neckline"));
+assert.equal(tripleBottom.patterns.filter(p=>p.type==="double_bottom").length,0);
 const hs=api.analyze(make([10,12,10,16,11,12.1,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumHeadShoulderPct:10});
 assert.ok(hs.patterns.some(p=>p.type==="head_and_shoulders"&&p.status==="confirmed_by_close_beyond_neckline"));
 const inverse=api.analyze(make([16,12,15,10,14,12.1,17]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumHeadShoulderPct:10});
