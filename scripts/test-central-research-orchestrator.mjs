@@ -14,7 +14,7 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
 }]));
 reports.experimentTrialRegistry = { status: "empty_registry_no_bias_estimate", integrity: { valid: true, headHash: "GENESIS" }, trialCounts: { registered: 0, completed: 0 } };
 reports.trialReturnMatrixAudit = { status: "matrix_not_available_no_prospective_trials", matrix: { trialCount: 0, observationCount: 0 }, trialIds: [] };
-reports.trialFamilyCpcv = { status: "no_prospective_trial_family_available", trialFamily: null, configuration: null, summary: { splitCount: 0 } };
+reports.trialFamilyCpcv = { status: "no_prospective_trial_family_available", trialFamily: null, configuration: null, splits: [] };
 reports.technicalEngineAudit = {
   status: "research_only_not_production_approved",
   source: { corporateActionBasisVerified: false, rightsVerified: false },
@@ -94,7 +94,8 @@ assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
 assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").trialCounts.registered, 0);
 assert.equal(complete.artifacts.find(x => x.id === "trialReturnMatrixAudit").matrix.trialCount, 0);
-assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary.splitCount, 0);
+assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").configuration, null);
+assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary, undefined);
 assert.ok(complete.qualityWarnings.some(item => item.includes("matrix is not structurally ready")));
 
 assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
