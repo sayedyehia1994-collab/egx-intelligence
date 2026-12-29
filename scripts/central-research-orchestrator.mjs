@@ -51,6 +51,7 @@ function summarizeArtifact(id, label, path, report) {
   if (report.schema_version !== undefined) summary.schemaVersion = report.schema_version;
   if (report.global !== undefined) summary.global = report.global;
   if (report.policy !== undefined) summary.policy = report.policy;
+  if (report.periodPolicy !== undefined) summary.periodPolicy = report.periodPolicy;
   if (report.metricTickerCoverage !== undefined) summary.metricTickerCoverage = report.metricTickerCoverage;
   if (report.metricStats !== undefined) summary.metricStats = report.metricStats;
   if (report.coverage !== undefined) summary.coverage = report.coverage;
