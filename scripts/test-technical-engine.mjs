@@ -114,7 +114,7 @@ assert.equal(engine.atr(gapBars,2)[1],2.5,"ATR must include the previous-close g
 const prefixLength=12;
 const changedFuture=bars.map((b,i)=>i<prefixLength?{...b}:{...b,open:b.open*3,high:b.high*3,low:b.low*3,close:b.close*3,volume:b.volume*10});
 const changedResult=engine.calculate(changedFuture,{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
-const noLookaheadBaseline=engine.calculate(bars,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const noLookaheadBaseline=engine.calculate(bars,{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.deepEqual(
  JSON.parse(JSON.stringify(changedResult.rows.slice(0,prefixLength))),
  JSON.parse(JSON.stringify(noLookaheadBaseline.rows.slice(0,prefixLength))),
