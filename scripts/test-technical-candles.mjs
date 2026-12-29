@@ -58,4 +58,18 @@ const partialRising=api.analyze([
 assert.ok(!partialRising.patterns.some(p=>p.type==="rising_three_methods_candidate"));
 const invalid=[mk("2026-01-01",10,11,9,10)];invalid[0].open=null;
 assert.throws(()=>api.analyze(invalid),/valid open/);
+const counterattack=api.analyze([mk("2026-04-01",12,12.2,9.8,10),mk("2026-04-02",8,10.2,7.8,10)]);
+assert.ok(counterattack.patterns.some(p=>p.type==="bullish_counterattack"));
+const separating=api.analyze([mk("2026-04-03",10,10.2,7.8,8),mk("2026-04-04",10,12.2,9.8,12)]);
+assert.ok(separating.patterns.some(p=>p.type==="bullish_separating_lines_candidate"));
+const kicking=api.analyze([mk("2026-04-05",12,12,10,10),mk("2026-04-06",13,15,13,15)]);
+assert.ok(kicking.patterns.some(p=>p.type==="bullish_kicking_candidate"));
+const abandonedBottom=api.analyze([mk("2026-04-07",12,13,10,10.5),mk("2026-04-08",9.6,9.8,9.4,9.6),mk("2026-04-09",10.2,12,10,11.8)]);
+assert.ok(abandonedBottom.patterns.some(p=>p.type==="abandoned_baby_bottom_candidate"));
+const insideUp=api.analyze([mk("2026-04-10",12,12.5,7.5,8),mk("2026-04-11",9,10.5,8.8,10),mk("2026-04-12",10.1,13,10,12.8)]);
+assert.ok(insideUp.patterns.some(p=>p.type==="three_inside_up_candidate"));
+const outsideUp=api.analyze([mk("2026-04-13",12,12.5,7.5,8),mk("2026-04-14",7.4,12.7,7.2,12.6),mk("2026-04-15",12.7,13.8,12.5,13.5)]);
+assert.ok(outsideUp.patterns.some(p=>p.type==="three_outside_up_candidate"));
+const sandwich=api.analyze([mk("2026-04-16",12,12.5,9.8,10),mk("2026-04-17",10,13.2,9.8,13),mk("2026-04-18",12,12.2,9.8,10)]);
+assert.ok(sandwich.patterns.some(p=>p.type==="stick_sandwich_candidate"));
 console.log("Candlestick pattern tests passed.");
