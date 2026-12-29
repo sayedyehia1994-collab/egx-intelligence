@@ -208,6 +208,18 @@ jobs:
           name: egx-capital-increase-price-basis-audit
           path: /tmp/egx-capital-increase-price-basis-audit.json
           if-no-files-found: error
+      - name: Check prospective experiment trial registry
+        run: node --check scripts/experiment-trial-registry.mjs
+      - name: Test prospective experiment trial registry
+        run: node scripts/test-experiment-trial-registry.mjs
+      - name: Audit prospective experiment trial registry
+        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --out /tmp/egx-experiment-trial-registry-audit.json
+      - name: Upload prospective experiment trial registry audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-experiment-trial-registry-audit
+          path: /tmp/egx-experiment-trial-registry-audit.json
+          if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-candidate-lab.json
       - name: Upload aggregate strategy research report
@@ -426,6 +438,7 @@ jobs:
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json
