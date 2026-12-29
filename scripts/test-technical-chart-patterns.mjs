@@ -10,11 +10,15 @@ const doubleTop=api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars
 assert.ok(doubleTop.patterns.some(p=>p.type==="double_top"&&p.status==="confirmed_by_close_beyond_neckline"));
 const doubleBottom=api.analyze(make([15,10,14,9,13,9.1,14]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
 assert.ok(doubleBottom.patterns.some(p=>p.type==="double_bottom"&&p.status==="confirmed_by_close_beyond_neckline"));
+const tripleTop=api.analyze(make([10,15,10,15.1,10,14.9,10,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
+assert.ok(tripleTop.patterns.some(p=>p.type==="triple_top"&&p.status==="confirmed_by_close_beyond_neckline"));
+const tripleBottom=api.analyze(make([15,10,15,9.9,15,10.1,15,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
+assert.ok(tripleBottom.patterns.some(p=>p.type==="triple_bottom"&&p.status==="confirmed_by_close_beyond_neckline"));
 const hs=api.analyze(make([10,12,10,16,11,12.1,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumHeadShoulderPct:10});
 assert.ok(hs.patterns.some(p=>p.type==="head_and_shoulders"&&p.status==="confirmed_by_close_beyond_neckline"));
 const inverse=api.analyze(make([16,12,15,10,14,12.1,17]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumHeadShoulderPct:10});
 assert.ok(inverse.patterns.some(p=>p.type==="inverse_head_and_shoulders"&&p.status==="confirmed_by_close_beyond_neckline"));
-const triangle=api.analyze(make([10,15,11,14.9,12,15.1,13]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2});
+const triangle=api.analyze(make([10,15,11,14.9,12,15.1,13,14]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2});
 assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="developing_candidate"));
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
 const extended=api.analyze(make([10,12,10,15,11,15.1,10,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
