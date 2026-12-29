@@ -2,44 +2,41 @@
 
 ## Purpose
 
-The registry records research hypotheses and their exact evaluation protocol **before** the experiment is run. It is a prospective audit trail, not a performance leaderboard and not a substitute for a valid out-of-sample design.
+The registry is a prospective governance ledger for experiments run by EGX Intelligence. It exists to make trial selection auditable and to prevent a strategy from being presented as statistically validated after unrecorded parameter searches.
 
-## Integrity model
+It is not a strategy, signal generator, broker connection, execution engine, or proof of profitability.
 
-- The registry is an append-only event sequence.
-- Each event contains a monotonic sequence number, event type, UTC timestamp, payload, previous-event hash and SHA-256 event hash.
-- Hashes are calculated over canonical JSON with recursively sorted object keys.
-- A changed, removed, reordered or inserted event breaks the chain and fails validation.
-- A trial ID may be registered once. A result may be attached once and must reference the exact preregistered protocol hash.
-- A result run must start no earlier than its registration timestamp. Result artifacts are identified by SHA-256.
-- Invalidations are additional events with a reason; prior registrations and results remain visible.
+## Capture policy
 
-## Required preregistration
+- Capture mode is `prospective_only`. Historical experiments are not backfilled as if they had been preregistered.
+- Every trial must have a stable trial ID and family ID, falsifiable hypothesis, strategy ID, exact code commit, SHA-256 data snapshot, SHA-256 universe definition, named feature set, complete protocol and protocol hash.
+- Development, validation and holdout windows must be valid calendar dates, strictly chronological and non-overlapping.
+- The holdout must be declared `not_accessed` and begin after `policy.previouslyViewedThrough`. The already inspected 2024–2026 period cannot be relabelled as an untouched holdout.
+- The protocol fixes the primary metric, costs per side, long-only status, no leverage and no automatic execution before the trial starts.
+- Results must be attached after preregistration, carry the same protocol hash, include an artifact SHA-256 and valid start/completion timestamps.
+- Trial IDs and results are single-assignment. Corrections are appended as explicit invalidation events; historical events are never edited or deleted.
+- A holdout can be revealed only after every trial in its registered family has a result or has been invalidated, and only after the declared holdout end date. The reveal event must carry the holdout artifact SHA-256 and a reason.
+- Once a holdout window is revealed, overlapping future registrations or a second reveal are rejected. This prevents repeated peeking and re-use of the same final test period.
+- The event chain hashes each canonical event and links it to the prior event. Audits reject modified payloads, reordered events, broken links, duplicate IDs and backward timestamps.
 
-Each registration records a stable trial and family ID, falsifiable hypothesis, strategy ID, code commit, data snapshot hash, universe definition hash, named feature set, canonical protocol and protocol hash.
+## Registry state
 
-The protocol must declare non-overlapping chronological development, validation and holdout periods, the primary metric and per-side cost assumption. The holdout must be marked `not_accessed` and start after the last previously viewed date, currently 2026-12-27. Only long-only, unlevered, non-automated research is admissible.
+The initial committed registry is intentionally empty. This is the correct state: none of the already inspected research was registered prospectively before it was run. An empty registry is not a validation failure; it means the platform is not yet entitled to claim that historical trial-selection bias has been measured.
 
-## Bias-estimation boundary
+## Event operations
 
-The current repository registry is intentionally empty. Existing experiments predate prospective registration and must not be retroactively counted as if they had been preregistered.
+The module exports `appendRegistryEvent(registry, eventType, payload, occurredAt)`. A registration event uses `trial_registered`; a result is attached with `result_attached`; and a trial that must no longer be considered is retained in history through `trial_invalidated` with a reason. Final holdout disclosure is recorded with `holdout_accessed`; it is rejected until every trial in the family has a result or has been invalidated and the holdout window has ended. The event records the artifact SHA-256 and reason, and the consumed window cannot be reused.
 
-PBO and DSR are **not calculated** by this first registry tranche. The audit always reports them as `null` / `not_estimable` until the platform has:
-- a demonstrably complete prospective trial family, including failed and abandoned trials;
-- common-sample return matrices and a valid combinatorial partition design for PBO;
-- validated periodic net-return series, an effective independent trial count, and appropriate dependence/sample-size controls for DSR;
-- a genuinely untouched holdout that has not been used for research, model selection or threshold choice.
+For a new trial, compute `protocolHash = sha256(protocol)` using the module's canonical hashing function. Capture the exact commit and data/universe hashes before execution. Do not edit a registered event to fix a mistake: invalidate the incorrect trial and preregister a new ID.
 
-The 2024-2026 data is already viewed diagnostic data and is not eligible as an untouched holdout. A low p-value from a partial or retrospectively assembled registry is not evidence of no selection bias.
+## PBO and DSR boundary
 
-## Validation
+The audit deliberately returns `pbo: null` and `dsr: null`. Merely counting trials is not enough.
 
-Run locally:
+PBO requires a complete, comparable matrix of trial returns over common observations and a defensible combinatorially symmetric cross-validation partition design, with dependence and leakage handled. DSR requires validated periodic net returns, a defensible effective number of independent trials, benchmark/selection context and the relevant return-distribution assumptions. A single aggregate return per trial is insufficient for either calculation.
 
-```bash
-node --check scripts/experiment-trial-registry.mjs
-node scripts/test-experiment-trial-registry.mjs
-node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --out /tmp/egx-experiment-trial-registry-audit.json
-```
+A future untouched holdout is a separate final check; it must not be used to iterate, rank or tune candidates. If it is inspected, it ceases to be untouched.
 
-The audit is included in the central research bundle. An empty or incomplete registry raises an explicit quality warning and cannot authorize a strategy, BUY signal, short selling, leverage or automatic execution.
+## Safety and interpretation
+
+The ledger accepts only long-only, unlevered trials. It does not authorize BUY signals, short selling, automatic execution or production deployment. All reports remain research-only until independent data rights, point-in-time universe, corporate-action, execution-cost, liquidity, holdout and statistical gates are separately satisfied.
