@@ -96,7 +96,7 @@ assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").tr
 assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").appendOnly.valid, true);
 assert.equal(complete.artifacts.find(x => x.id === "trialReturnMatrixAudit").matrix.trialCount, 0);
 assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").configuration, null);
-assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary, undefined);
+assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary.splitCount, 0);
 assert.ok(complete.qualityWarnings.some(item => item.includes("matrix is not structurally ready")));
 
 assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
