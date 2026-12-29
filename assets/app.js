@@ -318,6 +318,13 @@ function technicalResearchPage(){
   ["أسعار قابلة للمقارنة ومختلفة",r.technicalParity.priceMismatched]
  ].map(([label,value])=>'<tr><td>'+esc(label)+'</td><td>'+fmt(value,0)+'</td></tr>');
  const limitations=(r.limitations||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
+ const bias=r.researchBiasControls||{};
+ const biasRows=[
+  ["Walk-Forward",bias.forwardOnlyWalkForward?.implemented?"منفذ — خطة تقسيم فقط":"غير متاح"],
+  ["تصحيح تعدد التجارب",bias.multipleTesting?.implemented?"منفذ — لا توجد قيم p تجريبية":"غير متاح"],
+  ["PBO",Number.isFinite(bias.pbo?.value)?pct(bias.pbo.value*100):"غير قابل للتقدير — سجل التجارب فارغ"],
+  ["DSR",Number.isFinite(bias.dsr?.value)?pct(bias.dsr.value*100):"غير قابل للتقدير — سجل التجارب فارغ"]
+ ].map(([label,value])=>'<tr><td>'+esc(label)+'</td><td>'+esc(value)+'</td></tr>');
  return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","محركات وصفية موحدة للمؤشرات والاتجاه والزخم والتذبذب والشموع والنماذج السعرية والاختراقات ودراسة الأحداث. لا تتحول المخرجات إلى توصيات تداول.", "آخر تدقيق تاريخي: "+esc(r.engineAudit.asof))+
  '<div class="note-box warn" style="margin-bottom:14px"><b>حالة الاعتماد: بحثي فقط — غير معتمد إنتاجيًا.</b><br>'+esc(r.sourceNotice)+'</div>'+
  '<div class="grid stats-grid">'+
@@ -349,6 +356,7 @@ function technicalResearchPage(){
  '<div class="metric-row"><span>تغطية تأكيدية مستقلة مستقبلية</span><b class="negative">غير متاحة</b></div>'+
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+
+ section("التحقق من فرط الملاءمة وتصحيح التحيز",table(["المحرك","الحالة"],biasRows),"وجود المحرك البرمجي لا يعني وجود تقدير تجريبي؛ يتطلب ذلك سجل تجارب استباقيًا ومصفوفة عوائد دورية مرخصة ومكتملة.")+
  '<div class="note-box warn" style="margin-top:14px"><b>قيود جوهرية</b><ul class="list-clean">'+limitations+'</ul></div>'+
  '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
 }
