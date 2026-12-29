@@ -29,15 +29,31 @@
         "disclosures",
         "listing_decisions",
         "market_notices",
-        "published_reports"
+        "published_reports",
+        "daily_market_watch_snapshot_for_listed_securities",
+        "official_monthly_market_reports_with_market_and_selected_stock_aggregates",
+        "daily_index_since_inception_ohlc_pages",
+        "daily_price_bulletin_publication_required_by_capital_market_law_article_102_but_public_archive_not_verified"
       ],
-      "access": "public_website_review_and_document_download; no public production API assumed",
+      "access": "official_public_market_pages_and_periodical_PDF_reports; daily price bulletin archive and automated access method not verified",
       "automation_status": "not_verified",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_event_evidence_candidate; price_batch_requires_capture_and_completeness_validation",
-      "url": "https://beta.egx.com.eg/ar"
+      "admission": "primary_official_event_and_market_context; index history and monthly reports are supplementary validation datasets only; no full daily per-stock OHLCV archive or automated reuse licence established",
+      "url": "https://beta.egx.com.eg/ar",
+      "evidence": {
+        "market_watch": "https://beta.egx.com.eg/en/market?annTab=members",
+        "index_history": "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR",
+        "monthly_report": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
+        "legal_basis": "https://eg.andersen.com/wp-content/uploads/2025/07/Capital-Market-Law-No.-95-of-1992.pdf#page=115",
+        "observations": [
+          "Market Watch page presents current snapshot fields including Reuters code, name, ISIN, last price, percentage change, volume, traded value and trade count.",
+          "Official index since-inception pages expose daily OHLC-like history for indices, not all individual shares.",
+          "Official monthly reports include monthly market/index aggregates and selected-stock statistics such as close, max/min, value and volume; they are not a substitute for daily per-stock OHLCV.",
+          "Article 102 of Capital Market Law 95/1992 describes a daily price bulletin with sequential transaction prices, closing prices, bid/ask prices, security types and prior-close comparisons; a complete public downloadable archive and reuse rights were not verified."
+        ]
+      }
     },
     {
       "id": "fra_official",
@@ -527,6 +543,9 @@
     "egxpy_mit_client_code_does_not_license_tradingview_upstream_data",
     "egxlytics_terms_prohibit_automated_extraction_and_redistribution_of_platform_data",
     "sikafinance_EGXIDX_page_is_EGX30_index_only_with_one_month_download_window_not_full_stock_universe",
-    "no_source_is_promoted_to_production_without_written_rights_and_measured_coverage"
+    "no_source_is_promoted_to_production_without_written_rights_and_measured_coverage",
+    "official_egx_index_history_is_not_individual_stock_ohlcv",
+    "official_egx_monthly_reports_are_not_daily_per_stock_ohlcv",
+    "capital_market_law_article_102_daily_bulletin_archive_and_reuse_rights_remain_unverified"
   ]
 }
