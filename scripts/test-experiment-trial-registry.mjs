@@ -116,4 +116,20 @@ assert.throws(
   /only long-only/
 );
 
+const invalidDateProtocol = structuredClone(protocol);
+invalidDateProtocol.validation.startDate = "2024-02-30";
+const invalidDateRegistration = { ...registration, trialId: "EGX-MOMENTUM-004", protocol: invalidDateProtocol, protocolHash: sha256(invalidDateProtocol) };
+assert.throws(
+  () => appendRegistryEvent(empty, "trial_registered", invalidDateRegistration, "2026-12-29T10:00:00.000Z"),
+  /valid startDate\/endDate/
+);
+
+const backwards = appendRegistryEvent(registered, "trial_invalidated", { trialId: registration.trialId, reason: "fixture invalidation" }, "2026-12-29T10:01:00.000Z");
+assert.equal(auditExperimentRegistry(backwards).integrity.valid, true);
+const backwardsTime = structuredClone(backwards);
+backwardsTime.events[1].occurredAt = "2026-12-29T09:59:00.000Z";
+backwardsTime.events[1].eventHash = sha256({ sequence: 2, eventType: backwardsTime.events[1].eventType, occurredAt: backwardsTime.events[1].occurredAt, payload: backwardsTime.events[1].payload, previousHash: backwardsTime.events[1].previousHash });
+assert.equal(auditExperimentRegistry(backwardsTime).integrity.valid, false);
+assert.ok(auditExperimentRegistry(backwardsTime).integrity.errors.some(x => x.includes("timestamp moves backwards")));
+
 console.log("Prospective experiment trial registry integrity tests passed.");
