@@ -136,18 +136,33 @@ assert.ok(report.economicRobustnessAudit.evidenceCoverage);
 assert.equal(report.economicRobustnessAudit.productionGate.eligible,false);
 assert.ok(report.economicRobustnessAudit.freshnessThresholdSensitivity.selectionPolicy.includes("Do not choose"));
 const syntheticEconomicAudit=buildEconomicRobustnessAudit([
- {costBpsPerSide:10,baseline:{validation2023:{totalReturnPct:20,profitFactor:1.4,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:15,profitFactor:1.2,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:12,profitFactor:1.1,tradeCount:15}}},
- {costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:12,profitFactor:1.2,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:1,profitFactor:1.01,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:0,profitFactor:1,tradeCount:15}},freshnessSensitivity:[
-  {gate:{id:"strict"},validation2023:{totalReturnPct:22,profitFactor:1.4,tradeCount:15}},
-  {gate:{id:"relaxed"},validation2023:{totalReturnPct:4,profitFactor:1.05,tradeCount:20}}
+ {costBpsPerSide:10,baseline:{validation2023:{totalReturnPct:20,maxDrawdownPct:-8,profitFactor:1.4,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:15,maxDrawdownPct:-9,profitFactor:1.2,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:12,maxDrawdownPct:-10,profitFactor:1.1,tradeCount:15}}},
+ {costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:12,maxDrawdownPct:-10,profitFactor:1.2,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:1,maxDrawdownPct:-12,profitFactor:1.01,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:0,maxDrawdownPct:-13,profitFactor:1,tradeCount:15}},freshnessSensitivity:[
+  {gate:{id:"strict_35d_7d_gap"},validation2023:{totalReturnPct:22,maxDrawdownPct:-8,profitFactor:1.4,tradeCount:15}},
+  {gate:{id:"moderate_45d_10d_gap"},validation2023:{totalReturnPct:13,maxDrawdownPct:-9,profitFactor:1.2,tradeCount:17}},
+  {gate:{id:"relaxed_60d_20d_gap"},validation2023:{totalReturnPct:4,maxDrawdownPct:-14,profitFactor:1.05,tradeCount:20}}
  ]},
- {costBpsPerSide:50,baseline:{validation2023:{totalReturnPct:-3,profitFactor:.95,tradeCount:20}}}
+ {costBpsPerSide:50,baseline:{validation2023:{totalReturnPct:-3,maxDrawdownPct:-20,profitFactor:.95,tradeCount:20}}}
 ]);
 assert.equal(syntheticEconomicAudit.status,"fragile_to_cost_or_data_screening");
 assert.equal(syntheticEconomicAudit.costStress["50BpsFailsPositiveNetEdge"],true);
 assert.equal(syntheticEconomicAudit.extremeMoveSensitivity.materialDependence,true);
 assert.equal(syntheticEconomicAudit.extremeMoveSensitivity.combinedScreenReturnDifferencePercentagePoints,12);
 assert.equal(syntheticEconomicAudit.freshnessThresholdSensitivity.materialThresholdDependence,true);
+const twoGateEconomicAudit=buildEconomicRobustnessAudit([
+ {costBpsPerSide:10,baseline:{validation2023:{totalReturnPct:20,maxDrawdownPct:-8,profitFactor:1.4,tradeCount:20}}},
+ {costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:12,maxDrawdownPct:-10,profitFactor:1.2,tradeCount:20}},
+  excludeExtreme:{validation2023:{totalReturnPct:10,maxDrawdownPct:-11,profitFactor:1.1,tradeCount:18}},
+  excludeStaleAndExtreme:{validation2023:{totalReturnPct:9,maxDrawdownPct:-12,profitFactor:1.05,tradeCount:15}},
+  freshnessSensitivity:[
+   {gate:{id:"strict_35d_7d_gap"},validation2023:{totalReturnPct:11,maxDrawdownPct:-8,profitFactor:1.2,tradeCount:15}},
+   {gate:{id:"relaxed_60d_20d_gap"},validation2023:{totalReturnPct:9,maxDrawdownPct:-9,profitFactor:1.1,tradeCount:18}}
+  ]},
+ {costBpsPerSide:50,baseline:{validation2023:{totalReturnPct:2,maxDrawdownPct:-15,profitFactor:1.05,tradeCount:20}}}
+]);
+assert.equal(twoGateEconomicAudit.status,"incomplete_evidence");
+assert.ok(twoGateEconomicAudit.evidenceCoverage.missing.includes("freshness_threshold_variants"),
+ "two freshness thresholds must not satisfy a three-gate evidence contract");
 const incompleteEconomicAudit=buildEconomicRobustnessAudit([{costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:2,profitFactor:1.1,tradeCount:4}}}]);
 assert.equal(incompleteEconomicAudit.status,"incomplete_evidence");
 assert.equal(incompleteEconomicAudit.evidenceCoverage.complete,false);
