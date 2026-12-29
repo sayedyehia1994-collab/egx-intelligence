@@ -9,6 +9,7 @@ const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["TEST"]}
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
 const report=runCandidateLab(index,{TEST:doc});
 assert.equal(report.status,"exploratory_candidates_not_validated");
+assert.deepEqual(report.periodPolicy,{development:"2019-2023",previouslyViewedDiagnostic:"2024-2026",untouchedHoldoutAvailable:false});
 assert.equal(Object.keys(report.strategies).length,3);
 for(const rows of Object.values(report.strategies)){assert.equal(rows.length,8);assert.ok(rows.every(x=>x.stopPct===2&&[2,3,4,5].includes(x.horizon)));assert.ok(rows.every(x=>x.periods&&"development_2019_2023" in x.periods&&"previously_viewed_diagnostic_2024_2026" in x.periods));}
 assert.equal(report.dataset.tickerCoverage.tickersWithBars,1);
