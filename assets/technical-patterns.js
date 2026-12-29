@@ -27,23 +27,25 @@
   else if(highState!=="insufficient_pivots"&&lowState!=="insufficient_pivots")marketStructure="mixed_structure";
   const divergences=[];
   for(const [kind,points] of [["low",lows],["high",highs]]){
-   if(points.length<2)continue;
-   const [a,b]=points.slice(-2);
-   if(b.index-a.index<minSeparation)continue;
-   const rsiA=num(rows[a.index]?.rsi),rsiB=num(rows[b.index]?.rsi);
-   if(rsiA===null||rsiB===null)continue;
-   const priceChangePct=(b.price/a.price-1)*100,rsiChange=rsiB-rsiA;
-   if(Math.abs(priceChangePct)<minPriceChangePct||Math.abs(rsiChange)<minRsiChange)continue;
-   if(kind==="low"&&priceChangePct<0&&rsiChange>0)divergences.push({type:"potential_bullish_rsi_divergence",pivotKind:kind,firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,priceChangePct:Number(priceChangePct.toFixed(4)),rsiFirst:rsiA,rsiSecond:rsiB,rsiChange:Number(rsiChange.toFixed(4))});
-   if(kind==="high"&&priceChangePct>0&&rsiChange<0)divergences.push({type:"potential_bearish_rsi_divergence",pivotKind:kind,firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,priceChangePct:Number(priceChangePct.toFixed(4)),rsiFirst:rsiA,rsiSecond:rsiB,rsiChange:Number(rsiChange.toFixed(4))});
+   for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    if(b.index-a.index<minSeparation)continue;
+    const rsiA=num(rows[a.index]?.rsi),rsiB=num(rows[b.index]?.rsi);
+    if(rsiA===null||rsiB===null)continue;
+    const priceChangePct=(b.price/a.price-1)*100,rsiChange=rsiB-rsiA;
+    if(Math.abs(priceChangePct)<minPriceChangePct||Math.abs(rsiChange)<minRsiChange)continue;
+    if(kind==="low"&&priceChangePct<0&&rsiChange>0)divergences.push({type:"potential_bullish_rsi_divergence",pivotKind:kind,firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,priceChangePct:Number(priceChangePct.toFixed(4)),rsiFirst:rsiA,rsiSecond:rsiB,rsiChange:Number(rsiChange.toFixed(4))});
+    if(kind==="high"&&priceChangePct>0&&rsiChange<0)divergences.push({type:"potential_bearish_rsi_divergence",pivotKind:kind,firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,priceChangePct:Number(priceChangePct.toFixed(4)),rsiFirst:rsiA,rsiSecond:rsiB,rsiChange:Number(rsiChange.toFixed(4))});
+   }
   }
   const patterns=[];
   for(const [kind,points] of [["high",highs],["low",lows]]){
-   if(points.length<2)continue;
-   const [a,b]=points.slice(-2);
-   if(b.index-a.index<minSeparation)continue;
-   const diffPct=Math.abs((b.price/a.price-1)*100);
-   if(diffPct<=tolerancePct)patterns.push({type:kind==="high"?"potential_double_top":"potential_double_bottom",firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,firstLevel:a.price,secondLevel:b.price,differencePct:Number(diffPct.toFixed(4)),status:"unconfirmed_without_neckline_break"});
+   for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    if(b.index-a.index<minSeparation)continue;
+    const diffPct=Math.abs((b.price/a.price-1)*100);
+    if(diffPct<=tolerancePct)patterns.push({type:kind==="high"?"potential_double_top":"potential_double_bottom",firstDate:a.pivotDate,secondDate:b.pivotDate,confirmedDate:b.confirmedDate,firstLevel:a.price,secondLevel:b.price,differencePct:Number(diffPct.toFixed(4)),status:"unconfirmed_without_neckline_break"});
+   }
   }
   return {schemaVersion:1,status:"descriptive_pattern_observations_only",asOf:bars.at(-1).date,marketStructure,legs:{swingHighs:highState,swingLows:lowState},confirmedPivotCount:swing.pivots.length,divergences,patterns,limitations:["Patterns are candidate descriptions, not confirmed chart formations or forecasts.","Divergence compares RSI at confirmed price-pivot bars; it does not imply a reversal.","Double tops/bottoms are unconfirmed until a separately validated neckline break; no neckline break is asserted here.","No BUY, SELL, short-selling, leverage, stop, target, position sizing or execution instruction is produced.","All observations inherit input source, issuer identity, exchange calendar, price-basis and corporate-action limitations."]};
  }
