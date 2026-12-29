@@ -323,7 +323,7 @@ export function buildEconomicRobustnessAudit(scenarios=[]){
  return {
   status:missingEvidence.length?"incomplete_evidence":fragile?"fragile_to_cost_or_data_screening":"exploratory_not_yet_robust",
   evidenceCoverage:{complete:missingEvidence.length===0,required:requiredMetrics.map(x=>x.key),missing:missingEvidence},
-  costStress:{scenarios:costStress,50BpsFailsPositiveNetEdge:costSensitive},
+  costStress:{scenarios:costStress,"50BpsFailsPositiveNetEdge":costSensitive},
   extremeMoveSensitivity:{baselineAt25Bps:base25,excludingExtremeMovesAt25Bps:extreme25,
    excludingStaleAndExtremeAt25Bps:combined25,
    returnDifferencePercentagePoints:extremeMoveDrop,
