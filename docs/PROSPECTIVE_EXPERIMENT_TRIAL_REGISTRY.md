@@ -15,6 +15,8 @@ It is not a strategy, signal generator, broker connection, execution engine, or 
 - The protocol fixes the primary metric, costs per side, long-only status, no leverage and no automatic execution before the trial starts.
 - Results must be attached after preregistration, carry the same protocol hash, include an artifact SHA-256 and valid start/completion timestamps.
 - Trial IDs and results are single-assignment. Corrections are appended as explicit invalidation events; historical events are never edited or deleted.
+- A holdout can be revealed only after every trial in its registered family has a result or has been invalidated, and only after the declared holdout end date. The reveal event must carry the holdout artifact SHA-256 and a reason.
+- Once a holdout window is revealed, overlapping future registrations or a second reveal are rejected. This prevents repeated peeking and re-use of the same final test period.
 - The event chain hashes each canonical event and links it to the prior event. Audits reject modified payloads, reordered events, broken links, duplicate IDs and backward timestamps.
 
 ## Registry state
