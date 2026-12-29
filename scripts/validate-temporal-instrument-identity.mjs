@@ -1,4 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { isValidEgyptianIsin, normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const validDate = value => {
@@ -86,7 +88,13 @@ export function resolveInstrumentIdentity(ledger, { reutersCode, sessionDate, de
   return { status: "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED", eligible: false, identityResolved: true, reuters_code: code, canonical_instrument_id: record.canonical_instrument_id, isin: record.isin, session_date: sessionDate, decision_at: decisionAt, identity_record_id: record.record_id, evidence: record.evidence, reason: "Bitemporal identity metadata resolves the mapping, but source-byte verification and independent data-admission gates remain mandatory." };
 }
 
-if (process.argv[1]?.split(/[\\/]/).at(-1) === "validate-temporal-instrument-identity.mjs") {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
+  catch { return false; }
+}
+
+if (isMainModule()) {
   const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
