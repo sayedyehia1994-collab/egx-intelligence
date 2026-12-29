@@ -1,7 +1,7 @@
 name: Classical chart-pattern validation
 on:
   push:
-    branches: ["research/technical-chart-patterns-*"]
+    branches: ["research/technical-chart-patterns-*", "research/technical-analysis-validation-*"]
   pull_request:
   workflow_dispatch:
 permissions:
