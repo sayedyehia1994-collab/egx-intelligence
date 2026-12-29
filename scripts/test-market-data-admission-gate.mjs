@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
 
 const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
@@ -221,5 +225,15 @@ const wrongSessionDate = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.ok(wrongSessionDate.blockers.some(x => x.gate === "market_session_date"));
+
+// A symlink alias with spaces must still invoke the CLI; it must not silently exit 0.
+const cliPath = fileURLToPath(new URL("./market-data-admission-gate.mjs", import.meta.url));
+const cliDir = await mkdtemp(join(tmpdir(), "market admission cli "));
+const cliAlias = join(cliDir, "admission alias.mjs");
+await symlink(cliPath, cliAlias);
+let cliExit = 0;
+try { execFileSync(process.execPath, [cliAlias], { stdio: "pipe" }); }
+catch (error) { cliExit = error.status; }
+assert.equal(cliExit, 1, "missing CLI arguments must fail rather than silently succeeding through a symlink alias");
 
 console.log("Market data admission gate tests passed: rights, provenance, point-in-time, freshness and canonical identity fail closed.");
