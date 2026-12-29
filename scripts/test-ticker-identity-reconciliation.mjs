@@ -60,7 +60,9 @@ assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, reported_total: 8 } }, captureBytes), /reported_total/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [] } }, captureBytes), /per-page evidence/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [{ page_number: 1, row_count: 6 }] } }, captureBytes), /per-page row counts/);
-assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: directory.securities.map((row, index) => index === 0 ? { ...row, page_number: 2 } : row), capture: { ...directory.capture, page_count: 2, pages_captured: 2, pages: [{ page_number: 1, row_count: 7 }, { page_number: 2, row_count: 0 }] } }, captureBytes), /Declared row_count does not match captured rows/);
+const badPageDirectory = { ...directory, securities: directory.securities.map((row, index) => index === 0 ? { ...row, page_number: 2 } : row), capture: { ...directory.capture, page_count: 2, pages_captured: 2, pages: [{ page_number: 1, row_count: 7 }, { page_number: 2, row_count: 0 }] } };
+badPageDirectory.capture.normalized_securities_sha256 = hashNormalizedSecurities(badPageDirectory.securities);
+assert.throws(() => reconcileTickerMaster(master, badPageDirectory, captureBytes), /Declared row_count does not match captured rows/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [...directory.securities, { isin: "EGS12348C016" }], capture: { ...directory.capture, reported_total: 8, pages: [{ page_number: 1, row_count: 8 }] } }, captureBytes), /Missing Reuters code/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-02-30T10:00:00Z" }, captureBytes), /timezone-aware/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "not-a-hash" } }, captureBytes), /SHA-256/);
