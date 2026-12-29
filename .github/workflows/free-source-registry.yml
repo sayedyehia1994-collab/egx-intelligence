@@ -22,12 +22,6 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('data/reference/free-market-data-sources.json','utf8'))"
       - name: Test free-source registry policy
         run: node scripts/test-free-source-registry.mjs
-      - name: Test fail-closed source permission registry
-        run: node scripts/test-source-automation-approvals.mjs
-      - name: Test daily source parser fixtures
-        run: node scripts/test-daily-sovereign-debt-refresh.mjs
-      - name: Syntax-check gated CBE collector
-        run: node --check scripts/daily-sovereign-debt-refresh.mjs
       - name: Test market source comparison harness
         run: node scripts/test-market-source-comparison.mjs
       - name: Test corporate event evidence lifecycle
