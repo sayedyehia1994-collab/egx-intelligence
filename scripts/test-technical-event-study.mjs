@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import vm from "node:vm";
+import { buildPurgedCombinatorialSplits } from "./purged-combinatorial-validation.mjs";
 const context={globalThis:{},window:{}};
 for(const path of ["../assets/technical-engine.js","../assets/technical-zones.js","../assets/technical-patterns.js","../assets/technical-event-study.js"])vm.runInNewContext(await readFile(new URL(path,import.meta.url),"utf8"),context);
 const {EGXTechnicalEngine:engine,EGXTechnicalEventStudy:study}=context.window;
@@ -113,6 +114,15 @@ assert.equal(regimeRows[0].eventDetails.relativeVolumeBucket,"elevated");
 assert.equal(regimeRows[2].eventDetails.relativeVolumeBucket,"subdued");
 assert.ok(regimeResult.stratifiedSummary.some(s=>s.dimension==="relativeVolumeBucket"&&s.bucket==="elevated"));
 assert.ok(regimeResult.stratifiedSummary.some(s=>s.dimension==="atrRegime"));
+assert.equal(regimeResult.validationSamples.length,3,"measured event outcomes must expose label intervals for the existing purged split utility");
+assert.ok(regimeResult.validationSamples.every(s=>s.signalDate<=s.labelEndDate));
+assert.equal(new Set(regimeResult.validationSamples.map(s=>s.sampleId)).size,3);
+assert.ok(regimeResult.validationSamples.every(s=>s.ticker===null));
+const eventSplitPlan=buildPurgedCombinatorialSplits(regimeResult.validationSamples,{nGroups:3,nTestGroups:1,embargoDays:0});
+assert.equal(eventSplitPlan.status,"purged_combinatorial_split_plan_research_only");
+assert.equal(eventSplitPlan.dataset.sampleCount,3);
+assert.equal(eventSplitPlan.summary.leakageViolations,0,"event labels must integrate with the existing purged/embargoed validation utility without interval leakage");
+
 const prefixIndex=70;
 const prefixBars=regimeBars.slice(0,prefixIndex+2),prefixCalc=engine.calculate(prefixBars);
 const prefixResult=study.analyze(prefixBars,prefixCalc,{horizons:[1],additionalEvents:[regimeEvents[0]],atrRegimeLookback:40,atrRegimeMinimumHistory:20,patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
