@@ -28,7 +28,7 @@ assert.match(dc.storage_rights,/internal_research_only/);
 assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
-assert.ok(registry.invariants.includes("datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion"));
+assert.ok(registry.invariants.includes("datacedar_candidate_is_not_approved_for_platform_ingestion"));
 assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_and_data_republication"));
 const egxMcp=registry.sources.find(s=>s.id==="egx_mcp_unofficial");
 assert.equal(egxMcp.automation_status,"bounded_research_only_terms_prohibit_bulk_copy");
