@@ -16,6 +16,12 @@ assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDat
 const renamed = { ...record, record_id: "ABUK-OLD-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010", valid_from: "2010-01-01", valid_to_exclusive: "2020-01-01", known_from: "2026-01-02T09:00:00+02:00" };
 const current = { ...record, record_id: "ABUK-NEW-v1", valid_from: "2020-01-01" };
 assert.equal(validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [renamed, current] }).record_count, 2, "non-overlapping ticker epochs are valid");
+const correctedOld = { ...record, record_id: "ABUK-AS-KNOWN-OLD", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010", known_from: "2026-01-02T09:00:00+02:00", known_to_exclusive: "2026-01-05T09:00:00+02:00" };
+const correctedNew = { ...record, record_id: "ABUK-AS-KNOWN-CORRECTED", isin: "EGS38192C018", canonical_instrument_id: "EGS38192C018", known_from: "2026-01-05T09:00:00+02:00", evidence: { ...evidence, captured_at: "2026-01-05T09:00:00+02:00" } };
+const correctedLedger = { schema_version: "1.0.0", records: [correctedOld, correctedNew] };
+assert.equal(resolveInstrumentIdentity(correctedLedger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-04T10:00:00+02:00" }).canonical_instrument_id, "EGS38191C010", "historical replay must retain the identity known at the earlier decision time");
+assert.equal(resolveInstrumentIdentity(correctedLedger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-06T10:00:00+02:00" }).canonical_instrument_id, "EGS38192C018", "later corrections must apply only after their knowledge-time boundary");
+
 
 const conflicting = { ...record, record_id: "ABUK-CONFLICT", isin: "EGS38192C018", canonical_instrument_id: "EGS38192C018" };
 assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [record, conflicting] }), /Conflicting bitemporal identity/);
