@@ -38,7 +38,7 @@ const identityByteVerification = {
   ]
 };
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
-  temporalIdentityLedger, identityByteVerification, marketSessionDate: "2026-12-28", ...args
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, marketSessionDate: "2026-12-28", ...args
 });
 
 const rightsReview = {
