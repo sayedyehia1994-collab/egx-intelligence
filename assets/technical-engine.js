@@ -208,21 +208,56 @@
     return {adx:out,plusDI,minusDI};
   }
 
+  // A pivot is emitted only on its confirmation bar, after rightBars subsequent bars exist.
+  // The pivot's original date is metadata; callers must not backdate the event to that date.
+  function confirmedSwings(bars,leftBars=3,rightBars=3){
+    if(!Number.isInteger(leftBars)||leftBars<1)throw new TypeError("swing leftBars must be a positive integer");
+    if(!Number.isInteger(rightBars)||rightBars<1)throw new TypeError("swing rightBars must be a positive integer");
+    const out=Array(bars.length).fill(null),highs=[],lows=[];
+    for(let confirmationIndex=0;confirmationIndex<bars.length;confirmationIndex++){
+      let confirmedHigh=null,confirmedLow=null;
+      const pivotIndex=confirmationIndex-rightBars;
+      if(pivotIndex>=leftBars){
+        const start=pivotIndex-leftBars,end=pivotIndex+rightBars;
+        const pivotHigh=number(bars[pivotIndex].high),pivotLow=number(bars[pivotIndex].low);
+        let uniqueHigh=pivotHigh!==null,uniqueLow=pivotLow!==null;
+        for(let j=start;j<=end;j++)if(j!==pivotIndex){
+          const high=number(bars[j].high),low=number(bars[j].low);
+          if(high===null||pivotHigh===null||pivotHigh<=high)uniqueHigh=false;
+          if(low===null||pivotLow===null||pivotLow>=low)uniqueLow=false;
+        }
+        if(uniqueHigh){confirmedHigh={type:"high",pivotIndex,pivotDate:bars[pivotIndex].date,confirmationIndex,confirmationDate:bars[confirmationIndex].date,price:pivotHigh};highs.push(confirmedHigh);}
+        if(uniqueLow){confirmedLow={type:"low",pivotIndex,pivotDate:bars[pivotIndex].date,confirmationIndex,confirmationDate:bars[confirmationIndex].date,price:pivotLow};lows.push(confirmedLow);}
+      }
+      let structure="insufficient_history";
+      if(highs.length>=2&&lows.length>=2){
+        const highDelta=highs.at(-1).price-highs.at(-2).price,lowDelta=lows.at(-1).price-lows.at(-2).price;
+        structure=highDelta>0?(lowDelta>0?"higher_high_higher_low":lowDelta<0?"higher_high_lower_low":"higher_high_equal_low"):
+          highDelta<0?(lowDelta>0?"lower_high_higher_low":lowDelta<0?"lower_high_lower_low":"lower_high_equal_low"):
+          lowDelta>0?"equal_high_higher_low":lowDelta<0?"equal_high_lower_low":"equal_high_equal_low";
+      }
+      out[confirmationIndex]={confirmedHigh,confirmedLow,structure,latestHigh:highs.at(-1)??null,previousHigh:highs.at(-2)??null,latestLow:lows.at(-1)??null,previousLow:lows.at(-2)??null};
+    }
+    return out;
+  }
+
   function calculate(bars,options={}){
     const validation=validateBars(bars);
     if(!validation.valid){const error=new TypeError("Invalid OHLCV bars; calculation blocked");error.validation=validation;throw error;}
     const smaPeriods=options.smaPeriods||[20,50,200],emaPeriods=options.emaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
     const macdFastPeriod=options.macdFastPeriod??12,macdSlowPeriod=options.macdSlowPeriod??26,macdSignalPeriod=options.macdSignalPeriod??9;
-    const cmfPeriod=options.cmfPeriod??20,mfiPeriod=options.mfiPeriod??14,obvChangePeriod=options.obvChangePeriod??20;
+    const cmfPeriod=options.cmfPeriod??20,mfiPeriod=options.mfiPeriod??14,obvChangePeriod=options.obvChangePeriod??20,swingLeftBars=options.swingLeftBars??3,swingRightBars=options.swingRightBars??3;
     if(!Array.isArray(smaPeriods)||smaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("smaPeriods must be an array of positive integers");
     if(!Array.isArray(emaPeriods)||emaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("emaPeriods must be an array of positive integers");
     if(!Number.isInteger(cmfPeriod)||cmfPeriod<1)throw new TypeError("cmfPeriod must be a positive integer");
     if(!Number.isInteger(mfiPeriod)||mfiPeriod<1)throw new TypeError("mfiPeriod must be a positive integer");
     if(!Number.isInteger(obvChangePeriod)||obvChangePeriod<1)throw new TypeError("obvChangePeriod must be a positive integer");
+    if(!Number.isInteger(swingLeftBars)||swingLeftBars<1)throw new TypeError("swingLeftBars must be a positive integer");
+    if(!Number.isInteger(swingRightBars)||swingRightBars<1)throw new TypeError("swingRightBars must be a positive integer");
     const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)])),emaByPeriod=Object.fromEntries(emaPeriods.map(p=>[String(p),ema(closes,p)]));
-    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod),cmfValues=cmf(bars,cmfPeriod),mfiValues=mfi(bars,mfiPeriod),obvValues=obv(bars),obvChangeValues=obvChange(bars,obvChangePeriod);
-    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],cmf:cmfValues[i],mfi:mfiValues[i],obv:obvValues[i],obvChange:obvChangeValues[i],rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
-    return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars; CMF rolling money-flow-volume ratio; MFI typical-price directional money-flow ratio; OBV cumulative signed volume",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,cmfPeriod,mfiPeriod,obvChangePeriod,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod),cmfValues=cmf(bars,cmfPeriod),mfiValues=mfi(bars,mfiPeriod),obvValues=obv(bars),obvChangeValues=obvChange(bars,obvChangePeriod),swingValues=confirmedSwings(bars,swingLeftBars,swingRightBars);
+    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],cmf:cmfValues[i],mfi:mfiValues[i],obv:obvValues[i],obvChange:obvChangeValues[i],confirmedSwingHigh:swingValues[i]?.confirmedHigh??null,confirmedSwingLow:swingValues[i]?.confirmedLow??null,swingStructure:swingValues[i]?.structure??"insufficient_history",latestConfirmedSwingHigh:swingValues[i]?.latestHigh??null,previousConfirmedSwingHigh:swingValues[i]?.previousHigh??null,latestConfirmedSwingLow:swingValues[i]?.latestLow??null,previousConfirmedSwingLow:swingValues[i]?.previousLow??null,rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
+    return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars; CMF rolling money-flow-volume ratio; MFI typical-price directional money-flow ratio; OBV cumulative signed volume; confirmed swing pivots emitted only after right-side confirmation bars",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,cmfPeriod,mfiPeriod,obvChangePeriod,swingLeftBars,swingRightBars,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
-  root.EGXTechnicalEngine={validateBars,sma,ema,macd,rsi,atr,adx,cci,relativeVolume,cmf,mfi,obv,obvChange,calculate};
+  root.EGXTechnicalEngine={validateBars,sma,ema,macd,rsi,atr,adx,cci,relativeVolume,cmf,mfi,obv,obvChange,confirmedSwings,calculate};
 })(typeof window!=="undefined"?window:globalThis);
