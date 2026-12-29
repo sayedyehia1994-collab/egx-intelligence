@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0.0",
+  "policy": "fail_closed_independent_source_permission_keys",
+  "policyVersion": "2026-12-29",
+  "derivedFrom": "data/reference/free-market-data-sources.json",
+  "purpose": "One independent permission key per source and per use. A source that is denied or prohibited never blocks another source, and no use is allowed without an explicit, evidenced approval recorded here.",
+  "uses": ["collect", "store", "process", "display", "redistribute"],
+  "useDefinitions": {
+    "collect": "Automated retrieval of data or documents from the source by this project.",
+    "store": "Keeping retrieved bytes or normalized records beyond the moment of retrieval.",
+    "process": "Machine processing, derivation of metrics, or research use of stored data.",
+    "display": "Showing the data, or metrics derived from it, on a page served by this project.",
+    "redistribute": "Publishing or handing the data to third parties, including as a downloadable dataset."
+  },
+  "decisionValues": {
+    "approved": "Explicit written permission covering this exact use is on file and cited in approval.evidenceUrl.",
+    "denied": "No permission is on file. The use stays closed until evidence is recorded.",
+    "prohibited": "The source's own published terms prohibit this use. It stays closed even if someone later records an approval without new evidence."
+  },
+  "defaultDecision": "denied",
+  "approvalRequires": [
+    "evidenceUrl (https)",
+    "reviewer",
+    "reviewedAt (ISO-8601 date)",
+    "scope",
+    "the exact use listed in approval.uses"
+  ],
+  "invariants": [
+    "unknown_source_is_denied",
+    "unknown_use_is_denied",
+    "approved_without_evidence_is_rejected",
+    "prohibited_is_never_allowed",
+    "one_source_never_blocks_another"
+  ],
+  "sources": [
+    {
+      "id": "egx_official",
+      "name": "Egyptian Exchange",
+      "class": "official_primary",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Public pages and published documents are readable by hand. No automated retrieval, storage, processing, display or redistribution permission is on file; the registry records automation_status, storage_rights and display_rights as not_verified.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "fra_official",
+      "name": "Financial Regulatory Authority",
+      "class": "official_regulatory",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Regulatory documents are readable by hand. No automated retrieval or republication permission is on file; every rights field is not_verified.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "mcdr_official",
+      "name": "Misr for Central Clearing, Depository and Registry",
+      "class": "official_market_infrastructure",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Corporate-action documents are readable by hand. No automated retrieval or republication permission is on file; every rights field is not_verified.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "issuer_ir",
+      "name": "Issuer investor-relations publications",
+      "class": "official_issuer_primary",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Issuer filings are readable by hand. No automated retrieval, storage or redisplay permission is on file; every rights field is not_verified.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "egx0_eod",
+      "name": "EGX0 (independent secondary market data)",
+      "class": "independent_secondary_market_data",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "The source's published terms prohibit automated scraping and republication of its data; the registry records automation_status blocked_by_published_terms.",
+      "uses": {"collect": "prohibited", "store": "prohibited", "process": "prohibited", "display": "denied", "redistribute": "prohibited"}
+    },
+    {
+      "id": "datacedar_free",
+      "name": "DataCedar (free tier)",
+      "class": "third_party_market_data",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Free tier is bounded internal research only after terms review, and its terms prohibit bulk archive replication and raw-data redistribution. Automated collection is therefore closed, and display of raw data is prohibited.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "prohibited", "redistribute": "prohibited"}
+    },
+    {
+      "id": "yahoo_yfinance",
+      "name": "Yahoo Finance (yfinance)",
+      "class": "unofficial_secondary_market_data",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Experimental only; personal-use terms must be reviewed before any use. The registry records automation_status experimental_only.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "arab_finance",
+      "name": "Arabic-language financial news portals",
+      "class": "secondary_news_discovery",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Discovery only, never primary evidence. No rights field is verified, so no automated use is open.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "egxapi_unverified",
+      "name": "Unverified third-party EGX API",
+      "class": "unverified_third_party_api",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Identity and contract are unreviewed; the registry records automation_status blocked_pending_identity_and_contract_review.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    },
+    {
+      "id": "egx_mcp_unofficial",
+      "name": "Unofficial EGX MCP route",
+      "class": "unofficial_secondary_market_data",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Unofficial and bounded research only; the provider's terms prohibit bulk copy and the exchange has not authorized redistribution.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "prohibited", "redistribute": "prohibited"}
+    },
+    {
+      "id": "egid_authorized_distributor",
+      "name": "Egypt for Information Dissemination (EGID)",
+      "class": "official_egx_market_data_distributor",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Blocked pending API credentials and written rights approval. Paid EGID products are excluded by project policy, so no use is open.",
+      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+    }
+  ]
+}
