@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { auditTrialReturnMatrix, reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit.mjs";
 import { appendRegistryEvent, sha256 } from "./experiment-trial-registry.mjs";
 import { buildTrialFamilyPurgedSplits } from "./purged-combinatorial-validation.mjs";
@@ -14,6 +18,20 @@ assert.equal(familySplits.trialFamily.commonObservationCount,8);
 assert.equal(familySplits.configuration.splitCount,4);
 assert.ok(familySplits.splits.every(split=>split.trainSampleIds.every(id=>matrix.observations.some(row=>row.observationId===id))&&split.testSampleIds.every(id=>matrix.observations.some(row=>row.observationId===id))));
 assert.equal(familySplits.biasAssessment.pbo,null);
+const cliTemp=mkdtempSync(join(tmpdir(),"egx-cpcv-valid-family-"));
+try {
+ const registryPath=join(cliTemp,"registry.json"),matrixPath=join(cliTemp,"matrix.json"),outputPath=join(cliTemp,"cpcv.json");
+ writeFileSync(registryPath,JSON.stringify(registry));
+ writeFileSync(matrixPath,JSON.stringify(matrix));
+ const cli=spawnSync(process.execPath,[resolve("scripts/purged-combinatorial-validation.mjs"),"--registry",registryPath,"--matrix",matrixPath,"--groups","4","--test-groups","1","--embargo-days","0","--out",outputPath],{encoding:"utf8"});
+ assert.equal(cli.status,0,cli.stderr||cli.stdout);
+ const cliReport=JSON.parse(readFileSync(outputPath,"utf8"));
+ assert.equal(cliReport.status,"trial_family_purged_combinatorial_split_plan_research_only");
+ assert.equal(cliReport.trialFamily.commonObservationCount,8);
+} finally {
+ rmSync(cliTemp,{recursive:true,force:true});
+}
+
 assert.throws(()=>buildTrialFamilyPurgedSplits({...registry,events:[]},matrix,{nGroups:4,nTestGroups:1}),/complete, registry-bound common-sample matrix/);
 assert.throws(()=>buildTrialFamilyPurgedSplits(registry,{...matrix,observations:matrix.observations.map(row=>({...row,returnsByTrial:{TRIAL_A:row.returnsByTrial.TRIAL_A}}))},{nGroups:4,nTestGroups:1}),/complete, registry-bound common-sample matrix/);
 const singleTrialRegistry=structuredClone(registry);singleTrialRegistry.events=singleTrialRegistry.events.slice(0,2);const singleTrialMatrix=structuredClone(matrix);singleTrialMatrix.registryHeadHash=singleTrialRegistry.events.at(-1).eventHash;for(const row of singleTrialMatrix.observations)row.returnsByTrial={TRIAL_A:row.returnsByTrial.TRIAL_A};const singleTrial=auditTrialReturnMatrix(singleTrialRegistry,singleTrialMatrix);assert.equal(singleTrial.errors.length,0);assert.equal(singleTrial.status,"matrix_not_estimable_insufficient_trials");
