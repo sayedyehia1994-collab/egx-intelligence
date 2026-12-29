@@ -113,13 +113,13 @@
    const [poleStart,poleEnd,...channel]=formation;
    const polePct=pct(poleEnd.price,poleStart.price),bull=polePct>0,bear=polePct<0;
    const channelHighs=channel.filter(p=>p.kind==="high"),channelLows=channel.filter(p=>p.kind==="low");
-   if((bull||bear)&&channelHighs.length===2&&channelLows.length===2&&Math.abs(polePct)>=(options.minimumPolePct??5)){
+   if((bull||bear)&&channelHighs.length===2&&channelLows.length===2&&Math.abs(polePct)>=minimumPole){
     const upperChange=pct(channelHighs[1].price,channelHighs[0].price),lowerChange=pct(channelLows[1].price,channelLows[0].price);
     const startWidth=channelHighs[0].price-channelLows[0].price,endWidth=channelHighs[1].price-channelLows[1].price;
     const retracement=bull?pct(poleEnd.price,channelLows[1].price):pct(channelHighs[1].price,poleEnd.price);
     const convergence=startWidth>0?(startWidth-endWidth)/startWidth*100:null;
     const poleDetails={poleChangePct:Number(polePct.toFixed(4)),channelUpperChangePct:Number(upperChange.toFixed(4)),channelLowerChangePct:Number(lowerChange.toFixed(4)),poleRetracementPct:Number(retracement.toFixed(4))};
-    if(startWidth>0&&endWidth>0&&retracement>=0&&retracement<=(options.maximumPoleRetracementPct??50)){
+    if(startWidth>0&&endWidth>0&&retracement>=0&&retracement<=maximumPoleRetracement){
      const parallel=Math.abs(upperChange-lowerChange)<=tolerance&&Math.abs(upperChange)>=minDepth/2&&Math.abs(upperChange)<=Math.abs(polePct)*0.6;
      const converging=convergence>=minimumConvergence&&((bull&&upperChange<0&&lowerChange>0)||(bear&&upperChange<0&&lowerChange>0));
      if(parallel)add(bull?"bull_flag":"bear_flag",formation,(channelHighs[1].price+channelLows[1].price)/2,null,{...poleDetails,geometry:"parallel_consolidation_after_impulse"});
