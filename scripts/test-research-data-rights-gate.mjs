@@ -72,7 +72,9 @@ const dualGate = new Set([
   "Build EGX Control Center health report",
   "Upload EGX Control Center health report"
 ]);
-const gatedSteps = lines.slice(checkout, report);
+const validateJobEnd = lines.findIndex((line, index) => index > checkout && line.trim() === "safety_controls:");
+assert.ok(validateJobEnd > checkout, "independent safety job must be separate");
+const gatedSteps = lines.slice(checkout, validateJobEnd);
 let technicalCount = 0;
 for (let i = 0; i < gatedSteps.length; i += 1) {
   if (!gatedSteps[i].startsWith("      - name:")) continue;
