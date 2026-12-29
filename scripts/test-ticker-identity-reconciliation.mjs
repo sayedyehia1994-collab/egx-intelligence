@@ -71,5 +71,12 @@ assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: 
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "not-a-hash" } }, captureBytes), /SHA-256/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, source_url: "https://example.com/listed/stocks" }, captureBytes), /official EGX hostname/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-12-26T10:00:00" }, captureBytes), /timezone-aware/);
+assert.throws(() => reconcileTickerMaster(master, directory, Buffer.alloc(0)), /original capture bytes must not be empty/);
+const alphaCheckDigitDirectory = structuredClone(directory);
+alphaCheckDigitDirectory.securities[0].isin = "EGS38191C01S";
+alphaCheckDigitDirectory.capture.normalized_securities_sha256 = hashNormalizedSecurities(alphaCheckDigitDirectory.securities);
+const alphaCheckDigitReport = reconcileTickerMaster(master, alphaCheckDigitDirectory, captureBytes);
+assert.equal(alphaCheckDigitReport.records.find(x => x.source_ticker === "ABUK").status, "exact_code_missing_valid_isin", "alphabetic ISIN check digit must not be admitted");
+
 assert.throws(() => reconcileTickerMaster({ instruments: [{ source_ticker: "ABUK" }, { source_ticker: "ABUK.CA" }] }, directory, captureBytes), /Duplicate source ticker after normalization/);
 console.log("Ticker identity reconciliation contract PASS: exact-code only; ISO 6166 checksum, duplicate ISINs, ambiguous and unmatched identities stay blocked.");
