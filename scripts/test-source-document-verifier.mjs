@@ -18,6 +18,8 @@ assert.equal(verifySourceDocument({...base, expectedSha256: "a".repeat(64)}).ok,
 assert.equal(verifySourceDocument({...base, sourceId: "news_discovery"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceUrl: "http://example.com/file.pdf"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceUrl: "https://example.com/file.pdf"}).ok, false);
+assert.equal(verifySourceDocument({...base, sourceUrl: "https://other.egx.com.eg/news/1"}).ok, false, "unregistered EGX subdomains must fail closed");
+assert.equal(verifySourceDocument({...base, bytes: Buffer.alloc(0), expectedSha256: createHash("sha256").update(Buffer.alloc(0)).digest("hex")}).ok, false, "empty retained documents must not receive verification records");
 assert.equal(verifySourceDocument({...base, sourceId: "issuer_ir", sourceUrl: "https://mubasher.info/issuer/disclosure"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceId: "issuer_ir", sourceUrl: "https://arabfinance.com/news/issuer"}).ok, false);
 assert.equal(verifySourceDocument({...base, sourceId: "issuer_ir", sourceUrl: "https://example.com/investor-relations"}).ok, false);
