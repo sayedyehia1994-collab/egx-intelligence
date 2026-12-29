@@ -142,6 +142,9 @@ function summarizeArtifact(id, label, path, report) {
   if (report.integrity !== undefined) summary.integrity = report.integrity;
   if (report.trialCounts !== undefined) summary.trialCounts = report.trialCounts;
   if (report.biasAssessment !== undefined) summary.biasAssessment = report.biasAssessment;
+  if (report.trialFamily !== undefined) summary.trialFamily = report.trialFamily;
+  if (report.configuration !== undefined) summary.configuration = report.configuration;
+  if (Array.isArray(report.splits)) summary.splitCount = report.splits.length;
   if (report.matrix !== undefined) summary.matrix = report.matrix;
   if (report.estimableForPbo !== undefined) summary.estimableForPbo = report.estimableForPbo;
   if (report.warnings !== undefined) summary.warnings = report.warnings;
