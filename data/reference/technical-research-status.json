@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:15:00Z",
+  "generatedAt": "2026-12-29T23:11:36.480Z",
   "engineAudit": {
     "sourceRepository": "sayedyehia1994-collab/egx-screener-site",
     "asof": "2026-12-27",
@@ -72,7 +72,12 @@
       "returnMatrixAvailable": false,
       "pbo": null,
       "dsr": null,
-      "cpcvPlanAvailable": false
+      "cpcvPlanAvailable": false,
+      "pboEstimatorImplemented": true,
+      "pboArtifactIntegrated": true,
+      "dsrEstimatorImplemented": true,
+      "dsrArtifactIntegrated": true,
+      "centralResearchBundleRequiredArtifacts": 21
     }
   },
   "corporateActions": {
@@ -108,6 +113,22 @@
     {
       "name": "دراسة الأحداث الفنية",
       "scope": "قياس عوائد تاريخية بعد تأكيد الحدث، مع إبقاء النتائج المستقبلية خارج زمن الحدث"
+    },
+    {
+      "name": "التحقق الزمني Walk-Forward",
+      "scope": "تقسيمات تدريب واختبار مستقبلية فقط مع purge وembargo؛ لا يحسب الأداء بذاته"
+    },
+    {
+      "name": "تصحيح تعدد التجارب",
+      "scope": "Holm وBenjamini-Hochberg وBenjamini-Yekutieli مع ربط الاختبارات ببروتوكول استباقي"
+    },
+    {
+      "name": "احتمال فرط ملاءمة الاختبار PBO",
+      "scope": "Purged symmetric combinatorial cross-validation على مصفوفة عوائد دورية موحدة؛ لا تقدير دون سجل تجارب ومصفوفة مكتملة"
+    },
+    {
+      "name": "Sharpe Deflation DSR",
+      "scope": "تصحيح Sharpe لتعدد التجارب وعدم طبيعية العوائد مع تقدير عدد التجارب المستقلة من متوسط الارتباط"
     }
   ],
   "sourceNotice": "آخر تدقيق للمحرك مبني على أرشيف حتى جلسة 2026-12-27. وصل مؤشر الشموع في المستودع المصدر إلى 2026-12-29، لكن market_summary.json ما زال عند 2026-12-27، وملف panel مفقود، والأرشيف لم يُبنَ؛ لذلك لا توجد جلسة كاملة متطابقة ولا تدقيق فني جديد على 29 ديسمبر. حقوق Mubasher وTradingView ما زالت pending؛ الجمع الآلي والمعالجة البحثية غير العرضية وعرض المؤشرات وإعادة توزيع البيانات غير معتمدة. تم إيقاف الجمع والمعالجة البحثية تلقائيًا حتى تتوفر موافقة مكتوبة تغطي الاستخدامات المطلوبة. المحرك منفذ برمجيًا، لكنه غير معتمد لإنتاج إشارات تداول.",
@@ -123,7 +144,7 @@
     "مقارنة المرجع سجلت screener session 2026-12-29 مقابل chart archive حتى 2026-12-27؛ sameAsOf=0، لذلك لا توجد مقارنة أسعار أو مؤشرات على جلسة مشتركة.",
     "الاختبار الأساسي two-way block bootstrap: 66 اختبارًا و0 اجتياز FDR؛ واختبار event-quarantined: 66 اختبارًا و0 اجتياز FDR. أقل q-value كان 0.065868.",
     "اختبار temporal block permutation أظهر 12 قيمة q أقل من 0.05 من 66، لكنه مصنف تشخيصًا استعاديًا فقط وليس تحققًا تأكيديًا مستقلاً؛ 33 اختبارًا غير متاحة.",
-    "سجل التجارب الاستباقية فارغ: لا توجد مصفوفة عوائد أو تقديرات PBO/DSR أو خطة CPCV فعلية.",
+    "سجل التجارب الاستباقية ما زال فارغًا ولا توجد مصفوفة عوائد دورية موحدة؛ تم تنفيذ Walk-Forward وتصحيح تعدد التجارب وPBO وDSR ودمج تقاريرها في الحزمة المركزية، لكن PBO/DSR يظلان null ولا يوجد تحقق تجريبي أو وصول إلى holdout.",
     "حقوق استخدام بيانات Mubasher وTradingView غير معتمدة؛ تم إيقاف الجمع الآلي والمعالجة البحثية التاريخية حتى موافقة مكتوبة تغطي الجمع والمعالجة والعرض وإعادة التوزيع."
   ],
   "status": "research_only_not_production_approved",
@@ -178,5 +199,47 @@
     "historicalDatasetCheckout": "skipped",
     "fullUniverseAudit": "not_run_after_rights_gate",
     "factorResearch": "not_run_after_rights_gate"
+  },
+  "researchBiasControls": {
+    "prospectiveRegistry": {
+      "registered": 0,
+      "completed": 0,
+      "returnMatrixAvailable": false,
+      "holdoutAccessAuthorized": false
+    },
+    "forwardOnlyWalkForward": {
+      "implemented": true,
+      "status": "split_planner_only_no_model_performance_estimate",
+      "artifact": "walk_forward_split_plan"
+    },
+    "multipleTesting": {
+      "implemented": true,
+      "methods": [
+        "Holm",
+        "Benjamini-Hochberg",
+        "Benjamini-Yekutieli"
+      ],
+      "status": "adjustment_engine_only_no_empirical_p_values"
+    },
+    "pbo": {
+      "implemented": true,
+      "method": "purged_symmetric_combinatorial_cross_validation",
+      "status": "not_estimable_empty_registry",
+      "value": null,
+      "artifact": "egx-pbo-estimate"
+    },
+    "dsr": {
+      "implemented": true,
+      "method": "Bailey-Lopez_de_Prado_2014_with_average_pairwise_correlation_effective_trial_count",
+      "status": "not_estimable_empty_registry",
+      "value": null,
+      "artifact": "egx-dsr-estimate"
+    },
+    "centralResearchBundle": {
+      "requiredArtifacts": 21,
+      "includesPbo": true,
+      "includesDsr": true
+    },
+    "decision": "research_only_no_strategy_approval_no_holdout_access"
   }
 }
