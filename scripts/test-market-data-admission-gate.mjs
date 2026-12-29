@@ -19,7 +19,8 @@ const snapshot = {
   knowledgeAt: "2026-12-29T08:59:00+02:00",
   observedThrough: "2026-12-28T15:00:00+02:00",
   rawSha256: sha,
-  byteLength: bytes.length
+  byteLength: bytes.length,
+  coverageCheck: { checkedAt: "2026-12-29T09:01:00+02:00", requestedCount: 2, returnedCount: 2, missingTickers: [], sameSession: true, asOf: "2026-12-28T15:00:00+02:00" }
 };
 const rightsReview = {
   reviewed: true,
@@ -33,18 +34,19 @@ const rightsReview = {
 const research = evaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport,
   requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview,
-  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2, maxStalenessDays: 2
 });
 assert.equal(research.status, "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH");
 assert.equal(research.eligibleForResearch, true);
 assert.equal(research.eligibleForProduction, false);
+assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
 
 const production = evaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport,
   requestedTickers: ["ABUK"], snapshot, rightsReview,
-  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production"
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
 });
 assert.equal(production.status, "BLOCKED");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
