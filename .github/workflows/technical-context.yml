@@ -30,3 +30,7 @@ jobs:
         run: node --check assets/technical-zones.js
       - name: Test swing confirmation, zones and prefix integrity
         run: node scripts/test-technical-zones.mjs
+      - name: Check technical pattern syntax
+        run: node --check assets/technical-patterns.js
+      - name: Test swing structure and RSI divergence
+        run: node scripts/test-technical-patterns.mjs
