@@ -127,7 +127,7 @@ assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must
 assert.equal(postDelistFiltered.excludedBars,3);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
-assert.equal(report.scenarios.length,3);\n
+assert.equal(report.scenarios.length,3);
 assert.ok(report.economicRobustnessAudit);
 assert.equal(report.economicRobustnessAudit.productionGate.eligible,false);
 assert.ok(report.economicRobustnessAudit.productionGate.blockers.length>=4);
