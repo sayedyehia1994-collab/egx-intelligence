@@ -1,0 +1,82 @@
+# Comprehensive technical-analysis coverage register
+
+## Objective and admission rule
+This register defines the complete research coverage target for the EGX technical-analysis subsystem. It is deliberately broader than a signal catalogue. Every family must have: a documented definition, deterministic implementation or explicit non-applicability, point-in-time/prefix tests, full-universe coverage, missing-data behavior, parameter sensitivity, comparison with a simple baseline, multiple-testing control, and out-of-sample review. No method is promoted because it is famous or visually persuasive.
+
+## Implemented foundations
+- OHLCV validation, SMA(20/50/200), RSI(14), ATR(14), +DI/-DI, ADX(14), CCI(20), relative volume.
+- Descriptive trend context, confirmed swing pivots, clustered support/resistance zones, swing structure, candidate double tops/bottoms, RSI divergence, retrospective event study.
+- The prior increment adds EMA, WMA, MACD, Bollinger Bands (%B and bandwidth), stochastic %K/%D, Williams %R, ROC, MFI, OBV, Accumulation/Distribution Line, Chaikin Money Flow, Donchian channels and Ichimoku lines.
+- Candlestick engine coverage (deterministic shape observations; not signals):
+- Single-candle anatomy/types: standard, long-legged, dragonfly, gravestone and four-price doji; marubozu; spinning top; high-wave; hammer/hanging-man shape; inverted-hammer/shooting-star shape; belt-hold.
+- Two-candle formations: bullish/bearish engulfing, bullish/bearish harami, harami cross, piercing line, dark-cloud cover, tweezer top/bottom, inside/outside bar, matching closes, counterattack, separating-lines candidates, kicking candidates and opening-gap observations.
+- Three-candle formations: morning/evening star, abandoned-baby candidates, tri-star candidate, three-inside up/down, three-outside up/down, stick-sandwich candidate, three white soldiers, three black crows, advance-block and deliberation/stall candidates.
+- Five-candle continuation: rising/falling three methods, with all five bars required.
+- Trend-dependent distinctions (hammer vs hanging man; inverted hammer vs shooting star) are deliberately returned as geometric shapes unless an independently validated trend-context layer classifies them.
+- Every match includes family, descriptive bias, start/end/confirmation date and candidate status. Thresholds are configurable. These patterns remain contextual candidates, not standalone signals.
+
+## Full coverage catalogue
+
+### 1. Chart construction and price representation
+Line, OHLC bars, candlesticks, Heikin-Ashi (synthetic; never use as executable prices), Renko, Kagi, Three-Line Break, Point & Figure, range bars, tick/volume bars, log/linear scales, adjusted/raw overlays, gap and session annotations. Non-time bars require intraday/tick inputs; do not synthesize from daily OHLC.
+
+### 2. Trend and moving-average school
+SMA, EMA, WMA, DEMA, TEMA, HMA, VWMA; moving-average ribbons/crossovers; slope/angle and regression channels; ADX/DMI, Aroon, Supertrend, Parabolic SAR, Ichimoku; Dow Theory and multi-timeframe trend alignment. Avoid duplicate votes from highly correlated averages.
+
+### 3. Momentum and oscillator school
+RSI, Stochastic, StochRSI, MACD, PPO, ROC, Momentum, Williams %R, CCI, TRIX, Ultimate Oscillator, KST, Fisher Transform, Relative Vigor Index, Chande Momentum Oscillator, TSI, Elder-Ray, DeMarker. Evaluate range-bound versus trending regimes separately.
+
+### 4. Volatility and range
+True Range/ATR, normalized ATR, historical volatility, Parkinson/Garman-Klass/Rogers-Satchell estimators (OHLC caveats), Bollinger bandwidth/%B, Keltner Channels, Donchian Channels, volatility squeeze, realized-volatility term structure, gap/range expansion, volatility regime clustering.
+
+### 5. Volume, money flow and participation
+Raw/relative volume, volume rate of change, OBV, Accumulation/Distribution, Chaikin oscillator, CMF, MFI, Ease of Movement, Force Index, Volume Price Trend, VWAP/anchored VWAP, volume profile (POC/VAH/VAL), volume-by-price, up/down volume, effort-versus-result. VWAP/footprint/order-flow require reliable intraday trades/quotes; do not approximate them from daily bars and label them true VWAP.
+
+### 6. Market structure and price action
+Confirmed pivots, HH/HL/LH/LL, support/resistance zones, polarity flips, trendlines/channels, breakouts/retests, failed breakouts, gaps, inside/outside bars, NR4/NR7, wide-range bars, opening range, volatility contraction/expansion, supply/demand zones, liquidity sweeps (proxy-only unless order book exists).
+
+### 7. Candlestick school
+Single candle: doji variants, hammer, hanging man, shooting star, inverted hammer, marubozu, spinning top, long-legged doji.
+Multi-candle: engulfing, harami, piercing/dark-cloud, morning/evening star, tweezers, three white soldiers/black crows, inside/outside sequences, rising/falling three methods, windows/gaps. Context and confirmation required; candle labels are not independent evidence by themselves.
+
+### 8. Classical chart patterns
+Double/triple tops and bottoms, head-and-shoulders/inverse, rectangles, ascending/descending/symmetrical triangles, wedges, flags, pennants, channels, cup-and-handle, rounding bases/tops, broadening formations, diamonds, measured moves. Require algorithmic geometry, minimum touches, duration, breakout confirmation, false-breakout tracking and parameter robustness.
+
+### 9. Named analytical schools
+Dow Theory; Wyckoff (accumulation/distribution, springs, upthrusts, SOS/SOW, tests); Elliott Wave (impulse/corrective, Fibonacci constraints; subjective-count risk); Fibonacci retracements/extensions/time zones; harmonic patterns (Gartley, Bat, Butterfly, Crab, Shark, Cypher); Gann angles/squares/time cycles; Andrews Pitchfork/Median Line; Market Profile/TPO; Volume Profile; Auction Market Theory; Market/Volume Spread Analysis; Price Action/Al Brooks; Japanese candlestick; Ichimoku; Stan Weinstein stage analysis; CAN SLIM relative strength context. Each remains a separately labelled school with explicit subjectivity and testability notes.
+
+### 10. Relative strength, breadth and intermarket
+Stock/EGX30 and stock/sector relative-strength ratios, Mansfield RS, sector rotation, advance/decline line, breadth thrust, new highs/lows, up/down volume, % above moving averages, equal-weight vs cap-weight divergence, correlation/beta, leadership/laggards, market regime breadth. Requires point-in-time constituent and sector mappings.
+
+### 11. Cycles, seasonality and time
+Calendar effects, day-of-week/month effects, turn-of-month, Ramadan/Eid and Egyptian trading-calendar effects, spectral/cycle analysis, autocorrelation, Hilbert transform, Ehlers filters, time/price symmetry. Strong multiple-testing and structural-break controls mandatory.
+
+### 12. Sentiment and positioning (technical-adjacent)
+Investor sentiment surveys, breadth sentiment, fund flows, margin/credit data, short interest, insider activity, options put/call and volatility indices, COT. Most are unavailable or structurally different for EGX equities; do not fabricate proxies. Short-sale observations are research context only, never user trade instructions.
+
+### 13. Quantitative and computational methods
+Linear/logistic models, robust regression, quantile methods, state-space/Kalman filters, HMM/regime detection, change-point detection, clustering, PCA/factor de-duplication, tree/boosting models, sequence models, anomaly detection, symbolic pattern recognition, bootstrap/permutation tests, walk-forward and purged/embargoed CV. Guard against leakage, survivorship bias, data snooping and multiple comparisons.
+
+### 14. Risk and trade-management analytics (research diagnostics only)
+ATR/range context, MAE/MFE, drawdown, gap risk, liquidity/turnover, spread and impact, volatility scaling diagnostics, stop/target path ambiguity, capacity. Never assume an intraday fill from daily OHLC. No short selling, leverage, order execution or position sizing is enabled by this coverage register.
+
+## EGX-specific constraints
+- Keep the official 268 listed-company directory, 264-symbol chart archive and 299-symbol scanner-derived master distinct until exact identity reconciliation.
+- Do not treat stale/illiquid tickers as equivalent to active continuous markets.
+- Corporate-action basis, dividend treatment, delistings, rights issues, splits, capital increases and ticker/ISIN continuity must be verified before performance inference.
+- No automatic price adjustment until primary circulars, vendor basis and volume treatment are reconciled.
+- Data rights and source permissions are admission gates; no unlicensed scraping, mirroring or redistribution.
+- Daily OHLCV cannot support true order flow, footprint, bid/ask delta, intraday VWAP, TPO or reliable intraday candle patterns.
+
+## Validation protocol
+1. Formula fixtures against hand-calculated values and an independent implementation where feasible.
+2. Prefix invariance, timestamp alignment, warm-up/null behavior, invalid-bar rejection, and no future confirmation.
+3. Full-universe coverage by ticker, history length, liquidity, sector and regime.
+4. Scanner parity as a diagnostic only; never tune formulas to force agreement.
+5. Parameter sensitivity and correlated-feature deduplication.
+6. Development/validation/untouched-forward partitions, purged/embargoed walk-forward where labels overlap.
+7. Two-way ticker/time-block bootstrap, permutation/placebo tests and FDR correction across the full declared family.
+8. Net-of-cost executable replay only after rights, price basis, liquidity, calendar and point-in-time universe gates pass.
+
+## Not implemented in this increment
+The catalogue above is a completeness target, not a claim that every named school is coded. Next implementation increments should prioritize ATR-based Supertrend/Chandelier/PSAR; Keltner and volatility estimators; volume profile/anchored VWAP only when suitable intraday data is licensed; formal candlestick and chart-pattern detectors; Wyckoff and Elliott as evidence-labelled observational engines; breadth/relative strength once point-in-time sector/universe data exists; then cycles and ML with strict nested validation.

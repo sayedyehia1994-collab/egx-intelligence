@@ -1,0 +1,39 @@
+name: Validate comprehensive technical toolkit
+on:
+  push:
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
+      - 'scripts/test-technical-advanced.mjs'
+      - 'scripts/test-technical-candles.mjs'
+      - 'docs/TECHNICAL_COMPREHENSIVE_COVERAGE.md'
+      - '.github/workflows/technical-comprehensive.yml'
+  pull_request:
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'scripts/test-technical-advanced.mjs'
+      - 'assets/technical-candles.js'
+      - 'scripts/test-technical-candles.mjs'
+      - 'docs/TECHNICAL_COMPREHENSIVE_COVERAGE.md'
+      - '.github/workflows/technical-comprehensive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  technical-comprehensive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check advanced technical engine syntax
+        run: node --check assets/technical-advanced.js
+      - name: Test advanced formulas and prefix invariance
+        run: node scripts/test-technical-advanced.mjs
+      - name: Check candlestick pattern syntax
+        run: node --check assets/technical-candles.js
+      - name: Test candlestick pattern classification
+        run: node scripts/test-technical-candles.mjs
