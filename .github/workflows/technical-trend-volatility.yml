@@ -1,0 +1,21 @@
+name: Technical trend and volatility validation
+on:
+  push:
+    branches: ["research/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trend-volatility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check trend and volatility engine syntax
+        run: node --check assets/technical-trend-volatility.js
+      - name: Test moving averages, Supertrend, PSAR, channels and volatility
+        run: node scripts/test-technical-trend-volatility.mjs
