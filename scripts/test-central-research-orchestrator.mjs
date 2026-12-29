@@ -12,6 +12,9 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
         robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
+reports.experimentTrialRegistry = { status: "empty_registry_no_bias_estimate", integrity: { valid: true, headHash: "GENESIS" }, appendOnly: { valid: true, baseEventCount: 0, proposedEventCount: 0 }, trialCounts: { registered: 0, completed: 0 } };
+reports.trialReturnMatrixAudit = { status: "matrix_not_available_no_prospective_trials", matrix: { trialCount: 0, observationCount: 0 }, trialIds: [] };
+reports.trialFamilyCpcv = { status: "no_prospective_trial_family_available", trialFamily: null, configuration: null, splits: [] };
 reports.technicalEngineAudit = {
   status: "research_only_not_production_approved",
   source: { corporateActionBasisVerified: false, rightsVerified: false },
@@ -71,8 +74,8 @@ reports.issuerEventStudy = {
   limitations: ["descriptive only"]
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 15);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 15);
+assert.equal(REQUIRED_ARTIFACTS.length, 19);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 19);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
@@ -80,8 +83,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 15);
-assert.equal(complete.coverage.loadedArtifacts, 15);
+assert.equal(complete.coverage.requiredArtifacts, 19);
+assert.equal(complete.coverage.loadedArtifacts, 19);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -89,6 +92,13 @@ assert.equal(complete.decision.shortSellingAuthorized, false);
 assert.equal(complete.decision.leverageAuthorized, false);
 assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
+assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").trialCounts.registered, 0);
+assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").appendOnly.valid, true);
+assert.equal(complete.artifacts.find(x => x.id === "trialReturnMatrixAudit").matrix.trialCount, 0);
+assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").configuration, null);
+assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary.splitCount, 0);
+assert.ok(complete.qualityWarnings.some(item => item.includes("matrix is not structurally ready")));
+
 assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
 assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.sameAsOf, 1);
 assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.priceMatched, 0);
@@ -127,7 +137,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 14);
+assert.equal(incomplete.coverage.missingArtifacts.length, 18);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");

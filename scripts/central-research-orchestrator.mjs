@@ -13,6 +13,10 @@ export const REQUIRED_ARTIFACTS = [
   ["issuerEventStudy", "issuer-event-study", "/tmp/issuer-event-study.json"],
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
+  ["factorInteraction", "factor-interaction", "/tmp/egx-factor-interactions.json"],
+  ["experimentTrialRegistry", "experiment-trial-registry", "/tmp/egx-experiment-trial-registry-audit.json"],
+  ["trialReturnMatrixAudit", "trial-return-matrix-audit", "/tmp/egx-trial-return-matrix-audit.json"],
+  ["trialFamilyCpcv", "trial-family-cpcv", "/tmp/egx-trial-family-cpcv.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
   ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
@@ -41,6 +45,22 @@ function summarizeArtifact(id, label, path, report) {
       horizon: item.horizon ?? item.horizonBars ?? null,
       primaryFdrPassCount: item.primaryFdrPassCount ?? item.primaryFdrPasses ?? null
     }));
+  }
+  if (id === "experimentTrialRegistry") {
+    if (report.integrity !== undefined) summary.integrity = report.integrity;
+    if (report.appendOnly !== undefined) summary.appendOnly = report.appendOnly;
+    if (report.trialCounts !== undefined) summary.trialCounts = report.trialCounts;
+  }
+  if (id === "trialReturnMatrixAudit") {
+    if (report.matrix !== undefined) summary.matrix = report.matrix;
+    if (report.trialIds !== undefined) summary.trialIds = report.trialIds;
+    if (report.invalidatedTrialIds !== undefined) summary.invalidatedTrialIds = report.invalidatedTrialIds;
+  }
+  if (id === "trialFamilyCpcv") {
+    if (report.trialFamily !== undefined) summary.trialFamily = report.trialFamily;
+    if (report.configuration !== undefined) summary.configuration = report.configuration;
+    if (report.summary !== undefined) summary.summary = report.summary;
+    else if (Array.isArray(report.splits)) summary.summary = { splitCount: report.splits.length };
   }
   if (report.decision !== undefined) summary.decision = report.decision;
   if (report.asof !== undefined) summary.asof = report.asof;
@@ -181,6 +201,10 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   qualityWarnings.push("Current surviving-ticker universe has survivorship bias; point-in-time membership is unavailable.");
   qualityWarnings.push("Price-only returns do not establish executable net performance or total returns.");
   qualityWarnings.push("No strategy or factor is promoted to a production signal by this orchestrator.");
+  const matrixReadiness = reports.trialReturnMatrixAudit;
+  if (matrixReadiness && matrixReadiness.status !== "complete_common_sample_matrix_ready_for_split_research") {
+    qualityWarnings.push("Prospective trial-return matrix is not structurally ready; CPCV/PBO/DSR remain unavailable and no holdout access is authorized.");
+  }
   const corporateActions = reports.corporateActions;
   if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
     qualityWarnings.push("The corporate-action register has zero adjustment-ready events; automatic price adjustment remains disabled.");

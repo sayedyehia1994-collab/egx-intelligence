@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "registryId": "egx-intelligence-prospective-experiment-trials",
+  "policy": {
+    "activationDate": "2026-12-29",
+    "captureMode": "prospective_only",
+    "previouslyViewedThrough": "2026-12-27",
+    "longOnlyRequired": true,
+    "leverageAllowed": false,
+    "automaticExecutionAllowed": false,
+    "holdoutMustBeUntouched": true
+  },
+  "events": []
+}
