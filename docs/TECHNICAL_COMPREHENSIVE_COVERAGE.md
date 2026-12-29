@@ -79,7 +79,7 @@ ATR/range context, MAE/MFE, drawdown, gap risk, liquidity/turnover, spread and i
 8. Net-of-cost executable replay only after rights, price basis, liquidity, calendar and point-in-time universe gates pass.
 
 ## Not implemented in this increment
-The catalogue above is a completeness target, not a claim that every named school is coded. Next implementation increments should prioritize ATR-based Supertrend/Chandelier/PSAR; Keltner and volatility estimators; volume profile/anchored VWAP only when suitable intraday data is licensed; formal candlestick and chart-pattern detectors; Wyckoff and Elliott as evidence-labelled observational engines; breadth/relative strength once point-in-time sector/universe data exists; then cycles and ML with strict nested validation.
+The catalogue above is a completeness target, not a claim that every named school is coded. Implemented in the current technical stack: ATR-based Supertrend, PSAR, Chandelier, Keltner, DEMA/TEMA/HMA, Parkinson high-low volatility, deterministic candlestick observations, double/triple tops and bottoms, head-and-shoulders/inverse, and triangle geometry. Remaining research increments should prioritize additional objective classical formations (wedges, flags, pennants, rectangles, cup-and-handle and broadening formations); Wyckoff and Elliott as evidence-labelled observational engines; harmonic/Fibonacci/Gann methods with explicit geometry; volume profile/anchored VWAP only when suitable licensed intraday data exists; breadth/relative strength once point-in-time sector/universe data is available; then cycles and ML with strict nested validation.
 
 
 ## Causal breakout and retest observations
