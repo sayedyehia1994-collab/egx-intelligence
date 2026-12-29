@@ -102,11 +102,14 @@
     if(highChange>=minDepth&&lowChange>=minDepth)add("rising_wedge",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),convergencePct:Number(convergencePct.toFixed(4)),geometry:"both_boundaries_ascending_and_converging"});
    }
   }
-  if(recent.length===4&&recent.map(p=>p.kind).join("")==="highlowhighlow"){
-   const [h1,l1,h2,l2]=recent,highSpread=Math.abs(pct(h2.price,h1.price)??Infinity),lowRise=pct(l2.price,l1.price);
-   if(highSpread<=tolerance&&lowRise>=minDepth)add("ascending_triangle",recent,Math.min(h1.price,h2.price),null,{upperBoundarySpreadPct:Number(highSpread.toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
-   if(Math.abs(pct(l2.price,l1.price))<=tolerance&&pct(h2.price,h1.price)<=-minDepth)add("descending_triangle",recent,Math.max(l1.price,l2.price),null,{lowerBoundarySpreadPct:Number(Math.abs(pct(l2.price,l1.price)).toFixed(4)),upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4))});
-   if(pct(h2.price,h1.price)<=-minDepth&&lowRise>=minDepth)add("symmetrical_triangle",recent,(h2.price+l2.price)/2,null,{upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
+  if(recent.length===4){
+   const highs=recent.filter(p=>p.kind==="high"),lows=recent.filter(p=>p.kind==="low");
+   if(highs.length===2&&lows.length===2){
+    const highSpread=Math.abs(pct(highs[1].price,highs[0].price)??Infinity),lowChange=pct(lows[1].price,lows[0].price);
+    if(highSpread<=tolerance&&lowChange>=minDepth)add("ascending_triangle",recent,Math.min(highs[0].price,highs[1].price),null,{upperBoundarySpreadPct:Number(highSpread.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4))});
+    if(Math.abs(lowChange)<=tolerance&&pct(highs[1].price,highs[0].price)<=-minDepth)add("descending_triangle",recent,Math.max(lows[0].price,lows[1].price),null,{lowerBoundarySpreadPct:Number(Math.abs(lowChange).toFixed(4)),upperBoundaryChangePct:Number(pct(highs[1].price,highs[0].price).toFixed(4))});
+    if(pct(highs[1].price,highs[0].price)<=-minDepth&&lowChange>=minDepth)add("symmetrical_triangle",recent,(highs[1].price+lows[1].price)/2,null,{upperBoundaryChangePct:Number(pct(highs[1].price,highs[0].price).toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4))});
+   }
   }
   const formation=alternating.slice(-6);
   if(formation.length===6){
