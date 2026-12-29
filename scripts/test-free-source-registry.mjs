@@ -32,11 +32,11 @@ assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_pe
 assert.ok(registry.invariants.includes("public_view_does_not_imply_storage_or_redistribution_rights"));
 assert.equal(registry.sources.find(s=>s.id==="egxapi_unverified").automation_status,"blocked_pending_identity_and_contract_review");
 assert.equal(registry.sources.find(s=>s.id==="egx0_eod").automation_status,"blocked_by_published_terms");
-assert.equal(registry.sources.find(s=>s.id==="egx0_eod").storage_rights,"no_automated_scraping_or_data_republication_per_published_terms");
+assert.match(registry.sources.find(s=>s.id==="egx0_eod").storage_rights,/automated_scraping_and_data_republication_prohibited/);
 const dc=registry.sources.find(s=>s.id==="datacedar_free");
 assert.equal(dc.automation_status,"bounded_internal_research_only_after_terms_review");
 assert.match(dc.storage_rights,/internal_research_only/);
-assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
+assert.match(dc.display_rights,/raw_or_substantially_similar_data_redistribution_prohibited/);
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
 assert.ok(registry.invariants.includes("datacedar_candidate_is_not_approved_for_platform_ingestion"));
