@@ -30,6 +30,10 @@ assert.ok(downside.events.some(e=>e.type==="downside_retest_rejection_candidate"
 const failedDownBars=supportBars.slice(0,7).concat([{...supportBars[7],open:9.2,high:9.3,low:9.05,close:9.2}]);
 const failedDown=breakouts.analyze(failedDownBars,options);
 assert.ok(failedDown.events.some(e=>e.type==="failed_downside_breakdown_candidate"&&e.eventDate===failedDownBars[7].date));
+const roleChangeRows=rows.slice(0,6).concat([[10.005,10.006,9.8],[10.5,10.7,9.5],[10.2,10.4,9.95]]);
+const roleChangeBars=roleChangeRows.map(([close,high,low],i)=>({date:new Date(Date.UTC(2026,2,1+i)).toISOString().slice(0,10),open:close,high,low,close,volume:1000}));
+const roleChange=breakouts.analyze(roleChangeBars,options);
+assert.ok(roleChange.events.some(e=>e.type==="upside_breakout_candidate"&&e.eventDate===roleChangeBars[7].date),"A zone role flip must not suppress a buffered resistance crossing");
 const prefix=breakouts.analyze(bars.slice(0,7),options);
 const extended=breakouts.analyze(bars,options);
 assert.deepEqual(JSON.parse(JSON.stringify(prefix.events)),JSON.parse(JSON.stringify(extended.events.filter(e=>e.eventDate<=bars[6].date))));
