@@ -105,7 +105,7 @@ regimeBars[70].volume=3000;
 regimeBars[80].volume=500;
 const regimeCalc=engine.calculate(regimeBars);
 const regimeEvents=[70,75,80].map((index)=>({type:"regime_probe",source:"stratification_test",eventDate:regimeBars[index].date,confirmedDate:regimeBars[index].date}));
-const regimeResult=study.analyze(regimeBars,regimeCalc,{horizons:[1],additionalEvents:regimeEvents,atrRegimeLookback:40,atrRegimeMinimumHistory:20,relativeVolumeSubdued:.75,relativeVolumeElevated:1.5,patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const regimeResult=study.analyze(regimeBars,regimeCalc,{ticker:"EGXTEST",horizons:[1],additionalEvents:regimeEvents,atrRegimeLookback:40,atrRegimeMinimumHistory:20,relativeVolumeSubdued:.75,relativeVolumeElevated:1.5,patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
 const regimeRows=regimeResult.events.filter(e=>e.eventSource==="stratification_test");
 assert.equal(regimeRows.length,3);
 assert.ok(regimeRows.every(e=>Number.isFinite(e.eventDetails.atrPct)),"ATR% must be captured at each event");
@@ -118,7 +118,8 @@ const regimeValidationSamples=regimeResult.validationSamples.filter(s=>s.eventSo
 assert.equal(regimeValidationSamples.length,3,"measured event outcomes must expose label intervals for the existing purged split utility");
 assert.ok(regimeValidationSamples.every(s=>s.signalDate<=s.labelEndDate));
 assert.equal(new Set(regimeValidationSamples.map(s=>s.sampleId)).size,3);
-assert.ok(regimeValidationSamples.every(s=>s.ticker===null));
+assert.ok(regimeValidationSamples.every(s=>s.ticker==="EGXTEST"));
+assert.ok(regimeValidationSamples.every(s=>s.sampleId.includes("EGXTEST")),"sample IDs must remain unique when event rows from different tickers are pooled");
 const eventSplitPlan=buildPurgedCombinatorialSplits(regimeValidationSamples,{nGroups:3,nTestGroups:1,embargoDays:0});
 assert.equal(eventSplitPlan.status,"purged_combinatorial_split_plan_research_only");
 assert.equal(eventSplitPlan.dataset.sampleCount,3);
@@ -131,6 +132,7 @@ const fullFirst=regimeRows[0].eventDetails,prefixFirst=prefixResult.events.find(
 assert.equal(fullFirst.atrPercentile,prefixFirst.atrPercentile,"ATR regime classification must not use future bars");
 assert.equal(fullFirst.atrRegime,prefixFirst.atrRegime);
 assert.throws(()=>study.analyze(regimeBars,regimeCalc,{relativeVolumeSubdued:1.5,relativeVolumeElevated:1}),/relative-volume thresholds/);
+assert.throws(()=>study.analyze(regimeBars,regimeCalc,{ticker:""}),/ticker/);
 assert.throws(()=>study.analyze(regimeBars,regimeCalc,{atrRegimeLookback:10,atrRegimeMinimumHistory:20}),/ATR regime history/);
 
 assert.ok(shortExpected.outcomes.every(o=>o.status==="insufficient_forward_bars"));
