@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -8,7 +8,7 @@ function inside(root, candidate) {
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 }
 
-export function verifyCaptureHash(expected, bytes) {
+export async function resolveSafeEvidencePath(root, relativePath) {\n  if (typeof relativePath !== "string" || path.isAbsolute(relativePath)) throw new Error("invalid_relative_path");\n  const realRoot = await realpath(root);\n  const resolved = await realpath(path.resolve(realRoot, relativePath));\n  if (!inside(realRoot, resolved)) throw new Error("path_traversal");\n  return resolved;\n}\n\nexport function verifyCaptureHash(expected, bytes) {
   return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();
 }
 
@@ -71,7 +71,7 @@ async function main() {
     try {
       const bytes = await readFile(file);
       if (!verifyCaptureHash(capture.sha256, bytes)) result.errors.push(`captures[${i}]:sha256_mismatch`);
-    } catch { result.errors.push(`captures[${i}]:evidence_file_unavailable`); }
+    } catch (error) { result.errors.push(`captures[${i}]:${error.message === "path_traversal" ? "path_traversal" : "evidence_file_unavailable"}`); }
   }
   result.rejected = manifest.captures.length - result.admitted + result.errors.filter(e => e.endsWith(":sha256_mismatch") || e.endsWith(":evidence_file_unavailable")).length;
   if (result.errors.length) result.status = "blocked";
