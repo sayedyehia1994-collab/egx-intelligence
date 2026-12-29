@@ -27,7 +27,13 @@ for (let index = 0; index < trials.length; index += 1) {
     validation: { startDate: "2025-01-01", endDate: "2025-06-30" },
     holdout: { startDate: "2027-01-01", endDate: "2027-06-30", status: "not_accessed" },
     longOnly: true, leverage: false, automaticExecution: false,
-    primaryMetric: "mean_net_return", costBpsPerSide: 10
+    primaryMetric: "mean_net_return", costBpsPerSide: 10,
+    statisticalTest: {
+      method: "paired_block_bootstrap_mean",
+      definition: "Two-sided preregistered test of mean net return against zero using a dependence-aware block bootstrap.",
+      alpha: 0.05,
+      dependenceAssumption: "arbitrary_or_unknown"
+    }
   };
   const payload = {
     trialId: trials[index], familyId, hypothesis: "A falsifiable registered test hypothesis.",
@@ -53,6 +59,7 @@ const evidence = {
   familyId, primaryMetric: "mean_net_return",
   testMethod: "paired_block_bootstrap_mean",
   testDefinition: "Two-sided preregistered test of mean net return against zero using a dependence-aware block bootstrap.",
+  statisticalTestHash: sha256(ledger.events.find(event => event.eventType === "trial_registered").payload.protocol.statisticalTest),
   tests: [
     { trialId: "TRIAL_A", status: "complete", pValue: 0.01 },
     { trialId: "TRIAL_B", status: "complete", pValue: 0.04 },
@@ -72,6 +79,9 @@ assert.equal(report.trials.find(row => row.trialId === "TRIAL_A").adjustedPValue
 assert.equal(report.trials.find(row => row.trialId === "TRIAL_A").decisions.bh, null);
 assert.equal(report.inference.pValuesGeneratedHere, false);
 assert.throws(() => adjustPreregisteredFamilyPValues(ledger, { ...evidence, registryHeadHash: "0".repeat(64) }), /stale or mismatched/);
+assert.throws(() => adjustPreregisteredFamilyPValues(ledger, { ...evidence, testMethod: "post_hoc_test" }), /differs from the preregistered test/);
+assert.throws(() => adjustPreregisteredFamilyPValues(ledger, evidence, { alpha: 0.1 }), /differs from the preregistered test/);
+assert.throws(() => adjustPreregisteredFamilyPValues(ledger, evidence, { dependenceAssumption: "independent_or_prds" }), /differs from the preregistered test/);
 assert.throws(() => adjustPreregisteredFamilyPValues(ledger, { ...evidence, tests: evidence.tests.slice(0, 2) }), /exactly every registered trial/);
 assert.throws(() => adjustPreregisteredFamilyPValues(ledger, { ...evidence, tests: [...evidence.tests, evidence.tests[0]] }), /duplicate p-value row/);
 assert.throws(() => adjustPreregisteredFamilyPValues(ledger, { ...evidence, tests: evidence.tests.map(row => row.trialId === "TRIAL_C" ? { ...row, pValue: 0.001 } : row) }), /failed trial/);
