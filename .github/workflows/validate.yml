@@ -270,6 +270,42 @@ jobs:
         run: node --check scripts/factor-interaction-lab.mjs
       - name: Test factor interaction lab
         run: node scripts/test-factor-interaction-lab.mjs
+      - name: Check prospective experiment trial registry
+        run: node --check scripts/experiment-trial-registry.mjs
+      - name: Test prospective experiment trial registry
+        run: node scripts/test-experiment-trial-registry.mjs
+      - name: Audit prospective experiment trial registry
+        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --out /tmp/egx-experiment-trial-registry-audit.json
+      - name: Upload prospective experiment trial registry audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-experiment-trial-registry-audit
+          path: /tmp/egx-experiment-trial-registry-audit.json
+          if-no-files-found: error
+      - name: Check trial return matrix readiness audit
+        run: node --check scripts/trial-return-matrix-audit.mjs
+      - name: Test trial return matrix readiness audit
+        run: node scripts/test-trial-return-matrix-audit.mjs
+      - name: Audit prospective trial-return matrix readiness
+        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
+      - name: Upload prospective trial-return matrix audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-return-matrix-audit
+          path: /tmp/egx-trial-return-matrix-audit.json
+          if-no-files-found: error
+      - name: Check purged combinatorial validation splitter
+        run: node --check scripts/purged-combinatorial-validation.mjs
+      - name: Test purged combinatorial validation splitter
+        run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Build prospective trial-family CPCV plan
+        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Upload prospective trial-family CPCV plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-family-cpcv
+          path: /tmp/egx-trial-family-cpcv.json
+          if-no-files-found: error
       - name: Run full-universe factor interaction diagnostics
         run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
       - name: Upload factor interaction research report
@@ -477,6 +513,10 @@ jobs:
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --factorInteraction /tmp/egx-factor-interactions.json
+          --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
+          --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
+          --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json
