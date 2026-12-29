@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsForHardListingStatus } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i+Math.floor(i/100)*10)).toISOString().slice(0,10);
@@ -101,7 +101,7 @@ assert.equal(inactiveMarketFiltered.variants.baseline.length,0,"inactive-market 
 assert.equal(inactiveMarketFiltered.audit.quarantined[0].eventIds[0],"DGTZ-inactive-regime");
 const statusIndex={dates:["2021-06-10","2022-04-18","2026-12-24"]};
 const statusDoc={i:[0,1,2],o:[10,11,12],h:[11,12,13],l:[9,10,11],c:[10,11,12],v:[100,200,300]};
-const statusFiltered=filterDocumentsAfterDelisting(statusIndex,{NCGC:statusDoc,SMPP:statusDoc},[
+const statusFiltered=filterDocumentsForHardListingStatus(statusIndex,{NCGC:statusDoc,SMPP:statusDoc},[
  {id:"NCGC-delist",ticker:"NCGC",from:"2021-06-11",classification:"reported_final_delisting"},
  {id:"SMPP-delist",ticker:"SMPP",from:"2021-12-09",classification:"reported_final_delisting"}
 ]);
@@ -112,7 +112,7 @@ assert.equal(statusFiltered.excludedBarsByTicker.NCGC.lastRetainedDate,"2021-06-
 assert.equal(statusDoc.i.length,3,"source history must remain immutable");
 const inactiveDataIndex={dates:["2026-12-08","2026-12-10","2026-12-17","2026-12-28"]};
 const inactiveDataDoc={i:[0,1,2,3],o:[10,11,12,13],h:[11,12,13,14],l:[9,10,11,12],c:[10,11,12,13],v:[100,200,300,400]};
-const inactiveDataRetained=filterDocumentsAfterDelisting(inactiveDataIndex,{DGTZ:inactiveDataDoc},[inactiveMarketEvent]);
+const inactiveDataRetained=filterDocumentsForHardListingStatus(inactiveDataIndex,{DGTZ:inactiveDataDoc},[inactiveMarketEvent]);
 assert.deepEqual(inactiveDataRetained.documents.DGTZ.i,[0,3],"bounded inactive-market bars are excluded before feature generation while post-window bars remain eligible");
 assert.equal(inactiveDataRetained.excludedBars,2);
 assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.firstRemovedDate,"2026-12-10");
@@ -120,7 +120,7 @@ assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.lastRemovedDate,"202
 assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.latestRetainedDate,"2026-12-28");
 assert.deepEqual(inactiveDataDoc.i,[0,1,2,3],"raw source history remains immutable");
 const postDelistIndex={dates:["2020-09-09","2020-09-23","2020-10-06","2022-05-23","2026-12-24"]};
-const postDelistFiltered=filterDocumentsAfterDelisting(postDelistIndex,{
+const postDelistFiltered=filterDocumentsForHardListingStatus(postDelistIndex,{
  ALEX:{i:[0,1],o:[6,6],h:[6,6],l:[6,6],c:[6,6],v:[10,20]},
  EITP:{i:[2,3,4],o:[7,2,7],h:[7,2,7],l:[7,2,7],c:[7,2,7],v:[10,20,30]}
 },[
@@ -132,7 +132,7 @@ assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must
 assert.equal(postDelistFiltered.excludedBars,3);
 const pachIndex={dates:["2023-11-16","2023-11-19","2025-07-07"]};
 const pachDoc={i:[0,1,2],o:[39.8,39.8,71],h:[40,40,200],l:[39,39,75],c:[39.8,39.8,198],v:[2118,100,554]};
-const pachFiltered=filterDocumentsAfterDelisting(pachIndex,{PACH:pachDoc},[
+const pachFiltered=filterDocumentsForHardListingStatus(pachIndex,{PACH:pachDoc},[
  {id:"PACH-delist",ticker:"PACH",from:"2023-11-19",classification:"reported_final_delisting"}
 ]);
 assert.deepEqual(pachFiltered.documents.PACH.i,[0],"PACH OTC/OPR bars must not be treated as EGX-listed sessions");
@@ -181,7 +181,7 @@ console.log("Portfolio simulation lab PASS: capital accounting, costs, position 
 
 const mkitIndex={dates:["2026-08-12","2026-08-13","2026-08-14"]};
 const mkitDoc={i:[0,1,2],o:[20,21,22],h:[21,22,23],l:[19,20,21],c:[20,21,22],v:[100,200,300]};
-const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
+const mkitFiltered=filterDocumentsForHardListingStatus(mkitIndex,{MKIT:mkitDoc},[
  {id:"MKIT-delist",ticker:"MKIT",from:"2026-08-13",classification:"reported_final_delisting"}
 ]);
 assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
