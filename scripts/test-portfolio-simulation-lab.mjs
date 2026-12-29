@@ -174,3 +174,18 @@ const mkitFiltered=filterDocumentsAfterDelisting(mkitIndex,{MKIT:mkitDoc},[
 assert.deepEqual(mkitFiltered.documents.MKIT.i,[0],"MKIT bars from the first post-delisting EGX session must be excluded");
 assert.equal(mkitFiltered.excludedBars,2);
 assert.equal(mkitDoc.i.length,3,"MKIT raw source history must remain immutable");
+
+const otcIndex={dates:["2020-12-02","2020-12-03","2021-02-07","2021-02-08","2023-11-16","2023-11-19","2026-12-27"]};
+const otcDoc={i:[0,1,2,3,4,5,6],o:[10,11,12,13,14,15,16],h:[11,12,13,14,15,16,17],l:[9,10,11,12,13,14,15],c:[10,11,12,13,14,15,16],v:[100,200,300,400,500,600,700]};
+const otcFiltered=filterDocumentsAfterDelisting(otcIndex,{PACH:otcDoc,SUCE:otcDoc,TORA:otcDoc,WATP:otcDoc},[
+ {id:"PACH-delist",ticker:"PACH",from:"2023-11-19",classification:"reported_final_delisting"},
+ {id:"SUCE-delist",ticker:"SUCE",from:"2021-02-08",classification:"reported_final_delisting"},
+ {id:"TORA-delist",ticker:"TORA",from:"2021-02-08",classification:"reported_final_delisting"},
+ {id:"WATP-delist",ticker:"WATP",from:"2020-12-03",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(otcFiltered.documents.PACH.i,[0,1,2,3,4], "PACH must retain its last EGX session and exclude first OTC/OPR session onward");
+assert.deepEqual(otcFiltered.documents.SUCE.i,[0,1], "SUCE post-delisting OTC bars must be excluded");
+assert.deepEqual(otcFiltered.documents.TORA.i,[0,1], "TORA post-delisting OTC bars must be excluded");
+assert.deepEqual(otcFiltered.documents.WATP.i,[0], "WATP post-delisting OTC bars must be excluded");
+assert.equal(otcFiltered.excludedBars,16);
+assert.equal(otcDoc.i.length,7,"shared raw OTC source fixture must remain immutable");
