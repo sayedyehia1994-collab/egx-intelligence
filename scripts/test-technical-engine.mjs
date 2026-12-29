@@ -76,4 +76,41 @@ for(let cutoff=5;cutoff<bars.length;cutoff+=5){
  const prefix=engine.calculate(bars.slice(0,cutoff),{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
  assert.deepEqual(JSON.parse(JSON.stringify(prefix.rows)),JSON.parse(JSON.stringify(full.rows.slice(0,cutoff))),"prefix invariance failed at "+cutoff);
 }
+
+const downtrend=bars.map((b,i)=>{const close=200-i;return {...b,open:close,high:close+1,low:close-1,close,volume:100};});
+const down=engine.calculate(downtrend,{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+assert.equal(down.rows[3].rsi,0,"persistent losses must produce RSI 0");
+assert.equal(down.rows[5].plusDI,0,"downtrend must not produce positive directional movement");
+assert.equal(down.rows[5].minusDI,50,"downtrend minusDI must use Wilder-smoothed true range");
+assert.equal(down.rows[5].adx,100,"persistent one-way downside movement must produce ADX 100");
+assert.ok(Math.abs(down.rows[3].cci+100)<1e-10,"linear downtrend CCI must be -100");
+
+const volumeSpike=bars.slice(0,5).map((b,i)=>({...b,volume:i===4?250:100}));
+assert.equal(engine.relativeVolume(volumeSpike,3)[3],1,"relative volume must use only the three preceding completed bars");
+assert.equal(engine.relativeVolume(volumeSpike,3)[4],2.5,"current volume spike must be divided by the prior-bar mean");
+const missingVolume=bars.slice(0,5).map((b,i)=>({...b,volume:i===2?null:100}));
+assert.equal(engine.relativeVolume(missingVolume,3)[3],null,"missing prior volume must not be silently treated as zero");
+
+const gapBars=[
+ {date:"2026-01-01",open:10,high:11,low:9,close:10,volume:100},
+ {date:"2026-01-02",open:12,high:13,low:12,close:12,volume:100}
+];
+assert.equal(engine.atr(gapBars,2)[1],2.5,"ATR must include the previous-close gap in true range");
+
+const prefixLength=12;
+const changedFuture=bars.map((b,i)=>i<prefixLength?{...b}:{...b,open:b.open*3,high:b.high*3,low:b.low*3,close:b.close*3,volume:b.volume*10});
+const changedResult=engine.calculate(changedFuture,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const noLookaheadBaseline=engine.calculate(bars,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+assert.deepEqual(
+ JSON.parse(JSON.stringify(changedResult.rows.slice(0,prefixLength))),
+ JSON.parse(JSON.stringify(noLookaheadBaseline.rows.slice(0,prefixLength))),
+ "future observations must not alter any previously computed indicator"
+);
+
+assert.throws(()=>engine.rsi([1,2,3],1),/RSI period/);
+assert.throws(()=>engine.atr(bars,0),/ATR period/);
+assert.throws(()=>engine.adx(bars,1),/ADX period/);
+assert.throws(()=>engine.cci(bars,1),/CCI period/);
+assert.throws(()=>engine.relativeVolume(bars,0),/relative-volume period/);
+
 console.log("Technical engine tests passed.");
