@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildDailyMarketUpdate, persistDailyMarketUpdate } from "./daily-market-update.mjs";
+import { buildDailyMarketUpdate, persistDailyMarketUpdate } from "./daily-market-update.mjs";\nimport { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const permissions = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const calendar = JSON.parse(await readFile(new URL("../data/reference/market-calendar-overrides.json", import.meta.url), "utf8"));
@@ -15,7 +15,7 @@ assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
-assert.ok(report.sources.every(item => item.failureReason));
+assert.ok(report.sources.every(item => item.failureReason));\nconst updateRunSchema = (await loadContracts()).get("update-run");\nassert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
 
 const dir = await mkdtemp(join(tmpdir(), "egx-ledger-"));
 try {
