@@ -4,7 +4,13 @@
   "policyVersion": "2026-12-29",
   "derivedFrom": "data/reference/free-market-data-sources.json",
   "purpose": "One independent permission key per source and per use. A source that is denied or prohibited never blocks another source, and no use is allowed without an explicit, evidenced approval recorded here.",
-  "uses": ["collect", "store", "process", "display", "redistribute"],
+  "uses": [
+    "collect",
+    "store",
+    "process",
+    "display",
+    "redistribute"
+  ],
   "useDefinitions": {
     "collect": "Automated retrieval of data or documents from the source by this project.",
     "store": "Keeping retrieved bytes or normalized records beyond the moment of retrieval.",
@@ -41,7 +47,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Public pages and published documents are readable by hand. No automated retrieval, storage, processing, display or redistribution permission is on file; the registry records automation_status, storage_rights and display_rights as not_verified.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "fra_official",
@@ -51,7 +63,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Regulatory documents are readable by hand. No automated retrieval or republication permission is on file; every rights field is not_verified.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "mcdr_official",
@@ -61,7 +79,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Corporate-action documents are readable by hand. No automated retrieval or republication permission is on file; every rights field is not_verified.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "issuer_ir",
@@ -71,7 +95,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Issuer filings are readable by hand. No automated retrieval, storage or redisplay permission is on file; every rights field is not_verified.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "egx0_eod",
@@ -81,7 +111,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "The source's published terms prohibit automated scraping and republication of its data; the registry records automation_status blocked_by_published_terms.",
-      "uses": {"collect": "prohibited", "store": "prohibited", "process": "prohibited", "display": "denied", "redistribute": "prohibited"}
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
+      }
     },
     {
       "id": "datacedar_free",
@@ -90,8 +126,14 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "Free tier is bounded internal research only after terms review, and its terms prohibit bulk archive replication and raw-data redistribution. Automated collection is therefore closed, and display of raw data is prohibited.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "prohibited", "redistribute": "prohibited"}
+      "reason": "Published terms permit reasonable bounded query results and derived analytics for internal research, but prohibit bulk archive replication and raw or substantially similar redistribution. The project keeps collect/store/process denied pending explicit project-scope approval and a coverage evaluation because the current EGX coverage page reports only 3 of 261 listings with enough recent daily prices for a full page; display and redistribution remain prohibited.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      }
     },
     {
       "id": "yahoo_yfinance",
@@ -101,7 +143,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Experimental only; personal-use terms must be reviewed before any use. The registry records automation_status experimental_only.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "arab_finance",
@@ -111,7 +159,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Discovery only, never primary evidence. No rights field is verified, so no automated use is open.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "egxapi_unverified",
@@ -121,7 +175,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Identity and contract are unreviewed; the registry records automation_status blocked_pending_identity_and_contract_review.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     },
     {
       "id": "egx_mcp_unofficial",
@@ -131,7 +191,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Unofficial and bounded research only; the provider's terms prohibit bulk copy and the exchange has not authorized redistribution.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "prohibited", "redistribute": "prohibited"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      }
     },
     {
       "id": "egid_authorized_distributor",
@@ -141,7 +207,13 @@
       "approval": null,
       "lastReviewed": null,
       "reason": "Blocked pending API credentials and written rights approval. Paid EGID products are excluded by project policy, so no use is open.",
-      "uses": {"collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied"}
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
