@@ -29,6 +29,7 @@ assert.equal(measuredBreakout.confirmedDate,bars[10].date);
 assert.equal(measuredBreakout.outcomes.find(o=>o.horizon===1).targetDate,bars[11].date);
 assert.ok(combined.summary.some(s=>s.eventSource==="technical_breakout"&&s.eventType==="upside_breakout_candidate"));
 assert.throws(()=>study.analyze(bars,calc,{additionalEvents:[{type:"bad",eventDate:"2027-01-01",confirmedDate:"2027-01-01"}]}),/in-sample/);
+assert.throws(()=>study.analyze(bars,calc,{additionalEvents:[{type:"bad",eventDate:"2027-01-01",confirmedDate:bars[10].date}]}),/within the supplied bars/);
 assert.throws(()=>study.analyze(bars,calc,{additionalEvents:{type:"bad"}}),/array/);
 assert.throws(()=>study.analyze(bars,calc,{horizons:[1,1]}),/unique/);
 assert.throws(()=>study.analyze(bars,calc,{horizons:[0]}),/positive/);
