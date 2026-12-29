@@ -15,7 +15,7 @@ assert.ok(report > checkout, "withheld status must be reported after gated resea
 assert.match(lines.slice(gate, checkout).join("\n"), /id: source_rights/);
 assert.match(lines.slice(gate, checkout).join("\n"), /approved=true/);
 assert.match(lines.slice(gate, checkout).join("\n"), /TRADINGVIEW_RESEARCH_RIGHTS_APPROVED/);
-assert.match(lines.slice(gate, checkout).join("\n"), /tradingview\\.json/);
+assert.match(lines.slice(gate, checkout).join("\n"), /tradingview\.json/);
 assert.match(lines.slice(gate, checkout).join("\n"), /--source tradingview/);
 assert.match(lines.slice(gate, checkout).join("\n"), /approved=false/);
 
