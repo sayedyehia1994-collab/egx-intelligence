@@ -92,7 +92,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    comparison:"top two bins on both factors versus bottom two bins on both factors",
    minimumValidationCellSample:minCellN,
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; fresh-only cutoffs are refit on the filtered development sample; 2024-2026 remains diagnostic and never selects pairs"},
-   selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
+   selection:"eligible pairs ranked using validation only; previously viewed diagnostic period never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   partitionIntegrity:{trainingCrossBoundaryExcluded:rawTrain.length-train.length,validationCrossBoundaryExcluded:rawValidation.length-validation.length,diagnosticCrossBoundaryExcluded:rawPreviouslyViewedDiagnostic.length-previouslyViewedDiagnostic.length,rule:"both signal date and exit date must fall within the same declared partition"},
    baseline:{training:stats(train),validation:stats(validation),previouslyViewedDiagnostic:stats(previouslyViewedDiagnostic)},
