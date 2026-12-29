@@ -309,6 +309,14 @@ function technicalResearchPage(){
  const modules=(r.modules||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.scope)+'</td><td><span class="tag teal">منفذ بحثيًا</span></td></tr>');
  const cov=r.metricTickerCoverage||{};
  const coverageRows=Object.entries(cov).map(([name,count])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(count,0)+'</td><td>'+pct(count/Math.max(1,r.engineAudit.expected)*100)+'</td></tr>');
+ const parityRows=[
+  ["صفوف المؤشر المرجعي",r.technicalParity.screenerRows],
+  ["سجلات بتاريخ مطابق",r.technicalParity.sameAsOf],
+  ["سجلات قديمة",r.technicalParity.staleHistories],
+  ["ملفات تاريخية مفقودة",r.technicalParity.missingFiles],
+  ["أسعار قابلة للمقارنة ومتطابقة",r.technicalParity.priceMatched],
+  ["أسعار قابلة للمقارنة ومختلفة",r.technicalParity.priceMismatched]
+ ].map(([label,value])=>'<tr><td>'+esc(label)+'</td><td>'+fmt(value,0)+'</td></tr>');
  const limitations=(r.limitations||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
  return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","محركات وصفية موحدة للمؤشرات والاتجاه والزخم والتذبذب والشموع والنماذج السعرية والاختراقات ودراسة الأحداث. لا تتحول المخرجات إلى توصيات تداول.", "آخر تدقيق تاريخي: "+esc(r.engineAudit.asof))+
  '<div class="note-box warn" style="margin-bottom:14px"><b>حالة الاعتماد: بحثي فقط — غير معتمد إنتاجيًا.</b><br>'+esc(r.sourceNotice)+'</div>'+
@@ -325,6 +333,7 @@ function technicalResearchPage(){
  '</div>'+
  section("مكونات المحرك الموحد",table(["المكوّن","النطاق","حالة التنفيذ"],modules),"تُعرض المخرجات باعتبارها أوصافًا بحثية لا إشارات تنفيذية.")+
  section("تغطية المؤشرات حسب الأسهم",table(["المؤشر","أسهم لها قيمة","نسبة التغطية"],coverageRows),"تغطية ناتجة عن الأرشيف القديم حتى "+esc(r.engineAudit.asof))+
+ section("مطابقة الحسابات مع المرجع",table(["مقياس المطابقة","العدد"],parityRows),"لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ.")+
  '<div class="grid two-col">'+
  section("بوابات لا تزال مغلقة",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>حقوق تخزين وعرض البيانات</span><b class="negative">غير مثبتة</b></div>'+
@@ -335,8 +344,8 @@ function technicalResearchPage(){
  '</div></div>')+
  section("التحقق الإحصائي",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>اختبارات holdout الأساسية</span><b>'+fmt(r.factorValidation.primaryTests,0)+'</b></div>'+
- '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>0</b></div>'+
- '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>0 من '+fmt(r.corporateActions.events,0)+'</b></div>'+
+ '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>'+fmt(r.factorValidation.fdrPass,0)+'</b></div>'+
+ '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>'+fmt(r.corporateActions.adjustmentReady,0)+' من '+fmt(r.corporateActions.events,0)+'</b></div>'+
  '<div class="metric-row"><span>تغطية تأكيدية مستقلة مستقبلية</span><b class="negative">غير متاحة</b></div>'+
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+

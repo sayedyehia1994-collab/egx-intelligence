@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import {readFile} from "node:fs/promises";
 const root=new URL("../",import.meta.url);
 const [index,app,status,pagesWorkflow]=await Promise.all([
@@ -16,12 +17,44 @@ assert.ok(app.includes('technicalResearch: "./data/reference/technical-research-
 assert.ok(app.includes("function technicalResearchPage()"));
 assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));
 assert.ok(app.includes("technicalResearch:technicalResearchPage"));
+assert.ok(app.includes("مطابقة الحسابات مع المرجع"));
+const pageStart=app.indexOf("function technicalResearchPage(){");
+const pageEnd=app.indexOf("function methodology(){",pageStart);
+assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must be present");
+const pageSource=app.slice(pageStart,pageEnd);
+const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
+ state:{data:{technicalResearch:status}},
+ pageHead:()=>"",
+ esc:value=>String(value??""),
+ fmt:value=>String(value??""),
+ pct:value=>String(value)+"%",
+ stat:(...values)=>"<stat>"+values.join("|")+"</stat>",
+ table:(headers,rows)=>"<table><thead>"+headers.join("|")+"</thead><tbody>"+rows.join("")+"</tbody></table>",
+ section:(title,body,subtitle="")=>"<section><h2>"+title+"</h2><p>"+subtitle+"</p>"+body+"</section>"
+});
+assert.ok(rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"));
+assert.ok(rendered.includes("<td>سجلات بتاريخ مطابق</td><td>0</td>"));
+assert.ok(rendered.includes("<td>سجلات قديمة</td><td>262</td>"));
+assert.ok(rendered.includes("<td>ملفات تاريخية مفقودة</td><td>36</td>"));
+assert.ok(rendered.includes("لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ."));
+assert.ok(app.includes("r.technicalParity.sameAsOf"));
+assert.ok(app.includes("fmt(r.factorValidation.fdrPass,0)"));
+assert.ok(app.includes("fmt(r.corporateActions.adjustmentReady,0)"));
 assert.equal(status.schemaVersion,1);
 assert.equal(status.engineAudit.expected,264);
 assert.equal(status.engineAudit.loaded,264);
 assert.equal(status.engineAudit.totalBars,395775);
 assert.equal(status.engineAudit.pass+status.engineAudit.review+status.engineAudit.blocked,status.engineAudit.loaded);
 assert.equal(status.factorValidation.primaryTests,66);
+assert.equal(status.factorValidation.usableTickers,246);
+assert.equal(status.factorValidation.observations,346033);
+assert.equal(status.technicalParity.screenerRows,299);
+assert.equal(status.technicalParity.sameAsOf,0);
+assert.equal(status.technicalParity.staleHistories,262);
+assert.equal(status.technicalParity.missingFiles,36);
+assert.equal(status.technicalParity.priceMatched,0);
+assert.equal(status.technicalParity.priceMismatched,0);
+assert.equal(status.auditProvenance.workflowRunId,52542677226);
 assert.equal(status.factorValidation.fdrPass,0);
 assert.equal(status.corporateActions.adjustmentReady,0);
 assert.equal(status.corporateActions.automaticAdjustmentEnabled,false);

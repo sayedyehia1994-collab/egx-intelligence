@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T08:22:15.338Z",
+  "generatedAt": "2026-12-29T14:36:51.176Z",
   "engineAudit": {
     "sourceRepository": "sayedyehia1994-collab/egx-screener-site",
     "asof": "2026-12-27",
@@ -11,7 +11,13 @@
     "review": 110,
     "blocked": 1,
     "invalidBars": 1,
-    "missingFiles": 0
+    "missingFiles": 0,
+    "sourceIntegrity": {
+      "openFieldUsed": false,
+      "rightsVerified": false,
+      "corporateActionBasisVerified": false,
+      "tickerIdentityVerified": false
+    }
   },
   "metricTickerCoverage": {
     "sma20": 254,
@@ -35,7 +41,11 @@
   "factorValidation": {
     "primaryTests": 66,
     "fdrPass": 0,
-    "independentConfirmatoryHoldout": false
+    "independentConfirmatoryHoldout": false,
+    "usableTickers": 246,
+    "observations": 346033,
+    "temporalPermutationStatus": "retrospective_diagnostic_only_not_independent_validation",
+    "holdoutFdrFamily": "66 feature-horizon tests; Benjamini-Hochberg alpha 0.05; 0 passed"
   },
   "corporateActions": {
     "events": 7,
@@ -82,5 +92,22 @@
     "العينة التاريخية ليست point-in-time كاملة، وتحتوي مخاطر تحيز البقاء؛ كما أن التكاليف والانزلاق والأثر السعري والتنفيذ غير محسوبة.",
     "المؤشرات والنماذج أوصاف بحثية فقط، ولا تنتج BUY أو SELL أو بيعًا على المكشوف أو رافعة أو أوامر تداول."
   ],
-  "status": "research_only_not_production_approved"
+  "status": "research_only_not_production_approved",
+  "auditProvenance": {
+    "workflowRunId": 52542677226,
+    "commit": "d56ee6d5bbabf8657d9d0e99c10823fba93fb6e5",
+    "asof": "2026-12-27"
+  },
+  "technicalParity": {
+    "status": "research_only_reference_comparison_not_formula_certification",
+    "screenerRows": 299,
+    "missingFiles": 36,
+    "blockedHistories": 1,
+    "staleHistories": 262,
+    "sameAsOf": 0,
+    "missingSourcePrices": 0,
+    "priceMatched": 0,
+    "priceMismatched": 0,
+    "engineCalculationBlocked": 0
+  }
 }
