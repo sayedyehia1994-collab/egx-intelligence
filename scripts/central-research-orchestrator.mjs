@@ -18,6 +18,7 @@ export const REQUIRED_ARTIFACTS = [
   ["trialReturnMatrixAudit", "trial-return-matrix-audit", "/tmp/egx-trial-return-matrix-audit.json"],
   ["trialFamilyCpcv", "trial-family-cpcv", "/tmp/egx-trial-family-cpcv.json"],
   ["pboEstimate", "pbo-estimate", "/tmp/egx-pbo-estimate.json"],
+  ["dsrEstimate", "dsr-estimate", "/tmp/egx-dsr-estimate.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
   ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
@@ -67,6 +68,14 @@ function summarizeArtifact(id, label, path, report) {
     if (report.estimand !== undefined) summary.estimand = report.estimand;
     if (report.trialFamily !== undefined) summary.trialFamily = report.trialFamily;
     if (report.diagnostics !== undefined) summary.diagnostics = report.diagnostics;
+    if (report.biasAssessment !== undefined) summary.biasAssessment = report.biasAssessment;
+  }
+  if (id === "dsrEstimate") {
+    if (report.estimand !== undefined) summary.estimand = report.estimand;
+    if (report.family !== undefined) summary.family = report.family;
+    if (report.selection !== undefined) summary.selection = report.selection;
+    if (report.multiplicity !== undefined) summary.multiplicity = report.multiplicity;
+    if (report.protocol !== undefined) summary.protocol = report.protocol;
     if (report.biasAssessment !== undefined) summary.biasAssessment = report.biasAssessment;
   }
   if (report.decision !== undefined) summary.decision = report.decision;
@@ -217,6 +226,12 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
     qualityWarnings.push("PBO is not estimable from the current prospective registry and periodic return matrix; no selection-bias probability is fabricated.");
   } else {
     qualityWarnings.push("PBO is a conditional purged symmetric-CV selection-bias diagnostic, not forward-only deployment performance or proof of profitability.");
+  }
+  const dsr = reports.dsrEstimate;
+  if (!dsr || !Number.isFinite(dsr.estimand?.dsr)) {
+    qualityWarnings.push("DSR is not estimable from the current prospective registry and periodic return matrix; no Sharpe-deflation probability is fabricated.");
+  } else {
+    qualityWarnings.push("DSR is conditional on the registered Sharpe-selection protocol, average-correlation effective-trial estimate and non-normal return-moment assumptions; it is not proof of profitability.");
   }
   const corporateActions = reports.corporateActions;
   if (corporateActions && corporateActions.adjustmentReadyEvents === 0) {
