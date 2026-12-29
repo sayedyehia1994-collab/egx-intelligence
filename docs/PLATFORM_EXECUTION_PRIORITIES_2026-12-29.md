@@ -16,7 +16,7 @@ No new technical indicator, strategy score or chart control should be promoted a
 
 **Observed state**
 - The independent source-permission registry contains 11 sources and zero approved uses.
-- EGX, FRA, MCDR and issuer primary sources have public evidence surfaces, but automated collection, durable storage, processing and platform display rights remain unverified.
+- The EGX beta website currently exposes a public market summary, index values, a price ticker, most-active stocks and issuer disclosures for manual review. This is evidence that official information is publicly viewable, not permission to automate collection, store, process, display or redistribute it. EGX, FRA, MCDR and issuer primary-source rights for those uses remain unverified.
 - EGX0 published terms prohibit automated collection and data republication.
 - DataCedar's 23 December 2026 terms allow reasonable bounded internal research queries and derived analytics, but prohibit substantial archive replication and raw/substantially similar redistribution. Its current EGX coverage page lists 261 directory entries yet reports only 3 of 261 with enough recent daily prices for a full page; free Explorer is limited to 3 symbols/request, 1 request/second, one year of daily history and 7 days of minute history. The project keeps all DataCedar permission keys denied pending explicit scope approval; it is not a full-universe source or a platform raw-data feed.
 - EGID is an official distribution route, but its relevant products are commercial and excluded from the no-paid-subscriptions plan unless that requirement is explicitly changed.
