@@ -139,9 +139,10 @@
       ],
       "free_access": "free_api_key_required; published_free_window_one_year_daily_and_seven_days_minute_where_available",
       "coverage": [
-        "daily_bars_provider_claims_one_year_free_window_where_available",
-        "minute_bars_provider_claims_seven_days_free_window_where_available",
-        "provider_claims_261_symbol_directory_not_measured_full_bar_coverage",
+        "provider_directory_lists_261_EGX_listings_as_of_2026-12-29",
+        "only_3_of_261_listings_have_enough_recent_daily_prices_for_a_full_data_page_as_of_2026-12-29",
+        "directory_size_is_not_bar_coverage_or_continuous_history",
+        "free_Explorer_window_one_year_daily_and_seven_days_minute_where_available",
         "daily_and_intraday_feeds_are_separate_and_may_differ",
         "intraday_may_omit_auction_executions"
       ],
@@ -150,8 +151,17 @@
       "storage_rights": "reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication",
       "display_rights": "raw_data_redistribution_prohibited",
       "priority": 2,
-      "admission": "bounded_research_only; max_9_symbols_and_90_days_per_run; terms_review_required; not_approved_for_platform_ingestion_or_customer_display",
-      "url": "https://datacedar.com/markets/egx"
+      "admission": "terms_reviewed_2026-12-29; bounded_internal_research_queries_only; no_project_api_key; only_3_of_261_listings_show_sufficient_recent_daily_coverage; no_bulk_archive_replication_or_customer_display",
+      "url": "https://datacedar.com/markets/egx",
+      "terms_review": {
+        "reviewed_at": "2026-12-29",
+        "terms_url": "https://datacedar.com/terms",
+        "permitted_scope": "internal research, analysis, model development, backtesting and trading; reasonable query results and derived analytics may be retained",
+        "prohibited_scope": "systematic acquisition or mirroring of a substantial archive; raw or substantially similar data redistribution; bypassing access controls",
+        "project_credentials": "not_supplied",
+        "live_requests": "not_performed",
+        "implementation_decision": "not_suitable_for_full_universe_EGX_technical_engine_or_platform_ingestion; candidate_only_for_bounded_internal_research"
+      }
     },
     {
       "id": "yahoo_yfinance",
@@ -299,6 +309,9 @@
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_candidate_is_not_approved_for_platform_ingestion",
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
-    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"
+    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
+    "datacedar_egx_directory_lists_261_but_only_3_have_sufficient_recent_daily_coverage_as_of_2026_12_29",
+    "datacedar_terms_allow_bounded_internal_research_but_prohibit_substantial_archive_replication_and_raw_data_redistribution",
+    "datacedar_project_has_no_api_key_and_no_live_requests_have_been_performed"
   ]
 }

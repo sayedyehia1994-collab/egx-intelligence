@@ -47,4 +47,18 @@ assert.equal(egid.public_api_documentation.integration_status,"documentation_dis
 assert.deepEqual(egid.public_api_documentation.documented_endpoints.map(x=>x.path),["/api/Feed/GetEGXINDICESDETAILS","/api/Settings/GetToken"]);
 assert.equal(egid.public_api_documentation.credential_status,"no_project_credentials_supplied_or_requested");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
+
+assert.deepEqual(dc.coverage.slice(0,3),[
+ "provider_directory_lists_261_EGX_listings_as_of_2026-12-29",
+ "only_3_of_261_listings_have_enough_recent_daily_prices_for_a_full_data_page_as_of_2026-12-29",
+ "directory_size_is_not_bar_coverage_or_continuous_history"
+]);
+assert.equal(dc.terms_review.reviewed_at,"2026-12-29");
+assert.equal(dc.terms_review.project_credentials,"not_supplied");
+assert.equal(dc.terms_review.live_requests,"not_performed");
+assert.match(dc.admission,/not_suitable_for_full_universe_EGX_technical_engine/);
+assert.ok(registry.invariants.includes("datacedar_egx_directory_lists_261_but_only_3_have_sufficient_recent_daily_coverage_as_of_2026-12-29"));
+assert.ok(registry.invariants.includes("datacedar_terms_allow_bounded_internal_research_but_prohibit_substantial_archive_replication_and_raw_data_redistribution"));
+assert.ok(registry.invariants.includes("datacedar_project_has_no_api_key_and_no_live_requests_have_been_performed"));
+
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
