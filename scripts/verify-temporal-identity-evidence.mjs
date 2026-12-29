@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { validateTemporalIdentityLedger } from "./validate-temporal-instrument-identity.mjs";
 
 const validTimestamp = value => typeof value === "string" &&
@@ -36,7 +38,13 @@ export async function verifyTemporalIdentityEvidence({ ledger, captures, verifie
   return { schema_version: "1.0.0", verified, verification_method: "sha256_of_retained_original_bytes", verified_at: verifiedAt, record_count: records.length, verified_count: records.filter(record => record.verified).length, records };
 }
 
-if (process.argv[1]?.split(/[\\/]/).at(-1) === "verify-temporal-identity-evidence.mjs") {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
+  catch { return false; }
+}
+
+if (isMainModule()) {
   const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
