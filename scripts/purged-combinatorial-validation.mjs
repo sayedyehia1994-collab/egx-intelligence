@@ -217,7 +217,7 @@ async function main() {
     report=buildPurgedCombinatorialSplits(source.samples ?? source,{nGroups:Number(value("--groups",6)),nTestGroups:Number(value("--test-groups",2)),embargoDays:Number(value("--embargo-days",5)),maxSplits:Number(value("--max-splits",2000))});
   }
   await mkdir(dirname(output),{recursive:true});
-  await writeFile(output,JSON.stringify(report,null,2)+"\\n",{flag:"wx"});
+  await writeFile(output,JSON.stringify(report,null,2)+"\n",{flag:"wx"});
   console.log(JSON.stringify({output,status:report.status,trialFamily:report.trialFamily??null,configuration:report.configuration??null,splitCount:report.splits?.length??0,biasAssessment:report.biasAssessment},null,2));
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1]))main().catch(error=>{console.error(error);process.exitCode=1;});
