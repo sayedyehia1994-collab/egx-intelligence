@@ -130,6 +130,8 @@ assert.equal(trialRegistry.integrity.valid, true);
 assert.equal(trialRegistry.trialCounts.registered, 0);
 assert.equal(trialRegistry.biasAssessment.status, "not_estimable");
 assert.ok(complete.qualityWarnings.some(item => item.includes("PBO/DSR estimation")));
+const candidateSummary = complete.artifacts.find(x => x.id === "strategyCandidates");
+assert.deepEqual(candidateSummary.periodPolicy, { development: "2019-2023", previouslyViewedDiagnostic: "2024-2026", untouchedHoldoutAvailable: false });
 const matrixAudit = complete.artifacts.find(x => x.id === "trialReturnMatrixAudit");
 assert.equal(matrixAudit.status, "matrix_not_available_no_prospective_trials");
 assert.equal(matrixAudit.estimableForPbo, false);
