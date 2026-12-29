@@ -172,3 +172,19 @@ The detailed capability blueprint is maintained in `docs/PRODUCT_CAPABILITY_BLUE
 - Synthetic data may test code contracts only and must never be presented as EGX performance evidence.
 - Every feature needs an input/output contract, provenance, timestamp semantics, missing-data behavior, regression tests, and a visible limitation statement.
 - These tracks are additive and must not silently change existing engine contracts or mutate immutable raw snapshots.
+
+
+### Additional advanced intelligence tracks (2026-12-29)
+
+The blueprint now also includes:
+- Liquidity and tradability intelligence; market microstructure and auction regimes.
+- Total-return accounting with verified corporate actions.
+- Earnings quality, accounting red flags and valuation ranges.
+- Event studies with confounder/multiple-testing controls.
+- Evidence-backed cross-company/sector transmission maps.
+- Anomaly and data-integrity surveillance.
+- Scenario simulation and stress laboratory.
+- Immutable research decision ledger and model drift/health monitoring.
+- Personal research workspace and the supervisory EGX Intelligence Control Center.
+
+These are approved scope only, not implemented features. Follow the dependency order in the blueprint and do not duplicate existing engines. The control center must suppress downstream outputs when source quality, liquidity, corporate-action completeness, model health or risk gates fail.
