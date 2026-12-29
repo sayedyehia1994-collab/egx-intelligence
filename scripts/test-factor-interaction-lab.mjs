@@ -10,9 +10,12 @@ for(let i=0;i<2200;i++){
 const dates=bars.map(x=>x.date);
 const index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
-const report=runFactorInteractionStudy(index,{T:doc},{minCellN:1});
+const cutoffDate=bars[2100].date;
+const report=runFactorInteractionStudy(index,{T:doc},{minCellN:1,exclusions:{events:[{id:"T-delist",ticker:"T",from:cutoffDate,classification:"reported_final_delisting"}]}});
 assert.equal(report.status,"exploratory_factor_interaction_diagnostics_not_validated");
 assert.equal(report.pairs.length,5);
+assert.equal(report.dataset.audit.listingStatus.excludedBars,100);
+assert.equal(report.dataset.audit.listingStatus.excludedBarsByTicker.T.lastRetainedDate,bars[2099].date);
 assert.equal(report.protocol.developmentYears,"2019-2022");
 assert.equal(report.protocol.validationYear,2023);
 assert.equal(report.protocol.previouslyViewedDiagnosticYears,"2024-2026");

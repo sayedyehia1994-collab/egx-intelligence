@@ -1,0 +1,36 @@
+name: Classical chart-pattern validation
+on:
+  push:
+    branches: ["research/technical-chart-patterns-*", "research/technical-analysis-validation-*"]
+    paths:
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-chart-patterns.yml'
+  pull_request:
+    paths:
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-chart-patterns.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+jobs:
+  chart-patterns:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check chart-pattern engine syntax
+        run: node --check assets/technical-chart-patterns.js
+      - name: Test confirmed geometry and neckline logic
+        run: node scripts/test-technical-chart-patterns.mjs

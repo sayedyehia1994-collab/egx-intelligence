@@ -50,8 +50,8 @@ function summarize(rows,rule,cuts){
    atOrBelowSma200:metrics(freshSma200.filter(x=>x.features.distanceSma200<=0))},
   byYear:Object.fromEntries(Object.entries(yearly).sort(([a],[b])=>a.localeCompare(b)).map(([y,x])=>[y,metrics(x)]))};
 }
-export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minValidationN=100,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const inPartition=(row,fromYear,toYear)=>{const exitYear=Number((row.exitDate||"").slice(0,4));return row.year>=fromYear&&row.year<=toYear&&Number.isInteger(exitYear)&&exitYear>=fromYear&&exitYear<=toYear;};
  const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawDiagnostic=rows.filter(x=>x.year>=2024&&x.year<=2026);
  const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),diagnostic=rawDiagnostic.filter(x=>inPartition(x,2024,2026));
@@ -95,7 +95,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
    developmentYears:"2019-2022",validationYear:2023,
    previouslyViewedDiagnosticYears:"2024-2026",
-   preRegisteredRules:RULES,threshold:"all rule factors must be at or above their 60th percentile, with cutoffs learned only from development data",
+   preRegisteredRules:RULES,listingStatusPolicy:"hard final-delisting and inactive-market regime windows are excluded before feature generation",threshold:"all rule factors must be at or above their 60th percentile, with cutoffs learned only from development data",
    additionalRiskViews:["median return","10th percentile","worst observed trade","positive-return rate","3% target hit rate","above/below SMA200 regime","calendar year"],
    nonOverlap:"one observation per six ticker signal bars; deterministic ticker-local spacing",
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; cutoffs are refit on filtered development rows; the unfiltered primary sample remains unchanged"},
@@ -109,7 +109,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
    "Exploratory research only; the 2024-2026 period was inspected in prior work and is not an untouched holdout.",
    "Rules are pre-registered for this run but motivated by prior exploratory analysis; selection bias remains.",
    "Non-overlapping observations reduce serial overlap but do not make different tickers or observations fully independent.",
-   "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
+   "Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.",
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "Worst observed trade is not portfolio drawdown; no capital-constrained portfolio simulation is included.",
    "Thresholds can create unequal sample sizes and tied values; inspect counts and regime/year breakdowns.",
@@ -122,12 +122,13 @@ async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-multifactor-robustness.json"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
+ const exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){
   const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
   for(const [t,d] of batch)docs[t]=d;
  }
- const report=runMultiFactorRobustness(index,docs);
+ const report=runMultiFactorRobustness(index,docs,{exclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,baseline:report.baseline,ranking:report.validationRanking},null,2));
 }

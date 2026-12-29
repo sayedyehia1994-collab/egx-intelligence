@@ -1,0 +1,91 @@
+name: Technical context validation
+
+on:
+  push:
+    branches: ["research/**"]
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
+      - 'assets/technical-context.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-patterns.js'
+      - 'assets/technical-breakouts.js'
+      - 'assets/technical-analysis.js'
+      - 'assets/technical-event-study.js'
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-trend-volatility.js'
+      - 'scripts/test-technical-context.mjs'
+      - 'scripts/test-technical-zones.mjs'
+      - 'scripts/test-technical-patterns.mjs'
+      - 'scripts/test-technical-breakouts.mjs'
+      - 'scripts/test-technical-analysis.mjs'
+      - 'scripts/test-technical-event-study.mjs'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-context.yml'
+  pull_request:
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
+      - 'assets/technical-context.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-patterns.js'
+      - 'assets/technical-breakouts.js'
+      - 'assets/technical-analysis.js'
+      - 'assets/technical-event-study.js'
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-trend-volatility.js'
+      - 'scripts/test-technical-context.mjs'
+      - 'scripts/test-technical-zones.mjs'
+      - 'scripts/test-technical-patterns.mjs'
+      - 'scripts/test-technical-breakouts.mjs'
+      - 'scripts/test-technical-analysis.mjs'
+      - 'scripts/test-technical-event-study.mjs'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-context.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  technical-context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check indicator engine syntax
+        run: node --check assets/technical-engine.js
+      - name: Check technical context syntax
+        run: node --check assets/technical-context.js
+      - name: Test indicator formulas and prefix invariance
+        run: node scripts/test-technical-engine.mjs
+      - name: Test technical context guards and classifications
+        run: node scripts/test-technical-context.mjs
+      - name: Check technical zones syntax
+        run: node --check assets/technical-zones.js
+      - name: Test swing confirmation, zones and prefix integrity
+        run: node scripts/test-technical-zones.mjs
+      - name: Check technical pattern syntax
+        run: node --check assets/technical-patterns.js
+      - name: Test swing structure and RSI divergence
+        run: node scripts/test-technical-patterns.mjs
+      - name: Check technical breakout event syntax
+        run: node --check assets/technical-breakouts.js
+      - name: Test causal breakouts, retests and failed breakouts
+        run: node scripts/test-technical-breakouts.mjs
+      - name: Check unified technical analysis syntax
+        run: node --check assets/technical-analysis.js
+      - name: Test unified technical analysis integration
+        run: node scripts/test-technical-analysis.mjs
+      - name: Check technical event-study syntax
+        run: node --check assets/technical-event-study.js
+      - name: Test event timing and forward-return accounting
+        run: node scripts/test-technical-event-study.mjs

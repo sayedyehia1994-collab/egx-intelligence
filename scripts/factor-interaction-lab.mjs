@@ -40,8 +40,8 @@ function summarizePair(rows,a,b,ca,cb){
   highHighMinusLowLowAvgPct:hs.avgReturnPct!==null&&ls.avgReturnPct!==null?Number((hs.avgReturnPct-ls.avgReturnPct).toFixed(4)):null,
   cells};
 }
-export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const inPartition=(row,fromYear,toYear)=>{const exitYear=Number((row.exitDate||"").slice(0,4));return row.year>=fromYear&&row.year<=toYear&&Number.isInteger(exitYear)&&exitYear>=fromYear&&exitYear<=toYear;};
  const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawPreviouslyViewedHoldout=rows.filter(x=>x.year>=2024&&x.year<=2026);
  const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),previouslyViewedHoldout=rawPreviouslyViewedHoldout.filter(x=>inPartition(x,2024,2026));
@@ -87,7 +87,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
    developmentYears:"2019-2022",validationYear:2023,
    previouslyViewedDiagnosticYears:"2024-2026",
-   pairListPreRegistered:PAIRS,cutoffs:"each factor's quintile thresholds learned only on development data and frozen",
+   pairListPreRegistered:PAIRS,listingStatusPolicy:"hard final-delisting and inactive-market regime windows are excluded before feature generation",cutoffs:"each factor's quintile thresholds learned only on development data and frozen",
    comparison:"top two bins on both factors versus bottom two bins on both factors",
    minimumValidationCellSample:minCellN,
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; fresh-only cutoffs are refit on the filtered development sample; 2024-2026 remains diagnostic and never selects pairs"},
@@ -101,7 +101,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",
    "Pair shortlist is pre-registered for this run but was motivated by prior exploratory research, so selection bias remains.",
    "Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.",
-   "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
+   "Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.",
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "No multiple-testing correction or portfolio-level simulation is applied.",
    "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
@@ -112,12 +112,13 @@ async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-factor-interactions.json"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
+ const exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){
   const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
   for(const [t,d] of batch)docs[t]=d;
  }
- const report=runFactorInteractionStudy(index,docs);
+ const report=runFactorInteractionStudy(index,docs,{exclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,baseline:report.baseline,ranking:report.validationResearchRanking},null,2));
 }

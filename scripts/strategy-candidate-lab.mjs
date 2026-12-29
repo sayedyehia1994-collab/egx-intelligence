@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { applyHardListingStatusToBars } from "./factor-discovery-lab.mjs";
 
 const engine=globalThis.EGXBacktestEngine;
 const mean=(a)=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
@@ -39,16 +40,20 @@ function metrics(trades,target,horizon){
   const grossWins=ret.filter(x=>x>0).reduce((s,x)=>s+x,0),grossLoss=-ret.filter(x=>x<0).reduce((s,x)=>s+x,0);
   const byYear={};for(const t of trades)(byYear[t.year]??=[]).push(t.priceReturnPct);
   const periodStats=(items)=>({sampleSize:items.length,positiveReturnRatePct:items.length?Number((100*items.filter(x=>x>0).length/items.length).toFixed(2)):null,averagePriceReturnPct:items.length?Number((items.reduce((s,x)=>s+x,0)/items.length).toFixed(4)):null,profitFactor:(items.filter(x=>x>0).reduce((s,x)=>s+x,0)/-items.filter(x=>x<0).reduce((s,x)=>s+x,0))||null});
-  const development=trades.filter(t=>t.year>=2019&&t.year<=2023).map(t=>t.priceReturnPct),holdout=trades.filter(t=>t.year>=2024&&t.year<=2026).map(t=>t.priceReturnPct);
+  const development=trades.filter(t=>t.year>=2019&&t.year<=2023).map(t=>t.priceReturnPct),diagnostic=trades.filter(t=>t.year>=2024&&t.year<=2026).map(t=>t.priceReturnPct);
   const yearly=Object.fromEntries(Object.entries(byYear).sort(([a],[b])=>a.localeCompare(b)).map(([year,values])=>[year,{sampleSize:values.length,positiveReturnRatePct:Number((100*values.filter(x=>x>0).length/values.length).toFixed(2)),averagePriceReturnPct:Number((values.reduce((s,x)=>s+x,0)/values.length).toFixed(4))}]));
-  return {targetPct:target,stopPct:2,horizon,sampleSize:n,periods:{development_2019_2023:periodStats(development),holdout_2024_2026:periodStats(holdout)},yearly,positiveReturnRatePct:n?100*wins/n:null,averagePriceReturnPct:avgRet===null?null:Number(avgRet.toFixed(4)),expectancyPct:avgRet===null?null:Number(avgRet.toFixed(4)),profitFactor:grossLoss?Number((grossWins/grossLoss).toFixed(3)):null,targetHitRatePct:n?100*trades.filter(x=>x.outcome==="target").length/n:null,stopFirstRatePct:n?100*trades.filter(x=>x.stopFirst).length/n:null};
+  return {targetPct:target,stopPct:2,horizon,sampleSize:n,periods:{development_2019_2023:periodStats(development),previously_viewed_diagnostic_2024_2026:periodStats(diagnostic)},yearly,positiveReturnRatePct:n?100*wins/n:null,averagePriceReturnPct:avgRet===null?null:Number(avgRet.toFixed(4)),expectancyPct:avgRet===null?null:Number(avgRet.toFixed(4)),profitFactor:grossLoss?Number((grossWins/grossLoss).toFixed(3)):null,targetHitRatePct:n?100*trades.filter(x=>x.outcome==="target").length/n:null,stopFirstRatePct:n?100*trades.filter(x=>x.stopFirst).length/n:null};
 }
-export function runCandidateLab(index,docs,{highWindow=200}={}){
+export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const byStrategy={trend_pullback:[],volume_breakout:[],trend_reclaim:[]};
   let loaded=0,usableBars=0;const coverage=[];const signalCounts={trend_pullback:0,volume_breakout:0,trend_reclaim:0};
+  const hardEvents=(exclusions?.events||[]).filter(e=>["reported_final_delisting","inactive_market_mandatory_delisting_process"].includes(e.classification));
+  const listingStatusAudit={eventsLoaded:(exclusions?.events||[]).length,hardEventsLoaded:hardEvents.length,excludedBars:0,excludedBarsByTicker:{}};
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
-    const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
+    const rawBars=normalizeSeries(index,doc).bars;const filtered=applyHardListingStatusToBars(ticker,rawBars,exclusions);const bars=filtered.bars;
+    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastExcludedDate:filtered.lastExcludedDate,lastRetainedDate:filtered.lastRetainedDate,lastRetainedDateBeforeFirstExcluded:filtered.lastRetainedDateBeforeFirstExcluded};}
+    usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
     for(const [name,signals] of Object.entries(candidates)){signalCounts[name]+=signals.length;for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
       const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
@@ -60,24 +65,26 @@ export function runCandidateLab(index,docs,{highWindow=200}={}){
   const medianBars=sortedCoverage.length?(sortedCoverage.length%2?sortedCoverage[(sortedCoverage.length-1)/2].barCount:(sortedCoverage[sortedCoverage.length/2-1].barCount+sortedCoverage[sortedCoverage.length/2].barCount)/2):0;
   const historyDepth={under50:coverage.filter(x=>x.barCount<50).length,from50To249:coverage.filter(x=>x.barCount>=50&&x.barCount<250).length,atLeast250:coverage.filter(x=>x.barCount>=250).length,atLeast500:coverage.filter(x=>x.barCount>=500).length,atLeast1000:coverage.filter(x=>x.barCount>=1000).length,atLeast1500:coverage.filter(x=>x.barCount>=1500).length,exactlyOneBar:coverage.filter(x=>x.barCount===1).length};
   const annualBarCoverage={};for(const item of coverage){const doc=docs[item.ticker];const bars=normalizeSeries(index,doc).bars;for(const bar of bars){const year=bar.date.slice(0,4);annualBarCoverage[year]=(annualBarCoverage[year]||0)+1;}}
-  return {schema_version:1,status:"exploratory_candidates_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)}},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Current surviving ticker universe creates survivorship bias; no point-in-time universe.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","Do not select a winner on this same sample; use separate chronological development and out-of-sample periods."]};
+  return {schema_version:1,status:"exploratory_candidates_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null,globalSessions:index.dates?.length||0},tickerCount:names.length,tickerFilesLoaded:loaded,usableBars,tickerCoverage:{tickersWithBars:coverage.length,medianBars,barCountMin:coverage.length?Math.min(...coverage.map(x=>x.barCount)):0,barCountMax:coverage.length?Math.max(...coverage.map(x=>x.barCount)):0,earliestTickerStart:coverage.map(x=>x.from).sort()[0]||null,latestTickerEnd:coverage.map(x=>x.to).sort().at(-1)||null,historyDepth,annualBarCoverage,lowCoverageTickers:coverage.filter(x=>x.barCount<250).sort((a,b)=>a.barCount-b.barCount).slice(0,30)},listingStatusAudit},signalCounts,execution:{entry:"next available traded-bar close",exit:"subsequent ticker-traded bars",targetPct:[2,3],stopPct:2,horizons:[2,3,4,5],sameBarPolicy:"stop-first",positionPolicy:"one position per ticker",returnBasis:"gross price-only; no brokerage or platform fees"},candidates:{trend_pullback:"Uptrend pullback reclaiming SMA20 with RSI 40–65.",volume_breakout:"Close above prior 20-bar high with volume >=1.5x its 20-bar average and strong close location.",trend_reclaim:"Oversold pullback below SMA20 by >=1.25 ATR in a rising SMA50/SMA200 trend, bullish close."},strategies,limitations:["Research candidates only; not production signals or recommendations.","All signals use close-confirmed data and enter at the next available traded-bar close.","Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.","OHLC open is a previous-close proxy; next-open gap execution is unavailable.","Corporate-action adjustment basis and data licensing require independent verification.","This event-level comparison is not a capital-constrained portfolio simulation; do not interpret trade-sequence compounding as portfolio drawdown.","The 2024-2026 sample was previously viewed and is diagnostic only; do not treat it as independent out-of-sample confirmation or select a production winner from it."]};
 }
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","data/strategy-candidate-lab.json"));
  const source=val("--source","ohlc");
- let index,docs={};
+ let index,docs={},exclusions={events:[]};
  if(source==="chart-data"){
+   exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
    index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
    const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});index.tickers=names;
    for(const ticker of names)docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
  }else{
+   exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
    const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
    const dates=[...new Set(names.flatMap(t=>panel.tickers[t].d||[]))].sort(),pos=new Map(dates.map((d,i)=>[d,i]));
    index={asof:panel.asof,dates,tickers:names};
    for(const ticker of names){const s=panel.tickers[ticker];docs[ticker]={i:(s.d||[]).map(d=>pos.get(d)),o:s.o,h:s.h,l:s.l,c:s.c,v:s.v};}
  }
- const report=runCandidateLab(index,docs,{highWindow:200});report.dataset.source_mode=source;await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ const report=runCandidateLab(index,docs,{highWindow:200,exclusions});report.dataset.source_mode=source;await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,strategies:report.strategies},null,2));
 }
 if(process.argv[1]&&resolve(process.argv[1])===resolve(new URL(import.meta.url).pathname))main().catch(e=>{console.error(e);process.exitCode=1;});

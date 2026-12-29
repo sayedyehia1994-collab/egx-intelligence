@@ -62,6 +62,34 @@ assert.equal(dgtzRegime.to, "2026-12-27");
 assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
 assert.equal(events.filter(event=>event.ticker==="DGTZ"&&event.classification==="inactive_market_mandatory_delisting_process").length,1,
   "one official disclosure must map to one canonical inactive-market regime entry");
+const pachDelisting = byId.get("PACH-reported-final-delisting-2023");
+assert.ok(pachDelisting);
+assert.equal(pachDelisting.ticker,"PACH");
+assert.equal(pachDelisting.from,"2023-11-19","first OTC/OPR session must be excluded, not the last EGX session");
+assert.equal(pachDelisting.to,"2026-12-27");
+assert.equal(pachDelisting.classification,"reported_final_delisting");
+assert.equal(pachDelisting.primarySourceVerified,false,"reproduced exchange notice is not the original EGX notice");
+assert.equal(pachDelisting.primaryOtcClassificationVerified,true);
+assert.equal(pachDelisting.effectiveDatePrimarySourceVerified,false);
+assert.ok(pachDelisting.source.includes("beta.egx.com.eg"));
+for(const [ticker,id,from] of [["SUCE","SUCE-reported-final-delisting-2021","2021-02-08"],["TORA","TORA-reported-final-delisting-2021","2021-02-08"]]){
+ const event=byId.get(id);
+ assert.ok(event, ticker+" hard delisting event must be registered");
+ assert.equal(event.ticker,ticker);
+ assert.equal(event.from,from);
+ assert.equal(event.classification,"reported_final_delisting");
+ assert.equal(event.primaryOtcClassificationVerified,true);
+ assert.equal(event.effectiveDatePrimarySourceVerified,false);
+ assert.ok(event.source.includes("beta.egx.com.eg"));
+const watpDelisting=byId.get("WATP-reported-final-delisting-2020");
+assert.ok(watpDelisting);
+assert.equal(watpDelisting.ticker,"WATP");
+assert.equal(watpDelisting.from,"2020-12-03");
+assert.equal(watpDelisting.classification,"reported_final_delisting");
+assert.equal(watpDelisting.primaryOtcClassificationVerified,true);
+assert.equal(watpDelisting.effectiveDatePrimarySourceVerified,false);
+}
+assert.ok(pachDelisting.reason.includes("236 later bars"));
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
 assert.equal(ciraPriceBasis.ticker, "CIRA");

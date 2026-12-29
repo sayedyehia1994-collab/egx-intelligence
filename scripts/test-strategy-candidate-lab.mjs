@@ -10,7 +10,7 @@ const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:ba
 const report=runCandidateLab(index,{TEST:doc});
 assert.equal(report.status,"exploratory_candidates_not_validated");
 assert.equal(Object.keys(report.strategies).length,3);
-for(const rows of Object.values(report.strategies)){assert.equal(rows.length,8);assert.ok(rows.every(x=>x.stopPct===2&&[2,3,4,5].includes(x.horizon)));assert.ok(rows.every(x=>x.periods&&"development_2019_2023" in x.periods&&"holdout_2024_2026" in x.periods));}
+for(const rows of Object.values(report.strategies)){assert.equal(rows.length,8);assert.ok(rows.every(x=>x.stopPct===2&&[2,3,4,5].includes(x.horizon)));assert.ok(rows.every(x=>x.periods&&"development_2019_2023" in x.periods&&"previously_viewed_diagnostic_2024_2026" in x.periods));}
 assert.equal(report.dataset.tickerCoverage.tickersWithBars,1);
 assert.equal(report.dataset.tickerCoverage.barCountMax,260);
 assert.equal(report.dataset.tickerCoverage.historyDepth.atLeast250,1);
@@ -18,4 +18,9 @@ assert.equal(report.dataset.tickerCoverage.historyDepth.atLeast500,0);
 assert.equal(report.dataset.tickerCoverage.historyDepth.exactlyOneBar,0);
 assert.equal(report.dataset.tickerCoverage.annualBarCoverage["2020"],260);
 assert.equal(report.dataset.tickerCoverage.lowCoverageTickers.length,0);
+const cutoffDate=bars[250].date;
+const delistedReport=runCandidateLab(index,{TEST:doc},{exclusions:{events:[{id:"TEST-delist",ticker:"TEST",from:cutoffDate,classification:"reported_final_delisting"}]}});
+assert.equal(delistedReport.dataset.listingStatusAudit.excludedBars,10);
+assert.equal(delistedReport.dataset.listingStatusAudit.excludedBarsByTicker.TEST.lastRetainedDate,bars[249].date);
+assert.equal(delistedReport.dataset.tickerCoverage.barCountMax,250);
 console.log("Strategy candidate lab PASS: no-lookahead candidates, execution rules, and per-ticker/year coverage diagnostics.");

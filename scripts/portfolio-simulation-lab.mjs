@@ -164,23 +164,24 @@ export function excludeResearchQuarantine(signals,events=[]){
  }
  return {kept,quarantined,excludedCount:quarantined.length,eventsApplied:events.length};
 }
-export function filterDocumentsAfterDelisting(index,documents,events=[]){
- const delistingEvents=events.filter(event=>event.classification==="reported_final_delisting");
- const cutoffByTicker=new Map();
- for(const event of delistingEvents){
-  const current=cutoffByTicker.get(event.ticker);
-  if(!current||event.from<current.from)cutoffByTicker.set(event.ticker,event);
- }
+export function filterDocumentsForHardListingStatus(index,documents,events=[]){
+ const hardEvents=events.filter(event=>HARD_REGIME_CLASSIFICATIONS.has(event.classification));
+ const eventsByTicker=new Map();
+ for(const event of hardEvents){const rows=eventsByTicker.get(event.ticker)||[];rows.push(event);eventsByTicker.set(event.ticker,rows);}
  const filteredDocuments={...documents},excludedBarsByTicker={};
  let excludedBars=0;
- for(const [ticker,event] of cutoffByTicker){
+ for(const [ticker,tickerEvents] of eventsByTicker){
   const doc=documents[ticker];
   if(!doc||!Array.isArray(doc.i))continue;
   const keepPositions=new Set(),removed=[];
   for(let i=0;i<doc.i.length;i++){
    const date=index?.dates?.[doc.i[i]]||null;
-   if(date&&date<event.from)keepPositions.add(i);
-   else removed.push({index:doc.i[i],date});
+   const matched=tickerEvents.filter(event=>date&&(
+    event.classification==="reported_final_delisting"
+     ?date>=event.from
+     :date>=event.from&&(!event.to||date<=event.to)));
+   if(matched.length)removed.push({position:i,index:doc.i[i],date,eventIds:matched.map(event=>event.id)});
+   else keepPositions.add(i);
   }
   if(!removed.length)continue;
   const filtered={...doc};
@@ -189,11 +190,16 @@ export function filterDocumentsAfterDelisting(index,documents,events=[]){
   }
   filteredDocuments[ticker]=filtered;
   excludedBars+=removed.length;
-  excludedBarsByTicker[ticker]={eventId:event.id,effectiveDate:event.from,removedBars:removed.length,
-   firstRemovedDate:removed.find(x=>x.date)?.date||null,lastRemovedDate:removed.filter(x=>x.date).at(-1)?.date||null,
-   lastRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null})).filter(x=>keepPositions.has(x.i)).at(-1)?.date||null};
+  const firstRemovedDate=removed.find(x=>x.date)?.date||null;
+  excludedBarsByTicker[ticker]={eventIds:[...new Set(removed.flatMap(x=>x.eventIds))],
+   effectiveDate:firstRemovedDate,removedBars:removed.length,firstRemovedDate,
+   lastRemovedDate:removed.filter(x=>x.date).at(-1)?.date||null,
+   lastRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null}))
+    .filter(x=>keepPositions.has(x.i)&&firstRemovedDate&&x.date<firstRemovedDate).at(-1)?.date||null,
+   latestRetainedDate:doc.i.map((idx,i)=>({idx,i,date:index?.dates?.[idx]||null}))
+    .filter(x=>keepPositions.has(x.i)).at(-1)?.date||null};
  }
- return {documents:filteredDocuments,events:delistingEvents,excludedBars,excludedBarsByTicker};
+ return {documents:filteredDocuments,events:hardEvents,excludedBars,excludedBarsByTicker};
 }
 const HARD_REGIME_CLASSIFICATIONS=new Set(["reported_final_delisting","inactive_market_mandatory_delisting_process"]);
 export function applyListingStatusExclusions(variants,events=[]){
@@ -281,7 +287,7 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
 }
 export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE,researchExclusions=[]}={}){
  const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
- const listingData=filterDocumentsAfterDelisting(index,docs,researchExclusions);
+ const listingData=filterDocumentsForHardListingStatus(index,docs,researchExclusions);
  const researchDocs=listingData.documents;
  const barsByTicker={},audit={tickerFilesExpected:names.length,tickerFilesLoaded:0,tickerFilesMissing:0,shortHistoryTickers:0};
  for(const ticker of names){
@@ -346,7 +352,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    timing:"entries and exits at ticker close; no use of the historical open proxy"},
   signalAudit:{eligibleModelSignals:prepared.selected.length,developmentCutoffs:prepared.cuts},
   dataQualityAudit:{thresholds:quality.thresholds,flaggedCounts:quality.flaggedCounts,lookbackFreshness:quality.lookbackFreshness,suspiciousSignalSamples:quality.samples,diagnosticBreakdown:quality.diagnosticBreakdown},
-  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
+  listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"hard_listing_status_regimes_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
