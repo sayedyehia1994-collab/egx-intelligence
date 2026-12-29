@@ -47,6 +47,10 @@ assert.equal(overlapSummary.sampleSize,2);
 assert.equal(overlapSummary.overlappingSampleSize,1);
 assert.equal(overlapSummary.nonOverlappingSampleSize,1);
 assert.ok(Number.isFinite(overlapSummary.nonOverlappingMeanReturnPct));
+assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Lower>=0);
+assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Upper<=1);
+assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Lower<=overlapSummary.nonOverlappingPositiveShareWilson95Upper);
+
 const sameBarStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
  {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.1},
  {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.2}
@@ -119,6 +123,10 @@ assert.throws(()=>study.analyze(regimeBars,regimeCalc,{relativeVolumeSubdued:1.5
 assert.throws(()=>study.analyze(regimeBars,regimeCalc,{atrRegimeLookback:10,atrRegimeMinimumHistory:20}),/ATR regime history/);
 
 assert.ok(shortExpected.outcomes.every(o=>o.status==="insufficient_forward_bars"));
+const noOutcomeSummary=short.summary.find(s=>s.eventType==="potential_bullish_rsi_divergence");
+assert.equal(noOutcomeSummary.nonOverlappingPositiveShareWilson95Lower,null);
+assert.equal(noOutcomeSummary.nonOverlappingPositiveShareWilson95Upper,null);
+
 const multiCloses=[10,8,6,8,12,9,5,9,13,10,4,10,14,9,3,9];
 const multiBars=multiCloses.map((close,i)=>({date:new Date(Date.UTC(2026,5,1+i)).toISOString().slice(0,10),open:close,high:close+.4,low:close-.4,close,volume:1000}));
 const multiBase=engine.calculate(multiBars);
