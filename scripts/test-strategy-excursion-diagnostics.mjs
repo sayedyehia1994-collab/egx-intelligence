@@ -74,8 +74,10 @@ for(let i=0;i<260;i++){
 const dates=synthetic.map(x=>x.date);
 const index={dates,asof:dates.at(-1),tickers:["TEST"]};
 const doc={i:synthetic.map((_,i)=>i),o:synthetic.map(x=>x.open),h:synthetic.map(x=>x.high),l:synthetic.map(x=>x.low),c:synthetic.map(x=>x.close),v:synthetic.map(x=>x.volume)};
-const report=runExcursionDiagnostics(index,{TEST:doc});
+const delisting={events:[{id:"TEST-final-delisting",ticker:"TEST",from:synthetic[240].date,to:synthetic.at(-1).date,classification:"reported_final_delisting"}]};
+const report=runExcursionDiagnostics(index,{TEST:doc},{exclusions:delisting});
 assert.equal(report.status,"exploratory_excursion_diagnostics_not_validated");
+assert.ok(report.skipped.hardListingStatusExcludedSignals>=0);
 assert.ok(report.strategies.trend_pullback);
 for(const strategy of Object.values(report.strategies)) for(const row of Object.values(strategy)) {
   assert.ok(row.all.sampleSize>=0);
