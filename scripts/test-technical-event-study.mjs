@@ -27,6 +27,29 @@ assert.ok(measuredBreakout);
 assert.equal(measuredBreakout.eventSource,"technical_breakout");
 assert.equal(measuredBreakout.confirmedDate,bars[10].date);
 assert.equal(measuredBreakout.outcomes.find(o=>o.horizon===1).targetDate,bars[11].date);
+const executionBars=bars.map((bar,i)=>({...bar,open:bar.close+0.25}));
+const executionStudy=study.analyze(executionBars,calc,{horizons:[1,2],roundTripCostBps:25,additionalEvents:[{type:"execution_timing_probe",source:"test",eventDate:bars[10].date,confirmedDate:bars[10].date}],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const executionEvent=executionStudy.events.find(e=>e.eventSource==="test"&&e.eventType==="execution_timing_probe");
+const oneBar=executionEvent.outcomes.find(o=>o.horizon===1);
+assert.equal(oneBar.entryPrice,executionBars[11].open,"event study must enter at the next bar open, not the event close");
+assert.equal(oneBar.targetDate,executionBars[11].date,"one-bar horizon exits on the entry bar close");
+assert.equal(oneBar.outcomeAvailableDate,executionBars[11].date);
+assert.ok(Math.abs(oneBar.forwardReturnPct-((executionBars[11].close/executionBars[11].open-1)*100))<1e-6);
+assert.ok(Math.abs(oneBar.netForwardReturnPct-(oneBar.forwardReturnPct-0.25))<1e-6);
+assert.ok(Number.isFinite(oneBar.mfePct)&&Number.isFinite(oneBar.maePct));
+assert.equal(oneBar.roundTripCostBps,25);
+const overlapStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
+ {type:"overlap_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date},
+ {type:"overlap_probe",source:"test",eventDate:bars[9].date,confirmedDate:bars[9].date}
+],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const overlapSummary=overlapStudy.summary.find(s=>s.eventSource==="test"&&s.eventType==="overlap_probe");
+assert.equal(overlapSummary.sampleSize,2);
+assert.equal(overlapSummary.overlappingSampleSize,1);
+assert.equal(overlapSummary.nonOverlappingSampleSize,1);
+assert.ok(Number.isFinite(overlapSummary.nonOverlappingMeanReturnPct));
+assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:-1}),/roundTripCostBps/);
+assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:10000}),/roundTripCostBps/);
+
 assert.ok(combined.summary.some(s=>s.eventSource==="technical_breakout"&&s.eventType==="upside_breakout_candidate"));
 assert.throws(()=>study.analyze(bars,calc,{additionalEvents:[{type:"bad",eventDate:"2027-01-01",confirmedDate:"2027-01-01"}]}),/within the supplied bars/);
 assert.throws(()=>study.analyze(bars,calc,{additionalEvents:[{type:"bad",eventDate:"2027-01-01",confirmedDate:bars[10].date}]}),/within the supplied bars/);
