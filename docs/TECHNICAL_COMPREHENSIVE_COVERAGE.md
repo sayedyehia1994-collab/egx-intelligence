@@ -112,3 +112,10 @@ The catalogue above is a completeness target, not a claim that every named schoo
 
 
 - Confirmed classical chart-pattern events are passed to the retrospective event-study module with source/type, pattern formation date, first neckline-break confirmation date and direction preserved; outcome measurement begins at the confirmation close.
+
+
+## Additional classical formations
+- Added falling/rising wedge candidates using two confirmed highs and two confirmed lows; both boundaries must move in the same direction and the measured range must contract by a configurable minimum convergence percentage.
+- Added rectangle-range candidates when upper and lower boundaries remain within the configured tolerance and the observed range remains materially wide.
+- Wedges and rectangle ranges remain developing geometric observations; no breakout or measured-move claim is emitted.
+- Synthetic tests cover falling wedge, rising wedge and rectangle geometry.
