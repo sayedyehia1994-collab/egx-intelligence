@@ -33,6 +33,7 @@ The capture must come from an approved HTTPS EGX hostname, preserve a timezone-a
 node scripts/reconcile-ticker-identities.mjs \
   --master data/reference/ticker-master.json \
   --directory /path/to/egx-listed-securities.json \
+  --capture /path/to/original-egx-directory-response.bin \
   --out /path/to/ticker-identity-reconciliation.json
 ```
 
