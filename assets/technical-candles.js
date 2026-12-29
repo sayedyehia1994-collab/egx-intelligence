@@ -34,27 +34,27 @@ if(b){
  if(near(a.low,b.low))add("tweezer_bottom","two_candle","potential_bullish_reversal",last-1,"Equal-low tolerance is configurable; trend context is not inferred.");
  if(b.bearish&&a.bullish&&near(a.close,b.close))add("bullish_matching_close","two_candle","potential_support",last-1);
  if(b.bullish&&a.bearish&&near(a.close,b.close))add("bearish_matching_close","two_candle","potential_resistance",last-1);
- if(b.bearish&&a.bullish&&near(a.open,b.open)&&a.close>b.close)add("bullish_counterattack","two_candle","potential_bullish_reversal",last-1);
- if(b.bullish&&a.bearish&&near(a.open,b.open)&&a.close<b.close)add("bearish_counterattack","two_candle","potential_bearish_reversal",last-1);
+ if(b.bearish&&a.bullish&&near(a.close,b.close))add("bullish_counterattack","two_candle","potential_bullish_reversal",last-1);
+ if(b.bullish&&a.bearish&&near(a.close,b.close))add("bearish_counterattack","two_candle","potential_bearish_reversal",last-1);
  if(bullishGap(b,a))add("bullish_gap","two_candle","gap_observation",last-1);
  if(bearishGap(b,a))add("bearish_gap","two_candle","gap_observation",last-1);
- if(b.bullish&&a.bullish&&near(a.open,b.close))add("bullish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
- if(b.bearish&&a.bearish&&near(a.open,b.close))add("bearish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
- if(b.bearish&&a.bullish&&a.open<b.low&&a.close>b.open)add("bullish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
- if(b.bullish&&a.bearish&&a.open>b.high&&a.close<b.open)add("bearish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
+ if(b.bearish&&a.bullish&&near(a.open,b.open))add("bullish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
+ if(b.bullish&&a.bearish&&near(a.open,b.open))add("bearish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
+ if(b.bearish&&a.bullish&&long(b)&&long(a)&&a.open>b.open)add("bullish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
+ if(b.bullish&&a.bearish&&long(b)&&long(a)&&a.open<b.open)add("bearish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
 }
 if(c&&b){
  const midC=c.mid;
  if(c.bearish&&small(b)&&a.bullish&&a.close>midC)add("morning_star","three_candle","bullish_reversal_candidate",last-2);
  if(c.bullish&&small(b)&&a.bearish&&a.close<midC)add("evening_star","three_candle","bearish_reversal_candidate",last-2);
- if(c.bearish&&small(b)&&a.bullish&&bullishGap(c,b)&&bullishGap(b,a)&&a.close>midC)add("abandoned_baby_bottom_candidate","three_candle","bullish_reversal_candidate",last-2);
- if(c.bullish&&small(b)&&a.bearish&&bearishGap(c,b)&&bearishGap(b,a)&&a.close<midC)add("abandoned_baby_top_candidate","three_candle","bearish_reversal_candidate",last-2);
+ if(c.bearish&&small(b)&&a.bullish&&bearishGap(c,b)&&bullishGap(b,a)&&a.close>midC)add("abandoned_baby_bottom_candidate","three_candle","bullish_reversal_candidate",last-2);
+ if(c.bullish&&small(b)&&a.bearish&&bullishGap(c,b)&&bearishGap(b,a)&&a.close<midC)add("abandoned_baby_top_candidate","three_candle","bearish_reversal_candidate",last-2);
  if(c.flat&&b.flat&&a.flat&&near(c.open,b.open)&&near(b.open,a.open))add("tri_star_candidate","three_candle","potential_reversal",last-2);
- if(c.bullish&&b.bearish&&a.bearish&&b.open<c.close&&b.close>c.open&&a.open<b.open&&a.close>b.close)add("three_inside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
- if(c.bearish&&b.bullish&&a.bullish&&b.open>c.close&&b.close<c.open&&a.open>b.open&&a.close<b.close)add("three_inside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
- if(c.bearish&&b.bullish&&a.bullish&&a.open>=b.close&&a.close>=b.high)add("three_outside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
- if(c.bullish&&b.bearish&&a.bearish&&a.open<=b.close&&a.close<=b.low)add("three_outside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
- if(c.bullish&&b.bearish&&a.bullish&&near(c.close,a.close)&&b.close<c.close)add("stick_sandwich_candidate","three_candle","potential_support",last-2);
+ if(c.bullish&&b.bearish&&b.open<c.close&&b.close>c.open&&a.bearish&&a.close<c.open)add("three_inside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
+ if(c.bearish&&b.bullish&&b.open>c.close&&b.close<c.open&&a.bullish&&a.close>c.open)add("three_inside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
+ if(c.bearish&&b.bullish&&b.open<=c.close&&b.close>=c.open&&a.bullish&&a.close>b.close)add("three_outside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
+ if(c.bullish&&b.bearish&&b.open>=c.close&&b.close<=c.open&&a.bearish&&a.close<b.close)add("three_outside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
+ if(c.bearish&&b.bullish&&a.bearish&&near(c.close,a.close))add("stick_sandwich_candidate","three_candle","potential_support",last-2);
  if(c.bullish&&b.bullish&&a.bullish&&c.close<b.close&&b.close<a.close&&[a,b,c].every(long))add("three_white_soldiers","three_candle","bullish_sequence",last-2);
  if(c.bearish&&b.bearish&&a.bearish&&c.close>b.close&&b.close>a.close&&[a,b,c].every(long))add("three_black_crows","three_candle","bearish_sequence",last-2);
  if(c.bullish&&b.bullish&&a.bullish&&a.open>b.open&&a.close>c.close&&[a,b,c].every(x=>x.upperWick>x.body*0.5))add("advance_block_candidate","three_candle","possible_bullish_exhaustion",last-2);
@@ -62,8 +62,8 @@ if(c&&b){
 }
 if(e&&d&&c&&b){
  const contained=x=>x.high<=e.high&&x.low>=e.low;
- if(e.bullish&&d.bearish&&c.bearish&&b.bearish&&a.bullish&&[d,c,b].every(x=>small(x)&&contained(x))&&a.close>e.close)add("rising_three_methods_candidate","five_candle","bullish_continuation_candidate",last-4,"One long bullish candle, three smaller bearish candles contained within its range, then a bullish close above the first candle.");
- if(e.bearish&&d.bullish&&c.bullish&&b.bullish&&a.bearish&&[d,c,b].every(x=>small(x)&&contained(x))&&a.close<e.close)add("falling_three_methods_candidate","five_candle","bearish_continuation_candidate",last-4,"One long bearish candle, three smaller bullish candles contained within its range, then a bearish close below the first candle.");
+ if(e.bullish&&long(e)&&d.bearish&&c.bearish&&b.bearish&&a.bullish&&[d,c,b].every(x=>small(x)&&contained(x))&&a.close>e.close)add("rising_three_methods_candidate","five_candle","bullish_continuation_candidate",last-4,"One long bullish candle, three smaller bearish candles contained within its range, then a bullish close above the first candle.");
+ if(e.bearish&&long(e)&&d.bullish&&c.bullish&&b.bullish&&a.bearish&&[d,c,b].every(x=>small(x)&&contained(x))&&a.close<e.close)add("falling_three_methods_candidate","five_candle","bearish_continuation_candidate",last-4,"One long bearish candle, three smaller bullish candles contained within its range, then a bearish close below the first candle.");
 }
 return {schemaVersion:2,status:"candlestick_observations_only",asOf:bars[last].date,parameters:{equalPriceTolerance:tickTol,smallBodyRatio:smallBody},patterns,latestCandle:{date:bars[last].date,bodyPct:Number(a.bodyPct.toFixed(4)),upperWick:Number(a.upperWick.toFixed(6)),lowerWick:Number(a.lowerWick.toFixed(6)),range:a.range,direction:a.bullish?"bullish":a.bearish?"bearish":"flat"},coverageFamilies:["single candle","two-candle combinations","three-candle combinations","multi-candle continuation candidates"],limitations:["Pattern definitions are deterministic approximations of named Japanese candle formations; definitions vary across schools and data vendors.","Context-dependent names (hammer/hanging man, inverted hammer/shooting star) are reported as shapes because trend context is not inferred here.","Patterns are not probabilities, forecasts or standalone signals.","Daily OHLC cannot reveal intrabar ordering, true opening-auction mechanics or tick-level gaps.","EGX price limits, illiquidity, stale prices, splits and rights issues can distort apparent gaps and formations.","No BUY, SELL, short-selling, leverage, stop, target, sizing or execution instruction is produced."]};}
 root.EGXCandlestickPatterns={analyze,candle};
