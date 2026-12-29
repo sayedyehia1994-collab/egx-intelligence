@@ -484,28 +484,37 @@
     },
     {
       "id": "twelve_data_global_api",
-      "name": "Twelve Data global market-data API",
+      "name": "Twelve Data global market-data API (Egyptian Exchange XCAI assessed)",
       "class": "third_party_global_market_data",
       "domains": [
         "twelvedata.com"
       ],
-      "free_access": "free_basic_plan_800_requests_per_day_but_international_trial_symbols_only; Egypt_listed_under_Pro_not_free",
+      "free_access": "Basic_free_for_API_evaluation_only_not_commercial; Egypt_XCAI_requires_at_least_Pro_individual_or_Venture_business_listing; no_free_EGX_entitlement_verified",
       "coverage": [
-        "provider_lists_Egypt_under_Pro_international_coverage",
-        "exact_EGX_symbol_and_history_coverage_not_verified"
+        "Egyptian_Exchange_XCAI_is_listed_in_provider_exchange_directory",
+        "exchange_page_shows_minimum_individual_plan_Pro_and_business_plan_Venture",
+        "exchange_page_lists_trial_symbol_Beltone_Holding_SAE_EGS691G1C015_only_as_example_not_full_universe_proof",
+        "exchange_delay_field_is_dash_not_a_verified_realtime_delayed_or_EOD_entitlement",
+        "business_Venture_plan_describes_EOD_global_equities_and_ETFs_but_Egypt_non_US_commercial_price_data_requires_additional_provider_approval",
+        "stocks_reference_endpoint_and_time_series_and_earliest_timestamp_endpoints_are_documented_but_XCAI_symbol_list_and_historical_depth_not_tested_without_authenticated_access"
       ],
-      "access": "API key; free Basic and paid international coverage tiers",
-      "automation_status": "free_plan_not_eligible_for_Egypt_full_coverage; paid_access_excluded_by_project_policy",
-      "storage_rights": "personal_and_commercial_rights_not_verified_for_project; no assumption",
-      "display_rights": "not_verified",
+      "access": "Public exchange directory and API documentation reviewed; direct API endpoints could not be validated through unauthenticated public web access; no API key requested or used",
+      "automation_status": "not_admitted_no_authenticated_coverage_test_and_no_project_license",
+      "storage_rights": "not_verified; business plan page does not by itself confirm Egypt-specific retention rights",
+      "display_rights": "conditional_only; business plan commercial display subject to exchange licensing and additional approval for non-US regions",
       "priority": 4,
-      "admission": "Exclude as a free EGX source. The provider's coverage page places Egypt in Pro international markets, while Basic includes US data and trial symbols only. Do not pay or connect.",
-      "url": "https://twelvedata.com/stocks/",
+      "admission": "Reclassified from free-source candidate to commercial-only candidate. XCAI is listed, with individual Pro and business Venture minimums; one trial symbol is shown, which does not prove full-universe coverage. The exchange delay field is blank/dash. Business pricing advertises global EOD equities, but non-US commercial use requires additional approval and redistribution a separate agreement. Project policy excludes paid data; do not subscribe, request credentials, call authenticated endpoints, or enable ingestion. Coverage/history remains unverified.",
+      "url": "https://twelvedata.com/exchanges/XCAI",
       "documentation_url": "https://twelvedata.com/docs",
       "evidence_urls": [
-        "https://twelvedata.com/stocks/"
+        "https://twelvedata.com/exchanges/XCAI",
+        "https://twelvedata.com/exchanges?level=venture",
+        "https://twelvedata.com/pricing-business",
+        "https://twelvedata.com/docs",
+        "https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data"
       ],
-      "observed_at": "2026-12-29"
+      "observed_at": "2026-12-29",
+      "pricing_url": "https://twelvedata.com/pricing-business"
     },
     {
       "id": "eodhd_global_api",
