@@ -29,5 +29,5 @@ for (const guardrail of [
   assert.ok(blueprint.includes(guardrail), `Missing decision-safety guardrail: ${guardrail}`);
 }
 
-assert.ok(blueprint.includes("not a claim that every capability is implemented"), "Blueprint must distinguish target architecture from implementation");
+assert.ok(blueprint.includes("does not claim that every capability is implemented"), "Blueprint must distinguish target architecture from implementation");
 console.log("Decision blueprint contract passed: 72 unique capabilities, assurance controls and safety boundaries.");
