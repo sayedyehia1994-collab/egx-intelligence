@@ -146,6 +146,8 @@ jobs:
         run: node --check scripts/evaluate-fundamental-source-rights.mjs
       - name: Test independent fundamental source-rights gate
         run: node scripts/test-fundamental-source-rights.mjs
+      - name: Test fundamental and technical workflow rights isolation
+        run: node scripts/test-workflow-rights-isolation.mjs
       - name: Evaluate issuer-document rights before fundamental processing
         id: fundamental_rights
         run: node scripts/evaluate-fundamental-source-rights.mjs --manifest data/reference/fundamental-source-rights.json --github-output "$GITHUB_OUTPUT"
