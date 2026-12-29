@@ -14,19 +14,36 @@ Provide a UTF-8 JSON capture with this shape:
     "sha256": "<64-hex SHA-256 calculated from retained original capture bytes>",
     "page_count": 14,
     "pages_captured": 14,
-    "reported_total": 268
+    "reported_total": 268,
+    "pages": [
+      { "page_number": 1, "row_count": 20 },
+      { "page_number": 2, "row_count": 20 },
+      { "page_number": 3, "row_count": 20 },
+      { "page_number": 4, "row_count": 20 },
+      { "page_number": 5, "row_count": 20 },
+      { "page_number": 6, "row_count": 20 },
+      { "page_number": 7, "row_count": 20 },
+      { "page_number": 8, "row_count": 20 },
+      { "page_number": 9, "row_count": 20 },
+      { "page_number": 10, "row_count": 20 },
+      { "page_number": 11, "row_count": 20 },
+      { "page_number": 12, "row_count": 20 },
+      { "page_number": 13, "row_count": 20 },
+      { "page_number": 14, "row_count": 8 }
+    ]
   },
   "securities": [
     {
       "reuters_code": "ABUK.CA",
       "isin": "EGS38191C010",
-      "company_name": "Abou Kir Fertilizers"
+      "company_name": "Abou Kir Fertilizers",
+      "page_number": 1
     }
   ]
 }
 ```
 
-The capture must come from an approved HTTPS EGX hostname, preserve a timezone-aware retrieval timestamp and source URL, and retain the original response/export bytes separately from the normalized JSON. The CLI reads those original bytes and recomputes SHA-256; a supplied digest is rejected unless it matches the retained bytes exactly. `pages_captured` must equal `page_count`, and `reported_total` must equal the number of captured rows. A partial capture, unapproved hostname, missing checksum, or timestamp without timezone is rejected. Do not manually fill missing identifiers from a third-party name match.
+The capture must come from an approved HTTPS EGX hostname, preserve a timezone-aware retrieval timestamp and source URL, and retain the original response/export bytes separately from the normalized JSON. The CLI reads those original bytes and recomputes SHA-256; a supplied digest is rejected unless it matches the retained bytes exactly. `pages_captured` must equal `page_count`; every captured row must carry its original `page_number`; each page must have a declared row count matching the actual captured rows on that page; and the sum must equal `reported_total`. A partial capture, unapproved hostname, missing checksum, or timestamp without timezone is rejected. Do not manually fill missing identifiers from a third-party name match.
 
 ## Run
 ```sh
