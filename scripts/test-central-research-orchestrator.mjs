@@ -12,7 +12,7 @@ const reports = Object.fromEntries(REQUIRED_ARTIFACTS.map(([id]) => [id, {
         robustnessVariants: [{ id: "fresh_only", eligibleSignals: 100, validation2023: { totalReturnPct: -2.5, profitFactor: 0.8 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 4.2 } }, { id: "fresh_excluding_extreme_moves", eligibleSignals: 80, retentionOfFreshPct: 80, validation2023: { totalReturnPct: -3, profitFactor: 0.7 }, previouslyViewedDiagnostic2024to2026: { totalReturnPct: 2 } }]
       }] }]
 }]));
-reports.experimentTrialRegistry = { status: "empty_registry_no_bias_estimate", integrity: { valid: true, headHash: "GENESIS" }, trialCounts: { registered: 0, completed: 0 } };
+reports.experimentTrialRegistry = { status: "empty_registry_no_bias_estimate", integrity: { valid: true, headHash: "GENESIS" }, appendOnly: { valid: true, baseEventCount: 0, proposedEventCount: 0 }, trialCounts: { registered: 0, completed: 0 } };
 reports.trialReturnMatrixAudit = { status: "matrix_not_available_no_prospective_trials", matrix: { trialCount: 0, observationCount: 0 }, trialIds: [] };
 reports.trialFamilyCpcv = { status: "no_prospective_trial_family_available", trialFamily: null, configuration: null, splits: [] };
 reports.technicalEngineAudit = {
@@ -93,6 +93,7 @@ assert.equal(complete.decision.leverageAuthorized, false);
 assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
 assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").trialCounts.registered, 0);
+assert.equal(complete.artifacts.find(x => x.id === "experimentTrialRegistry").appendOnly.valid, true);
 assert.equal(complete.artifacts.find(x => x.id === "trialReturnMatrixAudit").matrix.trialCount, 0);
 assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").configuration, null);
 assert.equal(complete.artifacts.find(x => x.id === "trialFamilyCpcv").summary, undefined);
