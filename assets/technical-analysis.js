@@ -16,7 +16,8 @@
   const patterns=patternsEngine.analyze(bars,indicators,options.patternOptions??{});
   const breakouts=breakoutEngine.analyze(bars,options.breakoutOptions??{});
   const candlesticks=candlesEngine.analyze(bars,options.candlestickOptions??{});
-  const trendVolatility=trendEngine.calculate(bars,options.trendVolatilityOptions??{});\n  const chartPatterns=chartEngine.analyze(bars,options.chartPatternOptions??{});
+  const trendVolatility=trendEngine.calculate(bars,options.trendVolatilityOptions??{});
+  const chartPatterns=chartEngine.analyze(bars,options.chartPatternOptions??{});
   const priorExternal=options.eventStudyOptions?.additionalEvents??[];
   if(!Array.isArray(priorExternal))throw new TypeError("eventStudyOptions.additionalEvents must be an array");
   const breakoutEvents=breakouts.events.map(event=>({...event,source:"technical_breakout"}));
@@ -44,7 +45,8 @@
    limitations:[
     "This is a unified descriptive research snapshot, not a forecast or trade recommendation.",
     "Indicator agreement is not proof of predictive edge; correlated features are not counted as independent votes.",
-    "Supertrend, PSAR and Chandelier values are descriptive overlays, not entry, exit, stop or target instructions.",\n    "Classical chart formations require confirmed pivots and explicit neckline geometry; developing patterns are not confirmed breakouts.",
+    "Supertrend, PSAR and Chandelier values are descriptive overlays, not entry, exit, stop or target instructions.",
+    "Classical chart formations require confirmed pivots and explicit neckline geometry; developing patterns are not confirmed breakouts.",
     "Event-study forward returns are retrospective and must never be exposed as current information.",
     "Daily OHLC cannot establish intraday execution, queue position, spread or market impact.",
     "All modules inherit source rights, ticker identity, point-in-time universe, liquidity, price-basis and corporate-action limitations.",
