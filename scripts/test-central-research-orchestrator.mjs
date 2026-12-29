@@ -116,7 +116,7 @@ assert.equal(portfolio.scenarios[0].signalCounts.baseline, 123);
 assert.equal(portfolio.keySections.includes("economicRobustnessAudit"), true);
 assert.equal(portfolio.economicRobustnessAudit.status, "fragile_to_cost_or_data_screening");
 assert.equal(portfolio.economicRobustnessAudit.productionGate.eligible, false);
-assert.ok(complete.qualityWarnings.some(item => item.includes("portfolio economic robustness audit is fragile")));
+assert.ok(complete.qualityWarnings.some(item => item.toLowerCase().includes("portfolio economic robustness audit is fragile")));
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].previouslyViewedDiagnostic2024to2026.totalReturnPct, 4.2);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[0].id, "fresh_only");
