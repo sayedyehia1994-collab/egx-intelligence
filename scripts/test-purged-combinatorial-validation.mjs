@@ -12,6 +12,12 @@ const report=buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:1,emb
 assert.equal(report.status,"purged_combinatorial_split_plan_research_only");
 assert.equal(report.configuration.splitCount,4);
 assert.equal(report.groups.length,4);
+const sameDateReport=buildPurgedCombinatorialSplits([
+  ...samples,
+  {sampleId:"S00B",ticker:"T9",signalDate:date(0),labelEndDate:date(1)}
+],{nGroups:4,nTestGroups:1,embargoDays:2});
+assert.ok(sameDateReport.groups[0].sampleIds.includes("S00"));
+assert.ok(sameDateReport.groups[0].sampleIds.includes("S00B"),"same-session observations must remain in one time group");
 assert.equal(report.summary.leakageViolations,0);
 assert.equal(report.summary.eligibleSplits,4);
 assert.equal(report.splits[0].testGroupIds[0],0);
