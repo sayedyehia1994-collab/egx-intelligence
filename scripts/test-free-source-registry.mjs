@@ -14,7 +14,7 @@ for(const source of registry.sources){
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else assert.equal(source.display_rights,"not_verified");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));
@@ -32,4 +32,10 @@ assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_a
 const egxMcp=registry.sources.find(s=>s.id==="egx_mcp_unofficial");
 assert.equal(egxMcp.automation_status,"bounded_research_only_terms_prohibit_bulk_copy");
 assert.ok(registry.invariants.includes("egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution"));
+const egid=registry.sources.find(s=>s.id==="egid_authorized_distributor");
+assert.equal(egid.automation_status,"blocked_pending_api_key_and_rights_approval");
+assert.equal(egid.storage_rights,"not_verified");
+assert.equal(egid.display_rights,"not_verified");
+assert.match(egid.access,/marketdata@egidegypt.com/);
+assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
