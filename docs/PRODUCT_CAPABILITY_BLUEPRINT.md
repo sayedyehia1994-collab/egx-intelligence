@@ -349,3 +349,6 @@ A supervisory layer across the whole platform, not another independent signal ge
 ## Initial Control Center implementation boundary
 
 The first implementation is a deterministic, read-only CI artifact built by `scripts/build-control-center.mjs`. It aggregates existing evidence rather than duplicating research engines. Missing inputs remain unknown; unresolved corporate actions and price discontinuities block dependent use; an empty unconnected news feed is explicitly unavailable; and forecasts/portfolio execution remain non-production. A CI run timestamp is operational metadata only and must never be substituted for source or market-session freshness. This initial slice does not yet provide a live dashboard, alert delivery, full per-security dependency propagation, model drift monitoring, or override workflows.
+
+
+The first Control Center slice also emits a capability dependency graph. It explicitly marks source-rights, source-freshness, liquidity/tradability, microstructure, model-health, valuation-input and macro/ownership evidence as unknown until supplied by validated reports. Personal workspace remains not started. Downstream capability status is derived from upstream gates; unknown, unavailable, review-required and blocked states propagate rather than being treated as success.
