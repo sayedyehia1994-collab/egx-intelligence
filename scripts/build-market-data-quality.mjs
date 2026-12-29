@@ -20,7 +20,7 @@ export function buildMarketDataQuality(index, documents, {
   for(const ticker of names){
     const doc=documents[ticker];
     if(!doc){totals.missingSeries++;tickers[ticker]={status:"blocked",technicalStatus:"blocked",tradeEligible:false,observationCount:0,reasons:["السلسلة التاريخية غير موجودة"]};totals.blocked++;continue;}
-    const arrays=["i","h","l","c","v"];
+    const arrays=["i","o","h","l","c","v"];
     const lengths=arrays.map(k=>Array.isArray(doc[k])?doc[k].length:0);
     const arrayLengthMismatch=new Set(lengths).size>1;
     const n=Math.min(...lengths);
@@ -29,10 +29,11 @@ export function buildMarketDataQuality(index, documents, {
     const invalidBarSamples=[];
     let previousIndex=-1;
     for(let j=0;j<n;j++){
-      const idx=doc.i[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
+      const idx=doc.i[j],open=doc.o[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previousIndex){duplicateOrOutOfOrder++;continue;}
       previousIndex=idx;
       const invalidReasons=[];
+      if(open!==null&&open!==undefined){if(!finite(open))invalidReasons.push("open_not_finite");else if(open<=0)invalidReasons.push("open_not_positive");}
       if(!finite(high))invalidReasons.push("high_not_finite");else if(high<=0)invalidReasons.push("high_not_positive");
       if(!finite(low))invalidReasons.push("low_not_finite");else if(low<=0)invalidReasons.push("low_not_positive");
       if(!finite(close))invalidReasons.push("close_not_finite");else if(close<=0)invalidReasons.push("close_not_positive");
@@ -44,12 +45,12 @@ export function buildMarketDataQuality(index, documents, {
         invalidBars++;
         if(invalidBarSamples.length<20)invalidBarSamples.push({
           row:j,index:idx,date:dates[idx],
-          values:{high:high??null,low:low??null,close:close??null,volume:volume??null},
+          values:{open:open??null,high:high??null,low:low??null,close:close??null,volume:volume??null},
           reasons:invalidReasons
         });
         continue;
       }
-      bars.push({index:idx,date:dates[idx],high,low,close,volume});
+      bars.push({index:idx,date:dates[idx],open,high,low,close,volume});
     }
     const reasons=[];
     if(arrayLengthMismatch)reasons.push("أطوال مصفوفات OHLCV غير متطابقة؛ تم رفض السلسلة بدلًا من تجاهل الصفوف الزائدة");
@@ -106,7 +107,7 @@ export function buildMarketDataQuality(index, documents, {
   return {
     schemaVersion:1,status:"research_data_quality_audit_not_corporate_action_certified",
     generatedAt:new Date().toISOString(),asof:index?.asof||dates.at(-1)||null,
-    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsed:false},
+    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",openFieldUsedForShapeValidation:true,openFieldUsedForRangeValidation:false,openFieldSemantics:"previous_close_proxy_or_unverified_source_open_not_a_verified_session_open"},
     thresholds:{maxStaleSessions,maxGapSessions,recentBars,maxRecentCloseMovePct,maxRecentIntradayRangePct},
     global:{corporateActionBasisVerified:false,pointInTimeUniverseAvailable:false,licensedForAutomatedTradeDecision:false,
       tradeGate:"blocked_until_corporate_actions_data_rights_and_models_are_verified"},
