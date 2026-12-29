@@ -1,0 +1,66 @@
+name: Fundamental analysis validation
+
+on:
+  push:
+    branches: ["research/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fundamental-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fundamental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check fundamental UI and decision gate
+        run: |
+          node --check assets/app.js
+          node --check assets/decision-engine.js
+      - name: Validate financial statement contract
+        run: |
+          node --check scripts/validate-financial-statement.mjs
+          node scripts/test-financial-statement.mjs
+      - name: Validate financial metrics engine
+        run: |
+          node --check scripts/build-financial-metrics.mjs
+          node scripts/test-financial-metrics.mjs
+          node --check scripts/build-financial-metrics-index.mjs
+          node scripts/test-financial-metrics-index.mjs
+      - name: Validate source-backed fundamental assessment
+        run: |
+          node --check scripts/build-fundamental-assessment-registry.mjs
+          node scripts/test-fundamental-assessment-registry.mjs
+          node --check scripts/build-fundamental-coverage-index.mjs
+          node scripts/test-fundamental-coverage-index.mjs
+      - name: Validate reconciliation and comparability
+        run: |
+          node --check scripts/audit-financial-reconciliation.mjs
+          node scripts/test-financial-reconciliation.mjs
+          node --check scripts/build-financial-reconciliation-index.mjs
+          node scripts/test-financial-reconciliation-index.mjs
+          node --check scripts/audit-financial-comparability.mjs
+          node scripts/test-sector-classification-evidence.mjs
+          node scripts/test-financial-comparability.mjs
+      - name: Validate source-grounded issuer statement samples
+        run: |
+          node scripts/test-egytrans-financial-sample.mjs
+          node scripts/test-tmg-holding-financial-sample.mjs
+          node scripts/test-fawry-financial-sample.mjs
+          node scripts/test-bonyan-financial-sample.mjs
+      - name: Validate integrated fundamental decision gate
+        run: node scripts/test-decision-engine.mjs
+      - name: Rebuild fundamental coverage artifact
+        run: |
+          node scripts/build-fundamental-coverage-index.mjs --master data/reference/ticker-master.json --assessments data/financial-statements/derived/fundamental-assessment-registry.json --out /tmp/fundamental-coverage-index.json
+          node -e "const fs=require('node:fs');const assert=require('node:assert/strict');assert.deepEqual(JSON.parse(fs.readFileSync('/tmp/fundamental-coverage-index.json','utf8')),JSON.parse(fs.readFileSync('data/financial-statements/derived/fundamental-coverage-index.json','utf8')))"

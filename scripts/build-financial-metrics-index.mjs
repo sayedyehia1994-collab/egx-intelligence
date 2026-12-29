@@ -5,12 +5,21 @@ const round = value => Number.isFinite(value) ? Number(value.toFixed(6)) : null;
 export function buildFinancialMetricsIndex(documentSets) {
  const records={};
  for(const documents of documentSets){
+  const auditGroups=new Map();
+  for(const [index,doc] of documents.entries()){
+   const status=doc.publication?.audit_status;
+   if(!["audited","reviewed"].includes(status))throw new Error("unaudited_statement_not_admitted:"+doc.instrument?.canonical_id+":"+status);
+   const key=[doc.instrument?.canonical_id,doc.period?.start,doc.period?.end,doc.period?.kind,doc.reporting_basis,doc.currency,doc.unit_scale].join("|");
+   if(!auditGroups.has(key))auditGroups.set(key,new Set());
+   auditGroups.get(key).add(status);
+  }
+  for(const [key,statuses] of auditGroups)if(statuses.size!==1)throw new Error("inconsistent_statement_audit_status:"+key+":"+[...statuses].sort().join(","));
   const result=buildFinancialMetrics(documents);
   if(!result.valid)throw new Error("financial_metrics_build_failed:"+result.errors.join(","));
   for(const group of result.groups){
    const sourceDoc=documents.find(doc=>doc.instrument?.canonical_id===group.canonical_id);
    if(!sourceDoc)throw new Error("source_document_missing:"+group.canonical_id);
-   if(sourceDoc.publication?.audit_status!=="audited")throw new Error("unaudited_statement_not_admitted:"+group.canonical_id);
+   if(!["audited","reviewed"].includes(sourceDoc.publication?.audit_status))throw new Error("unaudited_statement_not_admitted:"+group.canonical_id);
    const ticker=sourceDoc.instrument.source_ticker.replace(/\.CA$/i,"");
    if(records[ticker])throw new Error("duplicate_financial_metrics_ticker:"+ticker);
    records[ticker]={ticker,canonical_id:group.canonical_id,issuer:group.issuer,period:group.period,reporting_basis:group.reporting_basis,currency:group.currency,unit_scale:group.unit_scale,audit_status:sourceDoc.publication.audit_status,source_urls:[...new Set(documents.map(doc=>doc.source.url))],quality_flags:[...group.quality_flags].sort(),comparability_warning:group.comparability_warning,metrics:group.metrics.map(item=>({code:item.code,value:round(item.value),status:item.status,warnings:[...item.warnings].sort(),comparability_warning:item.comparability_warning,comparability_flags:[...item.comparability_flags].sort()}))};

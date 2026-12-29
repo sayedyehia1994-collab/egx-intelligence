@@ -46,7 +46,68 @@ const grossForecast = {TEST:{swing:{status:"validated",grossExpectancyPct:0.5,st
 const [grossApproved] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality);
 assert.equal(grossApproved.horizonForecasts[0].status,"validated");
 assert.equal(grossApproved.horizonForecasts[0].grossExpectancyPct,0.5);
-assert.equal(grossApproved.tradable,true,"positive validated gross expectancy plus all other gates should pass");
+assert.equal(grossApproved.tradable,false,"a technical/forecast pass must still be blocked without source-backed fundamental evidence");
+assert.equal(grossApproved.fundamentalGate,false);
+assert.ok(grossApproved.tradeEligibilityReasons.some(x=>x.includes("لا يوجد تقييم أساسي موثق")));
+
+const validFundamentals={TEST:{
+ status:"validated",qualityStatus:"pass",sourceBacked:true,
+ publicationDate:"2026-04-01",periodEnd:"2025-12-31",
+ canonicalInstrumentId:"EGX:TEST",reportingBasis:"consolidated",periodKind:"annual",
+ auditStatus:"audited",currency:"EGP",metricCount:8,
+ statementTypes:["income_statement","balance_sheet","cash_flow"],
+ sourceUrls:["https://issuer.example.com/annual-report-2025.pdf"],blockingFlags:[]
+}};
+const [fullyIntegrated] = globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,validFundamentals);
+assert.equal(fullyIntegrated.fundamentalGate,true);
+assert.equal(fullyIntegrated.tradable,true,"all technical, forecast, data and point-in-time fundamental gates should pass");
+assert.equal(fullyIntegrated.fundamentalReportingBasis,"consolidated");
+assert.equal(fullyIntegrated.fundamentalQualityStatus,"pass");
+assert.deepEqual(fullyIntegrated.fundamentalBlockingFlags,[]);
+assert.equal(fullyIntegrated.fundamentalMetricCount,8);
+const foreignCurrencyFundamentals={TEST:{...validFundamentals.TEST,currency:"USD"}};
+const [foreignCurrencyIntegrated]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,foreignCurrencyFundamentals);
+assert.equal(foreignCurrencyIntegrated.fundamentalGate,true,"three-letter uppercase currency codes must not be restricted to EGP issuers");
+assert.equal(foreignCurrencyIntegrated.tradable,true);
+
+const staleFundamentals={TEST:{...validFundamentals.TEST,publicationDate:"2026-12-25"}};
+const [staleFundamentalBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,staleFundamentals);
+assert.equal(staleFundamentalBlocked.fundamentalGate,false,"fundamental data published after the decision session must be blocked");
+assert.equal(staleFundamentalBlocked.tradable,false);
+
+const invalidDateFundamentals={TEST:{...validFundamentals.TEST,publicationDate:"2026-02-31"}};
+const [invalidDateBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,invalidDateFundamentals);
+assert.equal(invalidDateBlocked.fundamentalGate,false,"impossible calendar dates must be rejected");
+
+const scannerOnlyFundamentals={TEST:{...validFundamentals.TEST,sourceBacked:false}};
+const [scannerOnlyBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,scannerOnlyFundamentals);
+assert.equal(scannerOnlyBlocked.fundamentalGate,false,"scanner-only ratios must not satisfy source-backed fundamental evidence");
+
+const flaggedFundamentals={TEST:{...validFundamentals.TEST,qualityStatus:"review",blockingFlags:["unreconciled_reporting_basis"]}};
+const [flaggedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,flaggedFundamentals);
+assert.equal(flaggedBlocked.fundamentalGate,false,"blocking accounting/comparability flags must close the fundamental gate");
+assert.equal(flaggedBlocked.fundamentalQualityStatus,"review");
+assert.deepEqual(flaggedBlocked.fundamentalBlockingFlags,["unreconciled_reporting_basis"]);
+
+const reviewOnly={TEST:{...validFundamentals.TEST,qualityStatus:"review"}};
+const [reviewOnlyBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,reviewOnly);
+assert.equal(reviewOnlyBlocked.fundamentalGate,false,"review-only financial evidence must not pass even when no blocker list was supplied");
+
+const partialStatements={TEST:{...validFundamentals.TEST,statementTypes:["income_statement","balance_sheet"]}};
+const [partialStatementsBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,partialStatements);
+assert.equal(partialStatementsBlocked.fundamentalGate,false,"missing one of the three primary statements must block the fundamental gate");
+
+const identityMismatch={TEST:{...validFundamentals.TEST,canonicalInstrumentId:"EGX:OTHER"}};
+const [identityMismatchBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,identityMismatch);
+assert.equal(identityMismatchBlocked.fundamentalGate,false,"fundamental evidence must match the verified security identity");
+
+const unaudited={TEST:{...validFundamentals.TEST,auditStatus:"management"}};
+const [unauditedBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,unaudited);
+assert.equal(unauditedBlocked.fundamentalGate,false,"management-only accounts cannot satisfy the validated fundamental gate");
+
+const missingSourceUrl={TEST:{...validFundamentals.TEST,sourceUrls:[]}};
+const [missingSourceBlocked]=globalThis.EGXDecisionEngine.evaluate(rows,signals,levels,status,verifiedMaster,grossForecast,cleanQuality,missingSourceUrl);
+assert.equal(missingSourceBlocked.fundamentalGate,false,"source-backed assessment must retain at least one original report URL");
 
 // A net-only legacy field must not silently satisfy the explicitly gross-return gate.
 const netOnlyForecast = {TEST:{swing:{status:"validated",netExpectancyPct:0.5,stopFirstProbabilityPct:20,probabilityPositiveReturnPct:60}}};
@@ -54,4 +115,4 @@ const [netOnlyBlocked] = globalThis.EGXDecisionEngine.evaluate(rows,signals,leve
 assert.equal(netOnlyBlocked.horizonForecasts[0].status,"not_calibrated");
 assert.equal(netOnlyBlocked.tradable,false);
 
-console.log("Decision engine contract PASS: explainable score, multi-horizon forecast separation, and profit-first conservative trade gate.");
+console.log("Decision engine contract PASS: technical and forecast evidence cannot pass the trade gate without source-backed, point-in-time, comparable fundamental assessment.");
