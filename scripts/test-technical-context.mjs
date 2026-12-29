@@ -19,5 +19,5 @@ const shortBars=bars.slice(0,100),shortCalc=engine.calculate(shortBars,{smaPerio
 const shortContext=contextEngine.evaluate(shortBars,shortCalc);
 assert.equal(shortContext.context.priceVsSma50,"above");
 assert.equal(shortContext.context.trendAlignment,"insufficient_history");assert.equal(shortContext.context.emaTrendAlignment,"insufficient_history");
-assert.deepEqual(JSON.parse(JSON.stringify(shortContext.inputs.indicatorPeriods)),{rsi:2,adx:3,atr:4,relativeVolume:20});
+assert.deepEqual(JSON.parse(JSON.stringify(shortContext.inputs.indicatorPeriods)),{rsi:2,adx:3,atr:4,relativeVolume:20,emaPeriods:[20,50,200],macdFast:12,macdSlow:26,macdSignal:9});
 console.log("Technical context engine tests passed.");
