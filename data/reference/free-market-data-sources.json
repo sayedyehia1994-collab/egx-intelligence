@@ -136,19 +136,23 @@
       ],
       "free_access": "public_read_and_csv_download; site_states_personal_use_limit_of_100_downloads_per_hour",
       "coverage": [
-        "end_of_day_ohlcv",
-        "market_summary",
-        "indices",
+        "individual_stock_eod_ohlcv_csv_downloads",
+        "market_snapshot_csv",
         "dividend_calendar",
-        "sector_snapshots"
+        "site_claims_all_active_stocks_but_no_verified_universe_completeness"
       ],
       "access": "public_pages_and_csv_downloads",
       "automation_status": "blocked_by_published_terms",
-      "storage_rights": "no_automated_scraping_or_data_republication_per_published_terms",
-      "display_rights": "not_verified",
+      "storage_rights": "personal_use_only; automated_scraping_and_data_republication_prohibited",
+      "display_rights": "not_granted_for_platform_redisplay",
       "priority": 2,
       "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms",
-      "url": "https://www.egx0.com/data"
+      "url": "https://www.egx0.com/data",
+      "methodology_url": "https://www.egx0.com/methodology",
+      "terms_review_url": "https://www.egx0.com/terms",
+      "terms_reviewed_at": "2026-12-29",
+      "methodology_reviewed_at": "2026-12-29",
+      "upstream_provenance": "site states that closing prices, dividends, splits and symbol lists come from an unnamed commercial market-data provider; upstream identity and rights chain not disclosed"
     },
     {
       "id": "datacedar_free",
