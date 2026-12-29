@@ -35,5 +35,12 @@ try {
   const badHash=structuredClone(base); badHash.captures[0].sha256="0".repeat(64);
   assert.equal(verifyCaptureHash(badHash.captures[0].sha256,bytes),false);
   assert.equal(verifyCaptureHash(sha256,bytes),true);
-  console.log("Public source capture gate PASS: primary-source allowlist, manual-only access, explicit rights, safe paths and synthetic fixtures.");
+  assert.deepEqual(validateCaptureManifest({schemaVersion:1,captures:[null]},registry,root).errors,["captures[0]:invalid_capture_schema"]);
+  assert.deepEqual(validateCaptureManifest({schemaVersion:1,captures:[base.captures[0]]},{},root),{
+    status:"blocked",admitted:0,rejected:1,errors:["invalid_source_registry_schema"]
+  });
+  assert.deepEqual(validateCaptureManifest({schemaVersion:2,captures:[base.captures[0]]},registry,root),{
+    status:"blocked",admitted:0,rejected:1,errors:["invalid_manifest_schema"]
+  });
+  console.log("Public source capture gate PASS: primary-source allowlist, manual-only access, explicit rights, safe paths, malformed-manifest rejection and synthetic fixtures.");
 } finally { await rm(root,{recursive:true,force:true}); await rm(outside,{recursive:true,force:true}); }
