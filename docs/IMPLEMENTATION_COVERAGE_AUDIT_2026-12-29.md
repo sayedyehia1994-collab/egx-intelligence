@@ -1,0 +1,162 @@
+# EGX Intelligence — Implementation Coverage Audit
+
+**Assessment date:** 29 December 2026  
+**Scope:** Evidence visible in the open research branches / PRs #89, #90, #93, #106 and architecture PR #107.  
+**Status:** Engineering coverage audit, not a production-readiness statement.
+
+## Executive finding
+
+The repository has meaningful research and control foundations, but the inspected evidence does **not** support calling the integrated decision platform production-ready. The strongest implemented foundations are (a) source/document and corporate-event validation, (b) ticker/ISIN reconciliation logic, (c) technical indicator/context/pattern research, (d) exploratory factor and long-only portfolio diagnostics, and (e) a fundamental assessment/decision-gate workstream. These remain research-only or blocked by source rights, point-in-time coverage, canonical identity, corporate-action basis, same-session parity, and independent validation.
+
+**No capability is classified as fully decision-production-approved.** A passing unit test proves the tested contract, not the availability or rights of real data, the validity of a forecast, or the suitability of an investment decision.
+
+## Status vocabulary
+
+- **PARTIAL / RESEARCH-ONLY** — code and tests exist for a bounded analytical or validation task; upstream evidence and/or promotion gates remain open.
+- **PARTIAL / POLICY-ONLY** — a policy, architecture or contract exists, but no complete operational path was verified.
+- **BLOCKED** — useful code exists, but a required data/evidence prerequisite currently prevents valid use.
+- **NOT EVIDENCED** — no adequate implementation evidence was found in the reviewed PRs and artifacts. This is not proof that no code exists anywhere in the repository; it means it was not verified in this audit.
+- **NOT APPROVED** — no engine or report in this audit is approved to generate production BUY/SELL instructions. Short selling, leverage and automatic order execution remain prohibited.
+
+## 1. Capability-by-capability coverage
+
+| ID | Target capability | Current evidence / status | Required next proof |
+|---:|---|---|---|
+| 1 | Market Regime Intelligence | PARTIAL / RESEARCH-ONLY — descriptive technical context and market/factor diagnostics exist; no validated regime model. | Regime labels, point-in-time breadth/liquidity inputs, stability and out-of-sample validation. |
+| 2 | Market Breadth & Participation | NOT EVIDENCED as a complete engine. | Complete point-in-time active universe and same-session market-wide breadth inputs. |
+| 3 | Sector Rotation Intelligence | NOT EVIDENCED as a validated engine. | Effective-dated sector membership, sector breadth/returns and robust rotation tests. |
+| 4 | Relative Opportunity Ranking | PARTIAL / RESEARCH-ONLY — exploratory factor rankings exist, but zero factor discoveries survived the reported FDR family. | Comparable identity/sector cohort, rights-cleared PIT prices, FDR and untouched holdout. |
+| 5 | Market Microstructure Intelligence | BLOCKED — no verified licensed order-book/auction-depth feed was evidenced. | Rights-cleared granular exchange data; never infer order flow from daily OHLCV. |
+| 6 | Liquidity & Execution Feasibility | PARTIAL / RESEARCH-ONLY — portfolio simulation and turnover diagnostics exist; realistic impact/capacity is not certified. | Verified free float, spread/turnover, participation caps, partial-fill and impact calibration. |
+| 7 | Cross-Market Intelligence | NOT EVIDENCED as a timestamp-aligned engine. | Rights-cleared macro/FX/rates/commodity series and aligned release timestamps. |
+| 8 | Macro & Monetary Transmission | NOT EVIDENCED as a tested transmission model. | Predeclared sector/issuer hypotheses, vintage macro data and causal robustness. |
+| 9 | Fundamental Intelligence | PARTIAL / RESEARCH-ONLY — four FY2025 source-backed statement samples and a fundamental assessment/coverage workstream exist. | Broader issuer-period coverage, canonical security mapping, restatement vintages and integrated gate pass. |
+| 10 | Earnings Quality & Accounting Forensics | PARTIAL / RESEARCH-ONLY — arithmetic reconciliation samples and selected accounting metrics exist. | Multi-period quality tests, source-level traceability and independently reviewed exception logic. |
+| 11 | Valuation Intelligence | NOT EVIDENCED as a validated valuation engine. | Reconciled financials, dilution/capital structure, assumptions and scenario backtesting. |
+| 12 | Reverse Valuation & Expectations | NOT EVIDENCED. | Reliable price/financial inputs and falsifiable implied-expectation models. |
+| 13 | Capital Allocation Intelligence | PARTIAL / POLICY-ONLY — corporate-event registry covers event lifecycle; incremental capital-return analysis not verified. | Verified cash-flow/capital deployment history and outcome attribution. |
+| 14 | Ownership & Governance Intelligence | NOT EVIDENCED as a sourced, effective-dated engine. | Official ownership/board/related-party source capture with dates and provenance. |
+| 15 | Corporate Relationship Graph | NOT EVIDENCED. | Verified issuer/entity edges, effective dates and source lineage. |
+| 16 | Issuer Lifecycle & Corporate Actions | PARTIAL / BLOCKED — event register, validator and audit exist; 7 registered actions and 0 adjustment-ready in the reviewed snapshot; automatic adjustment disabled. | Primary circulars, terms, effective dates, volume methodology and price-basis reconciliation. |
+| 17 | Management Guidance & Disclosure Consistency | NOT EVIDENCED. | Immutable guidance vintages and comparison with later disclosures/outcomes. |
+| 18 | Technical Structure Intelligence | PARTIAL / RESEARCH-ONLY — indicator, context, zones, patterns, breakouts and trend/volatility modules with tests exist in PR #106. | Rights/identity/price-basis admission, same-session parity and independent prospective validation. |
+| 19 | Volume & Participation Research | PARTIAL / RESEARCH-ONLY — relative-volume and daily OHLCV diagnostics exist. | Same-session trusted volume/turnover and explicit prohibition on order-flow claims. |
+| 20 | Causal Intelligence | PARTIAL / BLOCKED — issuer event-study scaffold and confounder handling exist; reviewed snapshot had 0 analyzable events. | Original primary bytes, reliable event time, clean benchmark/price basis and placebo/negative controls. |
+| 21 | Cross-Sectional Factor Research | PARTIAL / RESEARCH-ONLY — factor discovery and robustness labs exist; 66 primary tests, 0 FDR survivors in the reviewed snapshot. | Frozen PIT universe, multiple-testing registry and untouched confirmatory holdout. |
+| 22 | Factor Interaction & Redundancy | PARTIAL / RESEARCH-ONLY — interaction and multi-factor diagnostics exist. | Dependency-aware evidence grouping and independent out-of-sample incremental utility. |
+| 23 | Strategy Discovery & Challenge | PARTIAL / RESEARCH-ONLY — 24 long-only candidate configurations tested; all reviewed definitions had negative gross price-only expectancy and PF below 1. | New pre-registered hypotheses, full trial ledger, realistic costs and uncontaminated validation. |
+| 24 | Walk-Forward & Regime Robustness | PARTIAL / RESEARCH-ONLY — chronological splits and bootstrap diagnostics exist; no independent untouched second holdout. | Purged/embargoed nested validation and genuinely future confirmatory data. |
+| 25 | Research Quality Auditor | PARTIAL / RESEARCH-ONLY — factor, exclusion, robustness and parity audits exist; comprehensive automated audit coverage not verified. | Unified leakage/survivorship/selection/multiple-testing audit over all trials. |
+| 26 | Research Experiment Registry | NOT EVIDENCED as an immutable, complete registry of every attempted trial. | Append-only trial IDs, full search degrees of freedom and reproducible manifests. |
+| 27 | Market Knowledge Graph | NOT EVIDENCED. | Canonical, time-aware entity/event/source graph with provenance edges. |
+| 28 | Behavioral Finance Intelligence | NOT EVIDENCED as a validated behavioral engine. | Observable proxy definitions, cohort controls and non-intent language. |
+| 29 | News & Sentiment Intelligence | PARTIAL / POLICY-ONLY — issuer-event discovery/classification exists; general news deduplication, claim extraction and sentiment validation not verified. | Source lineage, entity resolution, claim-level evidence and sentiment calibration. |
+| 30 | Unusual Activity Monitor | PARTIAL / RESEARCH-ONLY — price-discontinuity and per-ticker behavior audits exist. | Robust baseline cohorts, anomaly false-positive review and clear non-accusatory labels. |
+| 31 | Alternative Data Research | NOT EVIDENCED as a governed, decision-useful feed. | Rights, revision, coverage, point-in-time and incremental-utility validation per source. |
+| 32 | Multi-Horizon Forecasting | NOT EVIDENCED as a calibrated forecasting service. | Defined targets/horizons, chronological training and forecast ledger. |
+| 33 | Probabilistic Forecasting | NOT EVIDENCED. | Distributional forecasts with calibration and uncertainty coverage tests. |
+| 34 | Scenario Forecasting | PARTIAL / POLICY-ONLY — scenario diagnostics exist in research outputs, not a governed issuer/portfolio forecast service. | Explicit assumptions, scenario likelihood discipline and realized scenario tracking. |
+| 35 | Bayesian / Evidence Updating | NOT EVIDENCED. | Independent evidence families, dependency-aware updates and prior/posterior calibration. |
+| 36 | Ensemble & Model Competition | NOT EVIDENCED. | Independently validated candidate models and model-level forecast ledger. |
+| 37 | Confidence Calibration | NOT EVIDENCED as a live lifecycle service. | Reliability curves, calibration error and adequate samples by horizon/regime/cohort. |
+| 38 | Forecast Accountability | NOT EVIDENCED as an immutable forecast-vintage ledger. | Timestamped predictions, frozen targets and realized-outcome joins. |
+| 39 | Model Drift & Stability | PARTIAL / POLICY-ONLY — target architecture includes drift controls; operational monitoring not verified. | Live feature/target/calibration drift metrics and suspension tests. |
+| 40 | Abstention & Selective Prediction | PARTIAL / POLICY-ONLY — fail-closed and no-action states are specified; integrated calibrated abstention not verified. | End-to-end gate tests for stale, unsupported, conflicting and high-uncertainty inputs. |
+| 41 | Advanced Risk Intelligence | PARTIAL / RESEARCH-ONLY — portfolio simulation reports drawdown and sensitivity; full tail/liquidity risk stack not verified. | Validated ES/tail/gap/correlation and event-risk measures on trusted data. |
+| 42 | Stress Testing & Reverse Stress | PARTIAL / RESEARCH-ONLY — sensitivity variants exist; comprehensive EGX stress library not verified. | Predefined market/sector/issuer/FX/liquidity/halts shocks and reverse-stress thresholds. |
+| 43 | Long-Only Portfolio Intelligence | PARTIAL / RESEARCH-ONLY — long-only unlevered simulation exists; no user portfolio holdings/constraints service verified. | PIT holdings, cash, costs, limits and rebalance/no-action evaluation. |
+| 44 | Position Capacity & Liquidity Budget | BLOCKED — capacity assumptions are not certified by verified liquidity/free-float inputs. | Licensed turnover/spread/free-float data and conservative impact/capacity validation. |
+| 45 | Portfolio Digital Twin | PARTIAL / RESEARCH-ONLY — historical portfolio simulation exists; live holdings synchronization and full scenario twin not verified. | Versioned holdings, corporate actions, cash flows and replayable stress scenarios. |
+| 46 | What-If / Counterfactual Decision Lab | PARTIAL / POLICY-ONLY — blueprint specifies alternatives; integrated apples-to-apples decision lab not verified. | Comparable buy/hold/reduce/wait/cash scenarios under shared assumptions. |
+| 47 | No-Action Benchmark | PARTIAL / RESEARCH-ONLY — cash/no-action is specified as a comparison principle; complete decision-level benchmark not verified. | Include cash and current-portfolio baselines in every candidate evaluation after costs. |
+| 48 | Exit & Thesis Invalidation Research | NOT EVIDENCED as a complete governed thesis lifecycle. | Explicit invalidation evidence, time-based review and liquidity/fundamental triggers. |
+| 49 | Opportunity Cost Intelligence | NOT EVIDENCED as an integrated portfolio displacement model. | Marginal portfolio risk and cash/current-holding opportunity-cost comparison. |
+| 50 | Decision Utility & Constraint Engine | PARTIAL / POLICY-ONLY — utility bridge is specified; user-constraint-aware calibrated utility not verified. | Explicit constraints/preferences, after-cost utility and sensitivity disclosure. |
+| 51 | Independent Decision Validator | PARTIAL / RESEARCH-ONLY — decision engine/fundamental gate and central research orchestrator exist; no evidence that all hard gates pass. | One integrated independent validator with fail-closed contract tests and real evidence. |
+| 52 | Human Override & Review | PARTIAL / POLICY-ONLY — review states and override principles are specified; complete auditable UI/API lifecycle not verified. | Authenticated reviewer, reason, timestamp, scope and immutable audit. |
+| 53 | Monitoring & Alert Intelligence | NOT EVIDENCED as a complete deduplicated alert service. | Severity policy, source links, alert lifecycle and false-positive controls. |
+| 54 | Explainability Engine | PARTIAL / RESEARCH-ONLY — reports expose limitations, exclusions and diagnostics; unified evidence-for/against explanations not verified. | Claim-level source lineage, counter-evidence and failed-gate explanations. |
+| 55 | Immutable Decision & Research Ledger | NOT EVIDENCED as append-only decision/forecast history. | Immutable event store and reproducible historical decision replay. |
+| 56 | Model Governance & Change Control | PARTIAL / POLICY-ONLY — CI and branch/PR controls exist; model registry, approvals and rollback lifecycle not verified. | Versioned artifacts, promotion approval and rollback evidence. |
+| 57 | Research-to-Decision Promotion Gate | PARTIAL / RESEARCH-ONLY — fundamental and central research gates exist; broad cross-engine promotion gate remains incomplete. | Integrate all data, statistical, utility, liquidity, tail and governance hard gates. |
+| 58 | Incident & Data Correction Management | PARTIAL / RESEARCH-ONLY — exclusion/event registers and source validation exist; downstream impact/recompute workflow not verified. | Correction incidents, affected-output graph and deterministic replay. |
+| 59 | Arabic Financial Intelligence | NOT EVIDENCED as a tested Arabic disclosure extraction pipeline. | Arabic/English parsing corpus, extraction provenance and human-review accuracy. |
+| 60 | Decision Brief Generator | PARTIAL / RESEARCH-ONLY — UI/decision-engine work exists; complete evidence-linked portfolio brief is not verified. | Unified brief contract with state, opposing evidence, uncertainty, costs and invalidation. |
+| 61 | Backtest Selection-Bias & PBO Auditor | NOT EVIDENCED as implemented. | Full trial registry first; then PBO/DSR with sample adequacy gates. |
+| 62 | Purged / Embargoed Combinatorial Validation | NOT EVIDENCED as a complete CPCV engine. | Label-horizon-aware purge/embargo, nested selection and deployment simulation. |
+| 63 | Researcher Degrees-of-Freedom Ledger | NOT EVIDENCED. | Capture all tried and abandoned variants before claiming valid multiple-testing correction. |
+| 64 | Falsification & Placebo Engine | PARTIAL / RESEARCH-ONLY — some permutation/alternative-window diagnostics exist; unified placebo/negative-control suite not verified. | Predeclared placebo dates, negative controls, shuffled labels and falsification report. |
+| 65 | Stable-Region & Parameter-Cliff Auditor | NOT EVIDENCED as a dedicated neighboring-parameter stability engine. | Parameter surface tests and cliff/plateau acceptance rules. |
+| 66 | Independent Evidence Consensus & Dependency Graph | PARTIAL / POLICY-ONLY — source verification/classification exists; cross-source/indicator dependency graph not verified. | Cluster evidence by primary origin and correlated feature family. |
+| 67 | Unknowns & Decision-Reversal Register | PARTIAL / POLICY-ONLY — gap register records blockers; per-decision reversal conditions are not operational. | Decision-scoped unknowns, criticality and reversal triggers with provenance. |
+| 68 | Adversarial Decision Challenge | NOT EVIDENCED. | Independent counter-thesis pass with disconfirming-source requirements. |
+| 69 | Source Revision & Historical Replay Auditor | BLOCKED — source provenance verifier exists, but retained original bytes/vintages and replayable historical snapshots are not evidenced. | Rights-cleared immutable source bytes, version history and as-known-at replay. |
+| 70 | Forecast-to-Utility Bridge | NOT EVIDENCED as an operational forecast-to-portfolio utility test. | Validated forecasts plus fees, spread, impact, constraints and cash baseline. |
+| 71 | Tail Dependence & Liquidity-Crisis Lab | PARTIAL / RESEARCH-ONLY — tail/exclusion sensitivity is present; joint tail/liquidity evaporation model is not verified. | Dependence-aware stress, limit/halts and delayed-exit scenarios on valid liquidity data. |
+| 72 | Decision Reliability & Lifecycle Auditor | NOT EVIDENCED as an end-to-end lifecycle monitor. | Immutable decisions/forecasts, realized outcomes, calibration and suspension rules. |
+| 73 | Marginal Portfolio Risk & Crowding Engine | NOT EVIDENCED as a standalone marginal-risk engine. | PIT portfolio positions, robust covariance, stressed overlap and cash comparison. |
+| 74 | Capital Preservation & Exposure Governor | PARTIAL / POLICY-ONLY — policy concept documented; no validated operational exposure controller. | Historical stress-calibrated limits, hysteresis, human review and override audit. |
+| 75 | Market Integrity & Manipulation-Risk Sentinel | PARTIAL / RESEARCH-ONLY — price discontinuity/per-ticker anomaly audits exist; no manipulation inference or order-level conclusions are authorized. | Cohort-calibrated anomaly flags, licensed granular data for order-level work and human review. |
+
+## 2. Shared platform services coverage
+
+| Service | Coverage | Evidence / blocker |
+|---|---|---|
+| Source registry & rights policy | PARTIAL | Free-source registry and rights restrictions exist; permissions remain source-specific and not all feeds are decision-cleared. |
+| Raw immutable data lake | BLOCKED | Original source-document bytes are not retained/re-verifiable for the registered event candidates in the reviewed snapshot. |
+| Point-in-time data engine | BLOCKED | PIT universe and source-vintage history are not established end-to-end. |
+| Canonical instrument master | PARTIAL / BLOCKED | ISIN checksum and official-directory capture/reconciliation logic exist; reviewed identity gate still showed 0 verified canonical IDs for imported market symbols. |
+| Exchange calendar & session service | PARTIAL | First-affected-session resolver exists; full official calendar/exception coverage not evidenced. |
+| Corporate actions & price basis | BLOCKED | Validator/register exist; 0 adjustment-ready events and auto-adjustment disabled. |
+| Financial statement normalization | PARTIAL | Statement metrics, coverage and reconciliation samples exist; broad issuer-period completeness remains insufficient. |
+| Data quality & freshness | PARTIAL | Several audits and quality reports exist; same-session parity and rights/PIT gates still fail. |
+| Provenance & lineage graph | PARTIAL | SHA-256 verification and source metadata contracts exist; no complete graph or durable independent byte replay. |
+| Research orchestrator | PARTIAL | Central research bundle assembles 15 reports; bundle completion is explicitly not strategy approval. |
+| Feature store & snapshot registry | NOT EVIDENCED | No complete versioned, PIT feature-serving contract verified. |
+| Model registry | NOT EVIDENCED | No operational model artifact registry with validation and rollback verified. |
+| Decision policy registry | PARTIAL / POLICY-ONLY | Hard-gate policy is documented and some gates are coded; effective-dated governed policy registry not verified. |
+| API & UI contracts | PARTIAL | UI and decision-engine code exists; full stable cross-engine contract and compatibility tests not verified. |
+| Observability | PARTIAL | GitHub Actions and report artifacts provide batch-run evidence; production metrics/traces/alerting not verified. |
+| Security & access control | NOT EVIDENCED | No complete least-privilege, secret, user-role and audit review was in scope. |
+| Backup & disaster recovery | NOT EVIDENCED | Restore objectives and tested recovery not evidenced. |
+| Reproducible build & release | PARTIAL | Automated tests/workflows exist; end-to-end data/model release manifest and rollback not verified. |
+| Localization & accessibility | PARTIAL / NOT VERIFIED | Arabic-facing UI exists; accessibility and full RTL/localization acceptance not audited. |
+| Cost & capacity governance | PARTIAL | Source rate/query limits are encoded in selected adapters; platform-wide quotas/cost governance not verified. |
+
+## 3. Evidence anchors reviewed
+
+- **PR #93 — ingestion and research foundation:** source registry, DataCedar rights/limit adapter, official directory identity reconciliation, source-document SHA-256 verifier, corporate-event validator, issuer-event study, first-affected-session resolver, market-source comparison, factor/portfolio labs, central research orchestrator and associated tests.
+- **PR #90 — official directory reconciliation:** identity capture/reconciliation documentation and ISIN/ticker reconciliation tests.
+- **PR #89 — fundamental evidence gate:** financial metrics, coverage and assessment registries, decision-engine changes, integrated decision-gate documentation and tests.
+- **PR #106 — technical research:** deterministic technical indicators, descriptive context, trend/volatility, zones, patterns, breakouts, event studies, factor/interaction/robustness labs, strategy diagnostics and tests.
+- **PR #107 — target architecture:** 75 capability catalog, shared-service target, promotion ladder, hard constraints and dated evidence-backed gap register.
+
+The reviewed PRs are open Drafts and are not merged into `main`. The status above is based on their branch contents and the dated artifacts available during this audit; refresh the snapshots after each successful new run.
+
+## 4. Critical blockers — ordered by dependency
+
+1. **Canonical identity + complete official directory:** capture original official directory bytes, verify page completeness and totals, reconcile ISIN/security class and effective-dated aliases, and produce a reproducible canonical-ID artifact.
+2. **Rights-cleared point-in-time raw data:** distinguish discovery, research, storage, display and redistribution permissions; retain immutable source bytes and retrieval/publication/knowledge timestamps.
+3. **Corporate-action price basis:** reconcile terms and price/volume methodology event by event; keep raw and adjusted series separate; do not enable automatic adjustment until independently verified.
+4. **Same-session market data:** eliminate screener/chart as-of mismatch; enforce same-source, same-session parity before indicator comparisons or downstream studies.
+5. **Experiment registry + confirmatory validation:** record every trial, then implement purged/embargoed validation and PBO/DSR only where sample/trial metadata make them meaningful; reserve a future untouched holdout.
+6. **Integrated decision assurance:** connect fundamental, technical, event, forecast, portfolio, liquidity, tail and reliability gates. No score can override a hard failure.
+7. **Portfolio-aware capital protection:** after trustworthy holdings and liquidity exist, implement marginal risk/crowding, no-action utility and an exposure governor with documented stress-calibrated policy.
+
+## 5. Next implementation tranche
+
+Do not add more catalog entries until the above gaps move. The next code tranche should be a **Canonical Identity & Data Admission Gate** that consumes only complete official directory captures and source/rights metadata, emits a versioned canonical instrument map plus explicit pass/review/block reasons, and refuses to admit data when capture bytes, page totals, ISIN validity, effective dates, rights, or PIT timestamps are missing. It should integrate with—not duplicate—the reconciliation and source-verification modules already in PR #93/#90.
+
+Acceptance for that tranche:
+- deterministic output for identical versioned inputs;
+- complete official capture byte hash and normalized-row hash;
+- exact page-count/reported-total reconciliation;
+- duplicate/ambiguous ISIN and alias collision detection;
+- effective-dated ticker alias history without overwriting prior identities;
+- explicit source-rights and PIT admission state;
+- tests for truncation, tampering, missing pages, duplicate IDs, future-dated aliases, revoked rights and stale captures;
+- no downstream signal/decision eligibility when any hard admission gate fails.
+
+## 6. Safety boundary
+
+The platform remains long-only, unlevered and decision-support-only. No short-selling recommendation, leveraged exposure, automatic order execution, accusation of manipulation, or production BUY authorization is introduced by this audit. If evidence is insufficient, the correct result is BLOCKED / INSUFFICIENT_EVIDENCE / WATCH / NO_CHANGE.
