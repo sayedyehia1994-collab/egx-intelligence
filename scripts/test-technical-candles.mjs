@@ -34,7 +34,7 @@ const risingThree=api.analyze([
  mk("2026-01-04",12.1,12.4,11.8,12.0),
  mk("2026-01-05",12.0,13.5,11.9,13.3)
 ]);
-assert.ok(risingThree.patterns.some(p=>p.type==="rising_three_methods"));
+assert.ok(risingThree.patterns.some(p=>p.type==="rising_three_methods_candidate"&&p.family==="five_candle"&&p.firstDate==="2026-01-01"));
 const invalid=[mk("2026-01-01",10,11,9,10)];invalid[0].open=null;
 assert.throws(()=>api.analyze(invalid),/valid open/);
 console.log("Candlestick pattern tests passed.");
