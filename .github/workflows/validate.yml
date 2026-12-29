@@ -134,6 +134,18 @@ jobs:
           if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
+      - name: Check EGX execution fee source audit
+        run: node --check scripts/audit-egx-execution-fees.mjs
+      - name: Test EGX execution fee source reconciliation
+        run: node scripts/test-egx-execution-fees.mjs
+      - name: Build EGX execution fee source audit
+        run: node scripts/audit-egx-execution-fees.mjs --out /tmp/egx-execution-fee-source-audit.json
+      - name: Upload EGX execution fee source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-execution-fee-source-audit
+          path: /tmp/egx-execution-fee-source-audit.json
+          if-no-files-found: error
       - name: Check issuer event study
         run: node --check scripts/issuer-event-study.mjs
       - name: Test issuer event study admission and confounder controls
