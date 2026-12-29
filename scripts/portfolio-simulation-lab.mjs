@@ -279,6 +279,67 @@ function runPeriod(signals,{fromYear,toYear,costBpsPerSide,marketDates=[],starti
     entryPrice:x.entryPrice,exitPrice:x.lastPrice,netPnl:round(x.netPnl,2),netReturnPct:round(x.netReturnPct,4)}))}:{})
  };
 }
+
+export function buildEconomicRobustnessAudit(scenarios=[]){
+ const requiredCosts=[10,25,50];
+ const byCost=new Map(scenarios.map(s=>[s.costBpsPerSide,s]));
+ const metric=(cost,variant="baseline",period="validation2023")=>{
+  const result=byCost.get(cost)?.[variant]?.[period];
+  return result?{costBpsPerSide:cost,variant,totalReturnPct:result.totalReturnPct,
+   maxDrawdownPct:result.maxDrawdownPct,profitFactor:result.profitFactor,tradeCount:result.tradeCount}:null;
+ };
+ const costStress=requiredCosts.map(cost=>metric(cost)).filter(Boolean);
+ const base25=metric(25),extreme25=metric(25,"excludeExtreme"),combined25=metric(25,"excludeStaleAndExtreme");
+ const freshness25=byCost.get(25)?.freshnessSensitivity??[];
+ const freshnessThresholds=freshness25.map(g=>({gateId:g.gate?.id??null,
+  totalReturnPct:g.validation2023?.totalReturnPct??null,maxDrawdownPct:g.validation2023?.maxDrawdownPct??null,
+  profitFactor:g.validation2023?.profitFactor??null,tradeCount:g.validation2023?.tradeCount??null}));
+ const hasCompleteMetrics=x=>Boolean(x&&Number.isFinite(x.totalReturnPct)&&Number.isFinite(x.maxDrawdownPct)&&
+  Number.isFinite(x.profitFactor)&&Number.isFinite(x.tradeCount)&&x.tradeCount>=0);
+ const returns=freshnessThresholds.map(x=>x.totalReturnPct).filter(Number.isFinite);
+ const freshnessSpread=returns.length>1?round(Math.max(...returns)-Math.min(...returns),4):null;
+ const cost50=costStress.find(x=>x.costBpsPerSide===50);
+ const costSensitive=Boolean(cost50&&(cost50.totalReturnPct<=0||!Number.isFinite(cost50.profitFactor)||cost50.profitFactor<=1));
+ const extremeMoveDrop=base25&&extreme25?round(base25.totalReturnPct-extreme25.totalReturnPct,4):null;
+ const combinedScreenDrop=base25&&combined25?round(base25.totalReturnPct-combined25.totalReturnPct,4):null;
+ const extremeMoveDependence=extremeMoveDrop!==null&&extremeMoveDrop>=10;
+ const combinedScreenDependence=combinedScreenDrop!==null&&combinedScreenDrop>=10;
+ const freshnessSensitive=freshnessSpread!==null&&freshnessSpread>=10;
+ const requiredMetrics=[
+  ...requiredCosts.map(cost=>({key:`cost_${cost}`,ok:hasCompleteMetrics(metric(cost))})),
+  {key:"baseline_25bps",ok:hasCompleteMetrics(base25)},
+  {key:"exclude_extreme_25bps",ok:hasCompleteMetrics(extreme25)},
+  {key:"exclude_stale_and_extreme_25bps",ok:hasCompleteMetrics(combined25)},
+  {key:"freshness_threshold_variants",ok:freshnessThresholds.length===CORE20_FRESHNESS_GATES.length&&
+   CORE20_FRESHNESS_GATES.every(gate=>freshnessThresholds.filter(x=>x.gateId===gate.id).length===1&&
+    hasCompleteMetrics(freshnessThresholds.find(x=>x.gateId===gate.id)))}
+ ];
+ const missingEvidence=requiredMetrics.filter(x=>!x.ok).map(x=>x.key);
+ const blockers=[
+  "No untouched out-of-sample holdout is available; 2024-2026 is previously viewed diagnostic data.",
+  "No verified EGX total-return benchmark is available for relative performance assessment.",
+  "Corporate-action adjustment and dividend cash flows are not independently certified.",
+  "A complete point-in-time listed/suspended universe and effective-dated identity ledger are not populated.",
+  "Execution realism remains incomplete: close-based fills, liquidity capacity, partial fills, queue position, taxes and measured market impact are not modeled."
+ ];
+ if(missingEvidence.length)blockers.unshift("Economic robustness evidence is incomplete: "+missingEvidence.join(", ")+".");
+ const fragile=costSensitive||extremeMoveDependence||combinedScreenDependence||freshnessSensitive;
+ return {
+  status:missingEvidence.length?"incomplete_evidence":fragile?"fragile_to_cost_or_data_screening":"exploratory_not_yet_robust",
+  evidenceCoverage:{complete:missingEvidence.length===0,required:requiredMetrics.map(x=>x.key),missing:missingEvidence},
+  costStress:{scenarios:costStress,"50BpsFailsPositiveNetEdge":costSensitive},
+  extremeMoveSensitivity:{baselineAt25Bps:base25,excludingExtremeMovesAt25Bps:extreme25,
+   excludingStaleAndExtremeAt25Bps:combined25,
+   returnDifferencePercentagePoints:extremeMoveDrop,
+   combinedScreenReturnDifferencePercentagePoints:combinedScreenDrop,
+   materialDependence:extremeMoveDependence||combinedScreenDependence},
+  freshnessThresholdSensitivity:{costBpsPerSide:25,thresholds:freshnessThresholds,
+   returnSpreadPercentagePoints:freshnessSpread,materialThresholdDependence:freshnessSensitive,
+   selectionPolicy:"Do not choose a freshness threshold using the 2023 validation year; pre-register it on development data, then test once on a genuinely untouched holdout."},
+  productionGate:{eligible:false,blockers}
+ };
+}
+
 export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPITAL,maxPositions=MAX_POSITIONS,costs=COSTS_BPS_PER_SIDE,researchExclusions=[]}={}){
  const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
  const listingData=filterDocumentsAfterDelisting(index,docs,researchExclusions);
@@ -349,6 +410,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
+  economicRobustnessAudit:buildEconomicRobustnessAudit(scenarios),
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
   limitations:[
@@ -368,6 +430,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "No EGX benchmark series was available in the verified inputs; cash is not a market benchmark.",
    "Historical open is a previous-close proxy and is not used; entries/exits are close-based and may not be executable at those prices.",
    "The strategy ranking and thresholds are exploratory and inherit prior model-selection bias.",
+    "Economic robustness audit stress-tests transaction costs, extreme-move dependence and lookback-freshness threshold sensitivity; no threshold may be selected from the 2023 validation year.",
    "The simulation is long-only, no leverage, 10 equal target slots; it does not model exchange price limits, partial fills, order queue, market impact, taxes or liquidity capacity.",
    "Daily mark-to-market uses the full EGX session calendar; each ticker carries its last available traded-bar close on non-trading sessions.",
    "No corporate-action cash flows or dividends are included."
