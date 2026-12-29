@@ -7,7 +7,13 @@ This register defines the complete research coverage target for the EGX technica
 - OHLCV validation, SMA(20/50/200), RSI(14), ATR(14), +DI/-DI, ADX(14), CCI(20), relative volume.
 - Descriptive trend context, confirmed swing pivots, clustered support/resistance zones, swing structure, candidate double tops/bottoms, RSI divergence, retrospective event study.
 - The prior increment adds EMA, WMA, MACD, Bollinger Bands (%B and bandwidth), stochastic %K/%D, Williams %R, ROC, MFI, OBV, Accumulation/Distribution Line, Chaikin Money Flow, Donchian channels and Ichimoku lines.
-- This increment adds deterministic single- and multi-candle observations: doji, marubozu, spinning top, hammer/shooting-star shapes, bullish/bearish engulfing and harami, inside/outside bars, piercing/dark-cloud, morning/evening star, three white soldiers and three black crows. They remain contextual candidates, not standalone signals.
+- Candlestick engine coverage (deterministic shape observations; not signals):
+- Single-candle anatomy/types: standard, long-legged, dragonfly, gravestone and four-price doji; marubozu; spinning top; high-wave; hammer/hanging-man shape; inverted-hammer/shooting-star shape; belt-hold.
+- Two-candle formations: bullish/bearish engulfing, bullish/bearish harami, harami cross, piercing line, dark-cloud cover, tweezer top/bottom, inside/outside bar, matching closes, counterattack, separating-lines candidates, kicking candidates and opening-gap observations.
+- Three-candle formations: morning/evening star, abandoned-baby candidates, tri-star candidate, three-inside up/down, three-outside up/down, stick-sandwich candidate, three white soldiers, three black crows, advance-block and deliberation/stall candidates.
+- Five-candle continuation: rising/falling three methods, with all five bars required.
+- Trend-dependent distinctions (hammer vs hanging man; inverted hammer vs shooting star) are deliberately returned as geometric shapes unless an independently validated trend-context layer classifies them.
+- Every match includes family, descriptive bias, start/end/confirmation date and candidate status. Thresholds are configurable. These patterns remain contextual candidates, not standalone signals.
 
 ## Full coverage catalogue
 
