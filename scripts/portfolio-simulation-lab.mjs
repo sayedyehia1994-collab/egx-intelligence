@@ -390,6 +390,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   listingStatusAudit:{events:listingStatus.events,excludedBars:listingData.excludedBars,excludedBarsByTicker:listingData.excludedBarsByTicker,excludedSignals:listingStatus.audit.excludedCount,excludedSamples:listingStatus.audit.quarantined.slice(0,100),status:"reported_final_delistings_removed_before_feature_and_signal_generation_primary_exchange_notice_still_required"},
   flaggedEventWindowSensitivity:{events:eventWindowEvents,excludedSignals:quarantine.excludedCount,excludedSamples:quarantine.quarantined.slice(0,100),status:"sensitivity_variant_only_not_certified_adjustment"},
   scenarios,
+  economicRobustnessAudit:buildEconomicRobustnessAudit(scenarios),
   benchmarkStatus:"No verified EGX index total-return series was found in the supplied historical dataset; no index outperformance claim is made.",
   decision:"Research only. This simulation does not approve a BUY signal or production forecast.",
   limitations:[
@@ -409,6 +410,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
    "No EGX benchmark series was available in the verified inputs; cash is not a market benchmark.",
    "Historical open is a previous-close proxy and is not used; entries/exits are close-based and may not be executable at those prices.",
    "The strategy ranking and thresholds are exploratory and inherit prior model-selection bias.",
+    "Economic robustness audit stress-tests transaction costs, extreme-move dependence and lookback-freshness threshold sensitivity; no threshold may be selected from the 2023 validation year.",
    "The simulation is long-only, no leverage, 10 equal target slots; it does not model exchange price limits, partial fills, order queue, market impact, taxes or liquidity capacity.",
    "Daily mark-to-market uses the full EGX session calendar; each ticker carries its last available traded-bar close on non-trading sessions.",
    "No corporate-action cash flows or dividends are included."
