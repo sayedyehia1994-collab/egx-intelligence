@@ -52,7 +52,7 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
   const listingStatusAudit={eventsLoaded:(exclusions?.events||[]).length,hardEventsLoaded:hardEvents.length,excludedBars:0,excludedBarsByTicker:{}};
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
     const rawBars=normalizeSeries(index,doc).bars;const filtered=applyHardListingStatusToBars(ticker,rawBars,exclusions);const bars=filtered.bars;
-    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastRetainedDate:filtered.lastRetainedDate};}
+    if(filtered.excludedBars){listingStatusAudit.excludedBars+=filtered.excludedBars;listingStatusAudit.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(e=>e.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastExcludedDate:filtered.lastExcludedDate,lastRetainedDate:filtered.lastRetainedDate,lastRetainedDateBeforeFirstExcluded:filtered.lastRetainedDateBeforeFirstExcluded};}
     usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
     for(const [name,signals] of Object.entries(candidates)){signalCounts[name]+=signals.length;for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
