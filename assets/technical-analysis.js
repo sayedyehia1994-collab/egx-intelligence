@@ -4,8 +4,8 @@
  function analyze(bars,options={}){
   const base=root.EGXTechnicalEngine,advanced=root.EGXAdvancedTechnical,contextEngine=root.EGXTechnicalContext;
   const zonesEngine=root.EGXTechnicalZones,patternsEngine=root.EGXTechnicalPatterns;
-  const breakoutEngine=root.EGXTechnicalBreakouts,candlesEngine=root.EGXCandlestickPatterns,studyEngine=root.EGXTechnicalEventStudy;
-  const required=[base,advanced,contextEngine,zonesEngine,patternsEngine,breakoutEngine,candlesEngine,studyEngine];
+  const breakoutEngine=root.EGXTechnicalBreakouts,candlesEngine=root.EGXCandlestickPatterns,trendEngine=root.EGXTrendVolatility,studyEngine=root.EGXTechnicalEventStudy;
+  const required=[base,advanced,contextEngine,zonesEngine,patternsEngine,breakoutEngine,candlesEngine,trendEngine,studyEngine];
   if(required.some(x=>!x))throw new Error("All technical research modules must be loaded before unified analysis");
   const validation=base.validateBars(bars);
   if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,asOf:null};
@@ -15,7 +15,7 @@
   const zones=zonesEngine.analyze(bars,options.zoneOptions??{});
   const patterns=patternsEngine.analyze(bars,indicators,options.patternOptions??{});
   const breakouts=breakoutEngine.analyze(bars,options.breakoutOptions??{});
-  const candlesticks=candlesEngine.analyze(bars,options.candlestickOptions??{});
+  const candlesticks=candlesEngine.analyze(bars,options.candlestickOptions??{});\n  const trendVolatility=trendEngine.calculate(bars,options.trendVolatilityOptions??{});
   const priorExternal=options.eventStudyOptions?.additionalEvents??[];
   if(!Array.isArray(priorExternal))throw new TypeError("eventStudyOptions.additionalEvents must be an array");
   const breakoutEvents=breakouts.events.map(event=>({...event,source:"technical_breakout"}));
@@ -36,13 +36,13 @@
    components:{
     indicators:{status:"calculated",asOf:indicators.rows.at(-1).date,latest:indicators.rows.at(-1)},
     advancedIndicators:{status:"calculated",asOf:advancedIndicators.rows.at(-1).date,latest:advancedIndicators.rows.at(-1)},
-    context,zones,patterns,breakouts,candlesticks,eventStudy
+    context,zones,patterns,breakouts,candlesticks,trendVolatility,eventStudy
    },
    observations,
-   methodology:{evidenceGroups:["trend and directional pressure","confirmed swing structure","momentum and volatility","volume participation","price zones and breakouts","candlestick descriptions"],aggregation:"No composite score, probability or correlated-indicator vote is calculated.",eventStudy:"Retrospective only; forward outcomes are not available at event time."},
+   methodology:{evidenceGroups:["trend and directional pressure","confirmed swing structure","momentum and volatility","volume participation","price zones and breakouts","candlestick descriptions","trend and volatility overlays"],aggregation:"No composite score, probability or correlated-indicator vote is calculated.",eventStudy:"Retrospective only; forward outcomes are not available at event time."},
    limitations:[
     "This is a unified descriptive research snapshot, not a forecast or trade recommendation.",
-    "Indicator agreement is not proof of predictive edge; correlated features are not counted as independent votes.",
+    "Indicator agreement is not proof of predictive edge; correlated features are not counted as independent votes.",\n    "Supertrend, PSAR and Chandelier values are descriptive overlays, not entry, exit, stop or target instructions.",
     "Event-study forward returns are retrospective and must never be exposed as current information.",
     "Daily OHLC cannot establish intraday execution, queue position, spread or market impact.",
     "All modules inherit source rights, ticker identity, point-in-time universe, liquidity, price-basis and corporate-action limitations.",
