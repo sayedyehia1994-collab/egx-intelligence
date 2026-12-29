@@ -26,7 +26,7 @@
    eventDate:event.lastPivotDate,
    confirmedDate:event.confirmationDate,
    breakoutDate:event.confirmationDate,
-   direction:["double_bottom","triple_bottom","inverse_head_and_shoulders"].includes(event.type)?"up":"down",
+   direction:["double_bottom","triple_bottom","inverse_head_and_shoulders","cup_and_handle"].includes(event.type)?"up":"down",
    level:event.neckline,
    source:"technical_chart_pattern"
   }));
