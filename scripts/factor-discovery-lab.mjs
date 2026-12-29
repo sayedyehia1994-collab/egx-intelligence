@@ -49,7 +49,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200,exclusions=
   const rawBars=normalizeSeries(index,doc).bars;
   const filtered=applyHardListingStatusToBars(ticker,rawBars,exclusions);
   const bars=filtered.bars;
-  if(filtered.excludedBars){listingStatus.excludedBars+=filtered.excludedBars;listingStatus.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(x=>x.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastRetainedDate:filtered.lastRetainedDate};}
+  if(filtered.excludedBars){listingStatus.excludedBars+=filtered.excludedBars;listingStatus.excludedBarsByTicker[ticker]={eventIds:filtered.events.map(x=>x.id),excludedBars:filtered.excludedBars,firstExcludedDate:filtered.firstExcludedDate,lastExcludedDate:filtered.lastExcludedDate,lastRetainedDate:filtered.lastRetainedDate,lastRetainedDateBeforeFirstExcluded:filtered.lastRetainedDateBeforeFirstExcluded};}
   if(bars.length<minIndex+horizon+1){tooShort++;continue;}
   for(let i=minIndex;i+horizon+1<bars.length;i++){
    const c=bars[i].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200);
