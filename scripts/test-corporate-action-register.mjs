@@ -11,6 +11,41 @@ assert.equal(report.events.filter(event => event.mappingStatus === "verified").l
 assert.equal(report.events.find(event => event.ticker === "ORAS").mappingStatus, "verified");
 assert.equal(report.adjustmentReadyEvents, 0);
 assert.equal(report.automaticAdjustmentEnabled, false);
+assert.deepEqual(report.primaryEvidenceAudit, {
+  status: "official_primary_reference_coverage_incomplete",
+  eventCount: 7,
+  officialPrimaryEventReferences: 5,
+  officialPrimaryPageReferences: 5,
+  officialPrimaryAttachmentReferences: 1,
+  officialPeriodicalOnly: 1,
+  secondaryEventEvidenceOnly: 1,
+  missingEventSpecificEvidence: 0,
+  officialPrimaryCoveragePct: 71.43,
+  allEventContentIndependentlyVerified: false,
+  warnings: ["One or more events lack an event-specific official EGX page or attachment reference; secondary and periodical sources are not equivalent to the original event circular."]
+});
+assert.equal(report.events.find(event => event.ticker === "WKOL").primaryEvidence.status, "official_primary_event_page_reference_present");
+assert.equal(report.events.find(event => event.ticker === "CANA").primaryEvidence.officialPrimaryAttachmentPresent, true);
+assert.equal(report.events.find(event => event.ticker === "MLIC").primaryEvidence.status, "official_periodical_reference_only");
+assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.status, "secondary_event_evidence_only");
+assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.officialPrimaryReferencePresent, false);
+assert.equal(report.events.find(event => event.ticker === "CIRA").primaryEvidence.contentVerifiedByAudit, false);
+const spoofedPrimary = structuredClone(register);
+const spoofedWkol = spoofedPrimary.events.find(event => event.instrument.ticker === "WKOL");
+spoofedWkol.primaryEvidenceUrl = "https://egx.com.eg.evil.example/notice";
+spoofedWkol.primaryAttachmentUrl = null;
+spoofedWkol.sourceUrl = "https://secondary.example/report";
+spoofedWkol.eventEvidenceUrl = null;
+const spoofedReport = auditCorporateActions(spoofedPrimary);
+assert.equal(spoofedReport.events.find(event => event.ticker === "WKOL").primaryEvidence.status, "missing_event_specific_evidence",
+  "a lookalike domain must not count as an official EGX primary reference");
+const attachmentOnly = structuredClone(register);
+const attachmentEvent = attachmentOnly.events.find(event => event.instrument.ticker === "WKOL");
+attachmentEvent.primaryEvidenceUrl = null;
+attachmentEvent.primaryAttachmentUrl = "https://beta.egx.com.eg/downloads/circular.pdf";
+const attachmentReport = auditCorporateActions(attachmentOnly);
+assert.equal(attachmentReport.events.find(event => event.ticker === "WKOL").primaryEvidence.status, "official_primary_attachment_reference_present");
+assert.equal(attachmentReport.events.find(event => event.ticker === "WKOL").primaryEvidence.officialPrimaryPagePresent, false);
 assert.equal(report.eventsByType.stock_dividend, 2);
 assert.equal(report.eventsByType.stock_split, 1);
 assert.equal(report.eventsByType.right_issue, 1);
