@@ -70,8 +70,17 @@ const register = {
       type: "merger_acquisition",
       studyDate: dates[70],
       announcementTiming: "unknown",
-      primaryEvidenceUrl: "https://example.com/official-disclosure",
-      primaryEvidenceQuality: "official_exchange_disclosure"
+      primaryEvidenceUrl: "https://beta.egx.com.eg/ar/news/fixture",
+      primaryEvidenceQuality: "official_exchange_disclosure",
+      sourceVerification: {
+        sourceId: "egx_official",
+        sourceUrl: "https://beta.egx.com.eg/ar/news/fixture",
+        publicationAt: dates[69] + "T08:00:00Z",
+        retrievedAt: dates[69] + "T08:05:00Z",
+        algorithm: "sha256",
+        sha256: "a".repeat(64),
+        byteLength: 128
+      }
     },
     {
       id: "RIGHT-AAA-01",
@@ -188,8 +197,15 @@ const unverifiedSourceReport = buildIssuerEventStudy(index, benchmark, documents
   events: [{ ...register.events[1], primarySourceVerified: false, primaryEvidenceQuality: "republished_exchange_disclosure_not_directly_verified" }]
 });
 assert.equal(unverifiedSourceReport.events[0].status, "quarantined_confounded_window");
-assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_not_directly_verified"));
+assert.ok(unverifiedSourceReport.events[0].confounders.some(item => item.classification === "primary_source_byte_verification_missing_or_invalid"));
 assert.equal(unverifiedSourceReport.aggregates.length, 0);
+
+const { sourceVerification: ignoredVerification, ...legacyBooleanOnlyEvent } = register.events[1];
+const legacyBooleanOnlyReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [{ ...legacyBooleanOnlyEvent, primarySourceVerified: true }]
+});
+assert.equal(legacyBooleanOnlyReport.events[0].status, "quarantined_confounded_window");
+assert.ok(legacyBooleanOnlyReport.events[0].confounders.some(item => item.classification === "primary_source_byte_verification_missing_or_invalid"));
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
