@@ -81,6 +81,13 @@ for(const [ticker,id,from] of [["SUCE","SUCE-reported-final-delisting-2021","202
  assert.equal(event.primaryOtcClassificationVerified,true);
  assert.equal(event.effectiveDatePrimarySourceVerified,false);
  assert.ok(event.source.includes("beta.egx.com.eg"));
+const watpDelisting=byId.get("WATP-reported-final-delisting-2020");
+assert.ok(watpDelisting);
+assert.equal(watpDelisting.ticker,"WATP");
+assert.equal(watpDelisting.from,"2020-12-03");
+assert.equal(watpDelisting.classification,"reported_final_delisting");
+assert.equal(watpDelisting.primaryOtcClassificationVerified,true);
+assert.equal(watpDelisting.effectiveDatePrimarySourceVerified,false);
 }
 assert.ok(pachDelisting.reason.includes("236 later bars"));
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
