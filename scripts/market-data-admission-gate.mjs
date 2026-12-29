@@ -2,6 +2,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
+import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
@@ -30,6 +31,7 @@ export function evaluateMarketDataAdmission({
   marketSessionDate,
   temporalIdentityLedger,
   identityByteVerification,
+  permissionRegistry,
   mode = "production",
   maxStalenessDays = null
 }) {
@@ -45,6 +47,27 @@ export function evaluateMarketDataAdmission({
     return result();
   }
   pass("source_registry", "source_id_registered");
+
+  // The source permission keys are an independent mandatory gate. A legacy
+  // rights-review object must never override a denied or missing source key.
+  const requiredPermissionUses = mode === "research"
+    ? ["collect", "store", "process"]
+    : ["collect", "store", "process", "display"];
+  if (!permissionRegistry) {
+    block("source_permission_registry", "independent_source_permission_registry_required");
+  } else {
+    try {
+      validateSourcePermissionRegistry(permissionRegistry);
+      pass("source_permission_registry", "independent_source_permission_registry_valid");
+      for (const use of requiredPermissionUses) {
+        const permission = decideSourcePermission(permissionRegistry, sourceId, use);
+        if (!permission.allowed) block("source_permission:" + use, "source_permission_" + permission.code.toLowerCase());
+        else pass("source_permission:" + use, "source_permission_explicitly_approved");
+      }
+    } catch (error) {
+      block("source_permission_registry", "independent_source_permission_registry_invalid:" + (error.code || "INVALID_REGISTRY"));
+    }
+  }
 
   if (!timestamp(decisionAt)) block("decision_timestamp", "decisionAt_must_be_timezone_aware_iso8601");
   else pass("decision_timestamp", "decision_timestamp_valid");
@@ -253,19 +276,20 @@ if (process.argv[1]?.split(/[\\/]/).at(-1) === "market-data-admission-gate.mjs")
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
   }, []));
-  if (!args.registry || !args.reconciliation || !args.snapshot || !args.rights || !args.temporalLedger || !args.identityByteVerification || !args.sessionDate || !args.out || !args.source || !args.decisionAt || !args.mode || args.maxStalenessDays === undefined) {
-    throw new Error("Usage: node scripts/market-data-admission-gate.mjs --registry FILE --reconciliation FILE --snapshot FILE --rights FILE --temporalLedger FILE --identityByteVerification FILE --sessionDate YYYY-MM-DD --source ID --decisionAt ISO --mode research|production --maxStalenessDays NUMBER --out FILE");
+  if (!args.registry || !args.reconciliation || !args.snapshot || !args.rights || !args.temporalLedger || !args.identityByteVerification || !args.permissionRegistry || !args.sessionDate || !args.out || !args.source || !args.decisionAt || !args.mode || args.maxStalenessDays === undefined) {
+    throw new Error("Usage: node scripts/market-data-admission-gate.mjs --registry FILE --reconciliation FILE --snapshot FILE --rights FILE --temporalLedger FILE --identityByteVerification FILE --permissionRegistry FILE --sessionDate YYYY-MM-DD --source ID --decisionAt ISO --mode research|production --maxStalenessDays NUMBER --out FILE");
   }
-  const [registry, reconciliationReport, snapshot, rightsReview, temporalIdentityLedger, identityByteVerification] = await Promise.all([
+  const [registry, reconciliationReport, snapshot, rightsReview, temporalIdentityLedger, identityByteVerification, permissionRegistry] = await Promise.all([
     readFile(args.registry, "utf8").then(JSON.parse),
     readFile(args.reconciliation, "utf8").then(JSON.parse),
     readFile(args.snapshot, "utf8").then(JSON.parse),
     readFile(args.rights, "utf8").then(JSON.parse),
     readFile(args.temporalLedger, "utf8").then(JSON.parse),
-    readFile(args.identityByteVerification, "utf8").then(JSON.parse)
+    readFile(args.identityByteVerification, "utf8").then(JSON.parse),
+    readFile(args.permissionRegistry, "utf8").then(JSON.parse)
   ]);
   const requestedTickers = args.tickers ? args.tickers.split(",").map(value => value.trim()).filter(Boolean) : undefined;
-  const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, requestedTickers, snapshot, rightsReview, decisionAt: args.decisionAt, marketSessionDate: args.sessionDate, temporalIdentityLedger, identityByteVerification, mode: args.mode, maxStalenessDays: Number(args.maxStalenessDays) });
+  const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, requestedTickers, snapshot, rightsReview, decisionAt: args.decisionAt, marketSessionDate: args.sessionDate, temporalIdentityLedger, identityByteVerification, permissionRegistry, mode: args.mode, maxStalenessDays: Number(args.maxStalenessDays) });
   await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ status: report.status, blockers: report.blockers.length, eligibleForResearch: report.eligibleForResearch, eligibleForProduction: report.eligibleForProduction }, null, 2));
   if (report.status === "BLOCKED") process.exitCode = 1;
