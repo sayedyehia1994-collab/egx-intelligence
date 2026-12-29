@@ -81,7 +81,7 @@ async function main() {
       if (!verifyCaptureHash(capture.sha256, bytes)) result.errors.push(`captures[${i}]:sha256_mismatch`);
     } catch (error) { result.errors.push(`captures[${i}]:${error.message === "path_traversal" ? "path_traversal" : "evidence_file_unavailable"}`); }
   }
-  result.rejected = manifest.captures.length - result.admitted + result.errors.filter(e => e.endsWith(":sha256_mismatch") || e.endsWith(":evidence_file_unavailable")).length;
+  const rejectedIndexes = new Set(result.errors.map((error) => /^captures\\[(\\d+)\\]:/.exec(error)?.[1]).filter((value) => value !== undefined));\n  result.rejected = rejectedIndexes.size;\n  result.admitted = manifest.captures.length - result.rejected;
   if (result.errors.length) result.status = "blocked";
   console.log(JSON.stringify(result, null, 2));
   if (result.status !== "validated") process.exitCode = 1;
