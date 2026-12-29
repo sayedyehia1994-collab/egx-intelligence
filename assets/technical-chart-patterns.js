@@ -93,11 +93,30 @@
   }
   if(recent.length===4&&recent.map(p=>p.kind).join("")==="highlowhighlow"){
    const [h1,l1,h2,l2]=recent,highSpread=Math.abs(pct(h2.price,h1.price)??Infinity),lowRise=pct(l2.price,l1.price);
-   if(highSpread<=tolerance&&lowRise>=minDepth)add("ascending_triangle",recent,Math.min(h1.price,h2.price),false,{upperBoundarySpreadPct:Number(highSpread.toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
-   if(Math.abs(pct(l2.price,l1.price))<=tolerance&&pct(h2.price,h1.price)<=-minDepth)add("descending_triangle",recent,Math.max(l1.price,l2.price),false,{lowerBoundarySpreadPct:Number(Math.abs(pct(l2.price,l1.price)).toFixed(4)),upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4))});
-   if(pct(h2.price,h1.price)<=-minDepth&&lowRise>=minDepth)add("symmetrical_triangle",recent,(h2.price+l2.price)/2,false,{upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
+   if(highSpread<=tolerance&&lowRise>=minDepth)add("ascending_triangle",recent,Math.min(h1.price,h2.price),null,{upperBoundarySpreadPct:Number(highSpread.toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
+   if(Math.abs(pct(l2.price,l1.price))<=tolerance&&pct(h2.price,h1.price)<=-minDepth)add("descending_triangle",recent,Math.max(l1.price,l2.price),null,{lowerBoundarySpreadPct:Number(Math.abs(pct(l2.price,l1.price)).toFixed(4)),upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4))});
+   if(pct(h2.price,h1.price)<=-minDepth&&lowRise>=minDepth)add("symmetrical_triangle",recent,(h2.price+l2.price)/2,null,{upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
   }
-  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,minimumConvergencePct:minimumConvergence,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges and rectangle ranges are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
+  const formation=alternating.slice(-6);
+  if(formation.length===6){
+   const [poleStart,poleEnd,...channel]=formation;
+   const polePct=pct(poleEnd.price,poleStart.price),bull=polePct>0,bear=polePct<0;
+   const channelHighs=channel.filter(p=>p.kind==="high"),channelLows=channel.filter(p=>p.kind==="low");
+   if((bull||bear)&&channelHighs.length===2&&channelLows.length===2&&Math.abs(polePct)>=(options.minimumPolePct??5)){
+    const upperChange=pct(channelHighs[1].price,channelHighs[0].price),lowerChange=pct(channelLows[1].price,channelLows[0].price);
+    const startWidth=channelHighs[0].price-channelLows[0].price,endWidth=channelHighs[1].price-channelLows[1].price;
+    const retracement=bull?pct(poleEnd.price,channelLows[1].price):pct(channelHighs[1].price,poleEnd.price);
+    const convergence=startWidth>0?(startWidth-endWidth)/startWidth*100:null;
+    const poleDetails={poleChangePct:Number(polePct.toFixed(4)),channelUpperChangePct:Number(upperChange.toFixed(4)),channelLowerChangePct:Number(lowerChange.toFixed(4)),poleRetracementPct:Number(retracement.toFixed(4))};
+    if(startWidth>0&&endWidth>0&&retracement>=0&&retracement<=(options.maximumPoleRetracementPct??50)){
+     const parallel=Math.abs(upperChange-lowerChange)<=tolerance&&Math.abs(upperChange)>=minDepth/2&&Math.abs(upperChange)<=Math.abs(polePct)*0.6;
+     const converging=convergence>=minimumConvergence&&((bull&&upperChange<0&&lowerChange>0)||(bear&&upperChange<0&&lowerChange>0));
+     if(parallel)add(bull?"bull_flag":"bear_flag",formation,(channelHighs[1].price+channelLows[1].price)/2,null,{...poleDetails,geometry:"parallel_consolidation_after_impulse"});
+     if(converging)add(bull?"bull_pennant":"bear_pennant",formation,(channelHighs[1].price+channelLows[1].price)/2,null,{...poleDetails,convergencePct:Number(convergence.toFixed(4)),geometry:"converging_consolidation_after_impulse"});
+    }
+   }
+  }
+  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,minimumConvergencePct:minimumConvergence,minimumPolePct:options.minimumPolePct??5,maximumPoleRetracementPct:options.maximumPoleRetracementPct??50,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges, rectangle ranges, flags and pennants are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
  }
  root.EGXChartPatterns={analyze};
 })(typeof window!=="undefined"?window:globalThis);
