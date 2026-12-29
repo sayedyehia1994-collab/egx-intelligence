@@ -10,6 +10,9 @@ export function auditCorporateActions(register) {
   if (!register || register.schemaVersion !== 1 || !Array.isArray(register.events)) {
     return { status: "invalid_register", errors: ["schemaVersion 1 and events array are required"], totalEvents: 0, unmappedEvents: 0, adjustmentReadyEvents: 0, events: [] };
   }
+  const validAsOf = DATE_RE.test(register.asOf || "");
+  if (!validAsOf) errors.push("asOf must be YYYY-MM-DD");
+  const asOfTime = validAsOf ? Date.parse(register.asOf + "T00:00:00Z") : null;
   const seen = new Set();
   const events = register.events.map((event, index) => {
     const prefix = `events[${index}]`;
@@ -18,6 +21,7 @@ export function auditCorporateActions(register) {
     if (!event.instrument?.name) errors.push(`${prefix}: instrument name is required`);
     if (event.instrument?.isin && !ISIN_RE.test(event.instrument.isin)) errors.push(`${prefix}: invalid EGX ISIN format`);
     if (!DATE_RE.test(event.reportedDate || "")) errors.push(`${prefix}: reportedDate must be YYYY-MM-DD`);
+    else if (asOfTime !== null && Date.parse(event.reportedDate + "T00:00:00Z") > asOfTime) errors.push(`${prefix}: reportedDate exceeds register asOf`);
     if (!ALLOWED_TYPES.has(event.type)) errors.push(`${prefix}: unsupported event type`);
     if (!event.sourceUrl || !event.sourceUrl.startsWith("https://")) errors.push(`${prefix}: https sourceUrl is required`);
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
