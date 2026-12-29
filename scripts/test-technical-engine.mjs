@@ -175,10 +175,10 @@ const breakoutBars=[
  {date:"2026-03-07",open:12,high:12.5,low:10,close:10,volume:140}
 ];
 const swingFixture=Array(breakoutBars.length).fill(null);swingFixture[2]={latestHigh:{price:10,confirmationDate:"2026-03-03"}};
-const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture);
-assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");
-assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");
-assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");
+const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture,{relativeVolumeValues:Array(7).fill(1.8)});
+assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");assert.equal(breakoutEvents[3].upwardBreakout.relativeVolume,1.8,"breakout retains contemporaneous relative-volume context");
+assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");assert.equal(breakoutEvents[4].upwardRetest.relativeVolume,1.8);
+assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");assert.equal(breakoutEvents[5].upwardContinuation.relativeVolume,1.8);
 const failedBars=[...breakoutBars.slice(0,5),{date:"2026-03-06",open:10.5,high:11,low:9.5,close:9.8,volume:130}];
 const failedEvents=engine.confirmedBreakouts(failedBars,Array(6).fill(1),swingFixture.slice(0,6));
 assert.equal(failedEvents[5].failedUpwardBreakout.level,10,"close back at/below resistance after retest marks failure");
