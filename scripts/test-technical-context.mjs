@@ -6,7 +6,8 @@ for(const path of ["../assets/technical-engine.js","../assets/technical-context.
 const engine=context.window.EGXTechnicalEngine,contextEngine=context.window.EGXTechnicalContext;
 assert.ok(engine&&contextEngine);
 const bars=Array.from({length:240},(_,i)=>{const close=100+i*.5;return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close,high:close+1,low:close-1,close,volume:1000+i*10};});
-const volumeSpikeBars=bars.map((bar,i)=>i===bars.length-1?{...bar,volume:100000}:bar);\nconst calculated=engine.calculate(volumeSpikeBars),report=contextEngine.evaluate(volumeSpikeBars,calculated);
+const volumeSpikeBars=bars.map((bar,i)=>i===bars.length-1?{...bar,volume:100000}:bar);
+const calculated=engine.calculate(volumeSpikeBars),report=contextEngine.evaluate(volumeSpikeBars,calculated);
 assert.equal(report.status,"descriptive_context_only");assert.equal(report.context.trendAlignment,"bullish_stack");assert.equal(report.context.priceVsSma50,"above");assert.equal(report.context.momentum,"positive");assert.equal(report.context.directionalPressure,"positive");assert.equal(report.context.participation,"elevated");assert.ok(report.context.atrPct>0);assert.equal(report.asOf,volumeSpikeBars.at(-1).date);assert.ok(!("score" in report.context));assert.ok(!("signal" in report));assert.ok(report.limitations.some(x=>x.includes("No BUY, SELL")));
 const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10,volume:100})),flatReport=contextEngine.evaluate(flat,engine.calculate(flat));
 assert.equal(flatReport.context.trendAlignment,"mixed");assert.equal(flatReport.context.momentum,"neutral");assert.equal(flatReport.context.directionalPressure,"balanced");
