@@ -71,10 +71,11 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
   const parsed = existing.split("\n").filter(Boolean).map(line => JSON.parse(line));
   const already = report.sources.every(source => parsed.some(item => item.runId === source.runId));
   if (!already) {
-    const rows = report.sources.map(source => JSON.stringify(source)).join("\n") + "\n";
-    await appendFile(ledgerPath, rows, "utf8");
+    const known = new Set(parsed.map(item => item.runId));
+    const rows = report.sources.filter(source => !known.has(source.runId)).map(source => JSON.stringify(source)).join("\n");
+    if (rows) await appendFile(ledgerPath, rows + "\n", "utf8");
   }
-  await mkdir(dirname(new URL(statusPath).pathname), { recursive: true }).catch(() => {});
+  await mkdir(dirname(statusPath), { recursive: true });
   const snapshot = {
     schemaVersion: "1.0.0", status: report.status, asOf: report.asOf,
     recordedAt: report.recordedAt, calendar: report.calendar,
