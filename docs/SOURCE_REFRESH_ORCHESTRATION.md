@@ -17,6 +17,19 @@ A source failure must not terminate the refresh cycle for every other source. Ea
 
 The output is an in-memory run summary. A later persistence layer must append it to the versioned update-run contract rather than overwrite previous observations.
 
+## Run summary versus persisted update-run records
+
+The orchestrator returns one **refresh-cycle summary** containing the outcomes of all requested sources. It is not itself a single `update-run` contract record: `contracts/v1/update-run.schema.json` describes one source's run. A persistence adapter is still required before any cycle is written to the data-centre status files.
+
+That adapter must:
+- emit one versioned per-source update-run record for each source outcome, retaining the source ID and permission decision;
+- preserve `blocked` as a no-permission skip and `not_configured` as a no-adapter skip; neither may be mapped to success or to a fabricated zero-row result;
+- retain the requested session only when one was actually supplied, and never invent an `asOf`, retrieval timestamp, batch ID or row count;
+- keep the cycle-level summary separate from the append-only per-source run history and derive the data-centre latest-status view from those records;
+- validate every persisted record against the versioned contract before publication.
+
+Until this adapter and its tests exist, the orchestrator output remains in memory and `update-status.json` remains `not_yet_recorded`.
+
 ## Current boundary
 
 This change adds orchestration and synthetic tests only. No source adapter is connected, no provider is queried, and no live update is claimed. The current source-permission registry has zero approved collection/storage/processing combinations, so real adapters remain blocked until written or published rights evidence is reviewed and recorded.
