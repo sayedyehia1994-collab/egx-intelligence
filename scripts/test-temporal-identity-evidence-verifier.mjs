@@ -25,6 +25,10 @@ try {
   const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
   assert.equal(good.verified, true);
   assert.equal(good.verified_count, 1);
+  await assert.rejects(
+    () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-02-30T09:00:00+02:00" }),
+    /verifiedAt must be a timezone-aware ISO timestamp/
+  );
 
   const beforeCapture = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-27T09:00:00+02:00" });
   assert.equal(beforeCapture.verified, false);
