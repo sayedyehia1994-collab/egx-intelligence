@@ -69,10 +69,16 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
     throw new Error("directory capture page numbers must cover every page from 1 through page_count");
   }
   if (pageRowTotal !== directory.securities.length) throw new Error("per-page row counts must sum to the captured security row count");
+  const observedPageRows = new Map([...pageNumbers].map(pageNumber => [pageNumber, 0]));
   for (let index = 0; index < directory.securities.length; index++) {
     const row = directory.securities[index];
     if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error(`Invalid official directory row at index ${index}`);
     if (typeof row.reuters_code !== "string" || !row.reuters_code.trim()) throw new Error(`Missing Reuters code in official directory row at index ${index}`);
+    if (!Number.isInteger(row.page_number) || !pageNumbers.has(row.page_number)) throw new Error(`Invalid page_number in official directory row at index ${index}`);
+    observedPageRows.set(row.page_number, observedPageRows.get(row.page_number) + 1);
+  }
+  for (const page of capture.pages) {
+    if (observedPageRows.get(page.page_number) !== page.row_count) throw new Error(`Declared row_count does not match captured rows for page ${page.page_number}`);
   }
 
   const official = new Map();
