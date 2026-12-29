@@ -15,14 +15,14 @@ assert.equal(report.automaticAdjustmentEnabled, false);
 assert.deepEqual(report.primaryEvidenceAudit, {
   status: "official_primary_reference_coverage_incomplete",
   eventCount: 7,
-  officialPrimaryEventReferences: 5,
+  officialPrimaryEventReferences: 6,
   officialPrimaryPageReferences: 5,
-  officialPrimaryAttachmentReferences: 1,
+  officialPrimaryAttachmentReferences: 2,
   officialPeriodicalOnly: 0,
   issuerPrimaryDocumentReferences: 1,
   secondaryEventEvidenceOnly: 0,
   missingEventSpecificEvidence: 0,
-  officialPrimaryCoveragePct: 71.43,
+  officialPrimaryCoveragePct: 85.71,
   allEventContentIndependentlyVerified: false,
   warnings: ["One or more events lack an event-specific official EGX page or attachment reference; secondary and periodical sources are not equivalent to the original event circular."]
 });
