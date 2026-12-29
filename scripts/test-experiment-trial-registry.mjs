@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   appendRegistryEvent,
   auditExperimentRegistry,
+  auditRegistryAppendOnly,
   sha256
 } from "./experiment-trial-registry.mjs";
 
@@ -57,6 +58,26 @@ assert.equal(registeredAudit.integrity.valid, true);
 assert.equal(registeredAudit.status, "registered_trials_pending_results");
 assert.equal(registeredAudit.trialCounts.registered, 1);
 assert.equal(registeredAudit.trialCounts.pending, 1);
+assert.throws(
+  () => appendRegistryEvent(empty, "trial_registered", registration, "2025-12-29T10:00:00.000Z"),
+  /predates registry activation date/
+);
+const appendOnlyNext = appendRegistryEvent(registered, "trial_invalidated", {
+  trialId: registration.trialId, reason: "append-only fixture"
+}, "2026-12-29T10:01:00.000Z");
+assert.equal(auditRegistryAppendOnly(registered, appendOnlyNext).valid, true);
+assert.equal(auditRegistryAppendOnly(registered, empty).valid, false);
+const alteredHistory = structuredClone(registered);
+alteredHistory.events[0].payload.hypothesis = "rewritten historical event";
+assert.equal(auditRegistryAppendOnly(registered, alteredHistory).valid, false);
+const alteredPolicy = structuredClone(registered);
+alteredPolicy.policy.activationDate = "2026-12-30";
+assert.equal(auditRegistryAppendOnly(registered, alteredPolicy).valid, false);
+assert.throws(
+  () => appendRegistryEvent(appendOnlyNext, "result_attached", result, "2026-12-29T10:11:00.000Z"),
+  /invalidated trial cannot receive a result/
+);
+
 
 const result = {
   trialId: registration.trialId,
@@ -82,7 +103,7 @@ assert.throws(
 );
 assert.throws(
   () => appendRegistryEvent(empty, "trial_registered", registration, "2026-12-29T10:00:00"),
-  /invalid occurredAt/
+  /occurredAt must be an ISO timestamp/
 );
 
 assert.equal(completedAudit.biasAssessment.dsr, null);
