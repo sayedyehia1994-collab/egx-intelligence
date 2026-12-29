@@ -9,7 +9,10 @@ const record = {
 };
 const ledger = { schema_version: "1.0.0", records: [record] };
 assert.deepEqual(validateTemporalIdentityLedger(ledger), { valid: true, record_count: 1, unique_reuters_codes: 1, unique_isins: 1 });
-assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "VERIFIED_TEMPORAL_IDENTITY");
+const resolved = resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" });
+assert.equal(resolved.status, "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED");
+assert.equal(resolved.identityResolved, true);
+assert.equal(resolved.eligible, false, "metadata resolution must not imply byte-verified or admission eligibility");
 assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2025-12-31T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF");
 assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2019-12-31", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF");
 
