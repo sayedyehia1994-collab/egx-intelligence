@@ -45,10 +45,10 @@
     }
    }
    const previousClose=num(bars[i-1].close);
-   const historical=bars.slice(0,i);
    let addedPivot=false;
    while(pivotCursor<allPivots.length&&allPivots[pivotCursor].confirmedDate<=bars[i-1].date){confirmedPivots.push(allPivots[pivotCursor++]);addedPivot=true;}
    if(addedPivot){
+    const historical=bars.slice(0,i);
     const snapshot=zonesEngine.analyze(historical,{leftBars,rightBars,tolerancePct:zoneTolerancePct,maxZones:100000,_validated:true,_pivots:confirmedPivots});
     if(snapshot.status!=="descriptive_zones_only")continue;
     clusteredZones=snapshot.zones.map(({role,distancePct,...zone})=>zone);
