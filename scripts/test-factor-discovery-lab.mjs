@@ -28,6 +28,11 @@ const delisted=buildObservations(index,{T:doc},{exclusions:{events:[{id:"T-delis
 assert.equal(delisted.audit.listingStatus.excludedBars,30);
 assert.equal(delisted.audit.listingStatus.excludedBarsByTicker.T.lastRetainedDate,bars[249].date);
 assert.ok(delisted.rows.every(row=>row.date<cutoffDate),"post-delisting OTC bars must not enter factor observations");
+const inactive=buildObservations(index,{T:doc},{exclusions:{events:[{id:"T-inactive",ticker:"T",from:bars[250].date,to:bars[260].date,classification:"inactive_market_mandatory_delisting_process"}]}});
+assert.equal(inactive.audit.listingStatus.excludedBars,11,"inactive-market exclusions must remain bounded to their registered interval");
+assert.equal(inactive.audit.listingStatus.excludedBarsByTicker.T.firstExcludedDate,bars[250].date);
+assert.equal(inactive.audit.listingStatus.excludedBarsByTicker.T.lastExcludedDate,bars[260].date);
+assert.equal(inactive.audit.listingStatus.excludedBarsByTicker.T.lastRetainedDate,bars[279].date,"bars after a temporary inactive-market window remain eligible");
 const report=runFactorStudy(index,{T:doc},{exclusions:{events:[{id:"T-delist",ticker:"T",from:cutoffDate,classification:"reported_final_delisting"}]}});
 assert.equal(report.status,"exploratory_factor_discovery_not_validated");
 assert.equal(report.factors.length,12);
