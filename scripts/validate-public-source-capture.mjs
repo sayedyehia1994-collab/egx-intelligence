@@ -74,14 +74,18 @@ async function main() {
   const result = validateCaptureManifest(manifest, registry, root);
   for (const [i, capture] of manifest.captures.entries()) {
     if (!capture.relativePath || path.isAbsolute(capture.relativePath)) continue;
-    const file = path.resolve(root, capture.relativePath);
-    if (!inside(root, file)) continue;
     try {
+      const file = await resolveSafeEvidencePath(root, capture.relativePath);
       const bytes = await readFile(file);
       if (!verifyCaptureHash(capture.sha256, bytes)) result.errors.push(`captures[${i}]:sha256_mismatch`);
     } catch (error) { result.errors.push(`captures[${i}]:${error.message === "path_traversal" ? "path_traversal" : "evidence_file_unavailable"}`); }
   }
-  const rejectedIndexes = new Set(result.errors.map((error) => /^captures\\[(\\d+)\\]:/.exec(error)?.[1]).filter((value) => value !== undefined));
+  const rejectedIndexes = new Set();
+  for (const error of result.errors) {
+    const open = error.indexOf("[");
+    const close = error.indexOf("]:", open);
+    if (open >= 0 && close > open) rejectedIndexes.add(error.slice(open + 1, close));
+  }
   result.rejected = rejectedIndexes.size;
   result.admitted = manifest.captures.length - result.rejected;
   if (result.errors.length) result.status = "blocked";
