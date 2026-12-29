@@ -79,7 +79,7 @@
  function calculate(bars,options={}){
   const engine=root.EGXTechnicalEngine;if(!engine)throw new Error("EGXTechnicalEngine must be loaded first");
   const validation=engine.validateBars(bars);if(!validation.valid)throw new TypeError("Invalid OHLCV bars; trend/volatility studies blocked");
-  const closes=bars.map(b=>Number(b.close)),p=options.period??20,atrPeriod=options.atrPeriod??14;
+  const closes=bars.map(b=>Number(b.close)),atrPeriod=options.atrPeriod??14;
   const values={
    dema:dema(closes,options.demaPeriod??20),tema:tema(closes,options.temaPeriod??20),
    hma:hma(closes,options.hmaPeriod??20),
