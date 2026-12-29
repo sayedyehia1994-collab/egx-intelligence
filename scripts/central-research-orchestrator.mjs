@@ -14,6 +14,7 @@ export const REQUIRED_ARTIFACTS = [
   ["factorDiscovery", "factor-discovery", "/tmp/egx-factor-discovery.json"],
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
   ["experimentTrialRegistry", "experiment-trial-registry", "/tmp/egx-experiment-trial-registry-audit.json"],
+  ["trialReturnMatrixAudit", "trial-return-matrix-audit", "/tmp/egx-trial-return-matrix-audit.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
   ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
@@ -34,7 +35,7 @@ function summarizeArtifact(id, label, path, report) {
     keySections: Object.keys(report).filter(key => [
       "baseline", "ranking", "validationRanking", "rankingByHorizon", "scenarios",
       "strategies", "crossTickerSummary", "dataQualityAudit", "exclusions",
-      "limitations", "decision", "economicRobustnessAudit", "integrity", "trialCounts", "biasAssessment"
+      "limitations", "decision", "economicRobustnessAudit", "integrity", "trialCounts", "biasAssessment", "matrix", "estimableForPbo", "warnings"
     ].includes(key))
   };
   if (Array.isArray(report.rankingByHorizon)) {
@@ -139,6 +140,9 @@ function summarizeArtifact(id, label, path, report) {
   if (report.integrity !== undefined) summary.integrity = report.integrity;
   if (report.trialCounts !== undefined) summary.trialCounts = report.trialCounts;
   if (report.biasAssessment !== undefined) summary.biasAssessment = report.biasAssessment;
+  if (report.matrix !== undefined) summary.matrix = report.matrix;
+  if (report.estimableForPbo !== undefined) summary.estimableForPbo = report.estimableForPbo;
+  if (report.warnings !== undefined) summary.warnings = report.warnings;
   if (report.baseline !== undefined) summary.baseline = report.baseline;
   if (report.validationRanking !== undefined) summary.validationRanking = report.validationRanking;
   if (report.ranking !== undefined) summary.ranking = report.ranking;
@@ -213,6 +217,10 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
     qualityWarnings.push("Experiment trial registry integrity is invalid; no trial-selection-bias assessment is permitted.");
   } else if (experimentRegistry.biasAssessment?.status !== "estimable") {
     qualityWarnings.push("Prospective experiment trial registry does not yet support PBO/DSR estimation; trial-selection bias remains unquantified.");
+  }
+  const matrixAudit = reports.trialReturnMatrixAudit;
+  if (!matrixAudit || matrixAudit.status !== "complete_common_sample_matrix_ready_for_split_research") {
+    qualityWarnings.push("Prospective trial-return matrix is not ready for split research; PBO/DSR remain unavailable and no holdout access is authorized.");
   }
   const issuerEvents = reports.issuerEventStudy;
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
