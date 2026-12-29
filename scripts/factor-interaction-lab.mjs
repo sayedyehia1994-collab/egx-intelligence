@@ -40,8 +40,8 @@ function summarizePair(rows,a,b,ca,cb){
   highHighMinusLowLowAvgPct:hs.avgReturnPct!==null&&ls.avgReturnPct!==null?Number((hs.avgReturnPct-ls.avgReturnPct).toFixed(4)):null,
   cells};
 }
-export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,minCellN=100,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const inPartition=(row,fromYear,toYear)=>{const exitYear=Number((row.exitDate||"").slice(0,4));return row.year>=fromYear&&row.year<=toYear&&Number.isInteger(exitYear)&&exitYear>=fromYear&&exitYear<=toYear;};
  const rawTrain=rows.filter(x=>x.year>=2019&&x.year<=2022),rawValidation=rows.filter(x=>x.year===2023),rawPreviouslyViewedHoldout=rows.filter(x=>x.year>=2024&&x.year<=2026);
  const train=rawTrain.filter(x=>inPartition(x,2019,2022)),validation=rawValidation.filter(x=>inPartition(x,2023,2023)),previouslyViewedHoldout=rawPreviouslyViewedHoldout.filter(x=>inPartition(x,2024,2026));
@@ -111,13 +111,15 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-factor-interactions.json"));
+ const exclusionsPath=resolve(val("--exclusions","data/reference/research-exclusion-events.json"));
+ const exclusions=JSON.parse(await readFile(exclusionsPath,"utf8"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){
   const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));
   for(const [t,d] of batch)docs[t]=d;
  }
- const report=runFactorInteractionStudy(index,docs);
+ const report=runFactorInteractionStudy(index,docs,{exclusions});
  await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,baseline:report.baseline,ranking:report.validationResearchRanking},null,2));
 }
