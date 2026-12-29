@@ -307,6 +307,31 @@
             "method": "GET",
             "path": "/api/Feed/GetIndexHistory",
             "scope": "index history; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getSymbolGraphData",
+            "scope": "delayed-feed chart series; request schema, bar interval, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getIndexHistory",
+            "scope": "delayed-feed index history; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getSymbolTrades",
+            "scope": "delayed-feed symbol trades; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+            "scope": "bulk symbol chart data over date range; request schema, market coverage, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetSymbolsChartByDateRange",
+            "scope": "selected-symbol chart data over date range; request schema, history depth and entitlement not independently verified"
           }
         ],
         "integration_status": "public_documentation_discovered_not_authenticated_not_tested",
