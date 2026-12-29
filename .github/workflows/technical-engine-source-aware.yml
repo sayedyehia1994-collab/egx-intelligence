@@ -35,8 +35,16 @@ jobs:
             exit 0
           fi
           mkdir -p /tmp/egx-source-rights
-          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json
-          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve Mubasher rights evidence; technical history withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve the source-rights validator; technical history withheld."
+            exit 0
+          fi
           if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
             echo "approved=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Mubasher rights manifest does not authorize the required uses; no historical chart archive will be processed."
