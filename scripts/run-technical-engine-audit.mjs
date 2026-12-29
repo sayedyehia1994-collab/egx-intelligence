@@ -7,12 +7,14 @@ const engine=globalThis.EGXTechnicalEngine;
 if(!engine)throw new Error("EGXTechnicalEngine was not loaded");
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
+const SOURCE_VALUES=new Set(["exchange","mubasher","session","unknown"]);
 
-export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={}){
+export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5,approvedSources=[]}={}){
+  const admittedSources=new Set(approvedSources.filter(source=>SOURCE_VALUES.has(source)&&source!=="unknown"));
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const names=Array.isArray(index?.tickers)?index.tickers:Object.keys(index?.tickers||documents||{});
   const tickers={};
-  const totals={expected:names.length,loaded:0,missingFiles:0,blocked:0,review:0,pass:0,totalBars:0,invalidBars:0,arrayLengthMismatches:0,invalidIndices:0};
+  const totals={expected:names.length,loaded:0,missingFiles:0,blocked:0,review:0,pass:0,totalBars:0,invalidBars:0,arrayLengthMismatches:0,invalidIndices:0,sourceExcludedBars:0,unknownSourceBars:0};
   const metricCoverage={sma20:0,sma50:0,sma200:0,rsi14:0,atr10:0,atr14:0,atr50:0,plusDI14:0,minusDI14:0,adx14:0,cci20:0,relativeVolume30:0};
 
   for(const ticker of names){
@@ -30,9 +32,23 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
       tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:0,arrayLengthMismatch:true,reasons:["i/h/l/c/v arrays missing or unequal in length"]};
       continue;
     }
-    const bars=[],invalidSamples=[];let invalidBars=0,invalidIndices=0,previousIndex=-1,maxMissingIndexSessions=0;
+    const sources=doc.s===undefined?Array(lengths[0]).fill("unknown"):doc.s;
+    if(!Array.isArray(sources)||sources.length!==lengths[0]||sources.some(source=>!SOURCE_VALUES.has(source))){
+      totals.arrayLengthMismatches++;totals.blocked++;
+      tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:0,sourceArrayInvalid:true,reasons:["source provenance array is missing, malformed, or not aligned with OHLCV"]};
+      continue;
+    }
+    const sourceCounts={};
+    for(const source of sources)sourceCounts[source]=(sourceCounts[source]||0)+1;
+    const bars=[],invalidSamples=[];let invalidBars=0,invalidIndices=0,previousIndex=-1,maxMissingIndexSessions=0,sourceExcludedBars=0;
     const gaps=[];
     for(let j=0;j<lengths[0];j++){
+      const source=sources[j];
+      if(!admittedSources.has(source)){
+        sourceExcludedBars++;
+        if(source==="unknown")totals.unknownSourceBars++;
+        continue;
+      }
       const idx=doc.i[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previousIndex||typeof dates[idx]!=="string"){
         invalidIndices++;continue;
@@ -42,7 +58,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
         gaps.push(gap);maxMissingIndexSessions=Math.max(maxMissingIndexSessions,gap);
       }
       previousIndex=idx;
-      const bar={date:dates[idx],high:doc.h[j],low:doc.l[j],close:doc.c[j],volume:doc.v[j]};
+      const bar={date:dates[idx],high:doc.h[j],low:doc.l[j],close:doc.c[j],volume:doc.v[j],source};
       const invalidReasons=[];
       if(![bar.high,bar.low,bar.close].every(finite)||bar.high<=0||bar.low<=0||bar.close<=0)invalidReasons.push("nonpositive_or_nonfinite_ohlc");
       if(finite(bar.high)&&finite(bar.low)&&finite(bar.close)&&(bar.high<bar.low||bar.close>bar.high||bar.close<bar.low))invalidReasons.push("inconsistent_ohlc");
@@ -54,16 +70,18 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
       }
       bars.push(bar);
     }
-    totals.invalidBars+=invalidBars;totals.invalidIndices+=invalidIndices;
+    totals.invalidBars+=invalidBars;totals.invalidIndices+=invalidIndices;totals.sourceExcludedBars+=sourceExcludedBars;
     const reasons=[];
+    if(sourceExcludedBars)reasons.push("bars from unapproved or unknown sources were excluded");
+    if(!bars.length)reasons.push("no bars belong to an explicitly approved source");
     if(invalidIndices)reasons.push("invalid, duplicate or out-of-order ticker date indices");
     if(invalidBars)reasons.push("invalid OHLCV observations");
-    const validation=engine.validateBars(bars);
-    if(!validation.valid)reasons.push("technical engine rejected normalized bar chronology or OHLCV");
+    const validation=bars.length?engine.validateBars(bars):{valid:false,warnings:[]};
+    if(!validation.valid&&bars.length)reasons.push("technical engine rejected normalized bar chronology or OHLCV");
     const hardBlocked=invalidIndices>0||invalidBars>0||!validation.valid||bars.length===0;
     if(hardBlocked){
       totals.blocked++;
-      tickers[ticker]={status:"blocked",calculationStatus:"blocked",bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,invalidBars,invalidIndices,invalidSamples,maxMissingIndexSessions,validation,reasons};
+      tickers[ticker]={status:"blocked",calculationStatus:bars.length?"blocked":"withheld",bars:bars.length,sourceCounts,approvedSources:[...admittedSources].sort(),sourceExcludedBars,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,invalidBars,invalidIndices,invalidSamples,maxMissingIndexSessions,validation,reasons};
       continue;
     }
     const result=engine.calculate(bars,{smaPeriods:[20,50,200],rsiPeriod:14,atrPeriod:14,adxPeriod:14,cciPeriod:20,relativeVolumePeriod:30});
@@ -91,7 +109,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
     totals.totalBars+=bars.length;
     tickers[ticker]={
       status,calculationStatus:"research_only",
-      bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,
+      bars:bars.length,sourceCounts,approvedSources:[...admittedSources].sort(),sourceExcludedBars,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,
       zeroVolumeBars:bars.filter(b=>b.volume===0).length,
       maxMissingIndexSessions,meanMissingIndexSessions:gaps.length?round(gaps.reduce((a,b)=>a+b,0)/gaps.length,2):0,
       coverage,
@@ -108,8 +126,8 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
   return {
     schema_version:1,status:"research_only_not_production_approved",
     generated_at:new Date().toISOString(),asof:index?.asof||dates.at(-1)||null,
-    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",open_field_used:false,rights_verified:false,corporate_action_basis_verified:false,ticker_identity_verified:false},
-    policy:{zeroVolumeBars:"retained_as_valid_observations",missingTickerFiles:"blocked",invalidBars:"blocked_not_silently_dropped",calendarGaps:"reported_not_synthesized",shortHistory:"review_and_null_warmup",tradeEligibility:"always_false"},
+    source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",open_field_used:false,provenance_field:"s",approved_sources:[...admittedSources].sort(),source_admission:"explicit_source_allowlist; unknown and unapproved bars excluded",rights_verified:false,corporate_action_basis_verified:false,ticker_identity_verified:false},
+    policy:{zeroVolumeBars:"retained_as_valid_observations",missingTickerFiles:"blocked",invalidBars:"blocked_not_silently_dropped",missingSourceProvenance:"unknown_and_excluded",unapprovedSources:"excluded_before_indicator_calculation",calendarGaps:"reported_not_synthesized",shortHistory:"review_and_null_warmup",tradeEligibility:"always_false"},
     totals,metricTickerCoverage:metricCoverage,tickers
   };
 }
@@ -128,7 +146,8 @@ async function main(){
     }));
     for(const [ticker,doc] of batch)documents[ticker]=doc;
   }
-  const report=buildTechnicalEngineAudit(index,documents);
+  const approvedSources=value("--approved-sources","").split(",").map(source=>source.trim()).filter(Boolean);
+  const report=buildTechnicalEngineAudit(index,documents,{approvedSources});
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,asof:report.asof,totals:report.totals,metricTickerCoverage:report.metricTickerCoverage,global:report.source},null,2));

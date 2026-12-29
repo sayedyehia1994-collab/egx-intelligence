@@ -38,6 +38,9 @@ Research-only calculation layer isolated from the UI and imported scanner snapsh
 - Outputs are descriptive research metrics, not forecasts or trade recommendations.
 
 ## Historical-universe audit
+
+The audit is source-aware: it reads the aligned per-bar `s` provenance array, defaults legacy bars without that array to `unknown`, and excludes every source not explicitly admitted by the workflow allowlist before indicator calculation. The independent `Source-aware technical engine audit` workflow checks Mubasher rights on their own, without requiring TradingView approval; it still requires the Mubasher repository variable and the current rights manifest to authorize every required use. Exchange/session bars remain excluded until their own documented approvals exist. An archive without per-bar provenance therefore produces a withheld/blocked report rather than silently treating its history as Mubasher. The output remains research-only and never grants trade eligibility.
+
 `scripts/run-technical-engine-audit.mjs` reads the legacy compact chart archive (`chart-data-index.json` and per-ticker `chart-data/*.json`) without copying it into production data. It retains zero-volume bars, blocks malformed arrays/indices/OHLCV rather than silently truncating them, computes indicator coverage for every available ticker, and writes a research-only JSON report. The CI workflow uploads this report as `egx-technical-engine-audit`. Short histories and gaps over five indexed exchange sessions are review states; calendar gaps are disclosed as warnings, not automatically treated as missing sessions. The report never opens trade eligibility. Source rights, ticker identity and corporate-action basis remain explicitly unverified.
 
 ## Same-session scanner reference audit

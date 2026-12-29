@@ -1,0 +1,79 @@
+name: Source-aware technical engine audit
+
+on:
+  push:
+    branches: [main, 'research/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  technical_engine_audit:
+    name: Source-aware full-universe indicator audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check technical audit runner
+        run: node --check scripts/run-technical-engine-audit.mjs
+      - name: Test technical engine formulas and source admission
+        run: node scripts/test-technical-engine-audit.mjs
+      - name: Evaluate Mubasher rights independently of TradingView
+        id: mubasher_rights
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Technical history withheld: Mubasher approval is not enabled. No historical chart archive will be checked out or processed."
+            exit 0
+          fi
+          mkdir -p /tmp/egx-source-rights
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve Mubasher rights evidence; technical history withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve the source-rights validator; technical history withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mubasher rights manifest does not authorize the required uses; no historical chart archive will be processed."
+            exit 0
+          fi
+          echo "approved=true" >> "$GITHUB_OUTPUT"
+          echo "approved_sources=mubasher" >> "$GITHUB_OUTPUT"
+      - name: Checkout historical chart archive
+        if: steps.mubasher_rights.outputs.approved == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Run Mubasher-only technical indicator audit
+        if: steps.mubasher_rights.outputs.approved == 'true'
+        run: >-
+          node scripts/run-technical-engine-audit.mjs
+          --input-dir legacy-data
+          --approved-sources "${{ steps.mubasher_rights.outputs.approved_sources }}"
+          --out /tmp/egx-technical-engine-audit.json
+      - name: Record withheld technical audit
+        if: steps.mubasher_rights.outputs.approved != 'true'
+        run: |
+          node --input-type=module -e 'import {writeFile} from "node:fs/promises"; await writeFile("/tmp/egx-technical-engine-audit.json", JSON.stringify({schema_version:1,status:"withheld_by_source_rights",generated_at:new Date().toISOString(),source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",approved_sources:[],rights_verified:false},totals:{expected:0,loaded:0,blocked:0,review:0,pass:0,totalBars:0},policy:{historicalProcessing:"withheld; no archive checkout or processing",tradeEligibility:"always_false"},reason:"Mubasher rights approval or manifest validation is not complete."},null,2));'
+      - name: Upload technical engine audit and rights status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-source-aware-technical-engine-audit
+          path: /tmp/egx-technical-engine-audit.json
+          if-no-files-found: error
