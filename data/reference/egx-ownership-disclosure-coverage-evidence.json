@@ -1,0 +1,11 @@
+{
+  "asOf": "2026-12-28",
+  "status": "partial_regulatory_disclosure_contract_no_historical_owner_ledger",
+  "sourceCount": 3,
+  "issuerLevelDisclosureSources": 2,
+  "marketAggregateSources": 1,
+  "sourcesWithVerifiedHistoricalMachineReadableSeries": 0,
+  "requiredTests": 5,
+  "unavailableDataClasses": 4,
+  "policy": "source_availability_audit_only_no_owner_ledger_or_signal_inference"
+}

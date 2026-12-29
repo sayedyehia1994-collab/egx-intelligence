@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "policy": "Research coverage inventory; status reflects verified repository implementation, not production readiness.",
+  "families": [
+    {
+      "id": "ipo",
+      "domain": "IPO and listing lifecycle",
+      "status": "partial",
+      "requiredTests": [
+        "offer-to-debut lifecycle",
+        "post-debut liquidity and return windows"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "rights",
+      "domain": "Rights issues and cash capital increases",
+      "status": "partial",
+      "requiredTests": [
+        "parent/right ISIN lifecycle",
+        "subscription coverage and new-share listing"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "bonus",
+      "domain": "Bonus shares and stock dividends",
+      "status": "partial",
+      "requiredTests": [
+        "entitlement/ex-date/distribution",
+        "share-count and market-cap invariance"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "cash-dividends",
+      "domain": "Cash dividends and total return",
+      "status": "partial",
+      "requiredTests": [
+        "coupon/record/ex/payment date integrity",
+        "price vs total-return reconciliation"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer",
+        "MCDR"
+      ]
+    },
+    {
+      "id": "splits",
+      "domain": "Splits and nominal value changes",
+      "status": "partial",
+      "requiredTests": [
+        "ratio/par-value consistency",
+        "price/volume invariance"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "ma",
+      "domain": "Mergers and acquisitions",
+      "status": "partial",
+      "requiredTests": [
+        "announcement/approval/closing separation",
+        "share-swap dilution and failed-deal cohort"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "tender",
+      "domain": "Tender offers and control changes",
+      "status": "partial",
+      "requiredTests": [
+        "offer premium and threshold lifecycle",
+        "revisions/withdrawals and free-float change"
+      ],
+      "primarySources": [
+        "FRA",
+        "EGX"
+      ]
+    },
+    {
+      "id": "ownership",
+      "domain": "Insider and major-holder activity",
+      "status": "partial",
+      "requiredTests": [
+        "quarterly issuer ownership/shareholding structure and treasury-share disclosures with source date and statement vintage",
+        "point-in-time insider and >=20% major-holder registers and update history",
+        "ownership transaction event studies only where holder identities, effective dates and quantities are verifiable"
+      ],
+      "primarySources": [
+        "FRA",
+        "EGX",
+        "issuer"
+      ],
+      "evidence": {
+        "pullRequest": 73,
+        "headCommit": "1973c6de24e58a1e4de07d1d611d550fca0d385c",
+        "workflowRun": 52312742755,
+        "workflowConclusion": "success",
+        "sourceCount": 3,
+        "issuerLevelDisclosureSources": 2,
+        "marketAggregateSources": 1,
+        "sourcesWithVerifiedHistoricalMachineReadableSeries": 0,
+        "requiredTests": 5,
+        "unavailableDataClasses": 4,
+        "coverage": "regulatory_disclosure_contract_only",
+        "limitations": "No complete historical machine-readable named-holder ledger or transaction series; quarterly snapshots do not provide daily ownership changes; aggregate EGX investor flows are not issuer ownership."
+      }
+    },
+    {
+      "id": "earnings",
+      "domain": "Earnings and restatements",
+      "status": "partial",
+      "requiredTests": [
+        "announcement timestamp and statement vintage",
+        "restatement and audited/reviewed distinction"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "governance",
+      "domain": "Governance, board and EGM",
+      "status": "partial",
+      "requiredTests": [
+        "proposal/approval/implementation states",
+        "passed vs failed quorum outcomes"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "regimes",
+      "domain": "Trading regimes, suspension and delisting",
+      "status": "partial",
+      "requiredTests": [
+        "point-in-time segment/status master",
+        "halt/resumption and inactive-market tests"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA"
+      ]
+    },
+    {
+      "id": "microstructure",
+      "domain": "Intraday auctions and order book",
+      "status": "partial",
+      "requiredTests": [
+        "opening/closing auction imbalance",
+        "spread/depth/slippage and price-limit locks"
+      ],
+      "primarySources": [
+        "EGX"
+      ],
+      "evidence": {
+        "pullRequest": 75,
+        "headCommit": "ce3b8548e51b9843fcd9aafa80906a76f3bdd692",
+        "workflowRun": 52314479963,
+        "workflowConclusion": "success",
+        "sourceCount": 4,
+        "topOfBookFields": [
+          "best_bid_price",
+          "best_bid_quantity",
+          "best_ask_price",
+          "best_ask_quantity",
+          "last_trade_price",
+          "last_trade_quantity",
+          "volume",
+          "turnover",
+          "VWAP"
+        ],
+        "aggregateMarketFields": [
+          "listed_market_volume",
+          "listed_market_value",
+          "trade_count",
+          "gainers",
+          "decliners",
+          "unchanged",
+          "market_cap"
+        ],
+        "fullOrderBookFreeAccessVerified": false,
+        "historicalDepthVerified": false,
+        "redistributionRightsVerified": false,
+        "coverage": "public_delayed_top_of_book_and_aggregate_market_statistics_only",
+        "limitations": "Public delayed top-of-book and aggregate market totals documented; no free full Level 2 depth, historical depth snapshots, queue position, auction imbalance, partial-fill history or verified redistribution rights. Never infer these from daily OHLCV."
+      }
+    },
+    {
+      "id": "short-selling",
+      "domain": "Short selling and securities lending",
+      "status": "partial",
+      "requiredTests": [
+        "pre/post 17-Dec-2026 eligible cohort",
+        "versioned 80-name eligibility and borrow data",
+        "initial official 80-instrument eligible universe and launch limits contract"
+      ],
+      "primarySources": [
+        "FRA",
+        "MCDR",
+        "EGX"
+      ]
+    },
+    {
+      "id": "margin-settlement",
+      "domain": "Margin, T+0 and settlement",
+      "status": "partial",
+      "requiredTests": [
+        "dated eligibility and settlement calendar",
+        "financing and forced-sale sensitivity"
+      ],
+      "primarySources": [
+        "FRA",
+        "MCDR",
+        "EGX"
+      ],
+      "evidence": {
+        "pullRequest": 74,
+        "headCommit": "7f8573db83b4c163168d1f53d87af614f96ac4c4",
+        "workflowRun": 52314132813,
+        "workflowConclusion": "success",
+        "sourceCount": 4,
+        "currentCombinedT0T1MarginBoardCount": 102,
+        "historicalEligibilitySeriesVerified": false,
+        "marginRuleVersion": "2023-11-08",
+        "settlementCycles": [
+          "T0",
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "minimumEquityClientContributionPct": 50,
+        "equityMarginCallDebtPct": 60,
+        "equityForcedLiquidationDebtPct": 70,
+        "ccpSettlementCapacityMultiple": 6,
+        "unavailableDataClasses": 5,
+        "coverage": "regulatory_contract_and_current_combined_category_snapshot",
+        "limitations": "Official margin and settlement rules and a current combined 102-company category snapshot are documented; no dated per-security historical eligibility ledger, client/broker margin positions, margin-call outcomes, forced sales, or settlement-failure time series verified. Do not infer retail leverage from CCP member capacity."
+      }
+    },
+    {
+      "id": "indices",
+      "domain": "Index membership and passive flows",
+      "status": "partial",
+      "requiredTests": [
+        "point-in-time constituents and weights",
+        "rebalance and cap-factor reconciliation"
+      ],
+      "primarySources": [
+        "EGX"
+      ]
+    },
+    {
+      "id": "breadth-sector",
+      "domain": "Market breadth and sector rotation",
+      "status": "partial",
+      "requiredTests": [
+        "advance/decline and turnover breadth",
+        "sector-relative strength and concentration"
+      ],
+      "primarySources": [
+        "EGX"
+      ]
+    },
+    {
+      "id": "debt-funds",
+      "domain": "Debt, funds, GDR and carbon instruments",
+      "status": "partial",
+      "requiredTests": [
+        "instrument-class pricing contracts",
+        "block accidental equity-engine ingestion",
+        "FRA fund register, daily NAV reporting contract and selected fund-manager NAV snapshots with explicit historical-completeness limits",
+        "keep fund NAV, listed debt securities, GDRs, carbon instruments and cash equities in separate price contracts",
+        "separate primary T-bill auction results from secondary-market yield/turnover aggregates",
+        "preserve all-issue tenor aggregates separately from the on-the-run issue subset",
+        "treat CBE historical query pages as unverified until historical rows and export are reproducibly retrieved"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "CBE"
+      ],
+      "evidence": {
+        "pullRequest": 77,
+        "headCommit": "47766d5658e4410c1cf61b1ec96f4028bcbcb524",
+        "workflowRun": 52325261045,
+        "workflowConclusion": "success",
+        "sourceCount": 11,
+        "reportedFunds": 187,
+        "reportedTotalNavEgpBn": 410.6,
+        "moneyMarketNavEgpBn": 276.5,
+        "publicSnapshotProviders": [
+          "PFI Asset Management",
+          "EFG Finance",
+          "CI Capital"
+        ],
+        "sovereignTbillSecondaryMarketObserved": true,
+        "sovereignTbillSecondaryMarketTradeDate": "2026-12-24",
+        "sovereignTbillSecondaryMarketValueEgpMillion": 124041.75,
+        "onTheRunSubsetValueEgpMillion": 12402.65,
+        "primaryTbillAuctionResultCount": 4,
+        "primaryTbillAuctionAcceptedEgpMillion": 422839.725,
+        "historicalQueryAccessVerified": false,
+        "individualDebtSecurityHistoryVerified": false,
+        "coverage": "partial_fund_register_NAV_snapshots_sovereign_Tbill_primary_auction_results_and_secondary_tenor_aggregates",
+        "limitations": "No complete point-in-time fund universe or uniform public historical NAV series verified; CBE date-range query pages were discovered but automated retrieval/export and historical continuity were not validated; individual-ISIN secondary-market prices/trades, corporate debt price series, GDR and carbon-instrument coverage remain unverified."
+      }
+    },
+    {
+      "id": "macro",
+      "domain": "FX, rates, inflation and commodities",
+      "status": "partial",
+      "requiredTests": [
+        "CBE/CAPMAS publication vintages",
+        "lagged macro regime and sector studies",
+        "source-timestamped CBE MPC decision event series; CPI/FX vintages remain separate missing inputs"
+      ],
+      "primarySources": [
+        "CBE",
+        "CAPMAS"
+      ]
+    },
+    {
+      "id": "news",
+      "domain": "Arabic/English disclosure intelligence",
+      "status": "partial",
+      "requiredTests": [
+        "source/time/amendment and entity mapping",
+        "deduplication and event extraction quality"
+      ],
+      "primarySources": [
+        "EGX",
+        "FRA",
+        "issuer"
+      ]
+    },
+    {
+      "id": "vendor",
+      "domain": "Vendor basis and survivorship",
+      "status": "partial",
+      "requiredTests": [
+        "raw/adjusted cross-vendor reconciliation",
+        "delisted ticker/ISIN and stale-bar audit"
+      ],
+      "primarySources": [
+        "EGX",
+        "issuer"
+      ]
+    },
+    {
+      "id": "execution",
+      "domain": "Execution realism and transaction costs",
+      "status": "gap",
+      "requiredTests": [
+        "dated statutory and exchange/broker fee components with explicit payer, side, cap and fee basis",
+        "gross/net return reconciliation with order-versus-executed-transaction treatment and partial-fill effects",
+        "historical spread, market impact, partial-fill and auction simulation only from timestamped order/trade data"
+      ],
+      "primarySources": [
+        "FRA",
+        "EGX"
+      ],
+      "evidence": {
+        "pullRequest": 79,
+        "headCommit": "8578c3f353e4fe6cfe850472910749bf9196dd93",
+        "workflowRun": 52317071853,
+        "workflowConclusion": "success",
+        "sourceCount": 5,
+        "mcdrDvpPdfRatePct": 0.01,
+        "mcdrClearingSettlementRatePct": 0.0125,
+        "mcdrPublishedCapEgp": 5000,
+        "brokerSpecificExample": "Thndr Securities Brokerage",
+        "brokerTariffPublished": "2026-08-18",
+        "brokerFixedEgpPerOrder": 2,
+        "brokerVariablePct": 0.1,
+        "historicalSpreadVerified": false,
+        "historicalMarketImpactVerified": false,
+        "historicalPartialFillSeriesVerified": false,
+        "historicalAuctionExecutionVerified": false,
+        "coverage": "published_fee_components_and_one_broker_specific_tariff_historical_execution_data_unavailable",
+        "limitations": "MCDR DVP PDF and clearing/settlement page differ in rate and payer wording, with effective dates/scope unreconciled; do not combine or substitute them. Thndr tariff is broker-specific and fee bases differ per order versus per executed transaction. No historical order book, spread, market impact, queue, partial-fill, auction or slippage series verified."
+      }
+    },
+    {
+      "id": "falsification",
+      "domain": "Negative controls and falsification",
+      "status": "partial",
+      "requiredTests": [
+        "same-ticker date-shift placebo controls at -60/-45/+45/+60 exchange sessions with same-year, exact-session and confounder gates",
+        "future-data injection, shuffled-event and survivorship perturbation tests",
+        "pre-event leakage, duplicate-disclosure and ticker-remapping falsification"
+      ],
+      "primarySources": [
+        "internal tests",
+        "EGX registers"
+      ],
+      "evidence": {
+        "pullRequest": 70,
+        "headCommit": "0ac9fcc5ad9fd9951611dade7f6509278dee2c88",
+        "workflowRun": 52309687112,
+        "workflowConclusion": "success",
+        "artifact": "issuer-event-date-shift-placebo-audit",
+        "artifactStatus": "exploratory_issuer_event_date_shift_placebo_audit_not_inferential",
+        "registeredEvents": 37,
+        "eligibleEvents": 12,
+        "eventsWithAtLeastTwoControls": 11,
+        "retainedPlaceboControls": 30,
+        "skippedControls": 18,
+        "interpretation": "Descriptive negative controls only; no p-values, causal claims, forecasts, trading signals or production authority."
+      }
+    },
+    {
+      "id": "capital-reductions",
+      "domain": "Capital reductions, buybacks and treasury shares",
+      "status": "partial",
+      "requiredTests": [
+        "capital reduction proposal/approval/registration/effective date/cancellation lifecycle with share-count reconciliation",
+        "treasury-share buyback notice/execution/holding/resale/cancellation and free-float timeline",
+        "reconcile notice quantities and values against daily execution disclosures and quarterly issuer balances"
+      ],
+      "primarySources": [
+        "EGX corporate disclosures",
+        "FRA decisions",
+        "issuer general assemblies"
+      ],
+      "evidence": {
+        "pullRequest": 72,
+        "headCommit": "934ee679c1a6139bc9c8a10181df1550ee7b149c",
+        "workflowRun": 52311570995,
+        "workflowConclusion": "success",
+        "regulatoryVersion": "2026-08",
+        "noticeCount": 12,
+        "issuerCount": 6,
+        "noticesWithUnverifiedQuantities": 12,
+        "verifiedCapitalReductionEvents": 0,
+        "coverage": "treasury_share_notice_metadata_only",
+        "limitations": "The 12 EGX pages establish notice metadata only; linked PDFs were not accessible for quantity/value extraction; no opening balance, accumulated shares, average cost, disposal, or verified capital-reduction execution event."
+      }
+    },
+    {
+      "id": "investor-flows",
+      "domain": "Investor flows and participant categories",
+      "status": "partial",
+      "requiredTests": [
+        "monthly EGX source reports split listed-stock buy/sell/net-buy by institutions and retail and Egyptians/Arabs/Foreigners, with deals and excluding-deals scopes",
+        "reconcile buy minus sell, nationality subtotals, institutional/retail net offsets and nationality shares to source totals",
+        "extend monthly history and test category-definition consistency; daily/weekly and per-security flows remain unavailable"
+      ],
+      "primarySources": [
+        "EGX monthly reports",
+        "EGX market watch"
+      ],
+      "evidence": {
+        "pullRequest": 71,
+        "headCommit": "85c0e667fc8583115377a4bd6ec9ec0603399ae3",
+        "workflowRun": 52311060863,
+        "workflowConclusion": "success",
+        "artifact": "egx-investor-flows-source-audit",
+        "monthlyReports": 3,
+        "periods": [
+          "2026-09",
+          "2026-10",
+          "2026-11"
+        ],
+        "accountingChecksPassed": 57,
+        "coverage": "monthly_market_level_only",
+        "limitations": "No daily/weekly or per-security investor flow series; three months are not a historical census."
+      }
+    },
+    {
+      "id": "derivatives",
+      "domain": "Derivatives and structured market products",
+      "status": "gap",
+      "requiredTests": [
+        "contract specification, underlying, expiry and settlement calendar",
+        "open interest, volume, margin and price discovery where published",
+        "prevent mixing derivative contracts with cash-equity OHLCV",
+        "EGX30 and single-stock futures contract specifications versioned separately from cash-equity instruments",
+        "historical contract price/settlement, open-interest and margin series availability verified independently of current dynamic monitor"
+      ],
+      "primarySources": [
+        "EGX product notices",
+        "FRA product regulations",
+        "MCDR/clearing rules"
+      ],
+      "evidence": {
+        "pullRequest": 78,
+        "headCommit": "bd7f3a0252830cd69c69a106c816b482b388b089",
+        "workflowRun": 52316478695,
+        "workflowConclusion": "success",
+        "sourceCount": 5,
+        "contractFamilies": [
+          "EGX30_index_futures",
+          "COMI_single_stock_futures",
+          "TMGH_single_stock_futures"
+        ],
+        "currentMonitorFields": [
+          "contract_code",
+          "initial_margin_per_contract",
+          "best_bid",
+          "best_ask",
+          "turnover",
+          "volume",
+          "trade_count"
+        ],
+        "historicalContractSeriesVerified": false,
+        "openInterestHistoryVerified": false,
+        "historicalMarginSeriesVerified": false,
+        "coverage": "official_contract_specifications_and_dynamic_current_monitor_only",
+        "limitations": "Contract specifications and a volatile current monitor are documented; historical contract prices/settlements, open interest, historical margin/position series, historical depth and options data remain unverified. Keep futures separate from cash-equity OHLCV."
+      }
+    }
+  ]
+}

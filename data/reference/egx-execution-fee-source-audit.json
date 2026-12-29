@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_official_fee_components_published_but_schedule_basis_reconciliation_and_full_broker_tariffs_unverified",
+  "policy": "public_free_source_audit_only_broker_specific_tariffs_must_not_be_generalized_no_execution_cost_claim_without_trade_side_and_fee_basis",
+  "findings": {
+    "mcdrDvpPdf": {
+      "status": "published_service_fee_schedule",
+      "rate": 0.0001,
+      "ratePct": 0.01,
+      "capEgp": 5000,
+      "collection": "separately from seller and buyer per transaction",
+      "source": "MCDR services fees PDF",
+      "url": "https://mcdr.com.eg/backend/uploads/file-1768484976621-946721556.pdf",
+      "limitations": [
+        "The document does not state a clear effective date in the extracted page.",
+        "Service fee schedule scope and relationship to the separate MCDR clearing/settlement page require reconciliation."
+      ]
+    },
+    "mcdrClearingSettlementWeb": {
+      "status": "published_clearing_settlement_fee_schedule",
+      "ratePerMillion": 125,
+      "rate": 0.000125,
+      "ratePct": 0.0125,
+      "capEgp": 5000,
+      "payer": "brokerage firm, deducted from settlement account",
+      "source": "MCDR official services page",
+      "url": "https://www.mcdr.com.eg/en/activities-services/in-exchange-egypt-clearing-services",
+      "limitations": [
+        "Published wording differs from the DVP service-fee PDF rate and payer description.",
+        "Do not add both rates or treat them as identical until MCDR confirms whether they are distinct services, revised schedules or different fee bases.",
+        "No effective date was visible in retrieved page."
+      ]
+    },
+    "brokerSpecificExample": {
+      "status": "dated_broker_tariff_public",
+      "broker": "Thndr Securities Brokerage",
+      "published": "2026-08-18",
+      "url": "https://support.thndr.app/en/articles/638558-thndr-order-fees",
+      "fees": {
+        "fixedEgpPerOrder": 2,
+        "variableRate": 0.001,
+        "variablePct": 0.1
+      },
+      "thirdPartyComponents": [
+        "EGX",
+        "MCDR",
+        "FRA",
+        "risk_insurance",
+        "stamp_duty"
+      ],
+      "limitations": [
+        "This is one broker's tariff, not a market-wide commission schedule.",
+        "Subscription-plan waivers may change the brokerage component.",
+        "FRA fee is per executed transaction while several other items are per order; partial fills can change the total.",
+        "Rates are subject to change and must be rechecked before use."
+      ]
+    },
+    "brokerExecutionMechanics": {
+      "status": "broker_educational_description_not_primary_exchange_rulebook",
+      "broker": "Thndr",
+      "published": "2026-09-13",
+      "url": "https://support.thndr.app/en/articles/638561-what-determines-the-execution-price-of-a-stock-order-in-egx",
+      "claims": [
+        "Market orders may sweep multiple available price levels and incur slippage.",
+        "Limit orders constrain execution price but do not guarantee a fill.",
+        "Price and time priority are described, with order amendments resetting time priority.",
+        "Opening and closing auction process is described."
+      ],
+      "limitations": [
+        "Broker educational page is not an EGX official rulebook.",
+        "No historical order book, queue, partial-fill or slippage dataset is provided.",
+        "Do not convert these descriptions into measured execution performance."
+      ]
+    },
+    "mcdrSettlementCycles": {
+      "status": "official_settlement_process_public",
+      "url": "https://www.mcdr.com.eg/en/activities-services/clearing-settlement",
+      "cycles": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "principle": "delivery versus payment",
+      "limitations": [
+        "Settlement-cycle rules are not an execution-price or order-book dataset."
+      ]
+    }
+  },
+  "controls": [
+    "Do not combine the MCDR DVP PDF rate and MCDR web clearing/settlement rate until their scopes and effective dates are reconciled.",
+    "Never generalize one broker's commission tariff to all EGX brokers.",
+    "Model fee units explicitly: per order, per executed transaction, per side, per portfolio/year or broker-paid.",
+    "Partial fills may cause transaction-based fees to differ from order-based fees; retain execution-level fee granularity where observed.",
+    "Keep statutory stamp duty, EGX charges, MCDR charges, FRA charges, risk-insurance charges, brokerage commission and slippage as separate components.",
+    "No historic spread, market impact, queue position, partial-fill probability or slippage estimates without time-stamped order/trade data.",
+    "No automated execution, paid feed or production trading-cost claim."
+  ],
+  "sources": [
+    {
+      "id": "mcdr_dvp_pdf",
+      "authority": "MCDR",
+      "url": "https://mcdr.com.eg/backend/uploads/file-1768484976621-946721556.pdf",
+      "evidence": "DVP fee stated as 0.00010 of transaction value, capped at EGP 5,000, collected separately from buyer and seller.",
+      "limitations": [
+        "Effective date not visible",
+        "Scope needs reconciliation against official services page"
+      ]
+    },
+    {
+      "id": "mcdr_clearing_fee_page",
+      "authority": "MCDR",
+      "url": "https://www.mcdr.com.eg/en/activities-services/in-exchange-egypt-clearing-services",
+      "evidence": "Stocks and corporate bonds clearing/settlement fee stated as 125 per million, max EGP 5,000, paid by brokerage firm through settlement account.",
+      "limitations": [
+        "Rate and payer wording differ from DVP PDF",
+        "Effective date not visible"
+      ]
+    },
+    {
+      "id": "thndr_broker_fees",
+      "authority": "Broker tariff disclosure",
+      "url": "https://support.thndr.app/en/articles/638558-thndr-order-fees",
+      "published": "2026-08-18",
+      "evidence": "One broker publishes EGP 2 fixed plus 0.1% variable brokerage fee, with third-party fees broken out by basis.",
+      "limitations": [
+        "Broker-specific only",
+        "Subscription discounts and rate changes possible",
+        "Partial fill transaction fee basis"
+      ]
+    },
+    {
+      "id": "thndr_execution_explainer",
+      "authority": "Broker educational disclosure",
+      "url": "https://support.thndr.app/en/articles/638561-what-determines-the-execution-price-of-a-stock-order-in-egx",
+      "published": "2026-09-13",
+      "evidence": "Explains market/limit orders, price levels, price-time queue and auctions.",
+      "limitations": [
+        "Not primary EGX rulebook",
+        "No historical execution data"
+      ]
+    },
+    {
+      "id": "mcdr_settlement_cycles",
+      "authority": "MCDR",
+      "url": "https://www.mcdr.com.eg/en/activities-services/clearing-settlement",
+      "evidence": "DVP settlement process and T+0 through T+4 cases.",
+      "limitations": [
+        "No market microstructure history"
+      ]
+    }
+  ]
+}

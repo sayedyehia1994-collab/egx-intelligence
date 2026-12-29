@@ -134,6 +134,14 @@ jobs:
           if-no-files-found: error
       - name: Test curated issuer event register and source contracts
         run: node scripts/test-issuer-event-register.mjs
+      - name: Test comprehensive EGX market-behavior coverage matrix
+        run: node scripts/test-egx-market-behavior-coverage.mjs --out /tmp/egx-market-behavior-coverage-audit.json
+      - name: Upload EGX market-behavior coverage audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-market-behavior-coverage-audit
+          path: /tmp/egx-market-behavior-coverage-audit.json
+          if-no-files-found: error
       - name: Check issuer event study
         run: node --check scripts/issuer-event-study.mjs
       - name: Test issuer event study admission and confounder controls

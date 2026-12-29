@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_official_event_sample_not_complete_macro_history",
+  "policy": "Record release dates and values exactly as published. Do not infer release time, effective date, prior rate levels, CPI vintage or market availability. Macro features must be joined only after their public release.",
+  "events": [
+    {
+      "id": "CBE-MPC-2026-02-12",
+      "type": "monetary_policy_decision",
+      "releaseDate": "2026-02-12",
+      "announcementTiming": "unknown",
+      "decision": "cut_100bps",
+      "ratesBefore": {
+        "overnightDepositPct": null,
+        "overnightLendingPct": null,
+        "mainOperationPct": null,
+        "discountPct": null
+      },
+      "ratesAfter": {
+        "overnightDepositPct": 19,
+        "overnightLendingPct": 20,
+        "mainOperationPct": 19.5,
+        "discountPct": 19.5
+      },
+      "reserveRequirementChange": {
+        "beforePct": 18,
+        "afterPct": 16
+      },
+      "sourceUrl": "https://www.cbe.org.eg/en/news-publications/news/2026/02/12/15/02/mpc-press-release-12-february-2026",
+      "sourceQuality": "official_cbe_mpc_press_release",
+      "notes": "Rate levels after the decision and the reserve-ratio reduction are recorded as stated by CBE; prior policy-rate levels are intentionally not inferred in this record."
+    },
+    {
+      "id": "CBE-MPC-2026-09-24",
+      "type": "monetary_policy_decision",
+      "releaseDate": "2026-09-24",
+      "announcementTiming": "unknown",
+      "decision": "hold",
+      "ratesAfter": {
+        "overnightDepositPct": 19,
+        "overnightLendingPct": 20,
+        "mainOperationPct": 19.5,
+        "discountPct": 19.5
+      },
+      "sourceUrl": "https://www.cbe.org.eg/en/news-publications/news/2026/09/24/15/38/mpc-press-release-24-september-2026",
+      "sourceQuality": "official_cbe_mpc_press_release"
+    },
+    {
+      "id": "CBE-MPC-2026-10-29",
+      "type": "monetary_policy_decision",
+      "releaseDate": "2026-10-29",
+      "announcementTiming": "unknown",
+      "decision": "raise_100bps",
+      "ratesBefore": {
+        "overnightDepositPct": 19,
+        "overnightLendingPct": 20,
+        "mainOperationPct": 19.5,
+        "discountPct": 19.5
+      },
+      "ratesAfter": {
+        "overnightDepositPct": 20,
+        "overnightLendingPct": 21,
+        "mainOperationPct": 20.5,
+        "discountPct": 20.5
+      },
+      "sourceUrl": "https://www.cbe.org.eg/en/news-publications/news/2026/10/29/13/08/mpc-press-release-29-october-2026",
+      "sourceQuality": "official_cbe_mpc_press_release"
+    },
+    {
+      "id": "CBE-MPC-2026-12-17",
+      "type": "monetary_policy_decision",
+      "releaseDate": "2026-12-17",
+      "announcementTiming": "unknown",
+      "decision": "hold",
+      "ratesAfter": {
+        "overnightDepositPct": 20,
+        "overnightLendingPct": 21,
+        "mainOperationPct": 20.5,
+        "discountPct": 20.5
+      },
+      "sourceUrl": "https://www.cbe.org.eg/en/news-publications/news/2026/12/17/15/57/mpc-press-release-17-december-2026",
+      "sourceQuality": "official_cbe_mpc_press_release"
+    }
+  ]
+}
