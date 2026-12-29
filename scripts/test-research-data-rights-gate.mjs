@@ -6,6 +6,7 @@ const lines = workflow.split(/\r?\n/);
 const gate = lines.findIndex(line => line.includes("Evaluate source-data rights before historical research processing"));
 const registry = lines.findIndex(line => line.includes("Check prospective experiment trial registry"));
 const mainCheckout = lines.findIndex(line => line.includes("Checkout legacy historical market data"));
+const mainReport = lines.findIndex(line => line.includes("Report historical research withheld in main validation job"));
 const safetyJob = lines.findIndex(line => line.trim() === "safety_controls:");
 const safetyGate = lines.findIndex((line, i) => i > safetyJob && line.includes("Evaluate source-data rights before independent safety audits"));
 const safetyCheckout = lines.findIndex((line, i) => i > safetyJob && line.includes("Checkout legacy historical market data"));
@@ -43,9 +44,15 @@ function assertHistoricalStepsGuarded(start, end, label) {
 assert.ok(gate >= 0, "main validation source-rights gate must exist");
 assert.ok(registry >= 0 && registry < gate, "prospective governance tests must run before the data gate");
 assert.ok(mainCheckout > gate, "main validation legacy checkout must follow its rights gate");
-assert.ok(safetyJob > mainCheckout, "independent safety job must be separately defined");
+assert.ok(mainReport > mainCheckout && mainReport < safetyJob, "main validation withheld report must follow its gated steps and precede the independent job");
+assert.equal(
+  lines[mainReport + 1],
+  "        if: steps.source_rights.outputs.approved != 'true'",
+  "main validation withheld report must run when rights are not approved"
+);
+assert.ok(safetyJob > mainReport, "independent safety job must be separately defined");
 assertRightsGate(gate, mainCheckout, "main validation job");
-const mainCount = assertHistoricalStepsGuarded(mainCheckout, safetyJob, "main validation job");
+const mainCount = assertHistoricalStepsGuarded(mainCheckout, mainReport, "main validation job");
 
 assert.ok(safetyGate > safetyJob, "independent safety job must define its own source-rights gate");
 assert.ok(safetyCheckout > safetyGate, "independent safety checkout must follow its own rights gate");
