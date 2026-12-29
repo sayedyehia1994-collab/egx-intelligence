@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T18:00:00+02:00",
+  "instrumentId": "SAMPLE",
+  "status": "review",
+  "lastBarSession": "2026-12-28",
+  "bars": 1941,
+  "checks": {
+    "duplicate_sessions": "pass",
+    "price_discontinuity": "fail",
+    "corporate_action_basis": "unavailable"
+  },
+  "reasons": ["Contract example: a 20% close-to-close move awaits an official corporate-action notice."]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T17:30:00+02:00",
+  "instrumentId": "SAMPLE",
+  "sessionDate": "2026-12-29",
+  "open": null,
+  "high": 12.5,
+  "low": 11.9,
+  "close": 12.2,
+  "volume": 145000,
+  "turnover": null,
+  "missing": ["open", "turnover"],
+  "priceBasis": "raw",
+  "note": "Contract example only. Values are illustrative and are not market data. open is null because the current price chain never stores a true open."
+}

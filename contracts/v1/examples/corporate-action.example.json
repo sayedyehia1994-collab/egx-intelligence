@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "mcdr_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T10:00:00+02:00",
+  "eventId": "example-event-0001",
+  "instrumentId": null,
+  "type": "unclassified",
+  "reportedDate": "2026-12-01",
+  "effectiveSession": null,
+  "ratio": null,
+  "adjustmentStatus": "not_ready",
+  "evidence": null
+}
