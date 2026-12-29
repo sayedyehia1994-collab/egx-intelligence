@@ -91,3 +91,27 @@ Use these notices as corroborating identity evidence only. Financial-statement a
 A separate live page-open attempt against the English listed-stocks directory rendered the page shell but returned `Last Updated: N/A`, a displayed row count of `0`, and no table rows. Search-indexed page content observed during the same review showed 268 stocks, 20 rows per page, and 14 pages. Treat these as two different observations, not as a captured snapshot or proof of a stable endpoint. The search-index extract is not original EGX response bytes and cannot be hashed as an official 268-row export. No endpoint has been reverse-engineered or called, and no automated retrieval should be implemented until EGX confirms an approved method and relevant rights in writing.
 
 Operational consequence: the directory's existence and reported universe size are corroborated, but current complete-row retrieval remains unproven. Keep identity reconciliation blocked until all 14 pages or an official export are obtained through an approved method, original bytes are retained, per-page row counts reconcile to the reported total, and storage/use rights are established.
+
+
+## EGID — official market-data distribution route
+
+EGID's own market-data page states that it distributes EGX market data directly or through licensed vendors. It describes Level 1/Level 2 real-time feeds, a 15-minute delayed feed excluding the order book, listed-company information, corporate-actions reports, EOD reports and historical market indicators. This makes EGID the primary commercial contact for a licensed data-feed inquiry; it does **not** establish that a free feed, API key, platform display, long-term storage, or derived-data redistribution is available to this project.
+
+Official product page: https://egidegypt.com/market-data.html  
+Market Data Department: marketdata@egidegypt.com  
+Commercial Department: commercial@egidegypt.com  
+Telephone: (+2) 02 2614 5000  
+Contact page: https://egidegypt.com/contact-us.html
+
+### EGID questions to resolve before any integration
+
+- Is a research/educational or startup tier available, and what is its cost?
+- Is a 15-minute delayed feed available for non-display research and/or display inside EGX Intelligence?
+- Does the license permit storing raw historical data, retaining snapshots, and replaying history in backtests?
+- Does the license permit showing delayed prices and derived indicators to multiple platform users?
+- Are derived analytics, scores, charts, and aggregate research outputs permitted, and what restrictions apply?
+- What are the instrument universe, history depth, update frequency, corporate-action coverage, and service limits?
+- Is there a documented API, sample payload, sandbox, and machine-readable security master with Reuters code and ISIN?
+- Are delisted securities and historical instrument identity changes covered?
+
+No inquiry has been sent and no credentials have been requested or supplied. EGID paid products remain excluded from the free-first implementation unless a separately approved commercial decision changes that scope. The registry records EGID as a rights-gated official distribution route, not an approved ingestion source.
