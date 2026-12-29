@@ -45,7 +45,7 @@ No new technical indicator, strategy score or chart control should be promoted a
 
 **Observed state**
 - The current identity gate reports zero verified canonical instrument IDs among 299 imported source symbols.
-- The official EGX listed-stocks page is a candidate source, but complete repeatable capture of its displayed 268-company directory and original bytes has not been established.
+- The official EGX beta currently shows a 268-entry listed-instrument directory and daily historical observations for the EGX30-TR index. These are useful manual reference surfaces, but neither proves a complete per-equity OHLCV archive, repeatable capture rights, or original-byte retention. Automated collection and storage remain closed.
 - Metadata-only ticker/ISIN matching is insufficient for historical replay.
 
 **Acceptance**
