@@ -36,9 +36,35 @@ function matchesType(value, expected) {
   return actual === expected;
 }
 
+function isRealCalendarDate(year, month, day) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+  if (month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function isRealDate(value) {
+  if (typeof value !== "string" || !DATE.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  return isRealCalendarDate(year, month, day);
+}
+
+function isRealDateTime(value) {
+  if (typeof value !== "string" || !DATE_TIME.test(value)) return false;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, y, mo, d, h, mi, sec = "0", zone, , offsetHour = "0", offsetMinute = "0"] = match;
+  if (!isRealCalendarDate(Number(y), Number(mo), Number(d))) return false;
+  if (Number(h) > 23 || Number(mi) > 59 || Number(sec) > 59) return false;
+  if (zone !== "Z" && (Number(offsetHour) > 14 || Number(offsetMinute) > 59 ||
+      (Number(offsetHour) === 14 && Number(offsetMinute) !== 0))) return false;
+  return true;
+}
+
 function checkFormat(value, format) {
-  if (format === "date") return DATE.test(value);
-  if (format === "date-time") return DATE_TIME.test(value);
+  if (format === "date") return isRealDate(value);
+  if (format === "date-time") return isRealDateTime(value);
   return true;
 }
 
