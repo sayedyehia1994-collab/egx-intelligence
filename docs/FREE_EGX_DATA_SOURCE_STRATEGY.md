@@ -85,50 +85,42 @@ A source is not considered complete because it lists a symbol or returns one suc
 This increment adds a versioned source registry, this strategy, and CI checks for registry integrity. It does not fetch market data, create credentials, certify legal rights, or enable a production adapter. The existing normalized market-batch validator continues to require explicit approved display licensing, canonical instrument IDs, valid OHLCV, chronology and freshness.
 
 
-## Source terms correction and comparison harness — 2026-12-29
-EGX0's published terms prohibit automated scraping and republication of its data files. It is therefore blocked from automated platform ingestion and limited to manual personal reference; it must not be used as an automated comparison feed. See the current terms at https://www.egx0.com/terms. The registry now encodes this restriction and CI asserts it.
+## 7. Source terms correction and current implementation boundary
 
-A reproducible offline comparison harness is available at `scripts/compare-market-source-snapshots.mjs`. It compares two normalized source snapshots only when they share a snapshot date and both are explicitly unadjusted. It reports instrument/bar coverage gaps and OHLCV deltas, rejects duplicate identities and malformed ranges, and keeps adjusted-price series out of raw comparisons. Run its fixture tests with `node scripts/test-market-source-comparison.mjs`.
+EGX0's published terms prohibit automated scraping and republication of its data files. It is therefore blocked from automated platform ingestion and limited to manual personal reference; it must not be used as an automated comparison feed. See https://www.egx0.com/terms. The registry records this restriction and the offline registry test asserts it.
 
-This harness does not call DataCedar or any external API. Actual provider comparison still requires a legitimately issued free API key, terms review, and captured snapshots; no credentials were available in this implementation increment.
+This increment implements only:
+- the versioned source registry at `data/reference/free-market-data-sources.json`;
+- the policy and access guidance in this document;
+- the ingestion design contract in `docs/MARKET_INTELLIGENCE_INGESTION_SPEC.md`;
+- the offline registry metadata/invariant test in `scripts/test-free-source-registry.mjs`.
 
+The following capabilities are **not implemented in this repository increment** and must not be described as runnable or CI-covered until their code and tests exist:
+- two-source snapshot comparison and coverage-difference reporting;
+- corporate-event lifecycle validator and its fixture suite;
+- a DataCedar API client, pagination/retry/rate-limit enforcement, or mocked HTTP tests.
 
-## 8. Reproducible snapshot comparison
-The offline harness accepts two normalized JSON snapshots. Each file must contain `sourceId`, `snapshotDate`, `adjustmentBasis: "unadjusted"`, and `bars`; each bar must contain `instrumentId`, `ticker`, `date`, `open`, `high`, `low`, `close` and `volume`.
+The existing `scripts/validate-market-batch.mjs` validates one normalized market batch; it is not a two-source comparator or corporate-event lifecycle validator. Existing corporate-action register audits and issuer-event register tests cover their own documented scopes only. They do not establish that a complete source-verification-to-admission lifecycle is enforced.
 
-Run:
+## 8. DataCedar: research candidate only, no adapter
 
-```sh
-node scripts/test-market-source-comparison.mjs
-node scripts/compare-market-source-snapshots.mjs path/to/source-a.json path/to/source-b.json
-```
+DataCedar's public documentation describes a free Explorer tier with a bounded historical window and request limits. Those are provider-published claims, not measured EGX coverage. No project API key has been supplied, no live request has been made, and no DataCedar adapter or mocked adapter test is implemented by this increment. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
 
-The comparator is deliberately offline and does not download data. It requires two distinct source IDs and the same snapshot date, rejects adjusted/raw mixing, duplicate instrument-session keys and invalid OHLCV, then reports matched bars, instrument coverage, missing bars and per-field differences. A missing bar is a coverage discrepancy, not an inferred zero-price observation.
+The provider's Terms of Service (last reviewed 2026-12-23) describe limited internal research use and prohibit archive-scale mirroring, reconstruction, or raw/substantially similar data redistribution. Accordingly, DataCedar is **not an ingestion source for the EGX Intelligence platform**, not a customer-display feed, and not a route to rebuild the 2019–2026 history. Do not aggregate repeated bounded queries into archive-scale coverage. Any future research experiment requires a separately documented terms review and explicit authorization before credentials or requests are used. See https://datacedar.com/terms.
 
-DataCedar's public documentation describes the free Explorer tier as one year of daily history and seven days of minute history, with a free key, 3 symbols per request and 1 request/second. Its EGX coverage note says historical start dates vary by symbol and that minute capture is not backfilled. Those are provider-published claims, not our measured coverage. Record the returned `sid`, currency, timezone, adjustment, pagination, timestamps and response metadata for every test; use server-side secrets for API keys and never commit keys or sample credentials. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
+## 9. Corporate-event evidence lifecycle: requirement, not implemented validator
 
+The target event lifecycle is:
+`discovered` → `source_verified` → `extracted` → `instrument_mapped` → `reviewed` → `admitted`, with explicit holding/rejection states for disputed, duplicate, conflicting, or rejected evidence.
 
-## 9. Corporate-action and event evidence admission
-The normalized corporate-event contract is enforced by `scripts/validate-corporate-event.mjs` and its fixtures in `scripts/test-corporate-event-validator.mjs`. It preserves a staged lifecycle (`discovered` → `source_verified` → `extracted` → `instrument_mapped` → `reviewed` → `admitted`, with `disputed` and `rejected` terminal review outcomes).
+This is a design requirement, not a claim that `scripts/validate-corporate-event.mjs` or `scripts/test-corporate-event-validator.mjs` exists. No such validator or fixture suite is included in this increment. Existing event and corporate-action scripts must be described only by their actual, narrower behavior until a dedicated validator and tests are implemented.
 
-An admitted event requires primary EGX/FRA/MCDR/issuer evidence, a source document hash, canonical instrument identity and reviewer/time. News discovery cannot directly admit an event. For capital increases, regulatory approval, subscription opening/closing, allocation, capital registration and new-share listing remain separate milestones; each incomplete step produces an explicit warning rather than being inferred. Price adjustments remain disabled unless an evidence hash, adjustment factor and effective date are all present.
+Before a future event can be admitted, the design requires primary EGX/FRA/MCDR/issuer evidence, a source document hash, canonical instrument identity, reviewer and review time. Regulatory approval, subscription opening/closing, allocation, capital registration, effective date and new-share listing remain separate milestones. Price adjustments remain disabled until event terms, instrument mapping, effective date and vendor price basis are independently verified.
 
-Run `node scripts/test-corporate-event-validator.mjs` to exercise the lifecycle gates. This validates the event contract; it does not yet collect or verify live event documents.
+## 10. Unofficial EGX MCP candidate
 
+The EGX MCP provider describes a free delayed-data service with stock quotes, indices, corporate actions and stored company data. Its terms state that it is unofficial, that the EGX has not authorized redistribution, and prohibit bulk copying or resale; account and request limits also apply. It is recorded only as a bounded research/discovery candidate, not a platform feed, authoritative source or substitute for licensed exchange data. No connector or automated collection is implemented. See https://egx-mcp.essawy.workers.dev/data and https://egx-mcp.essawy.workers.dev/terms.
 
-## 10. Credential- and rights-gated DataCedar adapter
-The documented DataCedar v3 contract supports exchange-qualified IDs, a batch bars endpoint, daily raw adjustment, cursor pagination, response metadata, a three-symbol batch and a one-request-per-second Explorer limit. The provider describes its bars as historical research data, not an official exchange feed; daily and minute series may differ and intraday coverage may omit auction executions. See https://datacedar.com/docs and https://datacedar.com/markets/egx.
+## 11. Future implementation gates
 
-A scaffold is implemented in `scripts/datacedar-client.mjs`. It requires `DATACEDAR_KEY`, `DATACEDAR_TERMS_REVIEWED=true` and `DATACEDAR_INTERNAL_RESEARCH_ONLY=true`; batches at most three exchange-qualified symbols; hard-limits each run to nine symbols and 90 calendar days; requests daily raw bars; follows cursors; observes the free-tier request limit; retries 429 responses; preserves each raw response body with a SHA-256 checksum plus provider metadata; and writes only to a new path.
-
-Run fixture tests with `node scripts/test-datacedar-client.mjs`. CI uses mocked fetch responses and a fixture-only key, not the live API. Do not set the rights approval flag until actual storage, derived-data and display permissions have been reviewed and recorded. No live request has been made. The free tier's one-year daily window cannot backfill the platform's older 2019–2026 history gap.
-
-
-## 11. DataCedar terms restriction — material correction
-The provider's Terms of Service were reviewed (last updated 2026-12-23). They grant a limited right to query and use data for internal research, analysis, model development and backtesting, and permit retention of reasonable query results and derived analytics for those purposes. They prohibit systematically acquiring, mirroring, reconstructing or maintaining a substitute for a substantial portion of the archive, and prohibit publishing or redistributing raw or substantially similar data. Normal cursor pagination over a bounded research query is permitted; archive-replication automation is not. The plan is query access, not bulk/offline/database-replication delivery.
-
-Accordingly, DataCedar is **not an ingestion source for the EGX Intelligence platform**, not a customer-display feed, and not a route to rebuild the 2019–2026 history. The adapter is capped at nine symbols and 90 days per run, requires explicit internal-research-only acknowledgements, and must not be used to aggregate repeated runs into archive-scale coverage. Its output is for bounded internal research only. See https://datacedar.com/terms.
-
-
-## 12. Additional unofficial EGX MCP candidate
-The EGX MCP provider describes a free delayed-data service with stock quotes, indices, corporate actions and stored company data. Its own terms state that it is unofficial, that the EGX has not authorized redistribution, and prohibit bulk copying or resale; it also applies per-account and global request limits. Therefore it is recorded only as a bounded research/discovery candidate, not as a platform feed, authoritative source or substitute for licensed exchange data. See https://egx-mcp.essawy.workers.dev/data and https://egx-mcp.essawy.workers.dev/terms.
+A future comparator, event validator, or provider adapter must be added as separate code with deterministic offline fixtures, explicit failure tests, provenance, and documented rights boundaries before it can be described as implemented. Provider integrations remain disabled until identity, credentials, terms, coverage, retention and display rights are verified in writing. No source is production-approved by this registry alone.
