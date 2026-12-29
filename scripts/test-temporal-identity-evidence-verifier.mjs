@@ -23,6 +23,11 @@ try {
   const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
   assert.equal(good.verified, true);
   assert.equal(good.verified_count, 1);
+
+  const beforeCapture = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-27T09:00:00+02:00" });
+  assert.equal(beforeCapture.verified, false);
+  assert.ok(beforeCapture.records[0].errors.includes("verification_precedes_source_capture"));
+
   const wrongHashLedger = { ...ledger, records: [{ ...record, evidence: { ...record.evidence, capture_sha256: "f".repeat(64) } }] };
   const bad = await verifyTemporalIdentityEvidence({ ledger: wrongHashLedger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
   assert.equal(bad.verified, false);
