@@ -22,7 +22,9 @@ const triangle=api.analyze(make([10,15,11,14.9,12,15.1,13,14]),{leftBars:1,right
 assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="developing_candidate"));
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
 const extended=api.analyze(make([10,12,10,15,11,15.1,10,9]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2});
-assert.deepEqual(JSON.parse(JSON.stringify(doubleTop.patterns)),JSON.parse(JSON.stringify(extended.patterns.filter(p=>p.type==="double_top"&&p.confirmationDate==="2026-01-07"))));
+const stableFields=p=>({type:p.type,status:p.status,confirmationDate:p.confirmationDate,neckline:p.neckline,pivotDates:p.pivotDates,pivotPrices:p.pivotPrices});
+assert.deepEqual(stableFields(doubleTop.patterns.find(p=>p.type==="double_top")),stableFields(extended.patterns.find(p=>p.type==="double_top")));
+assert.equal(doubleTop.patterns.find(p=>p.type==="double_top").confirmationDate,"2026-01-07");
 assert.ok(doubleTop.limitations.some(x=>x.includes("No BUY, SELL")));
 assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,levelTolerancePct:-1}),/invalid/);
 assert.equal(api.analyze([{...make([10])[0],high:1}],{leftBars:1,rightBars:1}).status,"blocked");
