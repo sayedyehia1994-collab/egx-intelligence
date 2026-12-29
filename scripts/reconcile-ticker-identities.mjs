@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 export function normalizeReutersCode(value) {
   if (typeof value !== "string") return null;
@@ -23,7 +24,7 @@ export function isValidEgyptianIsin(value) {
   return sum % 10 === 0;
 }
 
-export function reconcileTickerMaster(master, directory) {
+export function reconcileTickerMaster(master, directory, captureBytes) {
   if (!Array.isArray(master?.instruments)) throw new Error("ticker master instruments[] is required");
   if (!Array.isArray(directory?.securities)) throw new Error("official directory securities[] is required");
   if (!directory.source_url || !directory.retrieved_at) throw new Error("directory source_url and retrieved_at are required");
@@ -37,6 +38,9 @@ export function reconcileTickerMaster(master, directory) {
   }
   const capture = directory.capture;
   if (!capture || !/^[a-f0-9]{64}$/i.test(capture.sha256 ?? "")) throw new Error("directory capture.sha256 must be a 64-character SHA-256 of retained original capture bytes");
+  if (!Buffer.isBuffer(captureBytes) && !(captureBytes instanceof Uint8Array)) throw new Error("original capture bytes are required to verify directory.capture.sha256");
+  const actualCaptureSha256 = createHash("sha256").update(captureBytes).digest("hex");
+  if (actualCaptureSha256.toLowerCase() !== capture.sha256.toLowerCase()) throw new Error("directory capture SHA-256 does not match retained original capture bytes");
   if (!Number.isInteger(capture.page_count) || capture.page_count < 1 || !Number.isInteger(capture.pages_captured) || capture.pages_captured !== capture.page_count) {
     throw new Error("directory capture must include every page (pages_captured must equal page_count)");
   }
@@ -82,7 +86,7 @@ export function reconcileTickerMaster(master, directory) {
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
-    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: directory.capture.sha256.toLowerCase(), page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, reported_count: directory.securities.length },
+    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, reported_count: directory.securities.length },
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,
@@ -97,12 +101,13 @@ if (process.argv[1]?.endsWith("reconcile-ticker-identities.mjs")) {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
   }, []));
-  if (!args.master || !args.directory || !args.out) throw new Error("Usage: node scripts/reconcile-ticker-identities.mjs --master FILE --directory FILE --out FILE");
-  const [master, directory] = await Promise.all([
+  if (!args.master || !args.directory || !args.capture || !args.out) throw new Error("Usage: node scripts/reconcile-ticker-identities.mjs --master FILE --directory FILE --capture ORIGINAL_BYTES --out FILE");
+  const [master, directory, captureBytes] = await Promise.all([
     readFile(args.master, "utf8").then(JSON.parse),
-    readFile(args.directory, "utf8").then(JSON.parse)
+    readFile(args.directory, "utf8").then(JSON.parse),
+    readFile(args.capture)
   ]);
-  const report = reconcileTickerMaster(master, directory);
+  const report = reconcileTickerMaster(master, directory, captureBytes);
   await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ source_master_count: report.source_master_count, official_unique_reuters_codes: report.official_unique_reuters_codes, counts: report.counts, unlinked_official_count: report.unlinked_official_reuters_codes.length }, null, 2));
 }
