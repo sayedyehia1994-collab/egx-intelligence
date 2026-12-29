@@ -136,3 +136,10 @@ The completed central research bundle loaded all 15 required artifacts, but expl
 3. Do not promote volatility, RSI, momentum or the current multi-factor candidate on the basis of 2023 validation or previously viewed 2024–2026 diagnostics.
 4. Require a genuinely untouched chronological holdout and a verified EGX total-return benchmark before any predictive or portfolio-superiority claim.
 5. Keep all current model outputs research-only. The strategy layer remains long/cash only; no short-selling, leverage or automation is authorized.
+
+
+## Implementation checkpoint — EMA and MACD core indicators (2026-12-30)
+
+The technical research engine now adds deterministic EMA and MACD calculations alongside the existing SMA, RSI, ATR, ADX/DMI, CCI and relative-volume features. EMA is seeded with the first-period simple average, then applies alpha = 2/(period+1). MACD is defined as fast EMA minus slow EMA, with an EMA signal line and histogram. Warm-up values remain null until enough observations exist; the implementation uses only current and prior closes. The unit suite checks exact seed/warm-up behavior, known small-series outputs, invalid parameters and prefix invariance. These additions are implementation-level only: they do not demonstrate predictive value on EGX, certify data rights or corporate-action basis, or authorize live decisions.
+
+The unified descriptive context also exposes EMA 20/50/200 alignment and MACD zero-line/signal-line relationships as separate descriptive fields. These do not become independent votes, composite scores or trading instructions; the original SMA-based alignment remains available for continuity and comparison.

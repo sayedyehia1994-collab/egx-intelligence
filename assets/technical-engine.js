@@ -45,6 +45,38 @@
     return out;
   }
 
+  function ema(values,period){
+    if(!Number.isInteger(period)||period<1)throw new TypeError("EMA period must be a positive integer");
+    const out=Array(values.length).fill(null);if(values.length<period)return out;
+    const initial=values.slice(0,period).map(number);
+    if(initial.some(value=>value===null))throw new TypeError("values must be finite numbers");
+    let current=initial.reduce((sum,value)=>sum+value,0)/period;
+    out[period-1]=current;
+    const alpha=2/(period+1);
+    for(let i=period;i<values.length;i++){
+      const value=number(values[i]);if(value===null)throw new TypeError("values must be finite numbers");
+      current=current+alpha*(value-current);out[i]=current;
+    }
+    return out;
+  }
+
+  function macd(values,fastPeriod=12,slowPeriod=26,signalPeriod=9){
+    if(!Number.isInteger(fastPeriod)||fastPeriod<1||!Number.isInteger(slowPeriod)||slowPeriod<1||fastPeriod>=slowPeriod){
+      throw new TypeError("MACD periods must be positive integers with fastPeriod < slowPeriod");
+    }
+    if(!Number.isInteger(signalPeriod)||signalPeriod<1)throw new TypeError("MACD signal period must be a positive integer");
+    const fast=ema(values,fastPeriod),slow=ema(values,slowPeriod);
+    const line=Array(values.length).fill(null),signal=Array(values.length).fill(null),histogram=Array(values.length).fill(null);
+    const first=slowPeriod-1,validLine=[];
+    for(let i=first;i<values.length;i++){line[i]=fast[i]-slow[i];validLine.push(line[i]);}
+    const signalValues=ema(validLine,signalPeriod);
+    for(let i=0;i<signalValues.length;i++){
+      const index=first+i;signal[index]=signalValues[i];
+      if(signalValues[i]!==null)histogram[index]=line[index]-signalValues[i];
+    }
+    return {line,signal,histogram};
+  }
+
   function rsi(closes,period=14){
     if(!Number.isInteger(period)||period<2)throw new TypeError("RSI period must be an integer >= 2");
     const out=Array(closes.length).fill(null);if(closes.length<=period)return out;
@@ -119,12 +151,14 @@
   function calculate(bars,options={}){
     const validation=validateBars(bars);
     if(!validation.valid){const error=new TypeError("Invalid OHLCV bars; calculation blocked");error.validation=validation;throw error;}
-    const smaPeriods=options.smaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
+    const smaPeriods=options.smaPeriods||[20,50,200],emaPeriods=options.emaPeriods||[20,50,200],rsiPeriod=options.rsiPeriod??14,atrPeriod=options.atrPeriod??14,adxPeriod=options.adxPeriod??14,cciPeriod=options.cciPeriod??20,relativeVolumePeriod=options.relativeVolumePeriod??20;
+    const macdFastPeriod=options.macdFastPeriod??12,macdSlowPeriod=options.macdSlowPeriod??26,macdSignalPeriod=options.macdSignalPeriod??9;
     if(!Array.isArray(smaPeriods)||smaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("smaPeriods must be an array of positive integers");
-    const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)]));
-    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod);
-    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
-    return {schemaVersion:1,method:"SMA arithmetic rolling mean; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
+    if(!Array.isArray(emaPeriods)||emaPeriods.some(p=>!Number.isInteger(p)||p<1))throw new TypeError("emaPeriods must be an array of positive integers");
+    const closes=bars.map(b=>Number(b.close)),smaByPeriod=Object.fromEntries(smaPeriods.map(p=>[String(p),sma(closes,p)])),emaByPeriod=Object.fromEntries(emaPeriods.map(p=>[String(p),ema(closes,p)]));
+    const rsiValues=rsi(closes,rsiPeriod),atrValues=atr(bars,atrPeriod),adxValues=adx(bars,adxPeriod),cciValues=cci(bars,cciPeriod),relativeVolumeValues=relativeVolume(bars,relativeVolumePeriod),macdValues=macd(closes,macdFastPeriod,macdSlowPeriod,macdSignalPeriod);
+    const rows=bars.map((bar,i)=>({date:bar.date,sma:Object.fromEntries(smaPeriods.map(p=>[String(p),smaByPeriod[String(p)][i]])),ema:Object.fromEntries(emaPeriods.map(p=>[String(p),emaByPeriod[String(p)][i]])),macdLine:macdValues.line[i],macdSignal:macdValues.signal[i],macdHistogram:macdValues.histogram[i],rsi:rsiValues[i],atr:atrValues[i],plusDI:adxValues.plusDI[i],minusDI:adxValues.minusDI[i],adx:adxValues.adx[i],cci:cciValues[i],relativeVolume:relativeVolumeValues[i]}));
+    return {schemaVersion:1,method:"SMA arithmetic rolling mean; EMA SMA-seeded exponential smoothing; MACD fast EMA minus slow EMA with EMA signal; RSI Wilder smoothing; ATR Wilder smoothing with first true range high-low; ADX Wilder directional-movement smoothing; CCI typical-price mean deviation; relative volume against preceding completed bars",parameters:{smaPeriods,emaPeriods,macdFastPeriod,macdSlowPeriod,macdSignalPeriod,rsiPeriod,atrPeriod,adxPeriod,cciPeriod,relativeVolumePeriod},validation,rows};
   }
-  root.EGXTechnicalEngine={validateBars,sma,rsi,atr,adx,cci,relativeVolume,calculate};
+  root.EGXTechnicalEngine={validateBars,sma,ema,macd,rsi,atr,adx,cci,relativeVolume,calculate};
 })(typeof window!=="undefined"?window:globalThis);

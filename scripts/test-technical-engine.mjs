@@ -7,16 +7,30 @@ const context={globalThis:{},window:{}};
 vm.runInNewContext(source,context);
 const engine=context.window.EGXTechnicalEngine||context.globalThis.EGXTechnicalEngine;
 assert.ok(engine,"technical engine must export its API");
+assert.deepEqual(JSON.parse(JSON.stringify(engine.ema([1,2,3,4,5],3))),[null,null,2,3,4],"EMA must seed with the first-period SMA then apply exponential smoothing");
+const tinyMacd=engine.macd([1,2,3,4,5,6],2,3,2);
+assert.deepEqual(JSON.parse(JSON.stringify(tinyMacd.line)),[null,null,0.5,0.5,0.5,0.5]);
+assert.deepEqual(JSON.parse(JSON.stringify(tinyMacd.signal)),[null,null,null,0.5,0.5,0.5]);
+assert.deepEqual(JSON.parse(JSON.stringify(tinyMacd.histogram)),[null,null,null,0,0,0]);
+assert.throws(()=>engine.ema([1,2,3],0),/EMA period/);
+assert.throws(()=>engine.macd([1,2,3],3,2,1),/fastPeriod < slowPeriod/);
+assert.throws(()=>engine.macd([1,2,3],1,2,0),/signal period/);
+
 
 const bars=Array.from({length:40},(_,i)=>{
  const close=100+i;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close,high:close+1,low:close-1,close,volume:1000+i};
 });
-const result=engine.calculate(bars,{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const result=engine.calculate(bars,{smaPeriods:[3],emaPeriods:[3],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.equal(result.rows.length,40);
 assert.equal(result.rows[1].sma["3"],null);
 assert.equal(result.rows[2].sma["3"],101);
 assert.equal(result.rows[3].sma["3"],102);
+assert.equal(result.rows[2].ema["3"],101);
+assert.equal(result.rows[3].ema["3"],102);
+assert.equal(result.rows[2].macdLine,0.5);
+assert.equal(result.rows[3].macdSignal,0.5);
+assert.equal(result.rows[3].macdHistogram,0);
 assert.equal(result.rows[3].rsi,100);
 assert.equal(result.rows[3].atr,2);
 assert.equal(result.rows[5].plusDI,50);
@@ -28,7 +42,7 @@ assert.ok(Math.abs(result.rows[3].relativeVolume-(1003/1001))<1e-12);
 assert.ok(Math.abs(result.rows[4].relativeVolume-(1004/1002))<1e-12);
 
 const flat=bars.map(b=>({...b,open:10,high:11,low:9,close:10,volume:100}));
-const flatResult=engine.calculate(flat,{smaPeriods:[2],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const flatResult=engine.calculate(flat,{smaPeriods:[2],emaPeriods:[2],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.equal(flatResult.rows[3].rsi,50);
 assert.equal(flatResult.rows[3].atr,2);
 assert.equal(flatResult.rows[5].adx,0);
@@ -71,14 +85,14 @@ const gap=[bars[0],{...bars[1],date:"2026-01-20"}];
 assert.equal(engine.validateBars(gap).valid,true);
 assert.ok(engine.validateBars(gap).warnings.some(w=>w.code==="calendar_gap"));
 
-const full=engine.calculate(bars,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
+const full=engine.calculate(bars,{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3});
 for(let cutoff=5;cutoff<bars.length;cutoff+=5){
- const prefix=engine.calculate(bars.slice(0,cutoff),{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3});
+ const prefix=engine.calculate(bars.slice(0,cutoff),{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3});
  assert.deepEqual(JSON.parse(JSON.stringify(prefix.rows)),JSON.parse(JSON.stringify(full.rows.slice(0,cutoff))),"prefix invariance failed at "+cutoff);
 }
 
 const downtrend=bars.map((b,i)=>{const close=200-i;return {...b,open:close,high:close+1,low:close-1,close,volume:100};});
-const down=engine.calculate(downtrend,{smaPeriods:[3],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const down=engine.calculate(downtrend,{smaPeriods:[3],emaPeriods:[3],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.equal(down.rows[3].rsi,0,"persistent losses must produce RSI 0");
 assert.equal(down.rows[5].plusDI,0,"downtrend must not produce positive directional movement");
 assert.equal(down.rows[5].minusDI,50,"downtrend minusDI must use Wilder-smoothed true range");
@@ -99,8 +113,8 @@ assert.equal(engine.atr(gapBars,2)[1],2.5,"ATR must include the previous-close g
 
 const prefixLength=12;
 const changedFuture=bars.map((b,i)=>i<prefixLength?{...b}:{...b,open:b.open*3,high:b.high*3,low:b.low*3,close:b.close*3,volume:b.volume*10});
-const changedResult=engine.calculate(changedFuture,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
-const noLookaheadBaseline=engine.calculate(bars,{smaPeriods:[3,5],rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const changedResult=engine.calculate(changedFuture,{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const noLookaheadBaseline=engine.calculate(bars,{smaPeriods:[3,5],emaPeriods:[3,5],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
 assert.deepEqual(
  JSON.parse(JSON.stringify(changedResult.rows.slice(0,prefixLength))),
  JSON.parse(JSON.stringify(noLookaheadBaseline.rows.slice(0,prefixLength))),
@@ -108,6 +122,7 @@ assert.deepEqual(
 );
 
 assert.throws(()=>engine.rsi([1,2,3],1),/RSI period/);
+assert.throws(()=>engine.calculate(bars,{emaPeriods:[0]}),/emaPeriods/);
 assert.throws(()=>engine.atr(bars,0),/ATR period/);
 assert.throws(()=>engine.adx(bars,1),/ADX period/);
 assert.throws(()=>engine.cci(bars,1),/CCI period/);
