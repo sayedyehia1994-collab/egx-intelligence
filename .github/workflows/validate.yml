@@ -464,7 +464,7 @@ jobs:
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
           --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
           --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
-           --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
+          --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json
