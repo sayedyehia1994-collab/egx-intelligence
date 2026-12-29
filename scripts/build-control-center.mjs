@@ -229,6 +229,7 @@ export function buildControlCenter({
       marketDataQuality: summarizeInput(quality, "market-data quality audit"),
       priceDiscontinuity: summarizeInput(discontinuity, "price-discontinuity ledger"),
       financialMetrics: summarizeInput(metrics, "financial metrics index"),
+      earningsQualityReview: summarizeInput(earningsQualityReview, "earnings-quality review"),
       newsFeed: summarizeInput(newsFeed, "data/news-feed.json")
     },
     policy: {
