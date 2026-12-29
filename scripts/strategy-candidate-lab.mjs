@@ -51,10 +51,12 @@ export function runCandidateLab(index,docs,{highWindow=200,exclusions={}}={}){
   for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
     const bars=normalizeSeries(index,doc).bars;usableBars+=bars.length;if(bars.length)coverage.push({ticker,barCount:bars.length,from:bars[0].date,to:bars.at(-1).date});if(bars.length<highWindow+2)continue;
     const candidates=candidateSignals(bars,ticker);
-    for(const [name,signals] of Object.entries(candidates)){for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
+    for(const [name,signals] of Object.entries(candidates)){
+      const fullHorizon=filterSignalsByHardListingStatus(bars,signals,ticker,exclusions.events,{lookbackBars:highWindow,maxForwardBars:6});
+      signalCounts[name]+=fullHorizon.kept.length;
+      excludedSignalCounts[name]+=fullHorizon.excluded.length;
+      for(const targetPct of [2,3])for(const horizon of [2,3,4,5]){
       const filtered=filterSignalsByHardListingStatus(bars,signals,ticker,exclusions.events,{lookbackBars:highWindow,maxForwardBars:horizon+1});
-      excludedSignalCounts[name]+=filtered.excluded.length;
-      signalCounts[name]+=filtered.kept.length;
       const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
       byStrategy[name].push(...result.results.map(x=>({...x,ticker,year:Number((bars[x.entryIndex]?.date||"0000").slice(0,4)),targetPct,horizon})));
     }}
