@@ -364,3 +364,30 @@ These additions are motivated by established and recent research on backtest sel
 5. **Fifth: accountability** — immutable decision lifecycle, calibration/reliability monitoring, drift suspension and independent Supreme Decision Assurance.
 
 This ordering deliberately places data integrity and research validity ahead of adding more predictive model families.
+
+
+## 17. Further portfolio-level and market-integrity safeguards
+
+These capabilities close three decision gaps that are not adequately covered by standalone stock ranking or a generic portfolio risk score. They extend existing portfolio/risk and unusual-activity capabilities; implementation should share their data contracts and avoid duplicate calculations.
+
+73. **Marginal Portfolio Risk & Crowding Engine** — estimates the incremental change in portfolio volatility, expected shortfall, drawdown exposure, sector/factor concentration, stressed correlation and liquidity overlap caused by adding, trimming or retaining a position. It must compare the candidate with the current portfolio and cash/no-action baseline, use shrinkage/robust covariance where appropriate, and disclose unstable estimates. A stock with attractive standalone characteristics may be rejected if it worsens portfolio tail concentration or duplicates existing exposures.
+
+74. **Capital Preservation & Exposure Governor** — an independent long-only policy controller that converts portfolio drawdown, expected shortfall, market regime, breadth, liquidity stress, data integrity and model reliability into explicit exposure ceilings and review states. It can reduce permitted risk budgets, freeze new-risk recommendations or require human review; it cannot autonomously place orders. It must not use arbitrary universal thresholds: limits require documented policy parameters, historical stress validation, hysteresis to avoid oscillation, and explicit override/audit trails.
+
+75. **Market Integrity & Manipulation-Risk Sentinel** — detects suspicious price/volume/turnover discontinuities, repeated failed breakouts, abnormal reversals, event/news timing inconsistencies, concentrated one-sided activity where observable, and pump-and-dump-like patterns. It must distinguish anomaly detection from an allegation of manipulation. Public OHLCV-only evidence can produce a caution flag, never a claim about intent or actor identity; order-level conclusions require licensed, sufficiently granular order/trade data. A high-risk flag suppresses momentum/breakout promotion until reviewed.
+
+### Additional promotion gates
+
+- Every proposed portfolio change reports marginal risk contribution before and after the change, including stress and liquidity overlap; missing holdings or unreliable covariance means "not computable", not zero risk.
+- Capital-preservation states are explicit, versioned and replayable. A high forecast score cannot override a governor-imposed freeze or risk ceiling.
+- Market-integrity alerts carry evidence, confidence limitations, data granularity and false-positive review. They are not automatic accusations and do not become alpha signals without independent validation.
+- All three capabilities remain research/policy-only until point-in-time portfolio holdings, reliable instrument identity, corporate-action-adjusted return series and appropriate EGX liquidity data are admitted.
+
+### Further research basis
+
+- CFA Institute, *Active Equity Investing: Portfolio Construction* (2026): portfolio construction must allocate risk budgets, assess marginal risk contributions, concentration, drawdown, expected shortfall and implementation costs. https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/active-equity-investing-portfolio-construction
+- CFA Institute, *Principles of Asset Allocation* (2026): risk budgeting and marginal contribution to portfolio risk are central to allocation; diversification constraints matter when estimates are unstable. https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/principles-asset-allocation
+- Duong, Foley, Kalev & Lim, *Identifying and characterizing opening auction manipulation*, Journal of Financial Markets (2026): public and private market data can support surveillance, but detailed order-event signals require granular order information. https://doi.org/10.1016/j.finmar.2025.101031
+- Lee, Lee & Kim, *Profitability and herding of trade-based pump-and-dump manipulation* (2024): emerging-market manipulation and herding risks justify surveillance controls, while the study's account-level evidence must not be inferred from OHLCV alone. https://doi.org/10.1080/00036846.2023.2287507
+
+The inventory now contains 75 decision-impacting capabilities. This is an architecture and test target, not a statement that the capabilities are implemented or that any stock can be certified as certain to rise.
