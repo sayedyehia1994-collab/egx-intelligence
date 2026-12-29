@@ -3,9 +3,48 @@ name: Technical context validation
 on:
   push:
     branches: ["research/**"]
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-context.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-patterns.js'
+      - 'assets/technical-breakouts.js'
+      - 'assets/technical-analysis.js'
+      - 'assets/technical-event-study.js'
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-trend-volatility.js'
+      - 'scripts/test-technical-context.mjs'
+      - 'scripts/test-technical-zones.mjs'
+      - 'scripts/test-technical-patterns.mjs'
+      - 'scripts/test-technical-breakouts.mjs'
+      - 'scripts/test-technical-analysis.mjs'
+      - 'scripts/test-technical-event-study.mjs'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-context.yml'
   pull_request:
-    branches: [main]
+    paths:
+      - 'assets/technical-engine.js'
+      - 'assets/technical-context.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-patterns.js'
+      - 'assets/technical-breakouts.js'
+      - 'assets/technical-analysis.js'
+      - 'assets/technical-event-study.js'
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-trend-volatility.js'
+      - 'scripts/test-technical-context.mjs'
+      - 'scripts/test-technical-zones.mjs'
+      - 'scripts/test-technical-patterns.mjs'
+      - 'scripts/test-technical-breakouts.mjs'
+      - 'scripts/test-technical-analysis.mjs'
+      - 'scripts/test-technical-event-study.mjs'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-context.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
