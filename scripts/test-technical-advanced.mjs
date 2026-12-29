@@ -23,4 +23,28 @@ for(let cut=60;cut<bars.length;cut+=10){const prefix=adv.calculate(bars.slice(0,
 const bad=bars.map(b=>({...b}));bad[10].high=bad[10].close-2;assert.throws(()=>adv.calculate(bad),/Invalid OHLCV/);
 assert.throws(()=>adv.ema([1,2,3],0),/period/);
 assert.equal(base.validateBars(bars).valid,true);
+assert.deepEqual(JSON.parse(JSON.stringify(adv.ema([1,2,3],2))),[null,1.5,2.5]);
+assert.ok(Math.abs(adv.wma([1,2,3],3)[2]-(14/6))<1e-12);
+const flatMacd=adv.macd([7,7,7,7,7,7,7,7,7,7],2,3,2);
+assert.equal(flatMacd.line[2],0);
+assert.equal(flatMacd.histogram[4],0);
+const flatBands=adv.bollinger([5,5,5,5],3,2);
+assert.equal(flatBands.width[2],0);
+assert.equal(flatBands.percentB[2],null);
+const flowBars=[
+ {date:"2026-01-01",open:9,high:10,low:8,close:10,volume:100},
+ {date:"2026-01-02",open:10,high:11,low:9,close:11,volume:100},
+ {date:"2026-01-03",open:11,high:12,low:10,close:12,volume:100},
+ {date:"2026-01-04",open:12,high:13,low:11,close:13,volume:100}
+];
+assert.equal(adv.stochastic(flowBars,2,2).k[1],100);
+assert.equal(adv.williamsR(flowBars,2)[1],0);
+assert.equal(adv.roc([10,11,12],2)[2],20);
+assert.equal(adv.moneyFlowIndex(flowBars,2)[2],100);
+assert.deepEqual(JSON.parse(JSON.stringify(adv.obv(flowBars))),[0,100,200,300]);
+assert.deepEqual(JSON.parse(JSON.stringify(adv.adl(flowBars))),[100,200,300,400]);
+assert.equal(adv.cmf(flowBars,2)[1],1);
+assert.equal(adv.donchian(flowBars,2).upper[1],11);
+assert.equal(adv.ichimoku(flowBars,2,3,4).tenkan[1],10);
+
 console.log("Advanced technical studies tests passed.");
