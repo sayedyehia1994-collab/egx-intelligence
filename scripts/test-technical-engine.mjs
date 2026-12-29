@@ -22,6 +22,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(engine.obvChange([{close:10,volume:10
 assert.deepEqual(JSON.parse(JSON.stringify(engine.obv([{close:10,volume:100},{close:11,volume:null},{close:12,volume:100}]))),[0,null,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(engine.cmf([{high:10,low:8,close:9,volume:10},{high:10,low:8,close:9,volume:null}],1))),[0,null]);
 assert.deepEqual(JSON.parse(JSON.stringify(engine.mfi([{high:10,low:8,close:9,volume:10},{high:12,low:10,close:11,volume:null}],1))),[null,null]);
+assert.equal(engine.mfi([{high:10,low:8,close:9,volume:0},{high:12,low:10,close:11,volume:0}],1)[1],null,"zero total volume must remain unavailable, not neutral");
 assert.throws(()=>engine.cmf([],0),/CMF period/);assert.throws(()=>engine.mfi([],0),/MFI period/);assert.throws(()=>engine.obvChange([],0),/OBV change period/);
 
 
