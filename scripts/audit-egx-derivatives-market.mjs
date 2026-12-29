@@ -1,0 +1,12 @@
+import { readFile, writeFile } from "node:fs/promises";
+const input = "data/reference/egx-derivatives-market-audit.json";
+const outArg = process.argv.indexOf("--out");
+const out = outArg >= 0 ? process.argv[outArg + 1] : null;
+const audit = JSON.parse(await readFile(input, "utf8"));
+for (const key of ["egxLiveMarketPage", "officialContractSpecifications", "exchangeServiceFee", "regulatoryFramework", "marketLaunch"]) if (!audit.findings[key]) throw new Error(`Missing derivatives finding: ${key}`);
+if (audit.findings.egxLiveMarketPage.status !== "public_dynamic_futures_monitor") throw new Error("Do not overstate live monitor as historical data");
+if (audit.findings.officialContractSpecifications.status !== "official_exchange_contract_specs_public") throw new Error("Official contract specification status changed");
+if (audit.findings.officialContractSpecifications.indexFutures.settlement !== "cash T+1") throw new Error("Index future settlement contract changed");
+if (audit.findings.officialContractSpecifications.singleStockFutures.contractSizeShares !== 100) throw new Error("Single-stock futures contract size changed");
+const result = { schemaVersion: audit.schemaVersion, asOf: audit.asOf, status: audit.status, contractFamilies: audit.contractFamilies, unverified: audit.notVerified, findings: Object.fromEntries(Object.entries(audit.findings).map(([k,v]) => [k,v.status])), indexFutures: audit.findings.officialContractSpecifications.indexFutures, singleStockFutures: audit.findings.officialContractSpecifications.singleStockFutures, exchangeServiceFee: audit.findings.exchangeServiceFee, sourceCount: audit.sources.length, policy: audit.policy, engineControls: audit.engineControls };
+if (out) await writeFile(out, JSON.stringify(result, null, 2) + "\n"); else process.stdout.write(JSON.stringify(result, null, 2) + "\n");

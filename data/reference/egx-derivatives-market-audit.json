@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "partial_contract_specifications_and_volatile_current_market_snapshot_historical_contract_series_and_open_interest_unverified",
+  "policy": "free_official_source_audit_only_no_paid_feed_no_equity_ohlcv_mixing_no_derivatives_signal_or_execution",
+  "contractFamilies": [
+    "EGX30_index_futures",
+    "COMI_single_stock_futures",
+    "TMGH_single_stock_futures"
+  ],
+  "notVerified": [
+    "historical_contract_ohlcv_or_settlement_series",
+    "open_interest_history",
+    "historical_margin_and_position_series",
+    "historical_order_book_and_trade_tape",
+    "options_contracts_live_market_data"
+  ],
+  "findings": {
+    "egxLiveMarketPage": {
+      "status": "public_dynamic_futures_monitor",
+      "url": "https://beta.egx.com.eg/ar/market/derivatives",
+      "fields": [
+        "contract_code",
+        "initial_margin_per_contract",
+        "open_price",
+        "previous_close_and_settlement",
+        "bid_quantity",
+        "best_bid",
+        "ask_quantity",
+        "best_ask",
+        "close_price",
+        "settlement_price",
+        "percentage_change",
+        "turnover",
+        "volume",
+        "trade_count"
+      ],
+      "snapshotObservation": "Search-index capture returned six contracts, while a subsequent direct page open returned zero contracts; dynamic values are not a reproducible historical snapshot.",
+      "limitations": [
+        "No historical archive verified",
+        "No open-interest field in displayed table",
+        "Current page output varied between retrievals",
+        "No automated ingestion or redistribution rights verified"
+      ]
+    },
+    "officialContractSpecifications": {
+      "status": "official_exchange_contract_specs_public",
+      "url": "https://beta.egx.com.eg/api/media/by-name/EGX-Derivatives-Contract_ar.pdf",
+      "indexFutures": {
+        "underlying": "EGX30 index points",
+        "multiplier": "1 x index points",
+        "settlement": "cash T+1",
+        "expiry": "third Wednesday of expiry month or prior business day",
+        "positionLimitContracts": 10000,
+        "dailyPriceLimitPct": 10,
+        "temporaryHaltTriggerPct": 5,
+        "temporaryHaltMaxMinutes": 10,
+        "minTick": 0.01,
+        "maxOrderContracts": 1000
+      },
+      "singleStockFutures": {
+        "underlyings": [
+          "COMI",
+          "TMGH"
+        ],
+        "contractSizeShares": 100,
+        "settlement": "cash T+1",
+        "expiry": "third Wednesday of expiry month or prior business day",
+        "positionLimitContracts": 20000,
+        "dailyPriceLimitPct": 20,
+        "temporaryHaltTriggerPct": 10,
+        "temporaryHaltMaxMinutes": 10,
+        "minTick": 0.01,
+        "maxOrderContracts": 2000,
+        "dailySettlementMethod": "VWAP of last 5% of executed quantity subject to EGP 300,000 minimum; otherwise theoretical futures price F=S*e^(r*T) using the latest CBE 3-month T-bill weighted yield",
+        "corporateActionTreatment": "ordinary cash dividends adjust settlement/opening prices as specified by EGX"
+      },
+      "limitations": [
+        "Specifications describe contract terms, not historical market observations",
+        "Do not extrapolate these contract rules to future products or changed versions"
+      ]
+    },
+    "exchangeServiceFee": {
+      "status": "official_schedule_in_contract_spec_pdf",
+      "rateEgpPerEgp100k": 10,
+      "maximumEgp": 5000,
+      "limitations": [
+        "Exchange service fee only; not total cost",
+        "Brokerage, clearing, margin funding and other charges not established by this item"
+      ]
+    },
+    "regulatoryFramework": {
+      "status": "official_fra_rules_and_license_announcements_public",
+      "sources": [
+        "FRA Decision 6/2026 licensing EGX futures exchange",
+        "FRA Decision 7/2026 futures brokerage requirements",
+        "FRA Decision 8/2026 capital adequacy",
+        "FRA Decision 477/2026 model account agreement and knowledge assessment"
+      ],
+      "limitations": [
+        "Rules do not establish broker-specific client tariffs or realized margin outcomes",
+        "Daily client position monitoring and margin rules do not imply a public historical position dataset"
+      ]
+    },
+    "marketLaunch": {
+      "status": "licensed_exchange_and_operating_futures_page_documented",
+      "fraAnnouncementDate": "2026-01-18",
+      "limitations": [
+        "Launch roadmap statements are not evidence of complete historical coverage",
+        "Options market data not verified on current EGX futures monitor"
+      ]
+    }
+  },
+  "engineControls": [
+    "Store derivatives under separate instrument and contract identifiers; never merge futures rows into cash-equity OHLCV.",
+    "Maintain contract expiry, multiplier, settlement, tick size, price-limit and specification-version fields as point-in-time metadata.",
+    "Do not infer open interest from volume, turnover or trade count.",
+    "Do not reconstruct historical settlement, margin calls, forced liquidation or basis from cash-equity daily bars.",
+    "Do not treat a volatile current-market page as a historical archive or assume that a zero-row retrieval means no market activity.",
+    "Do not create user-facing derivatives recommendations, positions or automated execution from this source audit.",
+    "No paid data, subscriptions or short-selling strategy."
+  ],
+  "sources": [
+    {
+      "id": "egx_live_derivatives_monitor",
+      "url": "https://beta.egx.com.eg/ar/market/derivatives",
+      "authority": "EGX",
+      "evidence": "Dynamic monitor exposes contract codes, initial margin, prior settlement, top bid/ask, close/settlement, change, turnover, volume and trade count.",
+      "limitations": [
+        "Different retrievals yielded six vs zero rows",
+        "No history or open interest verified"
+      ]
+    },
+    {
+      "id": "egx_derivatives_contract_specs",
+      "url": "https://beta.egx.com.eg/api/media/by-name/EGX-Derivatives-Contract_ar.pdf",
+      "authority": "EGX",
+      "evidence": "Official index and single-stock futures contract specifications, expiry, multiplier/contract size, cash T+1 settlement, price limits, halts, tick sizes, order and position limits, settlement methodology and exchange service fee.",
+      "limitations": [
+        "Specification only; not a market history"
+      ]
+    },
+    {
+      "id": "egx_derivatives_rules",
+      "url": "https://beta.egx.com.eg/api/media/by-name/derivatives_trading_rules_english-ENG---Ar.pdf",
+      "authority": "EGX",
+      "evidence": "Official futures trading rules and contract scope.",
+      "limitations": [
+        "Does not supply historical contract observations"
+      ]
+    },
+    {
+      "id": "fra_decision_7_2026",
+      "url": "https://fra.gov.eg/regulations/قرار-مجلس-إدارة-الهيئة-رقم-7-لسنة-2026/",
+      "authority": "FRA",
+      "evidence": "Decision 7/2026 establishes futures brokerage licensing requirements.",
+      "limitations": [
+        "Regulatory contract, not a broker tariff or position dataset"
+      ]
+    },
+    {
+      "id": "fra_exchange_license_announcement",
+      "url": "https://fra.gov.eg/en/fra_news/",
+      "authority": "FRA",
+      "published": "2026-01-18",
+      "evidence": "FRA announcement records the first license for EGX to operate a specialized futures exchange and a phased market roadmap.",
+      "limitations": [
+        "Announcement does not establish historical market-data coverage"
+      ]
+    }
+  ]
+}
