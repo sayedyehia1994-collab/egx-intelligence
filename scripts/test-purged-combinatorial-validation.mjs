@@ -54,7 +54,7 @@ try {
   }));
   const cli=spawnSync(process.execPath,[resolve("scripts/purged-combinatorial-validation.mjs"),"--registry",registryPath],{encoding:"utf8"});
   assert.notEqual(cli.status,0,"CPCV CLI must reject a malformed empty registry");
-  assert.match(cli.stderr,/prospective registry integrity is invalid/);
+  assert.match(cli.stderr,/trial-family readiness check failed/);
 } finally {
   rmSync(tempDir,{recursive:true,force:true});
 }
