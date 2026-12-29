@@ -114,6 +114,18 @@ jobs:
           if-no-files-found: error
       - name: Check central research orchestrator bundle syntax
         run: node --check scripts/central-research-orchestrator.mjs
+      - name: Check Deflated Sharpe Ratio estimator
+        run: node --check scripts/dsr-estimator.mjs
+      - name: Test DSR reference equation and selection-bias controls
+        run: node scripts/test-dsr-estimator.mjs
+      - name: Estimate prospective trial-family DSR when evidence exists
+        run: node scripts/dsr-estimator.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-dsr-estimate.json
+      - name: Upload prospective trial-family DSR diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-dsr-estimate
+          path: /tmp/egx-dsr-estimate.json
+          if-no-files-found: error
       - name: Test central research bundle including PBO artifact coverage
         run: node scripts/test-central-research-orchestrator.mjs
       - name: Upload prospective trial-family CPCV plan
