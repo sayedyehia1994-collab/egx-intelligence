@@ -10,7 +10,7 @@ const bars=closes.map((close,i)=>({date:new Date(Date.UTC(2026,3,1+i)).toISOStri
 const base=engine.calculate(bars),rows=base.rows.map(r=>({...r}));
 rows[10].rsi=30;rows[14].rsi=50;
 const calc={rows};
-const result=study.analyze(bars,calc,{horizons:[1,2,5],patternOptions:{leftBars:1,rightBars:1,minSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const result=study.analyze(bars,calc,{horizons:[1,2,5],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
 assert.equal(result.status,"retrospective_event_study_only");
 assert.ok(result.events.some(e=>e.eventType==="potential_bullish_rsi_divergence"));
 const event=result.events.find(e=>e.eventType==="potential_bullish_rsi_divergence");
@@ -25,6 +25,6 @@ assert.throws(()=>study.analyze(bars,calc,{horizons:[0]}),/positive/);
 assert.equal(study.analyze(bars,{rows:rows.slice(1)}).reason,"pattern_analysis_blocked");
 const malformed=[...bars.slice(0,-1),{...bars.at(-1),high:1}];
 assert.equal(study.analyze(malformed,calc).status,"blocked");
-const short=study.analyze(bars.slice(0,16),{rows:rows.slice(0,16)},{horizons:[1,2],patternOptions:{leftBars:1,rightBars:1,minSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const short=study.analyze(bars.slice(0,16),{rows:rows.slice(0,16)},{horizons:[1,2],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
 assert.ok(short.events.every(e=>e.outcomes.every(o=>o.horizon!==2||o.status==="insufficient_forward_bars")));
 console.log("Technical event-study tests passed.");
