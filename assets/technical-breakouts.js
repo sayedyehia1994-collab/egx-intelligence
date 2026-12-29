@@ -49,8 +49,8 @@
    const zones=zonesEngine.analyze(historical,{leftBars,rightBars,tolerancePct:zoneTolerancePct,maxZones:100});
    if(zones.status!=="descriptive_zones_only")continue;
    const eligible=zones.zones.filter(z=>z.touches>=minTouches&&Math.abs(z.distancePct)<=maxDistancePct);
-   const resistance=eligible.filter(z=>z.role==="resistance").sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
-   const support=eligible.filter(z=>z.role==="support").sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
+   const resistance=eligible.filter(z=>previousClose<=z.upper*(1+breakoutBufferPct/100)&&close>z.upper*(1+breakoutBufferPct/100)).sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
+   const support=eligible.filter(z=>previousClose>=z.lower*(1-breakoutBufferPct/100)&&close<z.lower*(1-breakoutBufferPct/100)).sort((a,b)=>Math.abs(a.distancePct)-Math.abs(b.distancePct))[0];
    const upThreshold=resistance?resistance.upper*(1+breakoutBufferPct/100):null;
    const downThreshold=support?support.lower*(1-breakoutBufferPct/100):null;
    if(resistance&&previousClose<=upThreshold&&close>upThreshold&&!active.some(x=>x.direction==="up")){
