@@ -142,6 +142,14 @@ jobs:
           fi
           echo "approved=true" >> "$GITHUB_OUTPUT"
 
+      - name: Check independent fundamental source-rights evaluator
+        run: node --check scripts/evaluate-fundamental-source-rights.mjs
+      - name: Test independent fundamental source-rights gate
+        run: node scripts/test-fundamental-source-rights.mjs
+      - name: Evaluate issuer-document rights before fundamental processing
+        id: fundamental_rights
+        run: node scripts/evaluate-fundamental-source-rights.mjs --manifest data/reference/fundamental-source-rights.json --github-output "$GITHUB_OUTPUT"
+
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
         uses: actions/checkout@v4
@@ -539,74 +547,61 @@ jobs:
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-ticker-identity-reconciliation.mjs
       - name: Check financial statement validator
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/validate-financial-statement.mjs
       - name: Test financial statement admission contract
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-financial-statement.mjs
       - name: Check financial metrics engine
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/build-financial-metrics.mjs
       - name: Test financial metrics comparability and formulas
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-financial-metrics.mjs
       - name: Check audited financial metrics index builder
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/build-financial-metrics-index.mjs
       - name: Test audited financial metrics index against source statements
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-financial-metrics-index.mjs
       - name: Check financial statement normalizer
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/normalize-financial-statement.mjs
       - name: Test financial statement normalization and unmapped labels
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-financial-statement-normalization.mjs
       - name: Check financial peer comparability audit
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/audit-financial-comparability.mjs
       - name: Test EGX sector classification evidence registry
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-sector-classification-evidence.mjs
       - name: Test financial peer comparability gates
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-financial-comparability.mjs
       - name: Check financial reconciliation audit
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/audit-financial-reconciliation.mjs
       - name: Test financial statement reconciliation diagnostics
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-financial-reconciliation.mjs
       - name: Check financial reconciliation dashboard builder
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/build-financial-reconciliation-index.mjs
       - name: Build financial reconciliation dashboard data
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-financial-reconciliation-index.mjs --out /tmp/financial-reconciliation-index.json
       - name: Test financial reconciliation dashboard data
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-financial-reconciliation-index.mjs
       - name: Upload financial reconciliation dashboard index
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: financial-reconciliation-dashboard-index
           path: /tmp/financial-reconciliation-index.json
           if-no-files-found: error
       - name: Validate source-grounded Egytrans 2025 consolidated statements
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-validation.json
       - name: Test Egytrans source-grounded financial sample
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-egytrans-financial-sample.mjs
       - name: Build Egytrans 2025 financial metrics
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-metrics.json
       - name: Audit Egytrans 2025 accounting reconciliations
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-reconciliation.json
       - name: Upload Egytrans source-grounded accounting run
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: egytrans-2025-accounting-sample
@@ -616,19 +611,19 @@ jobs:
             /tmp/egytrans-2025-reconciliation.json
           if-no-files-found: error
       - name: Validate source-grounded TMG Holding 2025 consolidated statements
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-validation.json
       - name: Test TMG Holding source-grounded financial sample
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-tmg-holding-financial-sample.mjs
       - name: Build TMG Holding 2025 financial metrics
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-metrics.json
       - name: Audit TMG Holding 2025 accounting reconciliations
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-reconciliation.json
       - name: Upload TMG Holding source-grounded accounting run
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tmg-holding-2025-accounting-sample
@@ -638,19 +633,19 @@ jobs:
             /tmp/tmg-2025-reconciliation.json
           if-no-files-found: error
       - name: Validate source-grounded Fawry 2025 consolidated statements
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-validation.json
       - name: Test Fawry source-grounded financial sample
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-fawry-financial-sample.mjs
       - name: Build Fawry 2025 financial metrics
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-metrics.json
       - name: Audit Fawry 2025 accounting reconciliations
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-reconciliation.json
       - name: Upload Fawry source-grounded accounting run
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: fawry-2025-accounting-sample
@@ -661,19 +656,19 @@ jobs:
           if-no-files-found: error
 
       - name: Validate source-grounded Bonyan FY2025 audited statements
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-validation.json
       - name: Test Bonyan source-grounded financial sample
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/test-bonyan-financial-sample.mjs
       - name: Build Bonyan FY2025 financial metrics
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-metrics.json
       - name: Audit Bonyan FY2025 accounting reconciliations
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-reconciliation.json
       - name: Upload Bonyan source-grounded accounting run
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: bonyan-2025-accounting-sample
@@ -685,16 +680,14 @@ jobs:
 
 
       - name: Check earnings-quality review engine
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/build-earnings-quality-review.mjs
       - name: Test descriptive earnings-quality observations
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-earnings-quality-review.mjs
       - name: Build audited earnings-quality review
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out /tmp/egx-earnings-quality-review.json
       - name: Upload audited earnings-quality review
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: egx-earnings-quality-review
@@ -708,7 +701,7 @@ jobs:
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-central-research-orchestrator.mjs
       - name: Build unified full-universe research bundle
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.source_rights.outputs.approved == 'true' && steps.fundamental_rights.outputs.approved == 'true'
         run: >-
           node scripts/central-research-orchestrator.mjs
           --technicalEngineAudit /tmp/egx-technical-engine-audit.json
@@ -732,7 +725,7 @@ jobs:
           --marketDataQuality /tmp/market-data-quality.json
           --out /tmp/egx-central-research-bundle.json
       - name: Build EGX Control Center health report
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.source_rights.outputs.approved == 'true' && steps.fundamental_rights.outputs.approved == 'true'
         run: >-
           node scripts/build-control-center.mjs
           --bundle /tmp/egx-central-research-bundle.json
@@ -748,7 +741,7 @@ jobs:
           --ref "$GITHUB_REF"
           --out /tmp/egx-control-center.json
       - name: Upload EGX Control Center health report
-        if: steps.source_rights.outputs.approved == 'true'
+        if: steps.source_rights.outputs.approved == 'true' && steps.fundamental_rights.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: egx-control-center-health
@@ -763,6 +756,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Evaluate price-source rights for independent safety job
+        id: source_rights
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+          TRADINGVIEW_RESEARCH_RIGHTS_APPROVED: ${{ vars.TRADINGVIEW_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ] || [ "$TRADINGVIEW_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Independent historical market-data audits withheld: price-source rights are not approved."
+            exit 0
+          fi
+          mkdir -p /tmp/egx-source-rights
+          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json
+          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/tradingview.json -o /tmp/egx-source-rights/tradingview.json
+          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py
+          python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher
+          python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/tradingview.json --source tradingview
+          echo "approved=true" >> "$GITHUB_OUTPUT"
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
         uses: actions/checkout@v4
