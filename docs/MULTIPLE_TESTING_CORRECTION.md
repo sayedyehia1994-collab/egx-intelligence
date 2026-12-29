@@ -6,11 +6,13 @@ This module adjusts supplied primary-test p-values for every trial in one prospe
 
 ## Required evidence
 
+Each trial registration must include an identical `protocol.statisticalTest` object containing `method`, a test `definition` of at least 20 characters, `alpha`, and `dependenceAssumption`. The evidence must carry the SHA-256 hash of that object and repeat its method and definition exactly. The adjustment function rejects post-hoc changes to the test, alpha or dependence assumption.
+
 The input must:
 - bind to the exact current registry event-chain head hash;
 - identify one family with at least two preregistered trials;
 - match the single common preregistered primary metric;
-- document the test method and a falsifiable test definition;
+- document the test method and a falsifiable test definition exactly as preregistered in every family member;
 - provide exactly one row for every registered family member.
 
 Completed trials require one finite p-value in [0,1]. Failed trials must remain in the family with status `failed` and null p-value; invalidated trials must remain with status `invalidated` and null p-value. Both are conservatively assigned p=1 for adjustment, so a failed or invalidated experiment cannot disappear from the denominator. Pending trials block adjustment.
