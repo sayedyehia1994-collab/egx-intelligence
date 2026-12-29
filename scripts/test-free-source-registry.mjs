@@ -8,13 +8,13 @@ const ids=registry.sources.map(s=>s.id);
 assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
- assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
+ assert.ok(["not_verified","blocked_paid_service_not_approved","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
  assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms"].includes(source.storage_rights),"unexpected storage-rights state");
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else assert.equal(source.display_rights,"not_verified");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor","egx_data_yahoo_proxy_demo","egx_news_paid","apify_egx_stock_data_actor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
@@ -48,3 +48,20 @@ assert.deepEqual(egid.public_api_documentation.documented_endpoints.map(x=>x.pat
 assert.equal(egid.public_api_documentation.credential_status,"no_project_credentials_supplied_or_requested");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
+
+const egxDemo=registry.sources.find(s=>s.id==="egx_data_yahoo_proxy_demo");
+assert.equal(egxDemo.automation_status,"experimental_only");
+assert.match(egxDemo.access,/Yahoo Finance.*corsproxy\.io/);
+assert.equal(egxDemo.storage_rights,"personal_use_terms_must_be_reviewed");
+assert.match(egxDemo.admission,/not_an_independent_or_authoritative_source|reject_as_independent_or_authoritative_source/);
+const egxNews=registry.sources.find(s=>s.id==="egx_news_paid");
+assert.equal(egxNews.automation_status,"blocked_paid_service_not_approved");
+assert.equal(egxNews.display_rights,"contract_specific_not_verified");
+const apify=registry.sources.find(s=>s.id==="apify_egx_stock_data_actor");
+assert.equal(apify.automation_status,"blocked_paid_service_not_approved");
+assert.match(apify.admission,/upstream_data_rights_or_continuity/);
+assert.equal(egid.additional_public_api_documentation.swagger_ui,"https://ticker.egidegypt.com/index.html");
+assert.equal(egid.additional_public_api_documentation.integration_status,"public_documentation_discovered_not_authenticated_not_tested");
+assert.ok(egid.additional_public_api_documentation.documented_endpoints.some(x=>x.path==="/api/Feed/GetSymbolHistory"));
+assert.ok(registry.invariants.includes("public_swagger_documentation_does_not_grant_EGID_API_entitlement_or_data_rights"));
+assert.ok(registry.explicit_exclusions.includes("YAHOO_FINANCE_PROXY_DEMOS_AS_AUTHORITY"));
