@@ -119,3 +119,10 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - Added rectangle-range candidates when upper and lower boundaries remain within the configured tolerance and the observed range remains materially wide.
 - Wedges and rectangle ranges remain developing geometric observations; no breakout or measured-move claim is emitted.
 - Synthetic tests cover falling wedge, rising wedge and rectangle geometry.
+
+
+## Flag and pennant geometry
+- Added bull/bear flag and pennant candidates using a significant prior impulse pole followed by a four-pivot consolidation.
+- Flags require near-parallel consolidation boundaries; pennants require converging boundaries. Both enforce configurable pole magnitude and maximum retracement.
+- Candidates remain unconfirmed geometry observations; no continuation probability, breakout forecast or measured-move target is asserted.
+- Synthetic tests cover bullish flag and pennant fixtures; broader bear fixtures and real-universe validation remain required.
