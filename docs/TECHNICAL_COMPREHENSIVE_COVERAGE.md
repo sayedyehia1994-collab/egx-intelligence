@@ -126,3 +126,9 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - Flags require near-parallel consolidation boundaries; pennants require converging boundaries. Both enforce configurable pole magnitude and maximum retracement.
 - Candidates remain unconfirmed geometry observations; no continuation probability, breakout forecast or measured-move target is asserted.
 - Synthetic tests cover bullish flag and pennant fixtures; broader bear fixtures and real-universe validation remain required.
+
+
+## Cup-and-handle geometry
+- Added a deterministic cup-and-handle candidate from confirmed high-low-high-low pivots: rim similarity, minimum cup depth, a shallower handle retracement and close confirmation above the average rim.
+- Handle retracement is configurable and separately reported; candidate formation dates remain tied to confirmed pivots.
+- Synthetic test covers a confirmed upside rim break. This is a simplified OHLC geometry proxy, not discretionary volume/texture interpretation.
