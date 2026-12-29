@@ -1,0 +1,30 @@
+name: Validate EGX source registry
+
+on:
+  push:
+    branches: ['integration/**']
+  pull_request:
+    branches: ['integration/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source_registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse source registries
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/free-market-data-sources.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/source-permissions.json','utf8'))"
+      - name: Check source permission gate syntax
+        run: node --check scripts/source-permission-gate.mjs
+      - name: Test free-source registry policy
+        run: node scripts/test-free-source-registry.mjs
+      - name: Test independent source permission gates
+        run: node scripts/test-source-permission-gate.mjs
