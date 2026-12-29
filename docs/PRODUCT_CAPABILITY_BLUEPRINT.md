@@ -148,6 +148,17 @@ Use public investor-category or transaction summaries only when they are availab
 
 **Acceptance:** source and delay labels, aggregation checks, missingness reporting and tests against over-interpretation.
 
+## Earnings quality and accounting-risk observations
+
+- Generate descriptive issuer-level observations from source-grounded audited financial metrics.
+- Surface non-recurring gains, fair-value revaluation gains, non-controlling-interest basis, acquisitions, consolidation-perimeter changes, comparability limits and unverified cash capex.
+- Preserve the reporting period, consolidation basis, currency, audit status and original source links.
+- Show operating-cash-to-net-profit as a period-specific observation; do not infer fraud, manipulation or sustainable earnings from a single ratio.
+- Mark free cash flow unavailable when cash capex is unverified; never estimate or backfill the missing amount.
+- Do not create an opaque earnings-quality score or issuer ranking without a separately validated methodology and adequate multi-period/sector coverage.
+
+**Acceptance:** reproducible report from the audited metrics index, descriptive-only contract tests, explicit sample-coverage warning, source provenance and Control Center fail-closed integration.
+
 ## 13. Free-source policy and prohibited approaches
 
 Allowed:
