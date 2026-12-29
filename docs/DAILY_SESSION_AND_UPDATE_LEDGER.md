@@ -9,9 +9,9 @@ It does **not** add a market-data provider and does not publish a trading sessio
 
 - The scheduler uses the IANA timezone `Africa/Cairo`, so daylight-saving changes are handled by the runtime timezone database.
 - Sunday through Thursday are treated as possible EGX trading weekdays; Friday and Saturday are non-session days.
-- A weekday is only a candidate. It is not promoted to a confirmed trading session unless a reviewed calendar override with HTTPS primary evidence, reviewer and review date is present.
-- Confirmed closures and exceptional open days are explicit overrides. Conflicting or undocumented overrides fail closed.
-- The current override registry is intentionally empty because no official exchange holiday calendar has yet been admitted.
+- A weekday is only a candidate outside a reviewed official-calendar coverage window. Inside that window, weekdays are confirmed trading days unless a specifically evidenced closure overrides them.
+- The coverage window requires an official HTTPS source, reviewer, review date, and explicit from/through dates. Confirmed closures and exceptional weekend open days are explicit overrides.
+- Conflicting, incomplete or undocumented calendar evidence fails closed. The current official-calendar coverage is null because no official calendar has yet been admitted.
 
 ## Persistent update ledger
 
