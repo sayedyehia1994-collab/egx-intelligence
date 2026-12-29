@@ -1,0 +1,46 @@
+name: Daily market-data source readiness check
+
+on:
+  schedule:
+    - cron: "15 18 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["feat/daily-sovereign-debt-refresh-2026-12-29"]
+  pull_request:
+    branches: [main, "feat/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-market-data-source-readiness
+  cancel-in-progress: false
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test source parser fixtures
+        run: node scripts/test-daily-sovereign-debt-refresh.mjs
+      - name: Test free-source registry and rights policy
+        run: node scripts/test-free-source-registry.mjs
+      - name: Test fail-closed source permission registry
+        run: node scripts/test-source-automation-approvals.mjs
+      - name: Syntax-check gated CBE collector
+        run: node --check scripts/daily-sovereign-debt-refresh.mjs
+      - name: Report current source readiness
+        run: |
+          {
+            echo "## Daily source readiness"
+            echo "- CBE sovereign-debt capture: **blocked**"
+            echo "- Automated retrieval permission: not verified"
+            echo "- Public repository storage/display permission: not verified"
+            echo "- Private persistent storage: not configured"
+            echo "- Network requests made by this readiness check: **0**"
+            echo "- EGX/FRA/MCDR/issuer price and disclosure lanes remain separately gated."
+          } >> "$GITHUB_STEP_SUMMARY"

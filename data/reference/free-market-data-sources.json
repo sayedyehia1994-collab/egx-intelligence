@@ -40,6 +40,33 @@
       "url": "https://beta.egx.com.eg/ar"
     },
     {
+      "id": "cbe_official_sovereign_debt",
+      "name": "Central Bank of Egypt",
+      "class": "official_primary_monetary_and_sovereign_debt",
+      "domains": [
+        "cbe.org.eg",
+        "www.cbe.org.eg"
+      ],
+      "free_access": "public_website_pages_and_published_statistical_tables",
+      "coverage": [
+        "egp_tbill_auction_announcements",
+        "egp_tbill_auction_results",
+        "egp_tbill_secondary_market_aggregate_executions",
+        "published_monetary_and_macro_statistics"
+      ],
+      "access": "public_html_pages; automated_retrieval_permission_not_established",
+      "automation_status": "not_verified",
+      "storage_rights": "personal_use_only; public_repository_storage_and_redistribution_not_verified",
+      "display_rights": "not_verified",
+      "priority": 1,
+      "admission": "manual_source_reference_only; automated_capture_and_platform_display_blocked_pending_written_permission_and_private_storage",
+      "terms_url": "https://www.cbe.org.eg/en/disclaimer",
+      "urls": [
+        "https://www.cbe.org.eg/en/auctions/egp-t-bills",
+        "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/EGPTBills.aspx"
+      ]
+    },
+    {
       "id": "fra_official",
       "name": "Financial Regulatory Authority",
       "class": "official_regulatory",
@@ -255,6 +282,9 @@
     "datacedar_free_tier_is_historical_research_data_not_official_realtime_feed",
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_adapter_is_bounded_internal_research_only_not_production_ingestion",
-    "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution"
+    "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
+    "daily_cbe_sovereign_debt_capture_is_not_a_complete_individual_security_trade_tape",
+    "cbe_website_disclaimer_does_not_explicitly_authorize_automated_capture_or_public_redistribution",
+    "public_repository_must_not_store_or_redistribute_source_data_without_explicit_rights"
   ]
 }
