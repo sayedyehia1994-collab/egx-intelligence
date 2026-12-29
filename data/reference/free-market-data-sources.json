@@ -484,36 +484,38 @@
     },
     {
       "id": "twelve_data_global_api",
-      "name": "Twelve Data global market-data API (Egyptian Exchange XCAI assessed)",
+      "name": "Twelve Data global market-data API (Egypt/XCAI licensing conflict)",
       "class": "third_party_global_market_data",
       "domains": [
         "twelvedata.com"
       ],
-      "free_access": "Basic_free_for_API_evaluation_only_not_commercial; Egypt_XCAI_requires_at_least_Pro_individual_or_Venture_business_listing; no_free_EGX_entitlement_verified",
+      "free_access": "Basic_free_for_API_evaluation_only; XCAI_directory_minimum_individual_Pro_and_business_Venture; Egypt_EOD_entitlement_and_license_status_unresolved",
       "coverage": [
-        "Egyptian_Exchange_XCAI_is_listed_in_provider_exchange_directory",
-        "exchange_page_shows_minimum_individual_plan_Pro_and_business_plan_Venture",
-        "exchange_page_lists_trial_symbol_Beltone_Holding_SAE_EGS691G1C015_only_as_example_not_full_universe_proof",
-        "exchange_delay_field_is_dash_not_a_verified_realtime_delayed_or_EOD_entitlement",
-        "business_Venture_plan_describes_EOD_global_equities_and_ETFs_but_Egypt_non_US_commercial_price_data_requires_additional_provider_approval",
-        "stocks_reference_endpoint_and_time_series_and_earliest_timestamp_endpoints_are_documented_but_XCAI_symbol_list_and_historical_depth_not_tested_without_authenticated_access"
+        "Egyptian_Exchange_XCAI_listed_in_exchange_directory_with_minimum_individual_Pro_and_business_Venture",
+        "XCAI_exchange_page_lists_Beltone_Holding_as_trial_symbol_only_not_full_universe_evidence",
+        "XCAI_exchange_page_delay_field_is_dash_and_does_not_confirm_realtime_delayed_or_EOD_entitlement",
+        "provider_EOD_support_article_lists_Egypt_Exchange_MIC_MCIA_among_markets_requiring_license_or_not_supported_and_says_that_exclusion_list_does_not_include_EOD_data",
+        "provider_market_coverage_page_lists_Egypt_under_Pro_and_business_Venture_but_does_not_show_EOD_delay",
+        "stocks_reference_endpoint_is_documented_to_filter_by_exchange_MIC_but_live_XCAI_or_MCIA_symbol_list_could_not_be_retrieved_without_authenticated_access",
+        "no_authenticated_time_series_or_earliest_timestamp_test_completed"
       ],
-      "access": "Public exchange directory and API documentation reviewed; direct API endpoints could not be validated through unauthenticated public web access; no API key requested or used",
-      "automation_status": "not_admitted_no_authenticated_coverage_test_and_no_project_license",
-      "storage_rights": "not_verified; business plan page does not by itself confirm Egypt-specific retention rights",
-      "display_rights": "conditional_only; business plan commercial display subject to exchange licensing and additional approval for non-US regions",
+      "access": "Public exchange directory, business pricing, support EOD policy and reference API documentation reviewed; direct /stocks?exchange=XCAI endpoint returned inaccessible through public web tool; no API key requested or used",
+      "automation_status": "not_admitted_pending_market_MIC_mapping_EOD_eligibility_and_authenticated_coverage_test",
+      "storage_rights": "not_verified; no Egypt-specific retention/archive permission established",
+      "display_rights": "not_verified; business page requires additional approval for non-US commercial price data and separate agreement for redistribution; EOD external distribution add-on is custom",
       "priority": 4,
-      "admission": "Reclassified from free-source candidate to commercial-only candidate. XCAI is listed, with individual Pro and business Venture minimums; one trial symbol is shown, which does not prove full-universe coverage. The exchange delay field is blank/dash. Business pricing advertises global EOD equities, but non-US commercial use requires additional approval and redistribution a separate agreement. Project policy excludes paid data; do not subscribe, request credentials, call authenticated endpoints, or enable ingestion. Coverage/history remains unverified.",
+      "admission": "Do not integrate or pay. There is a material provider-documentation conflict: XCAI is listed with individual Pro/business Venture minimums, but the EOD support article lists Egypt Exchange under MIC MCIA among markets requiring a license or not supported (while noting that this exception list does not include EOD). The exchange page shows only Beltone as a trial symbol and no delay value. The EOD external-distribution add-on is custom; non-US commercial price data needs additional approval and redistribution needs a separate agreement. Neither symbol-universe coverage nor Egypt EOD access, history, retention, or display rights is verified. Resolve XCAI vs MCIA mapping and obtain explicit written provider confirmation before any integration.",
       "url": "https://twelvedata.com/exchanges/XCAI",
       "documentation_url": "https://twelvedata.com/docs",
       "evidence_urls": [
         "https://twelvedata.com/exchanges/XCAI",
-        "https://twelvedata.com/exchanges?level=venture",
+        "https://twelvedata.com/exchanges?country=Egypt",
+        "https://twelvedata.com/stocks/",
         "https://twelvedata.com/pricing-business",
-        "https://twelvedata.com/docs",
+        "https://support.twelvedata.com/en/articles/12682324-end-of-day-eod-pricing-market-data",
         "https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data"
       ],
-      "observed_at": "2026-12-29",
+      "observed_at": "2026-12-30",
       "pricing_url": "https://twelvedata.com/pricing-business"
     },
     {
