@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { overlapsHardListingStatus } from "./listing-status-exclusions.mjs";
 
 const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
 const quantile = (a,q) => { if(!a.length)return null; const s=[...a].sort((x,y)=>x-y); const p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p); return s[lo]+(s[hi]-s[lo])*(p-lo); };
@@ -28,12 +29,15 @@ function summarizeLookbackQuality(rows){
 const avg=(b,i,n,key)=>mean(b.slice(i-n+1,i+1).map(x=>x[key]));
 const stdev=(a)=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)));};
 
-export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
+export function buildObservations(index,docs,{horizon=5,minIndex=200,exclusions={}}={}){
  const rows=[]; const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
- let loaded=0,invalid=0,tooShort=0;
+ let loaded=0,invalid=0,tooShort=0,hardListingStatusExcluded=0;
  for(const ticker of names){const doc=docs[ticker];if(!doc)continue;loaded++;
   const bars=normalizeSeries(index,doc).bars;if(bars.length<minIndex+horizon+1){tooShort++;continue;}
   for(let i=minIndex;i+horizon+1<bars.length;i++){
+   const lookbackStartDate=bars[Math.max(0,i-200)]?.date;
+   const pathEndDate=bars[i+horizon+1]?.date;
+   if(overlapsHardListingStatus(ticker,lookbackStartDate,pathEndDate,exclusions.events)){hardListingStatusExcluded++;continue;}
    const c=bars[i].close,ma20=sma(bars,i,20),ma50=sma(bars,i,50),ma200=sma(bars,i,200);
    const r=rsi(bars,i),vol20=avg(bars,i,20,"volume"),vol5=avg(bars,i,5,"volume");
    const ranges=bars.slice(i-19,i+1).map(x=>x.high-x.low);
@@ -62,7 +66,7 @@ export function buildObservations(index,docs,{horizon=5,minIndex=200}={}){
    rows.push({ticker,date:bars[i].date,year:Number(bars[i].date.slice(0,4)),signalIndex:i,features,lookbackQuality,forwardReturnPct:ret,positive:ret>0,hit3Pct:ret>=3,entryDate:bars[i+1].date,exitDate:bars[i+1+horizon].date});
   }
  }
- return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows)}};
+ return {rows,audit:{tickersExpected:names.length,tickerFilesLoaded:loaded,shortHistoryTickers:tooShort,invalidObservations:invalid,hardListingStatusExcludedObservations:hardListingStatusExcluded,hardListingStatusEventsLoaded:(exclusions.events||[]).filter(e=>e.classification==="reported_final_delisting"||e.classification==="inactive_market_mandatory_delisting_process").length,observations:rows.length,featureLookbackQuality:summarizeLookbackQuality(rows)}};
 }
 const featureNames=["momentum5","momentum20","distanceSma20","distanceSma50","distanceSma200","rsi14","volumeRatio20","volumeAcceleration5v20","atrPct","volatility20Pct","closeLocation","turnoverProxy"];
 function stats(rows){const n=rows.length,rets=rows.map(x=>x.forwardReturnPct);return {n,avgReturnPct:n?Number(mean(rets).toFixed(4)):null,medianReturnPct:n?Number(quantile(rets,.5).toFixed(4)):null,positiveRatePct:n?Number((100*rows.filter(x=>x.positive).length/n).toFixed(2)):null,hit3RatePct:n?Number((100*rows.filter(x=>x.hit3Pct).length/n).toFixed(2)):null};}
@@ -73,8 +77,8 @@ function evaluateFeature(train,validation,test,name,nonOverlap){
  const summarizeSet=rows=>{const bins=Array.from({length:5},(_,b)=>stats(rows.filter(x=>bucket(x)===b)));const valid=rows.filter(x=>bucket(x)>=0);return {overall:stats(valid),quintiles:bins,topMinusBottomAvgPct:bins[4].avgReturnPct!==null&&bins[0].avgReturnPct!==null?Number((bins[4].avgReturnPct-bins[0].avgReturnPct).toFixed(4)):null};};
  return {feature:name,trainingCutoffs:cuts.map(x=>Number(x.toFixed(6))),training:summarizeSet(train),validation:summarizeSet(validation),holdout:summarizeSet(test),holdoutNonOverlapping:summarizeSet(nonOverlap)};
 }
-export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
- const built=buildObservations(index,docs,{horizon,minIndex}),rows=built.rows;
+export function runFactorStudy(index,docs,{horizon=5,minIndex=200,exclusions={}}={}){
+ const built=buildObservations(index,docs,{horizon,minIndex,exclusions}),rows=built.rows;
  const train=rows.filter(x=>x.year>=2019&&x.year<=2022),validation=rows.filter(x=>x.year===2023),holdout=rows.filter(x=>x.year>=2024&&x.year<=2026);
  const nonOverlap=holdout.filter(x=>(x.signalIndex-minIndex)%(horizon+1)===0);
  const factors=featureNames.map(name=>evaluateFeature(train,validation,holdout,name,nonOverlap));
@@ -85,10 +89,12 @@ export function runFactorStudy(index,docs,{horizon=5,minIndex=200}={}){
 async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-factor-discovery.json"));
+ const exclusionsPath=resolve(val("--exclusions","data/reference/research-exclusion-events.json"));
+ const exclusions=JSON.parse(await readFile(exclusionsPath,"utf8"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
  const names=Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{});index.tickers=names;
  const docs={};for(let start=0;start<names.length;start+=20){const batch=await Promise.all(names.slice(start,start+20).map(async t=>[t,JSON.parse(await readFile(join(dir,"chart-data",t+".json"),"utf8"))]));for(const [t,d] of batch)docs[t]=d;}
- const report=runFactorStudy(index,docs);await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
+ const report=runFactorStudy(index,docs,{exclusions});await mkdir(dirname(out),{recursive:true});await writeFile(out,JSON.stringify(report,null,2)+"\n");
  console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,baseline:report.baseline,ranking:report.ranking},null,2));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===resolve(process.argv[1]))main().catch(e=>{console.error(e);process.exitCode=1;});
