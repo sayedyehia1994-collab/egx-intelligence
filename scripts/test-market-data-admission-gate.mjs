@@ -165,9 +165,9 @@ assert.throws(() => evaluateMarketDataAdmission({
 }), /mode must be research or production/);
 
 
-const noTemporalLedger = evaluateMarketDataAdmission({ temporalIdentityLedger: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+const noTemporalLedger = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", temporalIdentityLedger: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
 assert.ok(noTemporalLedger.blockers.some(x => x.gate === "temporal_identity_ledger"));
-const noByteVerification = evaluateMarketDataAdmission({ identityByteVerification: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+const noByteVerification = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", identityByteVerification: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
 assert.ok(noByteVerification.blockers.some(x => x.gate === "identity_byte_verification"));
 const mismatchedTemporalIdentity = evaluateMarketDataAdmission({
   temporalIdentityLedger: { ...temporalIdentityLedger, records: temporalIdentityLedger.records.map(record => record.reuters_code === "ABUK.CA" ? { ...record, isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018" } : record) },
