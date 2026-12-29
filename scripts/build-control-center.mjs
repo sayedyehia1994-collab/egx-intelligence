@@ -136,9 +136,46 @@ export function buildControlCenter({
     "Production trading, short selling, leverage and autonomous broker execution are not authorized by this research platform.",
     { longOnlyResearch: true, shortSellingAuthorized: false, leverageAuthorized: false, automationAuthorized: false }
   ));
+  gates.push(gate("source_freshness", "unknown", "No source-level retrieval/effective-date freshness report is supplied to this run."));
+  gates.push(gate("source_rights", "unknown", "No machine-readable source-rights decision is supplied to this run; public accessibility alone is not permission."));
+  gates.push(gate("liquidity_tradability", "unknown", "No validated liquidity/tradability report is supplied; position capacity and market impact are not inferred."));
+  gates.push(gate("market_microstructure", "unknown", "No permitted intraday/order-book/auction evidence is supplied to this run."));
+  gates.push(gate("model_health", "unknown", "No approved model registry, calibration or drift-health report is supplied."));
+  gates.push(gate("valuation_inputs", "unknown", "No independently validated valuation-input and sensitivity report is supplied."));
+  gates.push(gate("macro_ownership_governance", "unknown", "No effective-dated macro, ownership and governance evidence report is supplied."));
+  gates.push(gate("decision_ledger", "unknown", "No immutable point-in-time research decision ledger is supplied."));
+  gates.push(gate("personal_workspace", "not_started", "Personal watchlists, notes and user-defined alert persistence are not implemented by this CI health report."));
 
-  const critical = gates.filter(item => ["blocked", "review_required", "unknown", "unavailable"].includes(item.status));
-  const counts = Object.fromEntries(["pass", "research_only", "review_required", "blocked", "unavailable", "unknown"].map(status => [
+  const byId = Object.fromEntries(gates.map(item => [item.id, item]));
+  const dependencyGraph = {
+    price_history: ["market_data_quality", "price_integrity", "source_freshness", "source_rights"],
+    total_return: ["price_integrity", "corporate_action_basis", "source_rights"],
+    technical_research: ["price_history", "corporate_action_basis"],
+    earnings_quality: ["financial_metrics", "source_rights"],
+    valuation: ["financial_metrics", "price_integrity", "valuation_inputs", "source_freshness"],
+    event_studies: ["price_integrity", "corporate_action_basis", "source_freshness"],
+    forecasting: ["technical_research", "model_health", "forecast_release", "source_freshness"],
+    portfolio_risk: ["price_history", "liquidity_tradability", "corporate_action_basis"],
+    news_publication: ["news_ingestion", "source_rights"],
+    macro_ownership: ["macro_ownership_governance", "source_rights"],
+    research_decisions: ["decision_ledger", "source_freshness"],
+    personal_research_workspace: ["personal_workspace"],
+    control_center: ["research_bundle", "market_data_quality", "corporate_action_basis", "price_integrity", "source_freshness", "source_rights"]
+  };
+  const capabilities = Object.entries(dependencyGraph).map(([id, dependencies]) => {
+    const upstream = dependencies.map(dependency => byId[dependency]).filter(Boolean);
+    const statuses = upstream.map(item => item.status);
+    const status = statuses.includes("blocked") ? "blocked"
+      : statuses.includes("unavailable") ? "unavailable"
+      : statuses.includes("unknown") ? "unknown"
+      : statuses.includes("not_started") ? "not_started"
+      : statuses.includes("review_required") ? "review_required"
+      : statuses.includes("research_only") ? "research_only" : "pass";
+    return { id, status, dependencies, blockedBy: upstream.filter(item => ["blocked", "unavailable", "unknown", "not_started", "review_required"].includes(item.status)).map(item => ({ id: item.id, status: item.status })) };
+  });
+
+  const critical = gates.filter(item => ["blocked", "review_required", "unknown", "unavailable", "not_started"].includes(item.status));
+  const counts = Object.fromEntries(["pass", "research_only", "review_required", "blocked", "unavailable", "unknown", "not_started"].map(status => [
     status, gates.filter(item => item.status === status).length
   ]));
 
@@ -163,6 +200,8 @@ export function buildControlCenter({
     },
     gateCounts: counts,
     gates,
+    dependencyGraph,
+    capabilities,
     blockers: critical.map(item => ({ id: item.id, status: item.status, reason: item.reason })),
     inputEvidence: {
       researchBundle: summarizeInput(bundle, "central research bundle"),
