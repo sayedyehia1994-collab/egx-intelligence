@@ -233,7 +233,7 @@ jobs:
       - name: Test factor interaction lab
         run: node scripts/test-factor-interaction-lab.mjs
       - name: Run full-universe factor interaction diagnostics
-        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
+        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-factor-interactions.json
       - name: Upload factor interaction research report
         uses: actions/upload-artifact@v4
         with:
