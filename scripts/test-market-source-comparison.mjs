@@ -21,4 +21,11 @@ assert.equal(compareSnapshots(a,{...b,adjustmentBasis:"split_adjusted"}).ok,fals
 assert.equal(compareSnapshots(a,{...b,bars:[...b.bars,b.bars[0]]}).ok,false);
 const mismatch={...b,bars:[{...b.bars[0],close:11.5},b.bars[1]]};
 assert.equal(compareSnapshots(a,mismatch).discrepancies.some(x=>x.field==="close"),true);
-console.log("Market source comparison PASS: source/date separation, raw-only comparisons, identity, coverage, duplicates and OHLCV deltas.");
+assert.equal(compareSnapshots(a,{...b,bars:null}).ok,false,"non-array bars should be rejected without throwing");
+assert.equal(compareSnapshots(a,{...b,bars:{}}).ok,false,"object-valued bars should be rejected without throwing");
+assert.equal(compareSnapshots(a,{...b,bars:[null]}).ok,false,"null bar rows should be rejected without throwing");
+assert.equal(compareSnapshots(a,{...b,bars:["not-a-row"]}).ok,false,"primitive bar rows should be rejected without throwing");
+assert.equal(compareSnapshots(null,b).ok,false,"null snapshots should be rejected without throwing");
+assert.equal(compareSnapshots(a,b,{absoluteTolerance:-1}).ok,false,"negative tolerances should be rejected");
+assert.equal(compareSnapshots(a,b,{relativeTolerance:NaN}).ok,false,"non-finite tolerances should be rejected");
+console.log("Market source comparison PASS: malformed snapshots/rows, tolerances, source/date separation, raw-only comparisons, identity, coverage, duplicates and OHLCV deltas.");
