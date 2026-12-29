@@ -2,8 +2,24 @@ name: Classical chart-pattern validation
 on:
   push:
     branches: ["research/technical-chart-patterns-*", "research/technical-analysis-validation-*"]
+    paths:
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-chart-patterns.yml'
   pull_request:
+    paths:
+      - 'assets/technical-chart-patterns.js'
+      - 'assets/technical-zones.js'
+      - 'assets/technical-engine.js'
+      - 'scripts/test-technical-chart-patterns.mjs'
+      - '.github/workflows/technical-chart-patterns.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
