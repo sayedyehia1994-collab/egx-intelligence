@@ -34,6 +34,10 @@ jobs:
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance
         run: node scripts/test-technical-engine.mjs
+      - name: Check source-aware technical audit runner
+        run: node --check scripts/run-technical-engine-audit.mjs
+      - name: Test source-aware technical audit admission and exclusion
+        run: node scripts/test-technical-engine-audit.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
@@ -149,9 +153,6 @@ jobs:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
-      - name: Test full-history technical engine audit contract
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-technical-engine-audit.mjs
       - name: Run full-universe technical indicator audit
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/run-technical-engine-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-engine-audit.json
