@@ -30,6 +30,10 @@ jobs:
         run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out data/reference/market-data-quality.json
       - name: Build source-grounded financial reconciliation dashboard data
         run: node scripts/build-financial-reconciliation-index.mjs --out data/financial-statements/derived/financial-reconciliation-index.json
+      - name: Test descriptive earnings-quality review
+        run: node scripts/test-earnings-quality-review.mjs
+      - name: Build earnings-quality review data for the website
+        run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out data/financial-statements/derived/earnings-quality-review.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact

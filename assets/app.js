@@ -13,7 +13,8 @@ const DATA_FILES = {
   dataQuality: "./data/reference/market-data-quality.json",
   researchExclusions: "./data/reference/research-exclusion-events.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
-  financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json"
+  financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
+  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -270,6 +271,35 @@ function dataQualityPage(){
  section("نوافذ تاريخية مستبعدة من اختبار الحساسية",table(["السهم","الفترة","تصنيف المراجعة","سبب الاستبعاد","المصدر"],eventRows.length?eventRows:['<tr><td colspan="5">لا توجد نوافذ استبعاد مسجلة.</td></tr>']),"الاستبعاد هنا خاص بنسخة اختبار الحساسية؛ لا يحذف البيانات الخام ولا يثبت خطأ سعر البورصة.")+
  '<div class="note-box">منهج الفحص: 20 شمعة تداول حديثة، فهرس جلسات السوق بدل الاعتماد على أيام التقويم، عدم استخدام حقل الافتتاح لأنه proxy للإغلاق السابق، وعدم تحويل القيم المفقودة إلى صفر. حالة «سليم فنيًا» لا تعني أن السلسلة معدلة للتوزيعات والتجزئة أو مرخصة للاستخدام التجاري.</div>';
 }
+
+function earningsQuality(){
+ const report=state.data.earningsQuality;
+ if(!report||!Array.isArray(report.issuers)){
+  return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","مراجعة وصفية لمؤشرات الأرباح والتدفقات النقدية من القوائم المدققة.")+
+   '<div class="note-box warn">تقرير مراجعة جودة الأرباح غير متاح في هذه النسخة. لا يعني ذلك عدم وجود ملاحظات.</div>';
+ }
+ const issuers=report.issuers;
+ const cards=issuers.map(item=>{
+  const ratio=item.operatingCashToNetProfit||{};
+  const fcf=item.freeCashFlow||{};
+  const flags=(item.observations||[]).map(obs=>'<li><b>'+esc(obs.code)+'</b><span>'+esc(obs.description)+'</span></li>').join("");
+  const source=(item.sourceUrls||[]).filter(url=>typeof url==="string"&&(url.startsWith("https://")||url.startsWith("http://"))).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">المصدر '+(i+1)+'</a>').join(" · ");
+  const cashValue=hasNumber(ratio.value)?pct(Number(ratio.value)*100):"غير متاح";
+  const fcfValue=fcf.status==="unavailable"||!hasNumber(fcf.value)?"غير متاح":fmt(Number(fcf.value)/1e6,2)+" مليون جنيه";
+  const audited=item.auditStatus==="audited";
+  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(item.issuer||item.ticker)+'</b><small>'+esc(item.ticker)+' · '+esc(item.reportingBasis==="consolidated"?"قوائم مجمعة":item.reportingBasis==="standalone"?"قوائم منفردة":"أساس غير محدد")+' · '+esc(item.period?.end||"—") + '</small></div><span class="tag '+(audited?"teal":"warn")+'">'+(audited?"قوائم مدققة":"حالة التدقيق غير مؤكدة")+'</span></div>'+
+   '<div class="audited-financial-grid"><div class="audited-financial-metric"><span>التدفق التشغيلي / صافي الربح</span><b>'+cashValue+'</b><small>'+esc(ratio.interpretation||"لا يوجد تفسير متاح")+'</small></div><div class="audited-financial-metric"><span>التدفق النقدي الحر</span><b>'+fcfValue+'</b><small>'+esc(fcf.interpretation||"لا يوجد تفسير متاح")+'</small></div></div>'+
+   '<div class="note-box" style="margin-top:12px"><b>ملاحظات المراجعة</b><ul class="list-clean">'+(flags||'<li>لا توجد أعلام وصفية مسجلة في الفهرس.</li>')+'</ul></div>'+
+   '<div class="audited-financial-foot">أساس العرض: '+esc(item.reportingBasis||"غير محدد")+' · '+source+'</div></article>';
+ }).join("");
+ return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","ملاحظات وصفية على التحويل النقدي والعناصر المحاسبية المؤثرة، دون درجات أو ترتيب للشركات.","العينة: "+fmt(report.issuerCount,0)+" شركات · "+esc(report.asOf||"—"))+
+  '<div class="note-box warn" style="margin-bottom:14px">'+esc(report.coverageWarning||"العينة لا تمثل كامل السوق.")+' التقرير بحثي فقط، وليس رأيًا تدقيقيًا أو حكمًا على وجود تلاعب.</div>'+
+  '<div class="grid stats-grid">'+stat("الشركات في العينة",fmt(report.issuerCount,0),"من فهرس القوائم المدققة")+
+  stat("شركات التدفق الحر غير المتاح",fmt(issuers.filter(x=>x.freeCashFlow?.status==="unavailable").length,0),"لا يتم تقدير الإنفاق الرأسمالي المفقود")+
+  stat("نطاق التقرير",esc(report.asOf||"—"),"آخر فترة مدرجة")+'</div>'+
+  '<div style="margin-top:14px">'+cards+'</div>';
+}
+
 function methodology(){
  const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
  return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
@@ -285,8 +315,8 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
