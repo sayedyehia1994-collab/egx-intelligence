@@ -72,6 +72,16 @@ assert.equal(pachDelisting.primarySourceVerified,false,"reproduced exchange noti
 assert.equal(pachDelisting.primaryOtcClassificationVerified,true);
 assert.equal(pachDelisting.effectiveDatePrimarySourceVerified,false);
 assert.ok(pachDelisting.source.includes("beta.egx.com.eg"));
+for(const [ticker,id,from] of [["SUCE","SUCE-reported-final-delisting-2021","2021-02-08"],["TORA","TORA-reported-final-delisting-2021","2021-02-08"]]){
+ const event=byId.get(id);
+ assert.ok(event, ticker+" hard delisting event must be registered");
+ assert.equal(event.ticker,ticker);
+ assert.equal(event.from,from);
+ assert.equal(event.classification,"reported_final_delisting");
+ assert.equal(event.primaryOtcClassificationVerified,true);
+ assert.equal(event.effectiveDatePrimarySourceVerified,false);
+ assert.ok(event.source.includes("beta.egx.com.eg"));
+}
 assert.ok(pachDelisting.reason.includes("236 later bars"));
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
