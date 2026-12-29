@@ -314,7 +314,7 @@ function technicalResearchPage(){
  '<div class="note-box warn" style="margin-bottom:14px"><b>حالة الاعتماد: بحثي فقط — غير معتمد إنتاجيًا.</b><br>'+esc(r.sourceNotice)+'</div>'+
  '<div class="grid stats-grid">'+
  stat("ملفات الأسهم المحملة",fmt(r.engineAudit.loaded,0),"من أصل "+fmt(r.engineAudit.expected,0)+" ملف في الأرشيف التاريخي")+
- stat("عدد الشموع المفحوصة",fmt(r.engineAudit.totalBars,0),"سجلات OHLCV تاريخية")+
+ stat("عدد الشموع المفحوصة",fmt(r.engineAudit.totalBars,0),"سجلات HLCV دون سعر الافتتاح")+
  stat("اجتازت فحص المحرك",fmt(r.engineAudit.pass,0),"اجتياز حسابي أولي فقط")+
  stat("تحتاج مراجعة",fmt(r.engineAudit.review,0),"فجوات أو قيود تغطية")+
  '</div><div class="grid stats-grid">'+
