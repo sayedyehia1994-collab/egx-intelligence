@@ -138,6 +138,15 @@ const pachFiltered=filterDocumentsForHardListingStatus(pachIndex,{PACH:pachDoc},
 assert.deepEqual(pachFiltered.documents.PACH.i,[0],"PACH OTC/OPR bars must not be treated as EGX-listed sessions");
 assert.equal(pachFiltered.excludedBars,2);
 assert.equal(pachFiltered.excludedBarsByTicker.PACH.lastRetainedDate,"2023-11-16");
+for(const ticker of ["SUCE","TORA"]){
+ const delistingIndex={dates:["2021-02-07","2021-08-09","2026-12-27"]};
+ const delistingDoc={i:[0,1,2],o:[2.2,1.49,119.8],h:[2.24,5.35,120],l:[2.18,1.49,119.78],c:[2.21,4.39,119.8],v:[876452,55929,7534]};
+ const filtered=filterDocumentsForHardListingStatus(delistingIndex,{[ticker]:delistingDoc},[
+  {id:ticker+"-delist",ticker,from:"2021-02-08",classification:"reported_final_delisting"}
+ ]);
+ assert.deepEqual(filtered.documents[ticker].i,[0],ticker+" post-delisting OTC bars must be excluded from EGX portfolio inputs");
+ assert.equal(filtered.excludedBars,2);
+}
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
