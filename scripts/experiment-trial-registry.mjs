@@ -22,7 +22,9 @@ export function sha256(value) {
 }
 
 function date(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function instant(value) {
   return typeof value === "string" && !Number.isNaN(Date.parse(value)) && value.includes("T");
@@ -77,6 +79,7 @@ export function auditExperimentRegistry(registry) {
   const results = new Map();
   const invalidated = new Set();
   let previousHash = GENESIS;
+  let previousOccurredAt = null;
   const events = Array.isArray(registry?.events) ? registry.events : [];
 
   events.forEach((event, index) => {
@@ -84,6 +87,8 @@ export function auditExperimentRegistry(registry) {
     if (event?.sequence !== sequence) addError(errors, `event ${sequence} has an invalid sequence number`);
     if (event?.previousHash !== previousHash) addError(errors, `event ${sequence} breaks the previousHash chain`);
     if (!instant(event?.occurredAt)) addError(errors, `event ${sequence} has an invalid occurredAt timestamp`);
+    else if (previousOccurredAt !== null && Date.parse(event.occurredAt) < Date.parse(previousOccurredAt)) addError(errors, `event ${sequence} timestamp moves backwards`);
+    if (instant(event?.occurredAt)) previousOccurredAt = event.occurredAt;
     const unsigned = {
       sequence: event?.sequence,
       eventType: event?.eventType,
