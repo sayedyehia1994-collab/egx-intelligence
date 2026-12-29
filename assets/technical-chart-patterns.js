@@ -27,7 +27,7 @@
   const close=n(bars.at(-1).close),asOf=bars.at(-1).date,patterns=[];
   const firstBreak=(points,threshold,direction)=>{
    const start=Math.min(bars.length-1,points.at(-1).index+right);
-   for(let i:start;i<bars.length;i++){
+   for(let i=start;i<bars.length;i++){
     const level=threshold(i),price=Number(bars[i].close);
     if(direction==="down"?price<level*(1-buffer/100):price>level*(1+buffer/100))return bars[i].date;
    }
