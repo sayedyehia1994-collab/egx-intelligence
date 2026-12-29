@@ -69,6 +69,15 @@ reports.portfolioSimulation.economicRobustnessAudit = {
 };
 reports.marketDataQuality.asof = "2026-12-27";
 reports.strategyCandidates.periodPolicy = { development: "2019-2023", previouslyViewedDiagnostic: "2024-2026", untouchedHoldoutAvailable: false };
+reports.factorInteraction = {
+  status: "exploratory_factor_interaction_diagnostics_not_validated",
+  periodPolicy: { development: "2019-2022", validation: "2023", previouslyViewedDiagnostic: "2024-2026", untouchedHoldoutAvailable: false },
+  protocol: { developmentYears: "2019-2022", validationYear: 2023, previouslyViewedDiagnosticYears: "2024-2026", horizonTickerBars: 5, minimumValidationCellSample: 100, selection: "validation only" },
+  partitionIntegrity: { trainingCrossBoundaryExcluded: 12, validationCrossBoundaryExcluded: 8, diagnosticCrossBoundaryExcluded: 9 },
+  baseline: { validation: { overall: { n: 1000 } } },
+  validationResearchRanking: [{ rank: 1, factors: ["volumeAcceleration5v20", "volatility20Pct"], validationSpreadPct: 0.77 }],
+  freshnessSensitivity: [{ gate: { id: "strict_35d_7d_gap" }, sampleCounts: { validation: { baseline: 1000, fresh: 800, retentionPct: 80 } }, pairs: [{ factors: ["volumeAcceleration5v20", "volatility20Pct"], validationEligible: true, validationSpreadForResearchOnly: 0.88 }] }]
+};
 reports.issuerEventStudy = {
   status: "descriptive_issuer_event_study_not_predictive",
   asOf: "2026-12-27",
@@ -87,8 +96,8 @@ reports.experimentTrialRegistry = {
   biasAssessment: { status: "not_estimable", pbo: null, dsr: null, reasons: ["No prospective trials have been registered yet."] }
 };
 
-assert.equal(REQUIRED_ARTIFACTS.length, 18);
-assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 18);
+assert.equal(REQUIRED_ARTIFACTS.length, 19);
+assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 19);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
   "/tmp/price-discontinuity-audit.json"
@@ -96,8 +105,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 18);
-assert.equal(complete.coverage.loadedArtifacts, 18);
+assert.equal(complete.coverage.requiredArtifacts, 19);
+assert.equal(complete.coverage.loadedArtifacts, 19);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -105,6 +114,12 @@ assert.equal(complete.decision.shortSellingAuthorized, false);
 assert.equal(complete.decision.leverageAuthorized, false);
 assert.equal(complete.decision.automationAuthorized, false);
 assert.equal(complete.periodPolicy.untouchedHoldoutAvailable, false);
+const interaction = complete.artifacts.find(x => x.id === "factorInteraction");
+assert.deepEqual(interaction.periodPolicy, reports.factorInteraction.periodPolicy);
+assert.equal(interaction.validationResearchRanking[0].validationSpreadPct, 0.77);
+assert.equal(interaction.freshnessSensitivity[0].validationPairs[0].validationSpreadForResearchOnly, 0.88);
+assert.ok(complete.qualityWarnings.some(item => item.includes("Factor-interaction results are exploratory")));
+assert.ok(complete.qualityWarnings.some(item => item.includes("not multiple-testing corrected")));
 assert.equal(complete.artifacts.find(x => x.id === "technicalEngineAudit").totals.expected, 264);
 assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.sameAsOf, 1);
 assert.equal(complete.artifacts.find(x => x.id === "technicalParity").totals.priceMatched, 0);
@@ -166,7 +181,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 17);
+assert.equal(incomplete.coverage.missingArtifacts.length, 18);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
