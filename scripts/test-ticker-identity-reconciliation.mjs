@@ -7,6 +7,7 @@ assert.equal(normalizeReutersCode("ABUK.CA"), "ABUK.CA");
 assert.equal(normalizeReutersCode(" "), null);
 assert.equal(isValidEgyptianIsin("EGS38191C010"), true);
 assert.equal(isValidEgyptianIsin("EGS12345C010"), false, "checksum-invalid ISIN must be rejected");
+assert.equal(isValidEgyptianIsin("EGS38191C01S"), false, "ISIN check digit must be numeric");
 assert.equal(isValidEgyptianIsin("US0378331005"), false, "non-Egyptian ISIN must be rejected");
 
 const master = { instruments: [
