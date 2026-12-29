@@ -17,10 +17,15 @@
   const dateToIndex=new Map(bars.map((bar,i)=>[bar.date,i]));
   const additionalEvents=options.additionalEvents??[];
   if(!Array.isArray(additionalEvents))throw new TypeError("additionalEvents must be an array");
+  const breakoutFields=["upwardBreakout","upwardRetest","failedUpwardBreakout","upwardContinuation"];
+  const engineBreakoutEvents=(Array.isArray(calculation?.rows)?calculation.rows:[]).flatMap((row,index)=>breakoutFields.filter(field=>row?.[field]).map(field=>{
+   const observationDate=row[field].date??bars[index]?.date;
+   return {type:field,source:"technical_breakout",direction:"up",level:row[field].level??null,eventDate:observationDate,confirmedDate:observationDate,breakoutDate:row[field].breakoutDate??observationDate,zoneTouches:row[field].barsSinceBreakout??null};
+  }));
   for(const event of additionalEvents){
    if(!event||typeof event.type!=="string"||!event.type.trim()||typeof event.eventDate!=="string"||typeof event.confirmedDate!=="string"||event.eventDate>event.confirmedDate||!dateToIndex.has(event.eventDate)||!dateToIndex.has(event.confirmedDate))throw new TypeError("additional events require eventDate and confirmedDate within the supplied bars, with eventDate no later than confirmation");
   }
-  const raw=[...detected.divergences,...detected.patterns].map(event=>({event,source:"technical_pattern"})).concat(additionalEvents.map(event=>({event,source:typeof event.source==="string"&&event.source.trim()?event.source:"external_event"})));
+  const raw=[...detected.divergences,...detected.patterns].map(event=>({event,source:"technical_pattern"})).concat(engineBreakoutEvents.map(event=>({event,source:"technical_breakout"})),additionalEvents.map(event=>({event,source:typeof event.source==="string"&&event.source.trim()?event.source:"external_event"})));
   const seen=new Set(),events=[];
   for(const item of raw){
    const event=item.event;
