@@ -5,6 +5,8 @@ on:
     branches: ["research/**"]
     paths:
       - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
       - 'assets/technical-context.js'
       - 'assets/technical-zones.js'
       - 'assets/technical-patterns.js'
@@ -24,6 +26,8 @@ on:
   pull_request:
     paths:
       - 'assets/technical-engine.js'
+      - 'assets/technical-advanced.js'
+      - 'assets/technical-candles.js'
       - 'assets/technical-context.js'
       - 'assets/technical-zones.js'
       - 'assets/technical-patterns.js'
