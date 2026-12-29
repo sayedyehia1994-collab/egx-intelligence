@@ -160,7 +160,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
     strategies[strategy][`target_${target}_horizon_${horizon}`]={
       all:summarize(rows,2),
       development_2019_2023:summarize(rows.filter(x=>x.year>=2019&&x.year<=2023),2),
-      holdout_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026),2)
+      previously_viewed_diagnostic_2024_2026:summarize(rows.filter(x=>x.year>=2024&&x.year<=2026),2)
     };
   }
   return {
@@ -181,8 +181,8 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
     limitations:[
       "Excursions are descriptive path diagnostics, not executable fill prices or a new strategy.",
       "The legacy open field is a previous-close proxy and is not used.",
-      "The current surviving ticker universe and corporate-action adjustment basis remain unverified.",
-      "Do not use these diagnostics to promote a production BUY signal."
+      "Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe and corporate-action adjustment basis remain unverified.",
+      "2024-2026 was previously viewed and is diagnostic only, not an untouched holdout. Do not use these diagnostics to promote a production BUY signal."
     ]
   };
 }
