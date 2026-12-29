@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { auditIssuerEventRegister } from "./audit-issuer-event-register.mjs";
 const base = { id:"E1",issuerName:"Issuer",ticker:"TEST",type:"cash_dividend",announcementDate:"2026-12-01",studyDate:"2026-12-02",primaryEvidenceUrl:"https://beta.egx.com.eg/ar/news/1",primaryEvidenceQuality:"official_egx_disclosure" };
 const ok = auditIssuerEventRegister({asOf:"2026-12-29",events:[base]});
@@ -33,4 +34,11 @@ assert.ok(mediated.warnings.some(x=>x.includes("republished or mediated")));
 assert.ok(mediated.warnings.some(x=>x.includes("mapping unavailable")));
 assert.ok(mediated.warnings.some(x=>x.includes("timing unknown")));
 assert.ok(mediated.warnings.some(x=>x.includes("price basis pending")));
+const sourceRegister = JSON.parse(await readFile(new URL("../data/reference/issuer-events-register.json", import.meta.url), "utf8"));
+const mntHalan = sourceRegister.events.find(event => event.id === "MNT-Halan-ipo-trading-debut-2026-10-20");
+assert.equal(mntHalan?.ticker, "HALN", "MNT-Halan must use the official EGX ticker, not remain unmapped.");
+assert.equal(mntHalan?.tickerEvidenceUrl, "https://beta.egx.com.eg/en/news/294657");
+assert.match(mntHalan?.tickerEvidenceQuality || "", /EGS59231C018/);
+assert.equal(mntHalan?.primaryEvidenceUrl, "https://beta.egx.com.eg/ar/news/296252", "Trading-debut evidence must remain separate from ticker-identity evidence.");
+assert.match(mntHalan?.notes || "", /no HALN price history/i, "Ticker identity must not imply that historical price coverage exists.");
 console.log("Issuer event register audit PASS: identity, dates, URLs, duplicate detection, and research quarantine warnings.");
