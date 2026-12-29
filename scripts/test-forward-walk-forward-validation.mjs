@@ -15,7 +15,7 @@ const samples = [
   { sampleId: "J", ticker: "BBB", signalDate: date(10), labelEndDate: date(10) }
 ];
 const folds = [
-  { foldId: "first", trainStartDate: date(1), trainEndDate: date(4), testStartDate: date(6), testEndDate: date(7) },
+  { foldId: "first", trainStartDate: date(1), trainEndDate: date(5), testStartDate: date(6), testEndDate: date(7) },
   { foldId: "second", trainStartDate: date(1), trainEndDate: date(7), testStartDate: date(9), testEndDate: date(10) }
 ];
 const report = buildForwardOnlyWalkForwardSplits(samples, { folds, embargoDays: 1 });
