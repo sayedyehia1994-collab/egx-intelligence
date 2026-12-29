@@ -28,6 +28,7 @@ assert.equal(status.corporateActions.automaticAdjustmentEnabled,false);
 assert.equal(status.status,"research_only_not_production_approved");
 assert.equal(status.modules.length,7);
 assert.ok(status.sourceNotice.includes("لم يتم التحقق"));
+assert.ok(status.sourceNotice.includes("الدراسات والمحاكاة البحثية"));
 assert.ok(pagesWorkflow.includes("rm -rf legacy-data"));
 assert.ok(pagesWorkflow.indexOf("rm -rf legacy-data")<pagesWorkflow.indexOf("actions/upload-pages-artifact@v3"));
 assert.ok(pagesWorkflow.includes("path: ."));
