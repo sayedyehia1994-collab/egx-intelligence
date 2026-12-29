@@ -61,7 +61,9 @@ export function classifyIssuerEvents(register) {
       type: event?.type || null,
       evidenceClass,
       flags,
-      primaryEvidenceUrl: event?.primaryEvidenceUrl || null
+      primaryEvidenceUrl: event?.primaryEvidenceUrl || null,
+      tickerEvidenceUrl: event?.tickerEvidenceUrl || null,
+      tickerEvidenceQuality: event?.tickerEvidenceQuality || null
     };
     categories[evidenceClass].push(row);
     return row;
