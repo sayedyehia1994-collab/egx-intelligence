@@ -97,6 +97,11 @@ jobs:
       - name: Test historical research source-rights gate
         run: node scripts/test-research-data-rights-gate.mjs
 
+      - name: Check public-source capture validator
+        run: node --check scripts/validate-public-source-capture.mjs
+      - name: Test rights-aware manual public-source capture gate
+        run: node scripts/test-validate-public-source-capture.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         env:
