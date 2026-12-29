@@ -27,7 +27,7 @@ function date(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function instant(value) {
-  return typeof value === "string" && /T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && !Number.isNaN(Date.parse(value));
+  return typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 function addError(errors, message) { errors.push(message); }
 
