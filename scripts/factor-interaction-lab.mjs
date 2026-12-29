@@ -87,7 +87,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,
    developmentYears:"2019-2022",validationYear:2023,
    previouslyViewedDiagnosticYears:"2024-2026",
-   pairListPreRegistered:PAIRS,cutoffs:"each factor's quintile thresholds learned only on development data and frozen",
+   pairListPreRegistered:PAIRS,listingStatusPolicy:"hard final-delisting and inactive-market regime windows are excluded before feature generation",cutoffs:"each factor's quintile thresholds learned only on development data and frozen",
    comparison:"top two bins on both factors versus bottom two bins on both factors",
    minimumValidationCellSample:minCellN,
    freshnessSensitivity:{window:"core20BarWindow",gates:FRESHNESS_GATES,policy:"sensitivity only; fresh-only cutoffs are refit on the filtered development sample; 2024-2026 remains diagnostic and never selects pairs"},
