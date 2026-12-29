@@ -196,22 +196,32 @@
     },
     {
       "id": "egxapi_unverified",
-      "name": "EGXAPI public claims",
+      "name": "EGXAPI developer-preview market-data and trading API",
       "class": "unverified_third_party_api",
       "domains": [
         "egxapi.com"
       ],
-      "free_access": "provider_claims_free_api_and_realtime_data",
+      "free_access": "provider_claims_free_full_API_realtime_data_and_full_historical_bars_no_card",
       "coverage": [
-        "provider_claims_realtime_quotes_trades_bars_and_events"
+        "provider_claims_live_quotes_trades_bars_and_full_historical_bars_for_every_EGX_listing",
+        "sample_docs_show_account_and_order_calls_but_no_verified_historical_bar_response_or_coverage_matrix"
       ],
-      "access": "provider_signup_and_API_key_claimed",
+      "access": "developer_preview_signup_and_API_key_claimed; no project account or key created",
       "automation_status": "blocked_pending_identity_and_contract_review",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 4,
-      "admission": "do_not_connect_or_use_as_source_until_operator_identity_terms_and_actual_data_are_independently_verified",
-      "url": "https://egxapi.com/pricing/"
+      "admission": "reject_as_production_source_pending_verified_operator_identity_signed_or_final_terms_data_provider_chain_and_actual_full_universe_OHLCV_validation; public legal terms explicitly label body copy placeholder and design draft",
+      "url": "https://egxapi.com/pricing/",
+      "evidence": {
+        "home": "https://egxapi.com/",
+        "pricing": "https://egxapi.com/pricing/",
+        "docs": "https://egxapi.com/docs/",
+        "legal": "https://egxapi.com/legal/",
+        "legal_observation": "Terms of Service page labels itself a design draft and says all body copy is placeholder to be replaced by counsel; API license, DPA, privacy and other legal document shells do not establish a usable licence.",
+        "docs_observation": "Quickstart documents account and paper-order requests; historical market-data claims appear on marketing/pricing pages but response schemas, coverage and historical depth were not independently verified.",
+        "service_observation": "Site labels product developer preview and live order routing pilot; uptime target claims are not independent service-history evidence."
+      }
     },
     {
       "id": "egx_mcp_unofficial",
@@ -403,6 +413,84 @@
       "priority": 4,
       "admission": "excluded_under_free_sources_first_policy; actor output does not establish upstream data rights or continuity",
       "url": "https://apify.com/mansalabs/egx-stock-data"
+    },
+    {
+      "id": "egxpy_tvdatafeed_demo",
+      "name": "EGXPY open-source EGX downloader (tvDatafeed adapter)",
+      "class": "unofficial_secondary_market_data_wrapper",
+      "domains": [
+        "github.com",
+        "tradingview.com",
+        "github.io"
+      ],
+      "free_access": "MIT-licensed client code is public; upstream TradingView data access and use rights are separate and unverified",
+      "coverage": [
+        "project claims intraday_daily_weekly_monthly historical EGX data",
+        "README does not identify a licensed upstream market-data provider or prove full-market coverage"
+      ],
+      "access": "Python package and Streamlit app; requirements install tvDatafeed from a third-party Git repository",
+      "automation_status": "experimental_only",
+      "storage_rights": "personal_use_terms_must_be_reviewed",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "reject_as_independent_or_authoritative_data_source; MIT applies to wrapper code only and tvDatafeed dependency does not grant TradingView data rights, continuity, retention or redistribution rights",
+      "url": "https://github.com/mmabas77/egxpy",
+      "evidence": {
+        "readme": "README says future plans include a programmatic API and expanded data sources; dependency file installs tvDatafeed; setup.py also pins tvDatafeed. No independent source licence or provider contract was found."
+      }
+    },
+    {
+      "id": "egxlytics_neurosystems_platform",
+      "name": "Neuro Systems (formerly EGXLytics) market analytics platform",
+      "class": "third_party_analytics_platform_not_primary_feed",
+      "domains": [
+        "egxlytics.com",
+        "egxlytics.github.io"
+      ],
+      "free_access": "platform access and feature availability may be tier-limited; no independent free full-history data licence established",
+      "coverage": [
+        "platform claims EGX screening and market data API but no verified public market-data API response schema or coverage matrix",
+        "current docs page links to separate egxpy documentation; external documentation was not independently retrievable"
+      ],
+      "access": "hosted analytics platform and sign-in; current docs page",
+      "automation_status": "blocked_by_published_terms",
+      "storage_rights": "no_automated_scraping_or_data_republication_per_published_terms",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "not_a_standalone_primary_price_source; platform terms prohibit automated scraping/systematic extraction and redistribution of platform data; platform states it aggregates third-party sources and provides no completeness or continuity guarantee",
+      "url": "https://egxlytics.com/docs",
+      "evidence": {
+        "terms": "https://egxlytics.com/termsofservice",
+        "terms_observation": "Terms dated 2026-04-26 prohibit redistribution outside the organization, automated aggregation/scraping/systematic extraction, and disclaim completeness, accuracy and uninterrupted availability.",
+        "about": "https://egxlytics.com/about"
+      }
+    },
+    {
+      "id": "sikafinance_egxidx_csv",
+      "name": "SikaFinance EGX 30 monthly-window CSV download page",
+      "class": "secondary_manual_index_data_candidate",
+      "domains": [
+        "sikafinance.com",
+        "www.sikafinance.com"
+      ],
+      "free_access": "download page is publicly viewable and exposes free account registration; download flow appears account-gated",
+      "coverage": [
+        "observed page is specifically EGX 30 index symbol EGXIDX.eg",
+        "CSV description lists code date open high low close and share volume",
+        "maximum one month per download; no full EGX stock-universe coverage established"
+      ],
+      "access": "manual web CSV download page; no documented API or permitted automated collection found",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "limited manual EGX30 index-history candidate only; not a full-universe stock OHLCV source; do not automate, bulk-download, retain or redistribute until Sika confirms rights in writing",
+      "url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "evidence": {
+        "page_observation": "The page title identifies EGX 30 EGYPT and states one-month maximum per download. Sika describes itself as an UEMOA-focused financial information site; its privacy policy is not a market-data reuse licence.",
+        "about": "https://www.sikafinance.com/qui_sommes_nous",
+        "privacy": "https://www.sikafinance.com/politique_confidentialite"
+      }
     }
   ],
   "explicit_exclusions": [
@@ -413,7 +501,10 @@
     "unverified social posts as event proof",
     "EGX_NEWS_PAID_PRODUCTS",
     "APIFY_EGX_STOCK_DATA_ACTOR_PAID_PRODUCTS",
-    "YAHOO_FINANCE_PROXY_DEMOS_AS_AUTHORITY"
+    "YAHOO_FINANCE_PROXY_DEMOS_AS_AUTHORITY",
+    "EGXAPI_UNVERIFIED_DEVELOPER_PREVIEW",
+    "EGXLytICS_PLATFORM_AUTOMATED_EXTRACTION",
+    "TVDatafeed_TRADINGVIEW_AS_AUTHORITY"
   ],
   "invariants": [
     "free_access_does_not_imply_automation_permission",
@@ -430,6 +521,12 @@
     "public_swagger_documentation_does_not_grant_EGID_API_entitlement_or_data_rights",
     "egx_data_yahoo_proxy_demo_is_not_an_independent_data_source",
     "egx_news_paid_products_are_excluded_under_free_sources_first_policy",
-    "apify_paid_actor_does_not_establish_upstream_data_rights_or_continuity"
+    "apify_paid_actor_does_not_establish_upstream_data_rights_or_continuity",
+    "egxapi_terms_are_placeholder_draft_and_do_not_establish_data_or_api_licence",
+    "egxapi_developer_preview_claims_are_not_independent_full_history_or_uptime_evidence",
+    "egxpy_mit_client_code_does_not_license_tradingview_upstream_data",
+    "egxlytics_terms_prohibit_automated_extraction_and_redistribution_of_platform_data",
+    "sikafinance_EGXIDX_page_is_EGX30_index_only_with_one_month_download_window_not_full_stock_universe",
+    "no_source_is_promoted_to_production_without_written_rights_and_measured_coverage"
   ]
 }
