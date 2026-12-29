@@ -8,7 +8,11 @@ function inside(root, candidate) {
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 }
 
-export function verifyCaptureHash(expected, bytes) {\n  return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();\n}\n\nexport function validateCaptureManifest(manifest, registry, root) {
+export function verifyCaptureHash(expected, bytes) {
+  return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();
+}
+
+export function validateCaptureManifest(manifest, registry, root) {
   const errors = [];
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.captures)) {
     return { status: "blocked", admitted: 0, rejected: 0, errors: ["invalid_manifest_schema"] };
