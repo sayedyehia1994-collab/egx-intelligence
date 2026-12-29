@@ -7,7 +7,7 @@ function analyze(bars,options={}){const base=root.EGXTechnicalEngine;if(!base||t
 const near=(x,y)=>Math.abs(x-y)<=Math.max(Math.abs(x),Math.abs(y),Number.MIN_VALUE)*tickTol;
 const add=(type,family,bias,from=last,notes="")=>patterns.push({type,family,bias,firstDate:bars[from].date,lastDate:bars[last].date,confirmationDate:bars[last].date,status:"descriptive_candidate",notes});
 const bullishGap=(x,y)=>y.low>x.high,bearishGap=(x,y)=>y.high<x.low;
-const small=x=>x.bodyPct<=smallBody, long=x=>x.bodyPct>=0.65;
+const small=x=>x.bodyPct<=smallBody, long=x=>x.bodyPct>=0.65, marubozu=x=>x.bodyPct>=0.9&&x.upperPct<=0.05&&x.lowerPct<=0.05;
 const single=[];
 if(a.range===0)single.push("four_price_doji");
 else{
@@ -40,15 +40,15 @@ if(b){
  if(bearishGap(b,a))add("bearish_gap","two_candle","gap_observation",last-1);
  if(b.bearish&&a.bullish&&near(a.open,b.open))add("bullish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
  if(b.bullish&&a.bearish&&near(a.open,b.open))add("bearish_separating_lines_candidate","two_candle","continuation_candidate",last-1);
- if(b.bearish&&a.bullish&&long(b)&&long(a)&&a.open>b.open)add("bullish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
- if(b.bullish&&a.bearish&&long(b)&&long(a)&&a.open<b.open)add("bearish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
+ if(b.bearish&&a.bullish&&marubozu(b)&&marubozu(a)&&a.open>b.open)add("bullish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
+ if(b.bullish&&a.bearish&&marubozu(b)&&marubozu(a)&&a.open<b.open)add("bearish_kicking_candidate","two_candle","strong_reversal_shape",last-1,"Requires true real-body gap; rare and sensitive to price-limit mechanics.");
 }
 if(c&&b){
  const midC=c.mid;
  if(c.bearish&&small(b)&&a.bullish&&a.close>midC)add("morning_star","three_candle","bullish_reversal_candidate",last-2);
  if(c.bullish&&small(b)&&a.bearish&&a.close<midC)add("evening_star","three_candle","bearish_reversal_candidate",last-2);
- if(c.bearish&&small(b)&&a.bullish&&bearishGap(c,b)&&bullishGap(b,a)&&a.close>midC)add("abandoned_baby_bottom_candidate","three_candle","bullish_reversal_candidate",last-2);
- if(c.bullish&&small(b)&&a.bearish&&bullishGap(c,b)&&bearishGap(b,a)&&a.close<midC)add("abandoned_baby_top_candidate","three_candle","bearish_reversal_candidate",last-2);
+ if(c.bearish&&b.bodyPct<=0.1&&a.bullish&&bearishGap(c,b)&&bullishGap(b,a)&&a.close>midC)add("abandoned_baby_bottom_candidate","three_candle","bullish_reversal_candidate",last-2);
+ if(c.bullish&&b.bodyPct<=0.1&&a.bearish&&bullishGap(c,b)&&bearishGap(b,a)&&a.close<midC)add("abandoned_baby_top_candidate","three_candle","bearish_reversal_candidate",last-2);
  if(c.flat&&b.flat&&a.flat&&near(c.open,b.open)&&near(b.open,a.open))add("tri_star_candidate","three_candle","potential_reversal",last-2);
  if(c.bullish&&b.bearish&&b.open<c.close&&b.close>c.open&&a.bearish&&a.close<c.open)add("three_inside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
  if(c.bearish&&b.bullish&&b.open>c.close&&b.close<c.open&&a.bullish&&a.close>c.open)add("three_inside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
