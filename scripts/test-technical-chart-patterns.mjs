@@ -33,10 +33,16 @@ const bullFlag=api.analyze(make([11,10,20,16,18,15.5,17.5,17]),{leftBars:1,right
 assert.ok(bullFlag.patterns.some(p=>p.type==="bull_flag"&&p.status==="developing_candidate"));
 const bearFlag=api.analyze(make([19,20,10,14,12,13.7,11.8,12.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
 assert.ok(bearFlag.patterns.some(p=>p.type==="bear_flag"&&p.status==="developing_candidate"));
-const bullPennant=api.analyze(make([11,10,20,15,18,16,17,16.5]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
+const bullPennant=api.analyze(make([11,10,20,15.5,18,16.5,17.2,16.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
 assert.ok(bullPennant.patterns.some(p=>p.type==="bull_pennant"&&p.status==="developing_candidate"));
 const bearPennant=api.analyze(make([19,20,10,14,12,13,12.5,12.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5,minimumConvergencePct:5});
 assert.ok(bearPennant.patterns.some(p=>p.type==="bear_pennant"&&p.status==="developing_candidate"));
+const overRetracedFlag=api.analyze(make([101,100,110,103,108,101.5,106.5,104]),{leftBars:1,rightBars:1,maximumPoleRetracementPct:50});
+assert.ok(!overRetracedFlag.patterns.some(p=>p.type==="bull_flag"),"Flag retracement must be normalized by the full pole and use the deepest consolidation low");
+const deepestRetracement=api.analyze(make([11,10,20,14,17.5,16,20,19]),{leftBars:1,rightBars:1,maximumPoleRetracementPct:50});
+assert.ok(!deepestRetracement.patterns.some(p=>p.type==="bull_flag"),"The deepest consolidation retracement must be measured, not only the later low");
+const reverseTriangle=api.analyze(make([14,10,15,11,15.1,14]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2});
+assert.ok(reverseTriangle.patterns.some(p=>p.type==="ascending_triangle"),"Triangle detection must support low-high-low-high pivot order");
 const fallingWedge=api.analyze(make([15,10,14,9,13,8.5,12,8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumConvergencePct:5});
 assert.ok(fallingWedge.patterns.some(p=>p.type==="falling_wedge"&&p.status==="developing_candidate"));
 const risingWedge=api.analyze(make([8,13,9,14,11,14.5,12,15]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumConvergencePct:5});
