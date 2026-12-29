@@ -62,6 +62,14 @@ assert.equal(dgtzRegime.to, "2026-12-27");
 assert.equal(dgtzRegime.classification, "inactive_market_mandatory_delisting_process");
 assert.equal(events.filter(event=>event.ticker==="DGTZ"&&event.classification==="inactive_market_mandatory_delisting_process").length,1,
   "one official disclosure must map to one canonical inactive-market regime entry");
+const pachDelisting = byId.get("PACH-reported-final-delisting-2023");
+assert.ok(pachDelisting);
+assert.equal(pachDelisting.ticker,"PACH");
+assert.equal(pachDelisting.from,"2023-11-19","first OTC/OPR session must be excluded, not the last EGX session");
+assert.equal(pachDelisting.to,"2026-12-27");
+assert.equal(pachDelisting.classification,"reported_final_delisting");
+assert.equal(pachDelisting.primarySourceVerified,false,"reproduced exchange notice is not the original EGX notice");
+assert.ok(pachDelisting.reason.includes("236 later bars"));
 const ciraPriceBasis = byId.get("CIRA-cash-dividend-ex-date-2026-12-22-price-basis");
 assert.ok(ciraPriceBasis);
 assert.equal(ciraPriceBasis.ticker, "CIRA");
