@@ -92,6 +92,32 @@ assert.equal(tupleEvents.summary.find(e=>e.eventSource==="manual|feed"&&e.eventT
 const shortExpected=short.events.find(e=>e.eventType==="potential_bullish_rsi_divergence");
 assert.ok(shortExpected,"confirmed events with no forward horizon must remain in the event list");
 assert.equal(shortExpected.outcomes.length,2);
+const regimeBars=Array.from({length:110},(_,i)=>{
+ const close=30+Math.sin(i/4)*1.5+i*.025,range=i<45?.18:i<80?.65:.3;
+ return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close-.04,high:close+range,low:close-range,close,volume:1000};
+});
+regimeBars[70].volume=3000;
+regimeBars[80].volume=500;
+const regimeCalc=engine.calculate(regimeBars);
+const regimeEvents=[70,75,80].map((index)=>({type:"regime_probe",source:"stratification_test",eventDate:regimeBars[index].date,confirmedDate:regimeBars[index].date}));
+const regimeResult=study.analyze(regimeBars,regimeCalc,{horizons:[1],additionalEvents:regimeEvents,atrRegimeLookback:40,atrRegimeMinimumHistory:20,relativeVolumeSubdued:.75,relativeVolumeElevated:1.5,patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const regimeRows=regimeResult.events.filter(e=>e.eventSource==="stratification_test");
+assert.equal(regimeRows.length,3);
+assert.ok(regimeRows.every(e=>Number.isFinite(e.eventDetails.atrPct)),"ATR% must be captured at each event");
+assert.ok(regimeRows.every(e=>Number.isFinite(e.eventDetails.atrPercentile)),"ATR regime percentile requires sufficient prior same-symbol history");
+assert.equal(regimeRows[0].eventDetails.relativeVolumeBucket,"elevated");
+assert.equal(regimeRows[2].eventDetails.relativeVolumeBucket,"subdued");
+assert.ok(regimeResult.stratifiedSummary.some(s=>s.dimension==="relativeVolumeBucket"&&s.bucket==="elevated"));
+assert.ok(regimeResult.stratifiedSummary.some(s=>s.dimension==="atrRegime"));
+const prefixIndex=70;
+const prefixBars=regimeBars.slice(0,prefixIndex+2),prefixCalc=engine.calculate(prefixBars);
+const prefixResult=study.analyze(prefixBars,prefixCalc,{horizons:[1],additionalEvents:[regimeEvents[0]],atrRegimeLookback:40,atrRegimeMinimumHistory:20,patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const fullFirst=regimeRows[0].eventDetails,prefixFirst=prefixResult.events.find(e=>e.eventSource==="stratification_test").eventDetails;
+assert.equal(fullFirst.atrPercentile,prefixFirst.atrPercentile,"ATR regime classification must not use future bars");
+assert.equal(fullFirst.atrRegime,prefixFirst.atrRegime);
+assert.throws(()=>study.analyze(regimeBars,regimeCalc,{relativeVolumeSubdued:1.5,relativeVolumeElevated:1}),/relative-volume thresholds/);
+assert.throws(()=>study.analyze(regimeBars,regimeCalc,{atrRegimeLookback:10,atrRegimeMinimumHistory:20}),/ATR regime history/);
+
 assert.ok(shortExpected.outcomes.every(o=>o.status==="insufficient_forward_bars"));
 const multiCloses=[10,8,6,8,12,9,5,9,13,10,4,10,14,9,3,9];
 const multiBars=multiCloses.map((close,i)=>({date:new Date(Date.UTC(2026,5,1+i)).toISOString().slice(0,10),open:close,high:close+.4,low:close-.4,close,volume:1000}));
