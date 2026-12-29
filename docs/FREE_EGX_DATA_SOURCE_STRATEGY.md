@@ -82,7 +82,7 @@ A source is not considered complete because it lists a symbol or returns one suc
 
 ## 7. Current implementation boundary
 
-This increment adds a versioned source registry, this strategy, and CI checks for registry integrity. It does not fetch market data, create credentials, certify legal rights, or enable a production adapter. The existing normalized market-batch validator continues to require explicit approved display licensing, canonical instrument IDs, valid OHLCV, chronology and freshness.
+This increment adds a versioned source registry, this strategy, and CI checks for registry integrity. It does not fetch market data, create credentials, certify legal rights, or enable a production adapter. The existing normalized market-batch validator requires a declared `approved_for_display` license status and a nonempty `instrumentId`, checks OHLCV ranges and bar chronology, and rejects a declared `sessionDate` older than its freshness threshold. It does not verify instrument identity or compare bar dates with that session, so a pass does not establish identity or bar freshness.
 
 
 ## 7. Source terms correction and current implementation boundary
