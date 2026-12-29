@@ -16,6 +16,13 @@ assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
+const confirmedCalendarReport = await buildDailyMarketUpdate({
+  now, date: "2026-12-29", permissions,
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://example.com/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01" } },
+  runId: "test-confirmed-calendar"
+});
+assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
+assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
 assert.ok(report.sources.every(item => item.failureReason));
 const updateRunSchema = (await loadContracts()).get("update-run");
 assert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
