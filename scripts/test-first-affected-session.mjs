@@ -10,6 +10,7 @@ assert.equal(unknown.date, "2026-12-21");
 assert.equal(unknown.timingConfidence, "low");
 assert.equal(unknown.rule, "next_exchange_session");
 assert.equal(resolveFirstAffectedSession("2026-12-22", "before_open", sessions).date, "2026-12-23");
+assert.equal(resolveFirstAffectedSession("2026-11-01", "before_open", sessions).status, "unavailable", "calendar coverage must include the announcement date or later sessions cannot be established");
 assert.equal(resolveFirstAffectedSession("2026-12-25", "after_close", sessions).status, "unavailable");
 assert.equal(resolveFirstAffectedSession("2026-02-31", "before_open", sessions).status, "unavailable");
 assert.equal(resolveFirstAffectedSession("2026-12-20", "unknown", ["2026-12-21", "2026-12-20"]).status, "unavailable");
