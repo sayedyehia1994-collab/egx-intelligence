@@ -49,6 +49,18 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check market data admission gate
+        run: node --check scripts/market-data-admission-gate.mjs
+      - name: Test market data admission and independent permission integration
+        run: node scripts/test-market-data-admission-gate.mjs
+      - name: Check temporal instrument identity validator
+        run: node --check scripts/validate-temporal-instrument-identity.mjs
+      - name: Test bitemporal instrument identity ledger
+        run: node scripts/test-temporal-instrument-identity.mjs
+      - name: Check retained identity evidence verifier
+        run: node --check scripts/verify-temporal-identity-evidence.mjs
+      - name: Test retained original-byte identity verification
+        run: node scripts/test-temporal-identity-evidence-verifier.mjs
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
