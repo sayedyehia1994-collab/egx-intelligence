@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "manual_research_quarantine_not_official_corporate_action_adjustment",
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-27",
   "events": [
     {
       "id": "SUCE-special-acceptance-regime-2026",
@@ -606,6 +606,18 @@
       "source": "https://beta.egx.com.eg/ar/news/299299",
       "primarySourceVerified": true,
       "reason": "Research-only -20/+20 exchange-session window around the official EGX cash-dividend announcement; the post-event side is truncated at the 2026-12-27 archive cutoff (12 post-event sessions available). The 22 December ex-dividend/price-limit session is separately quarantined until total-return price basis is reconciled; no price adjustment is applied."
+    },
+    {
+      "id": "PACH-reported-final-delisting-2023",
+      "ticker": "PACH",
+      "from": "2023-11-19",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_republication_of_exchange_notice",
+      "reason": "A reproduced EGX Listing Committee notice states final delisting and removal of PACH from the EGX database at the end of the 2023-11-16 session, with subsequent dealing transferred to the OTC ownership-transfer system from 2023-11-19. The supplied chart archive nevertheless contains 236 later bars through 2026-12-27, including a 178.87% close-to-close move on 2025-07-07. These later observations must not be treated as ordinary EGX-listed sessions.",
+      "source": "https://english.mubasher.info/news/eg/now/announcements/1564653/Final-De-Listing-of-Paint-Chemicals-Industries-Pachin-PACH-CA-Main-Market",
+      "primarySourceVerified": false,
+      "note": "Preserve raw OTC observations, but hard-exclude bars from the first OTC/OPR session onward from EGX-listed model universes. Retrieve the original EGX notice and vendor instrument-status history before formal production certification."
     }
   ]
 }
