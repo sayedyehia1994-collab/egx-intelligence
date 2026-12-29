@@ -34,7 +34,7 @@ A ticker mapping is valid only when it applies to the requested market session a
 
 The temporal identity ledger template is intentionally empty. No official effective-dated identity history is fabricated or inferred. The current source permission registry also remains closed; the new tests use synthetic fixtures only. Therefore, no live or historical market batch becomes eligible through this change.
 
-The free DataCedar tier remains bounded internal research only under its reviewed terms and request limits. It is not a full-universe historical archive, a production feed, or permission to redistribute raw prices.
+The DataCedar free tier is a candidate for bounded internal research only after its terms have been reviewed and the exact required permissions are explicitly approved. The current independent permission registry denies collect, store, and process, and prohibits display and redistribution; therefore no DataCedar request or data processing is currently admitted. Its advertised free window is not a full-universe historical archive or a production feed.
 
 ## CI contract
 
