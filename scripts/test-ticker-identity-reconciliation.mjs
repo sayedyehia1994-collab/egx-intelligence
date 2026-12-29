@@ -22,7 +22,7 @@ const captureSha256 = createHash("sha256").update(captureBytes).digest("hex");
 const directory = {
   source_url: "https://beta.egx.com.eg/en/listed/stocks",
   retrieved_at: "2026-12-26T10:00:00+02:00",
-  capture: { sha256: captureSha256, page_count: 1, pages_captured: 1, reported_total: 7 },
+  capture: { sha256: captureSha256, page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
   securities: [
     { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers" },
     { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer" },
@@ -50,6 +50,10 @@ assert.throws(() => reconcileTickerMaster(master, directory), /original capture 
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "a".repeat(64) } }, captureBytes), /does not match retained original capture bytes/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages_captured: 0 } }, captureBytes), /every page/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, reported_total: 8 } }, captureBytes), /reported_total/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [] } }, captureBytes), /per-page evidence/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [{ page_number: 1, row_count: 6 }] } }, captureBytes), /per-page row counts/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [...directory.securities, { isin: "EGS12348C016" }], capture: { ...directory.capture, reported_total: 8, pages: [{ page_number: 1, row_count: 8 }] } }, captureBytes), /Missing Reuters code/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-02-30T10:00:00Z" }, captureBytes), /timezone-aware/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "not-a-hash" } }, captureBytes), /SHA-256/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, source_url: "https://example.com/listed/stocks" }, captureBytes), /official EGX hostname/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-12-26T10:00:00" }, captureBytes), /timezone-aware/);
