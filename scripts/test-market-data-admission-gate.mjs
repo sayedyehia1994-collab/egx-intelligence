@@ -43,6 +43,13 @@ assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
 
+const noCoverage = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK", "COMI"], snapshot: { ...snapshot, coverageCheck: undefined }, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(noCoverage.blockers.some(x => x.gate === "coverage_completeness"));
+
 const production = evaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport,
   requestedTickers: ["ABUK"], snapshot, rightsReview,
