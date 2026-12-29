@@ -23,6 +23,16 @@ assert.match(lines.slice(fundamentalGate, checkout).join("\n"), /id: fundamental
 assert.match(lines.slice(fundamentalGate, checkout).join("\n"), /fundamental-source-rights\.json/);
 
 const fundamentalSynthetic = new Set([
+  "Check financial statement validator",
+  "Check financial metrics engine",
+  "Check audited financial metrics index builder",
+  "Check financial statement normalizer",
+  "Check financial peer comparability audit",
+  "Test EGX sector classification evidence registry",
+  "Check financial reconciliation audit",
+  "Check financial reconciliation dashboard builder",
+  "Check earnings-quality review engine",
+  "Test descriptive earnings-quality observations",
   "Test financial statement admission contract",
   "Test financial metrics comparability and formulas",
   "Test financial statement normalization and unmapped labels",
