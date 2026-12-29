@@ -84,3 +84,15 @@ The preferred architecture is not a brittle single-site scraper. It is:
 - Until rights and coverage are confirmed, the technical engine remains limited to synthetic fixtures or separately approved datasets; CI success does not demonstrate a real historical market-data audit.
 
 This review does not change source-rights flags, ingest data, enable paid services, alter the technical engine, merge any PR, or deploy the site.
+
+
+## Additional candidate review (2026-12-29)
+
+A follow-up review examined EGXAPI, EGXPY/tvDatafeed, Neuro Systems (formerly EGXLytics), and SikaFinance. Full details are recorded in [EGXAPI_EGXPY_EGXLytics_SIKA_SOURCE_REVIEW_2026-12-29.md](./EGXAPI_EGXPY_EGXLytics_SIKA_SOURCE_REVIEW_2026-12-29.md).
+
+- **EGXAPI:** marketing claims free full-history data, but its legal page explicitly labels the Terms of Service a design draft with placeholder body copy. The product also labels itself developer preview and live order routing pilot. No account, key, API call or ingestion is authorized; reject pending verified operator, final legal terms, upstream authority and written data rights.
+- **EGXPY:** the public Python wrapper installs tvDatafeed. MIT licensing of the wrapper does not license TradingView data or establish upstream access, retention or redistribution rights. Experimental code reference only.
+- **Neuro Systems / EGXLytics:** current terms state that data is aggregated from third parties, disclaim completeness/continuity and prohibit automated scraping/systematic extraction and redistribution of platform data. Not a primary data source or collection route.
+- **SikaFinance:** the inspected download page is specifically for the EGX 30 index, describes OHLCV-like CSV fields and limits each download to one month. It does not establish all-stock coverage or automated collection/storage rights. Manual index cross-check only, pending rights clarification.
+
+These findings do not change the decision: no free source is currently approved for continuous full-market OHLCV ingestion. EGID remains the preferred institutional inquiry, not an approved source.
