@@ -34,6 +34,8 @@ node scripts/reconcile-ticker-identities.mjs \
 - `verified_exact_reuters_and_isin`: exact Reuters code plus syntactically valid EGS ISIN in the official capture. This is a candidate identity match, not yet full share-class certification.
 - `exact_code_missing_valid_isin`: exact code exists but ISIN is absent or malformed; blocked.
 - `ambiguous_duplicate_official_code`: official capture repeats a Reuters code; blocked.
+- `ambiguous_duplicate_isin`: one ISIN is assigned to multiple official Reuters codes; blocked to prevent share-class collisions.
+- `exact_code_missing_valid_isin`: also covers malformed or ISO 6166 checksum-invalid Egyptian ISINs.
 - `not_in_current_official_directory`: no exact code match; could be delisted, stale, alternate security class or a source alias. Never infer from company name.
 
 Official securities not represented in the imported source master are listed separately in `unlinked_official_reuters_codes`.
