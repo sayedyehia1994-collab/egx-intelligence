@@ -23,3 +23,6 @@ Two latest same-kind pivots within configurable percentage tolerance are reporte
 - No BUY/SELL, short-selling, leverage, stops, targets, sizing or execution.
 - No EGX calibration or validation against out-of-sample returns. Upstream source rights, identity, calendar and corporate-action-adjusted price basis remain unresolved admission gates.
 - Not connected to application or decision engine.
+
+
+Validation follow-up: pivot separation is configured through `minPivotSeparation`; test fixtures exercise both bullish and bearish divergence and preserve confirmed-pivot timing.
