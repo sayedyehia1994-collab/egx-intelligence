@@ -19,7 +19,8 @@
     if(!(thresholds.adxStrong>thresholds.adxWeak)||!(thresholds.rsiPositive>thresholds.rsiNegative)||!(thresholds.rsiOverbought>thresholds.rsiPositive)||!(thresholds.rsiOversold<thresholds.rsiNegative)||!(thresholds.relativeVolumeElevated>thresholds.relativeVolumeSubdued))throw new TypeError("context thresholds are inconsistent");
     const trendReady=[close,sma20,sma50,sma200].every(v=>v!==null);
     let trendAlignment="insufficient_history",priceVsSma50="unavailable";
-    if(close!==null&&sma50!==null)priceVsSma50=close>sma50?"above":close<sma50?"below":"at";\n    if(trendReady){if(close>sma20&&sma20>sma50&&sma50>sma200)trendAlignment="bullish_stack";else if(close<sma20&&sma20<sma50&&sma50<sma200)trendAlignment="bearish_stack";else trendAlignment="mixed";}
+    if(close!==null&&sma50!==null)priceVsSma50=close>sma50?"above":close<sma50?"below":"at";
+    if(trendReady){if(close>sma20&&sma20>sma50&&sma50>sma200)trendAlignment="bullish_stack";else if(close<sma20&&sma20<sma50&&sma50<sma200)trendAlignment="bearish_stack";else trendAlignment="mixed";}
     const trendStrength=adx===null?"unavailable":adx>=thresholds.adxStrong?"strong":adx<thresholds.adxWeak?"weak":"developing";
     const directionalPressure=plusDI===null||minusDI===null?"unavailable":plusDI>minusDI?"positive":minusDI>plusDI?"negative":"balanced";
     const momentum=rsi===null?"unavailable":rsi>=thresholds.rsiPositive?"positive":rsi<=thresholds.rsiNegative?"negative":"neutral";
