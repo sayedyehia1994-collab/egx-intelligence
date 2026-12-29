@@ -344,3 +344,8 @@ A supervisory layer across the whole platform, not another independent signal ge
 10. Opportunity radar, personal research workspace and explainable alerts.
 11. EGX Intelligence Control Center, reliability, backups and reporting.
 12. UI integration only after contracts, quality gates and evidence are stable.
+
+
+## Initial Control Center implementation boundary
+
+The first implementation is a deterministic, read-only CI artifact built by `scripts/build-control-center.mjs`. It aggregates existing evidence rather than duplicating research engines. Missing inputs remain unknown; unresolved corporate actions and price discontinuities block dependent use; an empty unconnected news feed is explicitly unavailable; and forecasts/portfolio execution remain non-production. A CI run timestamp is operational metadata only and must never be substituted for source or market-session freshness. This initial slice does not yet provide a live dashboard, alert delivery, full per-security dependency propagation, model drift monitoring, or override workflows.
