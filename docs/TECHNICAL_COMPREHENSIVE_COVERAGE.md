@@ -108,13 +108,4 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - The detector uses only confirmed pivots, configurable level tolerance/depth/shoulder geometry and an age limit. No subjective Elliott/Wyckoff/harmonic interpretation is silently mixed into these classical patterns.
 - Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.
 
-
-## Classical chart-pattern geometry increment
-- Added objective pivot-based candidates for double/triple tops and bottoms, head-and-shoulders and inverse head-and-shoulders, plus ascending, descending and symmetrical triangles.
-- Tops/bottoms and head-and-shoulders are only marked confirmed after a close beyond the measured neckline; triangles remain developing geometry candidates in this increment.
-- The detector uses only confirmed pivots, configurable level tolerance/depth/shoulder geometry and an age limit. No subjective Elliott/Wyckoff/harmonic interpretation is silently mixed into these classical patterns.
-- Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.
-
-- Confirmed neckline event dates are the first eligible close after the final pivot becomes confirmed; later bars do not rewrite the original event timestamp.
-
-- Chart-pattern event timestamps are derived from the first close beyond the neckline after the final pivot's right-side confirmation window.
+- Confirmed neckline event dates are the first eligible close beyond the neckline after the final pivot's right-side confirmation window; later bars do not rewrite the original event timestamp.
