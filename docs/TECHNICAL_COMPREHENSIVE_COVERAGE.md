@@ -81,3 +81,10 @@ ATR/range context, MAE/MFE, drawdown, gap risk, liquidity/turnover, spread and i
 ## Not implemented in this increment
 The catalogue above is a completeness target, not a claim that every named school is coded. Next implementation increments should prioritize ATR-based Supertrend/Chandelier/PSAR; Keltner and volatility estimators; volume profile/anchored VWAP only when suitable intraday data is licensed; formal candlestick and chart-pattern detectors; Wyckoff and Elliott as evidence-labelled observational engines; breadth/relative strength once point-in-time sector/universe data exists; then cycles and ML with strict nested validation.
 \n\n## Causal breakout and retest observations\n- `assets/technical-breakouts.js` derives resistance/support clusters only from bars preceding each tested session, then records upside/downside boundary crossings, retest holds/rejections, failed breaks and expired observation windows. It emits descriptive event candidates only; it does not create trading instructions.\n- Validation includes chronological OHLCV checks, already-confirmed swing pivots, configurable zone/tolerance parameters, and prefix invariance. Daily OHLC remains insufficient for intraday execution claims.\n
+
+## Unified technical research snapshot
+
+- `assets/technical-analysis.js` orchestrates base and advanced indicators, descriptive trend context, confirmed swing zones, price structure/RSI divergence, causal breakout/retest observations, latest candlestick descriptions and retrospective event studies.
+- Breakout events are passed into the event-study module with their source preserved; outcomes start at the confirmation close and remain retrospective.
+- The orchestrator reports evidence groups and explicit cross-component alignment/conflict observations only. It deliberately produces no composite score, probability, BUY/SELL, short-selling, leverage, sizing or execution instruction.
+- Integration tests cover module wiring, latest-row alignment, breakout-to-event-study linkage, invalid-bar blocking and prefix invariance for causal swing/breakout observations.
