@@ -15,6 +15,7 @@ const report = buildControlCenter({
   marketDataQuality: { status: "exploratory", asOf: "2026-12-27", totals: { pass: 96, review: 145, blocked: 23 } },
   priceDiscontinuity: { status: "research_only", asOf: "2026-12-27", totals: { flaggedTransitions: 2584 } },
   financialMetrics: { status: "available", coverage: { issuers: 4 } },
+  earningsQualityReview: { status: "research_only", issuerCount: 4, asOf: "2025-12-31", scoring: false, ranking: false, issuers: [] },
   newsFeed: { schema_version: 1, status: "empty_unconnected", updated_at: null, items: [] },
   run: { id: "123", attempt: "2", commit: "abc123", ref: "refs/pull/118/merge" },
   generatedAt: "2026-12-29T12:00:00.000Z"
@@ -52,6 +53,8 @@ assert.ok(report.blockers.some(x => x.id === "news_ingestion"));
 const missing = buildControlCenter({ bundle: null, generatedAt: "2026-12-29T12:00:00.000Z" });
 assert.equal(missing.gates.find(x => x.id === "research_bundle").status, "unknown");
 assert.equal(missing.gates.find(x => x.id === "market_data_quality").status, "unknown");
+assert.equal(missing.gates.find(x => x.id === "earnings_quality_review").status, "unknown");
+assert.equal(missing.capabilities.find(x => x.id === "earnings_quality").status, "unknown");
 assert.equal(missing.gates.find(x => x.id === "news_ingestion").status, "unknown");
 assert.equal(missing.capabilities.find(x => x.id === "personal_research_workspace").status, "not_started");
 assert.equal(missing.sourceFreshness.status, "unknown");
