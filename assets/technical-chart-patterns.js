@@ -85,10 +85,10 @@
    const initialWidth=highs[0].price-lows[0].price,finalWidth=highs[1].price-lows[1].price;
    const convergencePct=initialWidth>0?(initialWidth-finalWidth)/initialWidth*100:null;
    const midline=(highs[1].price+lows[1].price)/2;
+   if(initialWidth>0&&finalWidth>0&&Math.abs(highChange)<=tolerance&&Math.abs(lowChange)<=tolerance&&finalWidth/initialWidth>=0.5)add("rectangle_range",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),rangeHeightPct:Number((initialWidth/((highs[0].price+lows[0].price)/2)*100).toFixed(4))});
    if(initialWidth>0&&finalWidth>0&&convergencePct>=(options.minimumConvergencePct??10)){
     if(highChange<=-minDepth&&lowChange<=-minDepth)add("falling_wedge",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),convergencePct:Number(convergencePct.toFixed(4)),geometry:"both_boundaries_descending_and_converging"});
     if(highChange>=minDepth&&lowChange>=minDepth)add("rising_wedge",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),convergencePct:Number(convergencePct.toFixed(4)),geometry:"both_boundaries_ascending_and_converging"});
-    if(Math.abs(highChange)<=tolerance&&Math.abs(lowChange)<=tolerance&&finalWidth/initialWidth>=0.5)add("rectangle_range",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),rangeHeightPct:Number((initialWidth/((highs[0].price+lows[0].price)/2)*100).toFixed(4))});
    }
   }
   if(recent.length===4&&recent.map(p=>p.kind).join("")==="highlowhighlow"){
