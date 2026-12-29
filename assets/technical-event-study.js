@@ -13,10 +13,17 @@
   if(!Array.isArray(horizons)||!horizons.length||horizons.some(h=>!Number.isInteger(h)||h<1)||new Set(horizons).size!==horizons.length)throw new TypeError("horizons must be unique positive integers");
   const detected=patternsEngine.analyze(bars,calculation,options.patternOptions??{});
   if(detected.status!=="descriptive_pattern_observations_only")return {status:"blocked",reason:"pattern_analysis_blocked",validation,events:[],summary:[]};
-  const dateToIndex=new Map(bars.map((bar,i)=>[bar.date,i])),raw=[...detected.divergences,...detected.patterns];
+  const dateToIndex=new Map(bars.map((bar,i)=>[bar.date,i]));
+  const additionalEvents=options.additionalEvents??[];
+  if(!Array.isArray(additionalEvents))throw new TypeError("additionalEvents must be an array");
+  for(const event of additionalEvents){
+   if(!event||typeof event.type!=="string"||!event.type.trim()||typeof event.eventDate!=="string"||typeof event.confirmedDate!=="string"||event.eventDate>event.confirmedDate||!dateToIndex.has(event.eventDate)||!dateToIndex.has(event.confirmedDate))throw new TypeError("additional events require eventDate and confirmedDate within the supplied bars, with eventDate no later than confirmation");
+  }
+  const raw=[...detected.divergences,...detected.patterns].map(event=>({event,source:"technical_pattern"})).concat(additionalEvents.map(event=>({event,source:typeof event.source==="string"&&event.source.trim()?event.source:"external_event"})));
   const seen=new Set(),events=[];
-  for(const event of raw){
-   const key=event.type+"|"+event.confirmedDate;
+  for(const item of raw){
+   const event=item.event;
+   const key=item.source+"|"+event.type+"|"+event.confirmedDate;
    if(seen.has(key))continue;seen.add(key);
    const eventIndex=dateToIndex.get(event.confirmedDate);
    if(eventIndex===undefined)continue;
@@ -29,13 +36,15 @@
     if(baseClose===null||baseClose<=0||targetClose===null){outcomes.push({horizon,status:"invalid_price",forwardReturnPct:null,targetDate:bars[targetIndex].date});continue;}
     outcomes.push({horizon,status:"measured",forwardReturnPct:Number(((targetClose/baseClose-1)*100).toFixed(6)),targetDate:bars[targetIndex].date});
    }
-   events.push({eventType:event.type,confirmedDate:event.confirmedDate,confirmationClose:baseClose,outcomes});
+   events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,zoneTouches:event.zoneTouches??null},outcomes});
   }
   const summary=[];
-  for(const eventType of [...new Set(events.map(e=>e.eventType))].sort()){
+  const groups=[...new Set(events.map(e=>e.eventSource+"|"+e.eventType))].sort();
+  for(const group of groups){
+   const [eventSource,eventType]=group.split("|");
    for(const horizon of horizons){
-    const sample=events.filter(e=>e.eventType===eventType).map(e=>e.outcomes.find(o=>o.horizon===horizon)).filter(o=>o?.status==="measured").map(o=>o.forwardReturnPct);
-    summary.push({eventType,horizon,sampleSize:sample.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null});
+    const sample=events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType).map(e=>e.outcomes.find(o=>o.horizon===horizon)).filter(o=>o?.status==="measured").map(o=>o.forwardReturnPct);
+    summary.push({eventSource,eventType,horizon,sampleSize:sample.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null});
    }
   }
   return {schemaVersion:1,status:"retrospective_event_study_only",asOf:bars.at(-1).date,barCount:bars.length,horizons,events,summary,methodology:{returnBasis:"close-to-close from confirmation bar to N subsequent supplied bars",overlappingEvents:"retained; observations are not independent",feesAndSlippage:"not modeled",benchmark:"not modeled",corporateActions:"not adjusted by this module"},limitations:["Forward returns are retrospective outcomes, never available at event time.","This is not a backtest of executable entries; fees, slippage, liquidity, halts and benchmark effects are not modeled.","Overlapping events and repeated observations can inflate apparent sample size.","No significance testing, parameter selection correction or out-of-sample claim is made.","Unadjusted or unverified source prices can invalidate return calculations.","No BUY, SELL, short-selling, leverage, position sizing or execution instruction is produced."]};
