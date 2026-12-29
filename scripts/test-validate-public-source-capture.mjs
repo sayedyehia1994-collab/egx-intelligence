@@ -3,7 +3,7 @@ import {mkdtemp, mkdir, writeFile, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {createHash} from "node:crypto";
-import {validateCaptureManifest, verifyCaptureHash} from "./validate-public-source-capture.mjs";
+import {validateCaptureManifest, verifyCaptureHash, resolveSafeEvidencePath} from "./validate-public-source-capture.mjs";
 
 const root=await mkdtemp(path.join(tmpdir(),"egx-source-capture-"));
 try {
@@ -27,7 +27,7 @@ try {
   assert.ok(validateCaptureManifest(traversal,registry,root).errors.includes("captures[0]:path_traversal"));
   const automation=structuredClone(base); automation.captures[0].rights.automatedCollectionAuthorized=true;
   assert.ok(validateCaptureManifest(automation,registry,root).errors.includes("captures[0]:automation_must_remain_disabled"));
-  const badHash=structuredClone(base); badHash.captures[0].sha256="0".repeat(64);
+  assert.equal(await resolveSafeEvidencePath(root,"raw/fixture.txt"),path.join(root,"raw","fixture.txt"));\n  await writeFile(path.join(root,"outside.txt"),"outside");\n  await (await import("node:fs/promises")).symlink(path.join(root,"outside.txt"),path.join(root,"raw","escape.txt"));\n  await assert.rejects(resolveSafeEvidencePath(root,"raw/escape.txt"),/path_traversal/);\n  const badHash=structuredClone(base); badHash.captures[0].sha256="0".repeat(64);
   assert.equal(verifyCaptureHash(badHash.captures[0].sha256,bytes),false);
   assert.equal(verifyCaptureHash(sha256,bytes),true);
   console.log("Public source capture gate PASS: primary-source allowlist, manual-only access, explicit rights, safe paths and synthetic fixtures.");
