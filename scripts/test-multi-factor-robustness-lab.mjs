@@ -10,6 +10,10 @@ for(let i=0;i<2600;i++){
 const dates=bars.map(x=>x.date),index={dates,asof:dates.at(-1),tickers:["T"]};
 const doc={i:bars.map((_,i)=>i),o:bars.map(x=>x.open),h:bars.map(x=>x.high),l:bars.map(x=>x.low),c:bars.map(x=>x.close),v:bars.map(x=>x.volume)};
 const report=runMultiFactorRobustness(index,{T:doc},{minValidationN:1});
+const delisting={events:[{id:"T-final-delisting",ticker:"T",from:bars[2300].date,to:bars.at(-1).date,classification:"reported_final_delisting"}]};
+const quarantined=runMultiFactorRobustness(index,{T:doc},{minValidationN:1,exclusions:delisting});
+assert.ok(quarantined.dataset.audit.hardListingStatusExcludedObservations>0);
+assert.ok(quarantined.dataset.audit.observations<report.dataset.audit.observations);
 assert.equal(report.status,"exploratory_multi_factor_robustness_not_validated");
 assert.equal(report.candidates.length,5);
 assert.equal(report.protocol.developmentYears,"2019-2022");
