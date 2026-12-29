@@ -755,6 +755,16 @@ jobs:
           path: /tmp/egx-control-center.json
           if-no-files-found: error
 
+
+      - name: Report historical research withheld in main validation job
+        if: steps.source_rights.outputs.approved != 'true'
+        run: |
+          {
+            echo "## Historical research status: WITHHELD"
+            echo "Source-rights evidence is pending or could not be verified. The main validation job did not check out or process the legacy market dataset."
+            echo "A successful workflow result in this state validates code, synthetic fixtures and prospective governance only; it does not represent a fresh full-universe or same-session technical audit."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   safety_controls:
     name: Independent data and decision safety gates
     runs-on: ubuntu-latest
