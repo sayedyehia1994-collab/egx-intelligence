@@ -115,3 +115,10 @@ Contact page: https://egidegypt.com/contact-us.html
 - Are delisted securities and historical instrument identity changes covered?
 
 No inquiry has been sent and no credentials have been requested or supplied. EGID paid products remain excluded from the free-first implementation unless a separately approved commercial decision changes that scope. The registry records EGID as a rights-gated official distribution route, not an approved ingestion source.
+
+
+### EGID public API documentation discovery — 2026-12-29
+
+A public, indexed Swagger UI is discoverable at https://indx.egidegypt.com/index.html. Its indexed OAS3 surface lists `GET /api/Feed/GetEGXINDICESDETAILS` and `POST /api/Settings/GetToken`, with the OpenAPI document path `/swagger/v1/swagger.json`. The Swagger JSON and full endpoint schemas were not retrievable during this review, so request/response fields, authentication parameters, token lifetime, rate limits and actual data coverage remain unverified. The indices-details route must not be generalized into a full equity/security-master or OHLCV feed.
+
+This is documentation discovery only. No token was requested, no endpoint was called, no project credentials exist, and no integration or data ingestion is authorized by this observation. Before any connection, obtain EGID-issued credentials and written confirmation of API access, display/non-display usage, storage/retention, derived analytics, user limits and historical coverage.
