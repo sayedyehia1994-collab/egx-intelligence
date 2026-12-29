@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { verifyTemporalIdentityEvidence } from "./verify-temporal-identity-evidence.mjs";
+
+const dir = await mkdtemp(join(tmpdir(), "egx-identity-bytes-"));
+try {
+  const bytes = Buffer.from("retained official EGX directory fixture");
+  const path = join(dir, "egx-directory.bin");
+  await writeFile(path, bytes);
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  const sourceUrl = "https://beta.egx.com.eg/en/listed/stocks";
+  const record = {
+    record_id: "ABUK-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010",
+    valid_from: "2000-01-01", valid_to_exclusive: null,
+    known_from: "2026-12-28T09:00:00+02:00", known_to_exclusive: null,
+    evidence: { source_url: sourceUrl, captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha }
+  };
+  const ledger = { schema_version: "1.0.0", records: [record] };
+  const captures = { "ABUK-v1": { path, source_url: sourceUrl } };
+  const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  assert.equal(good.verified, true);
+  assert.equal(good.verified_count, 1);
+  const wrongHashLedger = { ...ledger, records: [{ ...record, evidence: { ...record.evidence, capture_sha256: "f".repeat(64) } }] };
+  const bad = await verifyTemporalIdentityEvidence({ ledger: wrongHashLedger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  assert.equal(bad.verified, false);
+  assert.ok(bad.records[0].errors.includes("retained_original_bytes_sha256_mismatch"));
+  const wrongUrl = await verifyTemporalIdentityEvidence({ ledger, captures: { "ABUK-v1": { path, source_url: "https://example.com/file" } }, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  assert.equal(wrongUrl.verified, false);
+  assert.ok(wrongUrl.records[0].errors.includes("capture_source_url_does_not_match_ledger"));
+  const missing = await verifyTemporalIdentityEvidence({ ledger, captures: {}, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  assert.equal(missing.verified, false);
+  assert.ok(missing.records[0].errors.includes("retained_original_bytes_path_missing"));
+} finally {
+  await rm(dir, { recursive: true, force: true });
+}
+console.log("Temporal identity retained-byte verifier tests passed: actual bytes, SHA-256, source URL and missing-capture fail-closed behavior.");
