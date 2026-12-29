@@ -148,3 +148,8 @@ The unified descriptive context also exposes EMA 20/50/200 alignment and MACD ze
 ## Implementation checkpoint — CMF, MFI and OBV participation measures (2026-12-30)
 
 The technical engine now includes deterministic Chaikin Money Flow (CMF), Money Flow Index (MFI), On-Balance Volume (OBV), and an OBV change over a configurable prior-bar interval. CMF uses the close-location multiplier and rolling money-flow volume divided by rolling volume; zero-range bars contribute zero, and zero total volume yields null. MFI uses typical-price volume flows over price changes; equal typical prices contribute neither positive nor negative flow, and a fully flat flow window is 50. OBV starts at zero, adds/subtracts current-bar volume according to close direction, and remains null from the first missing-volume observation onward rather than silently resuming a broken cumulative series. Rolling measures return null when required inputs are unavailable. These are descriptive research features only; they do not identify institutional activity or establish an EGX predictive edge.
+
+
+## Implementation checkpoint — confirmed swing structure (2026-12-30)
+
+The engine now identifies unique local high/low pivots using configurable left/right bar windows. A pivot is emitted only on the bar that completes its right-side confirmation window. Each event retains both pivotDate (the historical extreme) and confirmationDate (the earliest time it is knowable); downstream consumers must use confirmationDate for event timing. Equal adjacent extremes are not promoted to unique pivots. The latest two confirmed highs and lows support descriptive HH/HL, LH/LL and mixed structure labels. These labels are not backdated signals and do not imply predictive value.
