@@ -15,6 +15,10 @@
      !Number.isFinite(breakoutBufferPct)||breakoutBufferPct<0||!Number.isFinite(retestTolerancePct)||retestTolerancePct<0||
      !Number.isInteger(maxRetestBars)||maxRetestBars<1||!Number.isFinite(failureTolerancePct)||failureTolerancePct<0)
     throw new TypeError("invalid breakout/retest options");
+  const fullSwing=zonesEngine.analyze(bars,{leftBars,rightBars,tolerancePct:zoneTolerancePct,maxZones:100000});
+  if(fullSwing.status!=="descriptive_zones_only")return {status:"blocked",reason:"swing_analysis_blocked",validation,events:[]};
+  const allPivots=[...fullSwing.pivots].sort((a,b)=>a.confirmedDate.localeCompare(b.confirmedDate)||a.index-b.index),confirmedPivots=[];
+  let pivotCursor=0,clusteredZones=[];
   const events=[],active=[];
   for(let i=1;i<bars.length;i++){
    const bar=bars[i],close=num(bar.close),high=num(bar.high),low=num(bar.low);
