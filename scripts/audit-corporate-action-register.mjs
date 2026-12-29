@@ -5,6 +5,43 @@ const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","st
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISIN_RE = /^EGS[A-Z0-9]{9}$/;
 
+function httpsUrl(value) {
+  try { const url = new URL(value); return url.protocol === "https:" ? url : null; }
+  catch { return null; }
+}
+function isOfficialEgxUrl(value) {
+  const url = httpsUrl(value);
+  return !!url && (url.hostname === "egx.com.eg" || url.hostname.endsWith(".egx.com.eg"));
+}
+function periodContainsDate(period, date) {
+  const [start, end] = String(period || "").split("/");
+  return DATE_RE.test(start || "") && DATE_RE.test(end || "") &&
+    DATE_RE.test(date || "") && date >= start && date <= end;
+}
+function auditEventPrimaryEvidence(event, register) {
+  const officialPage = isOfficialEgxUrl(event.primaryEvidenceUrl);
+  const officialAttachment = isOfficialEgxUrl(event.primaryAttachmentUrl);
+  const officialPrimary = officialPage || officialAttachment;
+  const periodicalOnly = !officialPrimary && isOfficialEgxUrl(event.sourceUrl) &&
+    periodContainsDate(register.source?.period, event.reportedDate);
+  const secondaryEventEvidence = !!httpsUrl(event.eventEvidenceUrl) && !isOfficialEgxUrl(event.eventEvidenceUrl);
+  let status;
+  if (officialPage) status = "official_primary_event_page_reference_present";
+  else if (officialAttachment) status = "official_primary_attachment_reference_present";
+  else if (periodicalOnly) status = "official_periodical_reference_only";
+  else if (secondaryEventEvidence) status = "secondary_event_evidence_only";
+  else status = "missing_event_specific_evidence";
+  return {
+    status,
+    officialPrimaryReferencePresent: officialPrimary,
+    officialPrimaryPagePresent: officialPage,
+    officialPrimaryAttachmentPresent: officialAttachment,
+    officialPeriodicalContextOnly: periodicalOnly,
+    secondaryEventEvidencePresent: secondaryEventEvidence,
+    contentVerifiedByAudit: false
+  };
+}
+
 export function auditCorporateActions(register) {
   const errors = [];
   if (!register || register.schemaVersion !== 1 || !Array.isArray(register.events)) {
@@ -33,10 +70,33 @@ export function auditCorporateActions(register) {
       reportedDate: event.reportedDate || null,
       type: event.type || null,
       adjustmentStatus: event.adjustmentStatus || null,
-      mappingStatus: event.instrument?.mappingStatus || "missing"
+      mappingStatus: event.instrument?.mappingStatus || "missing",
+      primaryEvidence: auditEventPrimaryEvidence(event, register)
     };
   });
   const unmappedEvents = events.filter(e => !e.ticker || e.mappingStatus !== "verified").length;
+  const primaryEvidenceCounts = {
+    officialPrimaryEventReferences: events.filter(e => e.primaryEvidence.officialPrimaryReferencePresent).length,
+    officialPrimaryPageReferences: events.filter(e => e.primaryEvidence.officialPrimaryPagePresent).length,
+    officialPrimaryAttachmentReferences: events.filter(e => e.primaryEvidence.officialPrimaryAttachmentPresent).length,
+    officialPeriodicalOnly: events.filter(e => e.primaryEvidence.officialPeriodicalContextOnly).length,
+    secondaryEventEvidenceOnly: events.filter(e => e.primaryEvidence.status === "secondary_event_evidence_only").length,
+    missingEventSpecificEvidence: events.filter(e => e.primaryEvidence.status === "missing_event_specific_evidence").length
+  };
+  const primaryEvidenceAudit = {
+    status: primaryEvidenceCounts.officialPrimaryEventReferences === events.length
+      ? "official_primary_reference_present_for_all_events"
+      : "official_primary_reference_coverage_incomplete",
+    eventCount: events.length,
+    ...primaryEvidenceCounts,
+    officialPrimaryCoveragePct: events.length
+      ? Number((100 * primaryEvidenceCounts.officialPrimaryEventReferences / events.length).toFixed(2))
+      : null,
+    allEventContentIndependentlyVerified: false,
+    warnings: primaryEvidenceCounts.officialPrimaryEventReferences < events.length
+      ? ["One or more events lack an event-specific official EGX page or attachment reference; secondary and periodical sources are not equivalent to the original event circular."]
+      : ["Official URL references are present for all events, but the audit does not fetch or independently verify their contents."]
+  };
   return {
     status: errors.length ? "invalid_register" : "valid_research_register_adjustment_blocked",
     asOf: register.asOf || null,
@@ -44,6 +104,7 @@ export function auditCorporateActions(register) {
     unmappedEvents,
     adjustmentReadyEvents: 0,
     automaticAdjustmentEnabled: false,
+    primaryEvidenceAudit,
     eventsByType: Object.fromEntries([...new Set(events.map(e => e.type))].map(type => [type, events.filter(e => e.type === type).length])),
     errors,
     events
