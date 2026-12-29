@@ -57,8 +57,9 @@ export function validateTemporalIdentityLedger(ledger) {
       const effectiveOverlap = dayOverlaps(a.valid_from, a.valid_to_exclusive, b.valid_from, b.valid_to_exclusive);
       const knowledgeOverlap = overlaps(a.known_from, a.known_to_exclusive, b.known_from, b.known_to_exclusive);
       if (!effectiveOverlap || !knowledgeOverlap) continue;
-      if (a.reuters_code === b.reuters_code && a.canonical_instrument_id !== b.canonical_instrument_id) {
-        throw new Error(`Conflicting bitemporal identity for Reuters code ${a.reuters_code}: ${a.record_id} / ${b.record_id}`);
+      if (a.reuters_code === b.reuters_code) {
+        if (a.canonical_instrument_id !== b.canonical_instrument_id) throw new Error(`Conflicting bitemporal identity for Reuters code ${a.reuters_code}: ${a.record_id} / ${b.record_id}`);
+        throw new Error(`Duplicate overlapping bitemporal identity records for Reuters code ${a.reuters_code}: ${a.record_id} / ${b.record_id}`);
       }
       if (a.isin === b.isin && a.reuters_code !== b.reuters_code) {
         throw new Error(`ISIN ${a.isin} maps to multiple Reuters codes in overlapping bitemporal intervals`);
