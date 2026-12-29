@@ -57,7 +57,9 @@ jobs:
           node --check scripts/datacedar-client.mjs
           node --check scripts/validate-corporate-event.mjs
           node --check scripts/compare-market-source-snapshots.mjs
-          node --check scripts/reconcile-ticker-identities.mjs\n          node --check scripts/market-data-admission-gate.mjs\n          node --check scripts/test-market-data-admission-gate.mjs
+          node --check scripts/reconcile-ticker-identities.mjs
+          node --check scripts/market-data-admission-gate.mjs
+          node --check scripts/test-market-data-admission-gate.mjs
           node --check scripts/test-ticker-identity-reconciliation.mjs
           node --check scripts/verify-source-document.mjs
           node --check scripts/resolve-first-affected-session.mjs
