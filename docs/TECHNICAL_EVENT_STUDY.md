@@ -20,3 +20,8 @@ Measure retrospective close-to-close outcomes after confirmed technical observat
 - Retrospective outcomes are not known at event time and must never be presented as live signals.
 - No BUY/SELL, short selling, leverage, sizing, orders or execution.
 - Not connected to production decisioning or the app.
+
+
+## External causal event integration
+
+The event-study API accepts optional `additionalEvents` for separately validated, timestamped observations such as breakout/retest events. Every event must include a type, eventDate and confirmedDate present in the supplied bar series, with eventDate no later than confirmation. Forward outcomes begin at the confirmation close and use only subsequent supplied bars. Results retain event source/type, direction, level and touch count where supplied. Summaries are grouped by event source and type. This is retrospective measurement only; it does not turn events into signals or an executable backtest.
