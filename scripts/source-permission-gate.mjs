@@ -11,12 +11,33 @@
  * anything, and it never turns a public page into a right to reuse it.
  */
 import { readFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export const USES = ["collect", "store", "process", "display", "redistribute"];
 export const DECISIONS = ["approved", "denied", "prohibited"];
 const DEFAULT_REGISTRY = new URL("../data/reference/source-permissions.json", import.meta.url);
 const HTTPS = /^https:\/\/[^\s]+$/;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|([+-])(\d{2}):(\d{2}))?)?$/;
+
+function isValidIsoDate(value) {
+  const match = ISO_DATE.exec(value);
+  if (!match) return false;
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, zone, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) return false;
+  if (hourText !== undefined) {
+    const hour = Number(hourText), minute = Number(minuteText), second = secondText === undefined ? 0 : Number(secondText);
+    if (hour > 23 || minute > 59 || second > 59) return false;
+  }
+  if (zone && zone !== "Z") {
+    const offsetHour = Number(offsetHourText), offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) return false;
+  }
+  return true;
+}
 
 export class PermissionError extends Error {
   constructor(code, message, detail = {}) {
@@ -58,7 +79,7 @@ function validateApproval(source) {
   requireEvidence(approval.reviewer, "approval.reviewer for " + source.id);
   requireEvidence(approval.scope, "approval.scope for " + source.id);
   requireEvidence(approval.reviewedAt, "approval.reviewedAt for " + source.id);
-  if (!ISO_DATE.test(approval.reviewedAt)) {
+  if (!isValidIsoDate(approval.reviewedAt)) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.reviewedAt for " + source.id + " is not an ISO-8601 date");
   }
   requireEvidence(approval.evidenceUrl, "approval.evidenceUrl for " + source.id);
@@ -245,7 +266,16 @@ async function main(argv) {
   return result.allowed ? 0 : 3;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main(process.argv.slice(2)).then(code => {
     process.exitCode = code;
   }).catch(error => {
