@@ -100,4 +100,17 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - All indicators are emitted as descriptive measurements with explicit warm-up nulls and configurable periods. Supertrend/PSAR direction is not a BUY/SELL signal; Chandelier values are not user stops or targets.
 - Dedicated tests cover output shape, warm-up, parameter validation, invalid OHLCV blocking and prefix invariance. The unified snapshot includes the trend/volatility component without computing a composite score or probability.
 - Parkinson volatility is high-low based and omits overnight gaps; it must not be treated as a complete realized-volatility estimator.
-\n\n## Classical chart-pattern geometry increment\n- Added objective pivot-based candidates for double/triple tops and bottoms, head-and-shoulders and inverse head-and-shoulders, plus ascending, descending and symmetrical triangles.\n- Tops/bottoms and head-and-shoulders are only marked confirmed after a close beyond the measured neckline; triangles remain developing geometry candidates in this increment.\n- The detector uses only confirmed pivots, configurable level tolerance/depth/shoulder geometry and an age limit. No subjective Elliott/Wyckoff/harmonic interpretation is silently mixed into these classical patterns.\n- Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.\n
+
+
+## Classical chart-pattern geometry increment
+- Added objective pivot-based candidates for double/triple tops and bottoms, head-and-shoulders and inverse head-and-shoulders, plus ascending, descending and symmetrical triangles.
+- Tops/bottoms and head-and-shoulders are only marked confirmed after a close beyond the measured neckline; triangles remain developing geometry candidates in this increment.
+- The detector uses only confirmed pivots, configurable level tolerance/depth/shoulder geometry and an age limit. No subjective Elliott/Wyckoff/harmonic interpretation is silently mixed into these classical patterns.
+- Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.
+
+
+## Classical chart-pattern geometry increment
+- Added objective pivot-based candidates for double/triple tops and bottoms, head-and-shoulders and inverse head-and-shoulders, plus ascending, descending and symmetrical triangles.
+- Tops/bottoms and head-and-shoulders are only marked confirmed after a close beyond the measured neckline; triangles remain developing geometry candidates in this increment.
+- The detector uses only confirmed pivots, configurable level tolerance/depth/shoulder geometry and an age limit. No subjective Elliott/Wyckoff/harmonic interpretation is silently mixed into these classical patterns.
+- Tests cover neckline confirmation, inverse formations, triangle geometry, invalid input and confirmation-date stability.
