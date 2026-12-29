@@ -156,7 +156,7 @@
         "nonDisplayProcessing": false,
         "derivedMetricsDisplay": false,
         "publicRedistribution": false,
-        "manifest": "../egx-screener-site/docs/data-source-rights/mubasher.json"
+        "manifest": "https://github.com/sayedyehia1994-collab/egx-screener-site/blob/main/docs/data-source-rights/mubasher.json"
       },
       "tradingview": {
         "status": "pending",
@@ -165,7 +165,7 @@
         "nonDisplayProcessing": false,
         "derivedMetricsDisplay": false,
         "publicRedistribution": false,
-        "manifest": "../egx-screener-site/docs/data-source-rights/tradingview.json"
+        "manifest": "https://github.com/sayedyehia1994-collab/egx-screener-site/blob/main/docs/data-source-rights/tradingview.json"
       }
     },
     "automatedCollectionEnabled": false,
