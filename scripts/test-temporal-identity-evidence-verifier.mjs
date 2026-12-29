@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, symlink } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verifyTemporalIdentityEvidence } from "./verify-temporal-identity-evidence.mjs";
@@ -41,4 +43,14 @@ try {
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
+const verifierPath = fileURLToPath(new URL("./verify-temporal-identity-evidence.mjs", import.meta.url));
+const cliDir = await mkdtemp(join(tmpdir(), "identity verifier cli "));
+const cliAlias = join(cliDir, "verifier alias.mjs");
+await symlink(verifierPath, cliAlias);
+let cliExit = 0;
+try { execFileSync(process.execPath, [cliAlias], { stdio: "pipe" }); }
+catch (error) { cliExit = error.status; }
+assert.equal(cliExit, 1, "missing verifier arguments must fail rather than silently succeeding through a symlink alias");
+await rm(cliDir, { recursive: true, force: true });
+
 console.log("Temporal identity retained-byte verifier tests passed: actual bytes, SHA-256, source URL and missing-capture fail-closed behavior.");
