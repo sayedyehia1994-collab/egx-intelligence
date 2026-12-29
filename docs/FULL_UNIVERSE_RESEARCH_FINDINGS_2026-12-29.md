@@ -163,8 +163,8 @@ The same run's strategy-candidate artifact (ID `18132750836`) reports negative a
 
 | Candidate family | Best holdout average price return | Best holdout profit factor | Configuration |
 |---|---:|---:|---|
-| Trend pullback | -0.5619% | 0.6682 | target 3%, stop 2%, 5 ticker bars |
-| Volume breakout | -0.9578% | 0.5273 | target 3%, stop 2%, 5 ticker bars |
-| Trend reclaim | -0.6105% | 0.6630 | target 3%, stop 2%, 5 ticker bars |
+| Trend pullback | -0.5619% | 0.6675 | target 3%, stop 2%, 4 ticker bars |
+| Volume breakout | -0.9578% | 0.5244 | target 3%, stop 2%, 3 ticker bars |
+| Trend reclaim | -0.6105% | 0.6351 | target 3%, stop 2%, 2 ticker bars |
 
 These are candidate-family diagnostics, not approved strategies. They remain gross of fees/slippage and inherit the dataset, survivorship, price-basis and holdout-contamination limitations above. No short-selling configuration is tested or authorized.
