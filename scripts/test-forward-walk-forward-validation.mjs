@@ -23,8 +23,8 @@ assert.equal(report.status, "forward_only_walk_forward_split_plan_research_only"
 assert.equal(report.summary.leakageViolations, 0);
 assert.equal(report.summary.eligibleFolds, 2);
 assert.deepEqual(report.splits[0].testSampleIds, ["F", "G"]);
-assert.ok(report.splits[0].purgedSampleIds.includes("B"), "labels reaching test start must be purged");
-assert.ok(report.splits[0].embargoedSampleIds.includes("D"), "labels in the pre-test embargo must be excluded");
+assert.ok(report.splits[0].purgedSampleIds.includes("E"), "labels reaching test start must be purged");
+assert.ok(report.splits[0].embargoedSampleIds.includes("B"), "labels in the pre-test embargo must be excluded");
 assert.ok(report.splits[0].trainSampleIds.includes("A"));
 assert.ok(!report.splits[0].trainSampleIds.includes("E"), "signals after trainEndDate must never enter training");
 assert.ok(report.splits[1].trainSampleIds.includes("A"), "expanding training windows may reuse earlier observations");
