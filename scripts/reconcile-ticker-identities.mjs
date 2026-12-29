@@ -21,6 +21,18 @@ export function reconcileTickerMaster(master, directory) {
     else official.set(code, row);
   }
 
+  const isinCodes = new Map();
+  for (const row of directory.securities) {
+    const code = normalizeReutersCode(row.reuters_code);
+    const isin = typeof row.isin === "string" ? row.isin.trim().toUpperCase() : "";
+    if (!code || !/^EGS[A-Z0-9]{9}$/.test(isin)) continue;
+    if (!isinCodes.has(isin)) isinCodes.set(isin, new Set());
+    isinCodes.get(isin).add(code);
+  }
+  const duplicateIsins = new Set([...isinCodes.entries()]
+    .filter(([, codes]) => codes.size > 1)
+    .map(([isin]) => isin));
+
   const sourceSeen = new Set();
   const records = master.instruments.map(item => {
     const sourceCode = normalizeReutersCode(item.source_ticker);
@@ -32,7 +44,8 @@ export function reconcileTickerMaster(master, directory) {
     if (duplicateCodes.has(sourceCode)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "ambiguous_duplicate_official_code", canonical_instrument_id: null, isin: null, matched_name: null, reason: "Official directory contains duplicate Reuters codes." };
     const isin = typeof match.isin === "string" ? match.isin.trim().toUpperCase() : "";
     if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "exact_code_missing_valid_isin", canonical_instrument_id: null, isin: isin || null, matched_name: match.company_name ?? null, reason: "Exact Reuters code found but a valid EGX ISIN is absent." };
-    return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "verified_exact_reuters_and_isin", canonical_instrument_id: isin, isin, matched_name: match.company_name ?? null, reason: "Exact Reuters code and syntactically valid EGX ISIN supplied by the official directory; verify share-class uniqueness before production use." };
+    if (duplicateIsins.has(isin)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "ambiguous_duplicate_official_isin", canonical_instrument_id: null, isin, matched_name: match.company_name ?? null, reason: "The official directory assigns this ISIN to multiple distinct Reuters codes; canonical identity remains blocked." };
+    return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "verified_exact_reuters_and_isin", canonical_instrument_id: isin, isin, matched_name: match.company_name ?? null, reason: "Exact Reuters code and unique, syntactically valid EGX ISIN supplied by the official directory; share-class and issuer identity checks are still required before production use." };
   });
 
   const officialCodes = new Set([...official.keys()]);
