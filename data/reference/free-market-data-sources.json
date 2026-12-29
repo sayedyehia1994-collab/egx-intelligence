@@ -364,6 +364,59 @@
       "evidence_url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
       "observed_at": "2026-12-29",
       "notes": "Page describes CSV fields as code, date, open, high, low, close and volume and caps each requested period at one month; no data reuse licence was found, and page footer states all rights reserved."
+    },
+    {
+      "id": "borsa_open_source_aggregator",
+      "name": "borsa — self-hosted EGX market-data API aggregator",
+      "class": "open_source_market_data_aggregation_software",
+      "domains": [
+        "borsa.ashh.me",
+        "github.com/7ashraf/borsa"
+      ],
+      "free_access": "MIT_licensed_self_hostable_software; upstream Alpha_Vantage_and_Finnhub_require_operator_keys_with_free_tiers_subject_to_provider_limits; Yahoo_provider_is_optional_and_disabled_by_default",
+      "coverage": [
+        "project_claims_200_plus_preconfigured_EGX_symbols",
+        "normalized_quote_and_batch_quote_endpoints",
+        "provider_fallback_and_in_process_TTL_cache",
+        "historical_OHLCV_support_documented_in_project_changelog",
+        "actual_symbol_coverage_and_freshness_must_be_tested_per_upstream_provider"
+      ],
+      "access": "self_hosted_FastAPI_aggregator; operator supplies and configures upstream provider credentials; public demo exists but is not a production data entitlement",
+      "automation_status": "software_may_be_self_hosted; upstream_data_automation_not_approved_until_each_provider_terms_and_project_use_are_reviewed",
+      "storage_rights": "MIT_license_covers_software_only; upstream_market_data_storage_rights_not_granted_by_borsa_license_and_must_be_verified_per_provider",
+      "display_rights": "not_verified; raw_market_data_display_or_redistribution_requires_upstream_provider_rights",
+      "priority": 3,
+      "admission": "integration_middleware_candidate_only; do_not_treat_as_independent_data_source_or_license; Alpha_Vantage_and_Finnhub free tiers require separate terms_and_coverage_review; Yahoo_yfinance remains disabled and excluded unless expressly authorized; no production ingestion until source provenance, symbol/session coverage, rate limits, storage and display rights are verified",
+      "url": "https://borsa.ashh.me/",
+      "repository_url": "https://github.com/7ashraf/borsa",
+      "documentation_url": "https://borsa.ashh.me/docs/",
+      "disclaimer_url": "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md",
+      "software_license": "MIT",
+      "software_license_scope": "borsa_software_only_not_upstream_market_data",
+      "upstream_providers": [
+        {
+          "name": "Alpha Vantage",
+          "access": "operator_API_key; provider advertises free tier",
+          "permission_status": "not_reviewed_for_EGX_Intelligence_project_scope"
+        },
+        {
+          "name": "Finnhub",
+          "access": "operator_API_key; provider advertises free tier",
+          "permission_status": "not_reviewed_for_EGX_Intelligence_project_scope"
+        },
+        {
+          "name": "Yahoo Finance via yfinance",
+          "access": "optional_unofficial_provider_disabled_by_default",
+          "permission_status": "excluded_pending_express_permission_and_terms_review"
+        }
+      ],
+      "observed_at": "2026-12-29",
+      "evidence_urls": [
+        "https://borsa.ashh.me/",
+        "https://borsa.ashh.me/docs/",
+        "https://github.com/7ashraf/borsa",
+        "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md"
+      ]
     }
   ],
   "explicit_exclusions": [
@@ -384,6 +437,8 @@
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_candidate_is_not_approved_for_platform_ingestion",
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
-    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"
+    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
+    "borsa_MIT_license_covers_software_not_upstream_market_data_rights",
+    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source"
   ]
 }
