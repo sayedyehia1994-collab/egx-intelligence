@@ -43,6 +43,7 @@ python -m http.server 8000
 
 ## التوثيق
 - [المعمارية](docs/ARCHITECTURE.md)
+- [خريطة ذكاء القرار الشاملة](docs/DECISION_INTELLIGENCE_BLUEPRINT.md)
 - [خارطة الطريق](docs/ROADMAP.md)
 - [قاموس البيانات وعقود اللقطة](docs/DATA_DICTIONARY.md)
 - [مراجعة المستودع القديم](docs/LEGACY_AUDIT.md)
