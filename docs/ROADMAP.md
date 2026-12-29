@@ -196,3 +196,8 @@ These are approved scope only, not implemented features. Follow the dependency o
 - Added contract tests proving missing evidence remains `unknown`, unresolved corporate actions and price discontinuities remain blocked/review-required, an unconnected news feed is unavailable (not interpreted as no news), and forecast/portfolio outputs cannot self-authorize production.
 - CI now emits a run-stamped Control Center JSON artifact alongside the central research bundle.
 - This is an initial machine-readable control plane, not a live UI, scheduler monitor or complete dependency graph. It does not claim source freshness from report generation time. Source-level freshness, per-instrument dependency propagation, model drift, valuation, liquidity and personal workspace gates remain future work.
+
+
+### Control Center dependency propagation update
+
+The initial health report now exposes an explicit capability dependency graph for price history, total return, technical research, earnings quality, valuation, event studies, forecasting, portfolio risk, news publication, macro/ownership, research decisions and the personal workspace. Missing source-rights, source-freshness, liquidity, microstructure, model-health, valuation and governance evidence is reported as `unknown`; the personal workspace is `not_started`. Downstream capability status is derived from its upstream gates and cannot silently turn an unknown or blocked dependency green.
