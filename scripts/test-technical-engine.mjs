@@ -15,13 +15,21 @@ assert.deepEqual(JSON.parse(JSON.stringify(tinyMacd.histogram)),[null,null,null,
 assert.throws(()=>engine.ema([1,2,3],0),/EMA period/);
 assert.throws(()=>engine.macd([1,2,3],3,2,1),/fastPeriod < slowPeriod/);
 assert.throws(()=>engine.macd([1,2,3],1,2,0),/signal period/);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.cmf([{high:10,low:0,close:10,volume:100},{high:10,low:0,close:0,volume:100}],2))),[null,0]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.mfi([{high:10,low:8,close:9,volume:10},{high:12,low:10,close:11,volume:10},{high:14,low:12,close:13,volume:10}],2))),[null,null,100]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.obv([{close:10,volume:100},{close:11,volume:50},{close:10,volume:25},{close:10,volume:10}]))),[0,50,25,25]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.obvChange([{close:10,volume:100},{close:11,volume:50},{close:10,volume:25}],2))),[null,null,25]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.obv([{close:10,volume:100},{close:11,volume:null},{close:12,volume:100}]))),[0,null,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.cmf([{high:10,low:8,close:9,volume:10},{high:10,low:8,close:9,volume:null}],1))),[0,null]);
+assert.deepEqual(JSON.parse(JSON.stringify(engine.mfi([{high:10,low:8,close:9,volume:10},{high:12,low:10,close:11,volume:null}],1))),[null,null]);
+assert.throws(()=>engine.cmf([],0),/CMF period/);assert.throws(()=>engine.mfi([],0),/MFI period/);assert.throws(()=>engine.obvChange([],0),/OBV change period/);
 
 
 const bars=Array.from({length:40},(_,i)=>{
  const close=100+i;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close,high:close+1,low:close-1,close,volume:1000+i};
 });
-const result=engine.calculate(bars,{smaPeriods:[3],emaPeriods:[3],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3});
+const result=engine.calculate(bars,{smaPeriods:[3],emaPeriods:[3],macdFastPeriod:2,macdSlowPeriod:3,macdSignalPeriod:2,rsiPeriod:3,atrPeriod:3,adxPeriod:3,cciPeriod:3,relativeVolumePeriod:3,cmfPeriod:3,mfiPeriod:3,obvChangePeriod:3});
 assert.equal(result.rows.length,40);
 assert.equal(result.rows[1].sma["3"],null);
 assert.equal(result.rows[2].sma["3"],101);
@@ -127,5 +135,6 @@ assert.throws(()=>engine.atr(bars,0),/ATR period/);
 assert.throws(()=>engine.adx(bars,1),/ADX period/);
 assert.throws(()=>engine.cci(bars,1),/CCI period/);
 assert.throws(()=>engine.relativeVolume(bars,0),/relative-volume period/);
+assert.throws(()=>engine.calculate(bars,{cmfPeriod:0}),/cmfPeriod/);assert.throws(()=>engine.calculate(bars,{mfiPeriod:0}),/mfiPeriod/);assert.throws(()=>engine.calculate(bars,{obvChangePeriod:0}),/obvChangePeriod/);
 
 console.log("Technical engine tests passed.");
