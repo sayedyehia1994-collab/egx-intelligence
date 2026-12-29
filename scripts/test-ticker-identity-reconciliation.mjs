@@ -24,13 +24,13 @@ const directory = {
   retrieved_at: "2026-12-26T10:00:00+02:00",
   capture: { sha256: captureSha256, page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
   securities: [
-    { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers" },
-    { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer" },
-    { reuters_code: "DUPL.CA", isin: "EGS12346C010", company_name: "Duplicate A" },
-    { reuters_code: "DUPL.CA", isin: "EGS12346C010", company_name: "Duplicate B" },
-    { reuters_code: "SHR1.CA", isin: "EGS12346C010", company_name: "Duplicate ISIN A" },
-    { reuters_code: "SHR2.CA", isin: "EGS12346C010", company_name: "Duplicate ISIN B" },
-    { reuters_code: "OTHER.CA", isin: "EGS12347C018", company_name: "Official only" }
+    { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers", page_number: 1 },
+    { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer", page_number: 1 },
+    { reuters_code: "DUPL.CA", isin: "EGS12346C010", company_name: "Duplicate A", page_number: 1 },
+    { reuters_code: "DUPL.CA", isin: "EGS12346C010", company_name: "Duplicate B", page_number: 1 },
+    { reuters_code: "SHR1.CA", isin: "EGS12346C010", company_name: "Duplicate ISIN A", page_number: 1 },
+    { reuters_code: "SHR2.CA", isin: "EGS12346C010", company_name: "Duplicate ISIN B", page_number: 1 },
+    { reuters_code: "OTHER.CA", isin: "EGS12347C018", company_name: "Official only", page_number: 1 }
   ]
 };
 const report = reconcileTickerMaster(master, directory, captureBytes);
@@ -52,6 +52,7 @@ assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, reported_total: 8 } }, captureBytes), /reported_total/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [] } }, captureBytes), /per-page evidence/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, pages: [{ page_number: 1, row_count: 6 }] } }, captureBytes), /per-page row counts/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: directory.securities.map((row, index) => index === 0 ? { ...row, page_number: 2 } : row), capture: { ...directory.capture, page_count: 2, pages_captured: 2, pages: [{ page_number: 1, row_count: 7 }, { page_number: 2, row_count: 0 }] } }, captureBytes), /Declared row_count does not match captured rows/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, securities: [...directory.securities, { isin: "EGS12348C016" }], capture: { ...directory.capture, reported_total: 8, pages: [{ page_number: 1, row_count: 8 }] } }, captureBytes), /Missing Reuters code/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-02-30T10:00:00Z" }, captureBytes), /timezone-aware/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "not-a-hash" } }, captureBytes), /SHA-256/);
