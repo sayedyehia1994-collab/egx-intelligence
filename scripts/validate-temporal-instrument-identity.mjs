@@ -2,12 +2,12 @@ import { readFile, writeFile } from "node:fs/promises";
 import { isValidEgyptianIsin, normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const validDate = value => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [y, m, d] = value.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) === value;
 };
 const validTimestamp = value => typeof value === "string" &&
-  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
   Number.isFinite(Date.parse(value)) && validDate(value.slice(0, 10));
 const overlaps = (aStart, aEnd, bStart, bEnd) =>
   Date.parse(aStart) < Date.parse(bEnd ?? "9999-12-31T23:59:59.999Z") &&
@@ -96,6 +96,6 @@ if (process.argv[1]?.split(/[\\/]/).at(-1) === "validate-temporal-instrument-ide
   const validation = validateTemporalIdentityLedger(ledger);
   const resolution = args.ticker ? resolveInstrumentIdentity(ledger, { reutersCode: args.ticker, sessionDate: args.session, decisionAt: args["decision-at"] }) : null;
   const report = { generated_at: new Date().toISOString(), validation, resolution };
-  await writeFile(args.out, JSON.stringify(report, null, 2) + "\\n");
+  await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify(report, null, 2));
 }
