@@ -22,6 +22,10 @@ Independent quality flags:
 - 19 events have unknown or insufficiently resolved announcement timing.
 - 4 events have pending adjustment / price-basis work.
 
+### 29-Dec-2026 identity-reconciliation delta
+
+A subsequent source-backed reconciliation on the active research branch mapped the MNT-Halan IPO debut event to the official EGX ticker `HALN.CA` and ISIN `EGS59231C018`, with a separate official ticker-evidence URL. The live register now contains 31 unique events, 23 mapped tickers, and 0 unmapped events. The historical 1-unmapped count above describes the earlier snapshot and is retained for audit chronology. The HALN identity match does not establish historical price coverage; the event remains unavailable for return analysis until exact HALN session prices are admitted. All 31 events still lack a valid byte-level source-verification record, so the clean event-study aggregate remains empty.
+
 The 24 primary candidates are not yet admitted to clean event-study aggregates. A URL or a
 legacy `primarySourceVerified` boolean is not byte-level verification. The verifier computes a
 SHA-256 record from supplied original bytes and checks the source and timestamps. The stored
