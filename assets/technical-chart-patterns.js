@@ -182,7 +182,7 @@
     patterns.push({...candidate,asOf:bars.at(-1).date,status:"confirmed_by_close_beyond_neckline",confirmationDate:bars[confirmationIndex].date,confirmationLevel:Number(confirmationLevel.toFixed(6)),neckline:Number(confirmationLevel.toFixed(6)),direction,historyObserved:true,pivotIndices:globalPivotIndices});
    }
   }
-  return {schemaVersion:1,status:"historical_confirmed_chart_events_only",asOf:bars.at(-1).date,parameters:{leftBars:left,rightBars,maxPatternAgeBars:maxAge,maxBreakoutBars},patterns,limitations:["History is reconstructed only from confirmed pivots and subsequent closes; it is not a live signal stream.","Each formation is identified by its pivot-date tuple; repeated formations are retained.","Breakout confirmation is a descriptive close beyond an explicit neckline, not proof of continuation.","No BUY, SELL, short-selling, leverage, stop, target, sizing or execution instruction is produced."]};
+  return {schemaVersion:1,status:"historical_confirmed_chart_events_only",asOf:bars.at(-1).date,parameters:{leftBars:left,rightBars:right,maxPatternAgeBars:maxAge,maxBreakoutBars},patterns,limitations:["History is reconstructed only from confirmed pivots and subsequent closes; it is not a live signal stream.","Each formation is identified by its pivot-date tuple; repeated formations are retained.","Breakout confirmation is a descriptive close beyond an explicit neckline, not proof of continuation.","No BUY, SELL, short-selling, leverage, stop, target, sizing or execution instruction is produced."]};
  }
  root.EGXChartPatterns={analyze,analyzeHistory};
 })(typeof window!=="undefined"?window:globalThis);
