@@ -53,6 +53,10 @@ jobs:
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration
         run: node scripts/test-market-data-admission-gate.mjs
+      - name: Check source refresh orchestrator
+        run: node --check scripts/source-refresh-orchestrator.mjs
+      - name: Test independent source refresh and failure isolation
+        run: node scripts/test-source-refresh-orchestrator.mjs
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
