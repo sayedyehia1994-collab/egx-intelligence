@@ -22,6 +22,10 @@ jobs:
         run: node --check scripts/purged-combinatorial-validation.mjs
       - name: Test purged combinatorial validation splitter
         run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Check trial return matrix readiness audit
+        run: node --check scripts/trial-return-matrix-audit.mjs
+      - name: Test trial return matrix readiness audit
+        run: node scripts/test-trial-return-matrix-audit.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
@@ -223,6 +227,22 @@ jobs:
         with:
           name: egx-experiment-trial-registry-audit
           path: /tmp/egx-experiment-trial-registry-audit.json
+          if-no-files-found: error
+      - name: Audit prospective trial-return matrix readiness
+        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
+      - name: Upload prospective trial-return matrix audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-return-matrix-audit
+          path: /tmp/egx-trial-return-matrix-audit.json
+          if-no-files-found: error
+      - name: Build prospective trial-family CPCV plan
+        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Upload prospective trial-family CPCV plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-family-cpcv
+          path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
       - name: Run full-universe strategy candidate lab
         run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --exclusions data/reference/research-exclusion-events.json --out /tmp/strategy-candidate-lab.json
@@ -442,7 +462,10 @@ jobs:
           --issuerEventStudy /tmp/issuer-event-study.json
           --factorDiscovery /tmp/egx-factor-discovery.json
           --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --factorInteraction /tmp/egx-factor-interactions.json
           --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
+          --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
+          --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
           --portfolioSimulation /tmp/egx-portfolio-simulation.json
           --strategyCandidates /tmp/strategy-candidate-lab.json
           --strategyExcursions /tmp/strategy-excursion-diagnostics.json

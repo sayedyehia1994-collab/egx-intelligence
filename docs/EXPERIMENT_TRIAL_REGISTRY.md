@@ -37,6 +37,10 @@ PBO requires a complete, comparable matrix of trial returns over common observat
 
 A future untouched holdout is a separate final check; it must not be used to iterate, rank or tune candidates. If it is inspected, it ceases to be untouched.
 
+## Matrix readiness gate
+
+Before any PBO implementation, build a common-sample matrix and run `scripts/trial-return-matrix-audit.mjs`. The audit binds the matrix to the exact registry hash and registered family, checks common observation coverage and net-of-cost return cells, and rejects incomplete or failed trials. A ready result is only structural readiness for split research; PBO and DSR remain null until their separate statistical assumptions and evidence gates are met. See `docs/TRIAL_RETURN_MATRIX_AUDIT.md` for the contract.
+
 ## Safety and interpretation
 
 The ledger accepts only long-only, unlevered trials. It does not authorize BUY signals, short selling, automatic execution or production deployment. All reports remain research-only until independent data rights, point-in-time universe, corporate-action, execution-cost, liquidity, holdout and statistical gates are separately satisfied.
