@@ -38,4 +38,13 @@ const malformed=[...bars.slice(0,-1),{...bars.at(-1),high:1}];
 assert.equal(study.analyze(malformed,calc).status,"blocked");
 const short=study.analyze(bars.slice(0,16),{rows:rows.slice(0,16)},{horizons:[1,2],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
 assert.ok(short.events.every(e=>e.outcomes.every(o=>o.horizon!==2||o.status==="insufficient_forward_bars")));
+const tupleEvents=study.analyze(bars,calc,{horizons:[1],additionalEvents:[
+ {source:"manual|feed",type:"cross|type",eventDate:bars[10].date,confirmedDate:bars[15].date,level:10.5},
+ {source:"manual|feed",type:"cross|type",eventDate:bars[11].date,confirmedDate:bars[15].date,level:10.7}
+ ]});
+assert.equal(tupleEvents.events.filter(e=>e.eventSource==="manual|feed"&&e.eventType==="cross|type").length,2);
+assert.equal(tupleEvents.summary.find(e=>e.eventSource==="manual|feed"&&e.eventType==="cross|type").sampleSize,2);
+const shortExpected=short.events.find(e=>e.eventType==="potential_bullish_rsi_divergence");
+assert.ok(shortExpected,"confirmed events with no forward horizon must remain in the event list");
+assert.deepEqual(shortExpected.outcomes.map(o=>o.status),["insufficient_forward_bars","insufficient_forward_bars"]);
 console.log("Technical event-study tests passed.");
