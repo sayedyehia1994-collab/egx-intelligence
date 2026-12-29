@@ -1,4 +1,4 @@
-name: Daily CBE sovereign-debt source refresh
+name: Daily market-data source readiness check
 
 on:
   schedule:
@@ -10,14 +10,14 @@ on:
     branches: [main, "feat/**"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: daily-cbe-sovereign-debt-refresh
+  group: daily-market-data-source-readiness
   cancel-in-progress: false
 
 jobs:
-  refresh:
+  readiness:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,36 +25,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Test daily source parser
+      - name: Test source parser fixtures
         run: node scripts/test-daily-sovereign-debt-refresh.mjs
-      - name: Test free-source registry and attribution policy
+      - name: Test free-source registry and rights policy
         run: node scripts/test-free-source-registry.mjs
-      - name: Syntax-check daily source collector
+      - name: Test fail-closed source permission registry
+        run: node scripts/test-source-automation-approvals.mjs
+      - name: Syntax-check gated CBE collector
         run: node --check scripts/daily-sovereign-debt-refresh.mjs
-      - name: Capture official CBE sovereign-debt pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: node scripts/daily-sovereign-debt-refresh.mjs
-      - name: Publish immutable snapshots to data-only branch
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Report current source readiness
         run: |
-          mkdir -p /tmp/egx-daily-publish
-          cp -R data/market-intelligence/sovereign-debt /tmp/egx-daily-publish/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin data/daily-sovereign-debt || true
-          if git show-ref --verify --quiet refs/remotes/origin/data/daily-sovereign-debt; then
-            git switch --force-create data/daily-sovereign-debt origin/data/daily-sovereign-debt
-          else
-            git switch --orphan data/daily-sovereign-debt
-            git rm -rf .
-            git clean -fdx
-          fi
-          mkdir -p data/market-intelligence
-          cp -R /tmp/egx-daily-publish/sovereign-debt data/market-intelligence/
-          git add data/market-intelligence/sovereign-debt/
-          if git diff --cached --quiet; then
-            echo "No source changes; no data-branch commit required."
-          else
-            git commit -m "data: refresh attributed CBE sovereign-debt snapshot"
-            git push origin HEAD:data/daily-sovereign-debt
-          fi
+          {
+            echo "## Daily source readiness"
+            echo "- CBE sovereign-debt capture: **blocked**"
+            echo "- Automated retrieval permission: not verified"
+            echo "- Public repository storage/display permission: not verified"
+            echo "- Private persistent storage: not configured"
+            echo "- Network requests made by this readiness check: **0**"
+            echo "- EGX/FRA/MCDR/issuer price and disclosure lanes remain separately gated."
+          } >> "$GITHUB_STEP_SUMMARY"
