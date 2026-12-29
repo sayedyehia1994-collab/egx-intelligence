@@ -15,6 +15,7 @@ export const REQUIRED_ARTIFACTS = [
   ["multiFactorRobustness", "multifactor-robustness", "/tmp/egx-multifactor-robustness.json"],
   ["experimentTrialRegistry", "experiment-trial-registry", "/tmp/egx-experiment-trial-registry-audit.json"],
   ["trialReturnMatrixAudit", "trial-return-matrix-audit", "/tmp/egx-trial-return-matrix-audit.json"],
+  ["trialFamilyCpcv", "trial-family-cpcv", "/tmp/egx-trial-family-cpcv.json"],
   ["portfolioSimulation", "portfolio-simulation", "/tmp/egx-portfolio-simulation.json"],
   ["strategyCandidates", "strategy-candidates", "/tmp/strategy-candidate-lab.json"],
   ["strategyExcursions", "strategy-excursions", "/tmp/strategy-excursion-diagnostics.json"],
@@ -221,6 +222,10 @@ export function buildResearchBundle(reports, { generatedAt = new Date().toISOStr
   const matrixAudit = reports.trialReturnMatrixAudit;
   if (!matrixAudit || matrixAudit.status !== "complete_common_sample_matrix_ready_for_split_research") {
     qualityWarnings.push("Prospective trial-return matrix is not ready for split research; PBO/DSR remain unavailable and no holdout access is authorized.");
+  }
+  const trialFamilyCpcv = reports.trialFamilyCpcv;
+  if (!trialFamilyCpcv || trialFamilyCpcv.status !== "trial_family_purged_combinatorial_split_plan_research_only") {
+    qualityWarnings.push("Prospective trial-family CPCV splits are unavailable; no split-wise performance matrix or PBO/DSR estimate exists.");
   }
   const issuerEvents = reports.issuerEventStudy;
   if (issuerEvents && (issuerEvents.audit?.quarantinedEvents ?? 0) > 0) {
