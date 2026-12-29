@@ -51,7 +51,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
   const v=summarize(validation),h=summarize(previouslyViewedDiagnostic);
   const eligible=v.highHigh.n>=minCellN&&v.lowLow.n>=minCellN;
   return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},
-   training:summarize(train),validation:v,previouslyViewedDiagnosticDiagnostic:h,
+   training:summarize(train),validation:v,previouslyViewedDiagnostic:h,
    validationEligible:eligible,
    validationSpreadForResearchOnly:eligible?v.highHighMinusLowLowAvgPct:null};
  });
@@ -69,14 +69,14 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    const diagnosticResult=summarizePair(freshDiagnostic,a,b,cutsA,cutsB);
    const eligible=validationResult.highHigh.n>=minCellN&&validationResult.lowLow.n>=minCellN;
    return {factors:[a,b],trainingCutoffs:{[a]:cutsA,[b]:cutsB},
-    validation:validationResult,previouslyViewedDiagnosticDiagnostic:diagnosticResult,
+    validation:validationResult,previouslyViewedDiagnostic:diagnosticResult,
     validationEligible:eligible,
     validationSpreadForResearchOnly:eligible?validationResult.highHighMinusLowLowAvgPct:null};
   });
   return {gate,sampleCounts:{
     training:{baseline:train.length,fresh:freshTrain.length,retentionPct:train.length?Number((100*freshTrain.length/train.length).toFixed(2)):null},
     validation:{baseline:validation.length,fresh:freshValidation.length,retentionPct:validation.length?Number((100*freshValidation.length/validation.length).toFixed(2)):null},
-    previouslyViewedDiagnosticDiagnostic:{baseline:previouslyViewedDiagnostic.length,fresh:freshDiagnostic.length,retentionPct:previouslyViewedDiagnostic.length?Number((100*freshDiagnostic.length/previouslyViewedDiagnostic.length).toFixed(2)):null}
+    previouslyViewedDiagnostic:{baseline:previouslyViewedDiagnostic.length,fresh:freshDiagnostic.length,retentionPct:previouslyViewedDiagnostic.length?Number((100*freshDiagnostic.length/previouslyViewedDiagnostic.length).toFixed(2)):null}
    },pairs};
  });
  return {schema_version:1,status:"exploratory_factor_interaction_diagnostics_not_validated",
@@ -95,7 +95,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    selection:"eligible pairs ranked using validation only; diagnostic holdout never selects pairs",
    outcome:"forward gross price return; positive means >0%; hit3 means >=3%"},
   partitionIntegrity:{trainingCrossBoundaryExcluded:rawTrain.length-train.length,validationCrossBoundaryExcluded:rawValidation.length-validation.length,diagnosticCrossBoundaryExcluded:rawPreviouslyViewedDiagnostic.length-previouslyViewedDiagnostic.length,rule:"both signal date and exit date must fall within the same declared partition"},
-   baseline:{training:stats(train),validation:stats(validation),previouslyViewedDiagnosticDiagnostic:stats(previouslyViewedDiagnostic)},
+   baseline:{training:stats(train),validation:stats(validation),previouslyViewedDiagnostic:stats(previouslyViewedDiagnostic)},
   pairs:reports,validationResearchRanking:ranked,freshnessSensitivity,
   limitations:[
    "Exploratory interaction diagnostics only; not a strategy, forecast or BUY signal.",
