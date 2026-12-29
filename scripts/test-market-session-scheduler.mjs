@@ -52,6 +52,6 @@ assert.throws(() => decideMarketSession({
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://example.com/cal" } }
-}), /require a valid date range/);
+}), /requires a valid date range/);
 
 console.log(JSON.stringify({ status: "pass", checks: 13 }));
