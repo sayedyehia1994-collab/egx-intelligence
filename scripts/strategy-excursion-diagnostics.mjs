@@ -3,6 +3,7 @@ import { resolve, join, dirname } from "node:path";
 import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
 import { candidateSignals } from "./strategy-candidate-lab.mjs";
+import { filterSignalsByHardListingStatus } from "./listing-status-exclusions.mjs";
 
 const engine = globalThis.EGXBacktestEngine;
 const mean = xs => xs.length ? xs.reduce((s,x)=>s+x,0)/xs.length : null;
@@ -122,10 +123,10 @@ function summarize(trades,stopPct=2) {
   };
 }
 
-export function runExcursionDiagnostics(index, docs) {
+export function runExcursionDiagnostics(index, docs, {exclusions={}} = {}) {
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const tradesByKey=new Map();
-  const skipped={missingSeries:0,insufficientHistory:0,invalidExcursion:0};
+  const skipped={missingSeries:0,insufficientHistory:0,invalidExcursion:0,hardListingStatusExcludedSignals:0};
   for (const ticker of names) {
     const doc=docs[ticker];
     if (!doc) { skipped.missingSeries++; continue; }
@@ -134,7 +135,9 @@ export function runExcursionDiagnostics(index, docs) {
     const candidates=candidateSignals(bars,ticker);
     for (const [strategy,signals] of Object.entries(candidates)) {
       for (const targetPct of [2,3]) for (const horizon of [2,3,4,5]) {
-        const result=engine.evaluate({bars,signals,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
+        const filtered=filterSignalsByHardListingStatus(bars,signals,ticker,exclusions.events,{lookbackBars:200,maxForwardBars:horizon+1});
+        skipped.hardListingStatusExcludedSignals+=filtered.excluded.length;
+        const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
         const key=[strategy,targetPct,horizon].join("|");
         const rows=tradesByKey.get(key)??[];
         for (const trade of result.results) {
@@ -185,12 +188,14 @@ async function main() {
   const args=process.argv.slice(2), val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const dir=resolve(val("--input-dir","../egx-screener-site"));
   const out=resolve(val("--out","data/strategy-excursion-diagnostics.json"));
+  const exclusionsPath=resolve(val("--exclusions","data/reference/research-exclusion-events.json"));
+  const exclusions=JSON.parse(await readFile(exclusionsPath,"utf8"));
   const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
   const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});
   index.tickers=names;
   const docs={};
   for (const ticker of names) docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
-  const report=runExcursionDiagnostics(index,docs);
+  const report=runExcursionDiagnostics(index,docs,{exclusions});
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({output:out,status:report.status,dataset:report.dataset,skipped:report.skipped,strategies:Object.fromEntries(Object.entries(report.strategies).map(([k,v])=>[k,Object.keys(v).length]))},null,2));
