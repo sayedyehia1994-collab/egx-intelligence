@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {validateCorporateEvent} from "./validate-corporate-event.mjs";
-const base={eventId:"fixture-1",eventType:"capital_increase",issuerId:"EGX:TEST",sourceId:"fra_official",sourceClass:"official_regulatory",sourceUrl:"https://beta.egx.com.eg/ar/news/fixture",publicationAt:"2026-12-28T10:00:00Z",retrievedAt:"2026-12-28T10:05:00Z",stage:"source_verified",eventDate:"2026-12-28",milestones:{regulatoryApproval:"2026-12-28"}};
+const base={eventId:"fixture-1",eventType:"capital_increase",issuerId:"EGX:TEST",sourceId:"egx_official",sourceClass:"official_regulatory",sourceUrl:"https://beta.egx.com.eg/ar/news/fixture",publicationAt:"2026-12-28T10:00:00Z",retrievedAt:"2026-12-28T10:05:00Z",stage:"source_verified",eventDate:"2026-12-28",milestones:{regulatoryApproval:"2026-12-28"}};
 const pending=validateCorporateEvent(base);
 assert.equal(pending.ok,true);
+assert.equal(validateCorporateEvent({...base,sourceId:"fra_official"}).ok,false,"source_verified must bind sourceId to its exact official host");
+assert.equal(validateCorporateEvent({...base,sourceUrl:"https://other.egx.com.eg/ar/news/fixture"}).ok,false,"unregistered official subdomains must not advance to source_verified");
+assert.equal(validateCorporateEvent({...base,sourceClass:"news_discovery"}).ok,false,"discovery evidence cannot advance to source_verified");
+
 assert.ok(pending.warnings.some(x=>x.includes("does not prove subscription has opened")));
 assert.equal(validateCorporateEvent({...base,stage:"admitted"}).ok,false);
 const evidenceBytes=Buffer.from("verified primary disclosure fixture");
