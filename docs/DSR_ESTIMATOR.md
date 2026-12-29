@@ -46,7 +46,7 @@ Ticker/event-level observations are not portfolio returns. The estimator refuses
 - A high DSR is not proof of positive net profit, future persistence, execution feasibility, causal validity or production readiness.
 - DSR is not a p-value for positive profit and does not replace PBO, forward-only walk-forward, multiple-testing correction or an untouched holdout.
 - The already viewed 2024–2026 period is not an untouched holdout. This module never reads development or holdout observations.
-- The prospective registry is currently empty; CI must emit DSR=null rather than fabricate an estimate.
+- The prospective registry is currently empty; CI must emit DSR=null rather than fabricate an estimate. The DSR artifact is a required input to the central research bundle, whose synthetic contract test runs before the historical source-rights gate and surfaces an explicit no-estimate warning.
 
 ## Reproducibility
 
