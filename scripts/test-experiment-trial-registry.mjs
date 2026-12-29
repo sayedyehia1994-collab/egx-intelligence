@@ -74,6 +74,17 @@ assert.equal(completedAudit.trialCounts.completed, 1);
 assert.equal(completedAudit.trialCounts.pending, 0);
 assert.equal(completedAudit.status, "registered_trials_recorded_bias_estimation_blocked");
 assert.equal(completedAudit.biasAssessment.pbo, null);
+assert.throws(
+  () => appendRegistryEvent(registered, "result_attached", {
+    ...result, completedAt: "2026-12-29T10:12:00.000Z"
+  }, "2026-12-29T10:11:00.000Z"),
+  /completion follows attachment/
+);
+assert.throws(
+  () => appendRegistryEvent(empty, "trial_registered", registration, "2026-12-29T10:00:00"),
+  /invalid occurredAt/
+);
+
 assert.equal(completedAudit.biasAssessment.dsr, null);
 assert.ok(completedAudit.biasAssessment.reasons.some(x => x.includes("common-sample trial-return matrix")));
 
