@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -138,9 +139,11 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
     adjustmentStatus,
     source: "corporate_action_register"
   }] : [];
-  const sourceVerificationConfounder = event?.primarySourceVerified === false ? [{
+  const hasSourceVerification = event?.primarySourceVerified !== false &&
+    isValidSourceVerificationRecord(event?.sourceVerification, event?.primaryEvidenceUrl || event?.sourceUrl || event?.eventEvidenceUrl);
+  const sourceVerificationConfounder = !hasSourceVerification ? [{
     id: event.id || null,
-    classification: "primary_source_not_directly_verified",
+    classification: "primary_source_byte_verification_missing_or_invalid",
     evidenceQuality: event?.primaryEvidenceQuality || "not_recorded",
     source: "issuer_event_register"
   }] : [];

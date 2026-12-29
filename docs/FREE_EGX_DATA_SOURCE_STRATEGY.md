@@ -89,18 +89,16 @@ This increment adds a versioned source registry, this strategy, and CI checks fo
 
 EGX0's published terms prohibit automated scraping and republication of its data files. It is therefore blocked from automated platform ingestion and limited to manual personal reference; it must not be used as an automated comparison feed. See https://www.egx0.com/terms. The registry records this restriction and the offline registry test asserts it.
 
-This increment implements only:
-- the versioned source registry at `data/reference/free-market-data-sources.json`;
-- the policy and access guidance in this document;
-- the ingestion design contract in `docs/MARKET_INTELLIGENCE_INGESTION_SPEC.md`;
-- the offline registry metadata/invariant test in `scripts/test-free-source-registry.mjs`.
+This repository now implements the following **offline-only** components:
+- the versioned source registry at `data/reference/free-market-data-sources.json`, its access guidance, and `scripts/test-free-source-registry.mjs`;
+- `scripts/compare-market-source-snapshots.mjs` plus deterministic tests: compares two caller-supplied normalized snapshots for the same date, distinct source IDs and unadjusted/raw prices, and reports bar coverage, identity conflicts and OHLCV discrepancies. It does not retrieve either source or certify the source's rights;
+- `scripts/verify-source-document.mjs` plus tests: verifies retained original bytes against SHA-256 and exact allowlisted official hostnames. Issuer IR hosts remain fail-closed until individually approved;
+- `scripts/validate-corporate-event.mjs` plus fixture tests: validates staged event evidence and requires original bytes, a matching digest, canonical instrument identity and reviewer evidence for the admitted stage;
+- `scripts/audit-issuer-event-register.mjs`, `scripts/classify-issuer-event-evidence.mjs`, and `scripts/resolve-first-affected-session.mjs`, with deterministic tests and a research-only classification artifact in CI.
 
-The following capabilities are **not implemented in this repository increment** and must not be described as runnable or CI-covered until their code and tests exist:
-- two-source snapshot comparison and coverage-difference reporting;
-- corporate-event lifecycle validator and its fixture suite;
-- a DataCedar API client, pagination/retry/rate-limit enforcement, or mocked HTTP tests.
+Still **not implemented**: live two-source retrieval, scheduled market collection, a provider adapter, persistent raw-payload storage, an approved complete EGX directory capture, or a live event-discovery connection. The ticker reconciler validates a supplied retained capture; no complete official directory capture is currently admitted. A DataCedar API client, pagination/retry/rate-limit enforcement, and mocked provider HTTP tests are also absent.
 
-The existing `scripts/validate-market-batch.mjs` validates one normalized market batch; it is not a two-source comparator or corporate-event lifecycle validator. Existing corporate-action register audits and issuer-event register tests cover their own documented scopes only. They do not establish that a complete source-verification-to-admission lifecycle is enforced.
+The existing `scripts/validate-market-batch.mjs` validates one normalized market batch; it does not retrieve data, prove canonical instrument identity, or replace the two-source comparator. Passing any offline validator is not evidence that a source is licensed, complete, current, or connected to the platform.
 
 ## 8. DataCedar: research candidate only, no adapter
 
@@ -108,14 +106,20 @@ DataCedar's public documentation describes a free Explorer tier with a bounded h
 
 The provider's Terms of Service (last reviewed 2026-12-23) describe limited internal research use and prohibit archive-scale mirroring, reconstruction, or raw/substantially similar data redistribution. Accordingly, DataCedar is **not an ingestion source for the EGX Intelligence platform**, not a customer-display feed, and not a route to rebuild the 2019–2026 history. Do not aggregate repeated bounded queries into archive-scale coverage. Any future research experiment requires a separately documented terms review and explicit authorization before credentials or requests are used. See https://datacedar.com/terms.
 
-## 9. Corporate-event evidence lifecycle: requirement, not implemented validator
+## 9. Corporate-event evidence lifecycle: offline validation implemented; production admission remains disabled
 
 The target event lifecycle is:
 `discovered` → `source_verified` → `extracted` → `instrument_mapped` → `reviewed` → `admitted`, with explicit holding/rejection states for disputed, duplicate, conflicting, or rejected evidence.
 
-This is a design requirement, not a claim that `scripts/validate-corporate-event.mjs` or `scripts/test-corporate-event-validator.mjs` exists. No such validator or fixture suite is included in this increment. Existing event and corporate-action scripts must be described only by their actual, narrower behavior until a dedicated validator and tests are implemented.
+The offline implementation is:
+- `scripts/verify-source-document.mjs`: hashes caller-supplied original bytes and enforces HTTPS plus exact allowlisted official hostnames. It does not fetch or retain the document;
+- `scripts/validate-corporate-event.mjs`: validates the lifecycle and, for an admitted event, requires the original bytes, matching SHA-256, primary source, canonical EGX instrument ID, reviewer identity and timezone-aware review time;
+- `scripts/audit-issuer-event-register.mjs` and `scripts/classify-issuer-event-evidence.mjs`: audit the register and require a matching verifier-record shape before classifying an event as byte-verification-record-present. These audits do not re-hash bytes; the original bytes must first pass the verifier/validator;
+- `scripts/resolve-first-affected-session.mjs`: resolves the reaction session only against a supplied, validated exchange-session calendar. It returns unavailable when the calendar does not cover the announcement date.
 
-Before a future event can be admitted, the design requires primary EGX/FRA/MCDR/issuer evidence, a source document hash, canonical instrument identity, reviewer and review time. Regulatory approval, subscription opening/closing, allocation, capital registration, effective date and new-share listing remain separate milestones. Price adjustments remain disabled until event terms, instrument mapping, effective date and vendor price basis are independently verified.
+The issuer-event study now quarantines events with missing or invalid source-verification records, even if a legacy `primarySourceVerified=true` flag exists. **As of 29-Dec-2026, all 31 records in the curated issuer-event register still lack a valid byte-verification record**, so they remain quarantined from clean event-type aggregates. Page-visible timestamps and manual page review are not substitutes for retained original bytes.
+
+Before an event can be admitted, it still requires primary EGX/FRA/MCDR/approved issuer evidence, original document bytes and hash, canonical instrument identity, reviewer and review time. Regulatory approval, subscription opening/closing, allocation, capital registration, effective date and new-share listing remain separate milestones, and contradictory milestone order is rejected. `priceAdjustmentEnabled=true` is always rejected by the current validator: price adjustments remain disabled until event terms, instrument mapping, effective session and vendor price basis are independently reconciled.
 
 ## 10. Unofficial EGX MCP candidate
 
@@ -123,4 +127,4 @@ The EGX MCP provider describes a free delayed-data service with stock quotes, in
 
 ## 11. Future implementation gates
 
-A future comparator, event validator, or provider adapter must be added as separate code with deterministic offline fixtures, explicit failure tests, provenance, and documented rights boundaries before it can be described as implemented. Provider integrations remain disabled until identity, credentials, terms, coverage, retention and display rights are verified in writing. No source is production-approved by this registry alone.
+Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
