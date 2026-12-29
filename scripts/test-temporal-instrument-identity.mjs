@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { mkdtemp, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const emptyTemplate = JSON.parse(readFileSync("data/reference/temporal-instrument-identity-ledger.template.json", "utf8"));
@@ -40,4 +45,13 @@ assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", re
 assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, evidence: { ...evidence, captured_at: "2026-01-03T09:00:00+02:00" } }] }), /cannot be known before it was captured/);
 assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, valid_to_exclusive: "2019-01-01" }] }), /Empty effective-date interval/);
 assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, isin: "EGS12345C010", canonical_instrument_id: "EGS12345C010" }] }), /checksum-valid Egyptian ISIN/);
+const validatorPath = fileURLToPath(new URL("./validate-temporal-instrument-identity.mjs", import.meta.url));
+const cliDir = await mkdtemp(join(tmpdir(), "temporal identity cli "));
+const cliAlias = join(cliDir, "identity alias.mjs");
+await symlink(validatorPath, cliAlias);
+let cliExit = 0;
+try { execFileSync(process.execPath, [cliAlias], { stdio: "pipe" }); }
+catch (error) { cliExit = error.status; }
+assert.equal(cliExit, 1, "missing validator arguments must fail rather than silently succeeding through a symlink alias");
+
 console.log("Temporal instrument identity contract PASS: effective-time + knowledge-time resolution, conflict quarantine, official evidence and checksum validation.");
