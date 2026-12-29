@@ -6,19 +6,21 @@
  function analyze(bars,options={}){
   const engine=root.EGXTechnicalEngine;
   if(!engine||typeof engine.validateBars!=="function")throw new Error("EGXTechnicalEngine must be loaded first");
-  const validation=engine.validateBars(bars);
+  const validation=options._validated?{valid:true}:engine.validateBars(bars);
   if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,zones:[],pivots:[]};
   const left=options.leftBars??3,right=options.rightBars??3,tolerancePct=options.tolerancePct??0.75,maxZones=options.maxZones??8;
   if(!Number.isInteger(left)||left<1||!Number.isInteger(right)||right<1||!Number.isFinite(tolerancePct)||tolerancePct<0||!Number.isInteger(maxZones)||maxZones<1)throw new TypeError("invalid swing-zone options");
-  const close=num(bars.at(-1).close),pivots=[];
+  const close=num(bars.at(-1).close),pivots=options._pivots?[...options._pivots]:[];
   // A pivot is only admitted after the configured right-hand confirmation bars have closed.
-  for(let i=left;i<bars.length-right;i++){
-   const high=num(bars[i].high),low=num(bars[i].low);
-   const prior=bars.slice(i-left,i),later=bars.slice(i+1,i+right+1);
-   const pivotHigh=prior.every(b=>high>num(b.high))&&later.every(b=>high>=num(b.high));
-   const pivotLow=prior.every(b=>low<num(b.low))&&later.every(b=>low<=num(b.low));
-   if(pivotHigh)pivots.push({kind:"high",price:high,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
-   if(pivotLow)pivots.push({kind:"low",price:low,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
+  if(!options._pivots){
+   for(let i=left;i<bars.length-right;i++){
+    const high=num(bars[i].high),low=num(bars[i].low);
+    const prior=bars.slice(i-left,i),later=bars.slice(i+1,i+right+1);
+    const pivotHigh=prior.every(b=>high>num(b.high))&&later.every(b=>high>=num(b.high));
+    const pivotLow=prior.every(b=>low<num(b.low))&&later.every(b=>low<=num(b.low));
+    if(pivotHigh)pivots.push({kind:"high",price:high,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
+    if(pivotLow)pivots.push({kind:"low",price:low,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
+   }
   }
   const tolerance=close*tolerancePct/100,clusters=[];
   for(const pivot of [...pivots].sort((a,b)=>a.price-b.price||a.index-b.index)){
