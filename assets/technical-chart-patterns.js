@@ -25,21 +25,29 @@
    }else alternating.push(p);
   }
   const close=n(bars.at(-1).close),asOf=bars.at(-1).date,patterns=[];
-  const add=(type,points,neckline,confirmed,details={})=>{
-   patterns.push({type,status:confirmed?"confirmed_by_close_beyond_neckline":"developing_candidate",firstPivotDate:points[0].pivotDate,lastPivotDate:points.at(-1).pivotDate,latestPivotConfirmedDate:points.at(-1).confirmedDate,asOf,confirmationDate:confirmed?asOf:null,neckline:Number(neckline.toFixed(6)),pivotDates:points.map(p=>p.pivotDate),pivotPrices:points.map(p=>p.price),...details});
+  const firstBreak=(points,threshold,direction)=>{
+   const start=Math.min(bars.length-1,points.at(-1).index+right);
+   for(let i:start;i<bars.length;i++){
+    const level=threshold(i),price=Number(bars[i].close);
+    if(direction==="down"?price<level*(1-buffer/100):price>level*(1+buffer/100))return bars[i].date;
+   }
+   return null;
+  };
+  const add=(type,points,neckline,confirmationDate,details={})=>{
+   patterns.push({type,status:confirmationDate?"confirmed_by_close_beyond_neckline":"developing_candidate",firstPivotDate:points[0].pivotDate,lastPivotDate:points.at(-1).pivotDate,latestPivotConfirmedDate:points.at(-1).confirmedDate,asOf,confirmationDate,neckline:Number(neckline.toFixed(6)),pivotDates:points.map(p=>p.pivotDate),pivotPrices:points.map(p=>p.price),...details});
   };
   const near=(values)=>Math.max(...values)-Math.min(...values)<=Math.max(...values)*tolerance/100;
   const triple=alternating.slice(-5);
   if(triple.length===5&&triple.map(p=>p.kind).join("")==="highlowhighlowhigh"){
    const highs=[triple[0].price,triple[2].price,triple[4].price],lows=[triple[1].price,triple[3].price],neckline=Math.min(...lows);
    if(near(highs)&&((Math.min(...highs)-neckline)/Math.min(...highs))*100>=minDepth){
-    add("triple_top",triple,neckline,close<neckline*(1-buffer/100),{levelSpreadPct:Number((Math.max(...highs)/Math.min(...highs)-1)*100).toFixed(4),breakoutBufferPct:buffer});
+    add("triple_top",triple,neckline,firstBreak(triple,()=>neckline,"down"),{levelSpreadPct:Number((Math.max(...highs)/Math.min(...highs)-1)*100).toFixed(4),breakoutBufferPct:buffer});
    }
   }
   if(triple.length===5&&triple.map(p=>p.kind).join("")==="lowhighlowhighlow"){
    const lows=[triple[0].price,triple[2].price,triple[4].price],highs=[triple[1].price,triple[3].price],neckline=Math.max(...highs);
    if(near(lows)&&((neckline-Math.max(...lows))/Math.max(...lows))*100>=minDepth){
-    add("triple_bottom",triple,neckline,close>neckline*(1+buffer/100),{levelSpreadPct:Number((Math.max(...lows)/Math.min(...lows)-1)*100).toFixed(4),breakoutBufferPct:buffer});
+    add("triple_bottom",triple,neckline,firstBreak(triple,()=>neckline,"up"),{levelSpreadPct:Number((Math.max(...lows)/Math.min(...lows)-1)*100).toFixed(4),breakoutBufferPct:buffer});
    }
   }
   const hs=alternating.slice(-5);
@@ -47,9 +55,9 @@
    const [leftShoulder,leftNeck,head,rightNeck,rightShoulder]=hs;
    const shoulderSpread=Math.abs(pct(rightShoulder.price,leftShoulder.price)??Infinity);
    const headHeight=pct(head.price,Math.max(leftShoulder.price,rightShoulder.price));
-   const necklineAtEnd=rightNeck.price+(leftNeck.price-rightNeck.price)*((bars.length-1-rightNeck.index)/(rightNeck.index-leftNeck.index));
+   const necklineAtEnd=rightNeck.price+(rightNeck.price-leftNeck.price)*((bars.length-1-rightNeck.index)/(rightNeck.index-leftNeck.index));
    if(shoulderSpread<=tolerance&&headHeight>=minHead&&head.price>leftShoulder.price&&head.price>rightShoulder.price){
-    add("head_and_shoulders",hs,necklineAtEnd,close<necklineAtEnd*(1-buffer/100),{shoulderSpreadPct:Number(shoulderSpread.toFixed(4)),headAboveShouldersPct:Number(headHeight.toFixed(4)),necklineSlope:"interpolated_between_confirmed_troughs"});
+    add("head_and_shoulders",hs,necklineAtEnd,firstBreak(hs,i=>rightNeck.price+(rightNeck.price-leftNeck.price)*((i-rightNeck.index)/(rightNeck.index-leftNeck.index)),"down"),{shoulderSpreadPct:Number(shoulderSpread.toFixed(4)),headAboveShouldersPct:Number(headHeight.toFixed(4)),necklineSlope:"interpolated_between_confirmed_troughs"});
    }
   }
   if(hs.length===5&&hs.map(p=>p.kind).join("")==="lowhighlowhighlow"){
@@ -58,17 +66,17 @@
    const headDepth=pct(Math.min(leftShoulder.price,rightShoulder.price),head.price);
    const necklineAtEnd=rightNeck.price+(leftNeck.price-rightNeck.price)*((bars.length-1-rightNeck.index)/(rightNeck.index-leftNeck.index));
    if(shoulderSpread<=tolerance&&headDepth>=minHead&&head.price<leftShoulder.price&&head.price<rightShoulder.price){
-    add("inverse_head_and_shoulders",hs,necklineAtEnd,close>necklineAtEnd*(1+buffer/100),{shoulderSpreadPct:Number(shoulderSpread.toFixed(4)),headBelowShouldersPct:Number(headDepth.toFixed(4)),necklineSlope:"interpolated_between_confirmed_peaks"});
+    add("inverse_head_and_shoulders",hs,necklineAtEnd,firstBreak(hs,i=>rightNeck.price+(rightNeck.price-leftNeck.price)*((i-rightNeck.index)/(rightNeck.index-leftNeck.index)),"up"),{shoulderSpreadPct:Number(shoulderSpread.toFixed(4)),headBelowShouldersPct:Number(headDepth.toFixed(4)),necklineSlope:"interpolated_between_confirmed_peaks"});
    }
   }
   const double=alternating.slice(-3);
   if(double.length===3&&double.map(p=>p.kind).join("")==="highlowhigh"){
    const [a,b,c]=double,spread=Math.abs(pct(c.price,a.price)??Infinity),depth=pct(Math.min(a.price,c.price),b.price);
-   if(spread<=tolerance&&depth>=minDepth)add("double_top",double,b.price,close<b.price*(1-buffer/100),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
+   if(spread<=tolerance&&depth>=minDepth)add("double_top",double,b.price,firstBreak(double,()=>b.price,"down"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
   }
   if(double.length===3&&double.map(p=>p.kind).join("")==="lowhighlow"){
    const [a,b,c]=double,spread=Math.abs(pct(c.price,a.price)??Infinity),depth=pct(b.price,Math.max(a.price,c.price));
-   if(spread<=tolerance&&depth>=minDepth)add("double_bottom",double,b.price,close>b.price*(1+buffer/100),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
+   if(spread<=tolerance&&depth>=minDepth)add("double_bottom",double,b.price,firstBreak(double,()=>b.price,"up"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
   }
   const recent=alternating.slice(-4);
   if(recent.length===4&&recent.map(p=>p.kind).join("")==="highlowhighlow"){
