@@ -4,7 +4,11 @@ import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
-const timestamp = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const timestamp = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+  const datePart = value.slice(0, 10), [year, month, day] = datePart.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === datePart;
+};
 const boundedResearchStatuses = new Set([
   "bounded_internal_research_only_after_terms_review",
   "bounded_research_only_terms_prohibit_bulk_copy"
@@ -87,7 +91,9 @@ export function evaluateMarketDataAdmission({
   if (rights.reviewed !== true || typeof rights.termsVersion !== "string" || !rights.termsVersion.trim()) block("terms_review", "explicit_terms_review_and_version_required");
   else pass("terms_review", "terms review is explicit and versioned");
   if (rights.storageAllowed !== true || source.storage_rights === "not_verified") block("storage_rights", "storage_permission_not_explicitly_verified");
-  else pass("storage_rights", "storage permission explicitly reviewed");
+  else if (mode === "research" && !/internal_research_only|internal_bounded_queries_only/i.test(source.storage_rights ?? "")) block("storage_rights_scope", "registry_does_not_allow_internal_research_storage");
+  else if (mode === "production" && source.storage_rights !== "authorized") block("storage_rights_scope", "registry_does_not_explicitly_authorize_production_storage");
+  else pass("storage_rights", "storage permission explicitly reviewed and consistent with registry");
   if (mode === "research") {
     if (!boundedResearchStatuses.has(source.automation_status)) block("research_scope", "source_registry_does_not_allow_bounded_internal_research_automation");
     else pass("research_scope", "source is explicitly limited to bounded research use");
