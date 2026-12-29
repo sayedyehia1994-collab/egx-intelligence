@@ -88,3 +88,16 @@ A `pass` is not a trading approval. `tradeEligible` remains false while the glob
 
 ## Free-first source policy — 2026-12-29
 The active source strategy is now free-first and is documented in `docs/FREE_EGX_DATA_SOURCE_STRATEGY.md`, with a machine-readable registry at `data/reference/free-market-data-sources.json`. This policy supersedes the earlier EGID/ICE-first procurement recommendation above: paid EGID and ICE products are excluded from the initial implementation path. EGX, FRA, MCDR and issuer IR are the official public-document evidence lane; EGX0 and DataCedar are comparison candidates subject to terms and coverage checks; yfinance and Arab Finance are diagnostic/discovery only; EGXAPI remains blocked pending independent operator, data-lineage and rights review. No source is production-approved by the registry alone, and no live collector is claimed.
+
+
+## Rights, provenance and canonical identity admission gate
+
+The `scripts/market-data-admission-gate.mjs` module evaluates a market-data snapshot against the registered source policy, explicit terms review, raw-byte provenance, point-in-time timestamps, a caller-declared freshness budget, same-session coverage evidence and the canonical identity reconciliation report.
+
+The gate is deliberately fail-closed:
+- `research` mode can only return `ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH` for sources explicitly marked as bounded research-only, after a versioned terms review and a bounded-query-only attestation. It never enables display or redistribution.
+- `production` mode requires a source registry status of `production_approved`, explicit storage/display/redistribution permissions, point-in-time identity and data evidence, and complete same-session coverage. No source in the current registry is production-approved, so production admission remains blocked.
+- A production review state is not a production approval; `productionApprovalGranted` is always false.
+- A missing or stale snapshot, future-known observation, incomplete coverage, invalid source hash, unresolved/duplicate canonical identity, or unverified rights blocks admission.
+
+The gate is a policy evaluator, not a feed downloader, legal opinion, exchange-data license, trading signal, or order-execution system. It cannot override a restrictive source-registry entry with a local terms-review attestation. A successful bounded research admission does not authorize customer display or redistribution.

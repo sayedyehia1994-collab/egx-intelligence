@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
+
+const HASH = /^[a-f0-9]{64}$/i;
+const timestamp = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+  const datePart = value.slice(0, 10), [year, month, day] = datePart.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === datePart;
+};
+const boundedResearchStatuses = new Set([
+  "bounded_internal_research_only_after_terms_review",
+  "bounded_research_only_terms_prohibit_bulk_copy"
+]);
+
+function addGate(gates, id, passed, reason) {
+  gates.push({ id, passed, reason });
+}
+
+export function evaluateMarketDataAdmission({
+  registry,
+  sourceId,
+  reconciliationReport,
+  requestedTickers,
+  snapshot,
+  rightsReview,
+  decisionAt,
+  mode = "production",
+  maxStalenessDays = null
+}) {
+  if (!["research", "production"].includes(mode)) throw new TypeError("mode must be research or production");
+  const gates = [], blockers = [];
+  const block = (id, reason) => { addGate(gates, id, false, reason); blockers.push({ gate: id, reason }); };
+  const pass = (id, reason) => addGate(gates, id, true, reason);
+
+  if (!registry || !Array.isArray(registry.sources)) throw new TypeError("source registry sources[] is required");
+  const source = registry.sources.find(item => item.id === sourceId);
+  if (!source) {
+    block("source_registry", "source_id_not_registered");
+    return result();
+  }
+  pass("source_registry", "source_id_registered");
+
+  if (!timestamp(decisionAt)) block("decision_timestamp", "decisionAt_must_be_timezone_aware_iso8601");
+  else pass("decision_timestamp", "decision_timestamp_valid");
+
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+    block("snapshot_contract", "snapshot_metadata_required");
+  } else {
+    if (snapshot.sourceId !== sourceId) block("snapshot_source_match", "snapshot_source_id_mismatch");
+    else pass("snapshot_source_match", "snapshot_source_id_matches_registry");
+    if (!timestamp(snapshot.retrievedAt)) block("snapshot_retrieval_time", "retrievedAt_must_be_timezone_aware");
+    else if (timestamp(decisionAt) && Date.parse(snapshot.retrievedAt) > Date.parse(decisionAt)) block("point_in_time_retrieval", "snapshot_was_retrieved_after_decision_timestamp");
+    else pass("point_in_time_retrieval", "snapshot_retrieval_was_known_by_decision_timestamp");
+    if (!timestamp(snapshot.knowledgeAt)) block("point_in_time_knowledge", "knowledgeAt_must_be_timezone_aware");
+    else if (timestamp(decisionAt) && Date.parse(snapshot.knowledgeAt) > Date.parse(decisionAt)) block("point_in_time_knowledge", "snapshot_knowledge_time_is_after_decision_timestamp");
+    else pass("point_in_time_knowledge", "snapshot_knowledge_time_is_not_after_decision_timestamp");
+    if (!timestamp(snapshot.observedThrough)) block("observation_cutoff", "observedThrough_must_be_timezone_aware");
+    else if (timestamp(decisionAt) && Date.parse(snapshot.observedThrough) > Date.parse(decisionAt)) block("observation_cutoff", "snapshot_contains_observations_after_decision_timestamp");
+    else pass("observation_cutoff", "all observations end no later than decision timestamp");
+    if (!HASH.test(snapshot.rawSha256 ?? "")) block("raw_provenance_hash", "rawSha256_must_be_a_64_character_sha256");
+    else pass("raw_provenance_hash", "raw snapshot hash is present");
+    if (!Number.isSafeInteger(snapshot.byteLength) || snapshot.byteLength <= 0) block("raw_provenance_length", "byteLength_must_be_a_positive_safe_integer");
+    else pass("raw_provenance_length", "raw snapshot byte length is present");
+    if (maxStalenessDays === null) block("freshness", "explicit_maxStalenessDays_policy_required");
+    else {
+      if (!Number.isFinite(maxStalenessDays) || maxStalenessDays < 0) throw new TypeError("maxStalenessDays must be a non-negative finite number");
+      if (!timestamp(snapshot.observedThrough) || !timestamp(decisionAt)) block("freshness", "freshness_cannot_be_assessed_without_valid_timestamps");
+      else if (Date.parse(decisionAt) - Date.parse(snapshot.observedThrough) > maxStalenessDays * 86400000) block("freshness", "snapshot_exceeds_declared_max_staleness");
+      else pass("freshness", "snapshot is within the explicitly supplied staleness budget");
+    }
+    const coverage = snapshot.coverageCheck;
+    if (!coverage || typeof coverage !== "object" || Array.isArray(coverage)) block("coverage_completeness", "explicit_coverage_check_required");
+    else {
+      const requestedCount = Array.isArray(requestedTickers) && requestedTickers.length ? requestedTickers.length : (Array.isArray(reconciliationReport?.records) ? reconciliationReport.records.length : 0);
+      if (!timestamp(coverage.checkedAt) || timestamp(decisionAt) && Date.parse(coverage.checkedAt) > Date.parse(decisionAt)) block("coverage_check_time", "coverage_check_must_be_point_in_time_safe");
+      else pass("coverage_check_time", "coverage check was available by decision timestamp");
+      if (coverage.requestedCount !== requestedCount || coverage.returnedCount !== requestedCount || !Array.isArray(coverage.missingTickers) || coverage.missingTickers.length !== 0) block("coverage_completeness", "requested_and_returned_instrument_coverage_must_match_with_no_missing_tickers");
+      else pass("coverage_completeness", "all requested tickers are covered with no missing instruments");
+      if (coverage.sameSession !== true || coverage.asOf !== snapshot.observedThrough) block("same_session_coverage", "same_session_coverage_must_be_explicit_and_match_observation_cutoff");
+      else pass("same_session_coverage", "coverage is explicitly same-session and matches observation cutoff");
+    }
+  }
+
+  const required = Array.isArray(registry.production_admission_requires) ? registry.production_admission_requires : [];
+  const rights = rightsReview && typeof rightsReview === "object" ? rightsReview : {};
+  if (!timestamp(rights.reviewedAt)) block("rights_review_timestamp", "rights_reviewedAt_must_be_timezone_aware");
+  else if (timestamp(decisionAt) && Date.parse(rights.reviewedAt) > Date.parse(decisionAt)) block("rights_review_timestamp", "rights_review_was_not_available_at_decision_time");
+  else pass("rights_review_timestamp", "rights review timestamp is valid and point-in-time safe");
+  if (rights.reviewed !== true || typeof rights.termsVersion !== "string" || !rights.termsVersion.trim()) block("terms_review", "explicit_terms_review_and_version_required");
+  else pass("terms_review", "terms review is explicit and versioned");
+  if (rights.storageAllowed !== true || source.storage_rights === "not_verified") block("storage_rights", "storage_permission_not_explicitly_verified");
+  else if (mode === "research" && !/internal_research_only|internal_bounded_queries_only/i.test(source.storage_rights ?? "")) block("storage_rights_scope", "registry_does_not_allow_internal_research_storage");
+  else if (mode === "production" && source.storage_rights !== "authorized") block("storage_rights_scope", "registry_does_not_explicitly_authorize_production_storage");
+  else pass("storage_rights", "storage permission explicitly reviewed and consistent with registry");
+  if (mode === "research") {
+    if (!boundedResearchStatuses.has(source.automation_status)) block("research_scope", "source_registry_does_not_allow_bounded_internal_research_automation");
+    else pass("research_scope", "source is explicitly limited to bounded research use");
+    if (rights.boundedQueryOnly !== true) block("bounded_query_policy", "bounded_query_only_attestation_required");
+    else pass("bounded_query_policy", "bounded query-only handling explicitly attested");
+    if (rights.displayAllowed !== false || rights.redistributionAllowed !== false) block("non_redistribution", "research mode must explicitly prohibit display and redistribution");
+    else pass("non_redistribution", "display and redistribution remain disabled");
+  } else {
+    if (source.automation_status !== "production_approved") block("production_source_approval", "source_registry_does_not_mark_source_production_approved");
+    else pass("production_source_approval", "source has explicit production approval");
+    if (rights.displayAllowed !== true || source.display_rights !== "authorized") block("display_rights", "explicit_display_permission_required_by_both_registry_and_terms_review");
+    else pass("display_rights", "display permission explicitly reviewed and consistent with registry");
+    if (rights.redistributionAllowed !== true || source.display_rights !== "authorized") block("redistribution_rights", "explicit_redistribution_permission_required_by_both_registry_and_terms_review");
+    else pass("redistribution_rights", "redistribution permission explicitly reviewed and consistent with registry");
+  }
+  if (required.includes("verified_source_identity") && (!Array.isArray(source.domains) || !source.domains.length)) block("source_identity", "registered_source_domains_missing");
+  else if (required.includes("verified_source_identity")) pass("source_identity", "registered source identity metadata present");
+  if (required.includes("documented_access_method") && (!source.access || typeof source.access !== "string")) block("access_method", "documented_access_method_missing");
+  else if (required.includes("documented_access_method")) pass("access_method", "documented access method present");
+
+  if (!reconciliationReport || !Array.isArray(reconciliationReport.records) || !reconciliationReport.source) {
+    block("canonical_identity", "verified_reconciliation_report_required");
+  } else {
+    if (!timestamp(reconciliationReport.source.retrieved_at)) block("identity_capture_time", "official_directory_capture_timestamp_missing_or_invalid");
+    else if (timestamp(decisionAt) && Date.parse(reconciliationReport.source.retrieved_at) > Date.parse(decisionAt)) block("identity_capture_point_in_time", "official_directory_capture_postdates_decision");
+    else pass("identity_capture_point_in_time", "official directory capture was available by decision time");
+    if (!HASH.test(reconciliationReport.source.capture_sha256 ?? "")) block("identity_capture_hash", "official_directory_capture_hash_missing");
+    else pass("identity_capture_hash", "official directory capture hash present");
+    const requested = Array.isArray(requestedTickers) && requestedTickers.length
+      ? requestedTickers.map(normalizeReutersCode)
+      : reconciliationReport.records.map(record => normalizeReutersCode(record.reuters_code));
+    if (!requested.length || requested.some(code => !code)) block("requested_instruments", "requested ticker set must be non-empty and valid");
+    else {
+      const records = new Map(reconciliationReport.records.map(record => [normalizeReutersCode(record.reuters_code), record]));
+      const canonical = [];
+      for (const code of requested) {
+        const record = records.get(code);
+        if (!record || record.status !== "verified_exact_reuters_and_isin" || !record.canonical_instrument_id) {
+          block("identity:" + code, "instrument_identity_not_verified_exact_reuters_and_valid_isin");
+        } else {
+          canonical.push(record.canonical_instrument_id);
+          pass("identity:" + code, "exact Reuters code and checksum-valid ISIN mapped");
+        }
+      }
+      if (new Set(canonical).size !== canonical.length) block("canonical_uniqueness", "duplicate_canonical_instrument_ids_in_requested_universe");
+      else if (canonical.length === requested.length) pass("canonical_uniqueness", "requested canonical instrument IDs are unique");
+    }
+  }
+
+  if (required.includes("provenance_and_replay") && (!snapshot || !HASH.test(snapshot.rawSha256 ?? "") || !Number.isSafeInteger(snapshot.byteLength) || snapshot.byteLength <= 0)) {
+    block("provenance_and_replay", "raw_snapshot_provenance_incomplete");
+  } else if (required.includes("provenance_and_replay")) pass("provenance_and_replay", "raw snapshot provenance fields present");
+
+  return result();
+
+  function result() {
+    const eligible = blockers.length === 0;
+    return {
+      schemaVersion: "1.0.0",
+      evaluatedAt: new Date().toISOString(),
+      sourceId,
+      mode,
+      status: eligible ? (mode === "research" ? "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH" : "ELIGIBLE_FOR_PRODUCTION_REVIEW") : "BLOCKED",
+      eligibleForResearch: eligible && mode === "research",
+      eligibleForProduction: false,
+      eligibleForProductionReview: eligible && mode === "production",
+      productionApprovalGranted: false,
+      gates,
+      blockers
+    };
+  }
+}
+
+if (process.argv[1]?.split(/[\\/]/).at(-1) === "market-data-admission-gate.mjs") {
+  const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
+    if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
+    return all;
+  }, []));
+  if (!args.registry || !args.reconciliation || !args.snapshot || !args.rights || !args.out || !args.source || !args.decisionAt || !args.mode || args.maxStalenessDays === undefined) {
+    throw new Error("Usage: node scripts/market-data-admission-gate.mjs --registry FILE --reconciliation FILE --snapshot FILE --rights FILE --source ID --decisionAt ISO --mode research|production --maxStalenessDays NUMBER --out FILE");
+  }
+  const [registry, reconciliationReport, snapshot, rightsReview] = await Promise.all([
+    readFile(args.registry, "utf8").then(JSON.parse),
+    readFile(args.reconciliation, "utf8").then(JSON.parse),
+    readFile(args.snapshot, "utf8").then(JSON.parse),
+    readFile(args.rights, "utf8").then(JSON.parse)
+  ]);
+  const requestedTickers = args.tickers ? args.tickers.split(",").map(value => value.trim()).filter(Boolean) : undefined;
+  const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, requestedTickers, snapshot, rightsReview, decisionAt: args.decisionAt, mode: args.mode, maxStalenessDays: Number(args.maxStalenessDays) });
+  await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify({ status: report.status, blockers: report.blockers.length, eligibleForResearch: report.eligibleForResearch, eligibleForProduction: report.eligibleForProduction }, null, 2));
+  if (report.status === "BLOCKED") process.exitCode = 1;
+}
