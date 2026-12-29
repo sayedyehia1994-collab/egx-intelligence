@@ -10,9 +10,9 @@
   const validation=engine.validateBars(bars);
   if(!validation.valid)return {status:"blocked",reason:"invalid_ohlcv",validation,patterns:[]};
   const left=options.leftBars??3,right=options.rightBars??3,tolerance=options.levelTolerancePct??1.5;
-  const minDepth=options.minimumDepthPct??2,minHead=options.minimumHeadShoulderPct??1.5;
+  const minDepth=options.minimumDepthPct??2,minHead=options.minimumHeadShoulderPct??1.5,minimumConvergence=options.minimumConvergencePct??10;
   const buffer=options.breakoutBufferPct??0,maxAge=options.maxPatternAgeBars??100;
-  if(!Number.isFinite(tolerance)||tolerance<0||!Number.isFinite(minDepth)||minDepth<0||!Number.isFinite(minHead)||minHead<0||!Number.isFinite(buffer)||buffer<0||!Number.isInteger(maxAge)||maxAge<1)throw new TypeError("invalid chart-pattern options");
+  if(!Number.isFinite(tolerance)||tolerance<0||!Number.isFinite(minDepth)||minDepth<0||!Number.isFinite(minHead)||minHead<0||!Number.isFinite(buffer)||buffer<0||!Number.isInteger(maxAge)||maxAge<1||!Number.isFinite(minimumConvergence)||minimumConvergence<0)throw new TypeError("invalid chart-pattern options");
   const swing=zones.analyze(bars,{leftBars:left,rightBars:right,tolerancePct:options.zoneTolerancePct??0.75,maxZones:100});
   if(swing.status!=="descriptive_zones_only")return {status:"blocked",reason:"swing_analysis_blocked",validation,patterns:[]};
   const pivots=swing.pivots.filter(p=>bars.length-1-p.index<=maxAge).sort((a,b)=>a.index-b.index);
@@ -24,7 +24,7 @@
     if(moreExtreme)alternating[alternating.length-1]=p;
    }else alternating.push(p);
   }
-  const close=n(bars.at(-1).close),asOf=bars.at(-1).date,patterns=[];
+  const asOf=bars.at(-1).date,patterns=[];
   const firstBreak=(points,threshold,direction)=>{
    const start=Math.min(bars.length-1,points.at(-1).index+right);
    for(let i=start;i<bars.length;i++){
@@ -86,7 +86,7 @@
    const convergencePct=initialWidth>0?(initialWidth-finalWidth)/initialWidth*100:null;
    const midline=(highs[1].price+lows[1].price)/2;
    if(initialWidth>0&&finalWidth>0&&Math.abs(highChange)<=tolerance&&Math.abs(lowChange)<=tolerance&&finalWidth/initialWidth>=0.5)add("rectangle_range",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),rangeHeightPct:Number((initialWidth/((highs[0].price+lows[0].price)/2)*100).toFixed(4))});
-   if(initialWidth>0&&finalWidth>0&&convergencePct>=(options.minimumConvergencePct??10)){
+   if(initialWidth>0&&finalWidth>0&&convergencePct>=minimumConvergence){
     if(highChange<=-minDepth&&lowChange<=-minDepth)add("falling_wedge",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),convergencePct:Number(convergencePct.toFixed(4)),geometry:"both_boundaries_descending_and_converging"});
     if(highChange>=minDepth&&lowChange>=minDepth)add("rising_wedge",recent,midline,null,{upperBoundaryChangePct:Number(highChange.toFixed(4)),lowerBoundaryChangePct:Number(lowChange.toFixed(4)),convergencePct:Number(convergencePct.toFixed(4)),geometry:"both_boundaries_ascending_and_converging"});
    }
@@ -97,7 +97,7 @@
    if(Math.abs(pct(l2.price,l1.price))<=tolerance&&pct(h2.price,h1.price)<=-minDepth)add("descending_triangle",recent,Math.max(l1.price,l2.price),false,{lowerBoundarySpreadPct:Number(Math.abs(pct(l2.price,l1.price)).toFixed(4)),upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4))});
    if(pct(h2.price,h1.price)<=-minDepth&&lowRise>=minDepth)add("symmetrical_triangle",recent,(h2.price+l2.price)/2,false,{upperBoundaryChangePct:Number(pct(h2.price,h1.price).toFixed(4)),lowerBoundaryChangePct:Number(lowRise.toFixed(4))});
   }
-  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges and rectangle ranges are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
+  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,minimumConvergencePct:minimumConvergence,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges and rectangle ranges are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
  }
  root.EGXChartPatterns={analyze};
 })(typeof window!=="undefined"?window:globalThis);
