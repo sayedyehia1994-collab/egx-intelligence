@@ -17,7 +17,8 @@
     const ema20=value(last.ema?.["20"]),ema50=value(last.ema?.["50"]),ema200=value(last.ema?.["200"]);
     const macdLine=value(last.macdLine),macdSignal=value(last.macdSignal);
     const rsi=value(last.rsi),adx=value(last.adx),plusDI=value(last.plusDI),minusDI=value(last.minusDI),atr=value(last.atr),relativeVolume=value(last.relativeVolume);
-    const cmfValue=value(last.cmf),mfiValue=value(last.mfi),obvDelta=value(last.obvChange);\n    const swingStructure=last.swingStructure??"insufficient_history",latestSwingHigh=last.latestConfirmedSwingHigh??null,latestSwingLow=last.latestConfirmedSwingLow??null;
+    const cmfValue=value(last.cmf),mfiValue=value(last.mfi),obvDelta=value(last.obvChange);
+    const swingStructure=last.swingStructure??"insufficient_history",latestSwingHigh=last.latestConfirmedSwingHigh??null,latestSwingLow=last.latestConfirmedSwingLow??null;
     const thresholds={adxStrong:options.adxStrong??25,adxWeak:options.adxWeak??20,rsiPositive:options.rsiPositive??55,rsiNegative:options.rsiNegative??45,rsiOverbought:options.rsiOverbought??70,rsiOversold:options.rsiOversold??30,relativeVolumeElevated:options.relativeVolumeElevated??1.5,relativeVolumeSubdued:options.relativeVolumeSubdued??0.75};
     if(!(thresholds.adxStrong>thresholds.adxWeak)||!(thresholds.rsiPositive>thresholds.rsiNegative)||!(thresholds.rsiOverbought>thresholds.rsiPositive)||!(thresholds.rsiOversold<thresholds.rsiNegative)||!(thresholds.relativeVolumeElevated>thresholds.relativeVolumeSubdued))throw new TypeError("context thresholds are inconsistent");
     const trendReady=[close,sma20,sma50,sma200].every(v=>v!==null);
