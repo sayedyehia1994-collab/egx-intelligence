@@ -14,7 +14,7 @@ for(const source of registry.sources){
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else assert.equal(source.display_rights,"not_verified");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor","borsa_open_source_wrapper"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
@@ -47,4 +47,17 @@ assert.equal(egid.public_api_documentation.integration_status,"documentation_dis
 assert.deepEqual(egid.public_api_documentation.documented_endpoints.map(x=>x.path),["/api/Feed/GetEGXINDICESDETAILS","/api/Settings/GetToken"]);
 assert.equal(egid.public_api_documentation.credential_status,"no_project_credentials_supplied_or_requested");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
+
+const borsa=registry.sources.find(s=>s.id==="borsa_open_source_wrapper");
+assert.equal(borsa.automation_status,"not_admitted_for_historical_ohlcv; quote_only_contract_reviewed");
+assert.equal(borsa.review.repository_license,"MIT");
+assert.equal(borsa.review.project_credentials,"not_supplied");
+assert.equal(borsa.review.live_provider_requests,"not_performed");
+assert.ok(borsa.coverage.includes("documented_API_is_current_quote_and_quote_batch_not_historical_OHLCV"));
+assert.ok(borsa.coverage.includes("Finnhub_fetcher_uses_quote_endpoint_and_does_not_return_volume"));
+assert.ok(borsa.coverage.includes("Yahoo_yfinance_is_unofficial_and_disabled_by_default"));
+assert.ok(registry.invariants.includes("borsa_open_source_mit_license_covers_wrapper_code_not_underlying_market_data"));
+assert.ok(registry.invariants.includes("borsa_documented_contract_is_quote_only_not_historical_ohlcv"));
+assert.ok(registry.invariants.includes("borsa_provider_credentials_and_underlying_terms_remain_operator_responsibility"));
+
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
