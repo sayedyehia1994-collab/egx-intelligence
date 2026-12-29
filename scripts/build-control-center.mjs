@@ -146,7 +146,7 @@ export function buildControlCenter({
   gates.push(gate("decision_ledger", "unknown", "No immutable point-in-time research decision ledger is supplied."));
   gates.push(gate("personal_workspace", "not_started", "Personal watchlists, notes and user-defined alert persistence are not implemented by this CI health report."));
 
-  const byId = Object.fromEntries(gates.map(item => [item.id, item]));
+  const gateById = Object.fromEntries(gates.map(item => [item.id, item]));
   const dependencyGraph = {
     price_history: ["market_data_quality", "price_integrity", "source_freshness", "source_rights"],
     total_return: ["price_integrity", "corporate_action_basis", "source_rights"],
@@ -162,8 +162,12 @@ export function buildControlCenter({
     personal_research_workspace: ["personal_workspace"],
     control_center: ["research_bundle", "market_data_quality", "corporate_action_basis", "price_integrity", "source_freshness", "source_rights"]
   };
-  const capabilities = Object.entries(dependencyGraph).map(([id, dependencies]) => {
-    const upstream = dependencies.map(dependency => byId[dependency]).filter(Boolean);
+  const capabilityCache = new Map();
+  function resolveCapability(id, stack = []) {
+    if (capabilityCache.has(id)) return capabilityCache.get(id);
+    if (stack.includes(id)) throw new Error(`Control Center dependency cycle: ${[...stack, id].join(" -> ")}`);
+    const dependencies = dependencyGraph[id] ?? [];
+    const upstream = dependencies.map(dependency => gateById[dependency] ?? resolveCapability(dependency, [...stack, id]));
     const statuses = upstream.map(item => item.status);
     const status = statuses.includes("blocked") ? "blocked"
       : statuses.includes("unavailable") ? "unavailable"
@@ -171,8 +175,14 @@ export function buildControlCenter({
       : statuses.includes("not_started") ? "not_started"
       : statuses.includes("review_required") ? "review_required"
       : statuses.includes("research_only") ? "research_only" : "pass";
-    return { id, status, dependencies, blockedBy: upstream.filter(item => ["blocked", "unavailable", "unknown", "not_started", "review_required"].includes(item.status)).map(item => ({ id: item.id, status: item.status })) };
-  });
+    const capability = {
+      id, status, dependencies,
+      blockedBy: upstream.filter(item => ["blocked", "unavailable", "unknown", "not_started", "review_required"].includes(item.status)).map(item => ({ id: item.id, status: item.status }))
+    };
+    capabilityCache.set(id, capability);
+    return capability;
+  }
+  const capabilities = Object.keys(dependencyGraph).map(id => resolveCapability(id));
 
   const critical = gates.filter(item => ["blocked", "review_required", "unknown", "unavailable", "not_started"].includes(item.status));
   const counts = Object.fromEntries(["pass", "research_only", "review_required", "blocked", "unavailable", "unknown", "not_started"].map(status => [
