@@ -17,7 +17,8 @@
   const breakouts=breakoutEngine.analyze(bars,options.breakoutOptions??{});
   const candlesticks=candlesEngine.analyze(bars,options.candlestickOptions??{});
   const trendVolatility=trendEngine.calculate(bars,options.trendVolatilityOptions??{});
-  const chartPatterns=chartEngine.analyze(bars,options.chartPatternOptions??{});\n  const chartPatternHistory=chartEngine.analyzeHistory(bars,options.chartPatternOptions??{});
+  const chartPatterns=chartEngine.analyze(bars,options.chartPatternOptions??{});
+  const chartPatternHistory=chartEngine.analyzeHistory(bars,options.chartPatternOptions??{});
   const priorExternal=options.eventStudyOptions?.additionalEvents??[];
   if(!Array.isArray(priorExternal))throw new TypeError("eventStudyOptions.additionalEvents must be an array");
   const breakoutEvents=breakouts.events.map(event=>({...event,source:"technical_breakout"}));
