@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const root=new URL("../",import.meta.url);
+const [index,app,status]=await Promise.all([
+ readFile(new URL("index.html",root),"utf8"),
+ readFile(new URL("assets/app.js",root),"utf8"),
+ readFile(new URL("data/reference/technical-research-status.json",root),"utf8").then(JSON.parse)
+]);
+const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js"];
+const positions=modules.map(name=>index.indexOf("./assets/"+name));
+assert.ok(positions.every(x=>x>=0),"all technical research modules must be loaded by the application");
+assert.ok(positions.every((x,i)=>i===0||x>positions[i-1]),"technical dependencies must load in deterministic order");
+assert.ok(index.includes('data-page="technicalResearch"'));
+assert.ok(app.includes('technicalResearch: "./data/reference/technical-research-status.json"'));
+assert.ok(app.includes("function technicalResearchPage()"));
+assert.ok(app.includes("technicalResearch:technicalResearchPage"));
+assert.equal(status.schemaVersion,1);
+assert.equal(status.engineAudit.expected,264);
+assert.equal(status.engineAudit.loaded,264);
+assert.equal(status.engineAudit.totalBars,395775);
+assert.equal(status.engineAudit.pass+status.engineAudit.review+status.engineAudit.blocked,status.engineAudit.loaded);
+assert.equal(status.factorValidation.primaryTests,66);
+assert.equal(status.factorValidation.fdrPass,0);
+assert.equal(status.corporateActions.adjustmentReady,0);
+assert.equal(status.corporateActions.automaticAdjustmentEnabled,false);
+assert.equal(status.engineAudit.status,undefined);
+assert.equal(status.modules.length,7);
+assert.ok(status.sourceNotice.includes("لم يتم التحقق"));
+assert.ok(status.limitations.some(x=>x.includes("لا ينتج BUY أو SELL")));
+console.log("Technical research workspace and evidence contract passed.");
