@@ -113,3 +113,26 @@ This is an implementation/testing order, not a claim that these methods have alr
 ## Current known limitations
 
 The existing EGX technical research artifacts previously showed unresolved corporate-action basis, incomplete point-in-time universe/identity verification and no statistically confirmed primary factor family after multiple-testing correction. Therefore this priority list cannot be read as an endorsement of live trading or production decisions. All outputs remain research-only until the promotion gates are met.
+
+
+## EGX research checkpoint — 2026-12-29
+
+The completed central research bundle loaded all 15 required artifacts, but explicitly remains `complete_research_bundle_not_strategy_approval`. The bundle reports no untouched holdout: 2019–2022 is development, 2023 is validation, and 2024–2026 is previously viewed diagnostic data. It does not authorize production eligibility, buy signals, short selling, leverage or automation.
+
+### What the current evidence says
+
+- The factor-discovery input contains 264 ticker files and 345,423 observations, with 18 short-history tickers. The 20-bar feature windows are not uniformly fresh: 40,634 observations span more than 35 calendar days and 70,102 have an interbar gap over five days. The 200-bar SMA window has a median calendar span of 302 days and a 95th percentile of 439 days. Bar-count lookbacks must therefore not be treated as fixed calendar horizons.
+- No single indicator is stable across periods. For example, the volatility-20 top-versus-bottom quintile spread was +1.4249 percentage points in development and +1.5501 in 2023 validation, but -0.0234 in the previously viewed 2024–2026 diagnostic. The top-quintile average return in that diagnostic was 0.8202%, below the bottom-quintile 0.8436%.
+- Momentum-20 showed +0.9088 points of development spread, -2.2281 in validation and +0.3784 in the previously viewed diagnostic. This is not a stable monotonic result.
+- A three-feature momentum/RSI/volume candidate had a 2023 validation sample of 8,529 observations and average five-bar return of 1.6159%, with 1,421 non-overlapping observations averaging 1.8329%. This is exploratory conditional separation, not proof of a tradable edge: the later diagnostic period was already viewed and there is no untouched holdout.
+- The strongest two-factor validation interaction in the current report was ATR% plus 20-bar volatility (1.4204-point high-high versus low-low spread). This is a validation ranking only and does not establish persistence in an unseen period.
+- A 1,000,000 EGP, ten-slot, five-traded-bar portfolio simulation of the momentum/RSI/volume candidate returned +36.6379% in 2023 at an illustrative 10 bps per side, versus +36.7714% for its supplied baseline; maximum drawdown was -24.5733% versus -20.6387%. Excluding extreme-move windows reduced the candidate's 2023 result to +11.28%; at 25 bps per side the same exclusion variant was -2.615%, and at 50 bps per side even the raw candidate was -4.0138%. This exposes material sensitivity to extreme observations and costs.
+- The simulation uses close-price entry/exit assumptions, has no verified EGX total-return benchmark, and is not a live execution model. Its 2024–2026 performance is diagnostic only, not independent validation.
+
+### Research consequences
+
+1. Keep ADX/DMI, EMA/SMA, ATR, volume and momentum as complementary descriptive features, not as a stacked vote or proven ranking.
+2. Prioritize data freshness, point-in-time issuer/universe identity, corporate-action price basis, extreme-move quarantine and realistic execution-cost modelling ahead of adding more indicators.
+3. Do not promote volatility, RSI, momentum or the current multi-factor candidate on the basis of 2023 validation or previously viewed 2024–2026 diagnostics.
+4. Require a genuinely untouched chronological holdout and a verified EGX total-return benchmark before any predictive or portfolio-superiority claim.
+5. Keep all current model outputs research-only. The strategy layer remains long/cash only; no short-selling, leverage or automation is authorized.
