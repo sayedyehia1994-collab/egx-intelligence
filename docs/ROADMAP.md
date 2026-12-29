@@ -188,3 +188,11 @@ The blueprint now also includes:
 - Personal research workspace and the supervisory EGX Intelligence Control Center.
 
 These are approved scope only, not implemented features. Follow the dependency order in the blueprint and do not duplicate existing engines. The control center must suppress downstream outputs when source quality, liquidity, corporate-action completeness, model health or risk gates fail.
+
+
+## EGX Intelligence Control Center — first implementation slice
+
+- Added `scripts/build-control-center.mjs` as a deterministic, read-only supervisory aggregator over the central research bundle, corporate-action audit, full-universe market-data quality report, price-discontinuity ledger, financial-metrics index and news-feed contract.
+- Added contract tests proving missing evidence remains `unknown`, unresolved corporate actions and price discontinuities remain blocked/review-required, an unconnected news feed is unavailable (not interpreted as no news), and forecast/portfolio outputs cannot self-authorize production.
+- CI now emits a run-stamped Control Center JSON artifact alongside the central research bundle.
+- This is an initial machine-readable control plane, not a live UI, scheduler monitor or complete dependency graph. It does not claim source freshness from report generation time. Source-level freshness, per-instrument dependency propagation, model drift, valuation, liquidity and personal workspace gates remain future work.
