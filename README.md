@@ -44,6 +44,7 @@ python -m http.server 8000
 ## التوثيق
 - [المعمارية](docs/ARCHITECTURE.md)
 - [خريطة ذكاء القرار الشاملة](docs/DECISION_INTELLIGENCE_BLUEPRINT.md)
+- [سجل فجوات ضمان القرار](docs/DECISION_ASSURANCE_GAP_REGISTER_2026-12-29.md)
 - [خارطة الطريق](docs/ROADMAP.md)
 - [قاموس البيانات وعقود اللقطة](docs/DATA_DICTIONARY.md)
 - [مراجعة المستودع القديم](docs/LEGACY_AUDIT.md)
