@@ -77,8 +77,14 @@ reports.issuerEventStudy = {
   aggregates: [{ type: "acquisition_announcement", eventCount: 2 }],
   limitations: ["descriptive only"]
 };
+reports.experimentTrialRegistry = {
+  status: "empty_registry_no_bias_estimate",
+  integrity: { valid: true, eventCount: 0, headHash: "GENESIS", errors: [] },
+  trialCounts: { registered: 0, completed: 0, failed: 0, pending: 0, invalidated: 0 },
+  biasAssessment: { status: "not_estimable", pbo: null, dsr: null, reasons: ["No prospective trials have been registered yet."] }
+};
 
-assert.equal(REQUIRED_ARTIFACTS.length, 15);
+assert.equal(REQUIRED_ARTIFACTS.length, 16);
 assert.equal(new Set(REQUIRED_ARTIFACTS.map(([id]) => id)).size, 15);
 assert.equal(
   REQUIRED_ARTIFACTS.find(([id]) => id === "priceDiscontinuity")[2],
@@ -87,8 +93,8 @@ assert.equal(
 
 const complete = buildResearchBundle(reports, { generatedAt: "2026-12-28T12:00:00.000Z" });
 assert.equal(complete.status, "complete_research_bundle_not_strategy_approval");
-assert.equal(complete.coverage.requiredArtifacts, 15);
-assert.equal(complete.coverage.loadedArtifacts, 15);
+assert.equal(complete.coverage.requiredArtifacts, 16);
+assert.equal(complete.coverage.loadedArtifacts, 16);
 assert.deepEqual(complete.coverage.missingArtifacts, []);
 assert.equal(complete.decision.productionEligible, false);
 assert.equal(complete.decision.buySignalsAuthorized, false);
@@ -117,6 +123,11 @@ assert.equal(portfolio.keySections.includes("economicRobustnessAudit"), true);
 assert.equal(portfolio.economicRobustnessAudit.status, "fragile_to_cost_or_data_screening");
 assert.equal(portfolio.economicRobustnessAudit.productionGate.eligible, false);
 assert.ok(complete.qualityWarnings.some(item => item.toLowerCase().includes("portfolio economic robustness audit is fragile")));
+const trialRegistry = complete.artifacts.find(x => x.id === "experimentTrialRegistry");
+assert.equal(trialRegistry.integrity.valid, true);
+assert.equal(trialRegistry.trialCounts.registered, 0);
+assert.equal(trialRegistry.biasAssessment.status, "not_estimable");
+assert.ok(complete.qualityWarnings.some(item => item.includes("PBO/DSR estimation")));
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].validation2023.totalReturnPct, -2.5);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].previouslyViewedDiagnostic2024to2026.totalReturnPct, 4.2);
 assert.equal(portfolio.scenarios[0].freshnessSensitivity[0].robustnessVariants[0].id, "fresh_only");
@@ -139,7 +150,7 @@ assert.equal(technicalSummary.crossHorizonStability[0].primaryFdrPassHorizons, 0
 const incomplete = buildResearchBundle({ technicalFactors: reports.technicalFactors });
 assert.equal(incomplete.status, "incomplete_required_artifacts_missing");
 assert.equal(incomplete.coverage.loadedArtifacts, 1);
-assert.equal(incomplete.coverage.missingArtifacts.length, 14);
+assert.equal(incomplete.coverage.missingArtifacts.length, 15);
 assert.ok(incomplete.qualityWarnings.some(item => item.includes("missing")));
 
 console.log("Central research orchestrator contract tests passed.");
