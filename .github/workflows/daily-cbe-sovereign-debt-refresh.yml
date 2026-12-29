@@ -1,0 +1,40 @@
+name: Daily CBE sovereign-debt source refresh
+
+on:
+  schedule:
+    - cron: "15 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-cbe-sovereign-debt-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test daily source parser
+        run: node scripts/test-daily-sovereign-debt-refresh.mjs
+      - name: Capture official CBE sovereign-debt pages
+        run: node scripts/daily-sovereign-debt-refresh.mjs
+      - name: Commit changed source snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market-intelligence/sovereign-debt/
+          if git diff --cached --quiet; then
+            echo "No source changes; no commit required."
+          else
+            git commit -m "data: refresh daily CBE sovereign-debt source snapshot"
+            git push origin HEAD:main
+          fi
