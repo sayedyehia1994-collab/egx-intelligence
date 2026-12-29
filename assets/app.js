@@ -283,7 +283,7 @@ function earningsQuality(){
   const ratio=item.operatingCashToNetProfit||{};
   const fcf=item.freeCashFlow||{};
   const flags=(item.observations||[]).map(obs=>'<li><b>'+esc(obs.code)+'</b><span>'+esc(obs.description)+'</span></li>').join("");
-  const source=(item.sourceUrls||[]).filter(url=>typeof url==="string"&&/^https?:\\/\\//i.test(url)).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">المصدر '+(i+1)+'</a>').join(" · ");
+  const source=(item.sourceUrls||[]).filter(url=>typeof url==="string"&&(url.startsWith("https://")||url.startsWith("http://"))).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">المصدر '+(i+1)+'</a>').join(" · ");
   const cashValue=hasNumber(ratio.value)?pct(Number(ratio.value)*100):"غير متاح";
   const fcfValue=fcf.status==="unavailable"||!hasNumber(fcf.value)?"غير متاح":fmt(Number(fcf.value)/1e6,2)+" مليون جنيه";
   const audited=item.auditStatus==="audited";\n  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(item.issuer||item.ticker)+'</b><small>'+esc(item.ticker)+' · '+esc(item.reportingBasis==="consolidated"?"قوائم مجمعة":item.reportingBasis==="standalone"?"قوائم منفردة":"أساس غير محدد")+' · '+esc(item.period?.end||"—") + '</small></div><span class="tag '+(audited?"teal":"warn")+'">'+(audited?"قوائم مدققة":"حالة التدقيق غير مؤكدة")+'</span></div>'+
