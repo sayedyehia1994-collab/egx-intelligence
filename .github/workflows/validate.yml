@@ -112,6 +112,10 @@ jobs:
           name: egx-pbo-estimate
           path: /tmp/egx-pbo-estimate.json
           if-no-files-found: error
+      - name: Check central research orchestrator bundle syntax
+        run: node --check scripts/central-research-orchestrator.mjs
+      - name: Test central research bundle including PBO artifact coverage
+        run: node scripts/test-central-research-orchestrator.mjs
       - name: Upload prospective trial-family CPCV plan
         uses: actions/upload-artifact@v4
         with:
