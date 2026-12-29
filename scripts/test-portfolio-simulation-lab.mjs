@@ -131,7 +131,9 @@ assert.equal(report.scenarios.length,3);
 assert.ok(report.economicRobustnessAudit);
 assert.equal(report.economicRobustnessAudit.productionGate.eligible,false);
 assert.ok(report.economicRobustnessAudit.productionGate.blockers.length>=4);
-assert.ok(["fragile_to_cost_or_data_screening","exploratory_not_yet_robust"].includes(report.economicRobustnessAudit.status));
+assert.ok(["incomplete_evidence","fragile_to_cost_or_data_screening","exploratory_not_yet_robust"].includes(report.economicRobustnessAudit.status));
+assert.ok(report.economicRobustnessAudit.evidenceCoverage);
+assert.equal(report.economicRobustnessAudit.productionGate.eligible,false);
 assert.ok(report.economicRobustnessAudit.freshnessThresholdSensitivity.selectionPolicy.includes("Do not choose"));
 const syntheticEconomicAudit=buildEconomicRobustnessAudit([
  {costBpsPerSide:10,baseline:{validation2023:{totalReturnPct:20,profitFactor:1.4,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:15,profitFactor:1.2,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:12,profitFactor:1.1,tradeCount:15}}},
@@ -144,7 +146,12 @@ const syntheticEconomicAudit=buildEconomicRobustnessAudit([
 assert.equal(syntheticEconomicAudit.status,"fragile_to_cost_or_data_screening");
 assert.equal(syntheticEconomicAudit.costStress["50BpsFailsPositiveNetEdge"],true);
 assert.equal(syntheticEconomicAudit.extremeMoveSensitivity.materialDependence,true);
+assert.equal(syntheticEconomicAudit.extremeMoveSensitivity.combinedScreenReturnDifferencePercentagePoints,12);
 assert.equal(syntheticEconomicAudit.freshnessThresholdSensitivity.materialThresholdDependence,true);
+const incompleteEconomicAudit=buildEconomicRobustnessAudit([{costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:2,profitFactor:1.1,tradeCount:4}}}]);
+assert.equal(incompleteEconomicAudit.status,"incomplete_evidence");
+assert.equal(incompleteEconomicAudit.evidenceCoverage.complete,false);
+assert.ok(incompleteEconomicAudit.productionGate.blockers[0].includes("incomplete"));
 
 assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
