@@ -100,6 +100,22 @@ jobs:
         run: node scripts/test-multiple-testing-correction.mjs
       - name: Build prospective trial-family CPCV plan
         run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Check PBO estimator
+        run: node --check scripts/pbo-estimator.mjs
+      - name: Test PBO estimator and selection-bias controls
+        run: node scripts/test-pbo-estimator.mjs
+      - name: Estimate prospective trial-family PBO when evidence exists
+        run: node scripts/pbo-estimator.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-pbo-estimate.json
+      - name: Upload prospective trial-family PBO diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-pbo-estimate
+          path: /tmp/egx-pbo-estimate.json
+          if-no-files-found: error
+      - name: Check central research orchestrator bundle syntax
+        run: node --check scripts/central-research-orchestrator.mjs
+      - name: Test central research bundle including PBO artifact coverage
+        run: node scripts/test-central-research-orchestrator.mjs
       - name: Upload prospective trial-family CPCV plan
         uses: actions/upload-artifact@v4
         with:
