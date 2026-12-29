@@ -51,7 +51,7 @@
 .audited-financial-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .audited-financial-head b{display:block;font-size:12px}
 .audited-financial-head small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.audited-financial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.audited-financial-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .audited-financial-metric{background:#142238;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
 .audited-financial-metric>span{display:block;color:var(--muted);font-size:10px;line-height:1.6;min-height:30px}
 .audited-financial-metric>b{display:block;font-size:14px;font-variant-numeric:tabular-nums;margin:5px 0}
