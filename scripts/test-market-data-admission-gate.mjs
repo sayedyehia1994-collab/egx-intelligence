@@ -1,0 +1,241 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile, mkdtemp, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
+
+const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
+const bytes = Buffer.from("official EGX directory fixture bytes");
+const sha = createHash("sha256").update(bytes).digest("hex");
+const reconciliationReport = {
+  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha },
+  records: [
+    { reuters_code: "ABUK.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS38191C010" },
+    { reuters_code: "COMI.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS60121C018" }
+  ]
+};
+const snapshot = {
+  sourceId: "datacedar_free",
+  retrievedAt: "2026-12-29T09:00:00+02:00",
+  knowledgeAt: "2026-12-29T08:59:00+02:00",
+  observedThrough: "2026-12-28T15:00:00+02:00",
+  rawSha256: sha,
+  byteLength: bytes.length,
+  coverageCheck: { checkedAt: "2026-12-29T09:01:00+02:00", requestedCount: 2, returnedCount: 2, missingTickers: [], sameSession: true, asOf: "2026-12-28T15:00:00+02:00" }
+};
+
+const temporalIdentityLedger = {
+  schema_version: "1.0.0",
+  records: [
+    { record_id: "ABUK-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010", valid_from: "2000-01-01", valid_to_exclusive: null, known_from: "2026-12-28T09:00:00+02:00", known_to_exclusive: null, evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha } },
+    { record_id: "COMI-v1", reuters_code: "COMI.CA", isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018", valid_from: "2000-01-01", valid_to_exclusive: null, known_from: "2026-12-28T09:00:00+02:00", known_to_exclusive: null, evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha } }
+  ]
+};
+const identityByteVerification = {
+  schema_version: "1.0.0", verified: true, record_count: 2, verified_count: 2, verification_method: "sha256_of_retained_original_bytes", verified_at: "2026-12-28T10:00:00+02:00",
+  records: [
+    { record_id: "ABUK-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" },
+    { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" }
+  ]
+};
+const permissionRegistry = {
+  schemaVersion: "1.0.0",
+  policy: "fail_closed_independent_source_permission_keys",
+  uses: ["collect", "store", "process", "display", "redistribute"],
+  defaultDecision: "denied",
+  sources: [{
+    id: "datacedar_free", name: "DataCedar free API tier", class: "third_party_market_data",
+    reason: "Synthetic test fixture with narrowly scoped internal research approval.",
+    approval: { evidenceUrl: "https://example.com/permission-letter", reviewer: "test fixture", reviewedAt: "2026-12-28", scope: "bounded internal research only", uses: ["collect", "store", "process"] },
+    uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" }
+  }]
+};
+const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
+const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry, marketSessionDate: "2026-12-28", ...args
+});
+
+const rightsReview = {
+  reviewed: true,
+  reviewedAt: "2026-12-28T12:00:00+02:00",
+  termsVersion: "provider-terms-reviewed-2026-12-28",
+  storageAllowed: true,
+  boundedQueryOnly: true,
+  displayAllowed: false,
+  redistributionAllowed: false
+};
+const research = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.equal(research.status, "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH");
+assert.equal(research.eligibleForResearch, true);
+assert.equal(research.eligibleForProduction, false);
+assert.equal(research.eligibleForProductionReview, false);
+assert.equal(research.productionApprovalGranted, false);
+assert.equal(research.blockers.length, 0);
+
+// Independent source keys must block an otherwise valid rights-review fixture.
+const permissionBlocked = rawEvaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport, requestedTickers: ["ABUK", "COMI"],
+  snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2,
+  marketSessionDate: "2026-12-28", temporalIdentityLedger, identityByteVerification,
+  permissionRegistry: actualPermissionRegistry
+});
+assert.equal(permissionBlocked.status, "BLOCKED", "rights-review metadata must not override the independent denied source keys");
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:collect"));
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:store"));
+assert.ok(permissionBlocked.blockers.some(x => x.gate === "source_permission:process"));
+assert.ok(!permissionBlocked.blockers.some(x => x.gate === "source_permission:display"), "internal research does not require display permission");
+
+const noCoverage = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK", "COMI"], snapshot: { ...snapshot, coverageCheck: undefined }, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(noCoverage.blockers.some(x => x.gate === "coverage_completeness"));
+
+const production = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
+});
+assert.equal(production.status, "BLOCKED");
+assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
+assert.ok(production.blockers.some(x => x.gate === "display_rights"));
+assert.equal(production.gates.find(x => x.id === "redistribution_rights")?.passed, true, "production display must not imply raw redistribution; explicitly disabled redistribution is acceptable");
+assert.ok(!production.blockers.some(x => x.gate === "source_permission:redistribute"), "a disabled redistribution path must not require redistribution permission");
+assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission requires explicit display permission");
+
+const spoofedProductionRegistry = {
+  ...registry,
+  sources: registry.sources.map(source => source.id === "datacedar_free" ? { ...source, automation_status: "production_approved" } : source)
+};
+const spoofedProduction = evaluateMarketDataAdmission({
+  registry: spoofedProductionRegistry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview: { ...rightsReview, displayAllowed: true, redistributionAllowed: true },
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
+});
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "storage_rights_scope"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "display_rights"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "redistribution_rights"));
+assert.ok(spoofedProduction.blockers.some(x => x.gate === "source_permission:redistribute"), "display approval must not authorize raw redistribution");
+assert.ok(registry.sources.every(source => source.automation_status !== "production_approved"), "no current registry source is production-approved");
+
+const officialUnverified = evaluateMarketDataAdmission({
+  registry, sourceId: "egx_official", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot: { ...snapshot, sourceId: "egx_official" },
+  rightsReview: { ...rightsReview, boundedQueryOnly: false },
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.equal(officialUnverified.status, "BLOCKED");
+
+const noIdentity = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["MISS"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(noIdentity.blockers.some(x => x.gate === "identity:MISS.CA"));
+
+const duplicateIdentity = {
+  ...reconciliationReport,
+  records: [
+    ...reconciliationReport.records,
+    { reuters_code: "TMGH.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS38191C010" }
+  ]
+};
+const duplicate = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport: duplicateIdentity,
+  requestedTickers: ["ABUK", "TMGH"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(duplicate.blockers.some(x => x.gate === "canonical_uniqueness"));
+
+const future = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot: { ...snapshot, observedThrough: "2026-12-29T11:00:00+02:00" },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(future.blockers.some(x => x.gate === "observation_cutoff"));
+
+const stale = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot: { ...snapshot, observedThrough: "2026-12-20T15:00:00+02:00" },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(stale.blockers.some(x => x.gate === "freshness"));
+
+const noProvenance = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot: { ...snapshot, rawSha256: "not-a-hash", byteLength: 0 },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(noProvenance.blockers.some(x => x.gate === "raw_provenance_hash"));
+assert.ok(noProvenance.blockers.some(x => x.gate === "raw_provenance_length"));
+
+const wrongSource = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot: { ...snapshot, sourceId: "yahoo_yfinance" },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(wrongSource.blockers.some(x => x.gate === "snapshot_source_match"));
+
+const noRights = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot, rightsReview: { ...rightsReview, storageAllowed: false },
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research"
+});
+assert.ok(noRights.blockers.some(x => x.gate === "storage_rights"));
+
+assert.throws(() => evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", reconciliationReport,
+  requestedTickers: ["ABUK"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "unknown"
+}), /mode must be research or production/);
+
+
+const noTemporalLedger = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", temporalIdentityLedger: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+assert.ok(noTemporalLedger.blockers.some(x => x.gate === "temporal_identity_ledger"));
+const noByteVerification = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", identityByteVerification: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+assert.ok(noByteVerification.blockers.some(x => x.gate === "identity_byte_verification"));
+
+const partialByteVerification = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.slice(0, 1), record_count: 1, verified_count: 1 },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(partialByteVerification.blockers.some(x => x.gate === "identity_byte_verification_completeness"));
+
+const mismatchedTemporalIdentity = evaluateMarketDataAdmission({
+  temporalIdentityLedger: { ...temporalIdentityLedger, records: temporalIdentityLedger.records.map(record => record.reuters_code === "ABUK.CA" ? { ...record, isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018" } : record) },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(mismatchedTemporalIdentity.blockers.some(x => x.gate === "temporal_identity:ABUK.CA"));
+const mismatchedByteHash = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record => record.record_id === "ABUK-v1" ? { ...record, sha256: "f".repeat(64) } : record) },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(mismatchedByteHash.blockers.some(x => x.gate === "identity_bytes:ABUK.CA"));
+const wrongSessionDate = evaluateMarketDataAdmission({
+  marketSessionDate: "2026-12-27", requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(wrongSessionDate.blockers.some(x => x.gate === "market_session_date"));
+
+// A symlink alias with spaces must still invoke the CLI; it must not silently exit 0.
+const cliPath = fileURLToPath(new URL("./market-data-admission-gate.mjs", import.meta.url));
+const cliDir = await mkdtemp(join(tmpdir(), "market admission cli "));
+const cliAlias = join(cliDir, "admission alias.mjs");
+await symlink(cliPath, cliAlias);
+let cliExit = 0;
+try { execFileSync(process.execPath, [cliAlias], { stdio: "pipe" }); }
+catch (error) { cliExit = error.status; }
+assert.equal(cliExit, 1, "missing CLI arguments must fail rather than silently succeeding through a symlink alias");
+
+console.log("Market data admission gate tests passed: rights, provenance, point-in-time, freshness and canonical identity fail closed.");
