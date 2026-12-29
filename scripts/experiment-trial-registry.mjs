@@ -80,6 +80,8 @@ export function auditExperimentRegistry(registry) {
   const invalidated = new Set();
   let previousHash = GENESIS;
   let previousOccurredAt = null;
+  const consumedHoldoutWindows = [];
+  let holdoutAccessEvents = 0;
   const events = Array.isArray(registry?.events) ? registry.events : [];
 
   events.forEach((event, index) => {
@@ -103,6 +105,8 @@ export function auditExperimentRegistry(registry) {
     if (event?.eventType === "trial_registered") {
       validateRegistration(event.payload, policy, errors);
       const trialId = event.payload?.trialId;
+      const holdout = event.payload?.protocol?.holdout;
+      if (consumedHoldoutWindows.some(window => holdout?.startDate <= window.endDate && holdout?.endDate >= window.startDate)) addError(errors, `trial ${trialId} attempts to reuse a consumed holdout window`);
       if (trials.has(trialId)) addError(errors, `duplicate trial registration: ${trialId}`);
       else trials.set(trialId, event);
     } else if (event?.eventType === "result_attached") {
@@ -129,6 +133,28 @@ export function auditExperimentRegistry(registry) {
       if (invalidated.has(trialId)) addError(errors, `duplicate invalidation: ${trialId}`);
       if (typeof event.payload?.reason !== "string" || !event.payload.reason.trim()) addError(errors, `invalidation reason is required: ${trialId}`);
       invalidated.add(trialId);
+    } else if (event?.eventType === "holdout_accessed") {
+      const payload = event.payload ?? {};
+      const family = [...trials.values()].filter(item => item.payload?.familyId === payload.familyId);
+      if (!family.length) addError(errors, `cannot access holdout for unknown family: ${payload.familyId}`);
+      if (typeof payload.familyId !== "string" || !ID.test(payload.familyId)) addError(errors, "holdout_accessed requires a valid familyId");
+      if (!HEX_64.test(payload.artifactSha256 ?? "")) addError(errors, "holdout access artifactSha256 is invalid");
+      if (typeof payload.reason !== "string" || !payload.reason.trim()) addError(errors, "holdout access reason is required");
+      const windows = family.map(item => item.payload?.protocol?.holdout).filter(Boolean);
+      const uniqueWindows = new Set(windows.map(window => `${window.startDate}/${window.endDate}`));
+      if (uniqueWindows.size !== 1) addError(errors, `all trials in family ${payload.familyId} must share one holdout window`);
+      if (family.some(item => !results.has(item.payload.trialId) && !invalidated.has(item.payload.trialId))) {
+        addError(errors, `all trials in family ${payload.familyId} must have results or be invalidated before holdout access`);
+      }
+      const window = windows[0];
+      if (window && Date.parse(event.occurredAt) < Date.parse(`${window.endDate}T23:59:59.999Z`)) {
+        addError(errors, `holdout accessed before its declared end date for family ${payload.familyId}`);
+      }
+      if (window && consumedHoldoutWindows.some(item => window.startDate <= item.endDate && window.endDate >= item.startDate)) {
+        addError(errors, `holdout window for family ${payload.familyId} was already consumed`);
+      }
+      if (window) consumedHoldoutWindows.push({ ...window, familyId: payload.familyId });
+      holdoutAccessEvents += 1;
     } else {
       addError(errors, `event ${sequence} has unsupported eventType`);
     }
@@ -158,7 +184,7 @@ export function auditExperimentRegistry(registry) {
     registryId: registry?.registryId ?? null,
     status,
     integrity: { valid: errors.length === 0, eventCount: events.length, headHash: events.at(-1)?.eventHash ?? GENESIS, errors },
-    trialCounts: { registered: registeredTrials, completed: completedTrials, failed: failedTrials, pending: registeredTrials - results.size, invalidated: invalidated.size },
+    trialCounts: { registered: registeredTrials, completed: completedTrials, failed: failedTrials, pending: registeredTrials - results.size, invalidated: invalidated.size, holdoutAccessEvents },
     biasAssessment: {
       status: "not_estimable",
       pbo: null,
