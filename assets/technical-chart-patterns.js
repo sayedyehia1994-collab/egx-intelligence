@@ -78,6 +78,17 @@
    const [a,b,c]=double,spread=Math.abs(pct(c.price,a.price)??Infinity),depth=pct(b.price,Math.max(a.price,c.price));
    if(spread<=tolerance&&depth>=minDepth&&!patterns.some(p=>["triple_bottom","inverse_head_and_shoulders"].includes(p.type)))add("double_bottom",double,b.price,firstBreak(double,()=>b.price,"up"),{levelSpreadPct:Number(spread.toFixed(4)),depthPct:Number(depth.toFixed(4)),breakoutBufferPct:buffer});
   }
+  const cup=alternating.slice(-4);
+  if(cup.length===4&&cup.map(p=>p.kind).join("")==="highlowhighlow"){
+   const [leftRim,bottom,rightRim,handle]=cup;
+   const rimSpread=Math.abs(pct(rightRim.price,leftRim.price)??Infinity);
+   const cupDepth=pct(Math.min(leftRim.price,rightRim.price),bottom.price);
+   const handleRetracement=(handle.price-bottom.price)/(Math.min(leftRim.price,rightRim.price)-bottom.price)*100;
+   const rim=(leftRim.price+rightRim.price)/2;
+   if(rimSpread<=tolerance&&cupDepth>=minDepth&&handle.price>bottom.price&&handle.price<rim&&handleRetracement<=(options.maximumHandleRetracementPct??50)){
+    add("cup_and_handle",cup,rim,firstBreak(cup,()=>rim,"up"),{rimSpreadPct:Number(rimSpread.toFixed(4)),cupDepthPct:Number(cupDepth.toFixed(4)),handleRetracementPct:Number(handleRetracement.toFixed(4)),breakoutBufferPct:buffer});
+   }
+  }
   const recent=alternating.slice(-4);
   if(recent.length===4&&(recent.map(p=>p.kind).join("")==="highlowhighlow"||recent.map(p=>p.kind).join("")==="lowhighlowhigh")){
    const highs=recent.filter(p=>p.kind==="high"),lows=recent.filter(p=>p.kind==="low");
@@ -116,7 +127,7 @@
     }
    }
   }
-  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,minimumConvergencePct:minimumConvergence,minimumPolePct:options.minimumPolePct??5,maximumPoleRetracementPct:options.maximumPoleRetracementPct??50,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges, rectangle ranges, flags and pennants are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
+  return {schemaVersion:1,status:"objective_chart_pattern_observations_only",asOf,parameters:{leftBars:left,rightBars:right,levelTolerancePct:tolerance,minimumDepthPct:minDepth,minimumHeadShoulderPct:minHead,minimumConvergencePct:minimumConvergence,minimumPolePct:options.minimumPolePct??5,maximumPoleRetracementPct:options.maximumPoleRetracementPct??50,maximumHandleRetracementPct:options.maximumHandleRetracementPct??50,breakoutBufferPct:buffer,maxPatternAgeBars:maxAge},confirmedPivotCount:swing.pivots.length,alternatingPivotCount:alternating.length,patterns,limitations:["Classical formations are approximated by explicit pivot geometry and configurable tolerances; practitioner definitions differ.","Double/triple tops and bottoms and head-and-shoulders are confirmed only by a close beyond the measured neckline; candidates are not confirmed formations.","Triangles, wedges, rectangle ranges, flags and pennants are developing geometric candidates only; this increment does not claim a breakout or measured-move target.","Only already-confirmed swing pivots are used; each pivot is delayed by the configured rightBars confirmation window.","A daily close beyond a neckline is a descriptive event, not a forecast or trade instruction.","No BUY, SELL, short-selling, leverage, stop, target, position sizing, order or execution instruction is produced."]};
  }
  root.EGXChartPatterns={analyze};
 })(typeof window!=="undefined"?window:globalThis);
