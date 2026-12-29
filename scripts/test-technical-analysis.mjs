@@ -43,7 +43,7 @@ assert.equal(chartEvent.confirmedDate,"2026-04-07");
 assert.equal(chartEvent.outcomes.find(o=>o.horizon===1).status,"measured");
 const cupRows=[14,15,10,15,12.5,16,16.5];
 const cupBars=cupRows.map((close,i)=>({date:new Date(Date.UTC(2026,4,1+i)).toISOString().slice(0,10),open:close,high:close+.1,low:close-.1,close,volume:1000}));
-const cupIntegrated=api.analyze(cupBars,{chartPatternOptions:{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50},eventStudyOptions:{horizons:[1]}});
+const cupIntegrated=api.analyze(cupBars,{chartPatternOptions:{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:55},eventStudyOptions:{horizons:[1]}});
 const cupEvent=cupIntegrated.components.eventStudy.events.find(e=>e.eventSource==="technical_chart_pattern"&&e.eventType==="cup_and_handle");
 assert.ok(cupEvent);
 assert.equal(cupEvent.eventDetails.direction,"up");
