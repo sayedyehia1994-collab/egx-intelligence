@@ -43,6 +43,9 @@ Provide a UTF-8 JSON capture with this shape:
 }
 ```
 
+
+The JSON example is abbreviated for readability. A real capture must include all 268 row objects (not just the sample row), with the actual `page_number` on each row; per-page `row_count` values must be computed from those captured rows, not copied from this example.
+
 The capture must come from an approved HTTPS EGX hostname, preserve a timezone-aware retrieval timestamp and source URL, and retain the original response/export bytes separately from the normalized JSON. The CLI reads those original bytes and recomputes SHA-256; a supplied digest is rejected unless it matches the retained bytes exactly. `pages_captured` must equal `page_count`; every captured row must carry its original `page_number`; each page must have a declared row count matching the actual captured rows on that page; and the sum must equal `reported_total`. A partial capture, unapproved hostname, missing checksum, or timestamp without timezone is rejected. Do not manually fill missing identifiers from a third-party name match.
 
 ## Run
