@@ -153,3 +153,8 @@ The technical engine now includes deterministic Chaikin Money Flow (CMF), Money 
 ## Implementation checkpoint — confirmed swing structure (2026-12-30)
 
 The engine now identifies unique local high/low pivots using configurable left/right bar windows. A pivot is emitted only on the bar that completes its right-side confirmation window. Each event retains both pivotDate (the historical extreme) and confirmationDate (the earliest time it is knowable); downstream consumers must use confirmationDate for event timing. Equal adjacent extremes are not promoted to unique pivots. The latest two confirmed highs and lows support descriptive HH/HL, LH/LL and mixed structure labels. These labels are not backdated signals and do not imply predictive value.
+
+
+## Implementation checkpoint — confirmation-aware upward breakout lifecycle (2026-12-30)
+
+The technical engine now tracks upward resistance breaks, retests, failed breaks and post-retest continuation. A resistance level is eligible only when it was confirmed before the current bar. Breakouts require a close crossing above resistance plus an ATR-scaled buffer; retests require a later low to revisit the ATR-scaled tolerance zone while closing back above the level; continuation requires a later close above the original breakout-bar high. A close at or below resistance marks a failed breakout. Candidate lifecycles expire after a configurable bar window. Events are emitted on the bar they become observable and are prefix-invariant. This is an upward/long-side research event taxonomy only, not a trade signal, execution model or evidence of predictive edge.
