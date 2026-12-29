@@ -67,7 +67,7 @@
   period(p);if(!Number.isFinite(multiplier)||multiplier<=0)throw new TypeError("multiplier must be positive");
   const engine=root.EGXTechnicalEngine;if(!engine)throw new Error("EGXTechnicalEngine must be loaded first");
   const atr=engine.atr(bars,p),out=Array(bars.length).fill(null);
-  for(let i=p-1;i<bars.length;i++){if(atr[i]===null)continue;const w=bars.slice(i-p+1,i+1),high=Math.max(...w.map(b=>Number(b.high))),low=Math.min(...w.map(b=>Number(b.low)));out[i]={long:high-multiplier*atr[i],short:low+multiplier*atr[i],highestHigh:high,lowestLow:low,atr:atr[i]};}
+  for(let i=p-1;i<bars.length;i++){if(atr[i]===null)continue;const w=bars.slice(i-p+1,i+1),high=Math.max(...w.map(b=>Number(b.high))),low=Math.min(...w.map(b=>Number(b.low)));out[i]={longTrailingReference:high-multiplier*atr[i],highestHigh:high,atr:atr[i]};}
   return out;
  }
  function parkinsonVolatility(bars,p=20,annualization=252){
