@@ -4,7 +4,23 @@ export function normalizeReutersCode(value) {
   if (typeof value !== "string") return null;
   const code = value.trim().toUpperCase();
   if (!code) return null;
-  return code.endsWith(".CA") ? code : `${code}.CA`;
+  return code.endsWith(".CA") ? code : \`${code}.CA\`;
+}
+
+export function isValidEgyptianIsin(value) {
+  if (typeof value !== "string") return false;
+  const isin = value.trim().toUpperCase();
+  if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return false;
+  const expanded = [...isin].map(char => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join("");
+  const digits = [...expanded].map(Number);
+  let sum = 0;
+  const parity = digits.length % 2;
+  for (let index = 0; index < digits.length; index++) {
+    let digit = digits[index];
+    if (index % 2 === parity) digit *= 2;
+    sum += Math.floor(digit / 10) + (digit % 10);
+  }
+  return sum % 10 === 0;
 }
 
 export function reconcileTickerMaster(master, directory) {
@@ -14,25 +30,33 @@ export function reconcileTickerMaster(master, directory) {
 
   const official = new Map();
   const duplicateCodes = new Set();
+  const isinCodes = new Map();
   for (const row of directory.securities) {
     const code = normalizeReutersCode(row.reuters_code);
     if (!code) continue;
     if (official.has(code)) duplicateCodes.add(code);
     else official.set(code, row);
+    const isin = typeof row.isin === "string" ? row.isin.trim().toUpperCase() : "";
+    if (isin) {
+      if (!isinCodes.has(isin)) isinCodes.set(isin, new Set());
+      isinCodes.get(isin).add(code);
+    }
   }
+  const duplicateIsins = new Set([...isinCodes].filter(([, codes]) => codes.size > 1).map(([isin]) => isin));
 
   const sourceSeen = new Set();
   const records = master.instruments.map(item => {
     const sourceCode = normalizeReutersCode(item.source_ticker);
-    if (!sourceCode) throw new Error(`Invalid source ticker: ${item.source_ticker}`);
-    if (sourceSeen.has(sourceCode)) throw new Error(`Duplicate source ticker after normalization: ${sourceCode}`);
+    if (!sourceCode) throw new Error(\`Invalid source ticker: \${item.source_ticker}\`);
+    if (sourceSeen.has(sourceCode)) throw new Error(\`Duplicate source ticker after normalization: \${sourceCode}\`);
     sourceSeen.add(sourceCode);
     const match = official.get(sourceCode);
     if (!match) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "not_in_current_official_directory", canonical_instrument_id: null, isin: null, matched_name: null, reason: "No exact Reuters-code match; do not infer by company name." };
     if (duplicateCodes.has(sourceCode)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "ambiguous_duplicate_official_code", canonical_instrument_id: null, isin: null, matched_name: null, reason: "Official directory contains duplicate Reuters codes." };
     const isin = typeof match.isin === "string" ? match.isin.trim().toUpperCase() : "";
-    if (!/^EGS[A-Z0-9]{9}$/.test(isin)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "exact_code_missing_valid_isin", canonical_instrument_id: null, isin: isin || null, matched_name: match.company_name ?? null, reason: "Exact Reuters code found but a valid EGX ISIN is absent." };
-    return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "verified_exact_reuters_and_isin", canonical_instrument_id: isin, isin, matched_name: match.company_name ?? null, reason: "Exact Reuters code and syntactically valid EGX ISIN supplied by the official directory; verify share-class uniqueness before production use." };
+    if (!isValidEgyptianIsin(isin)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "exact_code_missing_valid_isin", canonical_instrument_id: null, isin: isin || null, matched_name: match.company_name ?? null, reason: "Exact code found but the EGX ISIN is absent, malformed or fails the ISO 6166 checksum." };
+    if (duplicateIsins.has(isin)) return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "ambiguous_duplicate_isin", canonical_instrument_id: null, isin, matched_name: match.company_name ?? null, reason: "The same ISIN is assigned to multiple official Reuters codes; share-class identity is ambiguous." };
+    return { source_ticker: item.source_ticker, reuters_code: sourceCode, status: "verified_exact_reuters_and_isin", canonical_instrument_id: isin, isin, matched_name: match.company_name ?? null, reason: "Exact Reuters code and checksum-valid EGX ISIN supplied by the official directory; verify share-class uniqueness and historical effective dates before production use." };
   });
 
   const officialCodes = new Set([...official.keys()]);
@@ -47,7 +71,7 @@ export function reconcileTickerMaster(master, directory) {
     official_unique_reuters_codes: officialCodes.size,
     counts,
     unlinked_official_reuters_codes: unlinkedOfficial,
-    policy: "Exact Reuters-code matching only. Names are informational and never used to assign identity. A syntactically valid ISIN is provisional until share-class and issuer identity checks are complete.",
+    policy: "Exact Reuters-code matching only. Names are informational and never used to assign identity. ISIN syntax and ISO 6166 checksum are validated; cross-code duplicate ISINs remain blocked. A valid ISIN is provisional until share-class and historical identity checks are complete.",
     records
   };
 }
