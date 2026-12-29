@@ -46,6 +46,22 @@ jobs:
         run: node --check scripts/run-historical-backtest.mjs
       - name: Test historical data runner
         run: node scripts/test-historical-backtest.mjs
+      # Do not clone, inspect or process the historical market dataset until its
+      # upstream collection, internal research and display rights are documented.
+      - name: Require source-data rights before historical research processing
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "::error::Historical research is blocked: Mubasher data rights are not approved for automated collection, internal research processing and derived-metric display."
+            exit 1
+          fi
+          mkdir -p /tmp/egx-source-rights
+          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json
+          curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py
+          python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher
+
       - name: Checkout legacy historical market data
         uses: actions/checkout@v4
         with:
