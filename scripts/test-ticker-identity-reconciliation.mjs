@@ -42,6 +42,8 @@ assert.equal(report.records.find(x => x.source_ticker === "SHR1").status, "ambig
 assert.equal(report.records.find(x => x.source_ticker === "SHR2").status, "ambiguous_duplicate_isin");
 assert.deepEqual(report.unlinked_official_reuters_codes, ["OTHER.CA"]);
 assert.equal(report.counts.verified_exact_reuters_and_isin, 1);
+assert.equal(report.source.capture_sha256, captureSha256);
+assert.equal(report.source.capture_byte_length, captureBytes.byteLength);
 
 assert.throws(() => reconcileTickerMaster(master, { securities: [] }, captureBytes), /source_url and retrieved_at/);
 assert.throws(() => reconcileTickerMaster(master, directory), /original capture bytes are required/);
