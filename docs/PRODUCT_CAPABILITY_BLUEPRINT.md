@@ -191,3 +191,156 @@ Parallel work is allowed only where contracts are stable. Do not implement dupli
 - No strategy promotion from synthetic fixtures or one favorable metric.
 - Every feature has tests, provenance, limitations and observable status.
 - No merge to `main` without explicit user approval.
+
+
+## 16. Liquidity and tradability intelligence
+
+- Measure turnover, traded-value consistency, zero/low-activity sessions, spread proxies only when valid inputs exist, and liquidity droughts.
+- Estimate position liquidation horizons using transparent participation assumptions and historical activity.
+- Model market impact as a scenario range, never as a guaranteed execution price.
+- Flag apparent activity spikes that are not supported by sustained traded value.
+- Distinguish executable liquidity from indicative or delayed public summaries.
+
+**Acceptance:** unit-tested liquidity metrics, stale/zero-volume handling, explicit assumptions, and no false precision when order-book/trade data are unavailable.
+
+## 17. Market microstructure and auction regimes
+
+- Represent price limits, halts, resumptions, auctions and special trading states when publicly documented.
+- Analyze gaps, price-limit touches, auction outcomes and intraday structure only when permitted intraday data exists.
+- Separate continuous trading, auction, suspended, illiquid and exceptional sessions.
+- Detect unusual market-structure patterns without alleging manipulation absent evidence.
+
+**Acceptance:** regime-aware session labels, event provenance, correct handling of missing intraday data and regression tests for exceptional sessions.
+
+## 18. Total-return and corporate-action accounting
+
+- Calculate price return and total return separately.
+- Incorporate verified cash dividends, stock dividends, splits, rights issues, capital changes and reinvestment assumptions.
+- Preserve raw unadjusted prices and store derived adjusted series separately with a fully auditable adjustment ledger.
+- Mark return series incomplete when corporate-action terms or dates are unverified.
+
+**Acceptance:** hand-calculated fixtures, ex-date/record-date/payment-date semantics, rights valuation assumptions and reconciliation tests.
+
+## 19. Earnings quality and accounting red-flag research
+
+- Compare earnings with operating cash flow and working-capital movements.
+- Monitor receivables, inventory, payables, capitalized costs, one-off gains and FX effects.
+- Track auditor opinions, emphasis-of-matter paragraphs, restatements and changes in accounting policy.
+- Treat red flags as explainable screening indicators requiring human review, not accusations of fraud.
+
+**Acceptance:** period-consistent ratios, audited statement mappings, false-positive review, and source-linked explanations.
+
+## 20. Valuation and scenario-based fair-value research
+
+- Support DCF only when cash-flow, discount-rate and terminal assumptions are available and defensible.
+- Add sector-relative multiples and asset-based methods where appropriate.
+- Produce bear/base/bull ranges and sensitivity to growth, margins, rates, FX and terminal assumptions.
+- Show valuation date, input periods, source lineage, assumptions and uncertainty.
+- Never label a model estimate as an objective or guaranteed fair price.
+
+**Acceptance:** independent formula fixtures, sensitivity tests, peer comparability checks and explicit insufficient-data states.
+
+## 21. Event studies and causal research
+
+- Study issuer events, macro announcements, dividends, earnings, capital actions and sector shocks.
+- Define event windows and benchmarks before analysis.
+- Test confounders, overlapping events, leakage, selection bias and multiple testing.
+- Distinguish descriptive event association from causal claims.
+
+**Acceptance:** reproducible event definitions, robust standard errors where appropriate, multiple-testing controls and point-in-time event data.
+
+## 22. Cross-company and sector transmission map
+
+- Map only publicly documented issuer relationships, sector exposures, supply/customer links and cost/revenue sensitivities.
+- Model direct and indirect transmission scenarios with explicit assumptions.
+- Preserve evidence for each graph edge and distinguish confirmed relationships from analyst hypotheses.
+- Avoid inferring confidential supply contracts or undisclosed dependencies.
+
+**Acceptance:** edge-level citations, confidence labels, update history and tests preventing unsupported relationships from being presented as facts.
+
+## 23. Anomaly and integrity surveillance
+
+- Detect outliers in prices, volumes, statements, disclosures, identifiers and source revisions.
+- Compare independent public sources when available and legally usable.
+- Track suspicious-looking patterns as alerts for review, not proof of misconduct or manipulation.
+- Quarantine conflicting inputs from dependent signals until reconciled.
+
+**Acceptance:** explainable anomaly features, benchmark fixtures, alert audit trail and safe handling of false positives.
+
+## 24. Scenario simulator and stress laboratory
+
+- Simulate market, sector, issuer and portfolio scenarios for rates, FX, inflation, index drawdowns, liquidity shocks and earnings revisions.
+- Support correlated and idiosyncratic shocks with transparent assumptions.
+- Report sensitivity ranges and limitations rather than single deterministic outcomes.
+- Keep simulated results separate from observed market history and never present synthetic scenarios as historical evidence.
+
+**Acceptance:** deterministic scenario fixtures, parameter validation, reproducibility and clear observed-vs-simulated labeling.
+
+## 25. Research decision ledger
+
+- Timestamp every hypothesis, watchlist event, forecast and research signal with the information available at that moment.
+- Store model/version, inputs, evidence, counter-evidence, confidence, invalidation conditions and data quality.
+- Evaluate outcomes at predeclared horizons (e.g. 5/20/60 sessions) with survivorship-safe price/total-return series.
+- Record misses and false positives; do not rewrite historical decisions after outcomes are known.
+
+**Acceptance:** immutable decision snapshots, point-in-time reconstruction and outcome evaluation tests.
+
+## 26. Model health and drift monitoring
+
+- Monitor calibration, discrimination, forecast error, feature drift, regime drift and coverage drift.
+- Define minimum evidence thresholds and automatic suppression rules for deteriorating models.
+- Require documented retraining and revalidation; never silently replace a production model.
+- Maintain a model registry with versioned artifacts, evaluation windows and rollback metadata.
+
+**Acceptance:** synthetic drift fixtures for code testing only, model suppression tests, reproducible evaluation and rollback drills.
+
+## 27. Personal research workspace
+
+- Multiple watchlists, notes, tags, thesis tracking and user-defined alerts.
+- Compare companies and save research snapshots.
+- Keep user notes separate from official facts and model-generated analysis.
+- Export reports only within source licensing and copyright limits.
+
+**Acceptance:** persistence/privacy tests, alert condition tests, clear provenance and separation of user annotations from verified source records.
+
+## 28. Liquidity, accounting, valuation and event-study cross-checks
+
+The control plane must reconcile outputs across engines. Examples:
+- A technical breakout with poor liquidity is flagged as difficult to trade.
+- Strong reported earnings with weak cash conversion triggers an earnings-quality review.
+- A valuation output with stale statements is suppressed.
+- A total-return series with unresolved corporate actions is marked incomplete.
+- An event study with overlapping material events is qualified or blocked.
+- A model forecast during severe feature/coverage drift is suppressed.
+
+**Acceptance:** cross-engine conflict fixtures, explicit block reasons and no silent override of a failed upstream gate.
+
+## 29. EGX Intelligence Control Center
+
+A supervisory layer across the whole platform, not another independent signal generator.
+
+- Live status of each scheduled pipeline and research engine.
+- Last successful run, actual source/session timestamps, coverage and freshness.
+- Failed jobs, partial publishes, source changes, schema drift and unresolved anomalies.
+- Dependency graph showing which calculations are blocked by which upstream issue.
+- Conflicts between fundamental, technical, liquidity, event and risk engines.
+- Model-health status, active suppressions and rollback readiness.
+- Evidence-backed release gates and an auditable history of overrides.
+- Daily post-close, weekly and monthly operational/research summaries.
+
+**Acceptance:** deterministic health aggregation, failure simulations, no green status when critical dependencies are stale/missing, and end-to-end observability tests.
+
+## 30. Updated delivery sequence
+
+1. Source rights, security master, lifecycle history, raw snapshots, coverage and freshness.
+2. Corporate actions, session regimes, total-return ledger and liquidity-safe market contracts.
+3. Financial statements, fundamental ratios, earnings quality and accounting red flags.
+4. Technical/market behaviour, microstructure and sector breadth.
+5. Disclosure/news extraction, event ledger, event studies and transmission graph.
+6. Valuation and scenario research with source-linked assumptions.
+7. Point-in-time historical universe, decision ledger and robust backtesting.
+8. Calibrated multi-horizon forecasts and model drift monitoring.
+9. Long-only portfolio risk, liquidity-aware sizing and stress laboratory.
+10. Opportunity radar, personal research workspace and explainable alerts.
+11. EGX Intelligence Control Center, reliability, backups and reporting.
+12. UI integration only after contracts, quality gates and evidence are stable.
