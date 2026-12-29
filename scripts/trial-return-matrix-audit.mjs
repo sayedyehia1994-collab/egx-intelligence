@@ -55,6 +55,8 @@ export function auditTrialReturnMatrix(registry,matrix){
  return {schemaVersion:1,status,estimableForPbo:false,matrix:{familyId:matrix?.familyId??null,trialCount:trialIds.length,observationCount:rows.length,uniqueSignalDates:uniqueDates.size,expectedReturnCells:rows.length*trialIds.length,observedReturnCells:rows.reduce((n,r)=>n+(r?.returnsByTrial&&typeof r.returnsByTrial==="object"?Object.keys(r.returnsByTrial).length:0),0),returnBasis:matrix?.returnBasis??null,frequency:matrix?.frequency??null,currency:matrix?.currency??null},trialIds,invalidatedTrialIds:[...invalidated].filter(id=>trialIds.includes(id)).sort(),biasAssessment:{status:"not_estimable",pbo:null,dsr:null,reason:"Structural completeness is not a PBO/DSR estimate and does not authorize holdout access."},warnings,errors};
 }
 export function reportTrialReturnMatrixAvailability(registry,matrix=null){
+ const registryAudit=auditExperimentRegistry(registry);
+ if(!registryAudit.integrity.valid)return {schemaVersion:1,status:"invalid_registry",estimableForPbo:false,matrix:{familyId:null,trialCount:0,observationCount:0,uniqueSignalDates:0,expectedReturnCells:0,observedReturnCells:0,returnBasis:null,frequency:null,currency:null},trialIds:[],biasAssessment:{status:"not_estimable",pbo:null,dsr:null,reason:"Registry integrity must pass before matrix availability can be reported."},warnings:[],errors:registryAudit.integrity.errors};
  const registered=(registry?.events??[]).filter(e=>e.eventType==="trial_registered");
  if(matrix)return auditTrialReturnMatrix(registry,matrix);
  const status=registered.length?"matrix_missing_for_registered_trials":"matrix_not_available_no_prospective_trials";
