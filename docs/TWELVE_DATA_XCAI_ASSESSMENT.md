@@ -47,3 +47,11 @@ All five uses remain `denied`: collect, store, process, display, redistribute. N
 - https://twelvedata.com/pricing-business
 - https://support.twelvedata.com/en/articles/12682324-end-of-day-eod-pricing-market-data
 - https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data
+
+
+## Independent MIC cross-check (30 December 2026)
+
+- The ISO 10383 Registration Authority's current MIC page describes MICs as identifiers for exchanges, trading platforms and trade-reporting facilities, and publishes a current register. Its page reports the latest dataset publication as 14 December 2026 with implementation date 28 December 2026: https://www.iso20022.org/market-identifier-codes.
+- An ISO 10383 public record identifies `XCAI` as `EGYPTIAN EXCHANGE` (Egypt): https://www.iso20022.org/sites/default/files/documents/D7/MIC_Market_Email_Users.pdf#page=14. A more recent October 2026 register-derived reference also identifies XCAI as the active operating MIC: https://mt-mx-parser.zagtrader.com/mic/xcai.
+- Twelve Data's exchange directory uses `XCAI`, which is consistent with the Egyptian Exchange operating MIC. Its EOD support article instead labels Egypt as `MCIA`. The public MIC evidence reviewed here does **not** establish `MCIA` as an Egyptian Exchange MIC or as a segment MIC under XCAI. The latest ISO downloadable CSV/XLSX could not be retrieved in this review, so this is an unresolved provider metadata discrepancy, not proof that MCIA is invalid or that Egypt EOD is unavailable.
+- Decision unchanged: do not normalize MCIA to XCAI, do not infer EOD eligibility, and do not enable any Twelve Data permission. Provider confirmation remains necessary for the exact internal MIC mapping, Egypt EOD entitlement, coverage and rights.
