@@ -292,8 +292,10 @@ export function buildEconomicRobustnessAudit(scenarios=[]){
  const base25=metric(25),extreme25=metric(25,"excludeExtreme"),combined25=metric(25,"excludeStaleAndExtreme");
  const freshness25=byCost.get(25)?.freshnessSensitivity??[];
  const freshnessThresholds=freshness25.map(g=>({gateId:g.gate?.id??null,
-  totalReturnPct:g.validation2023?.totalReturnPct??null,profitFactor:g.validation2023?.profitFactor??null,
-  tradeCount:g.validation2023?.tradeCount??null}));
+  totalReturnPct:g.validation2023?.totalReturnPct??null,maxDrawdownPct:g.validation2023?.maxDrawdownPct??null,
+  profitFactor:g.validation2023?.profitFactor??null,tradeCount:g.validation2023?.tradeCount??null}));
+ const hasCompleteMetrics=x=>Boolean(x&&Number.isFinite(x.totalReturnPct)&&Number.isFinite(x.maxDrawdownPct)&&
+  Number.isFinite(x.profitFactor)&&Number.isFinite(x.tradeCount)&&x.tradeCount>=0);
  const returns=freshnessThresholds.map(x=>x.totalReturnPct).filter(Number.isFinite);
  const freshnessSpread=returns.length>1?round(Math.max(...returns)-Math.min(...returns),4):null;
  const cost50=costStress.find(x=>x.costBpsPerSide===50);
@@ -304,11 +306,13 @@ export function buildEconomicRobustnessAudit(scenarios=[]){
  const combinedScreenDependence=combinedScreenDrop!==null&&combinedScreenDrop>=10;
  const freshnessSensitive=freshnessSpread!==null&&freshnessSpread>=10;
  const requiredMetrics=[
-  ...requiredCosts.map(cost=>({key:`cost_${cost}`,ok:Boolean(metric(cost)&&Number.isFinite(metric(cost).totalReturnPct)&&Number.isFinite(metric(cost).tradeCount))})),
-  {key:"baseline_25bps",ok:Boolean(base25&&Number.isFinite(base25.totalReturnPct))},
-  {key:"exclude_extreme_25bps",ok:Boolean(extreme25&&Number.isFinite(extreme25.totalReturnPct))},
-  {key:"exclude_stale_and_extreme_25bps",ok:Boolean(combined25&&Number.isFinite(combined25.totalReturnPct))},
-  {key:"freshness_threshold_variants",ok:freshnessThresholds.length>=2&&freshnessThresholds.every(x=>Number.isFinite(x.totalReturnPct))}
+  ...requiredCosts.map(cost=>({key:`cost_${cost}`,ok:hasCompleteMetrics(metric(cost))})),
+  {key:"baseline_25bps",ok:hasCompleteMetrics(base25)},
+  {key:"exclude_extreme_25bps",ok:hasCompleteMetrics(extreme25)},
+  {key:"exclude_stale_and_extreme_25bps",ok:hasCompleteMetrics(combined25)},
+  {key:"freshness_threshold_variants",ok:freshnessThresholds.length===CORE20_FRESHNESS_GATES.length&&
+   CORE20_FRESHNESS_GATES.every(gate=>freshnessThresholds.filter(x=>x.gateId===gate.id).length===1&&
+    hasCompleteMetrics(freshnessThresholds.find(x=>x.gateId===gate.id)))}
  ];
  const missingEvidence=requiredMetrics.filter(x=>!x.ok).map(x=>x.key);
  const blockers=[
