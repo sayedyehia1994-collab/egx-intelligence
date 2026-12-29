@@ -69,7 +69,7 @@ jobs:
       - name: Record withheld technical audit
         if: steps.mubasher_rights.outputs.approved != 'true'
         run: |
-          node --input-type=module -e 'import {writeFile} from "node:fs/promises"; await writeFile("/tmp/egx-technical-engine-audit.json", JSON.stringify({schema_version:1,status:"withheld_by_source_rights",generated_at:new Date().toISOString(),source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",approved_sources:[],rights_verified:false},totals:{expected:0,loaded:0,blocked:0,review:0,pass:0,totalBars:0},policy:{historicalProcessing:"withheld; no archive checkout or processing",tradeEligibility:"always_false"},reason:"Mubasher rights approval or manifest validation is not complete."},null,2)+"\\n");'
+          node --input-type=module -e 'import {writeFile} from "node:fs/promises"; await writeFile("/tmp/egx-technical-engine-audit.json", JSON.stringify({schema_version:1,status:"withheld_by_source_rights",generated_at:new Date().toISOString(),source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json",approved_sources:[],rights_verified:false},totals:{expected:0,loaded:0,blocked:0,review:0,pass:0,totalBars:0},policy:{historicalProcessing:"withheld; no archive checkout or processing",tradeEligibility:"always_false"},reason:"Mubasher rights approval or manifest validation is not complete."},null,2));'
       - name: Upload technical engine audit and rights status
         if: always()
         uses: actions/upload-artifact@v4
