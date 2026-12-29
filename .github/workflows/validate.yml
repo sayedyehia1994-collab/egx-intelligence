@@ -48,6 +48,52 @@ jobs:
         run: node scripts/test-historical-backtest.mjs
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
+      # These prospective-governance tests use only synthetic fixtures and committed
+      # registry files, so they remain runnable while licensed historical data is blocked.
+      - name: Check prospective experiment trial registry
+        run: node --check scripts/experiment-trial-registry.mjs
+      - name: Test prospective experiment trial registry
+        run: node scripts/test-experiment-trial-registry.mjs
+      - name: Fetch base registry history for append-only comparison
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if git cat-file -e "FETCH_HEAD:data/research/experiment-trial-registry.json" 2>/dev/null; then
+            git show "FETCH_HEAD:data/research/experiment-trial-registry.json" > /tmp/egx-experiment-trial-registry-base.json
+          else
+            printf '{"events":[]}\n' > /tmp/egx-experiment-trial-registry-base.json
+          fi
+      - name: Audit prospective experiment trial registry and append-only history
+        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --base-registry /tmp/egx-experiment-trial-registry-base.json --out /tmp/egx-experiment-trial-registry-audit.json
+      - name: Upload prospective experiment trial registry audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-experiment-trial-registry-audit
+          path: /tmp/egx-experiment-trial-registry-audit.json
+          if-no-files-found: error
+      - name: Check trial return matrix readiness audit
+        run: node --check scripts/trial-return-matrix-audit.mjs
+      - name: Test trial return matrix readiness audit
+        run: node scripts/test-trial-return-matrix-audit.mjs
+      - name: Audit prospective trial-return matrix readiness
+        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
+      - name: Upload prospective trial-return matrix audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-return-matrix-audit
+          path: /tmp/egx-trial-return-matrix-audit.json
+          if-no-files-found: error
+      - name: Check purged combinatorial validation splitter
+        run: node --check scripts/purged-combinatorial-validation.mjs
+      - name: Test purged combinatorial validation splitter
+        run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Build prospective trial-family CPCV plan
+        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Upload prospective trial-family CPCV plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-family-cpcv
+          path: /tmp/egx-trial-family-cpcv.json
+          if-no-files-found: error
       - name: Require source-data rights before historical research processing
         env:
           MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
@@ -286,50 +332,6 @@ jobs:
         run: node --check scripts/factor-interaction-lab.mjs
       - name: Test factor interaction lab
         run: node scripts/test-factor-interaction-lab.mjs
-      - name: Check prospective experiment trial registry
-        run: node --check scripts/experiment-trial-registry.mjs
-      - name: Test prospective experiment trial registry
-        run: node scripts/test-experiment-trial-registry.mjs
-      - name: Fetch base registry history for append-only comparison
-        run: |
-          git fetch --no-tags --depth=1 origin main
-          if git cat-file -e "FETCH_HEAD:data/research/experiment-trial-registry.json" 2>/dev/null; then
-            git show "FETCH_HEAD:data/research/experiment-trial-registry.json" > /tmp/egx-experiment-trial-registry-base.json
-          else
-            printf '{"events":[]}\n' > /tmp/egx-experiment-trial-registry-base.json
-          fi
-      - name: Audit prospective experiment trial registry and append-only history
-        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --base-registry /tmp/egx-experiment-trial-registry-base.json --out /tmp/egx-experiment-trial-registry-audit.json
-      - name: Upload prospective experiment trial registry audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: egx-experiment-trial-registry-audit
-          path: /tmp/egx-experiment-trial-registry-audit.json
-          if-no-files-found: error
-      - name: Check trial return matrix readiness audit
-        run: node --check scripts/trial-return-matrix-audit.mjs
-      - name: Test trial return matrix readiness audit
-        run: node scripts/test-trial-return-matrix-audit.mjs
-      - name: Audit prospective trial-return matrix readiness
-        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
-      - name: Upload prospective trial-return matrix audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: egx-trial-return-matrix-audit
-          path: /tmp/egx-trial-return-matrix-audit.json
-          if-no-files-found: error
-      - name: Check purged combinatorial validation splitter
-        run: node --check scripts/purged-combinatorial-validation.mjs
-      - name: Test purged combinatorial validation splitter
-        run: node scripts/test-purged-combinatorial-validation.mjs
-      - name: Build prospective trial-family CPCV plan
-        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
-      - name: Upload prospective trial-family CPCV plan
-        uses: actions/upload-artifact@v4
-        with:
-          name: egx-trial-family-cpcv
-          path: /tmp/egx-trial-family-cpcv.json
-          if-no-files-found: error
       - name: Run full-universe factor interaction diagnostics
         run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
       - name: Upload factor interaction research report
