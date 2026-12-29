@@ -12,7 +12,7 @@ export function buildFundamentalCoverageIndex(tickerMaster, assessmentRegistry) 
   const seen = new Set();
   const records = {};
   for (const instrument of tickerMaster.instruments) {
-    const ticker = String(instrument.source_ticker || "").replace(/\\.CA$/i, "").trim().toUpperCase();
+    const ticker = String(instrument.source_ticker || "").replace(/\.CA$/i, "").trim().toUpperCase();
     if (!ticker) throw new Error("source_ticker_required");
     if (seen.has(ticker)) throw new Error("duplicate_ticker:" + ticker);
     seen.add(ticker);
