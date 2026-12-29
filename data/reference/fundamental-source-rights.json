@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "policy_version": "2026-12-29",
+  "policy": "fail_closed_per_document",
+  "description": "Independent rights register for issuer-origin financial statement documents. Public availability does not imply automated access, storage, retention, derived analytics, or display permission.",
+  "required_permissions": [
+    "read",
+    "process",
+    "store",
+    "retain",
+    "derived_analytics",
+    "display",
+    "automation"
+  ],
+  "documents": [
+    {
+      "id": "egytrans_ir_annual_report_2025",
+      "input_files": [
+        "data/financial-statements/samples/egytrans-2025-consolidated.json"
+      ],
+      "issuer": "Egyptian Transport and Commercial Services Company (Egytrans) S.A.E.",
+      "document_date": "2026-04-27",
+      "captured_at": "2026-12-26T00:00:00Z",
+      "source_type": "issuer_investor_relations",
+      "source_url": "https://www.ir.egytrans.com/User/assets/img/Investors/Reportes%20Content/Annual%20Reports/Allanualimgsandpdf/Financial-Statements-Annual-2025.pdf",
+      "terms_status": "not_reviewed",
+      "rights": {
+        "read": "unknown",
+        "process": "pending",
+        "store": "pending",
+        "retain": "pending",
+        "derived_analytics": "pending",
+        "display": "pending",
+        "automation": "unknown"
+      }
+    },
+    {
+      "id": "tmg_ir_audited_consolidated_2025",
+      "input_files": [
+        "data/financial-statements/samples/tmg-holding-2025-consolidated.json"
+      ],
+      "issuer": "Talaat Moustafa Group Holding Company (TMG Holding) S.A.E.",
+      "document_date": "2026-02-23",
+      "captured_at": "2026-12-26T20:00:00Z",
+      "source_type": "issuer_investor_relations",
+      "source_url": "https://talaatmoustafa.com/upload/Consolidated%20financial%20statements%20for%20the%20year%20ended%2031-12-2025-English.pdf",
+      "terms_status": "not_reviewed",
+      "rights": {
+        "read": "unknown",
+        "process": "pending",
+        "store": "pending",
+        "retain": "pending",
+        "derived_analytics": "pending",
+        "display": "pending",
+        "automation": "unknown"
+      }
+    },
+    {
+      "id": "fawry_ir_audited_consolidated_2025",
+      "input_files": [
+        "data/financial-statements/samples/fawry-2025-consolidated.json"
+      ],
+      "issuer": "Fawry for Banking Technology and Electronic Payments S.A.E.",
+      "document_date": "2026-03-05",
+      "captured_at": "2026-12-26T20:00:00Z",
+      "source_type": "issuer_investor_relations",
+      "source_url": "https://www.fawry.com/wp-content/uploads/2026/03/Consolidated-Financials-English-31-12-2025.pdf",
+      "terms_status": "not_reviewed",
+      "rights": {
+        "read": "unknown",
+        "process": "pending",
+        "store": "pending",
+        "retain": "pending",
+        "derived_analytics": "pending",
+        "display": "pending",
+        "automation": "unknown"
+      }
+    },
+    {
+      "id": "bonyan_ir_audited_2025",
+      "input_files": [
+        "data/financial-statements/samples/bonyan-2025-audited.json"
+      ],
+      "issuer": "Bonyan for Development and Trading Company (S.A.E.)",
+      "document_date": "2026-02-23",
+      "captured_at": "2026-12-26T21:30:00Z",
+      "source_type": "issuer_investor_relations",
+      "source_url": "https://ir.bonyanegypt.com/files/Bonyan%20-%20English%20Financial%20Statements%20%26%20Auditors%20Report%2031%20Dec%202025.pdf",
+      "terms_status": "not_reviewed",
+      "rights": {
+        "read": "unknown",
+        "process": "pending",
+        "store": "pending",
+        "retain": "pending",
+        "derived_analytics": "pending",
+        "display": "pending",
+        "automation": "unknown"
+      }
+    }
+  ]
+}
