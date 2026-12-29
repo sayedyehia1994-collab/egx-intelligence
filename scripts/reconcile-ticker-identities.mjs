@@ -4,7 +4,7 @@ export function normalizeReutersCode(value) {
   if (typeof value !== "string") return null;
   const code = value.trim().toUpperCase();
   if (!code) return null;
-  return code.endsWith(".CA") ? code : \`${code}.CA\`;
+  return code.endsWith(".CA") ? code : code + ".CA";
 }
 
 export function isValidEgyptianIsin(value) {
