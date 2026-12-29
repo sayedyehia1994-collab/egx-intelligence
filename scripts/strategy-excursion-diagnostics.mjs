@@ -127,6 +127,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}} = {}) {
   const names=Array.isArray(index?.tickers)?index.tickers:Object.values(index?.tickers||{});
   const tradesByKey=new Map();
   const skipped={missingSeries:0,insufficientHistory:0,invalidExcursion:0,hardListingStatusExcludedSignals:0};
+  const excludedSignalIds=new Set();
   for (const ticker of names) {
     const doc=docs[ticker];
     if (!doc) { skipped.missingSeries++; continue; }
@@ -136,7 +137,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}} = {}) {
     for (const [strategy,signals] of Object.entries(candidates)) {
       for (const targetPct of [2,3]) for (const horizon of [2,3,4,5]) {
         const filtered=filterSignalsByHardListingStatus(bars,signals,ticker,exclusions.events,{lookbackBars:200,maxForwardBars:horizon+1});
-        skipped.hardListingStatusExcludedSignals+=filtered.excluded.length;
+        for(const signal of filtered.excluded)excludedSignalIds.add(ticker+":"+signal.index);
         const result=engine.evaluate({bars,signals:filtered.kept,horizon,targetPct,stopPct:2,entryMode:"next_close",onePositionPerTicker:true});
         const key=[strategy,targetPct,horizon].join("|");
         const rows=tradesByKey.get(key)??[];
@@ -150,6 +151,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}} = {}) {
       }
     }
   }
+  skipped.hardListingStatusExcludedSignals=excludedSignalIds.size;
   const strategies={};
   for (const [key,rows] of tradesByKey) {
     const [strategy,target,horizon]=key.split("|");
