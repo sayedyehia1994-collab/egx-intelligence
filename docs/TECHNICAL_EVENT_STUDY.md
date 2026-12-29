@@ -20,3 +20,6 @@ Measure retrospective close-to-close outcomes after confirmed technical observat
 - Retrospective outcomes are not known at event time and must never be presented as live signals.
 - No BUY/SELL, short selling, leverage, sizing, orders or execution.
 - Not connected to production decisioning or the app.
+
+
+Validation follow-up: pivot separation is configured through `minPivotSeparation`; test fixtures exercise both bullish and bearish divergence and preserve confirmed-pivot timing.
