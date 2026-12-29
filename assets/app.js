@@ -325,6 +325,14 @@ function technicalResearchPage(){
  '</div>'+
  section("مكونات المحرك الموحد",table(["المكوّن","النطاق","حالة التنفيذ"],modules),"تُعرض المخرجات باعتبارها أوصافًا بحثية لا إشارات تنفيذية.")+
  section("تغطية المؤشرات حسب الأسهم",table(["المؤشر","أسهم لها قيمة","نسبة التغطية"],coverageRows),"تغطية ناتجة عن الأرشيف القديم حتى "+esc(r.engineAudit.asof))+
+ section("مطابقة الحسابات مع المرجع",table(["مقياس المطابقة","العدد"],[
+  ["صفوف المؤشر المرجعي",fmt(r.technicalParity.screenerRows,0)],
+  ["سجلات بتاريخ مطابق",fmt(r.technicalParity.sameAsOf,0)],
+  ["سجلات قديمة",fmt(r.technicalParity.staleHistories,0)],
+  ["ملفات تاريخية مفقودة",fmt(r.technicalParity.missingFiles,0)],
+  ["أسعار قابلة للمقارنة ومتطابقة",fmt(r.technicalParity.priceMatched,0)],
+  ["أسعار قابلة للمقارنة ومختلفة",fmt(r.technicalParity.priceMismatched,0)]
+ ],"لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ."))+
  '<div class="grid two-col">'+
  section("بوابات لا تزال مغلقة",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>حقوق تخزين وعرض البيانات</span><b class="negative">غير مثبتة</b></div>'+
@@ -335,8 +343,8 @@ function technicalResearchPage(){
  '</div></div>')+
  section("التحقق الإحصائي",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>اختبارات holdout الأساسية</span><b>'+fmt(r.factorValidation.primaryTests,0)+'</b></div>'+
- '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>0</b></div>'+
- '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>0 من '+fmt(r.corporateActions.events,0)+'</b></div>'+
+ '<div class="metric-row"><span>نتائج اجتازت FDR</span><b>'+fmt(r.factorValidation.fdrPass,0)+</b></div>'+
+ '<div class="metric-row"><span>أحداث إجراءات رأسمالية adjustment-ready</span><b>'+fmt(r.corporateActions.adjustmentReady,0)+' من '+fmt(r.corporateActions.events,0)+'</b></div>'+
  '<div class="metric-row"><span>تغطية تأكيدية مستقلة مستقبلية</span><b class="negative">غير متاحة</b></div>'+
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+
