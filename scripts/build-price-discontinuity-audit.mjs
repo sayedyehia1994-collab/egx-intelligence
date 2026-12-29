@@ -21,8 +21,20 @@ export function buildPriceDiscontinuityAudit(index,documents,{
     const doc=documents[ticker];
     if(!doc){totals.missing++;continue;}
     totals.loaded++;
-    const n=Math.min(...["i","h","l","c","v"].map(k=>Array.isArray(doc[k])?doc[k].length:0));
-    const bars=[];let invalid=0,previous=-1;
+    const arrayKeys=["i","h","l","c","v"];
+    const missingArrays=arrayKeys.filter(k=>!Array.isArray(doc[k]));
+    const arrayLengths=Object.fromEntries(arrayKeys.map(k=>[k,Array.isArray(doc[k])?doc[k].length:0]));
+    const lengths=Object.values(arrayLengths);
+    const n=Math.min(...lengths),maxLength=Math.max(...lengths);
+    const bars=[];let invalid=maxLength===0?1:Math.max(0,maxLength-n),previous=-1;
+    if(maxLength!==n){
+      invalidSamples.push({ticker,index:null,date:null,reason:"ohlcv_array_length_mismatch",
+        arrayLengths,missingArrays,unpairedRows:maxLength-n});
+    }
+    if(maxLength===0){
+      invalidSamples.push({ticker,index:null,date:null,reason:"ohlcv_arrays_empty",
+        arrayLengths,missingArrays});
+    }
     for(let j=0;j<n;j++){
       const idx=doc.i[j],high=doc.h[j],low=doc.l[j],close=doc.c[j],volume=doc.v[j];
       if(!Number.isInteger(idx)||idx<0||idx>=dates.length||idx<=previous||
