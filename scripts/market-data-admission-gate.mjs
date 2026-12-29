@@ -166,8 +166,8 @@ if (process.argv[1]?.endsWith("market-data-admission-gate.mjs")) {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
   }, []));
-  if (!args.registry || !args.reconciliation || !args.snapshot || !args.rights || !args.out || !args.source || !args.decisionAt || !args.mode) {
-    throw new Error("Usage: node scripts/market-data-admission-gate.mjs --registry FILE --reconciliation FILE --snapshot FILE --rights FILE --source ID --decisionAt ISO --mode research|production --out FILE");
+  if (!args.registry || !args.reconciliation || !args.snapshot || !args.rights || !args.out || !args.source || !args.decisionAt || !args.mode || args.maxStalenessDays === undefined) {
+    throw new Error("Usage: node scripts/market-data-admission-gate.mjs --registry FILE --reconciliation FILE --snapshot FILE --rights FILE --source ID --decisionAt ISO --mode research|production --maxStalenessDays NUMBER --out FILE");
   }
   const [registry, reconciliationReport, snapshot, rightsReview] = await Promise.all([
     readFile(args.registry, "utf8").then(JSON.parse),
@@ -175,7 +175,8 @@ if (process.argv[1]?.endsWith("market-data-admission-gate.mjs")) {
     readFile(args.snapshot, "utf8").then(JSON.parse),
     readFile(args.rights, "utf8").then(JSON.parse)
   ]);
-  const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, snapshot, rightsReview, decisionAt: args.decisionAt, mode: args.mode });
+  const requestedTickers = args.tickers ? args.tickers.split(",").map(value => value.trim()).filter(Boolean) : undefined;
+  const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, requestedTickers, snapshot, rightsReview, decisionAt: args.decisionAt, mode: args.mode, maxStalenessDays: Number(args.maxStalenessDays) });
   await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ status: report.status, blockers: report.blockers.length, eligibleForResearch: report.eligibleForResearch, eligibleForProduction: report.eligibleForProduction }, null, 2));
   if (report.status === "BLOCKED") process.exitCode = 1;
