@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+
+const evidence = { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-02T09:00:00+02:00", capture_sha256: "a".repeat(64) };
+const record = {
+  record_id: "ABUK-2020-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010",
+  valid_from: "2020-01-01", valid_to_exclusive: null,
+  known_from: "2026-01-02T09:00:00+02:00", known_to_exclusive: null, evidence
+};
+const ledger = { schema_version: "1.0.0", records: [record] };
+assert.deepEqual(validateTemporalIdentityLedger(ledger), { valid: true, record_count: 1, unique_reuters_codes: 1, unique_isins: 1 });
+assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "VERIFIED_TEMPORAL_IDENTITY");
+assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2025-12-31T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF");
+assert.equal(resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2019-12-31", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF");
+
+const renamed = { ...record, record_id: "ABUK-OLD-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010", valid_from: "2010-01-01", valid_to_exclusive: "2020-01-01", known_from: "2026-01-02T09:00:00+02:00" };
+const current = { ...record, record_id: "ABUK-NEW-v1", valid_from: "2020-01-01" };
+assert.equal(validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [renamed, current] }).record_count, 2, "non-overlapping ticker epochs are valid");
+
+const conflicting = { ...record, record_id: "ABUK-CONFLICT", isin: "EGS38192C018", canonical_instrument_id: "EGS38192C018" };
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [record, conflicting] }), /Conflicting bitemporal identity/);
+const reusedIsin = { ...record, record_id: "OTHER-CODE", reuters_code: "XYZ.CA" };
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [record, reusedIsin] }), /maps to multiple Reuters codes/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, evidence: { ...evidence, source_url: "https://example.com" } }] }), /approved official EGX HTTPS hostname/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, evidence: { ...evidence, captured_at: "2026-01-03T09:00:00+02:00" } }] }), /cannot be known before it was captured/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, valid_to_exclusive: "2019-01-01" }] }), /Empty effective-date interval/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, isin: "EGS12345C010", canonical_instrument_id: "EGS12345C010" }] }), /checksum-valid Egyptian ISIN/);
+console.log("Temporal instrument identity contract PASS: effective-time + knowledge-time resolution, conflict quarantine, official evidence and checksum validation.");
