@@ -85,6 +85,22 @@ const badDate = bar();
 badDate.sessionDate = "29-12-2026";
 assert.match(validateRecord(contracts.get("bar"), badDate).join("\n"), /not a valid date/);
 
+const impossibleSessionDate = bar();
+impossibleSessionDate.sessionDate = "2026-02-30";
+assert.match(validateRecord(contracts.get("bar"), impossibleSessionDate).join("\n"), /sessionDate: is not a valid date/);
+
+const impossibleAsOf = bar();
+impossibleAsOf.asOf = "2026-13-01";
+assert.match(validateRecord(contracts.get("bar"), impossibleAsOf).join("\n"), /asOf: is not a valid date/);
+
+const impossibleTimestamp = bar();
+impossibleTimestamp.retrievedAt = "2026-12-29T25:61:00Z";
+assert.match(validateRecord(contracts.get("bar"), impossibleTimestamp).join("\n"), /retrievedAt: is not a valid date-time/);
+
+const impossibleTimestampDate = bar();
+impossibleTimestampDate.retrievedAt = "2026-02-30T12:00:00Z";
+assert.match(validateRecord(contracts.get("bar"), impossibleTimestampDate).join("\n"), /retrievedAt: is not a valid date-time/);
+
 const extraField = bar();
 extraField.confidence = 0.9;
 assert.match(validateRecord(contracts.get("bar"), extraField).join("\n"), /unexpected field confidence/);
