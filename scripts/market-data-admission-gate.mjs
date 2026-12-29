@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
@@ -271,7 +273,13 @@ export function evaluateMarketDataAdmission({
   }
 }
 
-if (process.argv[1]?.split(/[\\/]/).at(-1) === "market-data-admission-gate.mjs") {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
+  catch { return false; }
+}
+
+if (isMainModule()) {
   const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
     if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
     return all;
