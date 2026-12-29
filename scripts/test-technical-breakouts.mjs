@@ -19,6 +19,17 @@ assert.ok(report.events.every(e=>e.confirmedDate<=report.asOf));
 const failedBars=bars.slice(0,7).concat([{...bars[7],open:9.7,high:10,low:9.5,close:9.7}]);
 const failed=breakouts.analyze(failedBars,options);
 assert.ok(failed.events.some(e=>e.type==="failed_upside_breakout_candidate"&&e.eventDate===failedBars[7].date));
+const supportRows=[
+ [10,10.5,9.5],[9.5,10,9],[9.6,10,9.2],[9.4,9.8,9.1],
+ [9.3,9.7,9],[9.5,9.8,9.2],[8.5,9.6,8.4],[8.7,9.05,8.5]
+];
+const supportBars=supportRows.map(([close,high,low],i)=>({date:new Date(Date.UTC(2026,1,1+i)).toISOString().slice(0,10),open:close,high,low,close,volume:1000}));
+const downside=breakouts.analyze(supportBars,options);
+assert.ok(downside.events.some(e=>e.type==="downside_breakdown_candidate"&&e.eventDate===supportBars[6].date));
+assert.ok(downside.events.some(e=>e.type==="downside_retest_rejection_candidate"&&e.eventDate===supportBars[7].date));
+const failedDownBars=supportBars.slice(0,7).concat([{...supportBars[7],open:9.2,high:9.3,low:9.05,close:9.2}]);
+const failedDown=breakouts.analyze(failedDownBars,options);
+assert.ok(failedDown.events.some(e=>e.type==="failed_downside_breakdown_candidate"&&e.eventDate===failedDownBars[7].date));
 const prefix=breakouts.analyze(bars.slice(0,7),options);
 const extended=breakouts.analyze(bars,options);
 assert.deepEqual(JSON.parse(JSON.stringify(prefix.events)),JSON.parse(JSON.stringify(extended.events.filter(e=>e.eventDate<=bars[6].date))));
