@@ -19,7 +19,7 @@ assert.equal(st.length,bars.length);assert.equal(psar.length,bars.length);assert
 assert.ok(st.slice(9).every(x=>x&&["up","down"].includes(x.direction)&&Number.isFinite(x.value)));
 assert.ok(psar.slice(1).every(x=>x&&Number.isFinite(x.value)));
 assert.ok(kc.slice(19).every(x=>x&&x.upper>x.middle&&x.middle>x.lower));
-assert.ok(ch.slice(21).every(x=>x&&Number.isFinite(x.long)&&Number.isFinite(x.short)));
+assert.ok(ch.slice(21).every(x=>x&&Number.isFinite(x.longTrailingReference)));
 assert.ok(pv.slice(19).every(Number.isFinite));
 const report=api.calculate(bars);
 assert.equal(report.status,"descriptive_trend_volatility_metrics_only");
