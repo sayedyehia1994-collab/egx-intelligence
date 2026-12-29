@@ -83,7 +83,13 @@ export function auditRegistryAppendOnly(baseRegistry, proposedRegistry) {
     errors.push("proposed registry removes previously committed events");
   }
   for (let index = 0; index < Math.min(baseEvents.length, proposedEvents.length); index += 1) {
-    if (sha256(baseEvents[index]) !== sha256(proposedEvents[index])) {
+    const baseEvent = baseEvents[index];
+    const proposedEvent = proposedEvents[index];
+    if (!baseEvent || typeof baseEvent !== "object" || !proposedEvent || typeof proposedEvent !== "object") {
+      errors.push(`proposed registry contains a missing or malformed committed event at position ${index + 1}`);
+      break;
+    }
+    if (sha256(baseEvent) !== sha256(proposedEvent)) {
       errors.push(`proposed registry changes or reorders committed event ${index + 1}`);
       break;
     }
