@@ -167,7 +167,7 @@ Acceptance:
 
 Current hard blocker: the repository still has no complete, independently verified official effective-dated identity ledger. The 299-symbol imported scanner master must not be treated as 299 verified instruments.
 
-- **PR #114 — purged combinatorial validation split plan:** splitter syntax and unit tests passed in full validation run [#52516343862](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52516343862), steps 4/5; the latest-head run [#52516514817](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52516514817) also passed steps 4/5, including explicit PBO/DSR-null assertions. The independent safety gate passed 19/19. The full repository validation is still running; no PBO/DSR computation or production validation is claimed.
+- **PR #114 — purged combinatorial validation split plan:** full repository validation on its current head [#52516522097](https://github.com/sayedyehia1994-collab/egx-intelligence/actions/runs/52516522097) passed **155/155 steps**, with independent safety gates **19/19**. Splitter syntax/unit tests passed at steps 4/5, including explicit PBO/DSR-null assertions. Central bundle artifact `18140959996` was inspected: 16/16 required artifacts, no missing reports, registry integrity valid and PBO/DSR not estimable, and portfolio fragility remains visible with production eligibility false. The purged splitter is a leakage-control primitive only; no PBO/DSR computation or production validation is claimed.
 
 ## 6. Safety boundary
 
