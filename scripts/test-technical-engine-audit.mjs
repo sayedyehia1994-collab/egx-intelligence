@@ -5,8 +5,8 @@ const dates=Array.from({length:40},(_,i)=>new Date(Date.UTC(2024,0,1+i)).toISOSt
 const good={i:[],h:[],l:[],c:[],v:[]};
 for(let i=0;i<40;i++){const close=100+i;good.i.push(i);good.h.push(close+1);good.l.push(close-1);good.c.push(close);good.v.push(i===0?0:100);}
 good.s=Array(40).fill("mubasher");
-const bad={i:[0],h:[9],l:[10],c:[10],v:[1]};
-const mismatch={i:[0,1],h:[2],l:[1,1],c:[1,1],v:[1,1]};
+const bad={i:[0],h:[9],l:[10],c:[10],v:[1],s:["mubasher"]};
+const mismatch={i:[0,1],h:[2],l:[1,1],c:[1,1],v:[1,1],s:["mubasher","mubasher"]};
 const index={asof:dates.at(-1),dates,tickers:["GOOD","BAD","MISMATCH","MISSING"]};
 const report=buildTechnicalEngineAudit(index,{GOOD:good,BAD:bad,MISMATCH:mismatch},{approvedSources:["mubasher"]});
 assert.equal(report.status,"research_only_not_production_approved");
