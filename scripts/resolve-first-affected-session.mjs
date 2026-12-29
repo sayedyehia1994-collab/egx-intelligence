@@ -17,6 +17,9 @@ export function resolveFirstAffectedSession(announcementDate, announcementTiming
       sessionDates.some((date, index) => !validDate(date) || (index > 0 && date <= sessionDates[index - 1]))) {
     return { date: null, status: "unavailable", reason: "invalid_or_missing_exchange_session_calendar", timingConfidence: "none" };
   }
+  if (announcementDate < sessionDates[0]) {
+    return { date: null, status: "unavailable", reason: "announcement_precedes_calendar_coverage", timingConfidence: "none" };
+  }
   const allowed = new Set(["before_open", "during_session", "after_close", "unknown"]);
   const timing = allowed.has(announcementTiming) ? announcementTiming : "unknown";
   const sameDayEligible = timing === "before_open" || timing === "during_session";
