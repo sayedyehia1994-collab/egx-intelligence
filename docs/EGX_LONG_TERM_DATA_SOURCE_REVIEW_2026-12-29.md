@@ -21,7 +21,7 @@ Public sources:
 
 EGID describes itself as a fully EGX-owned subsidiary and authorized market-data distributor. Its market-data page lists Level 1/Level 2 services, historical prices, delayed data, EOD reports, corporate actions, listed-company information and market indicators.
 
-Two public Swagger surfaces were discovered during review. The indexed `ticker.egidegypt.com` Swagger UI lists endpoints including `GetSymbolHistory`, `GetSymbolHistories`, `GetSymbolTrades`, `GetMarketDepth` and `GetIndexHistory`. The existing registry also records a separate `indx.egidegypt.com` Swagger surface. The Swagger page was not readable as a normal text document in this review, and endpoint schemas, credentials, historical depth, coverage and entitlements have not been verified.
+Two public Swagger surfaces were discovered during review. The indexed `ticker.egidegypt.com` Swagger UI lists a `DelayedFeed` group (including `getSymbolGraphData`, `getIndexHistory`, `getSymbolTrades`) and a `Feed` group (including `GetSymbolHistory`, `GetSymbolHistories`, `GetSymbolsChartByDateRange`, `GetAllSymbolsChartByDateRange`, `GetSymbolTrades`, `GetMarketDepth` and `GetIndexHistory`). The existing registry also records a separate `indx.egidegypt.com` Swagger surface. These names indicate a potentially relevant delayed/historical chart interface, but do not establish OHLCV fields, history depth, completeness, access entitlements or rights. The Swagger page was not independently retrieved as a readable specification in this review.
 
 **Critical boundary:** public API documentation is not an access grant. No endpoint, token route or feed should be called until EGID confirms in writing:
 1. Whether a complimentary/non-commercial developer or research licence exists.
