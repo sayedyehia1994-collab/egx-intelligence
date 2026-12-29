@@ -24,11 +24,13 @@ function auditEventPrimaryEvidence(event, register) {
   const officialPrimary = officialPage || officialAttachment;
   const periodicalOnly = !officialPrimary && isOfficialEgxUrl(event.sourceUrl) &&
     periodContainsDate(register.source?.period, event.reportedDate);
+  const issuerPrimaryDocument = !!httpsUrl(event.issuerPrimaryEvidenceUrl) && !!event.issuerPrimaryEvidenceQuality;
   const secondaryEventEvidence = !!httpsUrl(event.eventEvidenceUrl) && !isOfficialEgxUrl(event.eventEvidenceUrl);
   let status;
   if (officialPage) status = "official_primary_event_page_reference_present";
   else if (officialAttachment) status = "official_primary_attachment_reference_present";
   else if (periodicalOnly) status = "official_periodical_reference_only";
+  else if (issuerPrimaryDocument) status = "issuer_primary_document_reference_present";
   else if (secondaryEventEvidence) status = "secondary_event_evidence_only";
   else status = "missing_event_specific_evidence";
   return {
@@ -37,6 +39,7 @@ function auditEventPrimaryEvidence(event, register) {
     officialPrimaryPagePresent: officialPage,
     officialPrimaryAttachmentPresent: officialAttachment,
     officialPeriodicalContextOnly: periodicalOnly,
+    issuerPrimaryDocumentReferencePresent: issuerPrimaryDocument,
     secondaryEventEvidencePresent: secondaryEventEvidence,
     contentVerifiedByAudit: false
   };
@@ -84,6 +87,7 @@ export function auditCorporateActions(register) {
     officialPrimaryPageReferences: events.filter(e => e.primaryEvidence.officialPrimaryPagePresent).length,
     officialPrimaryAttachmentReferences: events.filter(e => e.primaryEvidence.officialPrimaryAttachmentPresent).length,
     officialPeriodicalOnly: events.filter(e => e.primaryEvidence.officialPeriodicalContextOnly).length,
+    issuerPrimaryDocumentReferences: events.filter(e => e.primaryEvidence.issuerPrimaryDocumentReferencePresent).length,
     secondaryEventEvidenceOnly: events.filter(e => e.primaryEvidence.status === "secondary_event_evidence_only").length,
     missingEventSpecificEvidence: events.filter(e => e.primaryEvidence.status === "missing_event_specific_evidence").length
   };
