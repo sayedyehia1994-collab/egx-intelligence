@@ -59,7 +59,7 @@ assert.equal(egxNews.automation_status,"blocked_paid_service_not_approved");
 assert.equal(egxNews.display_rights,"not_verified");
 const apify=registry.sources.find(s=>s.id==="apify_egx_stock_data_actor");
 assert.equal(apify.automation_status,"blocked_paid_service_not_approved");
-assert.match(apify.admission,/upstream_data_rights_or_continuity/);
+assert.match(apify.admission,/upstream data rights or continuity/);
 assert.equal(egid.additional_public_api_documentation.swagger_ui,"https://ticker.egidegypt.com/index.html");
 assert.equal(egid.additional_public_api_documentation.integration_status,"public_documentation_discovered_not_authenticated_not_tested");
 assert.ok(egid.additional_public_api_documentation.documented_endpoints.some(x=>x.path==="/api/Feed/GetSymbolHistory"));
