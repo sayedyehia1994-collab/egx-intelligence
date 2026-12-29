@@ -101,7 +101,7 @@ export function runFactorInteractionStudy(index,docs,{horizon=5,minIndex=200,min
    "2024-2026 was inspected in prior factor-discovery work and is not an untouched holdout; these results are diagnostic only.",
    "Pair shortlist is pre-registered for this run but was motivated by prior exploratory research, so selection bias remains.",
    "Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.",
-   "Current surviving ticker universe creates survivorship bias; no point-in-time constituent universe.",
+   "Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.",
    "Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.",
    "No multiple-testing correction or portfolio-level simulation is applied.",
    "Tied feature values can produce unequal quintile bucket sizes; cell counts must be inspected.",
