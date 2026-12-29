@@ -89,3 +89,15 @@ for(const invariant of [
  "sikafinance_EGXIDX_page_is_EGX30_index_only_with_one_month_download_window_not_full_stock_universe"
 ]) assert.ok(registry.invariants.includes(invariant),"missing invariant: "+invariant);
 console.log("Additional source checks PASS: EGXAPI legal placeholder, EGXPY upstream rights, EGXLytics extraction restrictions, and Sika limited index coverage.");
+
+const official=registry.sources.find(s=>s.id==="egx_official");
+assert.ok(official.coverage.includes("daily_market_watch_snapshot_for_listed_securities"));
+assert.ok(official.coverage.includes("official_monthly_market_reports_with_market_and_selected_stock_aggregates"));
+assert.ok(official.coverage.includes("daily_index_since_inception_ohlc_pages"));
+assert.match(official.admission,/not_a_substitute|supplementary|validation/);
+for(const invariant of [
+ "official_egx_index_history_is_not_individual_stock_ohlcv",
+ "official_egx_monthly_reports_are_not_daily_per_stock_ohlcv",
+ "capital_market_law_article_102_daily_bulletin_archive_and_reuse_rights_remain_unverified"
+]) assert.ok(registry.invariants.includes(invariant),"missing official EGX invariant: "+invariant);
+console.log("Official EGX public market-watch, index-history and monthly-report boundaries PASS.");
