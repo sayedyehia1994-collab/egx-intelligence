@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const SOURCES = [
@@ -128,6 +128,25 @@ async function fetchSource(source) {
 }
 
 async function main() {
+  const approvalsPath = join(process.cwd(), "data", "reference", "source-automation-approvals.json");
+  const approvalsDocument = JSON.parse(await readFile(approvalsPath, "utf8"));
+  const approval = approvalsDocument.approvals?.find((item) =>
+    item.sourceId === "cbe_official_sovereign_debt" &&
+    item.status === "approved" &&
+    item.automatedRetrievalEvidenceUrl &&
+    item.storageEvidenceUrl &&
+    item.displayRightsEvidenceUrl &&
+    item.privateStorageTarget
+  );
+  if (!approval || process.env.CBE_CAPTURE_ENABLED !== "true") {
+    process.stdout.write(`${JSON.stringify({
+      status: "blocked_pending_written_automation_storage_and_display_permission",
+      sourceId: "cbe_official_sovereign_debt",
+      networkRequestsMade: 0,
+      reason: "No evidence-backed source approval and private storage target are configured.",
+    }, null, 2)}\\n`);
+    return;
+  }
   const capturedAt = new Date().toISOString();
   const results = [];
   const failures = [];
