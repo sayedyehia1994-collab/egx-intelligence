@@ -706,7 +706,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
       transactionCosts:"not deducted; no execution/open-price claim",
       productionEligibility:"always false"
     },
-    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length},
+    exclusions:{eventsLoaded:(exclusions?.events||[]).length,hardEvents:(exclusions?.events||[]).filter(e=>["reported_final_delisting","inactive_market_mandatory_delisting_process"].includes(e.classification)).length,finalDelistings:(exclusions?.events||[]).filter(e=>e.classification==="reported_final_delisting").length,inactiveMarketRegimes:(exclusions?.events||[]).filter(e=>e.classification==="inactive_market_mandatory_delisting_process").length},
     multipleTesting:{method:"Benjamini-Hochberg false-discovery-rate correction",family:"all available feature x horizon holdout tests",tests:tested.length,alpha:0.05},
     audit,results,rankingByHorizon,crossHorizonStability,temporalPermutationPreflight,temporalBlockPermutation,eventQuarantinedTwoWayBlockBootstrap,
     limitations:[
