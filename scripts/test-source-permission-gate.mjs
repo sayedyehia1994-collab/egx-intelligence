@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile, mkdtemp } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -117,6 +117,14 @@ const noReviewer = structuredClone(fixture);
 noReviewer.sources[0].approval.reviewer = "  ";
 assert.throws(() => validateRegistry(noReviewer), error => error.code === "APPROVED_WITHOUT_EVIDENCE");
 
+// Review timestamps must be real Gregorian dates and valid clock/offset values.
+for (const reviewedAt of ["2026-02-29", "2026-02-30", "2026-12-29T99:99:99+99:99", "2026-12-29T12:60:00Z", "2026-12-29T12:00:00+14:01"]) {
+  const badDate = structuredClone(fixture);
+  badDate.sources[0].approval.reviewedAt = reviewedAt;
+  assert.throws(() => validateRegistry(badDate), error => error.code === "APPROVED_WITHOUT_EVIDENCE", reviewedAt + " must be rejected");
+  assert.equal(decide(badDate, "evidenced_source", "collect").allowed, false, reviewedAt + " must not authorize collection");
+}
+
 // 7. A prohibited use cannot be approved.
 const prohibitedApproval = structuredClone(fixture);
 prohibitedApproval.sources[0].uses.collect = "prohibited";
@@ -156,6 +164,18 @@ const deniedExit = (() => {
   }
 })();
 assert.equal(deniedExit, 3, "a denied use must exit 3 so a workflow step fails closed");
+
+// The CLI must still execute from a path containing spaces and through a symlink.
+const spacedDir = await mkdtemp(join(tmpdir(), "source permission cli "));
+const symlinkScript = join(spacedDir, "permission gate link.mjs");
+await symlink(script, symlinkScript);
+let symlinkExit = 0;
+try {
+  execFileSync(process.execPath, [symlinkScript, "--source", "egx_official", "--use", "collect"], { stdio: "pipe" });
+} catch (error) {
+  symlinkExit = error.status;
+}
+assert.equal(symlinkExit, 3, "a denied use must fail closed from a symlinked path containing spaces");
 
 console.log(JSON.stringify({
   status: "pass",
