@@ -55,13 +55,17 @@ export function classifyIssuerEvents(register) {
   };
 }
 
-async function main() {
-  const args = process.argv.slice(2);
+export function parseClassifierArguments(args) {
   const outputIndex = args.indexOf("--out");
   const output = outputIndex >= 0 ? args[outputIndex + 1] : null;
   if (outputIndex >= 0 && (!output || output.startsWith("--"))) throw new Error("--out requires a file path");
   const input = args.find((arg, index) => arg !== "--out" && (outputIndex < 0 || index !== outputIndex + 1)) ||
     "data/reference/issuer-events-register.json";
+  return { input, output };
+}
+
+async function main() {
+  const { input, output } = parseClassifierArguments(process.argv.slice(2));
   const report = classifyIssuerEvents(JSON.parse(await readFile(input, "utf8")));
   const json = JSON.stringify(report, null, 2) + "\n";
   if (output) await writeFile(output, json);
