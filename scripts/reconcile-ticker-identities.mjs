@@ -33,7 +33,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   if (sourceUrl.protocol !== "https:" || !["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(sourceUrl.hostname)) {
     throw new Error("directory source_url must use an approved official EGX hostname over HTTPS");
   }
-  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at))) {
+  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at)) || new Date(directory.retrieved_at).toISOString() !== new Date(Date.parse(directory.retrieved_at)).toISOString()) {
     throw new Error("directory retrieved_at must be a valid timezone-aware ISO-8601 timestamp");
   }
   const capture = directory.capture;
@@ -47,13 +47,35 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   if (!Number.isInteger(capture.reported_total) || capture.reported_total < 1 || capture.reported_total !== directory.securities.length) {
     throw new Error("directory capture reported_total must equal the number of captured security rows");
   }
+  if (!Array.isArray(capture.pages) || capture.pages.length !== capture.page_count) {
+    throw new Error("directory capture must include per-page evidence for every page");
+  }
+  const pageNumbers = new Set();
+  let pageRowTotal = 0;
+  for (const page of capture.pages) {
+    if (!Number.isInteger(page?.page_number) || page.page_number < 1 || page.page_number > capture.page_count || pageNumbers.has(page.page_number)) {
+      throw new Error("directory capture page numbers must be unique and cover the declared range");
+    }
+    if (!Number.isInteger(page.row_count) || page.row_count < 0) throw new Error("directory capture page row_count must be a non-negative integer");
+    pageNumbers.add(page.page_number);
+    pageRowTotal += page.row_count;
+  }
+  if (pageNumbers.size !== capture.page_count || [...Array(capture.page_count)].some((_, index) => !pageNumbers.has(index + 1))) {
+    throw new Error("directory capture page numbers must cover every page from 1 through page_count");
+  }
+  if (pageRowTotal !== directory.securities.length) throw new Error("per-page row counts must sum to the captured security row count");
+  for (let index = 0; index < directory.securities.length; index++) {
+    const row = directory.securities[index];
+    if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error(`Invalid official directory row at index ${index}`);
+    if (typeof row.reuters_code !== "string" || !row.reuters_code.trim()) throw new Error(`Missing Reuters code in official directory row at index ${index}`);
+  }
 
   const official = new Map();
   const duplicateCodes = new Set();
   const isinCodes = new Map();
   for (const row of directory.securities) {
     const code = normalizeReutersCode(row.reuters_code);
-    if (!code) continue;
+    if (!code) throw new Error("Official directory contains a row without a valid Reuters code");
     if (official.has(code)) duplicateCodes.add(code);
     else official.set(code, row);
     const isin = typeof row.isin === "string" ? row.isin.trim().toUpperCase() : "";
@@ -86,7 +108,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
-    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, reported_count: directory.securities.length },
+    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, page_row_counts: [...directory.capture.pages].sort((a, b) => a.page_number - b.page_number).map(page => ({ page_number: page.page_number, row_count: page.row_count })), reported_count: directory.securities.length },
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,
