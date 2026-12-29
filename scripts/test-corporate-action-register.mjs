@@ -34,8 +34,8 @@ assert.ok(register.events.find(event => event.instrument.ticker === "MLIC").note
 assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.status, "issuer_primary_document_reference_present");
 assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.issuerPrimaryDocumentReferencePresent, true);
 assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.officialPrimaryReferencePresent, false);
-assert.ok(ferc.issuerPrimaryEvidenceUrl.includes("static.mubasher.info"));
-assert.ok(ferc.issuerPrimaryEvidenceQuality.includes("mirrored_by_market_information_provider"));
+assert.ok(register.events.find(event => event.instrument.ticker === "FERC").issuerPrimaryEvidenceUrl.includes("static.mubasher.info"));
+assert.ok(register.events.find(event => event.instrument.ticker === "FERC").issuerPrimaryEvidenceQuality.includes("mirrored_by_market_information_provider"));
 assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.officialPrimaryReferencePresent, false);
 assert.equal(report.events.find(event => event.ticker === "CIRA").primaryEvidence.contentVerifiedByAudit, false);
 const spoofedPrimary = structuredClone(register);
