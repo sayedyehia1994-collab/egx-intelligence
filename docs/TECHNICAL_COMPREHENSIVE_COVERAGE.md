@@ -93,3 +93,10 @@ The catalogue above is a completeness target, not a claim that every named schoo
 - Breakout events are passed into the event-study module with their source preserved; outcomes start at the confirmation close and remain retrospective.
 - The orchestrator reports evidence groups and explicit cross-component alignment/conflict observations only. It deliberately produces no composite score, probability, BUY/SELL, short-selling, leverage, sizing or execution instruction.
 - Integration tests cover module wiring, latest-row alignment, breakout-to-event-study linkage, invalid-bar blocking and prefix invariance for causal swing/breakout observations.
+
+
+## Trend and volatility indicator increment
+- Added DEMA, TEMA and HMA moving averages; ATR-based Supertrend, Parabolic SAR, Keltner Channels and Chandelier range overlays; ATR as a percentage of close; and Parkinson high-low volatility.
+- All indicators are emitted as descriptive measurements with explicit warm-up nulls and configurable periods. Supertrend/PSAR direction is not a BUY/SELL signal; Chandelier values are not user stops or targets.
+- Dedicated tests cover output shape, warm-up, parameter validation, invalid OHLCV blocking and prefix invariance. The unified snapshot includes the trend/volatility component without computing a composite score or probability.
+- Parkinson volatility is high-low based and omits overnight gaps; it must not be treated as a complete realized-volatility estimator.
