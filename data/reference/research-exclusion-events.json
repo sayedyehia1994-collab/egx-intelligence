@@ -622,6 +622,36 @@
       "primaryOtcClassificationVerified": true,
       "effectiveDatePrimarySourceVerified": false,
       "sourceNote": "EGX October 2026 Monthly Report Annex (9) lists Paint & Chemicals Industries (Pachin) under OTC Orders. The exact 2023-11-19 transition date is from a Mubasher reproduction of the EGX Listing Committee notice; the original 2023 notice has not yet been independently retrieved."
+    },
+    {
+      "id": "SUCE-reported-final-delisting-2021",
+      "ticker": "SUCE",
+      "from": "2021-02-08",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Suez Cement on 2021-02-07, with subsequent dealing moved to the OTC/special-transactions market. The EGX October 2026 Monthly Report still lists Suez Cement under Annex (9) OTC Orders. The chart archive contains 486 later bars from 2021-08-04 through 2026-12-27, including a 194.63% close-to-close move on 2021-08-09. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.arabfinance.com/en/News/newdetailsH/533412",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Arab Finance reproduces the 2021-02-07 final-delisting decision; the original 2021 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
+    },
+    {
+      "id": "TORA-reported-final-delisting-2021",
+      "ticker": "TORA",
+      "from": "2021-02-08",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Torah Portland Cement on 2021-02-07 and removed it from the EGX listed database from 2021-02-08, with subsequent trading routed through the OTC/unlisted-securities order-acceptance system. The EGX October 2026 Monthly Report still lists Torah Cement under Annex (9) OTC Orders. The chart archive contains 573 later bars from 2021-02-10 through 2026-12-27. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.mubasher.info/news/3759815/موضوع-الاعلان-شطب-اختيارىاسم-الشركة-اسمنت-بورتلاند-طرة-المصريةقررت-لجنة-قيد-الاوراق-المالية-بجلستها-المنعقدة-بتاريخ-07022021-المو/",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Mubasher reproduces the EGX Listing Committee decision specifying deletion from the listed database from 2021-02-08; the original 2021 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
     }
   ]
 }
