@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
+
+const approvedSource = id => ({
+  id,
+  name: id,
+  class: "official_primary",
+  reason: "Synthetic test fixture with explicit bounded internal research approval.",
+  approval: {
+    evidenceUrl: "https://example.com/permission-letter",
+    reviewer: "test fixture",
+    reviewedAt: "2026-12-28",
+    scope: "bounded internal research fixture only",
+    uses: ["collect", "store", "process"]
+  },
+  uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" }
+});
+const permissionRegistry = {
+  schemaVersion: "1.0.0",
+  policy: "fail_closed_independent_source_permission_keys",
+  uses: ["collect", "store", "process", "display", "redistribute"],
+  defaultDecision: "denied",
+  sources: [
+    approvedSource("source_ok"),
+    approvedSource("source_failure"),
+    approvedSource("source_partial"),
+    approvedSource("source_not_configured"),
+    { id: "source_blocked", name: "source_blocked", class: "third_party_market_data", reason: "No permission is on file for this synthetic source, so it remains closed.", approval: null, uses: { collect: "denied", store: "denied", process: "denied", display: "denied", redistribute: "denied" } }
+  ]
+};
+
+assert.deepEqual(REQUIRED_REFRESH_USES, ["collect", "store", "process"]);
+let blockedAdapterCalled = false;
+let partialAdapterCalled = false;
+const report = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_not_configured", "unknown_source"],
+  requestedSession: "2026-12-28",
+  startedAt: "2026-12-29T09:00:00+02:00",
+  adapters: {
+    source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
+    source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
+    source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
+    source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; }
+  }
+});
+assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
+assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
+assert.equal(report.sourceCount, 6);
+assert.equal(report.attemptedCount, 3);
+assert.equal(report.succeededCount, 1);
+assert.equal(report.partialCount, 1);
+assert.equal(report.failedCount, 1);
+assert.equal(report.blockedCount, 2);
+assert.equal(report.notConfiguredCount, 1);
+assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
+assert.equal(partialAdapterCalled, true, "a later source must still run after an earlier source fails");
+assert.equal(report.results.find(x => x.sourceId === "source_failure").errorCode, "NETWORK_TIMEOUT");
+assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "blocked");
+assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
+assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
+assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
+
+const allBlocked = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_blocked"],
+  adapters: { source_blocked: async () => { throw new Error("must not run"); } }
+});
+assert.equal(allBlocked.status, "blocked");
+assert.equal(allBlocked.attemptedCount, 0);
+
+const noneConfigured = await runSourceRefresh({ permissionRegistry, sourceIds: ["source_not_configured"] });
+assert.equal(noneConfigured.status, "not_configured");
+
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
+
+console.log("Source refresh orchestration PASS: independent source failures, permission isolation, partial status, no false completion and no raw payload leakage.");
