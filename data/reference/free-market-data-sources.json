@@ -258,7 +258,27 @@
       "display_rights": "not_verified",
       "priority": 1,
       "admission": "official_distribution_route_candidate; written contract must explicitly authorize platform display, storage, retention, derived analytics, user counts and delayed-data use; paid products remain excluded absent approval",
-      "url": "https://egidegypt.com/market-data.html"
+      "url": "https://egidegypt.com/market-data.html",
+      "public_api_documentation": {
+        "swagger_ui": "https://indx.egidegypt.com/index.html",
+        "openapi_document": "https://indx.egidegypt.com/swagger/v1/swagger.json",
+        "specification": "OpenAPI 3 (OAS3), indexed public Swagger UI observation",
+        "documented_endpoints": [
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetEGXINDICESDETAILS",
+            "scope": "EGX indices details only; response schema not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Settings/GetToken",
+            "scope": "token issuance; request/response schema and credential requirements not independently verified"
+          }
+        ],
+        "integration_status": "documentation_discovered_not_authenticated_not_tested",
+        "credential_status": "no_project_credentials_supplied_or_requested",
+        "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+      }
     }
   ],
   "explicit_exclusions": [
