@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildDailyMarketUpdate, persistDailyMarketUpdate } from "./daily-market-update.mjs";\nimport { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
+import { buildDailyMarketUpdate, persistDailyMarketUpdate } from "./daily-market-update.mjs";
+import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const permissions = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const calendar = JSON.parse(await readFile(new URL("../data/reference/market-calendar-overrides.json", import.meta.url), "utf8"));
@@ -15,7 +16,9 @@ assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
-assert.ok(report.sources.every(item => item.failureReason));\nconst updateRunSchema = (await loadContracts()).get("update-run");\nassert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
+assert.ok(report.sources.every(item => item.failureReason));
+const updateRunSchema = (await loadContracts()).get("update-run");
+assert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
 
 const dir = await mkdtemp(join(tmpdir(), "egx-ledger-"));
 try {
@@ -24,7 +27,8 @@ try {
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const ledgerPath = new URL("2026-12.jsonl", ledgerDir);
   const first = await readFile(ledgerPath, "utf8");
-  assert.equal(first.trim().split("\n").length, permissions.sources.length);
+  assert.equal(first.trim().split("
+").length, permissions.sources.length);
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const second = await readFile(ledgerPath, "utf8");
   assert.equal(second, first, "same run must not be appended twice");
