@@ -49,6 +49,14 @@ const fallingThree=api.analyze([
  mk("2026-02-05",11.0,11.1,9.5,9.7)
 ]);
 assert.ok(fallingThree.patterns.some(p=>p.type==="falling_three_methods_candidate"&&p.family==="five_candle"&&p.firstDate==="2026-02-01"));
+const shortFirstRising=api.analyze([
+ mk("2026-03-05",10,10.5,9.5,10.02),
+ mk("2026-03-06",10.0,10.2,9.8,9.9),
+ mk("2026-03-07",9.9,10.1,9.8,9.92),
+ mk("2026-03-08",9.92,10.0,9.8,9.9),
+ mk("2026-03-09",9.8,10.5,9.7,10.4)
+]);
+assert.ok(!shortFirstRising.patterns.some(p=>p.type==="rising_three_methods_candidate"),"A short first candle must not qualify as rising three methods");
 const partialRising=api.analyze([
  mk("2026-03-01",10,13,9.8,12.8),
  mk("2026-03-02",12.7,12.9,12,12.2),
