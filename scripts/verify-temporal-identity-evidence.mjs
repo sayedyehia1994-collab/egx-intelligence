@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { validateTemporalIdentityLedger } from "./validate-temporal-instrument-identity.mjs";
+
+const validTimestamp = value => typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+  Number.isFinite(Date.parse(value));
+
+export async function verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt }) {
+  validateTemporalIdentityLedger(ledger);
+  if (!validTimestamp(verifiedAt)) throw new TypeError("verifiedAt must be a timezone-aware ISO timestamp");
+  if (!captures || typeof captures !== "object" || Array.isArray(captures)) throw new TypeError("captures must be a record_id keyed object");
+  const records = [];
+  for (const record of ledger.records) {
+    const capture = captures[record.record_id];
+    const result = { record_id: record.record_id, verified: false, source_url: capture?.source_url ?? null, sha256: null, byte_length: null, verified_at: verifiedAt, errors: [] };
+    if (Date.parse(verifiedAt) < Date.parse(record.evidence.captured_at)) result.errors.push("verification_precedes_source_capture");
+    if (!capture || typeof capture.path !== "string" || !capture.path.trim()) result.errors.push("retained_original_bytes_path_missing");
+    else {
+      if (capture.source_url !== record.evidence.source_url) result.errors.push("capture_source_url_does_not_match_ledger");
+      try {
+        const bytes = await readFile(capture.path);
+        result.sha256 = createHash("sha256").update(bytes).digest("hex");
+        result.byte_length = bytes.byteLength;
+        if (result.sha256.toLowerCase() !== record.evidence.capture_sha256.toLowerCase()) result.errors.push("retained_original_bytes_sha256_mismatch");
+        if (bytes.byteLength <= 0) result.errors.push("retained_original_bytes_empty");
+      } catch (error) {
+        result.errors.push("retained_original_bytes_unreadable:" + error.code);
+      }
+    }
+    result.verified = result.errors.length === 0;
+    records.push(result);
+  }
+  const verified = records.length > 0 && records.every(record => record.verified);
+  return { schema_version: "1.0.0", verified, verification_method: "sha256_of_retained_original_bytes", verified_at: verifiedAt, record_count: records.length, verified_count: records.filter(record => record.verified).length, records };
+}
+
+if (process.argv[1]?.split(/[\\/]/).at(-1) === "verify-temporal-identity-evidence.mjs") {
+  const args = Object.fromEntries(process.argv.slice(2).reduce((all, token, i, arr) => {
+    if (token.startsWith("--")) all.push([token.slice(2), arr[i + 1]]);
+    return all;
+  }, []));
+  if (!args.ledger || !args.captures || !args["verified-at"] || !args.out) throw new Error("Usage: node scripts/verify-temporal-identity-evidence.mjs --ledger FILE --captures FILE --verified-at ISO --out FILE");
+  const [ledger, captures] = await Promise.all([
+    readFile(args.ledger, "utf8").then(JSON.parse),
+    readFile(args.captures, "utf8").then(JSON.parse)
+  ]);
+  const report = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: args["verified-at"] });
+  await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify({ verified: report.verified, record_count: report.record_count, verified_count: report.verified_count }, null, 2));
+  if (!report.verified) process.exitCode = 1;
+}

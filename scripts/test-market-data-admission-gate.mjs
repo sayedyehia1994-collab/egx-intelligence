@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { evaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
+import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
 
 const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
 const bytes = Buffer.from("official EGX directory fixture bytes");
@@ -22,6 +22,25 @@ const snapshot = {
   byteLength: bytes.length,
   coverageCheck: { checkedAt: "2026-12-29T09:01:00+02:00", requestedCount: 2, returnedCount: 2, missingTickers: [], sameSession: true, asOf: "2026-12-28T15:00:00+02:00" }
 };
+
+const temporalIdentityLedger = {
+  schema_version: "1.0.0",
+  records: [
+    { record_id: "ABUK-v1", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010", valid_from: "2000-01-01", valid_to_exclusive: null, known_from: "2026-12-28T09:00:00+02:00", known_to_exclusive: null, evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha } },
+    { record_id: "COMI-v1", reuters_code: "COMI.CA", isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018", valid_from: "2000-01-01", valid_to_exclusive: null, known_from: "2026-12-28T09:00:00+02:00", known_to_exclusive: null, evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha } }
+  ]
+};
+const identityByteVerification = {
+  schema_version: "1.0.0", verified: true, record_count: 2, verified_count: 2, verification_method: "sha256_of_retained_original_bytes", verified_at: "2026-12-28T10:00:00+02:00",
+  records: [
+    { record_id: "ABUK-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" },
+    { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" }
+  ]
+};
+const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, marketSessionDate: "2026-12-28", ...args
+});
+
 const rightsReview = {
   reviewed: true,
   reviewedAt: "2026-12-28T12:00:00+02:00",
@@ -34,7 +53,7 @@ const rightsReview = {
 const research = evaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport,
   requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview,
-  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2, maxStalenessDays: 2
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.equal(research.status, "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH");
 assert.equal(research.eligibleForResearch, true);
@@ -144,5 +163,36 @@ assert.throws(() => evaluateMarketDataAdmission({
   requestedTickers: ["ABUK"], snapshot, rightsReview,
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "unknown"
 }), /mode must be research or production/);
+
+
+const noTemporalLedger = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", temporalIdentityLedger: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+assert.ok(noTemporalLedger.blockers.some(x => x.gate === "temporal_identity_ledger"));
+const noByteVerification = evaluateMarketDataAdmission({ registry, sourceId: "datacedar_free", identityByteVerification: undefined, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2 });
+assert.ok(noByteVerification.blockers.some(x => x.gate === "identity_byte_verification"));
+
+const partialByteVerification = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.slice(0, 1), record_count: 1, verified_count: 1 },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(partialByteVerification.blockers.some(x => x.gate === "identity_byte_verification_completeness"));
+
+const mismatchedTemporalIdentity = evaluateMarketDataAdmission({
+  temporalIdentityLedger: { ...temporalIdentityLedger, records: temporalIdentityLedger.records.map(record => record.reuters_code === "ABUK.CA" ? { ...record, isin: "EGS60121C018", canonical_instrument_id: "EGS60121C018" } : record) },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(mismatchedTemporalIdentity.blockers.some(x => x.gate === "temporal_identity:ABUK.CA"));
+const mismatchedByteHash = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record => record.record_id === "ABUK-v1" ? { ...record, sha256: "f".repeat(64) } : record) },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(mismatchedByteHash.blockers.some(x => x.gate === "identity_bytes:ABUK.CA"));
+const wrongSessionDate = evaluateMarketDataAdmission({
+  marketSessionDate: "2026-12-27", requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(wrongSessionDate.blockers.some(x => x.gate === "market_session_date"));
 
 console.log("Market data admission gate tests passed: rights, provenance, point-in-time, freshness and canonical identity fail closed.");

@@ -101,3 +101,22 @@ The gate is deliberately fail-closed:
 - A missing or stale snapshot, future-known observation, incomplete coverage, invalid source hash, unresolved/duplicate canonical identity, or unverified rights blocks admission.
 
 The gate is a policy evaluator, not a feed downloader, legal opinion, exchange-data license, trading signal, or order-execution system. It cannot override a restrictive source-registry entry with a local terms-review attestation. A successful bounded research admission does not authorize customer display or redistribution.
+
+
+## Bitemporal identity is a mandatory admission dependency
+
+The market-data admission gate now requires three independent identity inputs for every requested ticker and market session:
+
+1. An official evidence-backed bitemporal identity ledger (`data/reference/temporal-instrument-identity-ledger.template.json` is intentionally empty until original official evidence is captured). The resolver checks both the effective session interval and what was knowable at the decision timestamp.
+2. A retained-original-byte verification report produced by `scripts/verify-temporal-identity-evidence.mjs`. Each record must match its ledger source URL, SHA-256 and byte length; missing captures, mismatches or verification timestamps after the decision block admission.
+3. The existing official-directory reconciliation result. Its canonical instrument ID must equal the bitemporal resolution for the same ticker/session/decision timestamp.
+
+The gate also requires an explicit `marketSessionDate` matching the snapshot's observation date. A current ticker/ISIN snapshot cannot substitute for historical effective-time identity. Missing or ambiguous identity, a later-known correction, unverified source bytes, or any disagreement returns `BLOCKED`.
+
+Example evidence verification:
+
+```sh
+node scripts/verify-temporal-identity-evidence.mjs --ledger data/reference/temporal-instrument-identity-ledger.json --captures data/reference/temporal-identity-captures.json --verified-at 2026-12-29T10:00:00+02:00 --out /tmp/identity-byte-verification.json
+```
+
+The captures manifest maps each `record_id` to the retained original file path and exact source URL. It is an operator-supplied manifest, not evidence by itself; the verifier reads the actual bytes and recomputes SHA-256. The gate does not treat metadata-only resolution as byte verification. The current official ledger remains empty, so real instrument admission remains blocked until official effective-dated evidence and retained bytes are acquired. Unit-test fixtures validate contracts only and do not populate production evidence.
