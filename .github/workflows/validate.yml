@@ -102,6 +102,9 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
+      - name: Test free-first market source registry policy
+        run: node scripts/test-free-source-registry.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         env:
@@ -313,9 +316,6 @@ jobs:
       - name: Test market source snapshot comparison
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-market-source-comparison.mjs
-      - name: Test free-first market source registry policy
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-free-source-registry.mjs
       - name: Check issuer event study
         if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/issuer-event-study.mjs

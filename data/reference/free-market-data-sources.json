@@ -29,15 +29,31 @@
         "disclosures",
         "listing_decisions",
         "market_notices",
-        "published_reports"
+        "published_reports",
+        "daily_market_watch_snapshot_for_listed_securities",
+        "official_monthly_market_reports_with_market_and_selected_stock_aggregates",
+        "daily_index_since_inception_ohlc_pages",
+        "daily_price_bulletin_publication_required_by_capital_market_law_article_102_but_public_archive_not_verified"
       ],
-      "access": "public_website_review_and_document_download; no public production API assumed",
+      "access": "official_public_market_pages_and_periodical_PDF_reports; daily price bulletin archive and automated access method not verified",
       "automation_status": "not_verified",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_event_evidence_candidate; price_batch_requires_capture_and_completeness_validation",
-      "url": "https://beta.egx.com.eg/ar"
+      "admission": "primary_official_event_and_market_context; index history and monthly reports are supplementary validation datasets only; no full daily per-stock OHLCV archive or automated reuse licence established",
+      "url": "https://beta.egx.com.eg/ar",
+      "evidence": {
+        "market_watch": "https://beta.egx.com.eg/en/market?annTab=members",
+        "index_history": "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR",
+        "monthly_report": "https://beta.egx.com.eg/api/periodicals/reports/56142/file/en",
+        "legal_basis": "https://eg.andersen.com/wp-content/uploads/2025/07/Capital-Market-Law-No.-95-of-1992.pdf#page=115",
+        "observations": [
+          "Market Watch page presents current snapshot fields including Reuters code, name, ISIN, last price, percentage change, volume, traded value and trade count.",
+          "Official index since-inception pages expose daily OHLC-like history for indices, not all individual shares.",
+          "Official monthly reports include monthly market/index aggregates and selected-stock statistics such as close, max/min, value and volume; they are not a substitute for daily per-stock OHLCV.",
+          "Article 102 of Capital Market Law 95/1992 describes a daily price bulletin with sequential transaction prices, closing prices, bid/ask prices, security types and prior-close comparisons; a complete public downloadable archive and reuse rights were not verified."
+        ]
+      }
     },
     {
       "id": "fra_official",
@@ -196,22 +212,32 @@
     },
     {
       "id": "egxapi_unverified",
-      "name": "EGXAPI public claims",
+      "name": "EGXAPI developer-preview market-data and trading API",
       "class": "unverified_third_party_api",
       "domains": [
         "egxapi.com"
       ],
-      "free_access": "provider_claims_free_api_and_realtime_data",
+      "free_access": "provider_claims_free_full_API_realtime_data_and_full_historical_bars_no_card",
       "coverage": [
-        "provider_claims_realtime_quotes_trades_bars_and_events"
+        "provider_claims_live_quotes_trades_bars_and_full_historical_bars_for_every_EGX_listing",
+        "sample_docs_show_account_and_order_calls_but_no_verified_historical_bar_response_or_coverage_matrix"
       ],
-      "access": "provider_signup_and_API_key_claimed",
+      "access": "developer_preview_signup_and_API_key_claimed; no project account or key created",
       "automation_status": "blocked_pending_identity_and_contract_review",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 4,
-      "admission": "do_not_connect_or_use_as_source_until_operator_identity_terms_and_actual_data_are_independently_verified",
-      "url": "https://egxapi.com/pricing/"
+      "admission": "reject_as_production_source_pending_verified_operator_identity_signed_or_final_terms_data_provider_chain_and_actual_full_universe_OHLCV_validation; public legal terms explicitly label body copy placeholder and design draft",
+      "url": "https://egxapi.com/pricing/",
+      "evidence": {
+        "home": "https://egxapi.com/",
+        "pricing": "https://egxapi.com/pricing/",
+        "docs": "https://egxapi.com/docs/",
+        "legal": "https://egxapi.com/legal/",
+        "legal_observation": "Terms of Service page labels itself a design draft and says all body copy is placeholder to be replaced by counsel; API license, DPA, privacy and other legal document shells do not establish a usable licence.",
+        "docs_observation": "Quickstart documents account and paper-order requests; historical market-data claims appear on marketing/pricing pages but response schemas, coverage and historical depth were not independently verified.",
+        "service_observation": "Site labels product developer preview and live order routing pilot; uptime target claims are not independent service-history evidence."
+      }
     },
     {
       "id": "egx_mcp_unofficial",
@@ -278,6 +304,208 @@
         "integration_status": "documentation_discovered_not_authenticated_not_tested",
         "credential_status": "no_project_credentials_supplied_or_requested",
         "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+      },
+      "additional_public_api_documentation": {
+        "swagger_ui": "https://ticker.egidegypt.com/index.html",
+        "specification": "Public Swagger UI indexed with feed endpoints; page content was not independently retrievable as readable lines in this review",
+        "documented_endpoints": [
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetMarketDepth",
+            "scope": "market depth; entitlement and response schema not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetSymbolTrades",
+            "scope": "symbol trades; entitlement and response schema not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetSymbolHistory",
+            "scope": "symbol history; request schema, OHLCV fields, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetSymbolHistories",
+            "scope": "symbol histories; request schema, completeness and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/Feed/GetIndexHistory",
+            "scope": "index history; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getSymbolGraphData",
+            "scope": "delayed-feed chart series; request schema, bar interval, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getIndexHistory",
+            "scope": "delayed-feed index history; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "GET",
+            "path": "/api/DelayedFeed/getSymbolTrades",
+            "scope": "delayed-feed symbol trades; request schema and entitlement not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+            "scope": "bulk symbol chart data over date range; request schema, market coverage, history depth and entitlement not independently verified"
+          },
+          {
+            "method": "POST",
+            "path": "/api/Feed/GetSymbolsChartByDateRange",
+            "scope": "selected-symbol chart data over date range; request schema, history depth and entitlement not independently verified"
+          }
+        ],
+        "integration_status": "public_documentation_discovered_not_authenticated_not_tested",
+        "restrictions": "Do not call endpoints, request tokens, automate collection, or infer public-use permission from Swagger visibility. Obtain EGID written confirmation of credentials, historical depth, full-market coverage, non-display research use, retention, derived analytics and display rights first."
+      }
+    },
+    {
+      "id": "egx_data_yahoo_proxy_demo",
+      "name": "essamanalyst/egx-data community historical-data demo",
+      "class": "unofficial_secondary_market_data_demo",
+      "domains": [
+        "github.com",
+        "finance.yahoo.com",
+        "corsproxy.io"
+      ],
+      "free_access": "repository code is public under its stated open-source project terms; underlying Yahoo data access is separate",
+      "coverage": [
+        "project claims daily historical EGX data for 35+ companies",
+        "Yahoo Finance symbol-dependent data only",
+        "no independently verified full-market completeness or continuous archive"
+      ],
+      "access": "browser application using Yahoo Finance API through corsproxy.io",
+      "automation_status": "experimental_only",
+      "storage_rights": "personal_use_terms_must_be_reviewed",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "reject_as_independent_or_authoritative_source; wrapper and CORS proxy do not grant Yahoo data rights or guarantee uptime, coverage, provenance or archive continuity",
+      "url": "https://github.com/essamanalyst/egx-data"
+    },
+    {
+      "id": "egx_news_paid",
+      "name": "EGX.news historical and intraday data products",
+      "class": "commercial_third_party_market_data",
+      "domains": [
+        "egx.news",
+        "www.egx.news"
+      ],
+      "free_access": "limited sample and developer API entry points are advertised; full historical daily and minute datasets are priced products",
+      "coverage": [
+        "provider advertises full IPO-to-present adjusted daily series",
+        "provider advertises 1-minute intraday CSV",
+        "coverage and historical depth require product-specific confirmation"
+      ],
+      "access": "website data basket and optional automated S3 delivery",
+      "automation_status": "blocked_paid_service_not_approved",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "excluded_under_free_sources_first_policy; do not subscribe, ingest, or redistribute without explicit future approval and written licence",
+      "url": "https://www.egx.news/en/our-data"
+    },
+    {
+      "id": "apify_egx_stock_data_actor",
+      "name": "Apify EGX Stock Data actor",
+      "class": "commercial_third_party_data_extractor",
+      "domains": [
+        "apify.com"
+      ],
+      "free_access": "try-for-free listing; published usage price starts at USD 15 per 1000 results",
+      "coverage": [
+        "actor claims 230+ EGX securities",
+        "actor claims daily OHLCV history for selected tickers",
+        "coverage, source provenance, continuity and licensing not independently verified"
+      ],
+      "access": "hosted actor execution and dataset output",
+      "automation_status": "blocked_paid_service_not_approved",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "excluded_under_free_sources_first_policy; actor output does not establish upstream data rights or continuity",
+      "url": "https://apify.com/mansalabs/egx-stock-data"
+    },
+    {
+      "id": "egxpy_tvdatafeed_demo",
+      "name": "EGXPY open-source EGX downloader (tvDatafeed adapter)",
+      "class": "unofficial_secondary_market_data_wrapper",
+      "domains": [
+        "github.com",
+        "tradingview.com",
+        "github.io"
+      ],
+      "free_access": "MIT-licensed client code is public; upstream TradingView data access and use rights are separate and unverified",
+      "coverage": [
+        "project claims intraday_daily_weekly_monthly historical EGX data",
+        "README does not identify a licensed upstream market-data provider or prove full-market coverage"
+      ],
+      "access": "Python package and Streamlit app; requirements install tvDatafeed from a third-party Git repository",
+      "automation_status": "experimental_only",
+      "storage_rights": "personal_use_terms_must_be_reviewed",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "reject_as_independent_or_authoritative_data_source; MIT applies to wrapper code only and tvDatafeed dependency does not grant TradingView data rights, continuity, retention or redistribution rights",
+      "url": "https://github.com/mmabas77/egxpy",
+      "evidence": {
+        "readme": "README says future plans include a programmatic API and expanded data sources; dependency file installs tvDatafeed; setup.py also pins tvDatafeed. No independent source licence or provider contract was found."
+      }
+    },
+    {
+      "id": "egxlytics_neurosystems_platform",
+      "name": "Neuro Systems (formerly EGXLytics) market analytics platform",
+      "class": "third_party_analytics_platform_not_primary_feed",
+      "domains": [
+        "egxlytics.com",
+        "egxlytics.github.io"
+      ],
+      "free_access": "platform access and feature availability may be tier-limited; no independent free full-history data licence established",
+      "coverage": [
+        "platform claims EGX screening and market data API but no verified public market-data API response schema or coverage matrix",
+        "current docs page links to separate egxpy documentation; external documentation was not independently retrievable"
+      ],
+      "access": "hosted analytics platform and sign-in; current docs page",
+      "automation_status": "blocked_by_published_terms",
+      "storage_rights": "no_automated_scraping_or_data_republication_per_published_terms",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "not_a_standalone_primary_price_source; platform terms prohibit automated scraping/systematic extraction and redistribution of platform data; platform states it aggregates third-party sources and provides no completeness or continuity guarantee",
+      "url": "https://egxlytics.com/docs",
+      "evidence": {
+        "terms": "https://egxlytics.com/termsofservice",
+        "terms_observation": "Terms dated 2026-04-26 prohibit redistribution outside the organization, automated aggregation/scraping/systematic extraction, and disclaim completeness, accuracy and uninterrupted availability.",
+        "about": "https://egxlytics.com/about"
+      }
+    },
+    {
+      "id": "sikafinance_egxidx_csv",
+      "name": "SikaFinance EGX 30 monthly-window CSV download page",
+      "class": "secondary_manual_index_data_candidate",
+      "domains": [
+        "sikafinance.com",
+        "www.sikafinance.com"
+      ],
+      "free_access": "download page is publicly viewable and exposes free account registration; download flow appears account-gated",
+      "coverage": [
+        "observed page is specifically EGX 30 index symbol EGXIDX.eg",
+        "CSV description lists code date open high low close and share volume",
+        "maximum one month per download; no full EGX stock-universe coverage established"
+      ],
+      "access": "manual web CSV download page; no documented API or permitted automated collection found",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "limited manual EGX30 index-history candidate only; not a full-universe stock OHLCV source; do not automate, bulk-download, retain or redistribute until Sika confirms rights in writing",
+      "url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "evidence": {
+        "page_observation": "The page title identifies EGX 30 EGYPT and states one-month maximum per download. Sika describes itself as an UEMOA-focused financial information site; its privacy policy is not a market-data reuse licence.",
+        "about": "https://www.sikafinance.com/qui_sommes_nous",
+        "privacy": "https://www.sikafinance.com/politique_confidentialite"
       }
     }
   ],
@@ -286,7 +514,13 @@
     "ICE_paid_products",
     "any endpoint requiring credentials not issued to this project",
     "scraping that violates source terms",
-    "unverified social posts as event proof"
+    "unverified social posts as event proof",
+    "EGX_NEWS_PAID_PRODUCTS",
+    "APIFY_EGX_STOCK_DATA_ACTOR_PAID_PRODUCTS",
+    "YAHOO_FINANCE_PROXY_DEMOS_AS_AUTHORITY",
+    "EGXAPI_UNVERIFIED_DEVELOPER_PREVIEW",
+    "EGXLytICS_PLATFORM_AUTOMATED_EXTRACTION",
+    "TVDatafeed_TRADINGVIEW_AS_AUTHORITY"
   ],
   "invariants": [
     "free_access_does_not_imply_automation_permission",
@@ -299,6 +533,19 @@
     "datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution",
     "datacedar_candidate_is_not_approved_for_platform_ingestion",
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
-    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"
+    "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
+    "public_swagger_documentation_does_not_grant_EGID_API_entitlement_or_data_rights",
+    "egx_data_yahoo_proxy_demo_is_not_an_independent_data_source",
+    "egx_news_paid_products_are_excluded_under_free_sources_first_policy",
+    "apify_paid_actor_does_not_establish_upstream_data_rights_or_continuity",
+    "egxapi_terms_are_placeholder_draft_and_do_not_establish_data_or_api_licence",
+    "egxapi_developer_preview_claims_are_not_independent_full_history_or_uptime_evidence",
+    "egxpy_mit_client_code_does_not_license_tradingview_upstream_data",
+    "egxlytics_terms_prohibit_automated_extraction_and_redistribution_of_platform_data",
+    "sikafinance_EGXIDX_page_is_EGX30_index_only_with_one_month_download_window_not_full_stock_universe",
+    "no_source_is_promoted_to_production_without_written_rights_and_measured_coverage",
+    "official_egx_index_history_is_not_individual_stock_ohlcv",
+    "official_egx_monthly_reports_are_not_daily_per_stock_ohlcv",
+    "capital_market_law_article_102_daily_bulletin_archive_and_reuse_rights_remain_unverified"
   ]
 }
