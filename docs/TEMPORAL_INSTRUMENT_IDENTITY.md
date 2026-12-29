@@ -10,7 +10,7 @@ Each record contains:
 - `isin` and `canonical_instrument_id`: the same checksum-valid Egyptian ISIN.
 - `valid_from` / `valid_to_exclusive`: effective session interval, with an exclusive end.
 - `known_from` / `known_to_exclusive`: when this identity assertion was knowable to the system, also with an exclusive end.
-- `evidence`: official EGX HTTPS source URL, timezone-aware capture timestamp, and a SHA-256 identifier for the retained original bytes. The validator checks digest format and provenance metadata; the separate source-document verifier must verify the actual retained bytes against this digest.
+- `evidence`: official EGX HTTPS source URL, timezone-aware capture timestamp, and a SHA-256 identifier for the retained original bytes. The validator checks digest format and provenance metadata only; the separate source-document verifier must verify the actual retained bytes against this digest. Accordingly, the resolver returns an identity-resolved-but-not-eligible state until the independent byte-verification and data-admission gates pass.
 
 The schema uses two time axes:
 1. **Effective time** answers which instrument identity applied to a given EGX session.
