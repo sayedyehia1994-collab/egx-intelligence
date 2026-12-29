@@ -23,7 +23,7 @@ assert.equal(report.protocol.previouslyViewedDiagnosticYears,"2024-2026");
 assert.deepEqual(report.periodPolicy,{development:"2019-2022",validation:"2023",previouslyViewedDiagnostic:"2024-2026",untouchedHoldoutAvailable:false});
 assert.ok(!("previouslyViewedHoldoutDiagnostic" in report.baseline));
 assert.ok(report.pairs.every(p=>!("previouslyViewedHoldoutDiagnostic" in p)));
-assert.ok(report.pairs.every(p=>p.trainingCutoffs&&p.validation.cells.length===25&&p.previouslyViewedDiagnosticDiagnostic.cells.length===25));
+assert.ok(report.pairs.every(p=>p.trainingCutoffs&&p.validation.cells.length===25&&p.previouslyViewedDiagnostic.cells.length===25));
 assert.ok(report.validationResearchRanking.every((x,i)=>x.rank===i+1));
 assert.ok(report.limitations.some(x=>x.includes("not an untouched diagnostic")));
 assert.equal(report.freshnessSensitivity.length,3);
@@ -33,7 +33,7 @@ const relaxed=report.freshnessSensitivity.find(x=>x.gate.id==="relaxed_60d_20d_g
 assert.equal(strict.pairs.length,5);
 assert.ok(strict.sampleCounts.training.fresh<relaxed.sampleCounts.training.fresh);
 assert.ok(strict.sampleCounts.validation.fresh<relaxed.sampleCounts.validation.fresh);
-assert.ok(strict.pairs.every(pair=>pair.trainingCutoffs&&pair.validation.cells.length===25&&pair.previouslyViewedDiagnosticDiagnostic.cells.length===25));
+assert.ok(strict.pairs.every(pair=>pair.trainingCutoffs&&pair.validation.cells.length===25&&pair.previouslyViewedDiagnostic.cells.length===25));
 assert.ok(report.limitations.some(x=>x.includes("freshness-gate results are sensitivity diagnostics")));
 assert.ok(report.freshnessSensitivity.every(x=>!("previouslyViewedHoldoutDiagnostic" in x.sampleCounts)));
 console.log("Factor interaction lab PASS: frozen cutoffs, validation-only ranking, non-independent diagnostic period and calendar-freshness sensitivities.");
