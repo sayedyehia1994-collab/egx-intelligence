@@ -6,7 +6,8 @@ This register defines the complete research coverage target for the EGX technica
 ## Implemented foundations
 - OHLCV validation, SMA(20/50/200), RSI(14), ATR(14), +DI/-DI, ADX(14), CCI(20), relative volume.
 - Descriptive trend context, confirmed swing pivots, clustered support/resistance zones, swing structure, candidate double tops/bottoms, RSI divergence, retrospective event study.
-- This branch adds EMA, WMA, MACD, Bollinger Bands (%B and bandwidth), stochastic %K/%D, Williams %R, ROC, MFI, OBV, Accumulation/Distribution Line, Chaikin Money Flow, Donchian channels and Ichimoku lines. These are descriptive metrics only.
+- The prior increment adds EMA, WMA, MACD, Bollinger Bands (%B and bandwidth), stochastic %K/%D, Williams %R, ROC, MFI, OBV, Accumulation/Distribution Line, Chaikin Money Flow, Donchian channels and Ichimoku lines.
+- This increment adds deterministic single- and multi-candle observations: doji, marubozu, spinning top, hammer/shooting-star shapes, bullish/bearish engulfing and harami, inside/outside bars, piercing/dark-cloud, morning/evening star, three white soldiers and three black crows. They remain contextual candidates, not standalone signals.
 
 ## Full coverage catalogue
 
