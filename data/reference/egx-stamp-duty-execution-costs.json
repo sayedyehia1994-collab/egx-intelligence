@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "statutory_stamp_duty_verified_brokerage_and_exchange_cost_components_not_fully_verified",
+  "policy": "Use official statutory stamp duty only as a known cost component. Do not represent it as total trading cost. Broker commission and other fee schedules must be dated and broker-specific.",
+  "effectiveFrom": "2026-07-29",
+  "legalBasis": {
+    "law": "153/2026",
+    "published": "2026-07-28",
+    "officialGazette": "Official Gazette issue 30 bis (A)",
+    "effectiveRule": "day following publication",
+    "sourceUrl": "https://media.mof.gov.eg/mof-prd/qanwn_rqm_153_lsnt_2026_tedyl_bed_ahkam_drybt_aldmght_alsadr_balqanwn_rqm_111_ls_1980_ela_emlyat_tdawl_alawraq_almalyt_almqydt_balbwrst_almsryt_78020a46e5.pdf"
+  },
+  "stampDuty": {
+    "ordinary": {
+      "buyerBps": 5,
+      "sellerBps": 5
+    },
+    "sameDayRoundTrip": {
+      "buyerBps": 2.5,
+      "sellerBps": 2.5
+    },
+    "marketMakerExemption": true,
+    "investmentFundUnitsExcluded": true,
+    "base": "gross transaction value"
+  },
+  "officialExchangeConfirmation": {
+    "sourceUrl": "https://beta.egx.com.eg/en/news/292436",
+    "published": "2026-08-04",
+    "buyerBps": 5,
+    "sellerBps": 5,
+    "sameDayBuyerBps": 2.5,
+    "sameDaySellerBps": 2.5,
+    "marketMakerExemption": true
+  },
+  "unknownOrBrokerSpecific": [
+    "brokerage commission and minimum ticket fees",
+    "EGX trading fees and per-order caps",
+    "MCDR clearing/depository fees and per-order caps",
+    "FRA fees and per-execution minimums/caps",
+    "investor protection/risk insurance fees",
+    "custody and annual holding fees",
+    "broker-specific discounts, subscription tiers and negotiated rates",
+    "tax treatment or fee exceptions for instrument classes other than the verified statutory exclusions"
+  ],
+  "simulationGuardrails": [
+    "The statutory stamp duty is a known component, not the complete round-trip cost.",
+    "For ordinary non-intraday buy and sell, stamp duty alone is 5 bps on buy and 5 bps on sell (10 bps round trip), before brokerage, exchange, clearing, FRA, insurance, and slippage.",
+    "For same-day round trips, stamp duty alone is 2.5 bps on each side (5 bps round trip), before all other costs.",
+    "Do not assume every buy and sell pair is same-day; apply the intraday rate only when both legs execute on the same day.",
+    "Do not treat 10/25/50 bps per-side simulation scenarios as measured broker tariffs or complete statutory schedules.",
+    "No market impact, spread, partial-fill, auction, or queue model is validated by this registry.",
+    "No broker tariff may be generalized to all users or all EGX brokers."
+  ]
+}

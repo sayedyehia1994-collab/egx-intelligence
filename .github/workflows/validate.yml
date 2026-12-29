@@ -461,6 +461,18 @@ jobs:
           name: independent-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
+      - name: Check EGX stamp duty and execution cost audit
+        run: node --check scripts/audit-egx-stamp-duty-execution-costs.mjs
+      - name: Test EGX statutory stamp duty and cost contract
+        run: node scripts/test-egx-stamp-duty-execution-costs.mjs
+      - name: Build EGX stamp duty and execution cost audit
+        run: node scripts/audit-egx-stamp-duty-execution-costs.mjs --out /tmp/egx-stamp-duty-execution-costs.json
+      - name: Upload EGX stamp duty and execution cost audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-stamp-duty-execution-costs
+          path: /tmp/egx-stamp-duty-execution-costs.json
+          if-no-files-found: error
       - name: Test market data quality audit
         run: node scripts/test-market-data-quality-audit.mjs
       - name: Build independent full-universe market data quality report
