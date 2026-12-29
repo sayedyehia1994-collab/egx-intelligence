@@ -145,7 +145,7 @@ The reviewed PRs are open Drafts and are not merged into `main`. The status abov
 6. **Integrated decision assurance:** connect fundamental, technical, event, forecast, portfolio, liquidity, tail and reliability gates. No score can override a hard failure.
 7. **Portfolio-aware capital protection:** after trustworthy holdings and liquidity exist, implement marginal risk/crowding, no-action utility and an exposure governor with documented stress-calibrated policy.
 
-## 5. Next implementation tranche
+## 5. Next implementation tranche — Canonical Identity & Data Admission Gate
 
 The **policy and validator foundations now exist in PR #109 and PR #110**. Do not rebuild or duplicate them. The next tranche is evidence acquisition and operational integration: capture the complete official EGX directory and authoritative historical ticker/security-class changes, verify retained original bytes and normalized extraction, populate the bitemporal ledger, then make the admission gate consume its as-known identity resolutions.
 
