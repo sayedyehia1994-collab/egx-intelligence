@@ -17,7 +17,7 @@
   const additionalEvents=options.additionalEvents??[];
   if(!Array.isArray(additionalEvents))throw new TypeError("additionalEvents must be an array");
   for(const event of additionalEvents){
-   if(!event||typeof event.type!=="string"||!event.type.trim()||typeof event.eventDate!=="string"||typeof event.confirmedDate!=="string"||event.eventDate>event.confirmedDate||!dateToIndex.has(event.confirmedDate))throw new TypeError("additional events require a valid type, eventDate and in-sample confirmedDate");
+   if(!event||typeof event.type!=="string"||!event.type.trim()||typeof event.eventDate!=="string"||typeof event.confirmedDate!=="string"||event.eventDate>event.confirmedDate||!dateToIndex.has(event.eventDate)||!dateToIndex.has(event.confirmedDate))throw new TypeError("additional events require eventDate and confirmedDate within the supplied bars, with eventDate no later than confirmation");
   }
   const raw=[...detected.divergences,...detected.patterns].map(event=>({event,source:"technical_pattern"})).concat(additionalEvents.map(event=>({event,source:typeof event.source==="string"&&event.source.trim()?event.source:"external_event"})));
   const seen=new Set(),events=[];
