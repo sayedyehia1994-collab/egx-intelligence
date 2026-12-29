@@ -125,6 +125,14 @@ const postDelistFiltered=filterDocumentsAfterDelisting(postDelistIndex,{
 assert.deepEqual(postDelistFiltered.documents.ALEX.i,[0],"ALEX bars after final EGX delisting must be excluded");
 assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must not be treated as EGX sessions");
 assert.equal(postDelistFiltered.excludedBars,3);
+const pachIndex={dates:["2023-11-16","2023-11-19","2025-07-07"]};
+const pachDoc={i:[0,1,2],o:[39.8,39.8,71],h:[40,40,200],l:[39,39,75],c:[39.8,39.8,198],v:[2118,100,554]};
+const pachFiltered=filterDocumentsAfterDelisting(pachIndex,{PACH:pachDoc},[
+ {id:"PACH-delist",ticker:"PACH",from:"2023-11-19",classification:"reported_final_delisting"}
+]);
+assert.deepEqual(pachFiltered.documents.PACH.i,[0],"PACH OTC/OPR bars must not be treated as EGX-listed sessions");
+assert.equal(pachFiltered.excludedBars,2);
+assert.equal(pachFiltered.excludedBarsByTicker.PACH.lastRetainedDate,"2023-11-16");
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
 assert.equal(report.scenarios.length,3);
