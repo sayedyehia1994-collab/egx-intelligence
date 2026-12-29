@@ -74,7 +74,15 @@ const alteredPolicy = structuredClone(registered);
 alteredPolicy.policy.activationDate = "2026-12-30";
 assert.equal(auditRegistryAppendOnly(registered, alteredPolicy).valid, false);
 assert.throws(
-  () => appendRegistryEvent(appendOnlyNext, "result_attached", result, "2026-12-29T10:11:00.000Z"),
+  () => appendRegistryEvent(appendOnlyNext, "result_attached", {
+    trialId: registration.trialId,
+    startedAt: "2026-12-29T10:05:00.000Z",
+    completedAt: "2026-12-29T10:10:00.000Z",
+    protocolHash: registration.protocolHash,
+    artifactSha256: "d".repeat(64),
+    resultStatus: "complete",
+    summary: { netReturnPct: 1 }
+  }, "2026-12-29T10:11:00.000Z"),
   /invalidated trial cannot receive a result/
 );
 
