@@ -274,8 +274,16 @@ jobs:
         run: node --check scripts/experiment-trial-registry.mjs
       - name: Test prospective experiment trial registry
         run: node scripts/test-experiment-trial-registry.mjs
-      - name: Audit prospective experiment trial registry
-        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --out /tmp/egx-experiment-trial-registry-audit.json
+      - name: Fetch base registry history for append-only comparison
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if git cat-file -e "FETCH_HEAD:data/research/experiment-trial-registry.json" 2>/dev/null; then
+            git show "FETCH_HEAD:data/research/experiment-trial-registry.json" > /tmp/egx-experiment-trial-registry-base.json
+          else
+            printf '{"events":[]}\\n' > /tmp/egx-experiment-trial-registry-base.json
+          fi
+      - name: Audit prospective experiment trial registry and append-only history
+        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --base-registry /tmp/egx-experiment-trial-registry-base.json --out /tmp/egx-experiment-trial-registry-audit.json
       - name: Upload prospective experiment trial registry audit
         uses: actions/upload-artifact@v4
         with:
