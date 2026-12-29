@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egx-intelligence/contracts/v1/source-record.schema.json",
+  "title": "Source capture provenance record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceId", "asOf", "retrievedAt", "captureId", "url", "bytesSha256", "permissionUse"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "sourceId": {"type": "string", "minLength": 1},
+    "asOf": {"type": "string", "format": "date"},
+    "retrievedAt": {"type": "string", "format": "date-time"},
+    "captureId": {"type": "string", "minLength": 3},
+    "url": {"type": "string", "pattern": "^https://"},
+    "bytesSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "permissionUse": {"enum": ["collect", "store", "process", "display", "redistribute"]},
+    "normalizerVersion": {"type": ["string", "null"]},
+    "note": {"type": ["string", "null"]}
+  },
+  "x-invariants": ["captureRequiresPermissionUse"]
+}
