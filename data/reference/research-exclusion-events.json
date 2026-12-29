@@ -652,6 +652,21 @@
       "primaryOtcClassificationVerified": true,
       "effectiveDatePrimarySourceVerified": false,
       "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Mubasher reproduces the EGX Listing Committee decision specifying deletion from the listed database from 2021-02-08; the original 2021 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
+    },
+    {
+      "id": "WATP-reported-final-delisting-2020",
+      "ticker": "WATP",
+      "from": "2020-12-03",
+      "to": "2026-12-27",
+      "classification": "reported_final_delisting",
+      "confidence": "high_official_otc_report_with_republished_delisting_decision",
+      "reason": "The EGX Listing Committee approved final delisting of Modern Waterproofing (Bitumode) and removal from the EGX database at the end of the 2020-12-02 session; subsequent trading moved to unlisted-securities/OTC mechanisms from 2020-12-03. EGX notices later allowed order-acceptance trading through 2024-08-17, and the EGX October 2026 Monthly Report lists WATP under Annex (9) OTC Orders. The chart archive contains 215 later bars from 2022-06-13 through 2026-12-27. These observations are not ordinary EGX-listed sessions.",
+      "source": "https://beta.egx.com.eg/api/periodicals/reports/55819/file/en#page=56",
+      "secondarySource": "https://www.mubasher.info/markets/EGX/stocks/WATP/announcements",
+      "primarySourceVerified": false,
+      "primaryOtcClassificationVerified": true,
+      "effectiveDatePrimarySourceVerified": false,
+      "sourceNote": "The EGX October 2026 Monthly Report is primary confirmation of OTC classification. Mubasher reproduces EGX announcements confirming final delisting from 2020-12-03 and subsequent unlisted-security trading arrangements; the original 2020 EGX notice has not yet been independently retrieved. Preserve raw observations and exclude post-delisting bars from EGX-listed research."
     }
   ]
 }
