@@ -48,3 +48,8 @@ node scripts/purged-combinatorial-validation.mjs --input path/to/samples.json --
 ```
 
 Output is research-only and must not be interpreted as a strategy ranking or production approval.
+
+
+## Prospective trial-family binding
+
+`buildTrialFamilyPurgedSplits(registry, matrix, options)` is the only supported bridge from a prospective common-sample return matrix into CPCV. It first reruns the registry/matrix audit, rejects stale registry heads, mismatched family columns, incomplete results, and any sample outside the preregistered validation window, then builds chronological purged/embargoed splits over the matrix observation IDs. The split plan carries the exact trial IDs and data/universe fingerprints so downstream calculations can align each observation's `returnsByTrial` columns without inventing samples. It remains a split-plan artifact only: PBO/DSR are null, and holdout access is not authorized.
