@@ -33,7 +33,7 @@ For a new trial, compute `protocolHash = sha256(protocol)` using the module's ca
 
 The audit deliberately returns `pbo: null` and `dsr: null`. Merely counting trials is not enough.
 
-PBO requires a complete, comparable matrix of trial returns over common observations and a defensible combinatorially symmetric cross-validation partition design, with dependence and leakage handled. DSR requires validated periodic net returns, a defensible effective number of independent trials, benchmark/selection context and the relevant return-distribution assumptions. A single aggregate return per trial is insufficient for either calculation.
+PBO requires a complete, comparable matrix of trial returns over common observations and a defensible combinatorially symmetric cross-validation partition design, with dependence and leakage handled. The new `scripts/purged-combinatorial-validation.mjs` provides a tested leakage-control split-plan primitive (chronological groups, label-interval purging and post-test embargo), but it does not yet compute PBO or consume the full prospective trial-return matrix. DSR requires validated periodic net returns, a defensible effective number of independent trials, benchmark/selection context and the relevant return-distribution assumptions. A single aggregate return per trial is insufficient for either calculation.
 
 A future untouched holdout is a separate final check; it must not be used to iterate, rank or tune candidates. If it is inspected, it ceases to be untouched.
 
