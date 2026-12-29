@@ -25,6 +25,10 @@ assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="d
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
 const cupHandle=api.analyze(make([14,15,10,15,12.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50});
 assert.ok(cupHandle.patterns.some(p=>p.type==="cup_and_handle"&&p.status==="confirmed_by_close_beyond_neckline"));
+const deepHandle=api.analyze(make([14,15,10,15,11.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50});
+assert.ok(!deepHandle.patterns.some(p=>p.type==="cup_and_handle"),"A handle retracing 70% of the cup must exceed a 50% maximum");
+const shallowHandle=api.analyze(make([14,15,10,15,14,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:25});
+assert.ok(shallowHandle.patterns.some(p=>p.type==="cup_and_handle"),"A handle retracing 20% of the cup should pass a 25% maximum");
 const bullFlag=api.analyze(make([11,10,20,16,18,15.5,17.5,17]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
 assert.ok(bullFlag.patterns.some(p=>p.type==="bull_flag"&&p.status==="developing_candidate"));
 const bearFlag=api.analyze(make([19,20,10,14,12,13.7,11.8,12.8]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2,minimumPolePct:5});
