@@ -46,6 +46,7 @@ jobs:
             git switch --force-create data/daily-sovereign-debt origin/data/daily-sovereign-debt
           else
             git switch --orphan data/daily-sovereign-debt
+            git rm -rf .
             git clean -fdx
           fi
           mkdir -p data/market-intelligence
