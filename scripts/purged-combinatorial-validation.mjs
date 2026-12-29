@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit.mjs";
 
 const validDate = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -152,6 +153,42 @@ export function buildPurgedCombinatorialSplits(samples, {
     },
     splits,
     decision:"No PBO/DSR estimate, BUY signal or production eligibility is produced by this split plan."
+  };
+}
+
+export function buildTrialFamilyPurgedSplits(registry, matrix, options = {}) {
+  const readiness = reportTrialReturnMatrixAvailability(registry, matrix);
+  if (readiness.status !== "complete_common_sample_matrix_ready_for_split_research" || readiness.errors.length) {
+    throw new Error("trial-family CPCV requires a complete, registry-bound common-sample matrix: " + [...readiness.errors, readiness.status].join("; "));
+  }
+  const samples = matrix.observations.map(row => ({
+    sampleId: row.observationId,
+    signalDate: row.signalDate,
+    labelEndDate: row.labelEndDate
+  }));
+  const splitPlan = buildPurgedCombinatorialSplits(samples, options);
+  return {
+    ...splitPlan,
+    status: "trial_family_purged_combinatorial_split_plan_research_only",
+    trialFamily: {
+      familyId: matrix.familyId,
+      trialIds: [...readiness.trialIds],
+      registryHeadHash: matrix.registryHeadHash,
+      dataSnapshotSha256: matrix.dataSnapshotSha256,
+      universeDefinitionSha256: matrix.universeDefinitionSha256,
+      returnBasis: matrix.returnBasis,
+      frequency: matrix.frequency,
+      currency: matrix.currency,
+      commonObservationCount: matrix.observations.length,
+      returnMatrixBinding: "Each split's trainSampleIds/testSampleIds map exactly to matrix observations[].observationId; returnsByTrial columns remain aligned to trialIds."
+    },
+    biasAssessment: {
+      status: "not_estimable",
+      pbo: null,
+      dsr: null,
+      reason: "Purged splits are bound to a prospective trial family, but no split-wise performance matrix or CSCV/PBO estimator has been computed."
+    },
+    decision: "Research-only split plan. No PBO/DSR estimate, holdout access, BUY signal or production eligibility is authorized."
   };
 }
 
