@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-28",
+  "status": "regulatory_contract_verified_operational_time_series_unavailable",
+  "policy": "Regulatory and public process audit only. Do not infer security eligibility, client margin positions, margin calls, forced sales, or actual settlement failures without dated primary records.",
+  "sources": [
+    {
+      "id": "fra_margin_decision_76_2014_amended_2023",
+      "authority": "FRA",
+      "sourceType": "consolidated_regulation",
+      "sourceUrl": "https://fra.gov.eg/wp-content/uploads/2021/04/%D9%82%D8%B1%D8%A7%D8%B1-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%87%D9%8A%D8%A6%D8%A9-67-%D9%84%D8%B3%D9%86%D8%A9-2014-%D9%88%D9%81%D9%82%D8%A7%D9%8B-%D9%84%D8%A2%D8%AE%D8%B1-%D8%AA%D8%B9%D8%AF%D9%8A%D9%848-11-2023.pdf",
+      "decision": "76/2014",
+      "lastAmended": "2023-11-08",
+      "rules": {
+        "licensedProviderApprovalRequired": true,
+        "onlyExchangeAndFRAApprovedEligibleSecurities": true,
+        "minimumClientCashOrCollateralPct": {
+          "equities": 50,
+          "governmentBonds": 20
+        },
+        "eligibleSecuritiesCollateralMinimumPctOfPurchaseValue": 100,
+        "clientDebtConcentrationPctOfSegregatedFund": 10,
+        "clientAndRelatedGroupDebtConcentrationPctOfSegregatedFund": 15,
+        "dailyMarketRevaluation": true,
+        "marginCallDebtPctOfMarketValue": {
+          "equities": 60,
+          "governmentBonds": 85
+        },
+        "forcedLiquidationDebtPctOfMarketValue": {
+          "equities": 70,
+          "governmentBonds": 90
+        },
+        "curePeriodWorkingDaysAfterNotice": 2,
+        "targetDebtPctAfterLiquidation": {
+          "equities": 50,
+          "governmentBonds": 80
+        }
+      },
+      "historicalClientPositionSeriesVerified": false
+    },
+    {
+      "id": "mcdr_clearing_settlement",
+      "authority": "MCDR",
+      "sourceType": "public_operational_description",
+      "sourceUrl": "https://mcdr.com.eg/en/activities-services/clearing-settlement",
+      "settlement": {
+        "principle": "delivery_versus_payment",
+        "cycles": {
+          "T0": "same-day for licensed brokers and securities permitted by FRA/EGX conditions",
+          "T1": "sale of securities purchased the previous day by licensed brokers under applicable rules",
+          "T2": "centrally deposited listed securities and OTC block trades",
+          "T3": "OTC securities registered in the central depository",
+          "T4": "physical securities not yet registered in the central depository"
+        }
+      },
+      "datedSecurityEligibilityHistoryVerified": false
+    },
+    {
+      "id": "fra_ccp_decree_68_2024",
+      "authority": "FRA",
+      "sourceType": "regulatory_announcement",
+      "sourceUrl": "https://fra.gov.eg/en/fra_news/%D8%AA%D9%81%D8%B9%D9%8A%D9%84%D8%A7%D9%8B-%D9%84%D9%82%D8%B1%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D8%A8%D8%B4%D8%A3%D9%86/",
+      "decision": "68/2024",
+      "rules": {
+        "ccpMemberSettlementRequestsUpToMultipleOfSubscription": 6,
+        "appliesToTransactionsSettlingShorterThanStandardT2": true
+      },
+      "historicalMemberExposureSeriesVerified": false
+    },
+    {
+      "id": "egx_current_most_active_board_t0_t1_margin",
+      "authority": "EGX",
+      "sourceType": "current_dynamic_eligibility_category_snapshot",
+      "sourceUrl": "https://beta.egx.com.eg/en/listed/company-categories",
+      "observedAsOf": "2026-12-28",
+      "categoryLabel": "Most Active Board (Eligible for T+0, T+1 & Margin Trading)",
+      "displayedCount": 102,
+      "scope": "Combined current eligibility category only; not a separate per-mechanism margin approval ledger.",
+      "historicalEligibilitySeriesVerified": false,
+      "brokerSpecificCollateralListsVerified": false,
+      "policy": "Snapshot evidence only. Do not backfill historical eligibility, infer broker-specific approval, or assume every security is separately eligible for each mechanism."
+    }
+  ],
+  "unavailable": [
+    "complete dated per-security T+0/T+1/margin eligibility history",
+    "daily broker and client margin balances and collateral haircuts",
+    "actual margin calls, cure outcomes, forced sales and failed-settlement records",
+    "historical broker-specific financing rates and client-level margin costs",
+    "full settlement-cycle exception and fail-rate time series"
+  ],
+  "guardrails": [
+    "Do not treat margin eligibility as T+0/T+1 eligibility; they are separate mechanisms.",
+    "Do not treat CCP member settlement capacity as retail-client leverage or broker margin approval.",
+    "Do not infer actual margin calls or forced sales from price declines.",
+    "Use dated eligibility and rule versions; no current list backfilled into historical periods.",
+    "No leverage or margin assumption in the user's long-only strategy engine."
+  ]
+}
