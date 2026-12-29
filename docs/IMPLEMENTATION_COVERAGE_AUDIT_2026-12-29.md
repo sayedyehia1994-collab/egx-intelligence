@@ -1,7 +1,7 @@
 # EGX Intelligence — Implementation Coverage Audit
 
 **Assessment date:** 29 December 2026  
-**Scope:** Evidence visible in the open research branches / PRs #89, #90, #93, #106 and architecture PR #107.  
+**Scope:** Evidence visible in the open research branches / PRs #89, #90, #93, #106–#111 and architecture PR #107.  
 **Status:** Engineering coverage audit, not a production-readiness statement.
 
 ## Executive finding
@@ -90,7 +90,7 @@ The repository has meaningful research and control foundations, but the inspecte
 | 66 | Independent Evidence Consensus & Dependency Graph | PARTIAL / POLICY-ONLY — source verification/classification exists; cross-source/indicator dependency graph not verified. | Cluster evidence by primary origin and correlated feature family. |
 | 67 | Unknowns & Decision-Reversal Register | PARTIAL / POLICY-ONLY — gap register records blockers; per-decision reversal conditions are not operational. | Decision-scoped unknowns, criticality and reversal triggers with provenance. |
 | 68 | Adversarial Decision Challenge | NOT EVIDENCED. | Independent counter-thesis pass with disconfirming-source requirements. |
-| 69 | Source Revision & Historical Replay Auditor | BLOCKED — source provenance verifier exists, but retained original bytes/vintages and replayable historical snapshots are not evidenced. | Rights-cleared immutable source bytes, version history and as-known-at replay. |
+| 69 | Source Revision & Historical Replay Auditor | PARTIAL / BLOCKED — PR #111 adds a retained-original-byte SHA-256 verifier and as-known identity admission checks; no real complete official source-vintage archive is populated. | Capture rights-cleared original bytes and publication/retrieval vintages; demonstrate historical replay against actual EGX evidence. |
 | 70 | Forecast-to-Utility Bridge | NOT EVIDENCED as an operational forecast-to-portfolio utility test. | Validated forecasts plus fees, spread, impact, constraints and cash baseline. |
 | 71 | Tail Dependence & Liquidity-Crisis Lab | PARTIAL / RESEARCH-ONLY — tail/exclusion sensitivity is present; joint tail/liquidity evaporation model is not verified. | Dependence-aware stress, limit/halts and delayed-exit scenarios on valid liquidity data. |
 | 72 | Decision Reliability & Lifecycle Auditor | NOT EVIDENCED as an end-to-end lifecycle monitor. | Immutable decisions/forecasts, realized outcomes, calibration and suspension rules. |
@@ -104,8 +104,8 @@ The repository has meaningful research and control foundations, but the inspecte
 |---|---|---|
 | Source registry & rights policy | PARTIAL | Free-source registry and rights restrictions exist; permissions remain source-specific and not all feeds are decision-cleared. |
 | Raw immutable data lake | BLOCKED | Original source-document bytes are not retained/re-verifiable for the registered event candidates in the reviewed snapshot. |
-| Point-in-time data engine | BLOCKED | PR #110 adds instrument-identity effective-time + knowledge-time resolution; a complete PIT market-data universe and source-vintage history are still not established end-to-end. |
-| Canonical instrument master | PARTIAL / BLOCKED | Exact-code/ISIN reconciliation exists; PR #110 adds a tested bitemporal validator/resolver, but no complete official effective-dated ledger is populated and the imported 299 symbols remain unverified. |
+| Point-in-time data engine | PARTIAL / BLOCKED | PR #110 adds the bitemporal resolver; PR #111 wires it into admission for every requested ticker/session and requires retained-byte verification. The official ledger is still empty and the full PIT universe/source-vintage history is not established. |
+| Canonical instrument master | PARTIAL / BLOCKED | Exact-code/ISIN reconciliation plus PR #110 bitemporal validation and PR #111 admission integration exist; no complete official effective-dated ledger is populated and the imported 299 symbols remain unverified. |
 | Exchange calendar & session service | PARTIAL | First-affected-session resolver exists; full official calendar/exception coverage not evidenced. |
 | Corporate actions & price basis | BLOCKED | Validator/register exist; 0 adjustment-ready events and auto-adjustment disabled. |
 | Financial statement normalization | PARTIAL | Statement metrics, coverage and reconciliation samples exist; broad issuer-period completeness remains insufficient. |
@@ -131,7 +131,8 @@ The repository has meaningful research and control foundations, but the inspecte
 - **PR #106 — technical research:** deterministic technical indicators, descriptive context, trend/volatility, zones, patterns, breakouts, event studies, factor/interaction/robustness labs, strategy diagnostics and tests.
 - **PR #107 — target architecture:** 75 capability catalog, shared-service target, promotion ladder, hard constraints and dated evidence-backed gap register.
 - **PR #109 — executable admission policy:** fail-closed source/rights/provenance/PIT/freshness/coverage/canonical-ID gate. It allows only bounded internal research for explicitly eligible sources; no source is production-approved.
-- **PR #110 — bitemporal identity validator:** tests effective-session and as-known-at-decision identity resolution, including correction boundaries and overlapping conflicts. The validator is code only; no populated official identity ledger is claimed.
+- **PR #110 — bitemporal identity validator:** tests effective-session and as-known-at-decision identity resolution, including correction boundaries and overlapping conflicts. The official identity ledger remains empty.
+- **PR #111 — temporal identity admission integration:** requires bitemporal resolution for each requested ticker/session, agreement with the official-directory reconciliation result, and actual retained-original-byte SHA-256 verification. Its CI passed the admission, temporal identity, byte-verifier and existing source/event tests; full repository validation is separately tracked. Test fixtures are not real EGX evidence.
 
 The reviewed PRs are open Drafts and are not merged into `main`. The status above is based on their branch contents and the dated artifacts available during this audit; refresh the snapshots after each successful new run.
 
@@ -147,7 +148,7 @@ The reviewed PRs are open Drafts and are not merged into `main`. The status abov
 
 ## 5. Next implementation tranche — Canonical Identity & Data Admission Gate
 
-The **policy and validator foundations now exist in PR #109 and PR #110**. Do not rebuild or duplicate them. The next tranche is evidence acquisition and operational integration: capture the complete official EGX directory and authoritative historical ticker/security-class changes, verify retained original bytes and normalized extraction, populate the bitemporal ledger, then make the admission gate consume its as-known identity resolutions.
+The **policy and validator foundations now exist in PR #109 and PR #110, and their executable integration is implemented in PR #111**. Do not rebuild or duplicate them. The next tranche is evidence acquisition: capture the complete official EGX directory and authoritative historical ticker/security-class changes, preserve original bytes, verify normalized extraction and page completeness, then populate the bitemporal ledger. Until that real evidence exists, the integrated gate correctly blocks instrument admission.
 
 Acceptance:
 - complete official capture with raw-byte verification, normalized-row hash, page counts and reported totals;
@@ -155,7 +156,7 @@ Acceptance:
 - historical ticker changes and corrections replay to the identity known at the decision timestamp;
 - no overlapping conflicting ticker/ISIN mappings, including share-class collisions;
 - missing historical evidence returns identity-not-established and blocks downstream admission;
-- the market-data admission gate requires the temporal identity result for every requested ticker/session;
+- PR #111's market-data admission gate requires the temporal identity result and retained-byte verification for every requested ticker/session (contract tests passed);
 - rights, storage/display/redistribution, freshness, same-session coverage and provenance gates remain independent hard constraints;
 - no ticker-master mutation or signal eligibility is inferred from a successful reconciliation alone.
 
