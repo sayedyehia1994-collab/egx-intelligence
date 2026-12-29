@@ -66,6 +66,31 @@ function validateRegistration(payload, policy, errors) {
   if (!Number.isFinite(p.costBpsPerSide) || p.costBpsPerSide < 0) addError(errors, "protocol.costBpsPerSide must be a finite non-negative number");
 }
 
+export function auditRegistryAppendOnly(baseRegistry, proposedRegistry) {
+  const errors = [];
+  const baseEvents = Array.isArray(baseRegistry?.events) ? baseRegistry.events : [];
+  const proposedEvents = Array.isArray(proposedRegistry?.events) ? proposedRegistry.events : [];
+  if (baseRegistry?.registryId && baseRegistry.registryId !== proposedRegistry?.registryId) {
+    errors.push("registryId cannot change across revisions");
+  }
+  if (baseRegistry?.schemaVersion !== undefined && baseRegistry.schemaVersion !== proposedRegistry?.schemaVersion) {
+    errors.push("schemaVersion cannot change across revisions");
+  }
+  if (baseRegistry?.policy && sha256(baseRegistry.policy) !== sha256(proposedRegistry?.policy)) {
+    errors.push("registry policy cannot change across revisions");
+  }
+  if (proposedEvents.length < baseEvents.length) {
+    errors.push("proposed registry removes previously committed events");
+  }
+  for (let index = 0; index < baseEvents.length; index += 1) {
+    if (sha256(baseEvents[index]) !== sha256(proposedEvents[index])) {
+      errors.push(`proposed registry changes or reorders committed event ${index + 1}`);
+      break;
+    }
+  }
+  return { valid: errors.length === 0, baseEventCount: baseEvents.length, proposedEventCount: proposedEvents.length, errors };
+}
+
 export function auditExperimentRegistry(registry) {
   const errors = [];
   if (!registry || registry.schemaVersion !== 1) addError(errors, "unsupported registry schemaVersion");
@@ -74,6 +99,7 @@ export function auditExperimentRegistry(registry) {
   const policy = registry?.policy ?? {};
   if (policy.captureMode !== "prospective_only") addError(errors, "registry captureMode must be prospective_only");
   if (policy.holdoutMustBeUntouched !== true) addError(errors, "policy must require untouched holdout data");
+  if (!date(policy.activationDate)) addError(errors, "policy.activationDate must be a valid calendar date");
 
   const trials = new Map();
   const results = new Map();
@@ -89,7 +115,14 @@ export function auditExperimentRegistry(registry) {
     if (event?.sequence !== sequence) addError(errors, `event ${sequence} has an invalid sequence number`);
     if (event?.previousHash !== previousHash) addError(errors, `event ${sequence} breaks the previousHash chain`);
     if (!instant(event?.occurredAt)) addError(errors, `event ${sequence} has an invalid occurredAt timestamp`);
-    else if (previousOccurredAt !== null && Date.parse(event.occurredAt) < Date.parse(previousOccurredAt)) addError(errors, `event ${sequence} timestamp moves backwards`);
+    else {
+      if (date(policy.activationDate) && Date.parse(event.occurredAt) < Date.parse(`${policy.activationDate}T00:00:00.000Z`)) {
+        addError(errors, `event ${sequence} predates registry activation date`);
+      }
+      if (previousOccurredAt !== null && Date.parse(event.occurredAt) < Date.parse(previousOccurredAt)) {
+        addError(errors, `event ${sequence} timestamp moves backwards`);
+      }
+    }
     if (instant(event?.occurredAt)) previousOccurredAt = event.occurredAt;
     const unsigned = {
       sequence: event?.sequence,
@@ -114,6 +147,7 @@ export function auditExperimentRegistry(registry) {
       const registered = trials.get(payload.trialId);
       if (!registered) addError(errors, `result attached before registration or for unknown trial: ${payload.trialId}`);
       else {
+        if (invalidated.has(payload.trialId)) addError(errors, `invalidated trial cannot receive a result: ${payload.trialId}`);
         if (results.has(payload.trialId)) addError(errors, `duplicate result attachment: ${payload.trialId}`);
         if (instant(registered.occurredAt) && instant(payload.startedAt) && Date.parse(payload.startedAt) < Date.parse(registered.occurredAt)) {
           addError(errors, `trial execution predates preregistration: ${payload.trialId}`);
@@ -221,6 +255,17 @@ async function main() {
   const output = resolve(value("--out", "/tmp/egx-experiment-trial-registry-audit.json"));
   const registry = JSON.parse(await readFile(input, "utf8"));
   const audit = auditExperimentRegistry(registry);
+  const baseInput = value("--base-registry", null);
+  if (baseInput) {
+    const baseRegistry = JSON.parse(await readFile(resolve(baseInput), "utf8"));
+    const appendOnly = auditRegistryAppendOnly(baseRegistry, registry);
+    audit.appendOnly = appendOnly;
+    if (!appendOnly.valid) {
+      audit.integrity.errors.push(...appendOnly.errors);
+      audit.integrity.valid = false;
+      audit.status = "invalid_registry";
+    }
+  }
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(audit, null, 2) + "\n");
   console.log(JSON.stringify({ output, status: audit.status, integrity: audit.integrity, trialCounts: audit.trialCounts, biasAssessment: audit.biasAssessment }, null, 2));
