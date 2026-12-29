@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check purged combinatorial validation splitter
+        run: node --check scripts/purged-combinatorial-validation.mjs
+      - name: Test purged combinatorial validation splitter
+        run: node scripts/test-purged-combinatorial-validation.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
