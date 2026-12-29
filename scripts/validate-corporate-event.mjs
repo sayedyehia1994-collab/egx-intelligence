@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { verifySourceDocument } from "./verify-source-document.mjs";
+import { verifySourceDocument, isApprovedPrimarySourceUrl } from "./verify-source-document.mjs";
 const stages=["discovered","source_verified","extracted","instrument_mapped","reviewed","admitted","disputed","rejected"];
 const primary=["egx_official","fra_official","mcdr_official","issuer_ir"];
 const dateFields=["eventDate","recordDate","exDate","subscriptionOpen","subscriptionClose","allocationDate","capitalRegisteredAt","newSharesListedAt","effectiveDate","completionDate"];
@@ -16,6 +16,9 @@ export function validateCorporateEvent(event, sourceDocumentBytes = null){
  if(event.sourceUrl){try{const u=new URL(event.sourceUrl);if(u.protocol!=="https:")errors.push("sourceUrl must use HTTPS");}catch{errors.push("sourceUrl must be a valid URL");}}
  for(const f of dateFields)if(event[f]!==undefined&&event[f]!==null&&!isDate(event[f]))errors.push(f+" must be a valid YYYY-MM-DD date");
  if(event.publicationAt&&event.retrievedAt&&Date.parse(event.retrievedAt)<Date.parse(event.publicationAt))warnings.push("retrievedAt precedes publicationAt; verify source clock/timezone");
+ const verifiedStages=["source_verified","extracted","instrument_mapped","reviewed","admitted"];
+ if(verifiedStages.includes(event.stage)&&!isApprovedPrimarySourceUrl(event.sourceId,event.sourceUrl))errors.push("verified stages require an exact allowlisted HTTPS hostname for sourceId");
+ if(event.sourceClass==="news_discovery"&&verifiedStages.includes(event.stage))errors.push("news discovery evidence cannot advance beyond discovered without a separately linked primary-source observation");
  if(event.stage==="admitted"){
   if(!primary.includes(event.sourceId))errors.push("admitted events require primary EGX/FRA/MCDR/issuer evidence");
   if(!/^sha256:[a-f0-9]{64}$/i.test(event.sourceDocumentHash||""))errors.push("admitted events require a SHA-256 sourceDocumentHash");
