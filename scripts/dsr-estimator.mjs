@@ -150,6 +150,7 @@ function validateMatrixAndProtocol(registry, matrix, readiness) {
   const family = (registry.events ?? []).filter(event =>
     event.eventType === "trial_registered" && event.payload?.familyId === matrix.familyId);
   const protocols = family.map(event => event.payload?.protocol?.dsr);
+  const protocol = protocols[0] ?? null;
   if (!family.length || protocols.some(value => !value || typeof value !== "object" || Array.isArray(value))) {
     errors.push("every family trial must preregister protocol.dsr before results are observed");
   } else {
@@ -159,9 +160,10 @@ function validateMatrixAndProtocol(registry, matrix, readiness) {
     }
     const protocol = protocols[0];
     if (protocol.selectionMetric !== "sharpe_ratio") errors.push("protocol.dsr.selectionMetric must be sharpe_ratio");
-    if (protocol.independentTrialCountMethod !== "average_pairwise_correlation_eq9") errors.push("unsupported effective independent-trial estimator");
-    if (!Number.isFinite(protocol.nullSharpe) || protocol.nullSharpe < 0) errors.push("protocol.dsr.nullSharpe must be a finite non-negative per-period threshold");
-    if (!Number.isInteger(protocol.minimumObservations) || protocol.minimumObservations < 30) errors.push("protocol.dsr.minimumObservations must be at least 30");
+    if (protocol && protocol.independentTrialCountMethod !== "average_pairwise_correlation_eq9") errors.push("unsupported effective independent-trial estimator");
+    if (protocol && !Number.isFinite(protocol.nullSharpe) || protocol.nullSharpe < 0) errors.push("protocol.dsr.nullSharpe must be a finite non-negative per-period threshold");
+    if (protocol && !Number.isInteger(protocol.minimumObservations) || protocol.minimumObservations < 30) errors.push("protocol.dsr.minimumObservations must be at least 30");
+    else if (protocol && Array.isArray(matrix.observations) && matrix.observations.length < protocol.minimumObservations) errors.push("return matrix is shorter than the preregistered protocol.dsr.minimumObservations");
   }
   if (matrix.returnBasis !== "net_of_costs" || !["daily", "weekly", "monthly"].includes(matrix.frequency) || matrix.currency !== "EGP") {
     errors.push("DSR requires periodic net-of-cost returns with declared daily, weekly or monthly frequency in EGP");
