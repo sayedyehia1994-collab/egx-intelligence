@@ -42,9 +42,17 @@ export function validateCorporateEvent(event, sourceDocumentBytes = null){
   if(event.milestones?.subscriptionClosed&&!event.milestones?.allocationCompleted)warnings.push("subscription closure does not prove allocation completion");
   if(event.milestones?.allocationCompleted&&!event.milestones?.capitalRegistered)warnings.push("allocation does not prove capital registration");
   if(event.milestones?.capitalRegistered&&!event.milestones?.newSharesListed)warnings.push("capital registration does not prove new shares are listed and tradable");
+  const orderedMilestones = ["regulatoryApproval", "subscriptionOpen", "subscriptionClosed", "allocationCompleted", "capitalRegistered", "newSharesListed"]
+    .map(name => ({ name, date: event.milestones?.[name] }))
+    .filter(item => item.date !== undefined && item.date !== null);
+  for (let index = 1; index < orderedMilestones.length; index++) {
+    const previous = orderedMilestones[index - 1], current = orderedMilestones[index];
+    if (current.date < previous.date) errors.push("milestones." + current.name + " must not precede milestones." + previous.name);
+  }
  }
  if(event.sourceClass==="news_discovery"&&event.stage==="admitted")errors.push("news discovery sources cannot directly admit a corporate event");
  if(event.priceAdjustmentEnabled===true){
+  errors.push("price adjustment is disabled until event terms, canonical instrument mapping, effective session, and vendor price basis are independently reconciled");
   if(typeof event.adjustmentFactor!=="number"||!Number.isFinite(event.adjustmentFactor)||event.adjustmentFactor<=0)errors.push("price adjustment requires a positive numeric adjustmentFactor");
   if(!/^sha256:[a-f0-9]{64}$/i.test(event.adjustmentEvidenceHash||""))errors.push("price adjustment requires a SHA-256 adjustmentEvidenceHash");
   if(!isDate(event.effectiveDate))errors.push("price adjustment requires a valid effectiveDate");
