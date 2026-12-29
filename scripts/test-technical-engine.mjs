@@ -164,4 +164,25 @@ assert.equal(swingCalc.rows[3].confirmedSwingHigh.pivotDate,"2026-01-03");
 assert.equal(swingCalc.rows[9].swingStructure,"higher_high_higher_low");
 const tied=[{date:"2026-02-01",high:2,low:1,close:1.5},{date:"2026-02-02",high:5,low:2,close:3},{date:"2026-02-03",high:5,low:1.5,close:3},{date:"2026-02-04",high:2,low:1,close:1.5}];
 assert.equal(engine.confirmedSwings(tied,1,1)[2].confirmedHigh,null,"equal adjacent highs are not a unique pivot");
-console.log("Technical engine tests passed.");
+
+const breakoutBars=[
+ {date:"2026-03-01",open:8,high:9,low:7,close:8,volume:100},
+ {date:"2026-03-02",open:9,high:10,low:8,close:9,volume:100},
+ {date:"2026-03-03",open:8,high:9,low:7,close:8,volume:100},
+ {date:"2026-03-04",open:10,high:12,low:9,close:11,volume:150},
+ {date:"2026-03-05",open:10.5,high:11,low:9.9,close:10.5,volume:120},
+ {date:"2026-03-06",open:11,high:13,low:10.5,close:12.5,volume:130},
+ {date:"2026-03-07",open:12,high:12.5,low:10,close:10,volume:140}
+];
+const swingFixture=Array(breakoutBars.length).fill(null);swingFixture[2]={latestHigh:{price:10,confirmationDate:"2026-03-03"}};
+const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture);
+assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");
+assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");
+assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");
+assert.equal(breakoutEvents[6].failedUpwardBreakout.level,10,"close back at/below resistance marks failure");
+assert.equal(engine.confirmedBreakouts(breakoutBars.slice(0,3),Array(3).fill(1),swingFixture.slice(0,3))[2].upwardBreakout,null,"no event before a post-confirmation crossing");
+assert.throws(()=>engine.confirmedBreakouts(breakoutBars,[],swingFixture),/align/);
+assert.throws(()=>engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture,{maxRetestBars:0}),/maxRetestBars/);
+const breakoutFull=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture);
+for(let cut=1;cut<breakoutBars.length;cut++)assert.deepEqual(JSON.parse(JSON.stringify(engine.confirmedBreakouts(breakoutBars.slice(0,cut),Array(cut).fill(1),swingFixture.slice(0,cut)))),JSON.parse(JSON.stringify(breakoutFull.slice(0,cut))),"breakout lifecycle must be prefix invariant");
+\nconsole.log("Technical engine tests passed.");
