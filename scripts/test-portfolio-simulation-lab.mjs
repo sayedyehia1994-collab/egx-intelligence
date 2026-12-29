@@ -113,7 +113,12 @@ assert.equal(statusDoc.i.length,3,"source history must remain immutable");
 const inactiveDataIndex={dates:["2026-12-08","2026-12-10","2026-12-17","2026-12-28"]};
 const inactiveDataDoc={i:[0,1,2,3],o:[10,11,12,13],h:[11,12,13,14],l:[9,10,11,12],c:[10,11,12,13],v:[100,200,300,400]};
 const inactiveDataRetained=filterDocumentsAfterDelisting(inactiveDataIndex,{DGTZ:inactiveDataDoc},[inactiveMarketEvent]);
-assert.deepEqual(inactiveDataRetained.documents.DGTZ.i,[0,1,2,3],"bounded inactive-market quarantine must not truncate source history");
+assert.deepEqual(inactiveDataRetained.documents.DGTZ.i,[0,3],"bounded inactive-market bars are excluded before feature generation while post-window bars remain eligible");
+assert.equal(inactiveDataRetained.excludedBars,2);
+assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.firstRemovedDate,"2026-12-10");
+assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.lastRemovedDate,"2026-12-17");
+assert.equal(inactiveDataRetained.excludedBarsByTicker.DGTZ.latestRetainedDate,"2026-12-28");
+assert.deepEqual(inactiveDataDoc.i,[0,1,2,3],"raw source history remains immutable");
 const postDelistIndex={dates:["2020-09-09","2020-09-23","2020-10-06","2022-05-23","2026-12-24"]};
 const postDelistFiltered=filterDocumentsAfterDelisting(postDelistIndex,{
  ALEX:{i:[0,1],o:[6,6],h:[6,6],l:[6,6],c:[6,6],v:[10,20]},
