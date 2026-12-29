@@ -83,7 +83,7 @@
    const [leftRim,bottom,rightRim,handle]=cup;
    const rimSpread=Math.abs(pct(rightRim.price,leftRim.price)??Infinity);
    const cupDepth=pct(Math.min(leftRim.price,rightRim.price),bottom.price);
-   const handleRetracement=(handle.price-bottom.price)/(Math.min(leftRim.price,rightRim.price)-bottom.price)*100;
+   const handleRetracement=(Math.min(leftRim.price,rightRim.price)-handle.price)/(Math.min(leftRim.price,rightRim.price)-bottom.price)*100;
    const rim=(leftRim.price+rightRim.price)/2;
    if(rimSpread<=tolerance&&cupDepth>=minDepth&&handle.price>bottom.price&&handle.price<rim&&handleRetracement<=maximumHandleRetracement){
     add("cup_and_handle",cup,rim,firstBreak(cup,()=>rim,"up"),{rimSpreadPct:Number(rimSpread.toFixed(4)),cupDepthPct:Number(cupDepth.toFixed(4)),handleRetracementPct:Number(handleRetracement.toFixed(4)),breakoutBufferPct:buffer});
