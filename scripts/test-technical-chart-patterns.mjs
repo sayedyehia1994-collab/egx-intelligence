@@ -42,5 +42,6 @@ assert.equal(doubleTop.patterns.find(p=>p.type==="double_top").confirmationDate,
 assert.ok(doubleTop.limitations.some(x=>x.includes("No BUY, SELL")));
 assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,levelTolerancePct:-1}),/invalid/);
 assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,minimumConvergencePct:-1}),/invalid/);
+assert.throws(()=>api.analyze(make([10,12,10,15,11,15.1,10]),{leftBars:1,rightBars:1,maximumHandleRetracementPct:101}),/invalid/);
 assert.equal(api.analyze([{...make([10])[0],high:1}],{leftBars:1,rightBars:1}).status,"blocked");
 console.log("Classical chart-pattern tests passed.");
