@@ -6,11 +6,15 @@ on:
     paths:
       - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
       - "scripts/test-decision-blueprint.mjs"
+      - "docs/IMPLEMENTATION_COVERAGE_AUDIT_2026-12-29.md"
+      - "scripts/test-implementation-coverage-audit.mjs"
       - ".github/workflows/decision-blueprint.yml"
   pull_request:
     paths:
       - "docs/DECISION_INTELLIGENCE_BLUEPRINT.md"
       - "scripts/test-decision-blueprint.mjs"
+      - "docs/IMPLEMENTATION_COVERAGE_AUDIT_2026-12-29.md"
+      - "scripts/test-implementation-coverage-audit.mjs"
       - ".github/workflows/decision-blueprint.yml"
   workflow_dispatch:
 
@@ -27,3 +31,6 @@ jobs:
           node-version: "22"
       - name: Validate decision capability inventory and safety contract
         run: node scripts/test-decision-blueprint.mjs
+      - name: Validate implementation coverage audit when present
+        if: hashFiles('docs/IMPLEMENTATION_COVERAGE_AUDIT_2026-12-29.md') != ''
+        run: node scripts/test-implementation-coverage-audit.mjs
