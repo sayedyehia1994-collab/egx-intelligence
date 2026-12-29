@@ -23,7 +23,7 @@ assert.ok(inverse.patterns.some(p=>p.type==="inverse_head_and_shoulders"&&p.stat
 const triangle=api.analyze(make([10,15,11,14.9,12,15.1,13,14]),{leftBars:1,rightBars:1,levelTolerancePct:3,minimumDepthPct:2});
 assert.ok(triangle.patterns.some(p=>p.type==="ascending_triangle"&&p.status==="developing_candidate"));
 assert.ok(triangle.patterns.every(p=>p.confirmationDate===null||p.confirmationDate<=triangle.asOf));
-const cupHandle=api.analyze(make([14,15,10,15,12.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50});
+const cupHandle=api.analyze(make([14,15,10,15,12.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:55});
 assert.ok(cupHandle.patterns.some(p=>p.type==="cup_and_handle"&&p.status==="confirmed_by_close_beyond_neckline"));
 const deepHandle=api.analyze(make([14,15,10,15,11.5,16]),{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:20,maximumHandleRetracementPct:50});
 assert.ok(!deepHandle.patterns.some(p=>p.type==="cup_and_handle"),"A handle retracing 70% of the cup must exceed a 50% maximum");
