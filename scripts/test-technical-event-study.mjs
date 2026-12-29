@@ -52,7 +52,7 @@ assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:10000}),/roundTripCo
 
 assert.ok(combined.summary.some(s=>s.eventSource==="technical_breakout"&&s.eventType==="upside_breakout_candidate"));
 const engineEventRows=rows.map(row=>({...row}));
-engineEventRows[10].upwardBreakout={date:bars[10].date,level:10.5,breakoutDate:bars[10].date};
+engineEventRows[10].upwardBreakout={date:bars[10].date,level:10.5,breakoutDate:bars[10].date,relativeVolume:2.4};
 engineEventRows[11].upwardRetest={date:bars[11].date,level:10.5,breakoutDate:bars[10].date,barsSinceBreakout:1};
 engineEventRows[12].failedUpwardBreakout={date:bars[12].date,level:10.5,breakoutDate:bars[10].date,barsSinceBreakout:2};
 engineEventRows[13].upwardContinuation={date:bars[13].date,level:10.5,breakoutDate:bars[10].date,barsSinceBreakout:3};
@@ -61,6 +61,7 @@ for(const [type,index] of [["upwardBreakout",10],["upwardRetest",11],["failedUpw
  const found=automatic.events.find(e=>e.eventSource==="technical_breakout"&&e.eventType===type);
  assert.ok(found,"confirmed breakout lifecycle rows must flow into retrospective event study");
  assert.equal(found.confirmedDate,bars[index].date,"event is available on its observation date, not the earlier pivot date");
+ if(type==="upwardBreakout")assert.equal(found.eventDetails.relativeVolume,2.4,"event study must retain contemporaneous relative-volume context");
 }
 
 assert.throws(()=>study.analyze(bars,calc,{additionalEvents:[{type:"bad",eventDate:"2027-01-01",confirmedDate:"2027-01-01"}]}),/within the supplied bars/);
