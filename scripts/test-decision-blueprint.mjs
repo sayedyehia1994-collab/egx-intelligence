@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const blueprint = readFileSync("docs/DECISION_INTELLIGENCE_BLUEPRINT.md", "utf8");
+const gapRegister = readFileSync("docs/DECISION_ASSURANCE_GAP_REGISTER_2026-12-29.md", "utf8");
 const base = blueprint.split("## 4. Decision-impact capability inventory")[1]?.split("## 5. Core shared services")[0] ?? "";
 const added = blueprint.split("### 14.1 Research validity and anti-overfitting controls")[1]?.split("### 14.4 Mandatory assurance gate")[0] ?? "";
 const capabilityPattern = /^([0-9]+)\. \*\*[^*\n]+\*\* — /gm;
@@ -33,4 +34,7 @@ for (const guardrail of [
 }
 
 assert.ok(blueprint.includes("does not claim that every capability is implemented"), "Blueprint must distinguish target architecture from implementation");
+for (const blocker of ["0 survived Benjamini–Hochberg FDR correction", "0 adjustment-ready", "0 analyzable", "0 verified canonical instrument IDs", "untouched holdout", "eligible for human review"]) {
+  assert.ok(gapRegister.includes(blocker), `Missing evidence-backed decision blocker: ${blocker}`);
+}
 console.log("Decision blueprint contract passed: 72 unique capabilities, assurance controls and safety boundaries.");
