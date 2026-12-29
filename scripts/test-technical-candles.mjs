@@ -29,17 +29,17 @@ const soldiers=api.analyze([mk("2026-01-01",8,9.5,7.8,9.2),mk("2026-01-02",9.1,1
 assert.ok(soldiers.patterns.some(p=>p.type==="three_white_soldiers"));
 const risingThree=api.analyze([
  mk("2026-01-01",10,13,9.8,12.8),
- mk("2026-01-02",12.7,12.9,12,12.2),
- mk("2026-01-03",12.2,12.5,11.9,12.1),
- mk("2026-01-04",12.1,12.4,11.8,12.0),
+ mk("2026-01-02",12.7,12.9,12,12.55),
+ mk("2026-01-03",12.55,12.7,12.2,12.45),
+ mk("2026-01-04",12.45,12.6,12.1,12.35),
  mk("2026-01-05",12.0,13.5,11.9,13.3)
 ]);
 assert.ok(risingThree.patterns.some(p=>p.type==="rising_three_methods_candidate"&&p.family==="five_candle"&&p.firstDate==="2026-01-01"));
 const fallingThree=api.analyze([
  mk("2026-02-01",13,13.2,10,10.2),
- mk("2026-02-02",10.3,11,10.1,10.8),
- mk("2026-02-03",10.8,11.1,10.5,10.9),
- mk("2026-02-04",10.9,11.2,10.7,11.0),
+ mk("2026-02-02",10.3,11,10.1,10.4),
+ mk("2026-02-03",10.4,10.8,10.2,10.5),
+ mk("2026-02-04",10.5,10.9,10.3,10.6),
  mk("2026-02-05",11.0,11.1,9.5,9.7)
 ]);
 assert.ok(fallingThree.patterns.some(p=>p.type==="falling_three_methods_candidate"&&p.family==="five_candle"&&p.firstDate==="2026-02-01"));
