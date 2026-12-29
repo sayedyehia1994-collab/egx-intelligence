@@ -71,13 +71,14 @@ async function main(){
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","data/strategy-candidate-lab.json"));
  const source=val("--source","ohlc");
- let index,docs={};
+ let index,docs={},exclusions={events:[]};
  if(source==="chart-data"){
+   exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
    index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
    const names=Array.isArray(index.tickers)?index.tickers:Object.keys(index.tickers||{});index.tickers=names;
    for(const ticker of names)docs[ticker]=JSON.parse(await readFile(join(dir,"chart-data",ticker+".json"),"utf8"));
  }else{
-   const exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
+   exclusions=JSON.parse(await readFile(resolve(val("--exclusions","data/reference/research-exclusion-events.json")),"utf8"));
    const panel=JSON.parse(await readFile(join(dir,"ohlc.json"),"utf8")),names=Object.keys(panel.tickers||{});
    const dates=[...new Set(names.flatMap(t=>panel.tickers[t].d||[]))].sort(),pos=new Map(dates.map((d,i)=>[d,i]));
    index={asof:panel.asof,dates,tickers:names};
