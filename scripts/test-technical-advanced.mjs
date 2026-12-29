@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const ctx={globalThis:{},window:{}};
+for(const f of ["technical-engine.js","technical-advanced.js"])vm.runInNewContext(await readFile(new URL("../assets/"+f,import.meta.url),"utf8"),ctx);
+const base=ctx.window.EGXTechnicalEngine,adv=ctx.window.EGXAdvancedTechnical;
+const bars=Array.from({length:100},(_,i)=>{const c=100+i*0.4+Math.sin(i/3)*2;return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:c-0.2,high:c+1,low:c-1,close:c,volume:1000+i*7};});
+const out=adv.calculate(bars);
+assert.equal(out.rows.length,bars.length);
+assert.equal(out.rows[18].bollinger.middle,null);
+assert.notEqual(out.rows[19].bollinger.middle,null);
+assert.equal(out.rows[25].macd.line,null);
+assert.notEqual(out.rows[33].macd.signal,null);
+assert.notEqual(out.rows[13].stochastic.k,null);
+assert.notEqual(out.rows[13].williamsR14,null);
+assert.notEqual(out.rows[12].roc12,null);
+assert.notEqual(out.rows[14].mfi14,null);
+assert.equal(out.rows[0].obv,0);
+assert.ok(Number.isFinite(out.rows.at(-1).cmf20));
+assert.ok(Number.isFinite(out.rows.at(-1).donchian20.upper));
+assert.ok(Number.isFinite(out.rows.at(-1).ichimoku.tenkan));
+for(let cut=60;cut<bars.length;cut+=10){const prefix=adv.calculate(bars.slice(0,cut));assert.deepEqual(JSON.parse(JSON.stringify(prefix.rows)),JSON.parse(JSON.stringify(out.rows.slice(0,cut))),"advanced prefix invariance failed");}
+const bad=bars.map(b=>({...b}));bad[10].high=bad[10].close-2;assert.throws(()=>adv.calculate(bad),/Invalid OHLCV/);
+assert.throws(()=>adv.ema([1,2,3],0),/period/);
+assert.equal(base.validateBars(bars).valid,true);
+console.log("Advanced technical studies tests passed.");
