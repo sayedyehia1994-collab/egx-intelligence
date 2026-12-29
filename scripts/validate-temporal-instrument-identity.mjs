@@ -83,7 +83,7 @@ export function resolveInstrumentIdentity(ledger, { reutersCode, sessionDate, de
   if (candidates.length === 0) return { status: "IDENTITY_NOT_ESTABLISHED_AS_OF", eligible: false, reuters_code: code, session_date: sessionDate, decision_at: decisionAt, reason: "No official identity record covers both the effective session and the decision-time knowledge boundary." };
   if (candidates.length > 1) return { status: "AMBIGUOUS_TEMPORAL_IDENTITY", eligible: false, reuters_code: code, session_date: sessionDate, decision_at: decisionAt, candidate_record_ids: candidates.map(x => x.record_id) };
   const record = candidates[0];
-  return { status: "VERIFIED_TEMPORAL_IDENTITY", eligible: true, reuters_code: code, canonical_instrument_id: record.canonical_instrument_id, isin: record.isin, session_date: sessionDate, decision_at: decisionAt, identity_record_id: record.record_id, evidence: record.evidence };
+  return { status: "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED", eligible: false, identityResolved: true, reuters_code: code, canonical_instrument_id: record.canonical_instrument_id, isin: record.isin, session_date: sessionDate, decision_at: decisionAt, identity_record_id: record.record_id, evidence: record.evidence, reason: "Bitemporal identity metadata resolves the mapping, but source-byte verification and independent data-admission gates remain mandatory." };
 }
 
 if (process.argv[1]?.split(/[\\/]/).at(-1) === "validate-temporal-instrument-identity.mjs") {
