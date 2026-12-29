@@ -16,7 +16,7 @@ Lookalike domains, non-HTTPS URLs, and arbitrary mentions of EGX are not counted
 
 ## Current register interpretation
 
-The current seven-event register has five event-specific official primary URL references (71.43%). One event is supported only by the official November 2026 periodical plus a secondary reproduction, and one 2025 event has only secondary event-specific evidence. The audit reports these gaps without invalidating the research register.
+The current seven-event register has six event-specific official EGX URL references (85.71%), including an official post-execution disclosure attachment for MLIC; this is not the original split circular. FERC has an issuer-origin limited-review financial-statement document mirrored by a market-information provider, which records the merger registration and post-merger capital structure, but it is not an EGX Operations Committee circular and is not counted in the official EGX coverage numerator. The original FERC EGX trading-resumption notice and reference-price disclosure remain open evidence gaps.
 
 ## Safety boundary
 
