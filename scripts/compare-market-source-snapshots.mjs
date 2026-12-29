@@ -41,13 +41,14 @@ export function compareSnapshots(a,b,{absoluteTolerance=0.0001,relativeTolerance
     const x=mapA.get(k),y=mapB.get(k);
     if(!x||!y){discrepancies.push({key:k,type:x?"missing_in_B":"missing_in_A"});continue;}
     matched++;
+    if(x.ticker!==y.ticker) discrepancies.push({key:k,type:"ticker_identity_mismatch",tickerA:x.ticker,tickerB:y.ticker});
     for(const field of ["open","high","low","close","volume"]){
       const av=x[field],bv=y[field],delta=Math.abs(av-bv),rel=delta/Math.max(Math.abs(av),Math.abs(bv),1e-12);
       if(delta>absoluteTolerance&&rel>relativeTolerance) discrepancies.push({key:k,field,a:av,b:bv,absoluteDifference:delta,relativeDifference:rel});
     }
   }
   const symbolsA=new Set(a.bars.map(x=>x.instrumentId)),symbolsB=new Set(b.bars.map(x=>x.instrumentId));
-  return {ok:true,errors:[],summary:{sourceA:a.sourceId,sourceB:b.sourceId,snapshotDate:a.snapshotDate,barsA:a.bars.length,barsB:b.bars.length,matchedBars:matched,coverageA:symbolsA.size,coverageB:symbolsB.size,commonInstruments:[...symbolsA].filter(x=>symbolsB.has(x)).length,missingBars:discrepancies.filter(x=>x.type).length,fieldDiscrepancies:discrepancies.filter(x=>x.field).length,absoluteTolerance,relativeTolerance},discrepancies};
+  return {ok:true,errors:[],summary:{sourceA:a.sourceId,sourceB:b.sourceId,snapshotDate:a.snapshotDate,barsA:a.bars.length,barsB:b.bars.length,matchedBars:matched,coverageA:symbolsA.size,coverageB:symbolsB.size,commonInstruments:[...symbolsA].filter(x=>symbolsB.has(x)).length,missingBars:discrepancies.filter(x=>x.type==="missing_in_A"||x.type==="missing_in_B").length,identityMismatches:discrepancies.filter(x=>x.type==="ticker_identity_mismatch").length,fieldDiscrepancies:discrepancies.filter(x=>x.field).length,absoluteTolerance,relativeTolerance},discrepancies};
 }
 async function main(){
  const [fileA,fileB]=process.argv.slice(2);
