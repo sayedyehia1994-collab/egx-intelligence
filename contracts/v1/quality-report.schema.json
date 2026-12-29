@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egx-intelligence/contracts/v1/quality-report.schema.json",
+  "title": "Per-instrument data quality report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceId", "asOf", "retrievedAt", "instrumentId", "status", "checks", "reasons"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "sourceId": {"type": "string", "minLength": 1},
+    "asOf": {"type": "string", "format": "date"},
+    "retrievedAt": {"type": "string", "format": "date-time"},
+    "instrumentId": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]{0,19}$"},
+    "status": {"enum": ["pass", "review", "blocked"]},
+    "lastBarSession": {"type": ["string", "null"], "format": "date"},
+    "bars": {"type": ["integer", "null"], "minimum": 0},
+    "checks": {
+      "type": "object",
+      "additionalProperties": {"enum": ["pass", "fail", "unavailable"]}
+    },
+    "reasons": {"type": "array", "items": {"type": "string", "minLength": 3}}
+  },
+  "x-invariants": ["blockedNeedsReason", "reviewNeedsReason"]
+}

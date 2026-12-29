@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egx-intelligence/contracts/v1/update-run.schema.json",
+  "title": "One update run of one source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceId", "asOf", "retrievedAt", "runId", "status", "startedAt", "finishedAt", "session"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "sourceId": {"type": "string", "minLength": 1},
+    "asOf": {"type": "string", "format": "date"},
+    "retrievedAt": {"type": "string", "format": "date-time"},
+    "runId": {"type": "string", "minLength": 3},
+    "status": {"enum": ["success", "partial", "failed", "skipped_no_permission", "skipped_no_data"]},
+    "startedAt": {"type": "string", "format": "date-time"},
+    "finishedAt": {"type": ["string", "null"], "format": "date-time"},
+    "session": {"type": ["string", "null"], "format": "date"},
+    "rowsWritten": {"type": ["integer", "null"], "minimum": 0},
+    "failureReason": {"type": ["string", "null"]}
+  },
+  "x-invariants": ["failedRunNeedsReason", "successfulRunNeedsSession"]
+}

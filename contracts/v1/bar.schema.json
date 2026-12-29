@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egx-intelligence/contracts/v1/bar.schema.json",
+  "title": "Daily price bar",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceId", "asOf", "retrievedAt", "instrumentId", "sessionDate", "open", "high", "low", "close", "volume", "turnover", "missing"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "sourceId": {"type": "string", "minLength": 1},
+    "asOf": {"type": "string", "format": "date"},
+    "retrievedAt": {"type": "string", "format": "date-time"},
+    "instrumentId": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]{0,19}$"},
+    "sessionDate": {"type": "string", "format": "date"},
+    "open": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "high": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "low": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "close": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "volume": {"type": ["integer", "null"], "minimum": 0},
+    "turnover": {"type": ["number", "null"], "minimum": 0},
+    "missing": {"type": "array", "uniqueItems": true, "items": {"enum": ["open", "high", "low", "close", "volume", "turnover"]}},
+    "priceBasis": {"enum": ["raw", "adjusted"]},
+    "note": {"type": ["string", "null"]}
+  },
+  "x-invariants": ["missingFieldsAreNull", "highNotBelowLow", "closeWithinRange", "zeroIsNotMissing"],
+  "x-uniqueBy": ["instrumentId", "sessionDate"]
+}

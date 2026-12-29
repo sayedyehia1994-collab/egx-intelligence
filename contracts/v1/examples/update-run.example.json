@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T18:00:00+02:00",
+  "runId": "example-run-0001",
+  "status": "skipped_no_permission",
+  "startedAt": "2026-12-29T17:17:00+02:00",
+  "finishedAt": "2026-12-29T17:17:04+02:00",
+  "session": null,
+  "rowsWritten": null,
+  "failureReason": null
+}
