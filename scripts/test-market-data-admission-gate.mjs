@@ -108,6 +108,7 @@ assert.equal(production.status, "BLOCKED");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
 assert.ok(production.blockers.some(x => x.gate === "redistribution_rights"));
+assert.ok(production.blockers.some(x => x.gate === "source_permission:redistribute"), "raw redistribution must have its own independent permission key");
 assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission also requires explicit display permission");
 
 const spoofedProductionRegistry = {
