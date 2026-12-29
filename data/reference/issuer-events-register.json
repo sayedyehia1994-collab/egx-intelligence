@@ -101,7 +101,9 @@
     {
       "id": "MNT-Halan-ipo-trading-debut-2026-10-20",
       "issuerName": "MNT-Halan",
-      "ticker": null,
+      "ticker": "HALN",
+      "tickerEvidenceUrl": "https://beta.egx.com.eg/en/news/294657",
+      "tickerEvidenceQuality": "official_egx_temporary_listing_disclosure_with_HALN_CA_and_ISIN_EGS59231C018",
       "type": "ipo_trading_debut",
       "announcementDate": "2026-10-20",
       "announcementTiming": "unknown",
@@ -115,7 +117,7 @@
         "capitalEgpMillions": 160,
         "marketValueAtOfferEgpBillions": 39.2
       },
-      "notes": "EGX confirms the IPO trading debut and offer terms. The disclosure page does not provide a mapped ticker/ISIN in the extracted record, and the current legacy ticker archive has no MNT mapping. Retain the event for audit visibility but do not invent a ticker or calculate returns."
+      "notes": "EGX confirms the IPO trading debut and offer terms. The separate official EGX temporary-listing disclosure identifies the security as HALN.CA with ISIN EGS59231C018. The legacy research archive has no HALN price history, so retain the canonical ticker for event identity but do not calculate returns until admitted price history is available."
     },
     {
       "id": "BONY-employee-incentive-capital-increase-2026-12-08",
