@@ -29,7 +29,10 @@
         "disclosures",
         "listing_decisions",
         "market_notices",
-        "published_reports"
+        "published_reports",
+        "listed_instrument_directory_268_entries_observed",
+        "daily_index_history_observed_for_EGX30_TR",
+        "no_full_universe_equity_OHLCV_archive_verified"
       ],
       "access": "public beta website exposes market summary, index values, price ticker, active stocks, disclosures and market notices for manual review; no public production API or automated collection permission is assumed",
       "automation_status": "not_verified",
@@ -41,14 +44,21 @@
       "observed_capabilities": [
         "market_summary",
         "index_values",
+        "public_daily_index_history_observed_for_EGX30_TR",
         "price_ticker",
         "most_active_stocks",
+        "listed_instrument_directory_268_entries_observed",
         "disclosures",
         "listing_decisions",
         "market_notices"
       ],
       "observation_url": "https://beta.egx.com.eg/en",
-      "observed_at": "2026-12-29"
+      "observed_at": "2026-12-29",
+      "observed_evidence_urls": [
+        "https://beta.egx.com.eg/en",
+        "https://beta.egx.com.eg/ar/listed/stocks",
+        "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR"
+      ]
     },
     {
       "id": "fra_official",
