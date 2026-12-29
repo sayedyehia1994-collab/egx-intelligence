@@ -33,7 +33,7 @@
         }
         const grossReturnPct=(exit/entry-1)*100,netReturnPct=grossReturnPct-roundTripCostBps/100;
         const mfePct=(Math.max(...highs)/entry-1)*100,maePct=(Math.min(...lows)/entry-1)*100;
-        samples.push({type:e.type,eventIndex:e.index,eventDate:e.date??bars[e.index]?.date??null,level:e.level??null,horizon,status:"complete",entryIndex,entryDate:bars[entryIndex]?.date??null,entryPrice:entry,exitIndex,exitDate:bars[exitIndex]?.date??null,outcomeAvailableDate:bars[exitIndex]?.date??null,grossReturnPct,netReturnPct,mfePct,maePct,roundTripCostBps});
+        samples.push({type:e.type,eventIndex:e.index,eventDate:e.date??bars[e.index]?.date??null,level:e.level??null,horizon,status:"complete",entryIndex,entryDate:bars[entryIndex]?.date??null,entryPrice:entry,exitPrice:exit,exitIndex,exitDate:bars[exitIndex]?.date??null,outcomeAvailableDate:bars[exitIndex]?.date??null,grossReturnPct,netReturnPct,mfePct,maePct,roundTripCostBps});
       }
     }
     const complete=samples.filter(s=>s.status==="complete");
