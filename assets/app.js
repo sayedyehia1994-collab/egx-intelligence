@@ -13,6 +13,7 @@ const DATA_FILES = {
   dataQuality: "./data/reference/market-data-quality.json",
   researchExclusions: "./data/reference/research-exclusion-events.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
+  fundamentalCoverage: "./data/financial-statements/derived/fundamental-coverage-index.json",
   fundamentalAssessmentRegistry: "./data/financial-statements/derived/fundamental-assessment-registry.json",
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json"
 };
@@ -118,6 +119,16 @@ function fundamentals(){
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
  const reconciliationLabels={balance_sheet_equation:"معادلة الميزانية",cash_flow_cash_bridge:"مطابقة رصيد النقدية",operating_cash_pre_working_capital_reconciliation:"التدفق التشغيلي قبل رأس المال العامل",operating_cash_working_capital_reconciliation:"تسوية رأس المال العامل",operating_cash_post_subtotal_deductions_reconciliation:"الخصومات بعد التدفق التشغيلي",operating_cash_working_capital_and_post_deductions_reconciliation:"تسوية رأس المال العامل والخصومات"};
+ const coverage=state.data.fundamentalCoverage||{};
+ const coverageSummary=coverage.summary||{};
+ const coveragePanel='<div class="grid three-col">'+
+  '<div class="note-box"><b>'+fmt(coverageSummary.universeCount,0)+' رمزًا</b><br><small class="muted">في لقطة الفاحص بتاريخ '+esc(coverage.universe?.sourceSession||"غير محدد")+' — ليست تعدادًا رسميًا للبورصة.</small></div>'+
+  '<div class="note-box"><b>'+fmt(coverageSummary.sourceStatementCount,0)+' ملفات شركات</b><br><small class="muted">حزم قوائم أصلية مدخلة ومهيأة للتحليل.</small></div>'+
+  '<div class="note-box"><b>'+fmt(coverageSummary.validatedAssessmentCount,0)+' تقييمات مجتازة</b><br><small class="muted">لا يوجد تقييم أساسي يجتاز كل بوابات الهوية والجودة حاليًا.</small></div>'+
+  '<div class="note-box warn"><b>'+fmt(coverageSummary.sourceStatementIdentityUnverifiedCount,0)+' هويات غير معتمدة</b><br><small class="muted">القوائم موجودة لكن ربطها بهوية EGX الرسمية لم يكتمل.</small></div>'+
+  '<div class="note-box warn"><b>'+fmt(coverageSummary.noStatementBundleCount,0)+' بدون قوائم أصلية</b><br><small class="muted">لا تُستخدم نسب الفاحص البديلة كأنها قوائم مالية مدققة.</small></div>'+
+  '<div class="note-box"><b>'+fmt(coverageSummary.identityVerifiedCount,0)+' هوية موثقة</b><br><small class="muted">لا يوجد ربط رسمي مكتمل في سجل الرموز الحالي.</small></div>'+
+ '</div><div class="note-box warn" style="margin-top:12px">حالة التغطية تمنع اعتبار التحليل الأساسي مكتملًا على مستوى السوق. الرموز الـ'+fmt(coverageSummary.universeCount,0)+' مصدرها لقطة الفاحص، وليست قائمة EGX الرسمية الكاملة. غياب القوائم أو الهوية أو جودة المقارنة يظهر كحاجز صريح، ولا يتحول إلى درجة مالية تقديرية.</div>';
  const allRecords=Object.values(state.data.auditedMetrics?.records||{});
  const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
  const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
@@ -152,7 +163,7 @@ function fundamentals(){
  return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة أو خضعت لمراجعة مستقلة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
  basisWarning+
- section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
+ section("تغطية التحليل الأساسي",coveragePanel,"حالة الأدلة والهوية وجودة القوائم — دون درجات افتراضية")+\n section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
  section("مؤشرات القوائم المالية من مصادر أصلية",auditedCards||'<div class="note-box">لا توجد عينة مالية موثقة مطابقة لبحثك.</div>',"مصدر أصلي · 2025 · حالة التدقيق أو المراجعة موضحة لكل شركة · مؤشرات قابلة للتتبع")+
  '<div class="note-box warn" style="margin-top:13px">هذه العينات لا تمثل تغطية كاملة للسوق ولا تصلح وحدها لترتيب الشركات بين قطاعات مختلفة. المؤشرات التي تحمل تحذيرات لا تُفسر كأداء تشغيلي متكرر. التدفق النقدي الحر غير متاح عند غياب إنفاق رأسمالي نقدي موثق.</div>';
 }
