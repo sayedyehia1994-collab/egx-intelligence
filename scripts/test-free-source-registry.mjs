@@ -44,6 +44,6 @@ assert.equal(egid.public_api_documentation.swagger_ui,"https://indx.egidegypt.co
 assert.equal(egid.public_api_documentation.openapi_document,"https://indx.egidegypt.com/swagger/v1/swagger.json");
 assert.equal(egid.public_api_documentation.integration_status,"documentation_discovered_not_authenticated_not_tested");
 assert.deepEqual(egid.public_api_documentation.documented_endpoints.map(x=>x.path),["/api/Feed/GetEGXINDICESDETAILS","/api/Settings/GetToken"]);
-assert.equal(egid.credential_status,"no_project_credentials_supplied_or_requested");
+assert.equal(egid.public_api_documentation.credential_status,"no_project_credentials_supplied_or_requested");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
