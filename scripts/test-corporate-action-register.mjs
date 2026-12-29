@@ -18,8 +18,9 @@ assert.deepEqual(report.primaryEvidenceAudit, {
   officialPrimaryEventReferences: 5,
   officialPrimaryPageReferences: 5,
   officialPrimaryAttachmentReferences: 1,
-  officialPeriodicalOnly: 1,
-  secondaryEventEvidenceOnly: 1,
+  officialPeriodicalOnly: 0,
+  issuerPrimaryDocumentReferences: 1,
+  secondaryEventEvidenceOnly: 0,
   missingEventSpecificEvidence: 0,
   officialPrimaryCoveragePct: 71.43,
   allEventContentIndependentlyVerified: false,
@@ -27,8 +28,14 @@ assert.deepEqual(report.primaryEvidenceAudit, {
 });
 assert.equal(report.events.find(event => event.ticker === "WKOL").primaryEvidence.status, "official_primary_event_page_reference_present");
 assert.equal(report.events.find(event => event.ticker === "CANA").primaryEvidence.officialPrimaryAttachmentPresent, true);
-assert.equal(report.events.find(event => event.ticker === "MLIC").primaryEvidence.status, "official_periodical_reference_only");
-assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.status, "secondary_event_evidence_only");
+assert.equal(report.events.find(event => event.ticker === "MLIC").primaryEvidence.status, "official_primary_attachment_reference_present");
+assert.equal(report.events.find(event => event.ticker === "MLIC").primaryEvidence.officialPrimaryAttachmentPresent, true);
+assert.ok(register.events.find(event => event.instrument.ticker === "MLIC").notes.includes("not the original split circular"));
+assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.status, "issuer_primary_document_reference_present");
+assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.issuerPrimaryDocumentReferencePresent, true);
+assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.officialPrimaryReferencePresent, false);
+assert.ok(ferc.issuerPrimaryEvidenceUrl.includes("static.mubasher.info"));
+assert.ok(ferc.issuerPrimaryEvidenceQuality.includes("mirrored_by_market_information_provider"));
 assert.equal(report.events.find(event => event.ticker === "FERC").primaryEvidence.officialPrimaryReferencePresent, false);
 assert.equal(report.events.find(event => event.ticker === "CIRA").primaryEvidence.contentVerifiedByAudit, false);
 const spoofedPrimary = structuredClone(register);
