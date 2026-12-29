@@ -299,7 +299,7 @@
       "id": "twelve_data_global_api",
       "name": "Twelve Data global market-data API",
       "class": "third_party_global_market_data",
-      "reason": "Egypt is listed under Pro international coverage, not the free Basic tier. Personal/commercial use and project display rights are not established; paid access is excluded by project policy.",
+      "reason": "XCAI is listed by Twelve Data, but its exchange page sets the minimum individual plan to Pro and business plan to Venture and displays only one trial symbol; the delay field is blank. Business pricing advertises global EOD equities, yet non-US commercial price data requires additional provider approval and redistribution a separate agreement. No authenticated symbol-list/history test or Egypt-specific project rights are verified. Paid data is excluded by project policy; keep all uses denied.",
       "uses": {
         "collect": "denied",
         "store": "denied",
