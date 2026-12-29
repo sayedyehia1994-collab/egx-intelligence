@@ -202,7 +202,7 @@ async function main() {
     });
   }
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, JSON.stringify(report, null, 2) + "\\n", { flag: "wx" });
+  await writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
   console.log(JSON.stringify({ output, status: report.status, pbo: report.estimand?.pbo ?? null, splitCount: report.estimand?.totalSymmetricSplits ?? 0 }, null, 2));
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main().catch(error => { console.error(error); process.exitCode = 1; });
