@@ -4,15 +4,18 @@ import { readFile } from "node:fs/promises";
 function key(row){ return row.instrumentId + "|" + row.date; }
 function validate(snapshot,label){
   const errors=[];
-  if(!snapshot||typeof snapshot!=="object") return ["snapshot must be an object"];
+  if(!snapshot||typeof snapshot!=="object"||Array.isArray(snapshot)) return [label+": snapshot must be an object"];
   for(const field of ["sourceId","snapshotDate","adjustmentBasis","bars"]) if(snapshot[field]===undefined) errors.push(label+": missing "+field);
+  if(typeof snapshot.sourceId!=="string"||!snapshot.sourceId.trim()) errors.push(label+": sourceId must be a non-empty string");
   if(snapshot.adjustmentBasis!=="unadjusted") errors.push(label+": comparison requires unadjusted/raw prices; adjusted series must be compared separately");
-  const validSnapshotDate=typeof snapshot.snapshotDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshotDate)&&Number.isFinite(Date.parse(snapshot.snapshotDate+"T00:00:00Z"))&&new Date(snapshot.snapshotDate+"T00:00:00Z").toISOString().slice(0,10)===snapshot.snapshotDate;
+  const validSnapshotDate=typeof snapshot.snapshotDate==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(snapshot.snapshotDate)&&Number.isFinite(Date.parse(snapshot.snapshotDate+"T00:00:00Z"))&&new Date(snapshot.snapshotDate+"T00:00:00Z").toISOString().slice(0,10)===snapshot.snapshotDate;
   if(snapshot.snapshotDate!==undefined&&!validSnapshotDate) errors.push(label+": snapshotDate must be a valid YYYY-MM-DD calendar date");
-  if(!Array.isArray(snapshot.bars)||snapshot.bars.length===0) errors.push(label+": bars must be non-empty");
+  if(!Array.isArray(snapshot.bars)||snapshot.bars.length===0) errors.push(label+": bars must be a non-empty array");
+  if(!Array.isArray(snapshot.bars)) return errors;
   const seen=new Set();
-  for(const row of snapshot.bars||[]){
-    if(!row.instrumentId||!row.ticker||!/^\d{4}-\d{2}-\d{2}$/.test(row.date||"")){errors.push(label+": invalid instrument identity or date");continue;}
+  for(const [index,row] of snapshot.bars.entries()){
+    if(!row||typeof row!=="object"||Array.isArray(row)){errors.push(label+": bar #"+index+" must be an object");continue;}
+    if(typeof row.instrumentId!=="string"||!row.instrumentId.trim()||typeof row.ticker!=="string"||!row.ticker.trim()||typeof row.date!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.date)||!Number.isFinite(Date.parse((row.date||"")+"T00:00:00Z"))||new Date((row.date||"")+"T00:00:00Z").toISOString().slice(0,10)!==row.date){errors.push(label+": invalid instrument identity or date at bar #"+index);continue;}
     if(validSnapshotDate&&row.date!==snapshot.snapshotDate) errors.push(label+": bar date "+row.date+" does not match snapshotDate "+snapshot.snapshotDate);
     const k=key(row); if(seen.has(k)) errors.push(label+": duplicate "+k); seen.add(k);
     for(const field of ["open","high","low","close","volume"]) if(typeof row[field]!=="number"||!Number.isFinite(row[field])) errors.push(label+": non-numeric "+field+" for "+k);
@@ -23,9 +26,13 @@ function validate(snapshot,label){
   return errors;
 }
 export function compareSnapshots(a,b,{absoluteTolerance=0.0001,relativeTolerance=0.0001}={}){
+  if(typeof absoluteTolerance!=="number"||!Number.isFinite(absoluteTolerance)||absoluteTolerance<0||
+     typeof relativeTolerance!=="number"||!Number.isFinite(relativeTolerance)||relativeTolerance<0){
+    return {ok:false,errors:["comparison tolerances must be finite non-negative numbers"],summary:null,discrepancies:[]};
+  }
   const errors=[...validate(a,"A"),...validate(b,"B")];
-  if(a?.sourceId===b?.sourceId) errors.push("snapshots must come from different sources");
-  if(a?.snapshotDate!==b?.snapshotDate) errors.push("snapshots must cover the same market snapshot date");
+  if(a&&b&&a.sourceId===b.sourceId) errors.push("snapshots must come from different sources");
+  if(a&&b&&a.snapshotDate!==b.snapshotDate) errors.push("snapshots must cover the same market snapshot date");
   if(errors.length) return {ok:false,errors,summary:null,discrepancies:[]};
   const mapA=new Map(a.bars.map(x=>[key(x),x])), mapB=new Map(b.bars.map(x=>[key(x),x]));
   const keys=new Set([...mapA.keys(),...mapB.keys()]);
