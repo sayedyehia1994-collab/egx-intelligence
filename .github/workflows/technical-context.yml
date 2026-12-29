@@ -5,6 +5,7 @@ on:
     branches: ["research/**"]
     paths:
       - 'assets/technical-engine.js'
+      - 'scripts/test-technical-engine.mjs'
       - 'assets/technical-advanced.js'
       - 'assets/technical-candles.js'
       - 'assets/technical-context.js'
@@ -30,6 +31,7 @@ on:
       - 'data/reference/technical-research-status.json'
       - 'scripts/test-technical-research-workspace.mjs'
       - 'assets/technical-engine.js'
+      - 'scripts/test-technical-engine.mjs'
       - 'assets/technical-advanced.js'
       - 'assets/technical-candles.js'
       - 'assets/technical-context.js'
