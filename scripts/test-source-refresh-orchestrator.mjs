@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
 
 const approvedSource = id => ({
@@ -71,6 +72,16 @@ assert.equal(allBlocked.attemptedCount, 0);
 
 const noneConfigured = await runSourceRefresh({ permissionRegistry, sourceIds: ["source_not_configured"] });
 assert.equal(noneConfigured.status, "not_configured");
+
+// The repository's real registry currently grants no refresh permission to any source.
+const actualRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
+let actualAdapterCalls = 0;
+const actualAdapters = Object.fromEntries(actualRegistry.sources.map(source => [source.id, async () => { actualAdapterCalls += 1; return { status: "succeeded" }; }]));
+const actualState = await runSourceRefresh({ permissionRegistry: actualRegistry, sourceIds: actualRegistry.sources.map(source => source.id), adapters: actualAdapters });
+assert.equal(actualState.status, "blocked");
+assert.equal(actualState.blockedCount, actualRegistry.sources.length);
+assert.equal(actualState.attemptedCount, 0);
+assert.equal(actualAdapterCalls, 0, "the current all-denied registry must prevent every real adapter invocation");
 
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
