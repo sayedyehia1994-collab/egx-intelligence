@@ -27,8 +27,7 @@ try {
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const ledgerPath = new URL("2026-12.jsonl", ledgerDir);
   const first = await readFile(ledgerPath, "utf8");
-  assert.equal(first.trim().split("
-").length, permissions.sources.length);
+  assert.equal(first.trim().split("\\n").length, permissions.sources.length);
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const second = await readFile(ledgerPath, "utf8");
   assert.equal(second, first, "same run must not be appended twice");
