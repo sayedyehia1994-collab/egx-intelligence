@@ -8,7 +8,7 @@ function inside(root, candidate) {
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 }
 
-export function validateCaptureManifest(manifest, registry, root) {
+export function verifyCaptureHash(expected, bytes) {\n  return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();\n}\n\nexport function validateCaptureManifest(manifest, registry, root) {
   const errors = [];
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.captures)) {
     return { status: "blocked", admitted: 0, rejected: 0, errors: ["invalid_manifest_schema"] };
@@ -67,10 +67,10 @@ async function main() {
     try {
       const bytes = await readFile(file);
       const digest = createHash("sha256").update(bytes).digest("hex");
-      if (digest !== String(capture.sha256).toLowerCase()) result.errors.push(`captures[${i}]:sha256_mismatch`);
+      if (!verifyCaptureHash(capture.sha256, bytes)) result.errors.push(`captures[${i}]:sha256_mismatch`);
     } catch { result.errors.push(`captures[${i}]:evidence_file_unavailable`); }
   }
-  result.rejected = manifest.captures.length - result.admitted;
+  result.rejected = manifest.captures.length - result.admitted + result.errors.filter(e => e.endsWith(":sha256_mismatch") || e.endsWith(":evidence_file_unavailable")).length;
   if (result.errors.length) result.status = "blocked";
   console.log(JSON.stringify(result, null, 2));
   if (result.status !== "validated") process.exitCode = 1;
