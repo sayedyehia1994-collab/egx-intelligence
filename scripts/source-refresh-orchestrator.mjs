@@ -72,9 +72,20 @@ export async function runSourceRefresh({
 
     try {
       const output = await adapter({ sourceId, requestedSession });
-      const adapterStatus = output?.status ?? "succeeded";
+      if (!output || typeof output !== "object" || Array.isArray(output)) {
+        results.push({ sourceId, status: "failed", reason: "invalid_adapter_result", errorCode: "INVALID_ADAPTER_RESULT", permissionChecks });
+        continue;
+      }
+      const adapterStatus = output.status;
       if (!["succeeded", "partial", "failed"].includes(adapterStatus)) {
         results.push({ sourceId, status: "failed", reason: "invalid_adapter_status", errorCode: "INVALID_ADAPTER_STATUS", permissionChecks });
+        continue;
+      }
+      if (adapterStatus === "succeeded" &&
+          (typeof output.batchId !== "string" || !output.batchId.trim() ||
+           !validSessionDate(output.asOf) ||
+           !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
         continue;
       }
       results.push({
