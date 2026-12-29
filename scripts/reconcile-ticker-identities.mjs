@@ -33,7 +33,12 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   if (sourceUrl.protocol !== "https:" || !["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(sourceUrl.hostname)) {
     throw new Error("directory source_url must use an approved official EGX hostname over HTTPS");
   }
-  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || Number.isNaN(Date.parse(directory.retrieved_at)) || new Date(directory.retrieved_at).toISOString() !== new Date(Date.parse(directory.retrieved_at)).toISOString()) {
+  const timestampDate = typeof directory.retrieved_at === "string" ? directory.retrieved_at.slice(0, 10) : "";
+  const [timestampYear, timestampMonth, timestampDay] = timestampDate.split("-").map(Number);
+  const calendarDateValid = /^\d{4}-\d{2}-\d{2}$/.test(timestampDate) &&
+    Number.isInteger(timestampYear) && Number.isInteger(timestampMonth) && Number.isInteger(timestampDay) &&
+    new Date(Date.UTC(timestampYear, timestampMonth - 1, timestampDay)).toISOString().slice(0, 10) === timestampDate;
+  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || !calendarDateValid || Number.isNaN(Date.parse(directory.retrieved_at))) {
     throw new Error("directory retrieved_at must be a valid timezone-aware ISO-8601 timestamp");
   }
   const capture = directory.capture;
