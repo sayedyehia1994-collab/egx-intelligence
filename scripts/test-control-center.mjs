@@ -33,6 +33,9 @@ assert.equal(report.gates.find(x => x.id === "source_freshness").status, "unknow
 assert.equal(report.gates.find(x => x.id === "liquidity_tradability").status, "unknown");
 assert.equal(report.gates.find(x => x.id === "personal_workspace").status, "not_started");
 assert.equal(report.capabilities.find(x => x.id === "total_return").status, "blocked");
+assert.equal(report.capabilities.find(x => x.id === "price_history").status, "unknown");
+assert.equal(report.capabilities.find(x => x.id === "technical_research").status, "blocked");
+assert.equal(report.capabilities.find(x => x.id === "forecasting").status, "blocked");
 assert.equal(report.capabilities.find(x => x.id === "portfolio_risk").status, "blocked");
 assert.ok(report.capabilities.find(x => x.id === "valuation").blockedBy.some(x => x.id === "source_freshness"));
 assert.equal(report.gates.find(x => x.id === "research_bundle").status, "pass");
