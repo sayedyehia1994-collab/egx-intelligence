@@ -88,6 +88,10 @@ export async function runSourceRefresh({
         results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
         continue;
       }
+      if (adapterStatus === "succeeded" && requestedSession !== null && output.asOf !== requestedSession) {
+        results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
+        continue;
+      }
       results.push({
         sourceId,
         status: adapterStatus,
