@@ -1,0 +1,5722 @@
+{
+  "schema_version": 1,
+  "generated_from": [
+    "data/reference/ticker-master.json",
+    "data/financial-statements/derived/fundamental-assessment-registry.json"
+  ],
+  "universe": {
+    "kind": "scanner_symbol_snapshot_not_official_egx_directory",
+    "sourceSession": "2026-12-24",
+    "sourceRecordCount": 299,
+    "recordCount": 299
+  },
+  "summary": {
+    "universeCount": 299,
+    "sourceStatementCount": 4,
+    "identityVerifiedCount": 0,
+    "validatedAssessmentCount": 0,
+    "sourceStatementIdentityUnverifiedCount": 4,
+    "reviewRequiredCount": 0,
+    "noStatementBundleCount": 295
+  },
+  "records": {
+    "AALR": {
+      "ticker": "AALR",
+      "issuer": "General Co. for Land Reclamation Development & Reconstruction",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ABUK": {
+      "ticker": "ABUK",
+      "issuer": "Abou Kir Fertilizers & Chemical Industries Co.",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ACAMD": {
+      "ticker": "ACAMD",
+      "issuer": "Arab Co. for Asset Management & Development",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ACAP": {
+      "ticker": "ACAP",
+      "issuer": "A Capital Holding",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ACFR": {
+      "ticker": "ACFR",
+      "issuer": "Alexandria Company For Refractories",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ACGC": {
+      "ticker": "ACGC",
+      "issuer": "Arab Cotton Ginning Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ACTF": {
+      "ticker": "ACTF",
+      "issuer": "Act Financial",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ADCI": {
+      "ticker": "ADCI",
+      "issuer": "Arab Pharmaceuticals",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ADIB": {
+      "ticker": "ADIB",
+      "issuer": "Abu Dhabi Islamic Bank-Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ADPC": {
+      "ticker": "ADPC",
+      "issuer": "Arab Dairy Products Co. Arab Dairy - Panda",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ADRI": {
+      "ticker": "ADRI",
+      "issuer": "Arab Development & Real Estate Investment",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AFDI": {
+      "ticker": "AFDI",
+      "issuer": "Alahly For Development & Investment",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AFMC": {
+      "ticker": "AFMC",
+      "issuer": "Alexandria Flour Mills Co.",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AIDC": {
+      "ticker": "AIDC",
+      "issuer": "Arabia for Investment and Development",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AIFI": {
+      "ticker": "AIFI",
+      "issuer": "Atlas for Investment & Food Industries SAE",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AIH": {
+      "ticker": "AIH",
+      "issuer": "Arabia Investments Holding SAE",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AJWA": {
+      "ticker": "AJWA",
+      "issuer": "Ajwa for Food Industries Co. Egypt",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ALCN": {
+      "ticker": "ALCN",
+      "issuer": "Alexandria Containers & Goods",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ALEX": {
+      "ticker": "ALEX",
+      "issuer": "Alexandria Cement Co.",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ALUM": {
+      "ticker": "ALUM",
+      "issuer": "Arab Aluminum Co. SAE",
+      "sector": "Non-Energy Minerals",
+      "industry": "Aluminum",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ALXD": {
+      "ticker": "ALXD",
+      "issuer": "Alexandria For Investment and Urban Development",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMER": {
+      "ticker": "AMER",
+      "issuer": "Amer Group Holding",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMES": {
+      "ticker": "AMES",
+      "issuer": "Alexandria New Medical Center Co.",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMIA": {
+      "ticker": "AMIA",
+      "issuer": "Arab Moltaqa Investments Company",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMII": {
+      "ticker": "AMII",
+      "issuer": "Arabian Metal Industries and Industrial Investments",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMOC": {
+      "ticker": "AMOC",
+      "issuer": "Alexandria Mineral Oils Co.",
+      "sector": "Energy Minerals",
+      "industry": "Oil Refining/Marketing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AMPI": {
+      "ticker": "AMPI",
+      "issuer": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ANCC": {
+      "ticker": "ANCC",
+      "issuer": "ALNAHDA Industrial Co.",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "APPC": {
+      "ticker": "APPC",
+      "issuer": "Advanced Pharmaceutical Packaging Co.",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "APPF": {
+      "ticker": "APPF",
+      "issuer": "Alamal Alsharif for Plastics",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "APSW": {
+      "ticker": "APSW",
+      "issuer": "Arab Polvara Spinning & Weaving Co.",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ARAB": {
+      "ticker": "ARAB",
+      "issuer": "Arab Developers Holding",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ARCC": {
+      "ticker": "ARCC",
+      "issuer": "Arabian Cement Company",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AREH": {
+      "ticker": "AREH",
+      "issuer": "Egyptian Real Estate Group",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ASCM": {
+      "ticker": "ASCM",
+      "issuer": "ASEC Co. for Mining",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ASPI": {
+      "ticker": "ASPI",
+      "issuer": "Aspire Capital Holding for Financial Investments",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ATLC": {
+      "ticker": "ATLC",
+      "issuer": "Al Tawfeek Leasing Company-A.T.LEASE",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ATQA": {
+      "ticker": "ATQA",
+      "issuer": "Misr National Steel",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "AXPH": {
+      "ticker": "AXPH",
+      "issuer": "Alexandria Company for Pharmaceuticals and Chemical Industries",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BIDI": {
+      "ticker": "BIDI",
+      "issuer": "El Badr Investment and Development - BID",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BIGP": {
+      "ticker": "BIGP",
+      "issuer": "ElBarbary Investment Group",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BINV": {
+      "ticker": "BINV",
+      "issuer": "B Investments Holding SAE",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BIOC": {
+      "ticker": "BIOC",
+      "issuer": "GlaxoSmithKline S.A.E.",
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BONY": {
+      "ticker": "BONY",
+      "issuer": "Bonyan for Development and Trade",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": true,
+      "assessmentQualityStatus": "review",
+      "periodEnd": "2025-12-31",
+      "publicationDate": "2026-02-23",
+      "reportingBasis": "standalone",
+      "auditStatus": "audited",
+      "metricCount": 10,
+      "status": "source_statement_identity_unverified",
+      "blockers": [
+        "financial:material_fair_value_revaluation_gain",
+        "financial_quality_or_comparability_review_required",
+        "official_instrument_identity_not_verified"
+      ]
+    },
+    "BQDC": {
+      "ticker": "BQDC",
+      "issuer": "Banque du Caire",
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "BTFH": {
+      "ticker": "BTFH",
+      "issuer": "Beltone Holding",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CAED": {
+      "ticker": "CAED",
+      "issuer": "Cairo Educational Services",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CANA": {
+      "ticker": "CANA",
+      "issuer": "Suez Canal Bank SAE",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CCAP": {
+      "ticker": "CCAP",
+      "issuer": "QALA For Financial Investments",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CCRS": {
+      "ticker": "CCRS",
+      "issuer": "Gulf Canadian Real Estate Investment Co.",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CEFM": {
+      "ticker": "CEFM",
+      "issuer": "Middle Egypt Flour Mills",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CERA": {
+      "ticker": "CERA",
+      "issuer": "Arab Ceramic Co. - Ceramica Remas",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CFGH": {
+      "ticker": "CFGH",
+      "issuer": "Concrete Fashion Group for Commercial and Industrial Investments S.A.E",
+      "sector": "Retail Trade",
+      "industry": "Apparel/Footwear Retail",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CICH": {
+      "ticker": "CICH",
+      "issuer": "CI Capital Holding for Financial Investments",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CID": {
+      "ticker": "CID",
+      "issuer": "Chemical Development Industries (CID)",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CIEB": {
+      "ticker": "CIEB",
+      "issuer": "Credit Agricole Egypt",
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CIRA": {
+      "ticker": "CIRA",
+      "issuer": "Cairo For Investment And Real Estate Developments -CIRA Education",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CLHO": {
+      "ticker": "CLHO",
+      "issuer": "Cleopatra Hospital Company",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CNFN": {
+      "ticker": "CNFN",
+      "issuer": "Contact Financial Holding SAE",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "COMI": {
+      "ticker": "COMI",
+      "issuer": "Commercial International Bank - Egypt (CIB) S.A.E.",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "COPR": {
+      "ticker": "COPR",
+      "issuer": "Cooper for Commercial Investment & Real Estate Development",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "COSG": {
+      "ticker": "COSG",
+      "issuer": "Cairo Oils & Soap",
+      "sector": "Consumer Non-Durables",
+      "industry": "Household/Personal Care",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CPCI": {
+      "ticker": "CPCI",
+      "issuer": "Kahira Pharmaceuticals & Chemical Industries Co.",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CPME": {
+      "ticker": "CPME",
+      "issuer": "Catalyst Partners Middle East",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CRST": {
+      "ticker": "CRST",
+      "issuer": "Creast Mark For Contracting And Real Estate Development",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "CSAG": {
+      "ticker": "CSAG",
+      "issuer": "Canal Shipping Agencies Co.",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DAPH": {
+      "ticker": "DAPH",
+      "issuer": "Development & Engineering Consultants",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DCCC": {
+      "ticker": "DCCC",
+      "issuer": "Damietta Container and Cargo Handling",
+      "sector": "Transportation",
+      "industry": "Marine Shipping",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DCRC": {
+      "ticker": "DCRC",
+      "issuer": "Delta Construction & Rebuilding Co.",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DEIN": {
+      "ticker": "DEIN",
+      "issuer": "Delta Insurance",
+      "sector": "Finance",
+      "industry": "Property/Casualty Insurance",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DGTZ": {
+      "ticker": "DGTZ",
+      "issuer": "Digitize for Investment And Technology",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DOMT": {
+      "ticker": "DOMT",
+      "issuer": "Arabian Food Industries Co.",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DSCW": {
+      "ticker": "DSCW",
+      "issuer": "Dice Sports & Casual Wear Manufacturers SAE",
+      "sector": "Consumer Non-Durables",
+      "industry": "Apparel/Footwear",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "DTPP": {
+      "ticker": "DTPP",
+      "issuer": "Delta for Printing & Packaging",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EALR": {
+      "ticker": "EALR",
+      "issuer": "El Arabia for Land Reclamation",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EASB": {
+      "ticker": "EASB",
+      "issuer": "Egyptian Arabian Company for Securities Brokerage EAC",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EAST": {
+      "ticker": "EAST",
+      "issuer": "Eastern Company",
+      "sector": "Consumer Non-Durables",
+      "industry": "Tobacco",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EBSC": {
+      "ticker": "EBSC",
+      "issuer": "Osool ESB Securities Brokerage",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ECAP": {
+      "ticker": "ECAP",
+      "issuer": "El Ezz Ceramics & Porcelain Co. (Gemma)",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EDFM": {
+      "ticker": "EDFM",
+      "issuer": "East Delta Flour Mills Co.",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EEII": {
+      "ticker": "EEII",
+      "issuer": "El Arabia Engineering Industries",
+      "sector": "Electronic Technology",
+      "industry": "Electronic Components",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EEP": {
+      "ticker": "EEP",
+      "issuer": "Egypt Education Platform - EEP",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EFAC": {
+      "ticker": "EFAC",
+      "issuer": "Egyptian Ferro All Egp10",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EFIC": {
+      "ticker": "EFIC",
+      "issuer": "Egyptian Financial & Industrial Co.",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EFID": {
+      "ticker": "EFID",
+      "issuer": "Edita Food Industries SAE",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EFIH": {
+      "ticker": "EFIH",
+      "issuer": "e-finance for Digital and Financial Investments S.A.E.",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGAL": {
+      "ticker": "EGAL",
+      "issuer": "Egypt Aluminum",
+      "sector": "Non-Energy Minerals",
+      "industry": "Aluminum",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGAS": {
+      "ticker": "EGAS",
+      "issuer": "Egypt Gas Co.",
+      "sector": "Utilities",
+      "industry": "Gas Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGBE": {
+      "ticker": "EGBE",
+      "issuer": "Egyptian Gulf Bank",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGCH": {
+      "ticker": "EGCH",
+      "issuer": "Egyptian Chemical Industries",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGOTH": {
+      "ticker": "EGOTH",
+      "issuer": "El Masreyah Touris Egp100",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGREF": {
+      "ticker": "EGREF",
+      "issuer": "Egyptians Real Estate Fund",
+      "sector": "Miscellaneous",
+      "industry": "Investment Trusts/Mutual Funds",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS30AJ1C016-EGP": {
+      "ticker": "EGS30AJ1C016-EGP",
+      "issuer": "International Dry Ice Co.",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS3E071C013-EGP": {
+      "ticker": "EGS3E071C013-EGP",
+      "issuer": "Acrow Misr",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS3I0S1C019": {
+      "ticker": "EGS3I0S1C019",
+      "issuer": "Future Care For Medical Industries",
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS48271C018-EGP": {
+      "ticker": "EGS48271C018-EGP",
+      "issuer": "Egypt - South Africa for Communication",
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS65101C015": {
+      "ticker": "EGS65101C015",
+      "issuer": "National Investment & Reconstruction",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS65621C012": {
+      "ticker": "EGS65621C012",
+      "issuer": "El Nasr Housing & Egp5",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS65861C014": {
+      "ticker": "EGS65861C014",
+      "issuer": "Egyptian Contracting Co.-AL- ABD",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS659O1C015": {
+      "ticker": "EGS659O1C015",
+      "issuer": "Misr Kuwait Investment & Trading Co.",
+      "sector": "Distribution Services",
+      "industry": "Food Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGS72L31C011": {
+      "ticker": "EGS72L31C011",
+      "issuer": "SOLARSOL For Energy",
+      "sector": "Utilities",
+      "industry": "Alternative Power Generation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGSA": {
+      "ticker": "EGSA",
+      "issuer": "Egyptian Satellite Co.",
+      "sector": "Consumer Services",
+      "industry": "Broadcasting",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGTS": {
+      "ticker": "EGTS",
+      "issuer": "Egyptian for Tourism Resorts",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EGWA": {
+      "ticker": "EGWA",
+      "issuer": "General Warehouses of Egypt",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EHDR": {
+      "ticker": "EHDR",
+      "issuer": "Egyptians Housing Development & Reconstruction",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EITP": {
+      "ticker": "EITP",
+      "issuer": "Egyptian International Tourism Projects",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELAB": {
+      "ticker": "ELAB",
+      "issuer": "Egyptian Linear Alkyl Benzene Company",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELEC": {
+      "ticker": "ELEC",
+      "issuer": "Electro Cable Egypt",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELKA": {
+      "ticker": "ELKA",
+      "issuer": "El Kahera Housing",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELNA": {
+      "ticker": "ELNA",
+      "issuer": "El Nasr for Manufacturing Agricultural Crops",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELSH": {
+      "ticker": "ELSH",
+      "issuer": "El-Shams Housing & Development SA",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ELWA": {
+      "ticker": "ELWA",
+      "issuer": "Elwadi for International Investment & Development",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EMFD": {
+      "ticker": "EMFD",
+      "issuer": "Emaar Misr for Development SAE",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ENGC": {
+      "ticker": "ENGC",
+      "issuer": "Industrial Engineering Co. for Construction & Development",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ENPI": {
+      "ticker": "ENPI",
+      "issuer": "Engineering for the Petroleum and Process Industries",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EOSB": {
+      "ticker": "EOSB",
+      "issuer": "El Orouba Securities Brokerage",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EPCO": {
+      "ticker": "EPCO",
+      "issuer": "Egypt for Poultry Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "EPPK": {
+      "ticker": "EPPK",
+      "issuer": "El Ahram Co. for Printing & Packing",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ETEL": {
+      "ticker": "ETEL",
+      "issuer": "Telecom Egypt",
+      "sector": "Communications",
+      "industry": "Major Telecommunications",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ETRS": {
+      "ticker": "ETRS",
+      "issuer": "Egyptian Transport And Commercial Services Co. (Egytrans Nosco)",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": true,
+      "assessmentQualityStatus": "review",
+      "periodEnd": "2025-12-31",
+      "publicationDate": "2026-04-27",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "metricCount": 11,
+      "status": "source_statement_identity_unverified",
+      "blockers": [
+        "financial:acquisition_during_period",
+        "financial:capex_cash_paid_unverified",
+        "financial:consolidation_perimeter_changed",
+        "financial:non_recurring_bargain_purchase_gain",
+        "financial:pro_forma_disclosure_available",
+        "financial:weighted_average_share_count_required",
+        "financial:year_over_year_comparability_limited",
+        "financial_quality_or_comparability_review_required",
+        "official_instrument_identity_not_verified"
+      ]
+    },
+    "EXPA": {
+      "ticker": "EXPA",
+      "issuer": "Export Development Bank of Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FAIT": {
+      "ticker": "FAIT",
+      "issuer": "Faisal Islamic Bank of Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FAITA": {
+      "ticker": "FAITA",
+      "issuer": "Faisal Islamic Bank of Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FERC": {
+      "ticker": "FERC",
+      "issuer": "Ferchem Misr Co. for Fertilizers & Chemicals",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FIRE": {
+      "ticker": "FIRE",
+      "issuer": "First Investment & Real Estate Development",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FNAR": {
+      "ticker": "FNAR",
+      "issuer": "Al Fanar Contracting Construction Trade Import & Export Co.",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FTNS": {
+      "ticker": "FTNS",
+      "issuer": "Fitness Prime",
+      "sector": "Technology Services",
+      "industry": "Internet Software/Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "FWRY": {
+      "ticker": "FWRY",
+      "issuer": "Fawry For Banking Technology And Electronic Payment",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": true,
+      "assessmentQualityStatus": "review",
+      "periodEnd": "2025-12-31",
+      "publicationDate": "2026-03-05",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "metricCount": 12,
+      "status": "source_statement_identity_unverified",
+      "blockers": [
+        "financial:net_profit_includes_non_controlling_interest",
+        "financial_quality_or_comparability_review_required",
+        "official_instrument_identity_not_verified"
+      ]
+    },
+    "GBCO": {
+      "ticker": "GBCO",
+      "issuer": "GB Corp",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GDWA": {
+      "ticker": "GDWA",
+      "issuer": "Gadwa For Industrial Development",
+      "sector": "Producer Manufacturing",
+      "industry": "Industrial Machinery",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GEOS": {
+      "ticker": "GEOS",
+      "issuer": "Geos for trading and contracting",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GGCC": {
+      "ticker": "GGCC",
+      "issuer": "Giza General Contracting & Real Estate Investment",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GGRN": {
+      "ticker": "GGRN",
+      "issuer": "Gogreen for Agricultural Investment and Development Company",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GIHD": {
+      "ticker": "GIHD",
+      "issuer": "Gharbia Islamic Housing Development",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GMCI": {
+      "ticker": "GMCI",
+      "issuer": "GMC Group for Industrial Commercial & Financial Investments",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GOUR": {
+      "ticker": "GOUR",
+      "issuer": "Gourmet Egypt.Com Foods",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GPIM": {
+      "ticker": "GPIM",
+      "issuer": "GPI For Urban Growth",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GPPL": {
+      "ticker": "GPPL",
+      "issuer": "Golden Pyramids Plaza",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GRCA": {
+      "ticker": "GRCA",
+      "issuer": "Grand Investment Capital",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GROV": {
+      "ticker": "GROV",
+      "issuer": "Grova Special Purpose Acquisition Company",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GSSC": {
+      "ticker": "GSSC",
+      "issuer": "General Silos & Storage Co.",
+      "sector": "Retail Trade",
+      "industry": "Food Retail",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GTEX": {
+      "ticker": "GTEX",
+      "issuer": "G-TEX for Commercial and Industrial Investments S.A.E",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GTHE": {
+      "ticker": "GTHE",
+      "issuer": "Global Telecom Holding S.A.E.",
+      "sector": "Communications",
+      "industry": "Specialty Telecommunications",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "GTWL": {
+      "ticker": "GTWL",
+      "issuer": "Golden Textiles & Clothes Wool",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HALN": {
+      "ticker": "HALN",
+      "issuer": "MNT-Halan",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HBCO": {
+      "ticker": "HBCO",
+      "issuer": "Heibco for Commercial Investments & Real Estate Development",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HDBK": {
+      "ticker": "HDBK",
+      "issuer": "Housing & Development Bank",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HDST": {
+      "ticker": "HDST",
+      "issuer": "HEDGESTONE INVESTMENT",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HELI": {
+      "ticker": "HELI",
+      "issuer": "Heliopolis Housing",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "HRHO": {
+      "ticker": "HRHO",
+      "issuer": "EFG Holding S.A.E.",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IBCT": {
+      "ticker": "IBCT",
+      "issuer": "International Business Corp. for Trading & Agencies",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ICFC": {
+      "ticker": "ICFC",
+      "issuer": "International Co. for Fertilizers & Chemicals",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ICID": {
+      "ticker": "ICID",
+      "issuer": "International Company for Investment & Development",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ICLE": {
+      "ticker": "ICLE",
+      "issuer": "International Co. for Leasing SAE",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IDRE": {
+      "ticker": "IDRE",
+      "issuer": "Ismailia Development & Real Estate Co.",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IEEC": {
+      "ticker": "IEEC",
+      "issuer": "Industrial & Engineering Enterprises Co.",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IFAP": {
+      "ticker": "IFAP",
+      "issuer": "International Agricultural Products",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "INEG": {
+      "ticker": "INEG",
+      "issuer": "Integrated Engineering Group S.A.E",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "INFI": {
+      "ticker": "INFI",
+      "issuer": "Ismailia National Food Industries",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IRAX": {
+      "ticker": "IRAX",
+      "issuer": "El Ezz Aldekhela Steel-Alexandria",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "IRON": {
+      "ticker": "IRON",
+      "issuer": "Egyptian Iron & Steel",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ISMA": {
+      "ticker": "ISMA",
+      "issuer": "Ismailia Misr Poultry",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ISMQ": {
+      "ticker": "ISMQ",
+      "issuer": "Iron & Steel for Mines & Quarries",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ISPH": {
+      "ticker": "ISPH",
+      "issuer": "Ibnsina Pharma",
+      "sector": "Distribution Services",
+      "industry": "Medical Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "JUFO": {
+      "ticker": "JUFO",
+      "issuer": "Juhayna Food Industries",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KABO": {
+      "ticker": "KABO",
+      "issuer": "El Nasr Clothing & Textiles Co.",
+      "sector": "Consumer Non-Durables",
+      "industry": "Apparel/Footwear",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KNGC": {
+      "ticker": "KNGC",
+      "issuer": "EL- Nasr Glass And Crystal",
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KORA": {
+      "ticker": "KORA",
+      "issuer": "KORRA",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KRDI": {
+      "ticker": "KRDI",
+      "issuer": "Al Khair River for Development Agriculture Investment and Environmental Services",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KWIN": {
+      "ticker": "KWIN",
+      "issuer": "El Kahera El Watania Investment",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "KZPC": {
+      "ticker": "KZPC",
+      "issuer": "Kafr El Zayat Pesticides & Chemical Co.",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "LCSW": {
+      "ticker": "LCSW",
+      "issuer": "Lecico Egypt SAE",
+      "sector": "Producer Manufacturing",
+      "industry": "Building Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "LKGP": {
+      "ticker": "LKGP",
+      "issuer": "The Holding Company for Financial Investment - The Lakah Group",
+      "sector": "Health Services",
+      "industry": "Services to the Health Industry",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "LUTS": {
+      "ticker": "LUTS",
+      "issuer": "Lotus For Agricultural Investments And Development",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MAAL": {
+      "ticker": "MAAL",
+      "issuer": "Marseilla Al Masreia Al Khalegeya for Holding Investment",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MASR": {
+      "ticker": "MASR",
+      "issuer": "Madinet Masr for Housing & Development",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MBEG": {
+      "ticker": "MBEG",
+      "issuer": "MB for Engineering & Contracting",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MBSC": {
+      "ticker": "MBSC",
+      "issuer": "Misr Beni Suef Cement Co. SAE",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MCQE": {
+      "ticker": "MCQE",
+      "issuer": "Misr Cement Co. (Qena)",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MCRO": {
+      "ticker": "MCRO",
+      "issuer": "Macro Group Pharmaceutical S.A.E.",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MEGM": {
+      "ticker": "MEGM",
+      "issuer": "Middle East Glass Manufacturing SAE",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MENA": {
+      "ticker": "MENA",
+      "issuer": "Mena Touristic & Real Estate Investment",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MEPA": {
+      "ticker": "MEPA",
+      "issuer": "Medical Packaging Company",
+      "sector": "Process Industries",
+      "industry": "Containers/Packaging",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MFPC": {
+      "ticker": "MFPC",
+      "issuer": "Misr Fertilizers Production Company MOPCO",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MFSC": {
+      "ticker": "MFSC",
+      "issuer": "Misr Duty Free Shops Co.",
+      "sector": "Retail Trade",
+      "industry": "Specialty Stores",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MHOT": {
+      "ticker": "MHOT",
+      "issuer": "Misr Hotels Co.",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MICH": {
+      "ticker": "MICH",
+      "issuer": "Misr Chemical Industries Ltd.",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MILS": {
+      "ticker": "MILS",
+      "issuer": "North Cairo Mills Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MIPH": {
+      "ticker": "MIPH",
+      "issuer": "Minapharm Pharmaceuticals",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MISR": {
+      "ticker": "MISR",
+      "issuer": "MISR Intercontinental for Granite & Marble",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MITR": {
+      "ticker": "MITR",
+      "issuer": "Misr Travel&Touris Egp6",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MLIC": {
+      "ticker": "MLIC",
+      "issuer": "Misr Life Insurance",
+      "sector": "Finance",
+      "industry": "Life/Health Insurance",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MMAT": {
+      "ticker": "MMAT",
+      "issuer": "Marsa Marsa Alam for Tourism Development",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MMHC": {
+      "ticker": "MMHC",
+      "issuer": "El Mamoura Company For Construction & Tourism Development",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MOED": {
+      "ticker": "MOED",
+      "issuer": "Egyptian Modern Education Systems",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MOIL": {
+      "ticker": "MOIL",
+      "issuer": "Maridive & Oil Services SAE",
+      "sector": "Industrial Services",
+      "industry": "Oilfield Services/Equipment",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MOIN": {
+      "ticker": "MOIN",
+      "issuer": "Mohandes Insurance Co.",
+      "sector": "Finance",
+      "industry": "Multi-Line Insurance",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MOSC": {
+      "ticker": "MOSC",
+      "issuer": "Misr Oils & Soap Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MPCI": {
+      "ticker": "MPCI",
+      "issuer": "Memphis Pharmaceutical & Chemical Industries",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MPCO": {
+      "ticker": "MPCO",
+      "issuer": "Mansourah Poultry Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MPRC": {
+      "ticker": "MPRC",
+      "issuer": "Egyptian Media Production City",
+      "sector": "Consumer Services",
+      "industry": "Movies/Entertainment",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "MTIE": {
+      "ticker": "MTIE",
+      "issuer": "MM Group for Industry & International Trade",
+      "sector": "Distribution Services",
+      "industry": "Electronics Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NAHO": {
+      "ticker": "NAHO",
+      "issuer": "Naeem Holding Co.",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NAMI": {
+      "ticker": "NAMI",
+      "issuer": "National Asset Management And Investment",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NAPR": {
+      "ticker": "NAPR",
+      "issuer": "National Printing",
+      "sector": "Commercial Services",
+      "industry": "Commercial Printing/Forms",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NARE": {
+      "ticker": "NARE",
+      "issuer": "Naeem Real Estate Holding Group",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NBCC": {
+      "ticker": "NBCC",
+      "issuer": "ALNASR For Building And Construction Company",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NBKE": {
+      "ticker": "NBKE",
+      "issuer": "National Bank of Kuwait - Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NCCW": {
+      "ticker": "NCCW",
+      "issuer": "Nasr Co. for Civil Works",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NCGC": {
+      "ticker": "NCGC",
+      "issuer": "Nile Cotton Ginning",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NDRL": {
+      "ticker": "NDRL",
+      "issuer": "National Drilling Co.",
+      "sector": "Industrial Services",
+      "industry": "Contract Drilling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NEDA": {
+      "ticker": "NEDA",
+      "issuer": "Northern Upper Egypt Development & Agricultural Production",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NFCI": {
+      "ticker": "NFCI",
+      "issuer": "ELNASR Co For Fertilizers And Chemical Industries",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NHPS": {
+      "ticker": "NHPS",
+      "issuer": "National Housing for Professional Syndicates",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NINH": {
+      "ticker": "NINH",
+      "issuer": "Nozha International Hospital",
+      "sector": "Health Services",
+      "industry": "Hospital/Nursing Management",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NIPH": {
+      "ticker": "NIPH",
+      "issuer": "El-Nile Co. for Pharmaceuticals & Chemical Industries",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "NMIN": {
+      "ticker": "NMIN",
+      "issuer": "El Nasr Mining Co Egp10",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OBRI": {
+      "ticker": "OBRI",
+      "issuer": "El Obour Real Estate Investment",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OCAP": {
+      "ticker": "OCAP",
+      "issuer": "OG Capital For Investments SPAC",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OCDI": {
+      "ticker": "OCDI",
+      "issuer": "Six of October Development & Investment (SODIC)",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OCPH": {
+      "ticker": "OCPH",
+      "issuer": "October Pharma Co.",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ODIN": {
+      "ticker": "ODIN",
+      "issuer": "ODIN Investments",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OFH": {
+      "ticker": "OFH",
+      "issuer": "O B Financial Holding",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OIH": {
+      "ticker": "OIH",
+      "issuer": "Orascom Investment Holding SAE",
+      "sector": "Communications",
+      "industry": "Wireless Telecommunications",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "OLFI": {
+      "ticker": "OLFI",
+      "issuer": "Obour Land for Food Industries",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Meat/Fish/Dairy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ORAS": {
+      "ticker": "ORAS",
+      "issuer": "Orascom Construction Plc",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ORHD": {
+      "ticker": "ORHD",
+      "issuer": "Orascom Development Egypt (S.A.E)",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ORWE": {
+      "ticker": "ORWE",
+      "issuer": "Oriental Weavers Carpet",
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PACH": {
+      "ticker": "PACH",
+      "issuer": "Paints & Chemical Industries Co.",
+      "sector": "Process Industries",
+      "industry": "Industrial Specialties",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PHAR": {
+      "ticker": "PHAR",
+      "issuer": "Egyptian International Pharmaceutical Industries Co.",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Other",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PHDC": {
+      "ticker": "PHDC",
+      "issuer": "Palm Hills Development Co.",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PHGC": {
+      "ticker": "PHGC",
+      "issuer": "Premium Healthcare Group",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PHTV": {
+      "ticker": "PHTV",
+      "issuer": "Pyramisa Hotels",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PMSC": {
+      "ticker": "PMSC",
+      "issuer": "Petroleum Marine Services Company",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "POCO": {
+      "ticker": "POCO",
+      "issuer": "Port Said Container And Cargo Handling",
+      "sector": "Transportation",
+      "industry": "Other Transportation",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "POUL": {
+      "ticker": "POUL",
+      "issuer": "Cairo Poultry Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PRCL": {
+      "ticker": "PRCL",
+      "issuer": "General Co. for Ceramic & Porcelain Products",
+      "sector": "Retail Trade",
+      "industry": "Specialty Stores",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PRDC": {
+      "ticker": "PRDC",
+      "issuer": "Pioneers Properties for Urban Development",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "PRMH": {
+      "ticker": "PRMH",
+      "issuer": "Prime Holding",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "QNBE": {
+      "ticker": "QNBE",
+      "issuer": "Qatar National Bank",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RACC": {
+      "ticker": "RACC",
+      "issuer": "Raya Contact Center",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RAKT": {
+      "ticker": "RAKT",
+      "issuer": "Rakta Paper Manufacturing",
+      "sector": "Process Industries",
+      "industry": "Pulp & Paper",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RAYA": {
+      "ticker": "RAYA",
+      "issuer": "Raya Holding for Financial Investments SAE",
+      "sector": "Technology Services",
+      "industry": "Information Technology Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RKAZ": {
+      "ticker": "RKAZ",
+      "issuer": "REKAZ Financial Holding",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Agricultural",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RMDA": {
+      "ticker": "RMDA",
+      "issuer": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RMTV": {
+      "ticker": "RMTV",
+      "issuer": "Rowad Misr Tourism Investment",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ROTO": {
+      "ticker": "ROTO",
+      "issuer": "Rowad Tourism (Al Rowad) Co",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RREI": {
+      "ticker": "RREI",
+      "issuer": "Arab Real Estate Investment Co.",
+      "sector": "Consumer Durables",
+      "industry": "Homebuilding",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RTVC": {
+      "ticker": "RTVC",
+      "issuer": "Remco for Touristic Villages Construction",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "RUBX": {
+      "ticker": "RUBX",
+      "issuer": "Rubex International for Plastic & Acrylic Manufacturing",
+      "sector": "Consumer Durables",
+      "industry": "Home Furnishings",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SAIB": {
+      "ticker": "SAIB",
+      "issuer": "Societe Arabe Internationale de Banque",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SAUD": {
+      "ticker": "SAUD",
+      "issuer": "Al Baraka Bank Egypt",
+      "sector": "Finance",
+      "industry": "Regional Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SCEM": {
+      "ticker": "SCEM",
+      "issuer": "Sinai Cement Co.",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SCFM": {
+      "ticker": "SCFM",
+      "issuer": "South Cairo & Giza Mills & Bakeries",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SCTS": {
+      "ticker": "SCTS",
+      "issuer": "Sues Canal Co. for Technology Settling",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SDTI": {
+      "ticker": "SDTI",
+      "issuer": "Sharm Dreams Co. for Tourism Investment",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SEIG": {
+      "ticker": "SEIG",
+      "issuer": "Saudi Egyptian Investment & Finance Co. SAE",
+      "sector": "Finance",
+      "industry": "Investment Managers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SIEG": {
+      "ticker": "SIEG",
+      "issuer": "Egyptian Company for Pipes and Cement Products -Siegwart",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SINA": {
+      "ticker": "SINA",
+      "issuer": "Sinai Manganese Company",
+      "sector": "Non-Energy Minerals",
+      "industry": "Steel",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SIPC": {
+      "ticker": "SIPC",
+      "issuer": "Sabaa International Company for Pharmaceutial and Chemical Industry",
+      "sector": "Health Technology",
+      "industry": "Pharmaceuticals: Major",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SKPC": {
+      "ticker": "SKPC",
+      "issuer": "Sidi Kerir Petrochemicals",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Specialty",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SMFR": {
+      "ticker": "SMFR",
+      "issuer": "Samad Misr-EGYFERT",
+      "sector": "Distribution Services",
+      "industry": "Wholesale Distributors",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SMPP": {
+      "ticker": "SMPP",
+      "issuer": "Modern Shorouk Printing & Packaging",
+      "sector": "Consumer Services",
+      "industry": "Publishing: Books/Magazines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SNFC": {
+      "ticker": "SNFC",
+      "issuer": "Sharkia National Food",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SNFI": {
+      "ticker": "SNFI",
+      "issuer": "Souhag National Food Industries",
+      "sector": "Consumer Non-Durables",
+      "industry": "Food: Specialty/Candy",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SPHT": {
+      "ticker": "SPHT",
+      "issuer": "El Shams Pyramids Co. for Hotels & Touristic Projects SAE",
+      "sector": "Consumer Services",
+      "industry": "Hotels/Resorts/Cruise lines",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SPIN": {
+      "ticker": "SPIN",
+      "issuer": "Alexandria Spinning & Weaving",
+      "sector": "Process Industries",
+      "industry": "Textiles",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SPMD": {
+      "ticker": "SPMD",
+      "issuer": "Speed Medical SAE",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SPRK": {
+      "ticker": "SPRK",
+      "issuer": "Spark For Acquisition - SPAC",
+      "sector": null,
+      "industry": null,
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SUCE": {
+      "ticker": "SUCE",
+      "issuer": "Suez Cement Co.",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SUGR": {
+      "ticker": "SUGR",
+      "issuer": "Delta Sugar",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SVCE": {
+      "ticker": "SVCE",
+      "issuer": "South Valley Cement Co.",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "SWDY": {
+      "ticker": "SWDY",
+      "issuer": "El Sewedy Electric Company",
+      "sector": "Producer Manufacturing",
+      "industry": "Electrical Products",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TALM": {
+      "ticker": "TALM",
+      "issuer": "Taaleem Management Services S.A.E",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TANM": {
+      "ticker": "TANM",
+      "issuer": "Tanmiya for Real Estate Investment",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TAQA": {
+      "ticker": "TAQA",
+      "issuer": "TAQA Arabia",
+      "sector": "Utilities",
+      "industry": "Electric Utilities",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TMGH": {
+      "ticker": "TMGH",
+      "issuer": "Talaat Moustafa Group Holding",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": true,
+      "assessmentQualityStatus": "review",
+      "periodEnd": "2025-12-31",
+      "publicationDate": "2026-02-23",
+      "reportingBasis": "consolidated",
+      "auditStatus": "audited",
+      "metricCount": 11,
+      "status": "source_statement_identity_unverified",
+      "blockers": [
+        "financial:capex_cash_paid_unverified",
+        "financial:material_fair_value_revaluation_gain",
+        "financial:net_profit_includes_non_controlling_interest",
+        "financial:year_over_year_comparability_limited",
+        "financial_quality_or_comparability_review_required",
+        "official_instrument_identity_not_verified"
+      ]
+    },
+    "TORA": {
+      "ticker": "TORA",
+      "issuer": "Tourah Cement Co",
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TOUR": {
+      "ticker": "TOUR",
+      "issuer": "Tourism Urbanization",
+      "sector": "Consumer Services",
+      "industry": "Other Consumer Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TRTO": {
+      "ticker": "TRTO",
+      "issuer": "TransOceans Tours",
+      "sector": "Commercial Services",
+      "industry": "Miscellaneous Commercial Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TWSA": {
+      "ticker": "TWSA",
+      "issuer": "Tawasoa Factoring",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "TYCN": {
+      "ticker": "TYCN",
+      "issuer": "Tycoon Holding Company For Financial Investments",
+      "sector": "Finance",
+      "industry": "Investment Banks/Brokers",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UBEE": {
+      "ticker": "UBEE",
+      "issuer": "United Bank SAE",
+      "sector": "Finance",
+      "industry": "Major Banks",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UEFM": {
+      "ticker": "UEFM",
+      "issuer": "Upper Egypt Flour Mills Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UEGC": {
+      "ticker": "UEGC",
+      "issuer": "El-Saeed Contracting & Real Estate Investment Co. SCCD",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UNIP": {
+      "ticker": "UNIP",
+      "issuer": "Universal Co. for Paper & Packaging Materials-Unipack",
+      "sector": "Process Industries",
+      "industry": "Pulp & Paper",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UNIT": {
+      "ticker": "UNIT",
+      "issuer": "United Housing Construction SA",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UPMS": {
+      "ticker": "UPMS",
+      "issuer": "Union Pharmacist Company For Medical Services And Investment",
+      "sector": "Health Services",
+      "industry": "Medical/Nursing Services",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "UTOP": {
+      "ticker": "UTOP",
+      "issuer": "Utopia Real Estate Investment & Tourism SAE",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "VALU": {
+      "ticker": "VALU",
+      "issuer": "U Consumer Finance S.A.E",
+      "sector": "Finance",
+      "industry": "Finance/Rental/Leasing",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "VERT": {
+      "ticker": "VERT",
+      "issuer": "Vertika for Industry & Trade",
+      "sector": "Technology Services",
+      "industry": "Packaged Software",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "VLMR": {
+      "ticker": "VLMR",
+      "issuer": "Valmore Holding",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "VLMRA": {
+      "ticker": "VLMRA",
+      "issuer": "Valmore Holding",
+      "sector": "Finance",
+      "industry": "Financial Conglomerates",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "WATP": {
+      "ticker": "WATP",
+      "issuer": "Modern Co. for Water Proofing",
+      "sector": "Process Industries",
+      "industry": "Chemicals: Major Diversified",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "WCDF": {
+      "ticker": "WCDF",
+      "issuer": "Middle & West Delta Flour Mills Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "WKOL": {
+      "ticker": "WKOL",
+      "issuer": "Wadi Kom Ombo Land Reclamation",
+      "sector": "Industrial Services",
+      "industry": "Engineering & Construction",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "YAYT": {
+      "ticker": "YAYT",
+      "issuer": "Spring & Transportation Needs Manufacturing Co.",
+      "sector": "Producer Manufacturing",
+      "industry": "Metal Fabrication",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ZEOT": {
+      "ticker": "ZEOT",
+      "issuer": "Extracted Oils & Derivatives Co.",
+      "sector": "Process Industries",
+      "industry": "Agricultural Commodities/Milling",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    },
+    "ZMID": {
+      "ticker": "ZMID",
+      "issuer": "Zahraa Maadi Investment & Development",
+      "sector": "Finance",
+      "industry": "Real Estate Development",
+      "identityStatus": "source_symbol_unverified",
+      "canonicalInstrumentId": null,
+      "sourceStatementAvailable": false,
+      "assessmentQualityStatus": "unavailable",
+      "periodEnd": null,
+      "publicationDate": null,
+      "reportingBasis": null,
+      "auditStatus": null,
+      "metricCount": 0,
+      "status": "no_admitted_statement_bundle",
+      "blockers": [
+        "no_source_backed_primary_statement_bundle"
+      ]
+    }
+  }
+}
