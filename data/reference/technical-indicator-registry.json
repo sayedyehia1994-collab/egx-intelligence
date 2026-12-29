@@ -1,0 +1,730 @@
+{
+  "schema_version": 1,
+  "repository": "sayedyehia1994-collab/egx-intelligence",
+  "baseline": "2026-12-27",
+  "snapshot_asof": "2026-12-24",
+  "status": "research_registry_not_production_approval",
+  "governance": [
+    "Imported values are parity references only; never tune independent formulas to force a match.",
+    "Unverified parameters remain null and block parity claims.",
+    "All derived outputs require admitted identity, provenance, session chronology and adjustment-basis controls.",
+    "Every causal time-series calculation must pass prefix-invariance tests.",
+    "No metric or score in this registry independently authorizes a BUY decision."
+  ],
+  "metrics": [
+    {
+      "id": "sma_20",
+      "label": "SMA 20",
+      "category": "trend",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "sma20",
+        "coverage": "snapshot field coverage varies"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "Arithmetic mean of the latest 20 admitted closes."
+      },
+      "parameters": {
+        "period": 20
+      },
+      "inputs": [
+        "close"
+      ],
+      "warmup": "20 bars",
+      "missing": "null until warm-up; invalid input blocks calculation",
+      "gaps": "Use observed admitted bars; disclose calendar gaps; do not synthesize sessions.",
+      "adjustment": "Raw/adjusted basis must be certified before parity or production use.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "technical profile"
+      ]
+    },
+    {
+      "id": "sma_50",
+      "label": "SMA 50",
+      "category": "trend",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "sma50"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "Arithmetic mean of the latest 50 admitted closes."
+      },
+      "parameters": {
+        "period": 50
+      },
+      "inputs": [
+        "close"
+      ],
+      "warmup": "50 bars",
+      "missing": "null until warm-up",
+      "gaps": "Observed bars only; disclose calendar gaps.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "technical profile",
+        "market breadth"
+      ]
+    },
+    {
+      "id": "sma_200",
+      "label": "SMA 200",
+      "category": "trend",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "sma200"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "Arithmetic mean of the latest 200 admitted closes."
+      },
+      "parameters": {
+        "period": 200
+      },
+      "inputs": [
+        "close"
+      ],
+      "warmup": "200 bars",
+      "missing": "null until warm-up",
+      "gaps": "Observed bars only; disclose calendar gaps.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "technical profile",
+        "market breadth"
+      ]
+    },
+    {
+      "id": "rsi_14",
+      "label": "RSI 14",
+      "category": "momentum",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "rsi"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "Wilder RSI from close-to-close gains and losses."
+      },
+      "parameters": {
+        "period": 14,
+        "smoothing": "Wilder"
+      },
+      "inputs": [
+        "close"
+      ],
+      "warmup": "15 closes",
+      "missing": "null until warm-up; flat series is 50",
+      "gaps": "No synthetic sessions.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "technical profile",
+        "divergence feature"
+      ]
+    },
+    {
+      "id": "adx_14",
+      "label": "ADX 14 / +DI / -DI",
+      "category": "trend_strength",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "adx"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "Wilder directional movement, +DI/-DI and smoothed DX."
+      },
+      "parameters": {
+        "period": 14,
+        "smoothing": "Wilder"
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "ADX first value after 2n directional transitions under the documented indexing; DI available earlier",
+      "missing": "null during warm-up; zero DX if both DI are zero",
+      "gaps": "No synthetic sessions.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "technical profile"
+      ]
+    },
+    {
+      "id": "atr_10_50",
+      "label": "ATR 10 / ATR 50",
+      "category": "volatility",
+      "source": {
+        "file": "data/legacy-snapshot/probability.json",
+        "field": "recipe.features.ATR10 / close; ATR10 / ATR50"
+      },
+      "formula": {
+        "status": "standard_definition",
+        "definition": "True range with Wilder smoothing; first true range is high-low."
+      },
+      "parameters": {
+        "periods": [
+          10,
+          50
+        ],
+        "smoothing": "Wilder"
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "period bars",
+      "missing": "null until warm-up",
+      "gaps": "No synthetic sessions.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "probability model feature audit"
+      ]
+    },
+    {
+      "id": "relative_volume_20_30",
+      "label": "Relative volume",
+      "category": "volume",
+      "source": {
+        "file": "data/legacy-snapshot/screener.json",
+        "field": "relvol; avgvol30",
+        "additional": "data/legacy-snapshot/probability.json recipe uses previous 30 sessions, current session excluded"
+      },
+      "formula": {
+        "status": "engine_convention_defined",
+        "definition": "Current volume divided by mean volume of the preceding n completed bars; current bar excluded from denominator."
+      },
+      "parameters": {
+        "engineDefault": 20,
+        "probabilityFeaturePeriod": 30
+      },
+      "inputs": [
+        "volume"
+      ],
+      "warmup": "n+1 bars",
+      "missing": "null if current/prior volume missing or prior mean is zero; zero current volume is valid",
+      "gaps": "Observed bars only.",
+      "adjustment": "Volume corporate-action basis unresolved.",
+      "lookahead": "Current volume is numerator; denominator ends at t-1; prefix-invariance required.",
+      "engine": "implemented_isolated",
+      "parity": "not_tested",
+      "consumers": [
+        "screener",
+        "probability model feature audit"
+      ]
+    },
+    {
+      "id": "cci",
+      "label": "CCI / CCI cross",
+      "category": "momentum",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "cci; cciX"
+      },
+      "formula": {
+        "status": "engine_convention_defined",
+        "definition": "Typical-price deviation from rolling mean divided by 0.015 times mean absolute deviation."
+      },
+      "parameters": {
+        "engineDefaultPeriod": 20,
+        "importedPeriod": "unverified"
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "20 bars under engine default",
+      "missing": "null during warm-up or zero mean deviation",
+      "gaps": "Observed bars only.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Prefix-invariance required; cross event requires prior and current CCI values.",
+      "engine": "implemented_isolated",
+      "parity": "blocked_parameters_unverified",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "value_area_breakout",
+      "label": "Value-area breakout / HH20 / VAH / POC",
+      "category": "volume_profile",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "va; hh20; vah; poc",
+        "rule": "close > 20-session high and > value-area high of trailing 150-bar profile (70% of volume around POC)"
+      },
+      "formula": {
+        "status": "rule_documented_algorithm_unverified",
+        "definition": "Imported rule text specifies close above 20-session high and value-area high from trailing 150-bar volume profile; exact binning/profile algorithm is not present in active repository."
+      },
+      "parameters": {
+        "highLookback": 20,
+        "profileLookback": 150,
+        "valueAreaFraction": 0.7
+      },
+      "inputs": [
+        "high",
+        "close",
+        "volume"
+      ],
+      "warmup": "At least 150 valid bars plus profile-specific requirements",
+      "missing": "unavailable if history or volume profile cannot be constructed",
+      "gaps": "Must disclose gaps and missing volume.",
+      "adjustment": "Price and volume basis unresolved.",
+      "lookahead": "Profile must be trailing and end at t; no future bars.",
+      "engine": "imported_only",
+      "parity": "blocked_algorithm_details",
+      "consumers": [
+        "technical signals",
+        "decision engine"
+      ]
+    },
+    {
+      "id": "divergence",
+      "label": "Bearish divergence",
+      "category": "momentum_event",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "div; divBars",
+        "rule": "5-bar pivot; prior pivot 5-60 bars back; >=3 of RSI14/MACD/Stoch14,3/OBV/CMF20; anchored at pivot+5; fired if confirmed within 10 bars"
+      },
+      "formula": {
+        "status": "rule_documented_confirmation_semantics_require_audit",
+        "definition": "Imported rule describes a 5-bar pivot and multi-indicator bearish confirmation. Signal must not be timestamped at the pivot before the five-bar confirmation exists."
+      },
+      "parameters": {
+        "pivot": 5,
+        "priorPivotMin": 5,
+        "priorPivotMax": 60,
+        "minimumConfirmations": 3,
+        "confirmationWindow": 10,
+        "indicators": [
+          "RSI14",
+          "MACD",
+          "Stoch14,3",
+          "OBV",
+          "CMF20"
+        ]
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "warmup": "Indicator and pivot warm-up plus five confirmation bars",
+      "missing": "unavailable if fewer than three eligible indicator confirmations",
+      "gaps": "Gap-aware pivot confirmation required.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Availability timestamp must be pivot+5 or later; verify no retroactive signal placement.",
+      "engine": "imported_only",
+      "parity": "not_tested",
+      "consumers": [
+        "technical signals",
+        "decision engine"
+      ]
+    },
+    {
+      "id": "supertrend",
+      "label": "Supertrend",
+      "category": "trend",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "st.d; st.s; stX"
+      },
+      "formula": {
+        "status": "unverified",
+        "definition": "Exact ATR period, multiplier, initialization and band-switch convention not located in committed source."
+      },
+      "parameters": {
+        "atrPeriod": null,
+        "multiplier": null
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "unverified",
+      "missing": "unavailable until parameters and algorithm are verified",
+      "gaps": "unverified",
+      "adjustment": "Uncertified.",
+      "lookahead": "Must be causal and prefix-invariant.",
+      "engine": "imported_only",
+      "parity": "blocked_formula_parameters",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "chandelier",
+      "label": "Chandelier exit",
+      "category": "trend_exit",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "ch"
+      },
+      "formula": {
+        "status": "unverified",
+        "definition": "Lookback, ATR period, multiplier, direction and event encoding are not verified."
+      },
+      "parameters": {
+        "lookback": null,
+        "atrPeriod": null,
+        "multiplier": null
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "unverified",
+      "missing": "unavailable until parameters verified",
+      "gaps": "unverified",
+      "adjustment": "Uncertified.",
+      "lookahead": "Must be causal and prefix-invariant.",
+      "engine": "imported_only",
+      "parity": "blocked_formula_parameters",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "psar",
+      "label": "Parabolic SAR cross",
+      "category": "trend_event",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "psarX"
+      },
+      "formula": {
+        "status": "unverified",
+        "definition": "Acceleration factor, maximum factor, initialization and reversal convention are not recorded."
+      },
+      "parameters": {
+        "step": null,
+        "maxStep": null
+      },
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "warmup": "unverified",
+      "missing": "unavailable until parameters verified",
+      "gaps": "unverified",
+      "adjustment": "Uncertified.",
+      "lookahead": "Must be causal and prefix-invariant.",
+      "engine": "imported_only",
+      "parity": "blocked_formula_parameters",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "swing_state",
+      "label": "Swing state",
+      "category": "price_structure",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "sw"
+      },
+      "formula": {
+        "status": "unverified",
+        "definition": "Swing pivot/window and state encoding are not documented."
+      },
+      "parameters": {
+        "pivotWindow": null
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "unverified",
+      "missing": "unavailable until definition verified",
+      "gaps": "unverified",
+      "adjustment": "Uncertified.",
+      "lookahead": "Pivot must be timestamped only after confirmation.",
+      "engine": "imported_only",
+      "parity": "blocked_definition",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "ichimoku",
+      "label": "Ichimoku direction and cross",
+      "category": "trend",
+      "source": {
+        "file": "data/legacy-snapshot/signals.json",
+        "field": "ik.s; ik.pos; ik.tk; ik.x",
+        "rule": "direction uses price vs cloud, Tenkan vs Kijun and any cross in last five sessions"
+      },
+      "formula": {
+        "status": "partial_rule_documented",
+        "definition": "Imported direction combines price-vs-cloud, Tenkan/Kijun relationship and a recent cross; exact periods and displacement semantics unverified."
+      },
+      "parameters": {
+        "tenkan": null,
+        "kijun": null,
+        "senkouB": null,
+        "displacement": null,
+        "recentCrossSessions": 5
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "unverified until periods and displacement verified",
+      "missing": "unavailable until complete warm-up",
+      "gaps": "No synthetic sessions.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Projected cloud must be aligned to information available at t; no future data.",
+      "engine": "imported_only",
+      "parity": "blocked_periods_displacement",
+      "consumers": [
+        "technical signals"
+      ]
+    },
+    {
+      "id": "support_resistance",
+      "label": "Support and resistance clusters",
+      "category": "price_structure",
+      "source": {
+        "file": "data/legacy-snapshot/levels.json",
+        "field": "sup; res; a50; a200; bars",
+        "method": "swing pivots; SMA trend duration uses consecutive sessions above SMA50/SMA200"
+      },
+      "formula": {
+        "status": "partial_method_documented",
+        "definition": "Levels are from swing pivots; exact pivot windows, cluster tolerance and ranking remain undocumented in this active repository."
+      },
+      "parameters": {
+        "pivotWindow": null,
+        "clusterTolerance": null
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "requires sufficient pivot history",
+      "missing": "null when no qualifying level",
+      "gaps": "Gap-aware pivots required.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Confirmed pivots only; level must not be backdated before confirmation.",
+      "engine": "imported_only",
+      "parity": "blocked_parameters",
+      "consumers": [
+        "chart",
+        "technical profile",
+        "probability model",
+        "decision engine"
+      ]
+    },
+    {
+      "id": "patterns",
+      "label": "Price pattern measurements",
+      "category": "pattern_statistics",
+      "source": {
+        "file": "data/legacy-snapshot/patterns.json",
+        "field": "rows[].rid; n; ex5; t5; ex20; t20; hit; med; h1; h2; dates; conf; verdict",
+        "coverage": {
+          "rows": 91,
+          "measured": 54,
+          "graded": 24
+        }
+      },
+      "formula": {
+        "status": "partially_measured",
+        "definition": "Pattern event definitions and measurement panel exist, but 37 rows are not measured and only 24 are graded; source event logic requires further audit."
+      },
+      "parameters": {
+        "measuredRows": 54,
+        "gradedRows": 24
+      },
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "warmup": "pattern-specific",
+      "missing": "unmeasured or ungraded rows stay unavailable",
+      "gaps": "Must report panel coverage and event exclusions.",
+      "adjustment": "Uncertified.",
+      "lookahead": "Event timestamp and outcome window must be separated; audit for survivorship and overlap.",
+      "engine": "imported_only",
+      "parity": "not_tested",
+      "consumers": [
+        "patterns page",
+        "probability context"
+      ]
+    },
+    {
+      "id": "probability_model",
+      "label": "Imported one-session +2% probability model",
+      "category": "statistical_model",
+      "source": {
+        "file": "data/legacy-snapshot/probability.json",
+        "field": "scores; unscored; lookup; fit_rows; holdout_rows; base_rate_pct"
+      },
+      "formula": {
+        "status": "model_recipe_documented",
+        "definition": "Logistic regression with volatility/activity and support-resistance features; fit on first 60% of sampled sessions; lookup observed_pct measured on remaining 40%."
+      },
+      "parameters": {
+        "target": "+2% within 1 session",
+        "fitShare": 0.6,
+        "sampleEveryNthSession": 5,
+        "minimumNameSessions": 300,
+        "fitRows": 36896,
+        "holdoutRows": 24598,
+        "baseRatePct": 16.89
+      },
+      "inputs": [
+        "OHLCV",
+        "support/resistance features"
+      ],
+      "warmup": "at least 300 sessions per name for sampled training population",
+      "missing": "unscored tickers retain explicit missing reasons",
+      "gaps": "Sampling and per-name history coverage must be audited.",
+      "adjustment": "Historical adjustment basis unresolved.",
+      "lookahead": "Chronological split recorded; further leakage, overlap, survivorship and regime audits required.",
+      "engine": "imported_model",
+      "parity": "not_reproduced_in_active_repo",
+      "consumers": [
+        "probability page",
+        "decision engine"
+      ]
+    },
+    {
+      "id": "opportunity_radar",
+      "label": "Opportunity radar setup score",
+      "category": "decision_support",
+      "source": {
+        "file": "assets/decision-engine.js",
+        "field": "technical setup components and eligibility gates"
+      },
+      "formula": {
+        "status": "code_available_score_not_forecast",
+        "definition": "Explainable setup ranking from scanner fields, imported signals, levels, liquidity, identity and data-quality gates; not an expected-return forecast."
+      },
+      "parameters": {
+        "weights": "defined in active decision engine"
+      },
+      "inputs": [
+        "screener snapshot",
+        "signals",
+        "levels",
+        "market-data-quality",
+        "ticker identity"
+      ],
+      "warmup": "depends on imported fields",
+      "missing": "missing evidence must not be converted to a positive score or BUY eligibility",
+      "gaps": "Uses admitted quality state.",
+      "adjustment": "Production gate remains closed while basis unresolved.",
+      "lookahead": "Depends on source as-of and quality gates.",
+      "engine": "implemented_score_only",
+      "parity": "not_applicable",
+      "consumers": [
+        "opportunity radar",
+        "screener"
+      ]
+    },
+    {
+      "id": "historical_backtest",
+      "label": "Historical price-only backtest",
+      "category": "evaluation",
+      "source": {
+        "file": "assets/backtest-engine.js",
+        "field": "trade path and gross price-only metrics"
+      },
+      "formula": {
+        "status": "engine_available_data_limits",
+        "definition": "Deterministic event evaluation with configurable entry mode, conservative stop-first same-bar ambiguity and gross price-only return."
+      },
+      "parameters": {
+        "entryModes": [
+          "next_session_open",
+          "next_session_close"
+        ],
+        "sameBarResolution": "stop-first"
+      },
+      "inputs": [
+        "signal events",
+        "OHLCV bars"
+      ],
+      "warmup": "depends on signal and exit rules",
+      "missing": "invalid or incomplete paths are blocked",
+      "gaps": "Gap exits use actual next available bar where supported; market calendar and historical open proxy caveats remain.",
+      "adjustment": "Corporate-action basis not certified.",
+      "lookahead": "Signal timestamp must precede entry; walk-forward and point-in-time tests required.",
+      "engine": "implemented_evaluation_only",
+      "parity": "not_applicable",
+      "consumers": [
+        "performance page",
+        "research lab"
+      ]
+    },
+    {
+      "id": "market_breadth",
+      "label": "Market breadth and sector rotation",
+      "category": "market_context",
+      "source": {
+        "file": "assets/market-intelligence.js",
+        "field": "summarize(rows)"
+      },
+      "formula": {
+        "status": "descriptive_code_available",
+        "definition": "Advancers/decliners, percentage above SMA50/200, median returns and sector turnover/breadth summaries."
+      },
+      "parameters": {},
+      "inputs": [
+        "screener change",
+        "above_sma50",
+        "above_sma200",
+        "perf_1w",
+        "perf_1m",
+        "turnover",
+        "sector"
+      ],
+      "warmup": "inherited from snapshot fields",
+      "missing": "coverage counts shown; null if no valid observations",
+      "gaps": "snapshot as-of date must be visible",
+      "adjustment": "inherits source limitations",
+      "lookahead": "descriptive snapshot only",
+      "engine": "implemented_descriptive",
+      "parity": "not_applicable",
+      "consumers": [
+        "overview",
+        "market context"
+      ]
+    }
+  ]
+}
