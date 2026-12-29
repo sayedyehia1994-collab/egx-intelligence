@@ -159,4 +159,4 @@ Acceptance for that tranche:
 
 ## 6. Safety boundary
 
-The platform remains long-only, unlevered and decision-support-only. No short-selling recommendation, leveraged exposure, automatic order execution, accusation of manipulation, or production BUY authorization is introduced by this audit. If evidence is insufficient, the correct result is BLOCKED / INSUFFICIENT_EVIDENCE / WATCH / NO_CHANGE.
+The platform remains long-only, unlevered and decision-support-only. No short-selling recommendation, no leverage, and No automatic order execution are permitted. No accusation of manipulation or production BUY authorization is introduced by this audit. If evidence is insufficient, the correct result is BLOCKED / INSUFFICIENT_EVIDENCE / WATCH / NO_CHANGE.
