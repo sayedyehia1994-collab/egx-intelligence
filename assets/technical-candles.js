@@ -54,7 +54,7 @@ if(c&&b){
  if(c.bearish&&b.bullish&&b.open>c.close&&b.close<c.open&&a.bullish&&a.close>c.open)add("three_inside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
  if(c.bearish&&b.bullish&&b.open<=c.close&&b.close>=c.open&&a.bullish&&a.close>b.close)add("three_outside_up_candidate","three_candle","bullish_reversal_candidate",last-2);
  if(c.bullish&&b.bearish&&b.open>=c.close&&b.close<=c.open&&a.bearish&&a.close<b.close)add("three_outside_down_candidate","three_candle","bearish_reversal_candidate",last-2);
- if(c.bearish&&b.bullish&&a.bearish&&near(c.close,a.close))add("stick_sandwich_candidate","three_candle","potential_support",last-2);
+ if(c.bearish&&b.bullish&&a.bearish&&near(c.close,a.close)&&b.close>Math.max(c.close,a.close))add("stick_sandwich_candidate","three_candle","potential_support",last-2);
  if(c.bullish&&b.bullish&&a.bullish&&c.close<b.close&&b.close<a.close&&[a,b,c].every(long))add("three_white_soldiers","three_candle","bullish_sequence",last-2);
  if(c.bearish&&b.bearish&&a.bearish&&c.close>b.close&&b.close>a.close&&[a,b,c].every(long))add("three_black_crows","three_candle","bearish_sequence",last-2);
  if(c.bullish&&b.bullish&&a.bullish&&a.open>b.open&&a.close>c.close&&[a,b,c].every(x=>x.upperWick>x.body*0.5))add("advance_block_candidate","three_candle","possible_bullish_exhaustion",last-2);
