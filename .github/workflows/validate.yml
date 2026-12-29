@@ -461,6 +461,18 @@ jobs:
           name: independent-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
+      - name: Check EGX microstructure source audit
+        run: node --check scripts/audit-egx-microstructure-sources.mjs
+      - name: Test EGX microstructure source availability contract
+        run: node scripts/test-egx-microstructure-sources.mjs
+      - name: Build EGX microstructure source audit
+        run: node scripts/audit-egx-microstructure-sources.mjs --out /tmp/egx-microstructure-source-audit.json
+      - name: Upload EGX microstructure source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-microstructure-source-audit
+          path: /tmp/egx-microstructure-source-audit.json
+          if-no-files-found: error
       - name: Test market data quality audit
         run: node scripts/test-market-data-quality-audit.mjs
       - name: Build independent full-universe market data quality report
