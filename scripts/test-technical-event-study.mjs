@@ -47,6 +47,15 @@ assert.equal(overlapSummary.sampleSize,2);
 assert.equal(overlapSummary.overlappingSampleSize,1);
 assert.equal(overlapSummary.nonOverlappingSampleSize,1);
 assert.ok(Number.isFinite(overlapSummary.nonOverlappingMeanReturnPct));
+const sameBarStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
+ {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.1},
+ {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.2}
+],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const sameBarSummary=sameBarStudy.summary.find(s=>s.eventSource==="test"&&s.eventType==="same_bar_probe");
+assert.equal(sameBarSummary.sampleSize,2);
+assert.equal(sameBarSummary.nonOverlappingSampleSize,1,"same-bar duplicate event observations must not both count as independent windows");
+assert.equal(sameBarSummary.overlappingSampleSize,1);
+
 assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:-1}),/roundTripCostBps/);
 assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:10000}),/roundTripCostBps/);
 
