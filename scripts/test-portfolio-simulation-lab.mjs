@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting } from "./portfolio-simulation-lab.mjs";
+import { runPortfolioSimulation, auditSignalDataQuality, excludeResearchQuarantine, applyListingStatusExclusions, filterDocumentsAfterDelisting, buildEconomicRobustnessAudit } from "./portfolio-simulation-lab.mjs";
 const dates=[];const bars=[];
 for(let i=0;i<2200;i++){
  const date=new Date(Date.UTC(2019,0,1+i+Math.floor(i/100)*10)).toISOString().slice(0,10);
@@ -127,7 +127,25 @@ assert.deepEqual(postDelistFiltered.documents.EITP.i,[2],"EITP OTC/OPR bars must
 assert.equal(postDelistFiltered.excludedBars,3);
 const report=runPortfolioSimulation(index,docs,{startingCapital:100000,maxPositions:2,costs:[10,25,50]});
 assert.equal(report.status,"exploratory_portfolio_simulation_not_validated");
-assert.equal(report.scenarios.length,3);
+assert.equal(report.scenarios.length,3);\n
+assert.ok(report.economicRobustnessAudit);
+assert.equal(report.economicRobustnessAudit.productionGate.eligible,false);
+assert.ok(report.economicRobustnessAudit.productionGate.blockers.length>=4);
+assert.ok(["fragile_to_cost_or_data_screening","exploratory_not_yet_robust"].includes(report.economicRobustnessAudit.status));
+assert.ok(report.economicRobustnessAudit.freshnessThresholdSensitivity.selectionPolicy.includes("Do not choose"));
+const syntheticEconomicAudit=buildEconomicRobustnessAudit([
+ {costBpsPerSide:10,baseline:{validation2023:{totalReturnPct:20,profitFactor:1.4,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:15,profitFactor:1.2,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:12,profitFactor:1.1,tradeCount:15}}},
+ {costBpsPerSide:25,baseline:{validation2023:{totalReturnPct:12,profitFactor:1.2,tradeCount:20}},excludeExtreme:{validation2023:{totalReturnPct:1,profitFactor:1.01,tradeCount:18}},excludeStaleAndExtreme:{validation2023:{totalReturnPct:0,profitFactor:1,tradeCount:15}},freshnessSensitivity:[
+  {gate:{id:"strict"},validation2023:{totalReturnPct:22,profitFactor:1.4,tradeCount:15}},
+  {gate:{id:"relaxed"},validation2023:{totalReturnPct:4,profitFactor:1.05,tradeCount:20}}
+ ]},
+ {costBpsPerSide:50,baseline:{validation2023:{totalReturnPct:-3,profitFactor:.95,tradeCount:20}}}
+]);
+assert.equal(syntheticEconomicAudit.status,"fragile_to_cost_or_data_screening");
+assert.equal(syntheticEconomicAudit.costStress["50BpsFailsPositiveNetEdge"],true);
+assert.equal(syntheticEconomicAudit.extremeMoveSensitivity.materialDependence,true);
+assert.equal(syntheticEconomicAudit.freshnessThresholdSensitivity.materialThresholdDependence,true);
+
 assert.equal(report.portfolioRules.startingCapital,100000);
 assert.equal(report.portfolioRules.maxPositions,2);
 assert.ok(report.scenarios.every(s=>s.baseline&&s.rawUnscreened&&s.baseline.validation2023&&s.baseline.previouslyViewedDiagnostic2024to2026));
