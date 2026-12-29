@@ -14,6 +14,11 @@
   if(!Number.isFinite(roundTripCostBps)||roundTripCostBps<0||roundTripCostBps>=10000)throw new TypeError("roundTripCostBps must be in [0,10000)");
   const detected=patternsEngine.analyze(bars,calculation,options.patternOptions??{});
   if(detected.status!=="descriptive_pattern_observations_only")return {status:"blocked",reason:"pattern_analysis_blocked",validation,events:[],summary:[]};
+  const volumeThresholds={subdued:options.relativeVolumeSubdued??0.75,elevated:options.relativeVolumeElevated??1.5};
+  if(!Number.isFinite(volumeThresholds.subdued)||!Number.isFinite(volumeThresholds.elevated)||volumeThresholds.subdued<0||volumeThresholds.elevated<=volumeThresholds.subdued)throw new TypeError("relative-volume thresholds must be non-negative and elevated must exceed subdued");
+  const atrRegimeLookback=options.atrRegimeLookback??252,atrRegimeMinimumHistory=options.atrRegimeMinimumHistory??60;
+  if(!Number.isInteger(atrRegimeLookback)||atrRegimeLookback<2||!Number.isInteger(atrRegimeMinimumHistory)||atrRegimeMinimumHistory<2||atrRegimeMinimumHistory>atrRegimeLookback)throw new TypeError("ATR regime history settings are invalid");
+  const calculationRows=Array.isArray(calculation?.rows)?calculation.rows:[];
   const dateToIndex=new Map(bars.map((bar,i)=>[bar.date,i]));
   const additionalEvents=options.additionalEvents??[];
   if(!Array.isArray(additionalEvents))throw new TypeError("additionalEvents must be an array");
@@ -33,7 +38,16 @@
    if(seen.has(key))continue;seen.add(key);
    const eventIndex=dateToIndex.get(event.confirmedDate);
    if(eventIndex===undefined)continue;
-   const baseClose=num(bars[eventIndex].close),entryIndex=eventIndex+1;
+   const baseClose=num(bars[eventIndex].close),entryIndex=eventIndex+1,featureRow=calculationRows[eventIndex]??{};
+   const relativeVolume=num(event.eventDetails?.relativeVolume??event.relativeVolume??featureRow.relativeVolume);
+   const atrValue=num(featureRow.atr),atrPct=atrValue!==null&&baseClose!==null&&baseClose>0?atrValue/baseClose*100:null;
+   const priorAtrPct=bars.slice(Math.max(0,eventIndex-atrRegimeLookback),eventIndex).map((bar,offset)=>{
+    const index=Math.max(0,eventIndex-atrRegimeLookback)+offset,row=calculationRows[index]??{},atr=num(row.atr),close=num(bar.close);
+    return atr!==null&&close!==null&&close>0?atr/close*100:null;
+   }).filter(value=>value!==null);
+   const atrPercentile=atrPct!==null&&priorAtrPct.length>=atrRegimeMinimumHistory?priorAtrPct.filter(value=>value<=atrPct).length/priorAtrPct.length:null;
+   const atrRegime=atrPercentile===null?"unavailable":atrPercentile<=0.25?"low":atrPercentile>=0.75?"high":"middle";
+   const relativeVolumeBucket=relativeVolume===null?"unavailable":relativeVolume<volumeThresholds.subdued?"subdued":relativeVolume>=volumeThresholds.elevated?"elevated":"typical";
    const outcomes=[];
    for(const horizon of horizons){
     const targetIndex=eventIndex+horizon;
@@ -49,7 +63,7 @@
     const maePct=Number(((Math.min(...lows)/entryPrice-1)*100).toFixed(6));
     outcomes.push({horizon,status:"measured",forwardReturnPct,netForwardReturnPct,mfePct,maePct,entryIndex,entryDate:bars[entryIndex].date,entryPrice,targetDate:bars[targetIndex].date,outcomeAvailableDate:bars[targetIndex].date,roundTripCostBps});
    }
-   events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,confirmationIndex:eventIndex,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,barsSinceBreakout:num(event.barsSinceBreakout),zoneTouches:num(event.zoneTouches),relativeVolume:num(event.relativeVolume)},outcomes});
+   events.push({eventType:event.type,eventSource:item.source,eventDate:event.eventDate??event.confirmedDate,confirmedDate:event.confirmedDate,confirmationClose:baseClose,confirmationIndex:eventIndex,eventDetails:{direction:event.direction??null,level:num(event.level),breakoutDate:event.breakoutDate??null,barsSinceBreakout:num(event.barsSinceBreakout),zoneTouches:num(event.zoneTouches),relativeVolume,relativeVolumeBucket,atr:atrValue,atrPct:atrPct===null?null:Number(atrPct.toFixed(6)),atrPercentile:atrPercentile===null?null:Number(atrPercentile.toFixed(6)),atrRegime,adx:num(featureRow.adx)},outcomes});
   }
   const summary=[];
   const groups=[...new Map(events.map(e=>[JSON.stringify([e.eventSource,e.eventType]),[e.eventSource,e.eventType]])).values()];
@@ -62,7 +76,15 @@
     summary.push({eventSource,eventType,horizon,sampleSize:sample.length,overlappingSampleSize:sample.length-nonOverlapping.length,nonOverlappingSampleSize:nonOverlapping.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null,nonOverlappingMeanReturnPct:nonOverlapping.length?Number((nonOverlapping.reduce((a,x)=>a+x.outcome.netForwardReturnPct,0)/nonOverlapping.length).toFixed(6)):null});
    }
   }
-  return {schemaVersion:1,status:"retrospective_event_study_only",asOf:bars.at(-1).date,barCount:bars.length,horizons,events,summary,methodology:{returnBasis:"next-bar-open entry to close of the Nth forward bar",entryTiming:"first executable reference is the open after event confirmation; no same-close fill assumption",roundTripCostBps,feesAndSlippage:"fixed round-trip basis-point deduction is applied; spread, market impact and broker-specific fees remain unmodeled",excursions:"MFE and MAE use forward-window highs/lows relative to next-bar open",overlappingEvents:"retained and counted; a separate non-overlapping sample count and mean are reported",benchmark:"not modeled",corporateActions:"not adjusted by this module"},limitations:["Forward returns are retrospective outcomes, never available at event time.","Next-bar open is a reference price, not a guaranteed fill; spread, market impact, liquidity, halts and broker-specific fees are not fully modeled.","Overlapping events and repeated observations can inflate apparent sample size; non-overlapping summaries are diagnostics, not clustered statistical inference.","No significance testing, parameter selection correction or out-of-sample claim is made.","Unadjusted or unverified source prices can invalidate return calculations.","No BUY, SELL, short-selling, leverage, position sizing or execution instruction is produced."]};
+  const stratifiedSummary=[];
+  for(const [eventSource,eventType] of groups)for(const horizon of horizons)for(const dimension of ["relativeVolumeBucket","atrRegime"]){
+   const labels=[...new Set(events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType).map(e=>e.eventDetails[dimension]))].sort();
+   for(const bucket of labels){
+    const sample=events.filter(e=>e.eventSource===eventSource&&e.eventType===eventType&&e.eventDetails[dimension]===bucket).map(e=>e.outcomes.find(o=>o.horizon===horizon)).filter(o=>o?.status==="measured").map(o=>o.netForwardReturnPct);
+    stratifiedSummary.push({eventSource,eventType,horizon,dimension,bucket,sampleSize:sample.length,meanNetReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianNetReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(value=>value>0).length/sample.length).toFixed(6)):null});
+   }
+  }
+  return {schemaVersion:1,status:"retrospective_event_study_only",asOf:bars.at(-1).date,barCount:bars.length,horizons,events,summary,stratifiedSummary,methodology:{returnBasis:"next-bar-open entry to close of the Nth forward bar",entryTiming:"first executable reference is the open after event confirmation; no same-close fill assumption",roundTripCostBps,feesAndSlippage:"fixed round-trip basis-point deduction is applied; spread, market impact and broker-specific fees remain unmodeled",excursions:"MFE and MAE use forward-window highs/lows relative to next-bar open",overlappingEvents:"retained and counted; a separate non-overlapping sample count and mean are reported",stratification:"relative-volume bands use declared fixed thresholds; ATR percentile compares only with prior bars in the same instrument and is unavailable before the configured minimum history",benchmark:"not modeled",corporateActions:"not adjusted by this module"},limitations:["Forward returns are retrospective outcomes, never available at event time.","Next-bar open is a reference price, not a guaranteed fill; spread, market impact, liquidity, halts and broker-specific fees are not fully modeled.","Overlapping events and repeated observations can inflate apparent sample size; non-overlapping summaries are diagnostics, not clustered statistical inference.","No significance testing, parameter selection correction or out-of-sample claim is made.","Relative-volume strata are descriptive fixed-threshold cohorts; ATR regimes use only prior same-instrument ATR% history and are withheld when history is insufficient.","No liquidity or turnover proxy is inferred from close multiplied by volume.","Unadjusted or unverified source prices can invalidate return calculations.","No BUY, SELL, short-selling, leverage, position sizing or execution instruction is produced."]};
  }
  root.EGXTechnicalEventStudy={analyze};
 })(typeof window!=="undefined"?window:globalThis);
