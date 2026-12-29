@@ -70,3 +70,18 @@ A source is not admitted until all of the following are evidenced:
 7. Reproducible freshness, correction, outage and continuity checks.
 
 No credentials, endpoints, scraping, ingestion, paid services, rights flags, merges or deployments were changed by this review.
+
+
+## 5. Official EGX publications — a useful partial route, not a full OHLCV replacement
+
+Public evidence:
+- Market Watch: https://beta.egx.com.eg/en/market?annTab=members
+- Index since inception: https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR
+- Official monthly report: https://beta.egx.com.eg/api/periodicals/reports/56142/file/en
+- Capital Market Law 95/1992, Article 102: https://eg.andersen.com/wp-content/uploads/2025/07/Capital-Market-Law-No.-95-of-1992.pdf#page=115
+
+The current EGX Market Watch page exposes a useful live snapshot (Reuters code, name, ISIN, last price, percentage change, volume, traded value and trade count). Official index history pages provide daily OHLC-like history for indices. Monthly EGX Information Center reports include index summaries and selected-stock aggregates, including close, high/low, traded value and volume.
+
+Article 102 of Capital Market Law 95/1992 describes a daily price bulletin prepared by the Exchange, including sequential execution prices, closing prices, bid/ask prices, security types and comparisons with previous closes. This is a promising official historical evidence route. However, this review did not locate a complete public downloadable archive of those daily bulletins, establish daily per-stock OHLCV fields, or verify automated access, retention and reuse rights.
+
+**Disposition:** Keep official EGX pages and reports as primary market/event context and cross-check material. Treat index history and monthly reports as supplementary only. The next institutional question to EGX/EGID should explicitly ask for the historical daily price-bulletin archive, per-security fields, retention, research and derived-display permissions. No endpoint was probed and no message was sent.
