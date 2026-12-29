@@ -283,10 +283,10 @@ function earningsQuality(){
   const ratio=item.operatingCashToNetProfit||{};
   const fcf=item.freeCashFlow||{};
   const flags=(item.observations||[]).map(obs=>'<li><b>'+esc(obs.code)+'</b><span>'+esc(obs.description)+'</span></li>').join("");
-  const source=(item.sourceUrls||[]).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">المصدر '+(i+1)+'</a>').join(" · ");
+  const source=(item.sourceUrls||[]).filter(url=>typeof url==="string"&&/^https?:\\/\\//i.test(url)).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">المصدر '+(i+1)+'</a>').join(" · ");
   const cashValue=hasNumber(ratio.value)?pct(Number(ratio.value)*100):"غير متاح";
   const fcfValue=fcf.status==="unavailable"||!hasNumber(fcf.value)?"غير متاح":fmt(Number(fcf.value)/1e6,2)+" مليون جنيه";
-  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(item.issuer||item.ticker)+'</b><small>'+esc(item.ticker)+' · '+esc(item.reportingBasis==="consolidated"?"قوائم مجمعة":"قوائم منفردة")+' · '+esc(item.period?.end||"—")+'</small></div><span class="tag teal">قوائم مدققة</span></div>'+
+  const audited=item.auditStatus==="audited";\n  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(item.issuer||item.ticker)+'</b><small>'+esc(item.ticker)+' · '+esc(item.reportingBasis==="consolidated"?"قوائم مجمعة":item.reportingBasis==="standalone"?"قوائم منفردة":"أساس غير محدد")+' · '+esc(item.period?.end||"—") + '</small></div><span class="tag '+(audited?"teal":"warn")+'">'+(audited?"قوائم مدققة":"حالة التدقيق غير مؤكدة")+'</span></div>'+
    '<div class="audited-financial-grid"><div class="audited-financial-metric"><span>التدفق التشغيلي / صافي الربح</span><b>'+cashValue+'</b><small>'+esc(ratio.interpretation||"لا يوجد تفسير متاح")+'</small></div><div class="audited-financial-metric"><span>التدفق النقدي الحر</span><b>'+fcfValue+'</b><small>'+esc(fcf.interpretation||"لا يوجد تفسير متاح")+'</small></div></div>'+
    '<div class="note-box" style="margin-top:12px"><b>ملاحظات المراجعة</b><ul class="list-clean">'+(flags||'<li>لا توجد أعلام وصفية مسجلة في الفهرس.</li>')+'</ul></div>'+
    '<div class="audited-financial-foot">أساس العرض: '+esc(item.reportingBasis||"غير محدد")+' · '+source+'</div></article>';
