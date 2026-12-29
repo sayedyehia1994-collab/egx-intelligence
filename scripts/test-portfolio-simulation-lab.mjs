@@ -184,8 +184,8 @@ const otcFiltered=filterDocumentsAfterDelisting(otcIndex,{PACH:otcDoc,SUCE:otcDo
  {id:"WATP-delist",ticker:"WATP",from:"2020-12-03",classification:"reported_final_delisting"}
 ]);
 assert.deepEqual(otcFiltered.documents.PACH.i,[0,1,2,3,4], "PACH must retain its last EGX session and exclude first OTC/OPR session onward");
-assert.deepEqual(otcFiltered.documents.SUCE.i,[0,1], "SUCE post-delisting OTC bars must be excluded");
-assert.deepEqual(otcFiltered.documents.TORA.i,[0,1], "TORA post-delisting OTC bars must be excluded");
+assert.deepEqual(otcFiltered.documents.SUCE.i,[0,1,2], "SUCE must retain the final pre-delisting session and exclude bars from the effective date onward");
+assert.deepEqual(otcFiltered.documents.TORA.i,[0,1,2], "TORA must retain the final pre-delisting session and exclude bars from the effective date onward");
 assert.deepEqual(otcFiltered.documents.WATP.i,[0], "WATP post-delisting OTC bars must be excluded");
 assert.equal(otcFiltered.excludedBars,16);
 assert.equal(otcDoc.i.length,7,"shared raw OTC source fixture must remain immutable");
