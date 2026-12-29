@@ -24,6 +24,7 @@ export function buildControlCenter({
   marketDataQuality = null,
   priceDiscontinuity = null,
   financialMetrics = null,
+  earningsQualityReview = null,
   newsFeed = null,
   run = {},
   generatedAt = new Date().toISOString()
@@ -103,6 +104,15 @@ export function buildControlCenter({
     { reportedStatus: metrics?.status ?? "status_not_reported", coverage: metricCoverage }
   ));
 
+  gates.push(gate(
+    "earnings_quality_review",
+    !earningsQualityReview ? "unknown"
+      : earningsQualityReview.status === "research_only" && Array.isArray(earningsQualityReview.issuers) ? "research_only" : "blocked",
+    !earningsQualityReview ? "Descriptive earnings-quality review artifact is unavailable."
+      : "Descriptive issuer observations are available for the indexed sample only; no score, ranking, fraud finding or full-EGX coverage is implied.",
+    { status: earningsQualityReview?.status ?? null, issuerCount: finite(earningsQualityReview?.issuerCount) ? earningsQualityReview.issuerCount : null, asOf: earningsQualityReview?.asOf ?? null, scoring: earningsQualityReview?.scoring ?? null, ranking: earningsQualityReview?.ranking ?? null }
+  ));
+
   const feedStatus = newsFeed?.status;
   const newsGateStatus = !newsFeed ? "unknown"
     : feedStatus === "empty_unconnected" ? "unavailable"
@@ -151,7 +161,7 @@ export function buildControlCenter({
     price_history: ["market_data_quality", "price_integrity", "source_freshness", "source_rights"],
     total_return: ["price_integrity", "corporate_action_basis", "source_rights"],
     technical_research: ["price_history", "corporate_action_basis"],
-    earnings_quality: ["financial_metrics", "source_rights"],
+    earnings_quality: ["earnings_quality_review", "source_rights"],
     valuation: ["financial_metrics", "price_integrity", "valuation_inputs", "source_freshness"],
     event_studies: ["price_integrity", "corporate_action_basis", "source_freshness"],
     forecasting: ["technical_research", "model_health", "forecast_release", "source_freshness"],
@@ -264,6 +274,7 @@ async function main() {
     marketDataQuality: await readJson(args["market-data-quality"]),
     priceDiscontinuity: await readJson(args["price-discontinuity"]),
     financialMetrics: await readJson(args["financial-metrics"]),
+    earningsQualityReview: await readJson(args["earnings-quality"]),
     newsFeed: await readJson(args["news-feed"]),
     run: { id: args["run-id"], attempt: args.attempt, commit: args.commit, ref: args.ref }
   });
