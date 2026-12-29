@@ -34,4 +34,11 @@ assert.deepEqual(JSON.parse(JSON.stringify(prefix.components.zones.pivots)),JSON
 const invalid=[...bars.slice(0,-1),{...bars.at(-1),high:1}];
 assert.equal(api.analyze(invalid,options).status,"blocked");
 assert.throws(()=>api.analyze(bars,{eventStudyOptions:{additionalEvents:{}}}),/must be an array/);
+const chartRows=[10,12,10,15,11,15.1,10,9,8];
+const chartBars=chartRows.map((close,i)=>({date:new Date(Date.UTC(2026,3,1+i)).toISOString().slice(0,10),open:close,high:close+.1,low:close-.1,close,volume:1000}));
+const chartIntegrated=api.analyze(chartBars,{chartPatternOptions:{leftBars:1,rightBars:1,levelTolerancePct:2,minimumDepthPct:2},eventStudyOptions:{horizons:[1,2]}});
+const chartEvent=chartIntegrated.components.eventStudy.events.find(e=>e.eventSource==="technical_chart_pattern"&&e.eventType==="double_top");
+assert.ok(chartEvent);
+assert.equal(chartEvent.confirmedDate,"2026-04-07");
+assert.equal(chartEvent.outcomes.find(o=>o.horizon===1).status,"measured");
 console.log("Unified technical analysis integration tests passed.");
