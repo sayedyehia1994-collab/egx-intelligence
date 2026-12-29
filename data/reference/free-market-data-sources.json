@@ -31,13 +31,24 @@
         "market_notices",
         "published_reports"
       ],
-      "access": "public_website_review_and_document_download; no public production API assumed",
+      "access": "public beta website exposes market summary, index values, price ticker, active stocks, disclosures and market notices for manual review; no public production API or automated collection permission is assumed",
       "automation_status": "not_verified",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_event_evidence_candidate; price_batch_requires_capture_and_completeness_validation",
-      "url": "https://beta.egx.com.eg/ar"
+      "admission": "official_primary_manual_evidence_candidate; beta interface visibly publishes live market summary and price ticker but this does not authorize automated collection, durable storage, processing, display or redistribution; any price batch still requires written rights evidence, original capture provenance, session completeness and instrument identity validation",
+      "url": "https://beta.egx.com.eg/ar",
+      "observed_capabilities": [
+        "market_summary",
+        "index_values",
+        "price_ticker",
+        "most_active_stocks",
+        "disclosures",
+        "listing_decisions",
+        "market_notices"
+      ],
+      "observation_url": "https://beta.egx.com.eg/en",
+      "observed_at": "2026-12-29"
     },
     {
       "id": "fra_official",
