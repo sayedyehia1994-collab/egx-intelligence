@@ -49,4 +49,8 @@ assert.equal(adv.cmf(flowBars,2)[1],1);
 assert.equal(adv.donchian(flowBars,2).upper[1],11);
 assert.equal(adv.ichimoku(flowBars,2,3,4).tenkan[1],9.5);
 
+const priorVolumeMissing=flowBars.map((b,i)=>i===0?{...b,volume:null}:b);
+assert.equal(adv.moneyFlowIndex(priorVolumeMissing,2)[2],100,"MFI must not require volume before its calculation window");
+assert.deepEqual(JSON.parse(JSON.stringify(adv.obv(missingVolume))),[0,100,null,null],"OBV must remain unknown after a missing cumulative volume contribution");
+assert.deepEqual(JSON.parse(JSON.stringify(adv.adl(missingVolume))),[100,200,null,null],"ADL must remain unknown after a missing cumulative volume contribution");
 console.log("Advanced technical studies tests passed.");
