@@ -52,6 +52,20 @@ assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Lower>=0);
 assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Upper<=1);
 assert.ok(overlapSummary.nonOverlappingPositiveShareWilson95Lower<=overlapSummary.nonOverlappingPositiveShareWilson95Upper);
 
+const crossTypeStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
+ {type:"cross_type_alpha",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date},
+ {type:"cross_type_beta",source:"test",eventDate:bars[9].date,confirmedDate:bars[9].date}
+],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const crossTypeDiagnostics=crossTypeStudy.crossEventTypeOverlapDiagnostics.find(item=>item.horizon===2);
+assert.ok(crossTypeDiagnostics,"event study must expose all-event-type overlap diagnostics");
+assert.ok(crossTypeDiagnostics.crossEventTypeOverlapPairCount>=1,"overlapping observations from different event types must be detected");
+assert.ok(crossTypeDiagnostics.overlapPairExamples.some(pair=>
+ pair.first.eventType==="cross_type_alpha"&&pair.second.eventType==="cross_type_beta"
+),"cross-event overlap examples must identify both event types");
+assert.ok(crossTypeDiagnostics.allEventTypesCombinedNonOverlappingSampleSize<=crossTypeDiagnostics.measuredEventCount);
+assert.equal(crossTypeDiagnostics.allEventTypesCombinedOverlappingSampleSize,
+ crossTypeDiagnostics.measuredEventCount-crossTypeDiagnostics.allEventTypesCombinedNonOverlappingSampleSize);
+
 const sameBarStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
  {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.1},
  {type:"same_bar_probe",source:"test",eventDate:bars[8].date,confirmedDate:bars[8].date,level:10.2}
