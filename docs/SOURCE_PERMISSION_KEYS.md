@@ -1,7 +1,7 @@
 # Independent source permission keys
 
-**Status:** implemented (registry + gate + tests), no source approved.
-**Files:** `data/reference/source-permissions.json` · `scripts/source-permission-gate.mjs` · `scripts/test-source-permission-gate.mjs`
+**Status:** implemented (registry + decision gate + retained-evidence audit + tests), no source approved.
+**Files:** `data/reference/source-permissions.json` · `scripts/source-permission-gate.mjs` · `scripts/audit-source-permission-evidence.mjs` · `scripts/test-source-permission-gate.mjs` · `scripts/test-audit-source-permission-evidence.mjs`
 
 ## Why this exists
 
@@ -29,7 +29,7 @@ Each source states a decision for **all five uses**: `approved`, `denied` or `pr
 
 ## Current state (2026-12-29)
 
-All eleven sources are closed for every use. Nothing is approved.
+All registered sources are closed for every use. Nothing is approved.
 
 | Source | Class | Closed uses | Note |
 |---|---|---|---|
