@@ -9,6 +9,10 @@ const SOURCE_PATH = new URL("../data/reference/free-market-data-sources.json", i
 const PERMISSION_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
 const USES = ["collect", "store", "process", "display"];
 
+const UNVERIFIED_AUTOMATION = new Set([
+  "not_verified",
+  "software_may_be_self_hosted; upstream_data_automation_not_approved_until_each_provider_terms_and_project_use_are_reviewed"
+]);
 const PROHIBITED_AUTOMATION = new Set([
   "blocked_by_published_terms",
   "blocked_by_Yahoo_automated_collection_terms",
@@ -30,12 +34,12 @@ export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, e
     }));
     const blockedUses = USES.filter(use => !decisions[use].allowed);
     const registrySource = permissionSources.get(source.id);
-    const manualOnly = source.automation_status === "not_verified" ||
+    const automationUnverified = UNVERIFIED_AUTOMATION.has(source.automation_status) ||
       registrySource?.manualReviewOnly === true;
     const blockers = [];
     if (!registrySource) blockers.push("source_missing_from_permission_registry");
     if (blockedUses.length) blockers.push("permissions_not_approved:" + blockedUses.join(","));
-    if (manualOnly) blockers.push("automated_access_not_verified");
+    if (automationUnverified) blockers.push("automated_access_not_verified");
     if (PROHIBITED_AUTOMATION.has(source.automation_status)) blockers.push("published_terms_block_automation");
     if (hasUnverifiedRights(source.storage_rights)) blockers.push("storage_rights_not_verified");
     if (hasUnverifiedRights(source.display_rights)) blockers.push("display_rights_not_verified");

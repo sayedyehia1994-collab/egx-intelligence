@@ -76,6 +76,9 @@ const twelveData = byId.get("twelve_data_global_api");
 assert.ok(twelveData.blockers.includes("storage_rights_not_verified"));
 assert.ok(twelveData.blockers.includes("display_rights_not_verified"));
 assert.ok(!twelveData.blockers.includes("published_terms_block_automation"));
+const aggregator = byId.get("borsa_open_source_aggregator");
+assert.ok(aggregator.blockers.includes("automated_access_not_verified"));
+assert.ok(!aggregator.blockers.includes("published_terms_block_automation"));
 for (const source of catalogueReport.sources.filter(row => row.automationStatus.startsWith("bounded_"))) {
   assert.ok(!source.blockers.includes("published_terms_block_automation"), source.sourceId);
 }
