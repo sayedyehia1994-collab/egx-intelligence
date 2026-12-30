@@ -96,7 +96,64 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
   };
 }
 
+function validGregorianDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function validatePersistableUpdateReport(report) {
+  if (!report || typeof report !== "object" || Array.isArray(report) ||
+      report.schemaVersion !== "1.0.0" || !validGregorianDate(report.asOf) ||
+      typeof report.recordedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(report.recordedAt) ||
+      !Number.isFinite(Date.parse(report.recordedAt)) || !Array.isArray(report.sources) ||
+      report.pricesFetched !== false || report.sessionPublished !== false) {
+    throw new TypeError("daily update report is not a valid non-price audit report");
+  }
+  const allowedStatuses = new Set(["skipped_no_session", "skipped_session_unconfirmed", "skipped_no_permission", "skipped_no_data"]);
+  const seen = new Set();
+  for (const item of report.sources) {
+    if (!item || typeof item !== "object" || Array.isArray(item) ||
+        typeof item.sourceId !== "string" || !/^[a-zA-Z0-9._-]{1,128}$/.test(item.sourceId) ||
+        typeof item.runId !== "string" || !/^[a-zA-Z0-9._-]{1,256}$/.test(item.runId) ||
+        seen.has(item.runId) || item.asOf !== report.asOf ||
+        !allowedStatuses.has(item.status) || item.session !== null || item.rowsWritten !== null ||
+        item.schemaVersion !== "1.0.0" || item.retrievedAt !== report.recordedAt ||
+        item.startedAt !== report.recordedAt || item.finishedAt !== report.recordedAt ||
+        typeof item.failureReason !== "string" || !Array.isArray(item.permissionChecks)) {
+      throw new TypeError("daily update source outcome violates the audit-only persistence contract");
+    }
+    seen.add(item.runId);
+    for (const check of item.permissionChecks) {
+      if (!check || typeof check !== "object" ||
+          !["collect", "store", "process"].includes(check.use) ||
+          typeof check.decision !== "string" || typeof check.code !== "string") {
+        throw new TypeError("daily update permission check is malformed");
+      }
+    }
+  }
+  if (report.coverageAssessment?.complete !== false ||
+      report.coverageAssessment?.status !== "not_assessed" ||
+      report.sessionCompleteness !== "not_established") {
+    throw new TypeError("daily update report cannot claim market coverage or session completeness");
+  }
+}
+
+function toPersistedSourceOutcome(source) {
+  return {
+    schemaVersion: source.schemaVersion, sourceId: source.sourceId, asOf: source.asOf,
+    retrievedAt: source.retrievedAt, runId: source.runId, status: source.status,
+    startedAt: source.startedAt, finishedAt: source.finishedAt, session: null,
+    rowsWritten: null, failureReason: source.failureReason,
+    permissionChecks: source.permissionChecks.map(({ use, decision, code }) => ({ use, decision, code }))
+  };
+}
+
 export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR, statusPath = STATUS_PATH } = {}) {
+  validatePersistableUpdateReport(report);
   const month = report.asOf.slice(0, 7);
   const ledgerPath = new URL(month + ".jsonl", ledgerDir);
   await mkdir(ledgerDir, { recursive: true });
@@ -105,7 +162,7 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
   const already = report.sources.every(source => parsed.some(item => item.runId === source.runId));
   if (!already) {
     const known = new Set(parsed.map(item => item.runId));
-    const rows = report.sources.filter(source => !known.has(source.runId)).map(source => JSON.stringify(source)).join("\n");
+    const rows = report.sources.filter(source => !known.has(source.runId)).map(source => JSON.stringify(toPersistedSourceOutcome(source))).join("\n");
     if (rows) await appendFile(ledgerPath, rows + "\n", "utf8");
   }
   await mkdir(dirname(statusPath), { recursive: true });
