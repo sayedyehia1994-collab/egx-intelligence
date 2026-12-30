@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -7,6 +7,7 @@ import { verifyTemporalIdentityRegister } from "./verify-temporal-identity-regis
 import { verifySourceDocument } from "./verify-source-document.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-temporal-identity-"));
+const outsidePath = root + "-outside.pdf";
 const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process","display","redistribute"],defaultDecision:"denied",sources:[{id:"egx_official",name:"Egyptian Exchange",class:"official_primary",reason:"Synthetic test approval covers only storage and processing for temporary test evidence.",approval:{evidenceUrl:"https://example.com/permission-letter",evidenceDocumentPath:"evidence/permission-letter.txt",evidenceSha256:"a".repeat(64),reviewer:"test reviewer",reviewedAt:"2026-12-29",scope:"synthetic test fixture only",uses:["store","process"]},uses:{collect:"denied",store:"approved",process:"approved",display:"denied",redistribute:"denied"}}]};
 
 try {
@@ -68,6 +69,15 @@ try {
   missing.records[0].sourceDocumentPath = "evidence/missing.pdf";
   assert.equal((await verifyTemporalIdentityRegister(missing, { repositoryRoot: root, permissionRegistry })).ok, false);
 
+  // A repository-relative path must not escape through a symlink.
+  await writeFile(outsidePath, bytes);
+  await symlink(outsidePath, join(root, "evidence", "identity-escape.pdf"));
+  const symlinkEscape = structuredClone(register);
+  symlinkEscape.records[0].sourceDocumentPath = "evidence/identity-escape.pdf";
+  const symlinkResult = await verifyTemporalIdentityRegister(symlinkEscape, { repositoryRoot: root, permissionRegistry });
+  assert.equal(symlinkResult.ok, false);
+  assert.ok(symlinkResult.errors.some(error => error.includes("must resolve to a file inside the repository root")));
+
   const deniedPermissions=structuredClone(permissionRegistry);
   deniedPermissions.sources[0].uses.store="denied";
   deniedPermissions.sources[0].approval.uses=["process"];
@@ -95,4 +105,5 @@ try {
   console.log("Temporal identity byte-intake PASS: original bytes re-hashed, exact source attestation matched, unsafe paths and future knowledge rejected; synthetic fixtures only.");
 } finally {
   await rm(root, { recursive: true, force: true });
+  await rm(outsidePath, { force: true });
 }
