@@ -59,5 +59,9 @@ try {
     assert.ok(validateCaptureManifest(invalidPublished, registry, root).errors.includes("captures[0]:invalid_publication_timestamp"),
       "Invalid publication timestamps must be rejected: " + invalidTimestamp);
   }
+  const futurePublication = structuredClone(base);
+  futurePublication.captures[0].publishedAt = "2026-12-29T19:00:00Z";
+  assert.ok(validateCaptureManifest(futurePublication, registry, root).errors.includes("captures[0]:publication_after_retrieval"),
+    "A document cannot be published after the recorded retrieval time.");
   console.log("Public source capture gate PASS: primary-source allowlist, manual-only access, explicit rights, safe paths, malformed-manifest rejection and synthetic fixtures.");
 } finally { await rm(root,{recursive:true,force:true}); await rm(outside,{recursive:true,force:true}); }
