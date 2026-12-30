@@ -7,11 +7,41 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { loadRegistry, validateRegistry, decide } from "./source-permission-gate.mjs";
+import { validateRegistry, decide } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 export const HISTORICAL_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data"];
 export const REQUIRED_HISTORICAL_RESEARCH_USES = ["collect", "store", "process", "display", "redistribute"];
+
+/**
+ * CLI boundary for every consumer that opens the legacy historical market
+ * dataset. Unit tests may call pure builders with synthetic fixtures, but a
+ * real-data CLI must re-evaluate the central registry and retained evidence
+ * immediately before reading its input dataset.
+ */
+export async function assertHistoricalResearchProcessingAllowed({
+  repositoryRoot = process.cwd(),
+  permissionRegistry
+} = {}) {
+  const root = resolve(repositoryRoot);
+  const registry = permissionRegistry ?? JSON.parse(await readFile(
+    resolve(root, "data/reference/source-permissions.json"), "utf8"
+  ));
+  const result = await evaluateHistoricalResearchSourcePermissions({
+    permissionRegistry: registry,
+    repositoryRoot: root
+  });
+  if (!result.approved) {
+    const error = new Error(
+      "Historical research processing is blocked: central source permissions or retained approval evidence are not approved."
+    );
+    error.name = "HistoricalResearchRightsError";
+    error.code = "HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED";
+    error.result = result;
+    throw error;
+  }
+  return result;
+}
 
 export async function evaluateHistoricalResearchSourcePermissions({
   permissionRegistry,
@@ -36,26 +66,6 @@ export async function evaluateHistoricalResearchSourcePermissions({
     });
   }
   return { approved: errors.length === 0 && sourceResults.every(source => source.approved), errors, sources: sourceResults };
-}
-
-/**
- * Compatibility guard used by the historical backtest runner. It must fail
- * before reading any legacy dataset unless every required source use and
- * retained approval-evidence byte check is satisfied.
- */
-export async function assertHistoricalResearchProcessingAllowed({
-  permissionRegistry = null,
-  repositoryRoot = process.cwd()
-} = {}) {
-  const registry = permissionRegistry || await loadRegistry();
-  const result = await evaluateHistoricalResearchSourcePermissions({
-    permissionRegistry: registry,
-    repositoryRoot
-  });
-  if (!result.approved) {
-    throw new Error("historical_research_processing_not_permitted: " + result.errors.join("; "));
-  }
-  return result;
 }
 
 async function main() {
