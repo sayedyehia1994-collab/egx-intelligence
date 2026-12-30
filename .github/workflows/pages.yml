@@ -33,7 +33,7 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .pages-artifact
+          path: pages-artifact
 
   deploy:
     if: github.ref == 'refs/heads/main'
