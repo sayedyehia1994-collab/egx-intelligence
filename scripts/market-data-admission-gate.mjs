@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
@@ -34,6 +35,7 @@ export function evaluateMarketDataAdmission({
   temporalIdentityLedger,
   identityByteVerification,
   permissionRegistry,
+  repositoryRoot = process.cwd(),
   mode = "production",
   maxStalenessDays = null
 }) {
@@ -61,6 +63,9 @@ export function evaluateMarketDataAdmission({
     try {
       validateSourcePermissionRegistry(permissionRegistry);
       pass("source_permission_registry", "independent_source_permission_registry_valid");
+      const permissionEvidence = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot });
+      if (!permissionEvidence.ok) block("source_permission_evidence", "unverified_source_permission_evidence:" + permissionEvidence.errors.join("; "));
+      else pass("source_permission_evidence", "retained permission approval bytes and SHA-256 verified");
       for (const use of requiredPermissionUses) {
         const permission = decideSourcePermission(permissionRegistry, sourceId, use);
         if (!permission.allowed) block("source_permission:" + use, "source_permission_" + permission.code.toLowerCase());
