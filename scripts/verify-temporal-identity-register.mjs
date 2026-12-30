@@ -8,7 +8,18 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 
 const HASH = /^sha256:[a-f0-9]{64}$/i;
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-const isTimestamp = value => typeof value === "string" && TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+const isTimestamp = value => {
+  if (typeof value !== "string" || !TIMESTAMP.test(value)) return false;
+  const match = /^(\\d{4}-\\d{2}-\\d{2})T([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.\\d+)?(Z|[+-](\\d{2}):([0-5]\\d))$/.exec(value);
+  if (!match) return false;
+  const date = new Date(match[1] + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return false;
+  if (match[5] !== "Z") {
+    const hours = Number(match[6]), minutes = Number(match[7]);
+    if (hours > 14 || (hours === 14 && minutes !== 0)) return false;
+  }
+  return Number.isFinite(Date.parse(value));
+};
 
 function sameEvidence(a, b) {
   const fields = ["sourceId", "sourceUrl", "publicationAt", "retrievedAt", "algorithm", "sha256", "byteLength"];
