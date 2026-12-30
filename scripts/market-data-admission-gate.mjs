@@ -8,6 +8,7 @@ import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+import { toDataAdmissionOutcome } from "./source-outcome-pipeline.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
 const validCalendarDate = value => {
@@ -403,6 +404,15 @@ if (isMainModule()) {
   const requestedTickers = args.tickers ? args.tickers.split(",").map(value => value.trim()).filter(Boolean) : undefined;
   const report = evaluateMarketDataAdmission({ registry, sourceId: args.source, reconciliationReport, requestedTickers, snapshot, rightsReview, decisionAt: args.decisionAt, marketSessionDate: args.sessionDate, temporalIdentityLedger, identityByteVerification, permissionRegistry, mode: args.mode, maxStalenessDays: Number(args.maxStalenessDays) });
   await writeFile(args.out, JSON.stringify(report, null, 2) + "\n");
+  if (args.outcome) {
+    if (!args.batchId || !args.outcomeRunId) throw new Error("--outcome requires --batchId and --outcomeRunId");
+    const outcome = toDataAdmissionOutcome({
+      evaluation: report, sourceId: args.source, asOf: args.sessionDate,
+      retrievedAt: snapshot.retrievedAt, batchId: args.batchId,
+      runId: args.outcomeRunId, mode: args.mode
+    });
+    await writeFile(args.outcome, JSON.stringify(outcome, null, 2) + "\n");
+  }
   console.log(JSON.stringify({ status: report.status, blockers: report.blockers.length, eligibleForResearch: report.eligibleForResearch, eligibleForProduction: report.eligibleForProduction }, null, 2));
   if (report.status === "BLOCKED") process.exitCode = 1;
 }

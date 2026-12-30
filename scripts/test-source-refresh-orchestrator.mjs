@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
+import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const repositoryRoot = await mkdtemp(join(tmpdir(), "egx-source-refresh-"));
 await mkdir(join(repositoryRoot, "evidence"), { recursive: true });
@@ -69,6 +70,14 @@ const report = await refresh({
 });
 assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
 assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
+const contracts = await loadContracts();
+assert.equal(report.outcomeRecords.length, report.sourceCount, "every source refresh result must emit one contract record");
+for (const outcome of report.outcomeRecords) {
+  assert.deepEqual(validateRecord(contracts.get("source-refresh-outcome"), outcome), []);
+}
+assert.equal(report.outcomeRecords.find(x => x.sourceId === "source_blocked").adapterInvoked, false);
+assert.equal(report.outcomeRecords.find(x => x.sourceId === "source_ok").dataAdmission.admitted, false);
+
 assert.deepEqual(report.dataAdmission, {
   status: "not_evaluated", admitted: false,
   reason: "source refresh orchestration does not validate or admit market-data batches"

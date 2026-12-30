@@ -1,0 +1,13 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"egx-intelligence/contracts/v1/source-refresh-outcome.schema.json",
+  "title":"One source refresh outcome","type":"object","additionalProperties":false,
+  "required":["schemaVersion","sourceId","asOf","retrievedAt","runId","status","adapterInvoked","batchId","recordCount","permissionChecks","dataAdmission"],
+  "properties":{
+    "schemaVersion":{"const":"1.0.0"},"sourceId":{"type":"string","minLength":1},"asOf":{"type":"string","format":"date"},"retrievedAt":{"type":"string","format":"date-time"},"runId":{"type":"string","minLength":3},
+    "status":{"enum":["blocked","not_configured","succeeded","partial","failed"]},"adapterInvoked":{"type":"boolean"},"batchId":{"type":["string","null"]},"recordCount":{"type":["integer","null"],"minimum":0},"failureReason":{"type":["string","null"]},
+    "permissionChecks":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["use","decision","code"],"properties":{"use":{"enum":["collect","store","process"]},"decision":{"enum":["approved","denied","prohibited"]},"code":{"type":"string","minLength":1}}}},
+    "dataAdmission":{"type":"object","additionalProperties":false,"required":["status","admitted"],"properties":{"status":{"const":"not_evaluated"},"admitted":{"const":false}}}
+  },
+  "x-invariants":["blockedRefreshNeverInvokesAdapter","notConfiguredRefreshNeverInvokesAdapter","attemptedRefreshMustInvokeAdapter","successfulRefreshNeedsBatch","failedRefreshNeedsReason","refreshNeverImpliesAdmission"]
+}

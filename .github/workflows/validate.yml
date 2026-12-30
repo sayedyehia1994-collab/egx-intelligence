@@ -68,6 +68,24 @@ jobs:
         run: node scripts/test-daily-market-update.mjs
       - name: Validate all versioned data contract examples
         run: node scripts/validate-data-contracts.mjs --examples
+      - name: Test data contract invariants and outcome separation
+        run: node scripts/test-data-contracts.mjs
+      - name: Check source outcome pipeline bridge
+        run: node --check scripts/source-outcome-pipeline.mjs
+      - name: Test source refresh to admission and publication outcome bridge
+        run: node scripts/test-source-outcome-pipeline.mjs
+      - name: Check append-only outcome ledger adapter
+        run: node --check scripts/persist-outcome-ledger.mjs
+      - name: Test schema-validated outcome persistence and replay safety
+        run: node scripts/test-persist-outcome-ledger.mjs
+      - name: Check permission-gated refresh persistence runner
+        run: node --check scripts/source-refresh-persistence-runner.mjs
+      - name: Test end-to-end refresh outcome persistence with denied source
+        run: node scripts/test-source-refresh-persistence-runner.mjs
+      - name: Check admission outcome persistence runner
+        run: node --check scripts/data-admission-persistence-runner.mjs
+      - name: Test end-to-end denied admission outcome persistence
+        run: node scripts/test-data-admission-persistence-runner.mjs
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger

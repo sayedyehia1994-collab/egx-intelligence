@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-30",
+  "retrievedAt": "2026-12-30T21:30:00+02:00",
+  "runId": "synthetic-admission-egx-official-001",
+  "batchId": "synthetic-batch-not-real",
+  "status": "rejected",
+  "admitted": false,
+  "checks": {
+    "rights": "failed",
+    "provenance": "not_evaluated",
+    "session": "not_evaluated",
+    "identity": "not_evaluated",
+    "quality": "not_evaluated",
+    "coverage": "not_assessed"
+  },
+  "reasons": [
+    "source_rights_not_approved"
+  ],
+  "scope": "production"
+}

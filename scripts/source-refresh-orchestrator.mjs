@@ -1,5 +1,6 @@
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
+import { toSourceRefreshOutcomeRecords } from "./source-outcome-pipeline.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -87,6 +88,7 @@ export async function runSourceRefresh({
   marketSessionDecision,
   now = new Date(),
   startedAt = now.toISOString(),
+  runIdPrefix = null,
   repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
@@ -94,6 +96,9 @@ export async function runSourceRefresh({
   if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
     throw new TypeError("sourceIds must be a non-empty array");
+  }
+  if (sourceIds.some(sourceId => typeof sourceId !== "string" || !sourceId.trim())) {
+    throw new TypeError("sourceIds must contain only non-empty strings");
   }
   if (new Set(sourceIds).size !== sourceIds.length) {
     throw new TypeError("sourceIds must be unique");
@@ -114,11 +119,6 @@ export async function runSourceRefresh({
 
   const results = [];
   for (const sourceId of sourceIds) {
-    if (typeof sourceId !== "string" || !sourceId.trim()) {
-      results.push({ sourceId: null, status: "blocked", reason: "invalid_source_id", permissionChecks: [] });
-      continue;
-    }
-
     const permissionChecks = REQUIRED_REFRESH_USES.map(use => decide(permissionRegistry, sourceId, use));
     const denied = permissionChecks.filter(check => !check.allowed);
     if (denied.length > 0) {
@@ -198,12 +198,13 @@ export async function runSourceRefresh({
         ? "blocked"
         : "not_configured";
 
-  return {
+  const completedAt = new Date().toISOString();
+  const outcomeReport = {
     schemaVersion: "1.0.0",
     status,
     requestedSession,
     startedAt,
-    completedAt: new Date().toISOString(),
+    completedAt,
     sourceCount: results.length,
     attemptedCount: succeededCount + partialCount + failedCount,
     succeededCount,
@@ -212,11 +213,16 @@ export async function runSourceRefresh({
     blockedCount,
     notConfiguredCount,
     complete: status === "success",
+    results
+  };
+  const outcomeRunId = runIdPrefix || "refresh-" + Date.parse(startedAt);
+  return {
+    ...outcomeReport,
+    outcomeRecords: toSourceRefreshOutcomeRecords(outcomeReport, { runIdPrefix: outcomeRunId }),
     dataAdmission: {
       status: "not_evaluated",
       admitted: false,
       reason: "source refresh orchestration does not validate or admit market-data batches"
-    },
-    results
+    }
   };
 }
