@@ -246,6 +246,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher",
+      "class": "secondary_market_data",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": null,
+      "reason": "Referenced by legacy market-data provenance. Current source terms, project access method, coverage and reuse rights have not been verified; every automated and publication use remains closed.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
