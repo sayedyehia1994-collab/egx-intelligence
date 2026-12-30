@@ -33,6 +33,10 @@ jobs:
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance
         run: node scripts/test-technical-engine.mjs
+      - name: Check retrospective technical event-study syntax
+        run: node --check assets/technical-event-study.js
+      - name: Test next-open event outcomes, costs and overlap diagnostics
+        run: node scripts/test-technical-event-study.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
@@ -89,6 +93,10 @@ jobs:
         run: node --check scripts/purged-combinatorial-validation.mjs
       - name: Test purged combinatorial validation splitter
         run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Check forward-only walk-forward splitter
+        run: node --check scripts/forward-walk-forward-validation.mjs
+      - name: Test forward-only walk-forward chronology and leakage controls
+        run: node scripts/test-forward-walk-forward-validation.mjs
       - name: Build prospective trial-family CPCV plan
         run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
       - name: Upload prospective trial-family CPCV plan

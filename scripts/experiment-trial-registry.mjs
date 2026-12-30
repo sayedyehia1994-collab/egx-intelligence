@@ -23,8 +23,11 @@ export function sha256(value) {
 
 function date(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
 }
 function instant(value) {
   return typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && !Number.isNaN(Date.parse(value));
@@ -144,7 +147,13 @@ export function auditExperimentRegistry(registry) {
     if (event?.eventType === "trial_registered") {
       validateRegistration(event.payload, policy, errors);
       const trialId = event.payload?.trialId;
+      const familyId = event.payload?.familyId;
       const holdout = event.payload?.protocol?.holdout;
+      const familyAlreadyStarted = [...trials.values()].some(item =>
+        item.payload?.familyId === familyId &&
+        (results.has(item.payload?.trialId) || invalidated.has(item.payload?.trialId))
+      );
+      if (familyAlreadyStarted) addError(errors, `cannot add a trial to family ${familyId} after a member has a result or invalidation; family is sealed`);
       if (consumedHoldoutWindows.some(window => holdout?.startDate <= window.endDate && holdout?.endDate >= window.startDate)) addError(errors, `trial ${trialId} attempts to reuse a consumed holdout window`);
       if (trials.has(trialId)) addError(errors, `duplicate trial registration: ${trialId}`);
       else trials.set(trialId, event);
@@ -171,6 +180,7 @@ export function auditExperimentRegistry(registry) {
       const trialId = event.payload?.trialId;
       if (!trials.has(trialId)) addError(errors, `cannot invalidate unknown trial: ${trialId}`);
       if (invalidated.has(trialId)) addError(errors, `duplicate invalidation: ${trialId}`);
+      if (results.has(trialId)) addError(errors, `completed trial cannot be invalidated after result attachment: ${trialId}`);
       if (typeof event.payload?.reason !== "string" || !event.payload.reason.trim()) addError(errors, `invalidation reason is required: ${trialId}`);
       invalidated.add(trialId);
     } else if (event?.eventType === "holdout_accessed") {
@@ -185,6 +195,9 @@ export function auditExperimentRegistry(registry) {
       if (uniqueWindows.size !== 1) addError(errors, `all trials in family ${payload.familyId} must share one holdout window`);
       if (family.some(item => !results.has(item.payload.trialId) && !invalidated.has(item.payload.trialId))) {
         addError(errors, `all trials in family ${payload.familyId} must have results or be invalidated before holdout access`);
+      }
+      if (!family.some(item => results.get(item.payload.trialId)?.payload?.resultStatus === "complete")) {
+        addError(errors, `holdout cannot be accessed for family ${payload.familyId} without at least one completed trial`);
       }
       const window = windows[0];
       if (window && Date.parse(event.occurredAt) < Date.parse(`${window.endDate}T23:59:59.999Z`)) {

@@ -73,14 +73,16 @@ assert.equal(auditRegistryAppendOnly(registered, alteredHistory).valid, false);
 const alteredPolicy = structuredClone(registered);
 alteredPolicy.policy.activationDate = "2026-12-30";
 assert.equal(auditRegistryAppendOnly(registered, alteredPolicy).valid, false);
-const invalidatedHoldout = appendRegistryEvent(appendOnlyNext, "holdout_accessed", {
-  familyId: registration.familyId,
-  artifactSha256: "f".repeat(64),
-  reason: "Holdout disclosed after invalidating the trial."
-}, "2028-01-01T00:00:00.000Z");
-assert.equal(auditExperimentRegistry(invalidatedHoldout).integrity.valid, true);
 assert.throws(
-  () => appendRegistryEvent(invalidatedHoldout, "result_attached", {
+  () => appendRegistryEvent(appendOnlyNext, "holdout_accessed", {
+    familyId: registration.familyId,
+    artifactSha256: "f".repeat(64),
+    reason: "Holdout must not be consumed when every trial was invalidated."
+  }, "2028-01-01T00:00:00.000Z"),
+  /without at least one completed trial/
+);
+assert.throws(
+  () => appendRegistryEvent(appendOnlyNext, "result_attached", {
     trialId: registration.trialId,
     startedAt: "2026-12-29T10:05:00.000Z",
     completedAt: "2026-12-29T10:10:00.000Z",
@@ -117,11 +119,24 @@ const result = {
 };
 const completed = appendRegistryEvent(registered, "result_attached", result, "2026-12-29T10:11:00.000Z");
 const completedAudit = auditExperimentRegistry(completed);
+assert.throws(
+  () => appendRegistryEvent(completed, "trial_invalidated", {
+    trialId: registration.trialId,
+    reason: "This must be rejected because the result is already attached."
+  }, "2026-12-29T10:12:00.000Z"),
+  /completed trial cannot be invalidated after result attachment/
+);
 assert.equal(completedAudit.integrity.valid, true);
 assert.equal(completedAudit.trialCounts.completed, 1);
 assert.equal(completedAudit.trialCounts.pending, 0);
 assert.equal(completedAudit.status, "registered_trials_recorded_bias_estimation_blocked");
 assert.equal(completedAudit.biasAssessment.pbo, null);
+assert.throws(
+  () => appendRegistryEvent(completed, "trial_registered", {
+    ...registration, trialId: "EGX-MOMENTUM-006"
+  }, "2026-12-29T10:12:00.000Z"),
+  /family is sealed/
+);
 assert.throws(
   () => appendRegistryEvent(registered, "result_attached", {
     ...result, completedAt: "2026-12-29T10:12:00.000Z"
@@ -206,6 +221,13 @@ invalidDateProtocol.validation.startDate = "2024-02-30";
 const invalidDateRegistration = { ...registration, trialId: "EGX-MOMENTUM-004", protocol: invalidDateProtocol, protocolHash: sha256(invalidDateProtocol) };
 assert.throws(
   () => appendRegistryEvent(empty, "trial_registered", invalidDateRegistration, "2026-12-29T10:00:00.000Z"),
+  /valid startDate\/endDate/
+);
+const yearZeroProtocol = structuredClone(protocol);
+yearZeroProtocol.validation.startDate = "0000-01-01";
+const yearZeroRegistration = { ...registration, trialId: "EGX-MOMENTUM-005", protocol: yearZeroProtocol, protocolHash: sha256(yearZeroProtocol) };
+assert.throws(
+  () => appendRegistryEvent(empty, "trial_registered", yearZeroRegistration, "2026-12-29T10:00:00.000Z"),
   /valid startDate\/endDate/
 );
 

@@ -5,8 +5,11 @@ import { reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit
 
 const validDate = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
 };
 const addDays = (value, days) => {
   const d = new Date(`${value}T00:00:00.000Z`);
@@ -49,6 +52,29 @@ function normalizeSamples(samples) {
   }).sort((a,b) => a.signalDate.localeCompare(b.signalDate) ||
     String(a.ticker ?? "").localeCompare(String(b.ticker ?? "")) ||
     a.sampleId.localeCompare(b.sampleId));
+}
+
+function summarizeClusters(rows, key) {
+  const counts = new Map();
+  for (const row of rows) {
+    const raw = key === "signalDate" ? row.signalDate : row[key];
+    const value = typeof raw === "string" && raw.trim()
+      ? (key === "ticker" ? raw.trim().toUpperCase() : raw.trim())
+      : null;
+    if (value === null) continue;
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const clusters = [...counts].map(([value,count])=>({value,count}))
+    .sort((a,b)=>b.count-a.count||a.value.localeCompare(b.value));
+  const clusteredSampleCount=clusters.reduce((sum,item)=>sum+item.count,0);
+  return {
+    clusterCount:clusters.length,
+    clusteredSampleCount,
+    unclusteredSampleCount:rows.length-clusteredSampleCount,
+    largestClusterCount:clusters[0]?.count??0,
+    largestClusterShare:clusteredSampleCount?Number(((clusters[0]?.count??0)/clusteredSampleCount).toFixed(6)):null,
+    clusters
+  };
 }
 
 function makeGroups(samples, nGroups) {
@@ -111,6 +137,15 @@ export function buildPurgedCombinatorialSplits(samples, {
       if (inEmbargo) { embargoed.push(sample.sampleId); continue; }
       train.push(sample.sampleId);
     }
+    const trainRows=train.map(id=>sampleById.get(id));
+    const testRows=[...testIds].map(id=>sampleById.get(id));
+    const dependenceDiagnostics={
+      trainTickerClusters:summarizeClusters(trainRows,"ticker"),
+      testTickerClusters:summarizeClusters(testRows,"ticker"),
+      testSignalDateClusters:summarizeClusters(testRows,"signalDate"),
+      testSectorClusters:summarizeClusters(testRows,"sector"),
+      interpretation:"Ticker, signal-date and optional sector concentration diagnostics only; these do not correct statistical uncertainty or establish independent samples."
+    };
     const leakageFree = train.every(id => {
       const sample=sampleById.get(id);
       return !windows.some(w=>overlaps(sample.signalDate,sample.labelEndDate,w.startDate,w.endDate) ||
@@ -118,7 +153,7 @@ export function buildPurgedCombinatorialSplits(samples, {
     });
     return {
       splitId:`cpcv_${String(ordinal+1).padStart(4,"0")}`,
-      testGroupIds, testWindows:windows,
+      testGroupIds, testWindows:windows, dependenceDiagnostics,
       sampleCounts:{total:rows.length,train:train.length,test:testIds.size,purged:purged.length,embargoed:embargoed.length},
       trainSampleIds:train,testSampleIds:[...testIds].sort(),purgedSampleIds:purged,embargoedSampleIds:embargoed,
       leakageFree,eligible:leakageFree&&train.length>0&&testIds.size>0
@@ -129,13 +164,14 @@ export function buildPurgedCombinatorialSplits(samples, {
     status:"purged_combinatorial_split_plan_research_only",
     protocol:{
       grouping:"Contiguous chronological groups by unique signalDate; all same-date samples stay in the same group.",
+      dependence:"Per-split ticker, signal-date and optional sector concentration are reported as diagnostics only; they do not correct uncertainty or establish cross-sectional independence.",
       testSelection:`All combinations of ${nTestGroups} test groups from ${nGroups} groups.`,
       purge:"Remove any training sample whose [signalDate,labelEndDate] interval overlaps a selected test window [min test signalDate,max test labelEndDate].",
       embargo:`After each merged test window, exclude training samples with signalDate in the next ${embargoDays} calendar days.`,
       intervalConvention:"Inclusive calendar-date intervals.",
       pbo:"Not computed; this artifact only defines leakage-controlled splits and does not contain a complete trial-return matrix."
     },
-    dataset:{sampleCount:rows.length,uniqueSignalDates:new Set(rows.map(x=>x.signalDate)).size,uniqueTickers:new Set(rows.map(x=>x.ticker).filter(Boolean)).size},
+    dataset:{sampleCount:rows.length,uniqueSignalDates:new Set(rows.map(x=>x.signalDate)).size,uniqueTickers:new Set(rows.map(x=>typeof x.ticker==="string"?x.ticker.trim().toUpperCase():null).filter(Boolean)).size},
     configuration:{nGroups,nTestGroups,embargoDays,splitCount:splits.length,maxSplits},
     groups,
     summary:{
