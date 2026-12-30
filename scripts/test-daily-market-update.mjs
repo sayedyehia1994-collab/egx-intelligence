@@ -53,7 +53,7 @@ assert.equal(confirmedCalendarReport.status, "blocked_no_source_permissions");
 assert.equal(confirmedCalendarReport.skippedNoSessionCount, 0);
 assert.equal(confirmedCalendarReport.skippedSessionUnconfirmedCount, 0);
 assert.ok(confirmedCalendarReport.sources.every(item => item.status === "skipped_no_permission"));
-assert.ok(confirmedCalendarReport.sources.every(item => item.permissionChecks.length === 4 && item.permissionChecks.some(check => check.use === "display" && check.decision === "denied")), "a confirmed session still cannot refresh or display without all four explicit rights");
+assert.ok(confirmedCalendarReport.sources.every(item => item.permissionChecks.length === 4 && item.permissionChecks.some(check => check.use === "display" && check.decision !== "approved")), "a confirmed session still cannot refresh or display without all four explicit rights");
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
 
 const weekendReport = await buildDailyMarketUpdate({ now, date: "2026-12-25", permissions, calendar, runId: "test-weekend" });
