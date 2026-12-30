@@ -46,6 +46,25 @@ assert.deepEqual(
   { date: null, field: null },
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
 );
+assert.deepEqual(
+  resolveEventDate({ type: "rights_issue", reportedDate: dates[40], terms: { exRightDate: dates[41] } }),
+  { date: dates[41], field: "terms.exRightDate" },
+  "Rights-issue studies require the explicit ex-right date."
+);
+for (const [type, field] of [
+  ["extraordinary_cash_dividend", "exDividendDate"],
+  ["reverse_stock_split", "splitEffectiveDate"],
+  ["capital_decrease", "capitalDecreaseEffectiveDate"],
+  ["demerger", "demergerEffectiveDate"],
+  ["rebranding", "rebrandingEffectiveDate"],
+  ["symbol_change", "symbolChangeEffectiveDate"]
+]) {
+  assert.deepEqual(
+    resolveEventDate({ type, reportedDate: dates[40], terms: { [field]: dates[41] } }),
+    { date: dates[41], field: `terms.${field}` },
+    `${type} must resolve only from its explicit effective-date term.`
+  );
+}
 
 const debutHistory = { i: [], h: [], l: [], c: [], v: [] };
 for (let position = 50; position < dates.length; position++) {
