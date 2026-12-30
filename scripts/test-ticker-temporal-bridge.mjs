@@ -63,7 +63,7 @@ assert.equal(auditTickerTemporalBridge(reconciliation, expired, context).records
 const unverified = { records: register.records.map(row => ({ ...row, evidenceStatus: "secondary" })) };
 assert.equal(auditTickerTemporalBridge(reconciliation, unverified, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
 const unhashed = { records: register.records.map(row => ({ ...row, sourceDocumentHash: null })) };
-assert.equal(auditTickerTemporalBridge(reconciliation, unhashed, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_required");
+assert.equal(auditTickerTemporalBridge(reconciliation, unhashed, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
 
 // Reuters and ISIN claims must converge on the same canonical instrument.
 const mismatch = { records: [
