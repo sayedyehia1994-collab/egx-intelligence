@@ -101,6 +101,11 @@ export function toDataAdmissionOutcome({ evaluation, sourceId, asOf, retrievedAt
     throw new TypeError("a complete admission evaluation and source/session/batch metadata are required");
   }
   if (evaluation.sourceId !== sourceId) throw new TypeError("admission evaluation sourceId mismatch");
+  for (const blocker of evaluation.blockers) {
+    if (!blocker || typeof blocker !== "object" || Array.isArray(blocker)) throw new TypeError("admission evaluation contains a malformed blocker");
+    requiredString(blocker.gate, "admission blocker gate");
+    requiredString(blocker.reason, "admission blocker reason");
+  }
   const eligibleResearch = mode === "research" && evaluation.eligibleForResearch === true &&
     evaluation.status === "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH";
   const eligibleProduction = mode === "production" && evaluation.eligibleForProduction === true &&
@@ -130,6 +135,9 @@ export function toPublishedUpdateRun({ admission, publication }) {
       !validDate(admission.asOf) || !validTimestamp(admission.retrievedAt)) {
     throw new TypeError("publication requires a fully checked, accepted production-scoped data-admission outcome");
   }
+  requiredString(admission.sourceId, "admission sourceId");
+  requiredString(admission.batchId, "admission batchId");
+  requiredString(admission.runId, "admission runId");
   if (!publication || publication.published !== true ||
       publication.sourceId !== admission.sourceId ||
       publication.session !== admission.asOf ||
