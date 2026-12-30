@@ -34,3 +34,7 @@ The intake validator:
 - never enables production identity or trading eligibility.
 
 A successful empty-register check means only that there are currently zero claims to validate. It does not mean the historical identity dataset is complete or that any real identity has been verified. Synthetic test fixtures are never written to the real register.
+
+## Cross-check with the public-source capture and permission gates
+
+The public-source capture validator now requires the independent source-permissions registry as a fourth input. A capture cannot self-declare `storageAuthorized: true` and bypass the project policy: both `store` and `process` must independently be approved for that source with the evidence-backed approval record. Manual document download remains distinct from automated collection; this validator continues to reject automated collection. The current EGX, FRA, MCDR and issuer-IR permission keys remain denied, so no real source capture can currently pass until a specific, evidenced permission change is reviewed and committed. Synthetic tests use a temporary fixture approval only; they do not change the project permission registry.
