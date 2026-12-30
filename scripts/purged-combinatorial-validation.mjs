@@ -171,7 +171,7 @@ export function buildPurgedCombinatorialSplits(samples, {
       intervalConvention:"Inclusive calendar-date intervals.",
       pbo:"Not computed; this artifact only defines leakage-controlled splits and does not contain a complete trial-return matrix."
     },
-    dataset:{sampleCount:rows.length,uniqueSignalDates:new Set(rows.map(x=>x.signalDate)).size,uniqueTickers:new Set(rows.map(x=>x.ticker).filter(Boolean)).size},
+    dataset:{sampleCount:rows.length,uniqueSignalDates:new Set(rows.map(x=>x.signalDate)).size,uniqueTickers:new Set(rows.map(x=>typeof x.ticker==="string"?x.ticker.trim().toUpperCase():null).filter(Boolean)).size},
     configuration:{nGroups,nTestGroups,embargoDays,splitCount:splits.length,maxSplits},
     groups,
     summary:{
