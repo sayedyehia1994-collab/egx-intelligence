@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
-import { validateTemporalIdentityLedger } from "./validate-temporal-instrument-identity.mjs";
+import { verifyTemporalIdentityEvidence } from "./verify-temporal-identity-evidence.mjs";
 
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
@@ -165,9 +165,17 @@ async function main(){
   const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
   const register=JSON.parse(await readFile(registerPath,"utf8"));
   const identityLedger=JSON.parse(await readFile(identityPath,"utf8"));
-  validateTemporalIdentityLedger(identityLedger);
-  let identityVerification={records:[]};
-  try{identityVerification=JSON.parse(await readFile(verificationPath,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
+  let priorIdentityVerification={records:[]};
+  try{priorIdentityVerification=JSON.parse(await readFile(verificationPath,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
+  const captures=Object.fromEntries((Array.isArray(priorIdentityVerification.records)?priorIdentityVerification.records:[])
+    .filter(record=>record&&typeof record.record_id==="string")
+    .map(record=>[record.record_id,{path:record.source_document_path,source_url:record.source_url}]));
+  // Re-read and hash retained source bytes at report-build time. A stale
+  // verified=true report or a post-verification file change cannot authorize
+  // a price-series join.
+  const identityVerification=await verifyTemporalIdentityEvidence({
+    ledger:identityLedger,captures,verifiedAt:new Date().toISOString(),repositoryRoot:resolve(".")
+  });
   const tickers=[...new Set((identityLedger.records||[]).map(r=>r.reuters_code).filter(code=>typeof code==="string"&&/^[A-Z0-9]+\.CA$/.test(code)).map(code=>code.slice(0,-3)))];
   const documents={};
   for(const ticker of tickers){
