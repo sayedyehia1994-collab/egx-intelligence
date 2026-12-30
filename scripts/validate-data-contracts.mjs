@@ -163,6 +163,11 @@ const INVARIANTS = {
   notConfiguredRefreshNeverInvokesAdapter(record, path, errors) {
     if (record.status === "not_configured" && record.adapterInvoked !== false) errors.push(path + ": an unconfigured refresh cannot invoke an adapter");
   },
+  attemptedRefreshMustInvokeAdapter(record, path, errors) {
+    if (["succeeded", "partial", "failed"].includes(record.status) && record.adapterInvoked !== true) {
+      errors.push(path + ": an attempted refresh must record adapterInvoked=true");
+    }
+  },
   successfulRefreshNeedsBatch(record, path, errors) {
     if (record.status === "succeeded" && (!record.batchId || !Number.isSafeInteger(record.recordCount) || record.recordCount < 0)) errors.push(path + ": a succeeded refresh needs batchId and non-negative recordCount");
   },
