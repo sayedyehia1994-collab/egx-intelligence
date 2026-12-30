@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { toSourceRefreshOutcomeRecords, toDataAdmissionOutcome, toPublishedUpdateRun } from "./source-outcome-pipeline.mjs";
 import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
+import { evaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
 
 const contracts = await loadContracts();
 const report = {
@@ -76,6 +77,26 @@ const rejectedOutcome = toDataAdmissionOutcome({
 assert.equal(rejectedOutcome.status, "rejected");
 assert.equal(rejectedOutcome.checks.rights, "failed");
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), rejectedOutcome), []);
+
+const actualGateBlocked = evaluateMarketDataAdmission({
+  registry: { sources: [] },
+  sourceId: "unregistered_synthetic_source",
+  decisionAt: "2026-12-30T21:45:00+02:00",
+  marketSessionDate: "2026-12-29",
+  mode: "research",
+  maxStalenessDays: 1
+});
+assert.equal(actualGateBlocked.status, "BLOCKED", "the real admission gate must fail closed for an unregistered source");
+const actualGateOutcome = toDataAdmissionOutcome({
+  evaluation: actualGateBlocked, sourceId: "unregistered_synthetic_source", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "synthetic-batch-gate-blocked",
+  runId: "admission-real-gate-blocked-001", mode: "research"
+});
+assert.equal(actualGateOutcome.status, "rejected");
+assert.equal(actualGateOutcome.admitted, false);
+assert.equal(actualGateOutcome.checks.rights, "failed");
+assert.ok(actualGateOutcome.reasons.length > 0);
+assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), actualGateOutcome), []);
 
 
 const eligibleProduction = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION", eligibleForResearch: false, eligibleForProduction: true, productionApprovalGranted: true };
