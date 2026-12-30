@@ -88,6 +88,10 @@ jobs:
         run: node scripts/audit-corporate-action-mapping-evidence.mjs data/reference/corporate-actions-register.json
       - name: Test corporate-action register contract against current evidence statuses
         run: node scripts/test-corporate-action-register.mjs
+      - name: Check corporate-action date validation
+        run: node --check scripts/test-corporate-action-date-validation.mjs
+      - name: Test corporate-action date validation independently of historical source rights
+        run: node scripts/test-corporate-action-date-validation.mjs
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
