@@ -77,6 +77,20 @@ try {
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const second = await readFile(ledgerPath, "utf8");
   assert.equal(second, first, "same run must not be appended twice");
+  const maliciousReport = {
+    ...report,
+    sources: report.sources.map(source => ({ ...source, prices: [{ date: "2026-12-29", close: 9999 }], bars: [{ close: 9999 }] }))
+  };
+  const safeDir = new URL("safe-ledger/", "file://" + dir + "/");
+  await persistDailyMarketUpdate(maliciousReport, { ledgerDir: safeDir, statusPath: join(dir, "safe-status.json") });
+  const safeLedger = await readFile(new URL("2026-12.jsonl", safeDir), "utf8");
+  assert.ok(!safeLedger.includes('"prices"') && !safeLedger.includes('"bars"'), "audit persistence must whitelist fields and never persist adapter price payloads");
+  await assert.rejects(() => persistDailyMarketUpdate({ ...report, asOf: "../escape" }, {
+    ledgerDir, statusPath: join(dir, "escape-status.json")
+  }), /valid non-price audit report/);
+  await assert.rejects(() => persistDailyMarketUpdate({ ...report, sources: report.sources.map(source => ({ ...source, session: { prices: [] } })) }, {
+    ledgerDir, statusPath: join(dir, "malformed-status.json")
+  }), /audit-only persistence contract/);
   const snapshot = JSON.parse(await readFile(statusPath, "utf8"));
   assert.equal(snapshot.pricesFetched, false);
   assert.equal(snapshot.sessionPublished, false);
