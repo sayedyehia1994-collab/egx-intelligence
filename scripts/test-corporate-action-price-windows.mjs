@@ -117,6 +117,26 @@ assert.ok(rights.anchors.every(a=>a.mechanicalComparison==="not_comparable"));
 assert.equal(report.events.find(e=>e.eventId==="unmapped").status,"blocked_unmapped_instrument");
 assert.equal(report.policy.automaticAdjustmentEnabled,false);
 assert.equal(report.policy.adjustmentReadyEvents,0);
+
+for (const malformedDocument of [
+  { i: [0, 1, 2], c: [10, 9] },
+  { i: [0, 1, 1, 3], c: [10, 9, 8, 7] },
+  { i: [0, 2, 1, 3], c: [10, 9, 8, 7] },
+  { i: [0, 1, 2], c: [10, 0, 8] },
+  { i: [0, 1, 2], c: [10, NaN, 8] },
+  { i: [0, 1, 99], c: [10, 9, 8] }
+]) {
+  const malformedSeriesReport = buildCorporateActionPriceWindowAudit(
+    index, { ...documents, WKOL: malformedDocument }, register,
+    identityLedger, identityVerification
+  );
+  const malformedEvent = malformedSeriesReport.events.find(event => event.eventId === "bonus");
+  assert.ok(malformedEvent.anchors.every(anchor =>
+    anchor.priceSeriesStatus === "blocked_malformed_price_series_arrays" &&
+    anchor.priceSeriesAvailable === false &&
+    anchor.observationStatus === "blocked_malformed_price_series_arrays"),
+  "Misaligned, duplicate, nonchronological, nonpositive, nonfinite or out-of-range price bars must block the complete series.");
+}
 assert.ok(report.events.every(e=>e.limitations.length>=5));
 
 const tickerReuseRegister={events:[{id:"reuse",reportedDate:"2026-11-03",instrument:{ticker:"WKOL",isin:"EGS01071C017",name:"Reused symbol"}}]};
