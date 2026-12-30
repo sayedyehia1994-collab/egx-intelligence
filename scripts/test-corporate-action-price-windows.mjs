@@ -15,13 +15,13 @@ const register = {
       id: "bonus", reportedDate: "2026-11-04",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "WKOL", isin:"EGS01071C017", name: "Wadi Kom Ombo", mappingStatus: "verified" },
       type: "stock_dividend",
-      terms: { ratio1: 1, ratio2: 0.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
+      terms: { ratio1: 1, ratio2: 0.5, newSharesPerOldShare: 0.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
     },
     {
       id: "split", reportedDate: "2026-11-11",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "MLIC", isin:"EGS385S1C012", name: "Misr Life", mappingStatus: "verified" },
       type: "stock_split",
-      terms: { ratio1: 1, ratio2: 10, splitEffectiveDate: "2026-11-11" }
+      terms: { ratio1: 1, ratio2: 10, newSharesPerOldShare: 10, splitEffectiveDate: "2026-11-11" }
     },
     {
       id: "rights", reportedDate: "2026-11-22",
@@ -40,6 +40,7 @@ const register = {
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "CIRA", isin:"EGS65541C012", name: "CIRA Education", mappingStatus: "verified" },
       type: "cash_dividend",
       terms: {
+        currency: "EGP",
         cashPerShareEgp: 0.5353554899,
         entitlementEndDate: "2026-12-21",
         exDividendDate: "2026-12-22",
@@ -94,12 +95,14 @@ assert.equal(report.totals.eventsWithoutPriceSeries,1);
 const bonus=report.events.find(e=>e.eventId==="bonus");
 assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
 assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").theoreticalMechanicalRatio,0.666667);
+assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").theoreticalRatioBasis,"explicit_new_shares_per_existing_share");
 assert.equal(bonus.anchors.find(a=>a.anchor==="reported_date").mechanicalComparison,"not_comparable");
 assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").mechanicalComparison,"equal_at_reported_precision");
 assert.equal(bonus.mechanicalComparisonSummary,"equal_at_reported_precision");
 const split=report.events.find(e=>e.eventId==="split");
 assert.equal(split.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
-assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalMechanicalRatio,0.1);
+assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalMechanicalRatio,0.090909);
+assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalRatioBasis,"explicit_new_shares_per_existing_share");
 assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").mechanicalComparison,"observed_below_theoretical");
 const cira=report.events.find(e=>e.eventId==="cira-cash-dividend");
 assert.equal(cira.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
@@ -107,10 +110,29 @@ const ciraEx=cira.anchors.find(a=>a.anchor==="exDividendDate");
 const expectedCiraRatio=(36.95-0.5353554899)/36.95;
 assert.equal(ciraEx.eligibleAdjustmentAnchor,true);
 assert.equal(ciraEx.theoreticalMechanicalRatio,Number(expectedCiraRatio.toFixed(6)));
+assert.equal(ciraEx.theoreticalRatioBasis,"explicit_egp_cash_per_share_and_ex_dividend_date");
 assert.equal(ciraEx.observedCloseRatio,Number((36.12/36.95).toFixed(6)));
 assert.equal(ciraEx.mechanicalComparison,"observed_below_theoretical");
 assert.equal(ciraEx.observationStatus,"diagnostic_only_not_adjustment_evidence");
 
+// Legacy ratio1/ratio2 values are ambiguous and must never authorize a factor.
+const ambiguousRatioRegister=structuredClone(register);
+delete ambiguousRatioRegister.events.find(e=>e.id==="bonus").terms.newSharesPerOldShare;
+delete ambiguousRatioRegister.events.find(e=>e.id==="split").terms.newSharesPerOldShare;
+const ambiguousRatioReport=buildCorporateActionPriceWindowAudit(index,documents,ambiguousRatioRegister,identityLedger,identityVerification);
+for(const id of ["bonus","split"]){
+  const event=ambiguousRatioReport.events.find(e=>e.eventId===id);
+  const factorAnchor=event.anchors.find(a=>a.theoreticalRatioBasis==="blocked_ambiguous_share_ratio_semantics");
+  assert.ok(factorAnchor,"Ambiguous legacy ratios must be explicitly blocked.");
+  assert.equal(factorAnchor.theoreticalMechanicalRatio,null);
+}
+// Cash dividend factors require an explicit EGP currency and matching ex-date.
+const missingCurrencyRegister=structuredClone(register);
+delete missingCurrencyRegister.events.find(e=>e.id==="cira-cash-dividend").terms.currency;
+const missingCurrencyReport=buildCorporateActionPriceWindowAudit(index,documents,missingCurrencyRegister,identityLedger,identityVerification);
+const missingCurrencyAnchor=missingCurrencyReport.events.find(e=>e.eventId==="cira-cash-dividend").anchors.find(a=>a.anchor==="exDividendDate");
+assert.equal(missingCurrencyAnchor.theoreticalMechanicalRatio,null);
+assert.equal(missingCurrencyAnchor.theoreticalRatioBasis,"blocked_missing_cash_dividend_terms_or_reference");
 const rights=report.events.find(e=>e.eventId==="rights");
 assert.ok(rights.anchors.every(a=>a.theoreticalMechanicalRatio===null));
 assert.ok(rights.anchors.every(a=>a.mechanicalComparison==="not_comparable"));
