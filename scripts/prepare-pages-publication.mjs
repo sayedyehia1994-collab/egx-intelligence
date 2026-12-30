@@ -8,6 +8,7 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRegistry, decide } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 // unregistered_secondary_event_sources is deliberately absent from the registry:
 // event files citing secondary domains not yet individually reviewed remain blocked.
@@ -77,6 +78,8 @@ export async function assertDatasetCoverage({ root = process.cwd() } = {}) {
 
 export async function preparePagesPublication({ root = process.cwd(), registry, generatedAt = new Date().toISOString() } = {}) {
   if (!registry) throw new Error("source_permission_registry_required");
+  const permissionEvidence = await verifyApprovalEvidenceRegistry(registry, { repositoryRoot: root });
+  if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   const coverage = await assertDatasetCoverage({ root });
   const withheld = [];
   for (const dataset of DATASET_RULES) {
