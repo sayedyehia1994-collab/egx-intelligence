@@ -89,6 +89,29 @@ function marketPulse(rows){
 }
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
+ const hasMarketRows=rows.length>0;
+ if(!hasMarketRows){
+  const publication=state.data.publicationStatus||{};
+  const withheld=Array.isArray(publication.withheld)?publication.withheld.length:0;
+  const reason=publication.messageAr||"لا توجد حاليًا مجموعات بيانات سوق معتمدة للنشر في هذه النسخة.";
+  return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","مركز متابعة السوق — حالة البيانات والتغطية المتاحة.","البيانات المنشورة: 0 مجموعة")+
+   '<section class="section-card"><div class="section-head"><h2>بيانات السوق غير متاحة حاليًا</h2><small>حالة النشر</small></div><div class="section-body">'+
+   '<div class="note-box warn"><b>لم يتم تحميل أسعار أو أحجام تداول.</b><br>'+esc(reason)+'</div>'+
+   '<div class="grid stats-grid" style="margin-top:14px">'+
+   stat("مجموعات بيانات السوق المنشورة","0","لا توجد مجموعة اجتازت بوابة الصلاحيات")+
+   stat("مجموعات محجوبة",fmt(withheld,0),"بانتظار إثبات حقوق الاستخدام")+
+   stat("أسهم قابلة للتحليل","غير متاح","لن نعرض صفرًا باعتباره عدد أسهم البورصة")+
+   stat("آخر تحديث سوقي","غير متاح","لا يوجد سجل تحديث سوق منشور")+
+   '</div></div></section>'+
+   '<div class="grid two-col" style="margin-top:14px">'+
+   section("ما الذي ينقص لتشغيل اللوحة؟",'<div class="section-body"><div class="metric-list">'+
+   '<div class="metric-row"><span>أسعار الإغلاق والحجم والقيمة</span><strong>مصدر مصرح به</strong></div>'+
+   '<div class="metric-row"><span>قائمة الشركات والأكواد</span><strong>مطابقة موثقة</strong></div>'+
+   '<div class="metric-row"><span>القوائم والإفصاحات</span><strong>مصادر قابلة للتتبع</strong></div>'+
+   '<div class="metric-row"><span>التحديث الدوري</span><strong>اختبار حداثة مستقل</strong></div></div></div>')+
+   section("ضمانات سلامة البيانات",'<div class="section-body"><p>لن يتم اختلاق أسعار أو استخدام لقطة قديمة على أنها جلسة حديثة. لن تظهر مؤشرات فنية أو توصيات قبل توفر بيانات كافية ومتحقق منها.</p><p class="stat-note">يمكن تصفح أقسام المنهجية والحوكمة ومراجعة حالة مصادر البيانات من القائمة.</p></div>')+
+   '</div>';
+ }
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
  const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
  const trades=market.trading?.listed_stocks_incl_sme||{};
@@ -96,17 +119,17 @@ function overview(){
  const totalNet=activity.Total?.institutions?.net;
  return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","نظرة موحدة على الأسهم والسيولة والبيانات المالية والإشارات الفنية.","الكون: "+fmt(rows.length,0)+" سهم")+
  '<div class="grid stats-grid">'+
- stat("الأسهم في لقطة الفلتر",fmt(rows.length,0),"مصدرها TradingView scanner")+
- stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير البورصة للجلسة "+fmtDate(market.session_date))+
- stat("حجم التداول",fmt(trades.volume,0),"سهم — يشمل الشركات الصغيرة والمتوسطة")+
+ stat("الأسهم في لقطة الفلتر",fmt(rows.length,0),"مصدرها لقطة السوق المعتمدة")+
+ stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير السوق للجلسة "+fmtDate(market.session_date))+
+ stat("حجم التداول",fmt(trades.volume,0),"سهم — وفق تقرير السوق")+
  stat("صافي المؤسسات",fmt(totalNet,1)+" مليون","جنيه مصري — وفق تقرير السوق")+
- '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
+ '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب لقطة البيانات المنشورة")+
  section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
  '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
  '<div class="metric-row"><span>الأسهم المفحوصة في اللوحة</span><strong>'+fmt(status.panel_freshness?.panel_tickers,0)+'</strong></div>'+
  '<div class="metric-row"><span>أسهم قديمة وقت الفحص</span><strong>'+fmt(status.panel_freshness?.stale_tickers,0)+'</strong></div>'+
- '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div><div class="note-box warn" style="margin-top:14px">البيانات الحالية نسخة مرجعية مستوردة من المشروع السابق. لا يوجد حتى الآن تحديث تلقائي مستقل داخل المشروع الجديد.</div></div>',"فحص المصدر القديم")+
+ '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div></div>',"فحص مصدر البيانات")+
  '</div><div style="margin-top:14px">'+section("مكونات المنصة",'<div class="section-body"><div class="grid three-col">'+
  '<div class="note-box"><b>الفحص المالي والفني</b><br>فلترة متعددة العوامل مع عرض القيم ومصدرها.</div>'+
  '<div class="note-box"><b>التحليل الأساسي</b><br>القوائم والنسب المالية مع تمييز البيانات المفقودة.</div>'+
