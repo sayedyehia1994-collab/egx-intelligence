@@ -12,7 +12,8 @@ const protocol = {
   validation: { startDate: "2021-01-01", endDate: "2022-12-31" },
   holdout: { startDate: "2027-01-01", endDate: "2027-12-31", status: "not_accessed" },
   longOnly: true, leverage: false, automaticExecution: false,
-  primaryMetric: "mean_net_return", costBpsPerSide: 25
+  primaryMetric: "mean_net_return", costBpsPerSide: 25,
+  pbo: { nGroups: 4, embargoDays: 0, maxSplits: 2000 }
 };
 let registry = {
   schemaVersion: 1,
@@ -33,7 +34,7 @@ for (let index = 0; index < trialIds.length; index += 1) {
     hypothesis: "Test a falsifiable preregistered return hypothesis " + trialId,
     strategyId: "long_only_candidate", codeCommit: "b".repeat(40),
     dataSnapshotSha256: dataHash, universeDefinitionSha256: universeHash,
-    featureSet: ["frozen_feature_" + index], protocol,
+    featureSet: ["frozen_feature_" + index], protocol: structuredClone(protocol),
     protocolHash: sha256(protocol)
   };
   registry = appendRegistryEvent(registry, "trial_registered", registration, `2026-12-29T10:0${index + 1}:00.000Z`);
@@ -44,6 +45,32 @@ for (let index = 0; index < trialIds.length; index += 1) {
     resultStatus: "complete", summary: { netReturn: 0.01 }
   }, `2026-12-29T10:0${index + 1}:30.000Z`);
 }
+function rehashRegistry(value) {
+  let previousHash = "GENESIS";
+  for (const event of value.events) {
+    event.previousHash = previousHash;
+    const unsigned = {
+      sequence: event.sequence,
+      eventType: event.eventType,
+      occurredAt: event.occurredAt,
+      payload: event.payload,
+      previousHash
+    };
+    event.eventHash = sha256(unsigned);
+    previousHash = event.eventHash;
+  }
+  return value;
+}
+
+function updateRegisteredProtocol(value, trialId, mutate) {
+  const registration = value.events.find(event => event.eventType === "trial_registered" && event.payload.trialId === trialId);
+  mutate(registration.payload.protocol);
+  registration.payload.protocolHash = sha256(registration.payload.protocol);
+  const result = value.events.find(event => event.eventType === "result_attached" && event.payload.trialId === trialId);
+  result.payload.protocolHash = registration.payload.protocolHash;
+  return rehashRegistry(value);
+}
+
 const observations = Array.from({ length: 12 }, (_, index) => {
   const day = String(index + 1).padStart(2, "0");
   return {
@@ -79,7 +106,21 @@ assert.ok(report.splits.every(split => split.trainObservationCount === 6 && spli
 assert.equal(report.splits.find(split => split.overfitEvent).selectedInSampleWinner, "TRIAL_A");
 assert.equal(report.splits.find(split => split.overfitEvent).outOfSampleRelativeRank, 0.25);
 
-assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { nGroups: 5 }), /even integer/);
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { nGroups: 6 }), /must match the preregistered/);
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { embargoDays: 1 }), /must match the preregistered/);
+assert.deepEqual(report.protocol.preregisteredSplitConfiguration, protocol.pbo);
+const missingPboProtocol = structuredClone(registry);
+updateRegisteredProtocol(missingPboProtocol, "TRIAL_A", value => { delete value.pbo; });
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(missingPboProtocol, {
+  ...matrix, registryHeadHash: missingPboProtocol.events.at(-1).eventHash
+}), /must preregister protocol.pbo/);
+
+const inconsistentPboProtocol = structuredClone(registry);
+updateRegisteredProtocol(inconsistentPboProtocol, "TRIAL_B", value => { value.pbo.nGroups = 6; });
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(inconsistentPboProtocol, {
+  ...matrix, registryHeadHash: inconsistentPboProtocol.events.at(-1).eventHash
+}), /identical preregistered PBO split configuration/);
+
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, { ...matrix, primaryMetric: "total_return" }, { nGroups: 4 }), /primaryMetric/);
 const duplicateDate = structuredClone(matrix);
 duplicateDate.observations[1].signalDate = duplicateDate.observations[0].signalDate;
@@ -106,7 +147,7 @@ try {
   writeFileSync(matrixPath, JSON.stringify(matrix));
   const cli = spawnSync(process.execPath, [
     resolve("scripts/pbo-estimator.mjs"), "--registry", registryPath,
-    "--matrix", matrixPath, "--groups", "4", "--embargo-days", "0", "--out", outputPath
+    "--matrix", matrixPath, "--out", outputPath
   ], { encoding: "utf8" });
   assert.equal(cli.status, 0, cli.stderr || cli.stdout);
   const cliReport = JSON.parse(readFileSync(outputPath, "utf8"));
