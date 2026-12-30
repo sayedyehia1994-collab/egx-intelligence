@@ -47,7 +47,7 @@ async function main() {
   const result = await evaluateHistoricalResearchSourcePermissions({ permissionRegistry: registry, repositoryRoot });
   if (value("--github-output")) {
     const { appendFile } = await import("node:fs/promises");
-    await appendFile(value("--github-output"), "approved=" + String(result.approved) + "\\n");
+    await appendFile(value("--github-output"), "approved=" + String(result.approved) + "\n");
   }
   console.log(JSON.stringify(result, null, 2));
   if (!result.approved) console.warn("Historical research remains withheld: central source permissions or retained approval evidence are not approved.");
