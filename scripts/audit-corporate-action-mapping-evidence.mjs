@@ -11,6 +11,15 @@ const KNOWN_SECONDARY_HOSTS = new Set([
   "openstockeg.com", "www.openstockeg.com"
 ]);
 
+function isValidCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= days[month - 1];
+}
+
 export function auditCorporateActionMappingEvidence(register) {
   if (!register || typeof register !== "object" || !Array.isArray(register.events)) {
     throw new TypeError("corporate-action register with events[] is required");
@@ -40,9 +49,7 @@ export function auditCorporateActionMappingEvidence(register) {
     const host = url.hostname.toLowerCase();
     if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") {
       const review = instrument.mappingEvidenceReview;
-      const validReviewDate = typeof review?.reviewedAt === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(review.reviewedAt) &&
-        Number.isFinite(Date.parse(review.reviewedAt));
+      const validReviewDate = isValidCalendarDate(review?.reviewedAt);
       const reviewMatchesClaim = review?.method === "manual_content_review_of_official_egx_disclosure" &&
         validReviewDate &&
         review.assertedIsin === instrument.isin &&
