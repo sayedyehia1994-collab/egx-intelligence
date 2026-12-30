@@ -1,4 +1,5 @@
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -29,9 +30,12 @@ export async function runSourceRefresh({
   sourceIds,
   adapters = {},
   requestedSession = null,
-  startedAt = new Date().toISOString()
+  startedAt = new Date().toISOString(),
+  repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
+  const permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
+  if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
     throw new TypeError("sourceIds must be a non-empty array");
   }
