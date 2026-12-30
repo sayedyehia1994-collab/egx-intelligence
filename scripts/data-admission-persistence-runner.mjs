@@ -9,6 +9,9 @@ export async function persistEvaluatedAdmission(evaluation, metadata, { ledgerDi
   if (typeof ledgerDir !== "string" || !ledgerDir.trim()) {
     throw new TypeError("an explicit outcome ledger directory is required");
   }
+  if (!evaluation || evaluation.mode !== metadata?.mode) {
+    throw new TypeError("admission evaluation mode must match persisted outcome mode");
+  }
   const outcome = toDataAdmissionOutcome({ evaluation, ...metadata });
   const persistence = await persistOutcomeRecords([outcome], {
     contractName: "data-admission-outcome",
