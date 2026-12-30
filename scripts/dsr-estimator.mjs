@@ -145,6 +145,13 @@ function estimateEffectiveTrials(seriesByTrial, trialIds) {
   return { averageCorrelation, effectiveTrialCount, correlationMatrix };
 }
 
+export function minimumPeriodsForFullRankTrialCorrelation(trialCount) {
+  if (!Number.isInteger(trialCount) || trialCount < 1) throw new Error("trialCount must be a positive integer");
+  // A centered T-by-M return matrix has rank at most min(T - 1, M).
+  // Full rank of the M-by-M sample correlation matrix therefore requires T > M.
+  return trialCount + 1;
+}
+
 function validateMatrixAndProtocol(registry, matrix, readiness) {
   const errors = [];
   const family = (registry.events ?? []).filter(event =>
@@ -185,8 +192,8 @@ function validateMatrixAndProtocol(registry, matrix, readiness) {
   });
   if (dates.size < 30) errors.push("DSR requires at least 30 unique periodic observations");
   const trialCount = readiness.trialIds.length;
-  if (rows?.length >= 30 && rows.length < (trialCount * (trialCount - 1)) / 2) {
-    errors.push("sample length is too short to estimate the average trial-correlation matrix under the preregistered DSR method");
+  if (Array.isArray(rows) && trialCount >= 2 && rows.length < minimumPeriodsForFullRankTrialCorrelation(trialCount)) {
+    errors.push("sample length must exceed the registered trial count to permit a full-rank common-sample correlation matrix");
   }
   return { errors, protocol: protocols[0] ?? null };
 }
@@ -264,6 +271,7 @@ export function estimateTrialFamilyDsr(registry, matrix) {
       sharpeBasis: "Non-annualized per-period Sharpe ratio; all return observations are common-period, portfolio-level and net of costs.",
       moments: "Population central-moment skewness and Pearson kurtosis are estimated from the selected trial's periodic net-return series.",
       correlation: "The implied independent trial count follows the paper's equal-weighted average-correlation interpolation. It captures linear dependence only; short-sample and non-positive-definite matrices fail closed.",
+      temporalDependence: "No serial-autocorrelation, volatility-clustering, heteroskedasticity or effective-time-sample-size correction is performed. Non-overlapping return intervals do not establish independent observations; DSR is conditional and must not guide decisions unless IID/time-dependence assumptions are independently justified.",
       inference: "DSR is a conditional probability that the selected strategy's true Sharpe exceeds the preregistered null threshold under the model assumptions; it is not a p-value for positive net profit or proof of future performance."
     },
     decision: "Research-only DSR diagnostic. No strategy ranking, BUY signal, short-selling, leverage, execution, holdout access or production eligibility is produced."
