@@ -50,7 +50,13 @@ try {
 
   const traversal = structuredClone(base);
   traversal.sources[0].approval.evidenceDocumentPath = "../outside.txt";
-  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("safe repository-relative path")));
+  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("safe repository-relative path") || e.includes("unsafe_or_invalid_evidence_document_path")));
+  const windowsTraversal = structuredClone(base);
+  windowsTraversal.sources[0].approval.evidenceDocumentPath = "..\\outside.txt";
+  const windowsPathErrors = (await verifyApprovalEvidenceRegistry(windowsTraversal, { repositoryRoot: root })).errors;
+  assert.ok(windowsPathErrors.some(e => e.includes("safe repository-relative path") || e.includes("unsafe_or_invalid_evidence_document_path")));
+  assert.ok(verifyApprovalEvidenceRegistrySync(windowsTraversal, { repositoryRoot: root }).errors.length > 0);
+
 
   await writeFile(path.join(outside, "escape.txt"), "outside");
   await symlink(path.join(outside, "escape.txt"), path.join(root, "evidence", "escape.txt"));
