@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { auditExperimentRegistry } from "./experiment-trial-registry.mjs";
 const HEX64=/^[a-f0-9]{64}$/i;
 const validDate=v=>{
- if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;
+ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
  const [year,month,day]=v.split("-").map(Number);
  if(year<1||month<1||month>12)return false;
  const leap=year%4===0&&(year%100!==0||year%400===0);
