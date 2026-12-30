@@ -78,6 +78,12 @@ try {
   });
   assert.equal(missingVerification.status, "IDENTITY_EVIDENCE_NOT_VERIFIED");
 
+  const malformedVerification = verifyCorporateActionIdentityBinding({
+    event, ledger,
+    evidenceVerification: { verification_method: "sha256_of_retained_original_bytes", verified_at: "not-a-timestamp", records: {} }
+  });
+  assert.equal(malformedVerification.status, "IDENTITY_EVIDENCE_NOT_VERIFIED");
+
   const accepted = verifyCorporateActionIdentityBinding({ event, ledger, evidenceVerification });
   assert.equal(accepted.status, "IDENTITY_BINDING_BYTE_VERIFIED_PENDING_EVENT_REVIEW");
   assert.equal(accepted.identityBindingVerified, true);
