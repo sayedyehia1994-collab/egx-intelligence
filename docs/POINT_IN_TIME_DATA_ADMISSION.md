@@ -30,6 +30,19 @@ Each evaluated batch must provide:
 
 A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility. The admission gate also requires an explicit `marketSessionDecision` from the reviewed session-calendar workflow: it must be `confirmed_trading`, carry `confirmed: true`, match the requested `marketSessionDate`, and include official EGX HTTPS evidence, a reviewer, and a review date no later than the decision timestamp. A syntactically valid weekday or a caller-supplied session date alone cannot establish that trading occurred; unconfirmed weekdays, holidays, and mismatched session decisions remain blocked. This currently validates the decision's evidence metadata and official hostname; it does **not** independently retain, hash, or re-parse the calendar evidence bytes. Until that separate evidence-byte control is implemented and populated, this metadata check must not be described as proof that the cited page's contents are authentic or complete.
 
+## Issuer-event identity joins
+
+The issuer-event study does not treat a checksum-valid Egyptian ISIN as proof that the security belonged to a ticker on a historical event date. An ISIN found on an event record is retained as a candidate and is compared with the point-in-time mapping; it cannot independently establish a cross-ticker join or suppress a same-ticker confounder.
+
+The study accepts a resolved identity only when all of the following hold:
+- the event carries an explicit `identityDecisionAt` timezone-aware timestamp; the event date, announcement date, file build time, and current time are never substituted for that historical knowledge boundary;
+- the bitemporal ledger resolves the event ticker for the exact effective session and that decision-time boundary;
+- the event's optional checksum-valid ISIN does not conflict with the ledger's official mapping;
+- the retained-original-byte verification report contains a successful record for the exact ledger record ID, matching source URL, SHA-256, and a repository-relative retained path.
+
+The study CLI reads `data/reference/temporal-instrument-identity-ledger.template.json` by default. A populated verification report can be supplied with `--identity-verification FILE`; an alternate ledger can be supplied with `--identity-ledger FILE`. With the intentionally empty template or no matching verification record, events remain identity-unverified and are quarantined from clean descriptive aggregates. For unresolved identities, same-ticker matching remains a conservative confounder fallback; different ticker symbols are not joined merely because their event records contain the same ISIN string.
+
+This control is a research admission boundary, not a source of historical identity data. The ledger remains empty until official effective-dated evidence and retained source bytes are legitimately available and independently reviewed.
 ## Current data state
 
 The temporal identity ledger template is intentionally empty. No official effective-dated identity history is fabricated or inferred. The current source permission registry also remains closed; the new tests use synthetic fixtures only. Therefore, no live or historical market batch becomes eligible through this change.
