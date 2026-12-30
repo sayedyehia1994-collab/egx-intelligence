@@ -133,7 +133,8 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/TECHNICAL_PERMUTATION_NULL_DESIGN.md",
   "docs/TECHNICAL_SWING_ZONES.md",
   "docs/TEMPORAL_INSTRUMENT_IDENTITY.md",
-  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md"
+  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md",
+  "docs/PRIVATE_CLOUDFLARE_PAGES_DEPLOYMENT.md"
 ];
 
 export const OWNER_DECISIONS_PATH = "data/reference/owner-publication-decisions.json";
