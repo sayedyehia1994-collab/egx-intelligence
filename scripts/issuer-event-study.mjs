@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
+import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
@@ -513,6 +514,11 @@ async function main() {
     readFile(identityLedgerPath, "utf8").then(JSON.parse),
     identityVerificationPath ? readFile(identityVerificationPath, "utf8").then(JSON.parse) : Promise.resolve({ records: [] })
   ]);
+  const verifiedIdentityEvidence = await reverifyTemporalIdentityEvidenceReport({
+    ledger: identityLedger,
+    verification: identityVerification,
+    repositoryRoot: process.cwd()
+  });
   const combinedRegister = {
     ...register,
     events: [...(register.events || []), ...(additionalEvents.events || [])]
@@ -525,7 +531,7 @@ async function main() {
       documents[symbol] = JSON.parse(await readFile(join(inputDir, "chart-data", `${symbol}.json`), "utf8"));
     } catch {}
   }
-  const report = buildIssuerEventStudy(index, benchmark, documents, combinedRegister, exclusions, { ledger: identityLedger, verification: identityVerification });
+  const report = buildIssuerEventStudy(index, benchmark, documents, combinedRegister, exclusions, { ledger: identityLedger, verification: verifiedIdentityEvidence });
   await writeFile(outPath, JSON.stringify(report, null, 2) + "\n");
   process.stdout.write(JSON.stringify({ status: report.status, audit: report.audit, output: outPath }, null, 2) + "\n");
 }
