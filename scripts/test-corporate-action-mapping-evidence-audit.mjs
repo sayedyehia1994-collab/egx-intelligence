@@ -19,8 +19,12 @@ const report = auditCorporateActionMappingEvidence({
 });
 assert.equal(report.status, "blocked");
 assert.equal(report.verifiedMappingClaims, 6);
-assert.equal(report.blockingCount, 3);
-assert.equal(report.reviewCount, 3);
+assert.equal(report.blockingCount, 5);
+assert.equal(report.reviewCount, 1, "only explicitly provisional mappings remain review-only");
+assert.equal(report.findings.find(item => item.eventId === "EGX_OFFICIAL_UNREVIEWED").severity, "block",
+  "a verified mapping without explicit official pair evidence must be blocked");
+assert.equal(report.findings.find(item => item.eventId === "UNKNOWN_HOST").severity, "block",
+  "a verified mapping from an unclassified host must be blocked");
 assert.equal(report.findings.some(item => item.eventId === "EGX_OFFICIAL_EXACT"), false);
 assert.equal(report.findings.find(item => item.eventId === "MISSREVIEW").status, "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID");
 assert.equal(report.findings.find(item => item.eventId === "EGX_OFFICIAL_UNREVIEWED").status, "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED");
