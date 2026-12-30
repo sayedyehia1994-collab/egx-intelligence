@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile, mkdtemp, symlink } from "node:fs/promises";
+import { readFile, mkdtemp, symlink, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -10,6 +10,11 @@ import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from ".
 const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
 const bytes = Buffer.from("official EGX directory fixture bytes");
 const sha = createHash("sha256").update(bytes).digest("hex");
+const permissionEvidenceRoot = await mkdtemp(join(tmpdir(), "market-admission-permission-"));
+await mkdir(join(permissionEvidenceRoot, "evidence"), { recursive: true });
+const permissionEvidenceBytes = Buffer.from("synthetic source permission evidence; not a real approval");
+await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permissionEvidenceBytes);
+const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
   source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha },
   records: [
@@ -49,13 +54,13 @@ const permissionRegistry = {
   sources: [{
     id: "datacedar_free", name: "DataCedar free API tier", class: "third_party_market_data",
     reason: "Synthetic test fixture with narrowly scoped internal research approval.",
-    approval: { evidenceUrl: "https://example.com/permission-letter", reviewer: "test fixture", reviewedAt: "2026-12-28", scope: "bounded internal research only", uses: ["collect", "store", "process"] },
+    approval: { evidenceUrl: "https://example.com/permission-letter", evidenceDocumentPath: "evidence/permission.txt", evidenceSha256: permissionEvidenceSha, reviewer: "test fixture", reviewedAt: "2026-12-28", scope: "bounded internal research only", uses: ["collect", "store", "process"] },
     uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" }
   }]
 };
 const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
-  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry, marketSessionDate: "2026-12-28", ...args
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry, repositoryRoot: permissionEvidenceRoot, marketSessionDate: "2026-12-28", ...args
 });
 
 const rightsReview = {
@@ -78,6 +83,13 @@ assert.equal(research.eligibleForProduction, false);
 assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
+
+const forgedPermissionRegistry = structuredClone(permissionRegistry);
+forgedPermissionRegistry.sources[0].approval.evidenceSha256 = "0".repeat(64);
+const forgedPermissionAdmission = evaluateMarketDataAdmission({ permissionRegistry: forgedPermissionRegistry });
+assert.equal(forgedPermissionAdmission.status, "BLOCKED");
+assert.ok(forgedPermissionAdmission.blockers.some(x => x.gate === "source_permission_evidence" && x.reason.includes("sha256_mismatch")));
+
 
 // Independent source keys must block an otherwise valid rights-review fixture.
 const permissionBlocked = rawEvaluateMarketDataAdmission({
@@ -238,4 +250,6 @@ try { execFileSync(process.execPath, [cliAlias], { stdio: "pipe" }); }
 catch (error) { cliExit = error.status; }
 assert.equal(cliExit, 1, "missing CLI arguments must fail rather than silently succeeding through a symlink alias");
 
-console.log("Market data admission gate tests passed: rights, provenance, point-in-time, freshness and canonical identity fail closed.");
+await rm(permissionEvidenceRoot, { recursive: true, force: true });
+await rm(cliDir, { recursive: true, force: true });
+console.log("Market data admission gate tests passed: byte-verified source permissions, rights, provenance, point-in-time, freshness and canonical identity fail closed.");
