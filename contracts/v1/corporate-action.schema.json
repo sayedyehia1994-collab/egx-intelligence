@@ -11,7 +11,7 @@
     "asOf": {"type": "string", "format": "date"},
     "retrievedAt": {"type": "string", "format": "date-time"},
     "eventId": {"type": "string", "minLength": 3},
-    "instrumentId": {"type": ["string", "null"]},
+    "instrumentId": {"type": ["string", "null"], "pattern": "^EGX:EGS[A-Z0-9]{8}[0-9]$"},
     "type": {"enum": ["cash_dividend", "stock_dividend", "stock_split", "reverse_split", "rights_issue", "capital_increase", "capital_decrease", "merger", "acquisition", "delisting", "unclassified"]},
     "reportedDate": {"type": "string", "format": "date"},
     "effectiveSession": {"type": ["string", "null"], "format": "date"},
@@ -19,5 +19,5 @@
     "adjustmentStatus": {"enum": ["not_ready", "terms_confirmed", "adjustment_applied", "rejected"]},
     "evidence": {"type": ["string", "null"]}
   },
-  "x-invariants": ["appliedAdjustmentRequiresEvidence", "appliedAdjustmentRequiresEffectiveSession", "appliedAdjustmentRequiresInstrument"]
+  "x-invariants": ["appliedAdjustmentRequiresEvidence", "appliedAdjustmentRequiresEffectiveSession", "appliedAdjustmentRequiresCanonicalInstrumentId"]
 }
