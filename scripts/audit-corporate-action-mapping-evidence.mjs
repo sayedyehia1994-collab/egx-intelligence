@@ -38,7 +38,27 @@ export function auditCorporateActionMappingEvidence(register) {
       continue;
     }
     const host = url.hostname.toLowerCase();
-    if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") continue;
+    if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") {
+      const review = instrument.mappingEvidenceReview;
+      const validReviewDate = typeof review?.reviewedAt === "string" &&
+        /^\\d{4}-\\d{2}-\\d{2}$/.test(review.reviewedAt) &&
+        Number.isFinite(Date.parse(review.reviewedAt));
+      const reviewMatchesClaim = review?.method === "manual_content_review_of_official_egx_disclosure" &&
+        validReviewDate &&
+        review.assertedIsin === instrument.isin &&
+        review.assertedReutersCode === (instrument.ticker + ".CA") &&
+        review.reviewedEvidenceUrl === instrument.mappingEvidenceUrl;
+      if (reviewMatchesClaim) continue;
+      findings.push({
+        eventId: event.id,
+        ticker: instrument.ticker ?? null,
+        status: "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID",
+        severity: "block",
+        evidenceHost: host,
+        reason: "verified official mapping requires a dated manual review record matching the exact ISIN, Reuters code and evidence URL"
+      });
+      continue;
+    }
     if (KNOWN_SECONDARY_HOSTS.has(host)) {
       findings.push({
         eventId: event.id,
