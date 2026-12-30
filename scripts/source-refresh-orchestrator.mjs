@@ -28,7 +28,7 @@ function validTimestamp(value) {
   return Number.isFinite(Date.parse(value));
 }
 
-function validateConfirmedSessionDecision(decision, requestedSession, startedAt) {
+function validateConfirmedSessionDecision(decision, requestedSession, startedAt, now) {
   if (!decision || typeof decision !== "object" || Array.isArray(decision)) {
     throw new TypeError("marketSessionDecision must be a confirmed EGX trading-session decision");
   }
@@ -45,16 +45,23 @@ function validateConfirmedSessionDecision(decision, requestedSession, startedAt)
       !validSessionDate(decision.reviewedAt)) {
     throw new TypeError("marketSessionDecision requires official EGX HTTPS evidence, reviewer and valid review date");
   }
-  const cairoParts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date(startedAt));
-  const parts = Object.fromEntries(cairoParts.map(part => [part.type, part.value]));
-  const decisionDate = parts.year + "-" + parts.month + "-" + parts.day;
-  if (decision.sessionDate > decisionDate) {
+  const cairoDate = value => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(value);
+    const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return fields.year + "-" + fields.month + "-" + fields.day;
+  };
+  const startDate = cairoDate(new Date(startedAt));
+  const currentDate = cairoDate(now);
+  if (Date.parse(startedAt) > now.getTime()) {
+    throw new TypeError("refresh startedAt cannot be in the future relative to the execution clock");
+  }
+  if (decision.sessionDate > startDate || decision.sessionDate > currentDate) {
     throw new TypeError("future EGX sessions cannot be refreshed before their Cairo-local session date");
   }
-  if (decision.reviewedAt > decisionDate) {
-    throw new TypeError("marketSessionDecision review date cannot be after the refresh start date");
+  if (decision.reviewedAt > startDate || decision.reviewedAt > currentDate) {
+    throw new TypeError("marketSessionDecision review date cannot be after the refresh start or current date");
   }
 }
 
@@ -78,7 +85,8 @@ export async function runSourceRefresh({
   adapters = {},
   requestedSession = null,
   marketSessionDecision,
-  startedAt = new Date().toISOString(),
+  now = new Date(),
+  startedAt = now.toISOString(),
   repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
@@ -96,10 +104,13 @@ export async function runSourceRefresh({
   if (!validTimestamp(startedAt)) {
     throw new TypeError("startedAt must be a valid timestamp");
   }
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new TypeError("now must be a valid Date execution-clock value");
+  }
   if (requestedSession === null) {
     throw new TypeError("requestedSession is required for a market-data refresh");
   }
-  validateConfirmedSessionDecision(marketSessionDecision, requestedSession, startedAt);
+  validateConfirmedSessionDecision(marketSessionDecision, requestedSession, startedAt, now);
 
   const results = [];
   for (const sourceId of sourceIds) {
