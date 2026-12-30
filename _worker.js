@@ -7,19 +7,25 @@
  * to revoke a single session. The page says "password protected", not
  * "private to a person".
  *
- * SETUP (Cloudflare dashboard, once; nothing secret goes into git):
- *   1. Worker / Pages project -> Settings -> Variables and Secrets:
+ * SETUP (Cloudflare Workers with Static Assets; keep secrets out of git):
+ *   1. Worker -> Settings -> Variables and Secrets:
  *        PRIVATE_SITE_PASSWORD     = the single password (secret)
  *        PRIVATE_SITE_SIGNING_KEY  = random string, 32+ chars (secret)
- *   2. Project config: assets.run_worker_first = true, so this script runs
- *      before any static file (index.html, data/*.json, assets/*).
+ *   2. In Wrangler config, set main = "_worker.js" and point assets.directory
+ *      at the directory containing only the intended static site files.
+ *      Set assets.binding = "ASSETS" for env.ASSETS.fetch and set
+ *      assets.run_worker_first = true so the gate runs before every asset.
+ *      Keep _worker.js out of that directory, or exclude it with an entry
+ *      for _worker.js in the asset directory's .assetsignore.
  *   3. Deploy. Without both secrets the worker fails closed (503).
  *
- * LIMITS: one shared password; brute force is only slowed by this fixed delay;
+ * LIMITS: one shared password; failed logins wait 1 second per response.
+ * This delay does not limit concurrent attempts.
  * a leaked cookie stays valid until it expires (12h).
  */
 const COOKIE_NAME = 'egx_gate';
 const TTL_SECONDS = 60 * 60 * 12;
+const FAILED_LOGIN_DELAY_MS = 1000;
 const enc = new TextEncoder();
 
 function b64url(buf) {
@@ -88,12 +94,21 @@ export default {
       const a = await hmac(signingKey, 'pw|' + submitted);
       const b = await hmac(signingKey, 'pw|' + password);
       if (!sameStr(a, b)) {
+        await scheduler.wait(FAILED_LOGIN_DELAY_MS);
         return loginPage(next, 'كلمة السر غلط.');
       }
       const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
       const sig = await hmac(signingKey, 'v1|' + exp);
       const cookie = COOKIE_NAME + '=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
-      const target = next.indexOf('/') === 0 ? next : '/';
+      let target = '/';
+      if (next.startsWith('/')) {
+        try {
+          const redirect = new URL(next, url.origin);
+          if (redirect.origin === url.origin) target = redirect.href;
+        } catch {
+          // Fall back to the site root if the URL cannot be parsed.
+        }
+      }
       return new Response(null, { status: 303, headers: { location: target, 'set-cookie': cookie, 'cache-control': 'no-store' } });
     }
 
