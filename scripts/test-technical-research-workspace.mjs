@@ -83,6 +83,6 @@ assert.ok(pagesWorkflow.indexOf("prepare-pages-publication.mjs")<pagesWorkflow.i
 assert.ok(pagesWorkflow.includes("scripts/build-pages-artifact.mjs"));
 assert.ok(pagesWorkflow.includes("scripts/test-build-pages-artifact.mjs"));
 assert.ok(pagesWorkflow.includes("path: pages-artifact"));
-assert.ok(!pagesWorkflow.includes("path: .\\n"), "Pages must not upload the repository root");
+assert.ok(!pagesWorkflow.includes("path: .\n"), "Pages must not upload the repository root");
 assert.ok(status.limitations.some(x=>x.includes("BUY أو SELL")));
 console.log("Technical research workspace and evidence contract passed.");
