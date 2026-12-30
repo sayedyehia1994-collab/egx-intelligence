@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "policy": "owner_display_decisions_are_separate_from_source_rights",
+  "purpose": "قرارات المالك على عرض مجموعة بيانات بعينها. لا تمنح أي حق للمصادر الأصلية، ولا تلغي أي قرار denied أو prohibited في سجل الصلاحيات.",
+  "invariants": [
+    "owner_decision_never_grants_upstream_source_rights",
+    "owner_decision_never_opens_redistribute",
+    "owner_decision_never_opens_collect",
+    "dataset_without_owner_decision_or_approved_sources_stays_withheld",
+    "owner_decision_requires_retained_evidence_sha256"
+  ],
+  "decisions": [
+    {
+      "id": "owner-display-legacy-archive-2026-12-30",
+      "datasetPath": "data/legacy-snapshot",
+      "decision": "display_owner_published_archive",
+      "uses": [
+        "store",
+        "display"
+      ],
+      "decidedBy": "Sayed Yehia — مالك المنصة",
+      "decidedAt": "2026-12-30",
+      "channel": "app chat",
+      "requestReference": "طلب المالك: «حل المشكلة دى» بعد عرض أن كل ملفات بيانات المنصة غير منشورة.",
+      "scope": "عرض وتخزين لقطة الأرشيف التي ينشرها المالك بالفعل على موقع egx-screener-site داخل موقع EGX Intelligence. لا جمع جديد، ولا معالجة أسعار خام في هذا المستودع، ولا إعادة نشر أو تنزيل جماعي.",
+      "upstreamRightsStatus": "unconfirmed",
+      "upstreamSources": [
+        "mubasher",
+        "egx_official",
+        "tradingview_market_data"
+      ],
+      "publicArchiveUrl": "https://sayedyehia1994-collab.github.io/egx-screener-site/",
+      "evidenceDocumentPath": "data/reference/approvals/owner-published-archive-display-2026-12-30.md",
+      "evidenceSha256": "8adbfa2d19eae1cfb0ab51c227769e34b350d45ee8f761fd53aabcca61bc9d6f"
+    }
+  ]
+}

@@ -33,22 +33,37 @@ const getFinancial = ticker=>state.data.fundamentals?.tickers?.[ticker]||{};
 const getSignals = ticker=>state.data.signals?.tickers?.[ticker]||{};
 const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
+const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
+const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
+const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/legacy-snapshot","data/financial-statements"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],methodology:[],dataCenter:[]};
+const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
+function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
+function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
+function missingDatasetsNotice(paths){
+ const published=publishedDatasets();
+ const missing=(paths||[]).filter(p=>!published.has(p));
+ if(!missing.length)return "";
+ const rows=missing.map(p=>{const rec=datasetRecord(p);return '<li><b>'+esc(p)+'</b> — '+blockedRightsText(rec)+'</li>';}).join("");
+ return '<div class="note-box warn" role="status" style="margin-bottom:14px"><b>هذا القسم ناقص البيانات.</b> المجموعات التالية غير منشورة وسببها مسجّل:<ul class="list-clean" style="margin-top:8px">'+rows+'</ul><small>لن نعرض أرقامًا غير مصرح بها. غياب البيانات لا يعني صفرًا.</small></div>';
+}
 const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
  const publication=state.data.publicationStatus, el=$("#snapshotAlert");
- if(publication?.status!=="source_data_permissions_approved"){
+ const publishedCount=Array.isArray(publication?.publishedDatasets)?publication.publishedDatasets.length:0;
+ if(!publishedCount){
   el.className="snapshot-alert error";
-  el.textContent="المنصة متاحة للتنقل؛ تم حجب مجموعات البيانات التي لم تثبت صلاحيات نشرها. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
+  el.textContent="المنصة متاحة للتنقل؛ لا توجد مجموعة بيانات منشورة. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
   $("#dataDate").textContent="بيانات السوق غير منشورة";
   return;
  }
  const s=state.data.status;
+ const archiveLag=(state.data.updateStatus?.sources||[]).find(x=>x.id==="owner_published_archive")?.lagDays;
  if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
  const session=s.session||s.expected_session||"غير محدد";
  const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
  el.className="snapshot-alert "+(ok?"ok":"");
  el.innerHTML=ok
- ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت آخر تحديث: <b>ناجح</b>. هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
+ ? "لقطة مستوردة من الأرشيف المنشور — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت الاستيراد: <b>ناجح</b>."+(hasNumber(archiveLag)?" عمر اللقطة: <b>"+fmt(archiveLag,0)+" يوم</b>.":"")+" هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
  : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
  $("#dataDate").textContent="جلسة "+session;
 }
@@ -379,6 +394,25 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 
+function datasetPanel(){
+ const p=state.data.publicationStatus, upd=state.data.updateStatus;
+ const published=publishedDatasets();
+ const all=[...(p?.datasets||[]),...(p?.withheld||[])].sort((a,b)=>String(a.path).localeCompare(String(b.path)));
+ const datasetRows=all.map(d=>{
+  const isPub=published.has(d.path)||d.status==="published";
+  const basis=isPub?(d.basis==="owner_display_decision"?"قرار مالك المنصة":"صلاحيات مصدر مسجّلة"):"لا يوجد أساس حق";
+  const owner=d.ownerDecision?esc(d.ownerDecision.id):"—";
+  const prov=d.provenance||{};
+  const blocked=(d.upstreamBlocked||d.blocked||[]);
+  const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
+  return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"—")+'</td><td style="font-size:10px">'+rights+'</td></tr>';
+ });
+ const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(s.status||"—")+'</td><td style="font-size:10px">'+esc(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+esc(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px">'+esc(s.failureReason||"—")+'</td></tr>');
+ return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="6" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"مقروء من publication-status.json")+
+ section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+esc(upd.asOf):"")+
+ '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
+}
+
 function dataCenter(){
  const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
@@ -390,7 +424,7 @@ function dataCenter(){
  const countProhibited=sources.reduce((n,s)=>n+uses.filter(u=>(s.uses||{})[u]==="prohibited").length,0);
  const rows=sources.map(s=>'<div class="section-card" style="margin-bottom:10px"><div class="section-head"><h2>'+esc(s.name)+'</h2><small>'+esc(s.id)+'</small></div><div class="section-body"><div class="metric-list">'+uses.map(u=>{const d=(s.uses||{})[u]||"denied";return '<div class="metric-row"><span>'+esc(useLabels[u]||u)+'</span><b class="tag '+(tone[d]||"warn")+'">'+(label[d]||"مقفول")+'</b></div>';}).join('')+'</div></div></div>').join('');
  const updateState=upd&&upd.status?upd.status:"not_yet_recorded";
- const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":esc(updateState);
+ const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":updateState==="recorded"?"مسجّل من ملفات المصادر":esc(updateState);
  const updateNote=upd&&upd.note?esc(upd.note):"لا يوجد سجل تحديث بعد؛ وغياب السجل ليس تحديثًا ناجحًا.";
  return head+
  '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
@@ -398,7 +432,7 @@ function dataCenter(){
  stat("استخدامات ممنوعة",fmt(countProhibited,0),"تمنعها شروط المصدر نفسه")+
  stat("حالة التحديث",updateText,updateNote)+'</div>'+
  section("مفاتيح الصلاحيات لكل مصدر",rows||'<div class="empty">لا توجد مصادر مسجّلة.</div>',"معتمد = دليل مكتوب على الملف · مقفول = مفيش إذن · ممنوع = شروط المصدر بتمنعه")+
- '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>';
+ '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+datasetPanel();
 }
 
 function render(){
@@ -408,18 +442,12 @@ function render(){
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
  const content=$("#pageContent");
- const publication=state.data.publicationStatus;
- const publicationApproved=publication?.status==="source_data_permissions_approved";
  // A withheld dataset must not disable unrelated navigation or module UI.
- // The publication builder removes every unapproved dataset from the artifact;
- // the page renderer therefore shows the module's own honest empty state.
+ // The publication builder removes every unapproved dataset from the artifact,
+ // so each page names the dataset and the exact missing right it needs.
  content.innerHTML=pages[state.page]();
- if(!publicationApproved && state.page!=="methodology" && state.page!=="dataCenter"){
-  const notice='<div class="note-box warn" role="status" style="margin-bottom:14px"><b>الوحدة متاحة — بياناتها غير منشورة حاليًا.</b><br>'+
-   esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر؛ لذلك لم يتم تحميل بيانات السوق.")+
-   '<br>يمكنك التنقل واستخدام أجزاء الواجهة التي لا تحتاج إلى بيانات سوق. لن نعرض أرقامًا قديمة أو غير مصرح بها.</div>';
-  content.insertAdjacentHTML("afterbegin",notice);
- }
+ const notice=missingDatasetsNotice(PAGE_DATASETS[state.page]);
+ if(notice)content.insertAdjacentHTML("afterbegin",notice);
 }
 async function init(){
  try{
