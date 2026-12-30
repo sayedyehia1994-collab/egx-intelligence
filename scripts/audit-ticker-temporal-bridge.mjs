@@ -1,0 +1,100 @@
+import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-identity.mjs";
+
+const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+
+function validDate(value) {
+  if (typeof value !== "string" || !DATE.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function validTimestamp(value) {
+  return typeof value === "string" && TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+}
+function activeAt(record, observationDate, asOf) {
+  const valid = record.validFrom <= observationDate && (!record.validTo || observationDate < record.validTo);
+  const known = Date.parse(record.knownFrom) <= Date.parse(asOf) &&
+    (!record.knownTo || Date.parse(asOf) < Date.parse(record.knownTo));
+  return valid && known;
+}
+function findUniqueClaim(records, type, value, observationDate, asOf) {
+  const matches = records.filter(record =>
+    record.identifierType === type &&
+    record.identifierValue.trim().toUpperCase() === value &&
+    activeAt(record, observationDate, asOf)
+  );
+  if (matches.length !== 1) return { ok: false, reason: matches.length ? "ambiguous_temporal_claim" : "missing_temporal_claim" };
+  const record = matches[0];
+  if (record.evidenceStatus !== "byte_verified_primary" || !/^sha256:[a-f0-9]{64}$/i.test(record.sourceDocumentHash || "")) {
+    return { ok: false, reason: "primary_byte_verified_evidence_required" };
+  }
+  return { ok: true, record };
+}
+
+/**
+ * Binds current-snapshot exact Reuters/ISIN reconciliation to independently
+ * evidenced bitemporal claims. A snapshot retrieval date is never promoted to
+ * validFrom: the caller must supply an independently supported observationDate.
+ */
+export function auditTickerTemporalBridge(reconciliation, identityRegister, { observationDate, asOf } = {}) {
+  const errors = [];
+  if (!reconciliation || !Array.isArray(reconciliation.records)) errors.push("reconciliation.records must be an array");
+  if (!identityRegister || !Array.isArray(identityRegister.records)) errors.push("identityRegister.records must be an array");
+  if (!validDate(observationDate)) errors.push("observationDate must be an independently evidenced YYYY-MM-DD date");
+  if (!validTimestamp(asOf)) errors.push("asOf must be a timezone-aware ISO timestamp");
+  if (errors.length) return { ok: false, errors, records: [], summary: { productionEligible: false } };
+
+  const temporalAudit = auditTemporalInstrumentIdentity(identityRegister);
+  if (!temporalAudit.ok) {
+    return {
+      ok: false,
+      errors: ["temporal identity register failed validation", ...temporalAudit.errors],
+      records: [],
+      summary: { productionEligible: false, temporalRegisterRecordCount: identityRegister.records.length }
+    };
+  }
+
+  const records = reconciliation.records.map(row => {
+    if (row.status !== "verified_exact_reuters_and_isin" || !row.reuters_code || !row.isin) {
+      return { source_ticker: row.source_ticker, status: "blocked_current_snapshot_reconciliation", reason: row.status || "missing_reconciliation_status", instrument_id: null };
+    }
+    const ticker = findUniqueClaim(identityRegister.records, "reuters_code", row.reuters_code.trim().toUpperCase(), observationDate, asOf);
+    const isin = findUniqueClaim(identityRegister.records, "isin", row.isin.trim().toUpperCase(), observationDate, asOf);
+    if (!ticker.ok || !isin.ok) {
+      return {
+        source_ticker: row.source_ticker,
+        reuters_code: row.reuters_code,
+        isin: row.isin,
+        status: "blocked_temporal_identity",
+        reason: !ticker.ok ? "reuters_code:" + ticker.reason : "isin:" + isin.reason,
+        instrument_id: null
+      };
+    }
+    if (ticker.record.instrumentId !== isin.record.instrumentId) {
+      return { source_ticker: row.source_ticker, reuters_code: row.reuters_code, isin: row.isin, status: "blocked_identifier_pair_mismatch", reason: "Reuters code and ISIN resolve to different canonical instruments", instrument_id: null };
+    }
+    return {
+      source_ticker: row.source_ticker,
+      reuters_code: row.reuters_code,
+      isin: row.isin,
+      status: "temporal_identity_bound_research_only",
+      instrument_id: ticker.record.instrumentId,
+      ticker_record_id: ticker.record.recordId,
+      isin_record_id: isin.record.recordId,
+      observation_date: observationDate,
+      knowledge_as_of: asOf,
+      production_eligible: false
+    };
+  });
+  return {
+    ok: true,
+    errors: [],
+    records,
+    summary: {
+      reconciliationRecordCount: records.length,
+      temporallyBoundResearchOnly: records.filter(row => row.status === "temporal_identity_bound_research_only").length,
+      blocked: records.filter(row => row.status !== "temporal_identity_bound_research_only").length,
+      productionEligible: false
+    }
+  };
+}
