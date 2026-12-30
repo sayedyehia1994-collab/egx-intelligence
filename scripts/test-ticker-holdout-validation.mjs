@@ -27,7 +27,9 @@ assert.ok(!split.trainTickers.includes("AAA"),"held-out ticker must be absent fr
 assert.ok(split.trainSampleIds.includes("B1"));
 assert.ok(split.purgedSampleIds.includes("C2"),"labels reaching test start must be purged");
 assert.ok(split.embargoedSampleIds.includes("D2"),"labels inside the pre-test embargo must be excluded");
-assert.equal(split.eligible,true);\nassert.equal(split.dependenceDiagnostics.signalDateClusters.clusterCount,1);\nassert.equal(split.dependenceDiagnostics.sectorClusters.clusters[0].value,"Banks");
+assert.equal(split.eligible,true);
+assert.equal(split.dependenceDiagnostics.signalDateClusters.clusterCount,1);
+assert.equal(split.dependenceDiagnostics.sectorClusters.clusters[0].value,"Banks");
 assert.equal(report.performanceAssessment.status,"not_computed");
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples),/folds/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:[]}]}),/testTickers/);
@@ -42,5 +44,7 @@ const second=buildTickerHoldoutWalkForwardSplits(samples,{folds:[
  {foldId:"second",trainStartDate:date(1),trainEndDate:date(7),testStartDate:date(8),testEndDate:date(9),testTickers:["BBB"]}
 ],embargoDays:0});
 assert.equal(second.summary.leakageViolations,0);
-assert.ok(!second.splits[1].trainTickers.includes("BBB"));\nassert.deepEqual(second.splits[0].testLabelOverlapWithLaterFolds,["A2"]);\nassert.equal(second.summary.testSamplesWithLaterFoldLabelOverlap,1);
+assert.ok(!second.splits[1].trainTickers.includes("BBB"));
+assert.deepEqual(second.splits[0].testLabelOverlapWithLaterFolds,["A2"]);
+assert.equal(second.summary.testSamplesWithLaterFoldLabelOverlap,1);
 console.log("Ticker holdout walk-forward validation PASS: instrument isolation, chronology, label purging and embargo.");
