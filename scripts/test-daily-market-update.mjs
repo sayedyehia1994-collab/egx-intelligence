@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +9,17 @@ import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const permissions = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const calendar = JSON.parse(await readFile(new URL("../data/reference/market-calendar-overrides.json", import.meta.url), "utf8"));
+const calendarEvidenceRoot = mkdtempSync(join(tmpdir(), "egx-calendar-ledger-"));
+mkdirSync(join(calendarEvidenceRoot, "evidence"));
+const calendarEvidenceBytes = Buffer.from("synthetic calendar evidence for daily-ledger test; not an actual EGX notice");
+const holidayEvidenceBytes = Buffer.from("synthetic holiday evidence for daily-ledger test; not an actual EGX notice");
+writeFileSync(join(calendarEvidenceRoot, "evidence", "calendar.txt"), calendarEvidenceBytes);
+writeFileSync(join(calendarEvidenceRoot, "evidence", "holiday.txt"), holidayEvidenceBytes);
+const evidence = (file, bytes) => ({
+  evidenceDocumentPath: "evidence/" + file,
+  evidenceSha256: createHash("sha256").update(bytes).digest("hex")
+});
+process.on("exit", () => rmSync(calendarEvidenceRoot, { recursive: true, force: true }));
 
 const unverifiedApproval = structuredClone(permissions);
 unverifiedApproval.sources[0].uses.collect = "approved";
@@ -45,7 +58,8 @@ assert.ok(report.sources.every(item => item.failureReason && item.permissionChec
 
 const confirmedCalendarReport = await buildDailyMarketUpdate({
   now, date: "2026-12-29", permissions,
-  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01" } },
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01", ...evidence("calendar.txt", calendarEvidenceBytes) } },
+  repositoryRoot: calendarEvidenceRoot,
   runId: "test-confirmed-calendar"
 });
 assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
@@ -67,7 +81,8 @@ assert.ok(weekendReport.sources.every(item => item.failureReason.includes("no EG
 
 const holidayReport = await buildDailyMarketUpdate({
   now, date: "2026-12-27", permissions,
-  calendar: { closures: [{ date: "2026-12-27", evidenceUrl: "https://egx.com.eg/en/notice", reviewer: "reviewer", reviewedAt: "2026-12-27" }] },
+  calendar: { closures: [{ date: "2026-12-27", evidenceUrl: "https://egx.com.eg/en/notice", reviewer: "reviewer", reviewedAt: "2026-12-27", ...evidence("holiday.txt", holidayEvidenceBytes) }] },
+  repositoryRoot: calendarEvidenceRoot,
   runId: "test-holiday"
 });
 assert.equal(holidayReport.calendar.decision, "confirmed_holiday");
