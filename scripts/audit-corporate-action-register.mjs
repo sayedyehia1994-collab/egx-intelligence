@@ -3,8 +3,14 @@ import { dirname, resolve } from "node:path";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","right_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ISIN_RE = /^EGS[A-Z0-9]{9}$/;
+const validDate = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+};
 
 export function auditCorporateActions(register) {
   const errors = [];
