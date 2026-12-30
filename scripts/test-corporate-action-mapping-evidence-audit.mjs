@@ -3,7 +3,7 @@ import { auditCorporateActionMappingEvidence } from "./audit-corporate-action-ma
 
 const makeEvent = (id, url, mappingStatus = "verified") => ({
   id,
-  instrument: { ticker: id, mappingStatus, mappingEvidenceUrl: url }
+  instrument: { ticker: id.replaceAll("_", ""), mappingStatus, mappingEvidenceUrl: url }
 });
 const report = auditCorporateActionMappingEvidence({
   events: [
