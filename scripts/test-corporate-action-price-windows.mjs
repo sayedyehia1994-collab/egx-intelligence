@@ -51,10 +51,10 @@ const register = {
 };
 const identityLedger={schema_version:"1.0.0",records:[
   {record_id:"WKOL-identity",reuters_code:"WKOL.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
-  {record_id:"CANA-identity",reuters_code:"CANA.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2020-01-01",valid_to_exclusive:null},
-  {record_id:"MLIC-identity",reuters_code:"MLIC.CA",isin:"EGS385S1C012",canonical_instrument_id:"EGS385S1C012",valid_from:"2020-01-01",valid_to_exclusive:null},
-  {record_id:"INEG-identity",reuters_code:"INEG.CA",isin:"EGS3E3B1C014",canonical_instrument_id:"EGS3E3B1C014",valid_from:"2020-01-01",valid_to_exclusive:null},
-  {record_id:"CIRA-identity",reuters_code:"CIRA.CA",isin:"EGS65541C012",canonical_instrument_id:"EGS65541C012",valid_from:"2020-01-01",valid_to_exclusive:null}
+  {record_id:"CANA-identity",reuters_code:"CANA.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
+  {record_id:"MLIC-identity",reuters_code:"MLIC.CA",isin:"EGS385S1C012",canonical_instrument_id:"EGS385S1C012",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
+  {record_id:"INEG-identity",reuters_code:"INEG.CA",isin:"EGS3E3B1C014",canonical_instrument_id:"EGS3E3B1C014",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
+  {record_id:"CIRA-identity",reuters_code:"CIRA.CA",isin:"EGS65541C012",canonical_instrument_id:"EGS65541C012",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null}
 ]};
 for(const event of register.events)event.identityDecisionAt="2026-12-30T12:00:00Z";
 const identityVerification={records:identityLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
@@ -92,8 +92,8 @@ assert.ok(report.events.every(e=>e.limitations.length>=5));
 
 const tickerReuseRegister={events:[{id:"reuse",reportedDate:"2026-11-03",instrument:{ticker:"WKOL",isin:"EGS01071C017",name:"Reused symbol"}}]};
 const tickerReuseLedger={records:[
-  {record_id:"old",reuters_code:"OLD.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:"2026-11-04"},
-  {record_id:"new",reuters_code:"WKOL.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2026-11-04",valid_to_exclusive:null}
+  {record_id:"old",reuters_code:"OLD.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:"2026-11-04",known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
+  {record_id:"new",reuters_code:"WKOL.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2026-11-04",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null}
 ]};
 tickerReuseRegister.events[0].identityDecisionAt="2026-11-03T12:00:00Z";
 for(const record of tickerReuseLedger.records){record.known_from="2020-01-01T00:00:00Z";record.known_to_exclusive=null;}
