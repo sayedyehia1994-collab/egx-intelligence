@@ -98,7 +98,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
           // one pre-action share. Legacy ratio1/ratio2 fields are ignored:
           // their numerator/denominator semantics are not standardized.
           theoreticalRatio=1/explicitShareRatio;
-          theoreticalRatioBasis="explicit_new_shares_per_existing_share";
+          theoreticalRatioBasis="explicit_post_action_shares_per_pre_action_share";
         }else{
           theoreticalRatioBasis="blocked_ambiguous_share_ratio_semantics";
         }
