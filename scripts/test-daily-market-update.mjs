@@ -25,7 +25,8 @@ assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
 assert.ok(report.sources.every(item => item.failureReason));
 const updateRunSchema = (await loadContracts()).get("update-run");
-assert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
+const contractFailures = report.sources.map(item => ({ sourceId: item.sourceId, errors: validateRecord(updateRunSchema, item) })).filter(item => item.errors.length);
+assert.equal(contractFailures.length, 0, "every persisted source outcome must satisfy update-run contract: " + JSON.stringify(contractFailures));
 assert.ok(validateRecord(updateRunSchema, null).length > 0, "null records must return validation errors instead of throwing");
 assert.ok(validateRecord(updateRunSchema, { status: 42 }).length > 0, "malformed status types must return validation errors instead of throwing");
 
