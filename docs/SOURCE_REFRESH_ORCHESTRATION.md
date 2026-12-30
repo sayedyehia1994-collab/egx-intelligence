@@ -20,7 +20,7 @@ A source failure must not terminate the refresh cycle for every other source. Ea
 
 When a caller supplies `requestedSession`, every non-failed adapter result that supplies an `asOf` value must match it exactly. A mismatched result is recorded as failed and cannot increment success/partial counts. A successful result must always include a real session date, batch ID, and non-negative safe-integer record count. The cycle's caller-supplied `startedAt` timestamp is validated for a real Gregorian date, clock range, and legal UTC offset before any adapter runs.
 
-The output is an in-memory run summary. A later persistence layer must append it to the versioned update-run contract rather than overwrite previous observations.
+The output is an in-memory run summary with one versioned source-refresh-outcome contract record per source. These records are not persisted by the orchestrator. A later persistence layer must append admitted and publication outcomes to the versioned update-run contract rather than overwrite previous observations.
 
 ## Run summary versus persisted update-run records
 
@@ -33,7 +33,7 @@ That adapter must:
 - keep the cycle-level summary separate from the append-only per-source run history and derive the data-centre latest-status view from those records;
 - validate every persisted record against the versioned contract before publication.
 
-Until this adapter and its tests exist, the orchestrator output remains in memory and `update-status.json` remains `not_yet_recorded`.
+The refresh-to-contract mapping is implemented and tested, but persistence and the admission-to-publication caller remain separate. The orchestrator output remains in memory and `update-status.json` remains `not_yet_recorded` until that authorized persistence adapter exists.
 
 ## Current boundary
 
