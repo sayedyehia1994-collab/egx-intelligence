@@ -14,7 +14,7 @@
     }
     const expiresAt = Date.parse(freshness.red_after);
     if (!Number.isFinite(expiresAt)) return { fresh: false, reason: "missing_expiry" };
-    if (now > expiresAt) return { fresh: false, reason: "expired" };
+    if (now >= expiresAt) return { fresh: false, reason: "expired" };
     return { fresh: true, reason: "within_validity_window", checkedAt, expiresAt };
   }
 
