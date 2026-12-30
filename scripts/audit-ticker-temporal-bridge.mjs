@@ -1,7 +1,7 @@
 import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-identity.mjs";
 
-const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
-const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function validDate(value) {
   if (typeof value !== "string" || !DATE.test(value)) return false;
