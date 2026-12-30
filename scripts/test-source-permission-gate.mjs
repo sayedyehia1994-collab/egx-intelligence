@@ -118,7 +118,7 @@ noReviewer.sources[0].approval.reviewer = "  ";
 assert.throws(() => validateRegistry(noReviewer), error => error.code === "APPROVED_WITHOUT_EVIDENCE");
 
 // Review timestamps must be real Gregorian dates and valid clock/offset values.
-for (const reviewedAt of ["2026-02-29", "2026-02-30", "2026-12-29T99:99:99+99:99", "2026-12-29T12:60:00Z", "2026-12-29T12:00:00+14:01"]) {
+for (const reviewedAt of ["0000-01-01", "0000-01-01T12:00:00Z", "2026-01-00", "2026-02-29", "2026-02-30", "2026-12-29T99:99:99+99:99", "2026-12-29T12:60:00Z", "2026-12-29T12:00:00+14:01"]) {
   const badDate = structuredClone(fixture);
   badDate.sources[0].approval.reviewedAt = reviewedAt;
   assert.throws(() => validateRegistry(badDate), error => error.code === "APPROVED_WITHOUT_EVIDENCE", reviewedAt + " must be rejected");
