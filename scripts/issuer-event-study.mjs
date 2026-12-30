@@ -92,25 +92,52 @@ function overlaps(start, end, event) {
   return validDate(event?.from) && validDate(event?.to) && start <= event.to && end >= event.from;
 }
 
+function eventTicker(event) {
+  return event?.ticker || event?.instrument?.ticker || null;
+}
+
+function eventIsin(event) {
+  const value = event?.isin || event?.instrument?.isin || event?.canonicalInstrumentId || event?.instrument?.canonicalInstrumentId;
+  return typeof value === "string" && /^EGS[A-Z0-9]{9,10}$/.test(value) ? value : null;
+}
+
+// Prefer stable security identity over a reusable symbol. If either side lacks
+// an ISIN, retain ticker-based matching conservatively rather than assuming
+// that a symbol change or incomplete record proves two different securities.
+function sameEventInstrument(left, right) {
+  const leftIsin = eventIsin(left), rightIsin = eventIsin(right);
+  if (leftIsin && rightIsin) return { matches: leftIsin === rightIsin, basis: "isin", leftIsin, rightIsin };
+  const leftTicker = eventTicker(left), rightTicker = eventTicker(right);
+  return {
+    matches: !!leftTicker && leftTicker === rightTicker,
+    basis: leftTicker && leftTicker === rightTicker ? "ticker_fallback_identity_unverified" : "no_identity_match",
+    leftIsin, rightIsin
+  };
+}
+
 function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates) {
-  const ticker = event?.ticker || event?.instrument?.ticker;
   const registeredIds = new Set((registeredEvents || []).map(candidate => candidate?.id).filter(Boolean));
   const quarantines = (exclusions?.events || []).filter(candidate =>
-    candidate?.ticker === ticker &&
+    sameEventInstrument(event, candidate).matches &&
     candidate?.eventId !== event?.id &&
     candidate?.id !== event?.id &&
     !(candidate?.eventId && registeredIds.has(candidate.eventId)) &&
     overlaps(start, end, candidate)
-  ).map(candidate => ({
-    id: candidate.id || null,
-    classification: candidate.classification || "unclassified",
-    from: candidate.from,
-    to: candidate.to,
-    source: "research_exclusion_register"
-  }));
+  ).map(candidate => {
+    const identity = sameEventInstrument(event, candidate);
+    return {
+      id: candidate.id || null,
+      classification: candidate.classification || "unclassified",
+      from: candidate.from,
+      to: candidate.to,
+      identityMatchBasis: identity.basis,
+      matchedIsin: identity.leftIsin && identity.leftIsin === identity.rightIsin ? identity.leftIsin : null,
+      source: "research_exclusion_register"
+    };
+  });
   const overlappingEvents = (registeredEvents || []).filter(candidate => {
     if (candidate === event || (candidate?.id && candidate.id === event?.id)) return false;
-    if ((candidate?.ticker || candidate?.instrument?.ticker) !== ticker) return false;
+    if (!sameEventInstrument(event, candidate).matches) return false;
     const candidateDate = resolveEventDate(candidate).date;
     if (!validDate(candidateDate)) return false;
     const candidatePosition = sessionDates.indexOf(candidateDate);
@@ -121,12 +148,15 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
   }).map(candidate => {
     const candidateDate = resolveEventDate(candidate).date;
     const candidatePosition = sessionDates.indexOf(candidateDate);
+    const identity = sameEventInstrument(event, candidate);
     return {
       id: candidate.id || null,
       classification: "overlapping_registered_issuer_event_window",
       eventDate: candidateDate,
       windowFrom: sessionDates[Math.max(0, candidatePosition - 20)],
       windowTo: sessionDates[Math.min(sessionDates.length - 1, candidatePosition + 20)],
+      identityMatchBasis: identity.basis,
+      matchedIsin: identity.leftIsin && identity.leftIsin === identity.rightIsin ? identity.leftIsin : null,
       source: "issuer_event_register"
     };
   });
@@ -224,7 +254,8 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
   const resolved = resolveEventDate(event);
   const base = {
     id: event?.id || null,
-    ticker: event?.ticker || event?.instrument?.ticker || null,
+    ticker: eventTicker(event),
+    isin: eventIsin(event),
     issuerName: event?.issuerName || event?.instrument?.name || null,
     type: event?.type || "unclassified",
     announcementDate: event?.announcementDate || null,
@@ -358,7 +389,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       returnDefinition: "For offsets -20/-5, cumulative close-to-close return from that offset session to event-session -1; offset -1 is the zero baseline; offsets 0/+1/+5/+20 run from event-session -1 to the exact offset session. No forward-fill or nearest-session substitution.",
       marketAdjustment: "Ticker close-to-close return minus EGX30 price-index close-to-close return.",
       timing: "Unknown announcement timing is preserved; event-session response must not be interpreted as a post-announcement reaction when timing is unknown.",
-      confounders: "Any same-ticker research-exclusion window or registered issuer-event +/-20-session window overlapping the current event window quarantines the event from clean descriptive aggregation.",
+      confounders: "Research exclusions and registered issuer-event +/-20-session windows are matched by Egyptian ISIN when both records provide one; if either ISIN is missing, same-ticker matching is retained conservatively and labelled as identity-unverified. Different ISINs are never conflated merely because a ticker was reused.",
       inference: "No p-values, confidence intervals, event-category rankings or predictive claims are generated; current register is too small and selectively curated.",
       ipoReferencePrice: "If no pre-event ticker close exists, a verified IPO/block-trade reference price may be compared with debut close; this is not market-adjusted and is kept separate from close-to-close event aggregates.",
       productionEligibility: "always false"
