@@ -53,11 +53,14 @@ project has not recorded evidence that it may automate, keep, process, show or r
 An approval is a code change with evidence, never a config toggle:
 
 1. Obtain written permission, or an authoritative terms page, that covers **this exact use**.
-2. Set that use to `approved` and fill `approval` with `evidenceUrl` (https), `reviewer`,
-   `reviewedAt` (ISO-8601), `scope`, and the exact use in `approval.uses`.
-3. Leave every other use as it was. An approval for `collect` does not open `store` or `display`.
-4. Run `node scripts/test-source-permission-gate.mjs`. It fails if an approval has no evidence,
-   if a prohibited use is approved, or if a source lost a use.
+2. Retain the original written permission document under a repository-relative path. Record
+   `evidenceDocumentPath` and its exact `evidenceSha256` (SHA-256 of the retained bytes), along
+   with `evidenceUrl` (https), `reviewer`, `reviewedAt` (ISO-8601), `scope`, and the exact use
+   in `approval.uses`.
+3. Set only that use to `approved`. An approval for `collect` does not open `store` or `display`.
+4. Run `node scripts/test-source-permission-gate.mjs` and
+   `node scripts/test-audit-source-permission-evidence.mjs`. The evidence audit rejects missing
+   files, hash mismatches, path traversal and symlinks escaping the repository root.
 
 The test also asserts that **no** use is approved. That assertion is deliberate: approving a source
 is a change someone must make on purpose, with the evidence in the same commit.
