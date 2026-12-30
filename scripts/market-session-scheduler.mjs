@@ -22,11 +22,23 @@ function partsFor(date, timeZone = MARKET_TIME_ZONE) {
   return { isoDate, weekdayIndex: new Date(isoDate + "T00:00:00Z").getUTCDay() };
 }
 
+function isOfficialEgxEvidenceUrl(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(url.hostname) &&
+      !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 function validateEvidence(item, label) {
   if (!item || typeof item !== "object" || !validDate(item.date)) {
     throw new TypeError(label + " entries need a real YYYY-MM-DD date");
   }
-  if (typeof item.evidenceUrl !== "string" || !/^https:\/\//.test(item.evidenceUrl) ||
+  if (!isOfficialEgxEvidenceUrl(item.evidenceUrl) ||
       typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
     throw new TypeError(label + " entries require HTTPS evidenceUrl, reviewer and valid reviewedAt");
   }
@@ -35,7 +47,7 @@ function validateEvidence(item, label) {
 function validateOfficialCalendar(officialCalendar) {
   if (officialCalendar === null || officialCalendar === undefined) return null;
   if (!validDate(officialCalendar.from) || !validDate(officialCalendar.through) || officialCalendar.from > officialCalendar.through ||
-      typeof officialCalendar.evidenceUrl !== "string" || !/^https:\/\//.test(officialCalendar.evidenceUrl) ||
+      !isOfficialEgxEvidenceUrl(officialCalendar.evidenceUrl) ||
       typeof officialCalendar.reviewer !== "string" || !officialCalendar.reviewer.trim() ||
       !validDate(officialCalendar.reviewedAt)) {
     throw new TypeError("officialCalendar requires a valid date range, HTTPS evidenceUrl, reviewer and reviewedAt");
