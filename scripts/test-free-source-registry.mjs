@@ -27,6 +27,10 @@ const dc=registry.sources.find(s=>s.id==="datacedar_free");
 assert.equal(dc.automation_status,"bounded_internal_research_only_after_terms_review");
 assert.match(dc.storage_rights,/internal_research_only/);
 assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
+assert.ok(dc.coverage.some(item=>item.includes("only_5_of_261")),
+  "DataCedar coverage evidence must reflect the current 5-of-261 result");
+assert.equal(dc.terms_reviewed_at,"2026-12-30");
+assert.equal(dc.coverage_reviewed_at,"2026-12-30");
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
 assert.ok(registry.invariants.includes("datacedar_candidate_is_not_approved_for_platform_ingestion"));
