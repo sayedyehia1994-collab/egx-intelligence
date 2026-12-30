@@ -44,7 +44,7 @@ export async function persistOutcomeRecords(records, { contractName, ledgerDir, 
   const targetPath = join(targetDir, month + ".jsonl");
   const existingText = await readFile(targetPath, "utf8").catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
   const existingByRunId = new Map();
-  for (const [index, line] of existingText.split("\\n").filter(Boolean).entries()) {
+  for (const [index, line] of existingText.split("\n").filter(Boolean).entries()) {
     let existing;
     try { existing = JSON.parse(line); } catch { throw new Error("existing_outcome_ledger_has_invalid_json_at_line_" + (index + 1)); }
     const errors = validateRecord(schema, existing);
@@ -68,7 +68,7 @@ export async function persistOutcomeRecords(records, { contractName, ledgerDir, 
 
   if (append.length) {
     await mkdir(targetDir, { recursive: true });
-    await appendFile(targetPath, append.join("\\n") + "\\n", "utf8");
+    await appendFile(targetPath, append.join("\n") + "\n", "utf8");
   }
   return { contractName, ledgerPath: targetPath, appended: append.length, idempotent, totalSubmitted: records.length };
 }
