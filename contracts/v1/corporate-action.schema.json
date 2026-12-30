@@ -12,7 +12,7 @@
     "retrievedAt": {"type": "string", "format": "date-time"},
     "eventId": {"type": "string", "minLength": 3},
     "instrumentId": {"type": ["string", "null"]},
-    "type": {"enum": ["cash_dividend", "stock_dividend", "stock_split", "reverse_split", "rights_issue", "capital_increase", "capital_decrease", "merger", "acquisition", "delisting", "unclassified"]},
+    "type": {"enum": ["cash_dividend", "extraordinary_cash_dividend", "stock_dividend", "stock_split", "reverse_stock_split", "reverse_split", "rights_issue", "capital_increase_unclassified", "capital_increase", "capital_decrease", "demerger", "merger", "acquisition", "delisting", "rebranding", "symbol_change", "unclassified"]},
     "reportedDate": {"type": "string", "format": "date"},
     "effectiveSession": {"type": ["string", "null"], "format": "date"},
     "ratio": {"type": ["string", "null"]},

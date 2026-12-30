@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { auditCorporateActions } from "./audit-corporate-action-register.mjs";
+import { auditCorporateActions, assessCorporateActionTerms } from "./audit-corporate-action-register.mjs";
 import { readFile } from "node:fs/promises";
 
 const register = JSON.parse(await readFile("data/reference/corporate-actions-register.json", "utf8"));
@@ -8,14 +8,39 @@ assert.equal(report.status, "valid_research_register_adjustment_blocked");
 assert.equal(report.totalEvents, 7);
 assert.equal(report.unmappedEvents, 0);
 assert.equal(report.events.filter(event => event.mappingStatus === "verified").length, 7);
+assert.equal(report.warnings.length, 7);
+assert.equal(report.events.find(event => event.ticker === "WKOL").mappingEvidenceAssessment, "non_official_reference_not_primary_identity_proof");
+assert.equal(report.events.find(event => event.ticker === "CIRA").mappingEvidenceAssessment, "official_egx_host_metadata_only_bytes_unverified");
 assert.equal(report.events.find(event => event.ticker === "ORAS").mappingStatus, "verified");
 assert.equal(report.adjustmentReadyEvents, 0);
 assert.equal(report.automaticAdjustmentEnabled, false);
 assert.equal(report.eventsByType.stock_dividend, 2);
 assert.equal(report.eventsByType.stock_split, 1);
-assert.equal(report.eventsByType.right_issue, 1);
+assert.equal(report.eventsByType.rights_issue, 1);
 assert.equal(report.eventsByType.capital_increase_unclassified, 2);
 assert.equal(report.eventsByType.cash_dividend, 1);
+assert.equal(report.events.find(event => event.ticker === "WKOL").termsAssessment.status, "blocked_ambiguous_share_ratio_semantics");
+assert.equal(report.events.find(event => event.ticker === "CANA").termsAssessment.status, "blocked_ambiguous_share_ratio_semantics");
+assert.equal(report.events.find(event => event.ticker === "MLIC").termsAssessment.status, "blocked_ambiguous_share_ratio_semantics");
+assert.equal(report.events.find(event => event.ticker === "INEG").termsAssessment.status, "blocked_incomplete_rights_issue_terms");
+assert.equal(report.events.find(event => event.ticker === "CIRA").termsAssessment.status, "terms_complete_diagnostic_only");
+assert.equal(report.events.find(event => event.ticker === "ORAS").termsAssessment.status, "non_price_capital_or_share_count_event");
+assert.ok(report.events.every(event => event.termsAssessment.automaticAdjustmentEligible === false));
+assert.equal(assessCorporateActionTerms({
+  type: "rights_issue",
+  terms: {
+    exRightDate: "2026-11-22",
+    subscriptionPriceEgp: 0.1,
+    rightsPerExistingShare: 0.8,
+    unsubscribedRightsTreatment: "cancelled",
+    referencePriceBeforeExRightEgp: 1.2
+  }
+}).status, "terms_complete_diagnostic_only");
+assert.equal(assessCorporateActionTerms({
+  type: "reverse_stock_split",
+  terms: { postActionSharesPerPreActionShare: 0.1, splitEffectiveDate: "2026-11-22" }
+}).status, "terms_complete_diagnostic_only");
+
 const cira = register.events.find(event => event.instrument.ticker === "CIRA");
 assert.equal(cira.instrument.isin, "EGS65541C012");
 assert.equal(cira.type, "cash_dividend");
@@ -64,8 +89,12 @@ duplicate.events.push(structuredClone(duplicate.events[0]));
 assert.ok(auditCorporateActions(duplicate).errors.some(error => error.includes("duplicate id")));
 
 const badIsin = structuredClone(register);
-badIsin.events[0].instrument.isin = "NOT-AN-ISIN";
-assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("invalid EGX ISIN")));
+badIsin.events[0].instrument.isin = "EGS01071C018";
+assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("invalid Egyptian ISIN checksum")));
+
+const impossibleDate = structuredClone(register);
+impossibleDate.events[0].reportedDate = "2026-02-31";
+assert.ok(auditCorporateActions(impossibleDate).errors.some(error => error.includes("real Gregorian")));
 
 const unsafe = structuredClone(register);
 unsafe.events[0].adjustmentStatus = "approved";

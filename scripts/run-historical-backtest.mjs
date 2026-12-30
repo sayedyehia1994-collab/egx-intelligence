@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import "../assets/backtest-engine.js";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const engine=globalThis.EGXBacktestEngine;
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
@@ -107,6 +108,7 @@ export function runPrototype(index,seriesDocs,{highWindow=252}={}){
 }
 
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2);
   const value=(name,fallback)=>{const i=args.indexOf(name);return i>=0?args[i+1]:fallback;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));

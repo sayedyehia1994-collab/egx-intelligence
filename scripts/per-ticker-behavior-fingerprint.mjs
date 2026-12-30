@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -311,6 +312,7 @@ export function buildTickerBehaviorStudy(index, seriesDocs, exclusions, {
 }
 
 async function main() {
+  await assertHistoricalResearchProcessingAllowed();
   const args = process.argv.slice(2);
   const value = (key, fallback) => { const i = args.indexOf(key); return i >= 0 ? args[i + 1] : fallback; };
   const inputDir = resolve(value("--input-dir", "../egx-screener-site"));

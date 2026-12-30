@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
-import { realpathSync } from "node:fs";
+import { realpathSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
@@ -9,15 +10,60 @@ import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-ev
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
+const validCalendarDate = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+};
 const timestamp = value => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
-  const datePart = value.slice(0, 10), [year, month, day] = datePart.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === datePart;
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/.exec(value);
+  if (!match || !validCalendarDate(match[1])) return false;
+  const [, , hour, minute, second, zone, offsetHour = "0", offsetMinute = "0"] = match;
+  if (+hour > 23 || +minute > 59 || +second > 59) return false;
+  if (zone !== "Z" && (+offsetHour > 14 || +offsetMinute > 59 || (+offsetHour === 14 && +offsetMinute !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
 };
 const boundedResearchStatuses = new Set([
   "bounded_internal_research_only_after_terms_review",
   "bounded_research_only_terms_prohibit_bulk_copy"
 ]);
+
+function verifyRetainedIdentityBytes(repositoryRoot, record) {
+  const sourcePath = record?.source_document_path;
+  if (typeof sourcePath !== "string" || !sourcePath.trim() || isAbsolute(sourcePath) || sourcePath.includes(String.fromCharCode(92))) {
+    return { ok: false, reason: "identity_source_document_path_must_be_repository_relative" };
+  }
+  const segments = sourcePath.split("/");
+  if (segments.some(segment => !segment || segment === "." || segment === "..")) {
+    return { ok: false, reason: "identity_source_document_path_contains_unsafe_segments" };
+  }
+  if (!HASH.test(String(record.sha256 ?? "")) || !Number.isSafeInteger(record.byte_length) || record.byte_length <= 0) {
+    return { ok: false, reason: "identity_source_document_hash_or_length_invalid" };
+  }
+  try {
+    const root = realpathSync(repositoryRoot);
+    const target = realpathSync(resolve(root, ...segments));
+    const rel = relative(root, target);
+    if (!rel || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
+      return { ok: false, reason: "identity_source_document_path_escapes_repository_root" };
+    }
+    const bytes = readFileSync(target);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    if (sha256.toLowerCase() !== String(record.sha256).toLowerCase()) {
+      return { ok: false, reason: "identity_source_document_sha256_mismatch" };
+    }
+    if (bytes.length !== record.byte_length) {
+      return { ok: false, reason: "identity_source_document_byte_length_mismatch" };
+    }
+    return { ok: true, sha256, byteLength: bytes.length };
+  } catch (error) {
+    return { ok: false, reason: "identity_source_document_unavailable_or_unsafe:" + (error.code || "READ_FAILED") };
+  }
+}
 
 function addGate(gates, id, passed, reason) {
   gates.push({ id, passed, reason });
@@ -32,6 +78,7 @@ export function evaluateMarketDataAdmission({
   rightsReview,
   decisionAt,
   marketSessionDate,
+  marketSessionDecision,
   temporalIdentityLedger,
   identityByteVerification,
   permissionRegistry,
@@ -203,12 +250,47 @@ export function evaluateMarketDataAdmission({
       block("temporal_identity_ledger", "invalid_bitemporal_identity_ledger:" + error.message);
     }
   }
-  if (typeof marketSessionDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(marketSessionDate) || !Number.isFinite(Date.parse(marketSessionDate + "T00:00:00Z"))) {
+  if (!validCalendarDate(marketSessionDate)) {
     block("market_session_date", "explicit_valid_market_session_date_required");
-  } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
-    block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
+  } else if (timestamp(decisionAt)) {
+    const cairoParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date(decisionAt));
+    const cairoValues = Object.fromEntries(cairoParts.map(part => [part.type, part.value]));
+    const decisionCairoDate = cairoValues.year + "-" + cairoValues.month + "-" + cairoValues.day;
+    if (marketSessionDate > decisionCairoDate) {
+      block("market_session_date", "future_market_session_cannot_be_admitted_at_decision_time");
+    } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
+      block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
+    } else {
+      pass("market_session_date", "explicit completed market session date matches snapshot observation date");
+    }
   } else {
-    pass("market_session_date", "explicit market session date matches snapshot observation date");
+    block("market_session_date", "valid_decision_timestamp_required_to_bound_market_session_date");
+  }
+  // A date-shaped value is not proof that EGX actually held a trading session.
+  // Require the fail-closed scheduler's confirmed, evidence-backed decision.
+  if (!marketSessionDecision || typeof marketSessionDecision !== "object" || Array.isArray(marketSessionDecision)) {
+    block("market_session_decision", "confirmed_exchange_session_decision_required");
+  } else if (marketSessionDecision.decision !== "confirmed_trading" || marketSessionDecision.confirmed !== true) {
+    block("market_session_decision", "market_session_is_not_confirmed_trading");
+  } else if (marketSessionDecision.sessionDate !== marketSessionDate) {
+    block("market_session_decision", "confirmed_session_date_does_not_match_requested_market_session");
+  } else {
+    let calendarEvidenceUrl;
+    try { calendarEvidenceUrl = new URL(marketSessionDecision.evidenceUrl); } catch { calendarEvidenceUrl = null; }
+    const officialCalendarEvidence = calendarEvidenceUrl &&
+      calendarEvidenceUrl.protocol === "https:" &&
+      ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(calendarEvidenceUrl.hostname) &&
+      !calendarEvidenceUrl.username && !calendarEvidenceUrl.password && !calendarEvidenceUrl.port;
+    if (!officialCalendarEvidence || typeof marketSessionDecision.reviewer !== "string" ||
+        !marketSessionDecision.reviewer.trim() || !validCalendarDate(marketSessionDecision.reviewedAt)) {
+      block("market_session_decision_evidence", "confirmed_session_requires_official_egx_evidence_reviewer_and_review_date");
+    } else if (timestamp(decisionAt) && marketSessionDecision.reviewedAt > decisionAt.slice(0, 10)) {
+      block("market_session_decision_time", "session_calendar_evidence_was_not_reviewed_by_decision_timestamp");
+    } else {
+      pass("market_session_decision", "confirmed EGX trading-session decision matches the requested session and has point-in-time official evidence metadata");
+    }
   }
   const byteReport = identityByteVerification && typeof identityByteVerification === "object" ? identityByteVerification : {};
   if (byteReport.schema_version !== "1.0.0" || byteReport.verification_method !== "sha256_of_retained_original_bytes" || byteReport.verified !== true || !timestamp(byteReport.verified_at) || !Array.isArray(byteReport.records)) {
@@ -262,7 +344,12 @@ export function evaluateMarketDataAdmission({
         block("identity_bytes:" + code, "retained_original_bytes_not_verified_against_temporal_identity_evidence");
         continue;
       }
-      pass("temporal_identity:" + code, "effective-time and as-known identity matches snapshot and retained source bytes are SHA-256 verified");
+      const retainedBytes = verifyRetainedIdentityBytes(repositoryRoot, verified);
+      if (!retainedBytes.ok) {
+        block("identity_bytes:" + code, retainedBytes.reason);
+        continue;
+      }
+      pass("temporal_identity:" + code, "effective-time and as-known identity matches snapshot; retained source bytes were independently re-read and SHA-256 verified");
     }
   }
 

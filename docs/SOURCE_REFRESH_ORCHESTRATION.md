@@ -12,8 +12,13 @@ A source failure must not terminate the refresh cycle for every other source. Ea
 3. Never invokes an adapter when a required permission is denied, prohibited, unknown, or missing.
 4. Reports an unconfigured adapter explicitly; it does not treat the absence of an adapter as a successful refresh.
 5. Catches an adapter failure, records a bounded error code, and continues to the next source.
-6. Keeps raw provider payloads out of the orchestration status record.
-7. Reports `success` only when all requested sources succeed. Mixed success/failure/blocked/not-configured outcomes are `partial`; no permitted sources is `blocked`; only failed attempts is `failed`.
+6. Validates caller-supplied cycle start timestamps against real Gregorian dates, clock fields, and bounded UTC offsets before any adapter can run.
+7. Keeps raw provider payloads out of the orchestration status record.
+8. Reports `success` only when all requested sources succeed. Mixed success/failure/blocked/not-configured outcomes are `partial`; no permitted sources is `blocked`; only failed attempts is `failed`.
+
+## Requested-session and timestamp integrity
+
+When a caller supplies `requestedSession`, every non-failed adapter result that supplies an `asOf` value must match it exactly. A mismatched result is recorded as failed and cannot increment success/partial counts. A successful result must always include a real session date, batch ID, and non-negative safe-integer record count. The cycle's caller-supplied `startedAt` timestamp is validated for a real Gregorian date, clock range, and legal UTC offset before any adapter runs.
 
 The output is an in-memory run summary. A later persistence layer must append it to the versioned update-run contract rather than overwrite previous observations.
 

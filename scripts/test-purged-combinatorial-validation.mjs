@@ -41,6 +41,20 @@ assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,embargoDays:366}),/embargoDays/);
 assert.throws(()=>buildPurgedCombinatorialSplits([...samples,samples[0]],{nGroups:4}),/duplicate sampleId/);
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-02-30",labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),/invalid dates/);
+for (const invalidDate of ["0000-01-01", "0000-12-31", "0001-00-01", "0001-13-01", "0001-02-29", "1900-02-29", "2027-02-29", "2027-04-31"]) {
+  assert.throws(
+    () => buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:invalidDate,labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),
+    /invalid dates/,
+    `CPCV must reject invalid Gregorian date ${invalidDate}`
+  );
+}
+for (const validDate of ["0001-01-01", "0400-02-29", "2000-02-29", "2024-02-29"]) {
+  const validReport = buildPurgedCombinatorialSplits([
+    {sampleId:"X",signalDate:validDate,labelEndDate:validDate},
+    {sampleId:"Y",signalDate:"2027-03-01",labelEndDate:"2027-03-01"}
+  ],{nGroups:2,nTestGroups:1});
+  assert.equal(validReport.dataset.sampleCount,2,`CPCV must accept valid Gregorian date ${validDate}`);
+}
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-03-02",labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),/precedes/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:5}),/exceeds maxSplits/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:0}),/maxSplits/);

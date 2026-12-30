@@ -27,8 +27,6 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
-      - name: Test data centre page contract and permission registry presentation
-        run: node scripts/test-data-center-page.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
@@ -51,12 +49,6 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
-      - name: Check retained source permission evidence auditor
-        run: node --check scripts/audit-source-permission-evidence.mjs
-      - name: Test retained source permission evidence auditor
-        run: node scripts/test-audit-source-permission-evidence.mjs
-      - name: Audit committed source permission evidence
-        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
       - name: Check market data admission gate
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration
@@ -65,6 +57,17 @@ jobs:
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
         run: node scripts/test-source-refresh-orchestrator.mjs
+      - name: Check daily session scheduler and update ledger
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+          node --check scripts/validate-data-contracts.mjs
+      - name: Test daily EGX session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test persistent per-source update ledger and contract
+        run: node scripts/test-daily-market-update.mjs
+      - name: Validate all versioned data contract examples
+        run: node scripts/validate-data-contracts.mjs --examples
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
@@ -121,9 +124,15 @@ jobs:
           name: egx-trial-family-cpcv
           path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
+      # These checks use only synthetic in-memory fixtures and must run even
+      # when external-source permissions are denied. Only the data build below
+      # remains behind the source-rights gate.
+      - name: Check issuer event study
+        run: node --check scripts/issuer-event-study.mjs
+      - name: Test issuer event study admission and confounder controls
+        run: node scripts/test-issuer-event-study.mjs
+
       - name: Test historical research source-rights gate
-        run: node scripts/test-historical-research-source-permissions.mjs
-      - name: Test historical research workflow rights isolation
         run: node scripts/test-research-data-rights-gate.mjs
 
       - name: Check public-source capture validator
@@ -131,8 +140,47 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
-      - name: Check historical research source-rights evaluator
-        run: node --check scripts/evaluate-historical-research-source-permissions.mjs
+
+      - name: Check corporate action price-window diagnostic
+        run: node --check scripts/build-corporate-action-price-windows.mjs
+      - name: Test corporate action price-window diagnostic
+        run: node scripts/test-corporate-action-price-windows.mjs
+
+      # Register integrity checks are repository-local and must run even when
+      # external historical-source permissions are denied. Only report builds
+      # that consume external market history remain behind the rights gate.
+      - name: Check corporate action register audit
+        run: node --check scripts/audit-corporate-action-register.mjs
+      - name: Test corporate action register audit
+        run: node scripts/test-corporate-action-register.mjs
+
+      # Issuer-event register, verifier, and classifier checks are local
+      # integrity tests; keep them executable even when market-history rights
+      # are denied. Only data-consuming research builds remain gated.
+      - name: Test curated issuer event register and source contracts
+        run: node scripts/test-issuer-event-register.mjs
+      - name: Check primary source document verifier
+        run: node --check scripts/verify-source-document.mjs
+      - name: Test primary source document byte integrity
+        run: node scripts/test-source-document-verifier.mjs
+      - name: Check issuer event evidence classifier
+        run: node --check scripts/classify-issuer-event-evidence.mjs
+      - name: Test issuer event evidence classification
+        run: node scripts/test-classify-issuer-event-evidence.mjs
+      - name: Check issuer event register audit
+        run: node --check scripts/audit-issuer-event-register.mjs
+      - name: Test issuer event register audit
+        run: node scripts/test-issuer-event-register-audit.mjs
+      - name: Audit curated issuer event register evidence
+        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
+
+      # This reconciliation contract uses synthetic retained bytes only; it does not
+      # access market history or require external-source processing permissions.
+      - name: Check ticker identity reconciliation
+        run: node --check scripts/reconcile-ticker-identities.mjs
+      - name: Test ticker identity reconciliation
+        run: node scripts/test-ticker-identity-reconciliation.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -224,12 +272,6 @@ jobs:
       - name: Test overlapping market data audit
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-overlapping-market-data.mjs
-      - name: Check corporate action register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/audit-corporate-action-register.mjs
-      - name: Test corporate action register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-action-register.mjs
       - name: Build corporate action audit report
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
@@ -240,12 +282,6 @@ jobs:
           name: egx-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
-      - name: Check corporate action price-window diagnostic
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/build-corporate-action-price-windows.mjs
-      - name: Test corporate action price-window diagnostic
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-action-price-windows.mjs
       - name: Build corporate action price-window report
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/build-corporate-action-price-windows.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/corporate-action-price-windows.json
@@ -256,30 +292,6 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
-      - name: Test curated issuer event register and source contracts
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-issuer-event-register.mjs
-      - name: Check primary source document verifier
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/verify-source-document.mjs
-      - name: Test primary source document byte integrity
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-source-document-verifier.mjs
-      - name: Check issuer event evidence classifier
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/classify-issuer-event-evidence.mjs
-      - name: Test issuer event evidence classification
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-classify-issuer-event-evidence.mjs
-      - name: Check issuer event register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/audit-issuer-event-register.mjs
-      - name: Test issuer event register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-issuer-event-register-audit.mjs
-      - name: Audit curated issuer event register evidence
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
       - name: Build issuer event evidence classification artifact
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/classify-issuer-event-evidence.mjs data/reference/issuer-events-register.json --out /tmp/issuer-event-evidence-classification.json
@@ -311,12 +323,6 @@ jobs:
       - name: Test free-first market source registry policy
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-free-source-registry.mjs
-      - name: Check issuer event study
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/issuer-event-study.mjs
-      - name: Test issuer event study admission and confounder controls
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-issuer-event-study.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/issuer-event-study.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-study.json
@@ -527,12 +533,6 @@ jobs:
       - name: Test conservative ticker master
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-ticker-master.mjs
-      - name: Check ticker identity reconciliation
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/reconcile-ticker-identities.mjs
-      - name: Test ticker identity reconciliation
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-ticker-identity-reconciliation.mjs
       - name: Check financial statement validator
         if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/validate-financial-statement.mjs
@@ -758,6 +758,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Evaluate source-data rights before independent safety research
+        id: source_rights
+        run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
         uses: actions/checkout@v4

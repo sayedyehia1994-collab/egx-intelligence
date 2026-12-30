@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { buildObservations } from "./factor-discovery-lab.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const RULES=[
  {id:"momentum_volume",factors:["momentum20","volumeAcceleration5v20"]},
@@ -119,6 +120,7 @@ export function runMultiFactorRobustness(index,docs,{horizon=5,minIndex=200,minV
   ]};
 }
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-multifactor-robustness.json"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));

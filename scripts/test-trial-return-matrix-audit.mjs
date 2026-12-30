@@ -40,6 +40,12 @@ const stale={...matrix,registryHeadHash:"e".repeat(64)};assert.ok(auditTrialRetu
 const incomplete=structuredClone(registry);incomplete.events.pop();incomplete.events.at(-1).eventHash="f".repeat(64);assert.ok(auditTrialReturnMatrix(incomplete,matrix).errors.length);
 assert.ok(auditTrialReturnMatrix(registry,{...matrix,familyId:"UNKNOWN"}).errors.some(x=>x.includes("no prospectively registered")));
 const holdoutRows=structuredClone(matrix);holdoutRows.observations[0].signalDate="2027-01-01";holdoutRows.observations[0].labelEndDate="2027-01-02";assert.ok(auditTrialReturnMatrix(registry,holdoutRows).errors.some(x=>x.includes("outside the preregistered validation window")));
+for (const invalidDate of ["0000-01-01","0000-12-31","2021-02-29","2021-04-31","2021-13-01","2021-00-01"]) {
+ const invalidMatrix=structuredClone(matrix);
+ invalidMatrix.observations[0].signalDate=invalidDate;
+ assert.ok(auditTrialReturnMatrix(registry,invalidMatrix).errors.some(x=>x.includes("has invalid dates")), `trial-return matrix must reject invalid Gregorian date ${invalidDate}`);
+}
+
 const validationMismatch=structuredClone(registry);validationMismatch.events[2].payload.protocol=structuredClone(validationMismatch.events[2].payload.protocol);validationMismatch.events[2].payload.protocol.validation.endDate="2022-11-30";validationMismatch.events[2].payload.protocolHash=sha256(validationMismatch.events[2].payload.protocol);for(let i=2;i<validationMismatch.events.length;i++){const e=validationMismatch.events[i];e.previousHash=validationMismatch.events[i-1].eventHash;const unsigned={sequence:e.sequence,eventType:e.eventType,occurredAt:e.occurredAt,payload:e.payload,previousHash:e.previousHash};e.eventHash=sha256(unsigned);}assert.ok(auditTrialReturnMatrix(validationMismatch,matrix).errors.some(x=>x.includes("inconsistent validation windows")));
 const costMismatch=structuredClone(registry);costMismatch.events[2].payload.protocol=structuredClone(costMismatch.events[2].payload.protocol);costMismatch.events[2].payload.protocol.costBpsPerSide=50;costMismatch.events[2].payload.protocolHash=sha256(costMismatch.events[2].payload.protocol);for(let i=2;i<costMismatch.events.length;i++){const e=costMismatch.events[i];e.previousHash=costMismatch.events[i-1].eventHash;const unsigned={sequence:e.sequence,eventType:e.eventType,occurredAt:e.occurredAt,payload:e.payload,previousHash:e.previousHash};e.eventHash=sha256(unsigned);}assert.ok(auditTrialReturnMatrix(costMismatch,matrix).errors.some(x=>x.includes("inconsistent per-side transaction costs")));
 

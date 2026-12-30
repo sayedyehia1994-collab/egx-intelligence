@@ -26,6 +26,8 @@
   "defaultDecision": "denied",
   "approvalRequires": [
     "evidenceUrl (https)",
+    "evidenceDocumentPath (safe repository-relative path)",
+    "evidenceSha256 (SHA-256 of retained original bytes)",
     "reviewer",
     "reviewedAt (ISO-8601 date)",
     "scope",
@@ -174,7 +176,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "Identity and contract are unreviewed; the registry records automation_status blocked_pending_identity_and_contract_review.",
+      "reason": "The API advertises free full-history and real-time data, but its public legal center explicitly labels the Terms of Service a design draft with placeholder body text. No completed API licence, exchange authorization, operating-entity verification, upstream provenance or project data rights are on file.",
       "uses": {
         "collect": "denied",
         "store": "denied",
@@ -248,13 +250,13 @@
       }
     },
     {
-      "id": "mubasher",
-      "name": "Mubasher",
-      "class": "secondary_market_data",
-      "manualReviewOnly": true,
+      "id": "borsa_open_source_aggregator",
+      "name": "borsa — self-hosted EGX market-data API aggregator",
+      "class": "open_source_market_data_aggregation_software",
+      "manualReviewOnly": false,
       "approval": null,
-      "lastReviewed": null,
-      "reason": "Referenced by legacy market-data provenance. Current source terms, project access method, coverage and reuse rights have not been verified; every automated and publication use remains closed.",
+      "lastReviewed": "2026-12-29",
+      "reason": "MIT covers the borsa software only, not upstream market data. Alpha Vantage and Finnhub project-use, EGX symbol coverage, retention and display rights have not been verified; Yahoo/yfinance remains excluded pending express permission. Keep all uses denied until provider-specific written rights and coverage evidence are recorded.",
       "uses": {
         "collect": "denied",
         "store": "denied",
@@ -262,6 +264,86 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "egxpy_tradingview_client",
+      "name": "EGXPY — open-source EGX downloader / TradingView client",
+      "class": "community_market_data_client",
+      "reason": "MIT covers the client software only. Its dependency and notebook use TradingView data access; TradingView published terms restrict automated extraction without express prior written consent. No project data rights are on file.",
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-29"
+    },
+    {
+      "id": "egx_data_yahoo_frontend",
+      "name": "EGX Data — community GitHub Pages historical downloader",
+      "class": "community_market_data_frontend",
+      "reason": "The frontend code uses Yahoo Finance through a third-party CORS proxy. The software licence does not grant Yahoo market-data rights; automated collection and project archiving remain closed.",
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-29"
+    },
+    {
+      "id": "twelve_data_global_api",
+      "name": "Twelve Data global market-data API (Egypt/XCAI licensing conflict)",
+      "class": "third_party_global_market_data",
+      "reason": "XCAI is listed with individual Pro/business Venture minimums, but the EOD support article separately lists Egypt Exchange under MIC MCIA among markets requiring a license or not supported (its exception list excludes EOD), while the exchange page shows only Beltone as a trial symbol and no delay value. The XCAI vs MCIA mapping, full symbol coverage, Egypt EOD eligibility/history, retention and display rights are unverified. Business pricing requires additional approval for non-US commercial price data; redistribution needs a separate agreement and EOD external distribution is custom. Paid access is excluded by project policy. Keep all uses denied.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-30"
+    },
+    {
+      "id": "eodhd_global_api",
+      "name": "EOD Historical Data global API",
+      "class": "third_party_global_market_data",
+      "reason": "The free plan is limited to personal non-commercial use; provider terms prohibit sharing, display and redistribution. EGX symbol coverage is not confirmed and commercial licensing is outside project policy.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      },
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-29"
+    },
+    {
+      "id": "egxlytics_greenedge",
+      "name": "Neuro Systems / GreenEdge (formerly EGXLytics)",
+      "class": "commercial_EGX_research_service",
+      "reason": "The current public demo labels its sample data synthetic and directs users to plan-based service access. No free public data API, upstream data provenance or project reuse licence is verified.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-29"
     }
   ]
 }

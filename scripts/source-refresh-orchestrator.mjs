@@ -6,9 +6,63 @@ export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 function validSessionDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function validTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, year, month, day, hour, minute, second, zone, offsetHour = "0", offsetMinute = "0"] = match;
+  const y = Number(year), m = Number(month), d = Number(day);
+  if (y < 1 || m < 1 || m > 12) return false;
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (d < 1 || d > days[m - 1]) return false;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+  if (zone !== "Z" && (Number(offsetHour) > 14 || Number(offsetMinute) > 59 ||
+      (Number(offsetHour) === 14 && Number(offsetMinute) !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
+function validateConfirmedSessionDecision(decision, requestedSession, startedAt, now) {
+  if (!decision || typeof decision !== "object" || Array.isArray(decision)) {
+    throw new TypeError("marketSessionDecision must be a confirmed EGX trading-session decision");
+  }
+  if (decision.decision !== "confirmed_trading" || decision.confirmed !== true ||
+      !validSessionDate(decision.sessionDate) || decision.sessionDate !== requestedSession) {
+    throw new TypeError("marketSessionDecision must confirm the exact requested EGX session");
+  }
+  let evidenceUrl;
+  try { evidenceUrl = new URL(decision.evidenceUrl); } catch { evidenceUrl = null; }
+  const officialEvidence = evidenceUrl && evidenceUrl.protocol === "https:" &&
+    ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(evidenceUrl.hostname) &&
+    !evidenceUrl.username && !evidenceUrl.password && !evidenceUrl.port;
+  if (!officialEvidence || typeof decision.reviewer !== "string" || !decision.reviewer.trim() ||
+      !validSessionDate(decision.reviewedAt)) {
+    throw new TypeError("marketSessionDecision requires official EGX HTTPS evidence, reviewer and valid review date");
+  }
+  const cairoDate = value => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(value);
+    const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return fields.year + "-" + fields.month + "-" + fields.day;
+  };
+  const startDate = cairoDate(new Date(startedAt));
+  const currentDate = cairoDate(now);
+  if (Date.parse(startedAt) > now.getTime()) {
+    throw new TypeError("refresh startedAt cannot be in the future relative to the execution clock");
+  }
+  if (decision.sessionDate > startDate || decision.sessionDate > currentDate) {
+    throw new TypeError("future EGX sessions cannot be refreshed before their Cairo-local session date");
+  }
+  if (decision.reviewedAt > startDate || decision.reviewedAt > currentDate) {
+    throw new TypeError("marketSessionDecision review date cannot be after the refresh start or current date");
+  }
 }
 
 function safeErrorCode(error) {
@@ -30,7 +84,9 @@ export async function runSourceRefresh({
   sourceIds,
   adapters = {},
   requestedSession = null,
-  startedAt = new Date().toISOString(),
+  marketSessionDecision,
+  now = new Date(),
+  startedAt = now.toISOString(),
   repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
@@ -45,9 +101,16 @@ export async function runSourceRefresh({
   if (requestedSession !== null && !validSessionDate(requestedSession)) {
     throw new TypeError("requestedSession must be a real YYYY-MM-DD date or null");
   }
-  if (typeof startedAt !== "string" || !Number.isFinite(Date.parse(startedAt))) {
+  if (!validTimestamp(startedAt)) {
     throw new TypeError("startedAt must be a valid timestamp");
   }
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new TypeError("now must be a valid Date execution-clock value");
+  }
+  if (requestedSession === null) {
+    throw new TypeError("requestedSession is required for a market-data refresh");
+  }
+  validateConfirmedSessionDecision(marketSessionDecision, requestedSession, startedAt, now);
 
   const results = [];
   for (const sourceId of sourceIds) {
@@ -92,9 +155,16 @@ export async function runSourceRefresh({
         results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
         continue;
       }
+      if (adapterStatus !== "failed" && requestedSession !== null &&
+          output.asOf !== undefined && output.asOf !== null && output.asOf !== requestedSession) {
+        results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
+        continue;
+      }
       results.push({
         sourceId,
         status: adapterStatus,
+        dataAdmitted: false,
+        admissionStatus: "not_evaluated",
         reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
         errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
         batchId: typeof output?.batchId === "string" ? output.batchId : null,
@@ -142,6 +212,11 @@ export async function runSourceRefresh({
     blockedCount,
     notConfiguredCount,
     complete: status === "success",
+    dataAdmission: {
+      status: "not_evaluated",
+      admitted: false,
+      reason: "source refresh orchestration does not validate or admit market-data batches"
+    },
     results
   };
 }
