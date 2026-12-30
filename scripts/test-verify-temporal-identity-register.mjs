@@ -62,6 +62,11 @@ try {
   futureKnowledge.records[0].knownFrom = "2026-01-02T00:00:00Z";
   assert.equal((await verifyTemporalIdentityRegister(futureKnowledge, { repositoryRoot: root, permissionRegistry })).ok, false);
 
+  const impossiblePublicationDate = structuredClone(register);
+  impossiblePublicationDate.records[0].publicationAt = "2026-02-31T00:00:00Z";
+  assert.equal((await verifyTemporalIdentityRegister(impossiblePublicationDate, { repositoryRoot: root, permissionRegistry })).ok, false,
+    "source publication timestamps with impossible calendar dates must be rejected");
+
   const traversal = structuredClone(register);
   traversal.records[0].sourceDocumentPath = "../outside.pdf";
   assert.equal((await verifyTemporalIdentityRegister(traversal, { repositoryRoot: root, permissionRegistry })).ok, false);
