@@ -45,6 +45,21 @@ assert.equal(malformed.ok, false);
 assert.ok(malformed.errors.some(x => x.includes("real YYYY-MM-DD")));
 assert.ok(malformed.errors.some(x => x.includes("timezone-aware")));
 
+const impossibleTimestamp = auditTemporalInstrumentIdentity({ records: [
+  { ...base, recordId: "impossible-timestamp", knownFrom: "2026-02-31T08:00:00Z" }
+] });
+assert.equal(impossibleTimestamp.ok, false, "impossible Gregorian dates in timestamps must be rejected");
+
+const invalidClock = auditTemporalInstrumentIdentity({ records: [
+  { ...base, recordId: "invalid-clock", knownFrom: "2026-12-30T24:00:00Z" }
+] });
+assert.equal(invalidClock.ok, false, "out-of-range clock fields must be rejected");
+
+const invalidOffset = auditTemporalInstrumentIdentity({ records: [
+  { ...base, recordId: "invalid-offset", knownFrom: "2026-12-30T08:00:00+15:00" }
+] });
+assert.equal(invalidOffset.ok, false, "out-of-range timezone offsets must be rejected");
+
 const unverified = auditTemporalInstrumentIdentity({ records: [
   { ...base, recordId: "unverified", evidenceStatus: "secondary_reproduction", sourceDocumentHash: null }
 ] });
