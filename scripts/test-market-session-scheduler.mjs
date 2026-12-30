@@ -62,7 +62,7 @@ assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: tra
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "0000-01-01" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { officialCalendar: { ...coveredCalendar.officialCalendar, reviewedAt: "2026-12-30", ...evidenceFields } } }), /reviewedAt cannot be in the future/);
-assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30" }] } }), /reviewedAt cannot be in the future/);
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30", ...evidenceFields }] } }), /reviewedAt cannot be in the future/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { closures: [{ date: "2026-12-29", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
