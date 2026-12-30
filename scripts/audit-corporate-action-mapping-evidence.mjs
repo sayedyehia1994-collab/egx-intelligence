@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const OFFICIAL_EGX_HOSTS = new Set(["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"]);
+const KNOWN_SECONDARY_HOSTS = new Set([
+  "sigma-cap.com", "www.sigma-cap.com",
+  "okazinvest.com", "www.okazinvest.com",
+  "mubasher.info", "www.mubasher.info",
+  "openstockeg.com", "www.openstockeg.com"
+]);
+
+export function auditCorporateActionMappingEvidence(register) {
+  if (!register || typeof register !== "object" || !Array.isArray(register.events)) {
+    throw new TypeError("corporate-action register with events[] is required");
+  }
+  const findings = [];
+  for (const event of register.events) {
+    const instrument = event?.instrument;
+    if (!instrument || typeof instrument !== "object") {
+      findings.push({ eventId: event?.id ?? null, status: "MISSING_INSTRUMENT_MAPPING", severity: "block", reason: "instrument mapping object is missing" });
+      continue;
+    }
+    if (instrument.mappingStatus !== "verified") continue;
+    let url;
+    try { url = new URL(instrument.mappingEvidenceUrl); }
+    catch {
+      findings.push({ eventId: event.id, ticker: instrument.ticker ?? null, status: "MAPPING_EVIDENCE_URL_INVALID", severity: "block", reason: "verified mapping requires a valid HTTPS evidence URL" });
+      continue;
+    }
+    if (url.protocol !== "https:") {
+      findings.push({ eventId: event.id, ticker: instrument.ticker ?? null, status: "MAPPING_EVIDENCE_NOT_HTTPS", severity: "block", reason: "verified mapping evidence must use HTTPS" });
+      continue;
+    }
+    const host = url.hostname.toLowerCase();
+    if (OFFICIAL_EGX_HOSTS.has(host)) continue;
+    if (KNOWN_SECONDARY_HOSTS.has(host)) {
+      findings.push({
+        eventId: event.id,
+        ticker: instrument.ticker ?? null,
+        status: "SECONDARY_MAPPING_EVIDENCE_CANNOT_SUPPORT_VERIFIED_STATUS",
+        severity: "block",
+        evidenceHost: host,
+        reason: "a secondary market-information provider may help discover evidence but cannot by itself establish an official instrument mapping"
+      });
+      continue;
+    }
+    findings.push({
+      eventId: event.id,
+      ticker: instrument.ticker ?? null,
+      status: "MAPPING_EVIDENCE_REQUIRES_SOURCE_CLASS_REVIEW",
+      severity: "review",
+      evidenceHost: host,
+      reason: "source authority and the exact ISIN-to-ticker assertion have not been established by the automated host policy"
+    });
+  }
+  return {
+    status: findings.some(item => item.severity === "block") ? "blocked" : findings.length ? "review_required" : "clear",
+    eventCount: register.events.length,
+    verifiedMappingClaims: register.events.filter(event => event?.instrument?.mappingStatus === "verified").length,
+    findingCount: findings.length,
+    blockingCount: findings.filter(item => item.severity === "block").length,
+    reviewCount: findings.filter(item => item.severity === "review").length,
+    findings
+  };
+}
+
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
+  catch { return false; }
+}
+if (isMainModule()) {
+  const path = process.argv[2];
+  if (!path) throw new Error("Usage: node scripts/audit-corporate-action-mapping-evidence.mjs <register.json>");
+  const register = JSON.parse(await readFile(path, "utf8"));
+  const report = auditCorporateActionMappingEvidence(register);
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  if (report.status === "blocked") process.exitCode = 1;
+}
