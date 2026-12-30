@@ -4,6 +4,10 @@
  * A normal trading day is confirmed only inside a reviewed official calendar
  * coverage window. Outside it, weekdays remain candidates and fail closed.
  */
+import { createHash } from "node:crypto";
+import { readFileSync, realpathSync } from "node:fs";
+import path from "node:path";
+
 export const MARKET_TIME_ZONE = "Africa/Cairo";
 export const MARKET_WEEKDAYS_UTC = [0, 1, 2, 3, 4]; // Sunday through Thursday
 
@@ -37,7 +41,17 @@ function isOfficialEgxEvidenceUrl(value) {
   }
 }
 
-function validateEvidence(item, label) {
+function verifyRetainedCalendarEvidence(item, label, repositoryRoot) {
+  if (typeof item.evidenceDocumentPath !== "string" || !item.evidenceDocumentPath.trim() || path.isAbsolute(item.evidenceDocumentPath) || item.evidenceDocumentPath.split("/").some(part => !part || part === "." || part === "..") || typeof item.evidenceSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(item.evidenceSha256)) throw new TypeError(label + " entries require a safe retained evidence path and SHA-256");
+  let root, file;
+  try { root = realpathSync(repositoryRoot); file = realpathSync(path.resolve(root, item.evidenceDocumentPath)); } catch (error) { throw new TypeError(label + " retained evidence file is unavailable: " + error.message); }
+  const relative = path.relative(root, file);
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) throw new TypeError(label + " retained evidence path escapes the repository");
+  const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
+  if (actual !== item.evidenceSha256.toLowerCase()) throw new TypeError(label + " retained evidence SHA-256 mismatch");
+}
+
+function validateEvidence(item, label, repositoryRoot) {
   if (!item || typeof item !== "object" || !validDate(item.date)) {
     throw new TypeError(label + " entries need a real YYYY-MM-DD date");
   }
@@ -45,9 +59,10 @@ function validateEvidence(item, label) {
       typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
     throw new TypeError(label + " entries require HTTPS evidenceUrl, reviewer and valid reviewedAt");
   }
+  verifyRetainedCalendarEvidence(item, label, repositoryRoot);
 }
 
-function validateOfficialCalendar(officialCalendar) {
+function validateOfficialCalendar(officialCalendar, repositoryRoot) {
   if (officialCalendar === null || officialCalendar === undefined) return null;
   if (!validDate(officialCalendar.from) || !validDate(officialCalendar.through) || officialCalendar.from > officialCalendar.through ||
       !isOfficialEgxEvidenceUrl(officialCalendar.evidenceUrl) ||
@@ -55,10 +70,11 @@ function validateOfficialCalendar(officialCalendar) {
       !validDate(officialCalendar.reviewedAt)) {
     throw new TypeError("officialCalendar requires a valid date range, HTTPS evidenceUrl, reviewer and reviewedAt");
   }
+  verifyRetainedCalendarEvidence(officialCalendar, "officialCalendar", repositoryRoot);
   return officialCalendar;
 }
 
-export function decideMarketSession({ now = new Date(), date = null, calendar = {}, timeZone = MARKET_TIME_ZONE } = {}) {
+export function decideMarketSession({ now = new Date(), date = null, calendar = {}, timeZone = MARKET_TIME_ZONE, repositoryRoot = process.cwd() } = {}) {
   const instant = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(instant.getTime())) throw new TypeError("now must be a valid date");
   const selected = date || partsFor(instant, timeZone).isoDate;
@@ -67,13 +83,13 @@ export function decideMarketSession({ now = new Date(), date = null, calendar = 
   const closures = calendar.closures || [];
   const specialOpenDays = calendar.specialOpenDays || [];
   if (!Array.isArray(closures) || !Array.isArray(specialOpenDays)) throw new TypeError("calendar overrides must be arrays");
-  closures.forEach(item => validateEvidence(item, "closures"));
-  specialOpenDays.forEach(item => validateEvidence(item, "specialOpenDays"));
+  closures.forEach(item => validateEvidence(item, "closures", repositoryRoot));
+  specialOpenDays.forEach(item => validateEvidence(item, "specialOpenDays", repositoryRoot));
   if (new Set(closures.map(x => x.date)).size !== closures.length ||
       new Set(specialOpenDays.map(x => x.date)).size !== specialOpenDays.length) {
     throw new TypeError("calendar override dates must be unique within each list");
   }
-  const officialCalendar = validateOfficialCalendar(calendar.officialCalendar);
+  const officialCalendar = validateOfficialCalendar(calendar.officialCalendar, repositoryRoot);
   const currentCairoDate = partsFor(instant, timeZone).isoDate;
   for (const item of [...closures, ...specialOpenDays]) {
     if (item.reviewedAt > currentCairoDate) throw new TypeError("calendar evidence reviewedAt cannot be in the future");
