@@ -34,6 +34,9 @@ export const SAFE_DATA_FILES = [
   "data/reference/market-data-sources.json",
   "data/reference/source-permissions.json",
   "data/reference/publication-status.json",
+  "data/reference/update-status.json",
+  "data/reference/market-calendar-overrides.json",
+  "data/reference/temporal-instrument-identity-ledger.template.json",
   "data/research/experiment-trial-registry.json"
 ];
 
