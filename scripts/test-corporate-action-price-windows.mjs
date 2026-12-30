@@ -49,6 +49,14 @@ const register = {
     }
   ]
 };
+const invalidYearZero = buildCorporateActionPriceWindowAudit(
+  index, documents,
+  { events: [{ id: "year-zero-anchor", reportedDate: "0000-01-01", instrument: { ticker: "WKOL", isin: "EGS01071C017" }, type: "cash_dividend", terms: { exDividendDate: "0000-01-01" } }] },
+  { records: [] }, { records: [] }
+);
+assert.equal(invalidYearZero.events[0].anchors.length, 0,
+  "Year-zero event anchors must be rejected as invalid Gregorian dates.");
+
 const identityLedger={schema_version:"1.0.0",records:[
   {record_id:"WKOL-identity",reuters_code:"WKOL.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
   {record_id:"CANA-identity",reuters_code:"CANA.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
