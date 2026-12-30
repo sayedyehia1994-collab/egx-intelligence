@@ -88,7 +88,7 @@ serves a different source:
 ## What the gate does not do
 
 - It does not fetch, store or publish anything. It only answers a yes/no question and says why.
-- It does not prove that a recorded permission is genuine; that is what the cited evidence is for.
+- The approval evidence auditor verifies that the retained document bytes match the recorded SHA-256. A human reviewer must still assess authenticity, authority, scope, expiry and legal sufficiency; a valid hash alone does not prove that a document grants the claimed rights.
 - It does not make a public page into a right. Public visibility is not permission.
 - It does not replace the fail-closed admission checks for identity, freshness, provenance or
   corporate-action basis; those stay independent hard constraints.
