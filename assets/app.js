@@ -103,6 +103,7 @@ function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
  const published=publishedDatasets();
  const publishedCount=published?fmt(published.length,0):"غير متاح";
+ const referenceSymbols=Array.isArray(state.data.tickerMaster?.instruments)?fmt(state.data.tickerMaster.instruments.length,0):"غير متاح";
  if(!published?.includes(MARKET_DATASET)){
   const publication=state.data.publicationStatus||{};
   const withheld=Array.isArray(publication.withheld)?fmt(publication.withheld.length,0):"غير متاح";
@@ -112,6 +113,7 @@ function overview(){
    '<div class="note-box warn"><b>لم يتم تحميل أسعار أو أحجام تداول.</b><br>'+esc(reason)+'</div>'+
    '<div class="grid stats-grid" style="margin-top:14px">'+
    stat("مجموعات البيانات المنشورة",publishedCount,"وفق سجل صلاحيات النشر")+
+   stat("رموز في السجل المرجعي",referenceSymbols,"رموز مصدرية محفوظة؛ ليست قائمة رسمية مكتملة أو عدد الأسهم المتداولة")
    stat("مجموعات محجوبة",withheld,"بانتظار إثبات حقوق الاستخدام")+
    stat("أسهم قابلة للتحليل","غير متاح","لن نعرض صفرًا باعتباره عدد أسهم البورصة")+
    stat("آخر تحديث سوقي","غير متاح","حالة لقطة بيانات السوق")+
