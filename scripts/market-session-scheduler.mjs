@@ -41,7 +41,7 @@ function validateEvidence(item, label) {
   }
   if (!isOfficialCalendarEvidenceUrl(item.evidenceUrl) ||
       typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
-    throw new TypeError(label + " entries require HTTPS evidenceUrl, reviewer and valid reviewedAt");
+    throw new TypeError(label + " entries require official EGX HTTPS evidenceUrl, reviewer and valid reviewedAt");
   }
 }
 
