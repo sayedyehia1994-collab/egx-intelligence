@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { verifyTemporalIdentityEvidence } from "./verify-temporal-identity-evidence.mjs";
+import { verifyTemporalIdentityEvidence, reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 
 const dir = await mkdtemp(join(tmpdir(), "egx-identity-bytes-"));
 try {
@@ -25,6 +25,13 @@ try {
   const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(good.verified, true);
   assert.equal(good.verified_count, 1);
+  const freshRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: good, repositoryRoot: dir });
+  assert.equal(freshRecheck.verified, true, "Downstream admission must freshly re-read and hash the retained evidence.");
+  await writeFile(path, Buffer.from("tampered after initial verification"));
+  const tamperedRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: good, repositoryRoot: dir });
+  assert.equal(tamperedRecheck.verified, false, "A previously verified report must not survive later retained-byte tampering.");
+  assert.ok(tamperedRecheck.records[0].errors.includes("current_retained_bytes_sha256_mismatch"));
+  await writeFile(path, bytes);
   for (const invalidTimestamp of ["2026-12-29T25:00:00+02:00", "2026-12-29T09:00:60+02:00", "2026-12-29T09:00:00+14:01", "2026-12-29T09:00:00+02:99", "0000-12-29T09:00:00Z"]) {
     await assert.rejects(
       () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: invalidTimestamp, repositoryRoot: dir }),
