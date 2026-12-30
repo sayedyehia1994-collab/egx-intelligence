@@ -41,7 +41,7 @@ capture provenance, quality verdict, source refresh, data admission and update p
    an end date.
 6. **A verdict needs a reason.** A `blocked` or `review` quality report needs at least one reason; a
    failed update run needs a failure reason; a successful run must name the session it published.
-7. **Refresh is not admission.** A successful adapter result only proves that a source returned a batch. It cannot set `admitted=true`; the refresh contract fixes admission to `not_evaluated`. A blocked or unconfigured source cannot invoke an adapter.
+7. **Refresh is not admission.** A successful adapter result only proves that a source returned a batch. It cannot set `admitted=true`; the refresh contract fixes admission to `not_evaluated`. A blocked or unconfigured source cannot invoke an adapter, and every attempted outcome (`succeeded`, `partial` or `failed`) must explicitly record `adapterInvoked=true`.
 8. **Admission is fail-closed.** A batch is accepted only when rights, provenance, session, identity, quality and coverage all pass and its scope is explicit (`bounded_internal_research` or `production`). A production-review-eligible result is not a production approval. Rejected decisions need a reason; `not_evaluated` can never be admitted. A bounded research admission cannot authorize production publication.
 9. **Unknown fields are refused.** A record cannot smuggle an extra field past review; adding one is
    a contract change.
