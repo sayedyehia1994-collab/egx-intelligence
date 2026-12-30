@@ -4,7 +4,7 @@ import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const isDate = value => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (year < 1 || month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -14,7 +14,7 @@ const isDate = value => {
 
 const isTimestamp = value => {
   if (typeof value !== "string") return false;
-  const match = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
   if (!match || !isDate(match[1])) return false;
   const [, , hour, minute, second, zone, , offsetHour, offsetMinute] = match;
   if (+hour > 23 || +minute > 59 || +second > 59) return false;
