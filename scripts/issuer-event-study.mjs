@@ -3,6 +3,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
+import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -105,27 +106,34 @@ function eventIsin(event) {
 // Prefer stable security identity over a reusable symbol. If either side lacks
 // an ISIN, retain ticker-based matching conservatively rather than assuming
 // that a symbol change or incomplete record proves two different securities.
-function sameEventInstrument(left, right) {
-  const leftIsin = eventIsin(left), rightIsin = eventIsin(right);
-  if (leftIsin && rightIsin) return { matches: leftIsin === rightIsin, basis: "isin", leftIsin, rightIsin };
+function sameEventInstrument(left, right, resolvedIdentities = new Map()) {
+  const leftIdentity = resolvedIdentities.get(left?.id);
+  const rightIdentity = resolvedIdentities.get(right?.id);
+  if (leftIdentity && rightIdentity) {
+    return {
+      matches: leftIdentity.canonicalInstrumentId === rightIdentity.canonicalInstrumentId,
+      basis: leftIdentity.canonicalInstrumentId === rightIdentity.canonicalInstrumentId ? "byte_verified_bitemporal_identity" : "different_verified_instruments",
+      leftIsin: leftIdentity.isin, rightIsin: rightIdentity.isin
+    };
+  }
   const leftTicker = eventTicker(left), rightTicker = eventTicker(right);
   return {
     matches: !!leftTicker && leftTicker === rightTicker,
-    basis: leftTicker && leftTicker === rightTicker ? "ticker_fallback_identity_unverified" : "no_identity_match",
-    leftIsin, rightIsin
+    basis: leftTicker && leftTicker === rightTicker ? "ticker_fallback_identity_unverified" : "identity_unresolved_no_safe_match",
+    leftIsin: eventIsin(left), rightIsin: eventIsin(right)
   };
 }
 
-function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates) {
+function eventConfounders(event, start, end, exclusions, registeredEvents, sessionDates, resolvedIdentities = new Map()) {
   const registeredIds = new Set((registeredEvents || []).map(candidate => candidate?.id).filter(Boolean));
   const quarantines = (exclusions?.events || []).filter(candidate =>
-    sameEventInstrument(event, candidate).matches &&
+    sameEventInstrument(event, candidate, resolvedIdentities).matches &&
     candidate?.eventId !== event?.id &&
     candidate?.id !== event?.id &&
     !(candidate?.eventId && registeredIds.has(candidate.eventId)) &&
     overlaps(start, end, candidate)
   ).map(candidate => {
-    const identity = sameEventInstrument(event, candidate);
+    const identity = sameEventInstrument(event, candidate, resolvedIdentities);
     return {
       id: candidate.id || null,
       classification: candidate.classification || "unclassified",
@@ -251,13 +259,14 @@ function eventVolatility(eventPosition, dates, stockBars, direction, window = 20
   return { observations: returns.length, dailyReturnStdDevPct: returns.length >= 15 ? round(sampleVolatility(returns), 5) : null };
 }
 
-function analyzeEvent(event, index, benchmark, documents, exclusions, registeredEvents) {
+function analyzeEvent(event, index, benchmark, documents, exclusions, registeredEvents, identityAssessment, resolvedIdentities) {
   const resolved = resolveEventDate(event);
   const base = {
     id: event?.id || null,
     ticker: eventTicker(event),
     isin: eventIsin(event),
-    identityBasis: eventIsin(event) ? "checksum_valid_egyptian_isin" : eventTicker(event) ? "ticker_fallback_identity_unverified" : "identity_unavailable",
+    identityBasis: identityAssessment?.status || (eventIsin(event) ? "checksum_valid_isin_candidate_unverified" : eventTicker(event) ? "ticker_fallback_identity_unverified" : "identity_unavailable"),
+    identityResolution: identityAssessment || null,
     issuerName: event?.issuerName || event?.instrument?.name || null,
     type: event?.type || "unclassified",
     announcementDate: event?.announcementDate || null,
@@ -286,7 +295,8 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
   if (!stockBars.has(resolved.date)) return { ...base, status: "unavailable", reason: "missing_exact_ticker_event_session" };
   const startDate = index.dates[Math.max(0, eventPosition - 20)];
   const endDate = index.dates[Math.min(index.dates.length - 1, eventPosition + 20)];
-  const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents, index.dates);
+  const confounders = eventConfounders(event, startDate, endDate, exclusions, registeredEvents, index.dates, resolvedIdentities);
+  if (identityAssessment && identityAssessment.eligible !== true) confounders.push({ id: event.id || null, classification: "temporal_instrument_identity_not_byte_verified", identityStatus: identityAssessment.status, reason: identityAssessment.reason || null, source: "temporal_instrument_identity_ledger" });
   const eventBar = stockBars.get(resolved.date);
   const referencePrice = event?.referencePrice;
   const hasReferencePrice = finite(referencePrice?.value) && referencePrice.value > 0;
@@ -365,14 +375,51 @@ function aggregateByType(events) {
   }));
 }
 
-export function buildIssuerEventStudy(index, benchmarkDocument, documents, register, exclusions = {}) {
+export function buildIssuerEventStudy(index, benchmarkDocument, documents, register, exclusions = {}, identityControls = null) {
   const benchmark = normalizeBenchmark(benchmarkDocument);
   if (!Array.isArray(index?.dates) || !benchmark.valid) {
     return { schemaVersion: 1, status: "unavailable", reason: benchmark.reason || "missing_session_calendar", events: [] };
   }
   const registeredEvents = register?.events || [];
+  const resolvedIdentities = new Map();
+  const identityAssessments = new Map();
+  if (identityControls) {
+    for (const event of registeredEvents) {
+      const ticker = eventTicker(event);
+      const eventDate = resolveEventDate(event).date;
+      const decisionAt = event?.identityDecisionAt;
+      if (!ticker || !eventDate || !decisionAt) {
+        identityAssessments.set(event?.id, { status: "IDENTITY_DECISION_TIME_OR_EVENT_KEY_MISSING", eligible: false, reason: "A ticker, explicit event session and explicit timezone-aware identityDecisionAt are required; build time is never substituted." });
+        continue;
+      }
+      let resolution;
+      try {
+        resolution = resolveInstrumentIdentity(identityControls.ledger, { reutersCode: ticker, sessionDate: eventDate, decisionAt });
+      } catch (error) {
+        identityAssessments.set(event?.id, { status: "IDENTITY_LEDGER_INVALID", eligible: false, reason: error.message });
+        continue;
+      }
+      const verifiedRecord = (identityControls.verification?.records || []).find(item =>
+        item.record_id === resolution.identity_record_id && item.verified === true &&
+        typeof item.sha256 === "string" && item.sha256.toLowerCase() === resolution.evidence?.capture_sha256?.toLowerCase() &&
+        typeof item.source_document_path === "string" && item.source_document_path.length > 0 &&
+        item.source_url === resolution.evidence?.source_url
+      );
+      const eligible = resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" && resolution.identityResolved === true && !!verifiedRecord;
+      const assessment = {
+        status: eligible ? "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED" : resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" ? "IDENTITY_EVIDENCE_BYTES_NOT_VERIFIED" : resolution.status,
+        eligible,
+        identityRecordId: resolution.identity_record_id || null,
+        canonicalInstrumentId: eligible ? resolution.canonical_instrument_id : null,
+        isin: eligible ? resolution.isin : null,
+        reason: eligible ? null : verifiedRecord ? resolution.reason : "A matching successful retained-original-byte verification record is required."
+      };
+      identityAssessments.set(event?.id, assessment);
+      if (eligible) resolvedIdentities.set(event.id, { canonicalInstrumentId: resolution.canonical_instrument_id, isin: resolution.isin });
+    }
+  }
   const results = registeredEvents.map(event =>
-    analyzeEvent(event, index, benchmark.map, documents || {}, exclusions, registeredEvents)
+    analyzeEvent(event, index, benchmark.map, documents || {}, exclusions, registeredEvents, identityAssessments.get(event?.id) || null, resolvedIdentities)
   );
   const analyzable = results.filter(event => event.status === "descriptive_only");
   return {
@@ -394,6 +441,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       confounders: "Research exclusions and registered issuer-event +/-20-session windows are matched by Egyptian ISIN when both records provide one; if either ISIN is missing, same-ticker matching is retained conservatively and labelled as identity-unverified. Different ISINs are never conflated merely because a ticker was reused.",
       inference: "No p-values, confidence intervals, event-category rankings or predictive claims are generated; current register is too small and selectively curated.",
       ipoReferencePrice: "If no pre-event ticker close exists, a verified IPO/block-trade reference price may be compared with debut close; this is not market-adjusted and is kept separate from close-to-close event aggregates.",
+      identityResolution: identityControls ? "requires explicit event.identityDecisionAt, effective-date match and matching retained-original-byte verification; no build-time timestamp fallback" : "not supplied; ISIN checksums are candidates only and never establish historical identity",
       productionEligibility: "always false"
     },
     audit: {
