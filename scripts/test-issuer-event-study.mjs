@@ -42,6 +42,12 @@ assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "2024-0
   "Valid Gregorian leap days must remain accepted.");
 
 assert.deepEqual(
+  resolveEventDate({ type: "stock_dividend", reportedDate: dates[40], terms: { priceAdjustmentDate: dates[41] } }),
+  { date: dates[41], field: "terms.priceAdjustmentDate" },
+  "An explicit price-adjustment session may be used without relabeling it as an ex-date."
+);
+
+assert.deepEqual(
   resolveEventDate({ type: "rights_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
   { date: null, field: null },
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
