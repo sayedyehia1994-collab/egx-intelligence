@@ -1,33 +1,37 @@
 # Daily EGX price-session pipeline
 
-## Current result
+## Operating model
 
-The platform does not currently contain an admitted daily price batch. The existing imported screener snapshot is a reference snapshot, not a daily price feed. The readiness report is deliberately fail-closed and does not infer prices from a calendar date, a successful CI run, or a public page.
+This is an end-of-day research workflow. It is not a live quote terminal and does not require intraday streaming. The intended daily sequence is: confirm the EGX session, collect an authorized end-of-day batch, validate coverage and provenance, calculate technical indicators, rank explainable candidates, and publish the completed research view for evening use.
 
-## Gates required before daily prices can be published
+## Separate permission gates
 
-1. **Source rights:** the selected provider must have verified written rights for collection, storage, processing, display and redistribution. The site is hosted as a public static site; price data placed in its public files can be retrieved by visitors, so display permission alone is not enough for a raw JSON data file.
-2. **Official session:** the requested date must be confirmed by a reviewed EGX-owned calendar or session record. Sunday–Thursday is only a weekday candidate.
-3. **Instrument identity:** every instrument must map to a verified canonical EGX/ISIN identity, with effective-dated identity records and retained original-byte verification. The imported 299-row scanner symbol list is not an authoritative current EGX universe.
-4. **Same-session completeness:** the source batch must explicitly report the requested universe, returned instruments, missing tickers, and same-session cutoff. A provider's listed-symbol count does not establish price-bar coverage.
-5. **Price quality and provenance:** OHLCV must pass the versioned market-batch validator, have an explicit adjustment basis, source retrieval timestamp, raw-byte hash and byte length, and preserve missing values rather than filling them.
-6. **Publication:** only after every gate passes can a session batch be admitted for display. Raw redistribution must remain separately disabled unless its permission is explicitly granted.
+Permission to use data inside the platform is not the same as permission to redistribute raw market data.
 
-## Source review
+1. **In-platform ingestion and analysis** requires explicit, retained approval for collection, storage, processing and display. These four permissions determine whether a source can supply the platform's daily analytical workflow.
+2. **Raw redistribution** is a separate permission. Without explicit approval, raw source files, downloadable price datasets and public raw-data APIs must remain disabled. A source may still be eligible for internal processing and in-platform display when redistribution is denied.
+3. Source metadata must also mark automation, storage and display as authorized, and the approval evidence must pass the retained-byte audit. No permission is inferred from a free account, public webpage, or accessible endpoint.
 
-- EGID describes itself as the EGX market-data distributor and offers data products through licensed-vendor arrangements. A free public page is not itself a project licence.
-- The EGX official beta website exposes a price ticker and market information for public viewing, but public visibility is not written permission for automated collection, durable storage or republication.
-- The reviewed free alternatives do not currently provide a complete, rights-cleared public-site path. In particular, bounded internal-research rights are not public display rights.
+The readiness report exposes `redistributionAllowed` separately from source eligibility and reports whether raw redistribution is enabled. This does not weaken the fail-closed rule: missing any of the four ingestion/display permissions blocks that source.
 
-## Current blockers recorded by the readiness audit
+## Remaining data-quality gates
 
-- No registered provider is approved for all five public-static-site uses.
-- No reviewed official EGX session-calendar range is admitted.
-- The current symbol master is not reconciled to a complete canonical instrument identity ledger.
-- No validated daily price batch exists in the market-data store.
+- **Official session:** the requested date must be confirmed by a reviewed EGX-owned calendar or session record. Sunday–Thursday is only a weekday candidate.
+- **Instrument identity:** every instrument must map to a verified canonical EGX/ISIN identity, with effective-dated identity records and retained original-byte verification. The imported 299-row scanner symbol list is not an authoritative current EGX universe.
+- **Same-session completeness:** the source batch must explicitly report the requested universe, returned instruments, missing tickers, and same-session cutoff. A provider's listed-symbol count does not establish price-bar coverage.
+- **Price quality and provenance:** OHLCV must pass the versioned market-batch validator, have an explicit adjustment basis, source retrieval timestamp, raw-byte hash and byte length, and preserve missing values rather than filling them.
+- **Publication:** only data permitted for in-platform display may be rendered. Raw redistribution remains independently disabled unless its permission is explicitly granted.
 
-The readiness audit is available at `data/reference/price-session-readiness.json` and is rendered in the Data Center. It reports readiness only; it is not a market-data update.
+## Current result and blockers
 
-## What is needed to turn this on
+The platform does not currently contain an admitted daily price batch. The existing imported screener snapshot is a reference snapshot, not a daily price feed. The readiness report is an audit, not a market-data update; it does not infer prices from a calendar date, successful CI, or public-page visibility.
 
-A written, project-scoped permission and a permitted data export/feed from an authorized provider, or an explicitly licensed user-supplied dataset. Paid APIs are not assumed or introduced. Once an allowed source is available, its complete daily batch can be checked against the existing market-batch and admission gates before publication.
+Current blockers include the absence of an admitted official session calendar, incomplete canonical instrument identity reconciliation, and no validated daily price batch. Source permission eligibility is evaluated against collection, storage, processing and in-platform display; redistribution is reported separately.
+
+## Source review and constraints
+
+EGID describes licensed market-data products; a free public page is not a project licence. The EGX public website exposes market information, but public visibility alone is not written permission for automated collection, durable storage or republication. Free alternatives must be checked individually for source provenance, coverage, terms and permitted uses. No paid API, scraping, access-control bypass or redistribution without explicit rights is introduced.
+
+## Activation sequence
+
+When a source with documented four-use ingestion/display permission is available, its daily batch can be tested against session, identity, completeness, provenance and market-batch admission gates. Raw exports and public data APIs require the separate redistribution approval and must remain off otherwise.
