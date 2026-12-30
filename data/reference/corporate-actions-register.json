@@ -31,7 +31,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS01071C017",
-          "assertedReutersCode": "WKOL.CA"
+          "assertedReutersCode": "WKOL.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/298632"
         }
       },
       "reportedDate": "2026-11-04",
@@ -106,7 +107,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS3E3B1C014",
-          "assertedReutersCode": "INEG.CA"
+          "assertedReutersCode": "INEG.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737"
         }
       },
       "reportedDate": "2026-11-22",
@@ -151,7 +153,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS632D1C010",
-          "assertedReutersCode": "MLIC.CA"
+          "assertedReutersCode": "MLIC.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299186"
         }
       },
       "reportedDate": "2026-11-11",
@@ -188,7 +191,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS95001C011",
-          "assertedReutersCode": "ORAS.CA"
+          "assertedReutersCode": "ORAS.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299232"
         }
       },
       "reportedDate": "2026-11-30",
@@ -273,7 +277,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS65541C012",
-          "assertedReutersCode": "CIRA.CA"
+          "assertedReutersCode": "CIRA.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299"
         }
       },
       "reportedDate": "2026-12-22",
@@ -310,7 +315,8 @@
           "reviewedAt": "2026-12-30",
           "method": "manual_content_review_of_official_egx_disclosure",
           "assertedIsin": "EGS385S1C012",
-          "assertedReutersCode": "FERC.CA"
+          "assertedReutersCode": "FERC.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299032"
         }
       },
       "reportedDate": "2025-09-09",
