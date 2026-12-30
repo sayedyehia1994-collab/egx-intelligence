@@ -14,6 +14,7 @@ const permissionEvidenceRoot = await mkdtemp(join(tmpdir(), "market-admission-pe
 await mkdir(join(permissionEvidenceRoot, "evidence"), { recursive: true });
 const permissionEvidenceBytes = Buffer.from("synthetic source permission evidence; not a real approval");
 await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permissionEvidenceBytes);
+await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
 const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
   source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha },
@@ -42,8 +43,8 @@ const temporalIdentityLedger = {
 const identityByteVerification = {
   schema_version: "1.0.0", verified: true, record_count: 2, verified_count: 2, verification_method: "sha256_of_retained_original_bytes", verified_at: "2026-12-28T10:00:00+02:00",
   records: [
-    { record_id: "ABUK-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" },
-    { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, verified_at: "2026-12-28T10:00:00+02:00" }
+    { record_id: "ABUK-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, source_document_path: "evidence/identity.pdf", verified_at: "2026-12-28T10:00:00+02:00" },
+    { record_id: "COMI-v1", verified: true, source_url: "https://beta.egx.com.eg/en/listed/stocks", sha256: sha, byte_length: bytes.length, source_document_path: "evidence/identity.pdf", verified_at: "2026-12-28T10:00:00+02:00" }
   ]
 };
 const permissionRegistry = {
@@ -83,6 +84,30 @@ assert.equal(research.eligibleForProduction, false);
 assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
+
+// The admission gate re-reads retained bytes itself; a forged verification JSON
+// cannot override a missing, changed, or repository-escaping evidence file.
+await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), Buffer.from("tampered identity bytes"));
+const tamperedIdentityBytes = evaluateMarketDataAdmission({ requestedTickers: ["ABUK"] });
+assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("sha256_mismatch")));
+await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
+
+const traversalIdentityBytes = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record =>
+    record.record_id === "ABUK-v1" ? { ...record, source_document_path: "../identity.pdf" } : record) },
+  requestedTickers: ["ABUK"]
+});
+assert.ok(traversalIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("unsafe_segments")));
+
+const outsideIdentityPath = permissionEvidenceRoot + "-outside.pdf";
+await writeFile(outsideIdentityPath, bytes);
+await symlink(outsideIdentityPath, join(permissionEvidenceRoot, "evidence/identity-escape.pdf"));
+const symlinkIdentityBytes = evaluateMarketDataAdmission({
+  identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record =>
+    record.record_id === "ABUK-v1" ? { ...record, source_document_path: "evidence/identity-escape.pdf" } : record) },
+  requestedTickers: ["ABUK"]
+});
+assert.ok(symlinkIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("escapes_repository_root")));
 
 const forgedPermissionRegistry = structuredClone(permissionRegistry);
 forgedPermissionRegistry.sources[0].approval.evidenceSha256 = "0".repeat(64);
@@ -251,5 +276,6 @@ catch (error) { cliExit = error.status; }
 assert.equal(cliExit, 1, "missing CLI arguments must fail rather than silently succeeding through a symlink alias");
 
 await rm(permissionEvidenceRoot, { recursive: true, force: true });
+await rm(permissionEvidenceRoot + "-outside.pdf", { force: true });
 await rm(cliDir, { recursive: true, force: true });
 console.log("Market data admission gate tests passed: byte-verified source permissions, rights, provenance, point-in-time, freshness and canonical identity fail closed.");
