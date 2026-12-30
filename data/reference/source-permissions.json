@@ -127,8 +127,8 @@
       "class": "third_party_market_data",
       "manualReviewOnly": false,
       "approval": null,
-      "lastReviewed": null,
-      "reason": "Published terms permit reasonable bounded query results and derived analytics for internal research, but prohibit bulk archive replication and raw or substantially similar redistribution. The project keeps collect/store/process denied pending explicit project-scope approval and a coverage evaluation because the current EGX coverage page reports only 3 of 261 listings with enough recent daily prices for a full page; display and redistribution remain prohibited.",
+      "lastReviewed": "2026-12-30",
+      "reason": "DataCedar terms last updated 2026-12-23 permit bounded internal research queries and retention of reasonable query results/derived analytics, but prohibit systematic acquisition, mirroring or maintaining a substitute for a substantial portion of its archive, and prohibit third-party access to raw or substantially similar data. The EGX coverage page now reports only 5 of 261 listings with enough recent daily prices for a full page (reviewed 2026-12-30). This project targets full-universe daily analysis and a public Pages site; the free tier therefore remains unapproved for project ingestion/storage/display, and redistribution remains prohibited. A narrower private research query would require a separately defined scope and must not be treated as full-universe coverage.",
       "uses": {
         "collect": "denied",
         "store": "denied",
