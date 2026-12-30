@@ -7,7 +7,7 @@ import { verifyTemporalIdentityRegister } from "./verify-temporal-identity-regis
 import { verifySourceDocument } from "./verify-source-document.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-temporal-identity-"));
-const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process","display","redistribute"],defaultDecision:"denied",sources:[{id:"egx_official",name:"Egyptian Exchange",class:"official_primary",reason:"Synthetic test approval covers only storage and processing for temporary test evidence.",approval:{evidenceUrl:"https://example.com/permission-letter",reviewer:"test reviewer",reviewedAt:"2026-12-29",scope:"synthetic test fixture only",uses:["store","process"]},uses:{collect:"denied",store:"approved",process:"approved",display:"denied",redistribute:"denied"}}]};
+const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process","display","redistribute"],defaultDecision:"denied",sources:[{id:"egx_official",name:"Egyptian Exchange",class:"official_primary",reason:"Synthetic test approval covers only storage and processing for temporary test evidence.",approval:{evidenceUrl:"https://example.com/permission-letter",evidenceDocumentPath:"evidence/permission-letter.txt",evidenceSha256:"a".repeat(64),reviewer:"test reviewer",reviewedAt:"2026-12-29",scope:"synthetic test fixture only",uses:["store","process"]},uses:{collect:"denied",store:"approved",process:"approved",display:"denied",redistribute:"denied"}}]};
 
 try {
   await mkdir(join(root, "evidence"), { recursive: true });
