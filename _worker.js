@@ -168,6 +168,16 @@ function loginPage(nextPath, message) {
   return new Response(html, { status: 401, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+function safeRedirectTarget(next, origin) {
+  try {
+    const target = new URL(next, origin);
+    if (target.origin !== origin || target.username || target.password) return '/';
+    return target.pathname + target.search + target.hash;
+  } catch (e) {
+    return '/';
+  }
+}
+
 function plain(status, text) {
   return new Response(text, { status: status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 }
@@ -202,7 +212,7 @@ async function handle(request, env) {
     await storePut(env, 'sess:' + sid, 'exp', exp);
     const sig = await hmac(signingKey, 'v1|' + sid + '|' + exp);
     const cookieOut = COOKIE_NAME + '=' + sid + '.' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
-    const target = next.indexOf('/') === 0 ? next : '/';
+    const target = safeRedirectTarget(next, url.origin);
     return new Response(null, { status: 303, headers: { location: target, 'set-cookie': cookieOut, 'cache-control': 'no-store' } });
   }
 
