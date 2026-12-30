@@ -21,29 +21,47 @@ try {
     evidence: { source_url: sourceUrl, captured_at: "2026-12-28T09:00:00+02:00", capture_sha256: sha }
   };
   const ledger = { schema_version: "1.0.0", records: [record] };
-  const captures = { "ABUK-v1": { path, source_url: sourceUrl } };
-  const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  const captures = { "ABUK-v1": { path: "egx-directory.bin", source_url: sourceUrl } };
+  const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(good.verified, true);
   assert.equal(good.verified_count, 1);
+  assert.equal(good.records[0].source_document_path, "egx-directory.bin");
   await assert.rejects(
-    () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-02-30T09:00:00+02:00" }),
+    () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-02-30T09:00:00+02:00", repositoryRoot: dir }),
     /verifiedAt must be a timezone-aware ISO timestamp/
   );
 
-  const beforeCapture = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-27T09:00:00+02:00" });
+  const beforeCapture = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-27T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(beforeCapture.verified, false);
   assert.ok(beforeCapture.records[0].errors.includes("verification_precedes_source_capture"));
 
   const wrongHashLedger = { ...ledger, records: [{ ...record, evidence: { ...record.evidence, capture_sha256: "f".repeat(64) } }] };
-  const bad = await verifyTemporalIdentityEvidence({ ledger: wrongHashLedger, captures, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  const bad = await verifyTemporalIdentityEvidence({ ledger: wrongHashLedger, captures, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(bad.verified, false);
   assert.ok(bad.records[0].errors.includes("retained_original_bytes_sha256_mismatch"));
-  const wrongUrl = await verifyTemporalIdentityEvidence({ ledger, captures: { "ABUK-v1": { path, source_url: "https://example.com/file" } }, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  const wrongUrl = await verifyTemporalIdentityEvidence({ ledger, captures: { "ABUK-v1": { path: "egx-directory.bin", source_url: "https://example.com/file" } }, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(wrongUrl.verified, false);
   assert.ok(wrongUrl.records[0].errors.includes("capture_source_url_does_not_match_ledger"));
-  const missing = await verifyTemporalIdentityEvidence({ ledger, captures: {}, verifiedAt: "2026-12-29T09:00:00+02:00" });
+  const missing = await verifyTemporalIdentityEvidence({ ledger, captures: {}, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(missing.verified, false);
   assert.ok(missing.records[0].errors.includes("retained_original_bytes_path_missing"));
+
+  const outside = dir + "-outside.bin";
+  await writeFile(outside, bytes);
+  await symlink(outside, join(dir, "escape.bin"));
+  const escaped = await verifyTemporalIdentityEvidence({
+    ledger, captures: { "ABUK-v1": { path: "escape.bin", source_url: sourceUrl } },
+    verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir
+  });
+  assert.equal(escaped.verified, false);
+  assert.ok(escaped.records[0].errors.some(error => error.includes("escapes repository root")));
+  const traversal = await verifyTemporalIdentityEvidence({
+    ledger, captures: { "ABUK-v1": { path: "../outside.bin", source_url: sourceUrl } },
+    verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir
+  });
+  assert.equal(traversal.verified, false);
+  assert.ok(traversal.records[0].errors.some(error => error.includes("unsafe path segments")));
+  await rm(outside, { force: true });
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
