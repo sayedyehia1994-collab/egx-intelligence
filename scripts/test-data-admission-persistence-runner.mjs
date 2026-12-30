@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { evaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
@@ -28,13 +28,15 @@ try {
     persistEvaluatedAdmission(evaluation, { ...metadata, mode: "research" }, { ledgerDir: dir }),
     /evaluation mode must match/
   );
+  const path = join(dir, "data-admission-outcomes", "2026-12.jsonl");
+  await assert.rejects(access(path), error => error.code === "ENOENT",
+    "mode mismatch must be rejected before creating or appending the outcome ledger");
   const result = await persistEvaluatedAdmission(evaluation, metadata, { ledgerDir: dir });
   assert.equal(result.outcome.status, "rejected");
   assert.equal(result.outcome.admitted, false);
   assert.equal(result.persistence.appended, 1);
   assert.ok(result.outcome.reasons.length > 0);
 
-  const path = join(dir, "data-admission-outcomes", "2026-12.jsonl");
   const saved = JSON.parse((await readFile(path, "utf8")).trim());
   const contracts = await loadContracts();
   assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), saved), []);
