@@ -2,8 +2,8 @@
 
 ## Scope
 
-This phase adds a scheduled, auditable decision run and persistent per-source outcome ledger.
-It does **not** add a market-data provider and does not publish a trading session or prices.
+This phase adds a scheduled, auditable decision run and an artifact-backed per-source outcome ledger.
+It does **not** add a market-data provider, commit data back to the repository, or publish a trading session or prices.
 
 ## Session calendar
 
@@ -20,9 +20,10 @@ It does **not** add a market-data provider and does not publish a trading sessio
 - Sources without all required permissions receive `skipped_no_permission`; even a source with permission receives `skipped_no_data` until a reviewed adapter is explicitly configured.
 - No adapter is called in this phase. No prices are fetched, no bar rows are written, and no session is published.
 - The runner's source count is only the number of registered providers; it is **not** an instrument-universe denominator. Every report and dashboard snapshot therefore sets coverage to `not_assessed`, leaves expected/observed instrument counts null, and marks session completeness `not_established`. A complete session can be claimed only after an authoritative, point-in-time EGX instrument universe and complete instrument-level results are independently evidenced and rights-approved.
-- Per-source outcomes append to `data/market-data/update-runs/YYYY-MM.jsonl`; the latest dashboard snapshot is `data/reference/update-status.json`.
-- A repeated identical run is idempotent. Distinct GitHub run IDs remain separate audit records.
+- During the workflow run, per-source outcomes append to the runner workspace at `data/market-data/update-runs/YYYY-MM.jsonl`; the latest snapshot is written to the runner workspace at `data/reference/update-status.json`.
+- The workflow uploads those workspace files as a GitHub Actions artifact with **30-day retention**. The workflow has `contents: read` only and does not commit, push, or update the repository's tracked dashboard snapshot. The runner workspace is ephemeral; this is not a durable repository ledger.
+- A repeated identical run is idempotent within the runner workspace. Distinct GitHub run IDs remain separate audit records. Artifact retention is the only persistence provided in this phase.
 
 ## Operational boundary
 
-The workflow needs repository Actions permission to write contents. Scheduled workflows run from the repository default branch, so this workflow becomes operational only after the PR is reviewed and merged. It is deliberately a ledger-only schedule until a free provider with written collection, storage and processing rights, adequate EGX coverage and a reviewed adapter exists.
+Scheduled workflows run from the repository default branch, so the schedule becomes operational only after this workflow is included in that default branch. The current workflow uses read-only repository permissions and uploads an audit artifact; it does not write repository contents. It remains deliberately ledger-only until a free provider with written collection, storage and processing rights, adequate EGX coverage and a reviewed adapter exists.
