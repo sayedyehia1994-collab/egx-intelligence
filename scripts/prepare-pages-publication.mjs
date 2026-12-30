@@ -9,7 +9,7 @@ import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRegistry, decide } from "./source-permission-gate.mjs";
 
-export const DATASET_RULES = [
+// unregistered_secondary_event_sources is deliberately absent from the registry:\n// event files citing secondary domains not yet individually reviewed remain blocked.\nexport const DATASET_RULES = [
   { path: "data/legacy-snapshot", sources: ["egx_official", "mubasher", "tradingview", "yahoo_yfinance"], uses: ["store", "process", "display", "redistribute"] },
   { path: "data/financial-statements", sources: ["issuer_ir"], uses: ["store", "process", "display", "redistribute"] },
   { path: "data/backtest-results.json", sources: ["mubasher", "tradingview", "yahoo_yfinance"], uses: ["process", "display"] },
