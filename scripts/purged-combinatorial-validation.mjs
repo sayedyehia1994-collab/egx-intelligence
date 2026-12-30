@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit.mjs";
 
 const validDate = value => {
-  if (typeof value !== "string" || !/^(?!0000)\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
