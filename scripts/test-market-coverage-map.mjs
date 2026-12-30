@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const registry=JSON.parse(fs.readFileSync("data/reference/market-coverage-map.json","utf8"));
+assert.equal(registry.product,"EGX Intelligence");
+const ids=new Set(registry.capabilities.map(x=>x.id));
+for(const id of ["equities","indices","sme_otc","treasury","corporate_debt","disclosures","dividends_coupons","corporate_actions","financials","technical","funds","macro","ownership","news","portfolio_risk"]) assert.ok(ids.has(id),`missing capability: ${id}`);
+assert.ok(registry.capabilities.every(x=>Array.isArray(x.gaps)&&x.gaps.length>0),"every capability must disclose its gaps");
+assert.ok(registry.sources.every(s=>s.automation==="not_authorized"&&s.rights==="unverified"),"manual public references must not be promoted to automated sources");
+assert.ok(registry.sources.filter(s=>s.url).every(s=>s.url.startsWith("https://")),"source URLs must use HTTPS");
+const treasury=registry.capabilities.find(x=>x.id==="treasury");
+assert.ok(treasury.sources.includes("cbe_t_bills")&&treasury.sources.includes("ecsd"));
+assert.match(treasury.detail,/لا توجد بعد تغذية أسعار ثانوية/);
+const coupons=registry.capabilities.find(x=>x.id==="dividends_coupons");
+assert.ok(coupons.sources.includes("ecsd")&&coupons.sources.includes("mcdr"));
+assert.ok(registry.rules.some(x=>x.includes("كوبون السند/أذون الخزانة ليس توزيعة سهم")));
+const news=registry.capabilities.find(x=>x.id==="news");
+assert.equal(news.status,"not_connected_empty_feed");
+console.log("Market coverage map tests passed.");
