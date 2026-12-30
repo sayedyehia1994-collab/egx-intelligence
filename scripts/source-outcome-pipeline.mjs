@@ -68,13 +68,61 @@ export function toSourceRefreshOutcomeRecords(report, { runIdPrefix, retrievedAt
   });
 }
 
+
+const GATE_GROUPS = [
+  ["coverage", /coverage|same_session/],
+  ["session", /market_session|session_date|observation_cutoff/],
+  ["identity", /identity|canonical|requested_instruments|temporal/],
+  ["quality", /freshness|quality|snapshot_contract/],
+  ["provenance", /provenance|snapshot_|raw_|access_method|source_identity/],
+  ["rights", /permission|rights|terms_review|storage|display|redistribution|production_source_approval|research_scope|bounded_query|non_redistribution|source_registry/]
+];
+
+function admissionCheckStates(evaluation) {
+  const states = { rights: "not_evaluated", provenance: "not_evaluated", session: "not_evaluated", identity: "not_evaluated", quality: "not_evaluated", coverage: "not_assessed" };
+  for (const gate of evaluation.gates || []) {
+    const group = GATE_GROUPS.find(([, pattern]) => pattern.test(gate.id))?.[0];
+    if (!group) continue;
+    if (!gate.passed) states[group] = "failed";
+    else if (states[group] !== "failed") states[group] = "passed";
+  }
+  return states;
+}
+
+/** Translate an admission-gate report without confusing review eligibility with production approval. */
+export function toDataAdmissionOutcome({ evaluation, sourceId, asOf, retrievedAt, batchId, runId, mode }) {
+  requiredString(sourceId, "sourceId");
+  requiredString(batchId, "batchId");
+  requiredString(runId, "runId");
+  if (!evaluation || typeof evaluation !== "object" || !Array.isArray(evaluation.gates) || !Array.isArray(evaluation.blockers) ||
+      !validDate(asOf) || !validTimestamp(retrievedAt) || !["research", "production"].includes(mode)) {
+    throw new TypeError("a complete admission evaluation and source/session/batch metadata are required");
+  }
+  if (evaluation.sourceId !== sourceId) throw new TypeError("admission evaluation sourceId mismatch");
+  const eligibleResearch = mode === "research" && evaluation.eligibleForResearch === true &&
+    evaluation.status === "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH";
+  const eligibleProduction = mode === "production" && evaluation.eligibleForProduction === true &&
+    evaluation.productionApprovalGranted === true && evaluation.status === "ELIGIBLE_FOR_PRODUCTION";
+  const checks = admissionCheckStates(evaluation);
+  const accepted = (eligibleResearch || eligibleProduction) &&
+    Object.values(checks).every(value => value === "passed") && evaluation.blockers.length === 0;
+  const rejected = evaluation.status === "BLOCKED" || evaluation.blockers.length > 0;
+  const status = accepted ? "accepted" : rejected ? "rejected" : "not_evaluated";
+  return {
+    schemaVersion: "1.0.0", sourceId, asOf, retrievedAt, runId, batchId,
+    scope: mode === "research" ? "bounded_internal_research" : "production",
+    status, admitted: accepted, checks,
+    reasons: rejected ? evaluation.blockers.map(item => String(item.gate) + ":" + String(item.reason)) : []
+  };
+}
+
 /**
  * A successful publication record can only be built from an accepted admission
  * for the same source/session/batch and an explicit persistence receipt.
  */
 export function toPublishedUpdateRun({ admission, publication }) {
-  if (!admission || admission.status !== "accepted" || admission.admitted !== true) {
-    throw new TypeError("publication requires an accepted data-admission outcome");
+  if (!admission || admission.status !== "accepted" || admission.admitted !== true || admission.scope !== "production") {
+    throw new TypeError("publication requires an accepted production-scoped data-admission outcome");
   }
   if (!publication || publication.published !== true ||
       publication.sourceId !== admission.sourceId ||
