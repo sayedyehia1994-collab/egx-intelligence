@@ -56,3 +56,11 @@ The index license statement is retained as a separate restriction: EGX index val
 - No general data reuse or redistribution license was found.
 - No approval is inferred from a page being publicly readable or offering an export control.
 - No contact or license request was sent on behalf of the project.
+
+## Publication boundary: research documents as well as data files
+
+The Pages artifact boundary classifies both `data/` and `docs/`. Source-derived research reports, financial-sample reviews, event reconciliations and historical market analyses are withheld unless every required source/use key is approved and backed by retained approval bytes whose SHA-256 is re-verified at build time. This includes the generated `docs/research/` bundle and individually registered empirical reports.
+
+Methodology, architecture, data contracts, source-rights policy and operational-governance documents remain on an explicit safe-document allowlist. Any new or unclassified document under `docs/`, just like any unclassified data file, blocks artifact preparation. Symlinks under either tree also block publication. The repository itself is unchanged by this build-time filtering; only the temporary Pages artifact workspace is pruned.
+
+The publication status records withheld document paths and their denied source/use decisions. A missing approval or a forged/mismatched approval digest blocks preparation before any file is removed.
