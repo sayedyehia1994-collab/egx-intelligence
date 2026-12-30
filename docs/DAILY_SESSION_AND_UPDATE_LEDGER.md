@@ -12,11 +12,12 @@ It does **not** add a market-data provider, commit data back to the repository, 
 - A weekday is only a candidate outside a reviewed official-calendar coverage window. Inside that window, weekdays are confirmed trading days unless a specifically evidenced closure overrides them.
 - The coverage window requires an HTTPS source on an exact EGX-owned hostname (`egx.com.eg`, `www.egx.com.eg`, or `beta.egx.com.eg`), reviewer, review date, and explicit from/through dates. The same host check applies to closure and exceptional-open-day evidence; arbitrary HTTPS sites and lookalike hostnames fail closed. Confirmed closures and exceptional weekend open days are explicit overrides.
 - Conflicting, incomplete or undocumented calendar evidence fails closed. The current official-calendar coverage is null because no official calendar has yet been admitted.
+- **Calendar confirmation is a prerequisite for source refresh.** An unconfirmed weekday produces `session_unconfirmed` / `skipped_session_unconfirmed` outcomes; a weekend or evidenced closure produces `no_market_session` / `skipped_no_session`. Neither state may be interpreted as a source refresh, price observation, or published trading session.
 
 ## Persistent update ledger
 
 - A scheduled GitHub Actions workflow runs after the expected close window (15:00 UTC; 17:00 Cairo in winter and 18:00 in summer).
-- For every registered source, the runner checks `collect`, `store` and `process` permissions independently.
+- For every registered source, the runner checks `collect`, `store` and `process` permissions independently after the calendar gate has confirmed a session.
 - Sources without all required permissions receive `skipped_no_permission`; even a source with permission receives `skipped_no_data` until a reviewed adapter is explicitly configured.
 - No adapter is called in this phase. No prices are fetched, no bar rows are written, and no session is published.
 - The runner's source count is only the number of registered providers; it is **not** an instrument-universe denominator. Every report and dashboard snapshot therefore sets coverage to `not_assessed`, leaves expected/observed instrument counts null, and marks session completeness `not_established`. A complete session can be claimed only after an authoritative, point-in-time EGX instrument universe and complete instrument-level results are independently evidenced and rights-approved.
