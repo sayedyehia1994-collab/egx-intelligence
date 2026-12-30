@@ -32,5 +32,8 @@ assert.equal(evaluate(null, Date.parse("2026-12-31T12:00:00Z")).reason, "missing
 assert.ok(html.indexOf('src="./assets/snapshot-freshness.js"') < html.indexOf('src="./assets/app.js"'));
 assert.match(appSource, /EGXSnapshotFreshness\?\.evaluate\(s\)/);
 assert.doesNotMatch(appSource, /const ok=s\.freshness\?\.ok===true && s\.last_attempt_status==="success"/);
+assert.match(appSource, /const statusFreshness=window\.EGXSnapshotFreshness\?\.evaluate\(status\)/);
+assert.match(appSource, /حالة فحص الحداثة/);
+assert.doesNotMatch(appSource, /status\.last_attempt_status==="success"\?"positive"/);
 
 console.log("Snapshot freshness PASS: expired, missing, future-dated and failed checks never render as fresh.");
