@@ -17,6 +17,7 @@ It does **not** add a market-data provider and does not publish a trading sessio
 
 - A scheduled GitHub Actions workflow runs after the expected close window (15:00 UTC; 17:00 Cairo in winter and 18:00 in summer).
 - For every registered source, the runner checks `collect`, `store` and `process` permissions independently.
+- Before making those decisions, it re-reads every retained approval document and recomputes its SHA-256. A missing file, mismatched digest, unsafe path or symlink escape stops the run before any source is classified as eligible. This same byte-level audit is enforced by the Pages publication builder and the standalone permission-gate CLI.
 - Sources without all required permissions receive `skipped_no_permission`; even a source with permission receives `skipped_no_data` until a reviewed adapter is explicitly configured.
 - No adapter is called in this phase. No prices are fetched, no bar rows are written, and no session is published.
 - Per-source outcomes append to `data/market-data/update-runs/YYYY-MM.jsonl`; the latest dashboard snapshot is `data/reference/update-status.json`.
