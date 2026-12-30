@@ -103,6 +103,8 @@ assert.equal(updateRun.status, "success");
 assert.equal(updateRun.session, productionAdmission.asOf);
 
 assert.throws(() => toPublishedUpdateRun({ admission: { ...productionAdmission, status: "rejected", admitted: false }, publication }), /accepted production-scoped data-admission/);
+assert.throws(() => toPublishedUpdateRun({ admission: { ...productionAdmission, checks: { ...productionAdmission.checks, coverage: "failed" } }, publication }), /fully checked/);
+assert.throws(() => toPublishedUpdateRun({ admission: { ...productionAdmission, reasons: ["unresolved"] }, publication }), /fully checked/);
 assert.throws(() => toPublishedUpdateRun({ admission: productionAdmission, publication: { ...publication, batchId: "different-batch" } }), /must match/);
 assert.throws(() => toPublishedUpdateRun({ admission: productionAdmission, publication: { ...publication, published: false } }), /must match/);
 assert.throws(() => toSourceRefreshOutcomeRecords(report, { runIdPrefix: "" }), /runIdPrefix/);
