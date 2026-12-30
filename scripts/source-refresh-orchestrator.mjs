@@ -11,6 +11,21 @@ function validSessionDate(value) {
   return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
 }
 
+function validTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|[+-](\\d{2}):(\\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, year, month, day, hour, minute, second, zone, offsetHour = "0", offsetMinute = "0"] = match;
+  const y = Number(year), m = Number(month), d = Number(day);
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (m < 1 || m > 12 || d < 1 || d > days[m - 1]) return false;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+  if (zone !== "Z" && (Number(offsetHour) > 14 || Number(offsetMinute) > 59 ||
+      (Number(offsetHour) === 14 && Number(offsetMinute) !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function safeErrorCode(error) {
   return typeof error?.code === "string" && /^[A-Z0-9_]{1,64}$/.test(error.code)
     ? error.code
@@ -45,7 +60,7 @@ export async function runSourceRefresh({
   if (requestedSession !== null && !validSessionDate(requestedSession)) {
     throw new TypeError("requestedSession must be a real YYYY-MM-DD date or null");
   }
-  if (typeof startedAt !== "string" || !Number.isFinite(Date.parse(startedAt))) {
+  if (!validTimestamp(startedAt)) {
     throw new TypeError("startedAt must be a valid timestamp");
   }
 
@@ -90,6 +105,11 @@ export async function runSourceRefresh({
            !validSessionDate(output.asOf) ||
            !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
         results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
+        continue;
+      }
+      if (adapterStatus !== "failed" && requestedSession !== null &&
+          output.asOf !== undefined && output.asOf !== null && output.asOf !== requestedSession) {
+        results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
         continue;
       }
       results.push({
