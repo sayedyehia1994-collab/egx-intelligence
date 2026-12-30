@@ -3,10 +3,10 @@ import { buildTickerHoldoutWalkForwardSplits } from "./ticker-holdout-validation
 const date=day=>new Date(Date.UTC(2027,0,day)).toISOString().slice(0,10);
 const samples=[
  {sampleId:"A1",ticker:"AAA",signalDate:date(1),labelEndDate:date(2)},
- {sampleId:"A2",ticker:"AAA",signalDate:date(7),labelEndDate:date(8)},
+ {sampleId:"A2",ticker:"AAA",sector:"Banks",signalDate:date(7),labelEndDate:date(8)},
  {sampleId:"B1",ticker:"BBB",signalDate:date(1),labelEndDate:date(2)},
  {sampleId:"B2",ticker:"BBB",signalDate:date(5),labelEndDate:date(5)},
- {sampleId:"B3",ticker:"BBB",signalDate:date(7),labelEndDate:date(8)},
+ {sampleId:"B3",ticker:"BBB",signalDate:date(7),labelEndDate:date(8)},\n {sampleId:"B4",ticker:"BBB",sector:"Banks",signalDate:date(8),labelEndDate:date(10)},
  {sampleId:"C1",ticker:"CCC",signalDate:date(1),labelEndDate:date(2)},
  {sampleId:"C2",ticker:"CCC",signalDate:date(4),labelEndDate:date(7)},
  {sampleId:"C3",ticker:"CCC",signalDate:date(7),labelEndDate:date(9)},
@@ -26,7 +26,7 @@ assert.ok(!split.trainTickers.includes("AAA"),"held-out ticker must be absent fr
 assert.ok(split.trainSampleIds.includes("B1"));
 assert.ok(split.purgedSampleIds.includes("C2"),"labels reaching test start must be purged");
 assert.ok(split.embargoedSampleIds.includes("D2"),"labels inside the pre-test embargo must be excluded");
-assert.equal(split.eligible,true);
+assert.equal(split.eligible,true);\nassert.equal(split.dependenceDiagnostics.signalDateClusters.clusterCount,1);\nassert.equal(split.dependenceDiagnostics.sectorClusters.clusters[0].value,"Banks");
 assert.equal(report.performanceAssessment.status,"not_computed");
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples),/folds/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:[]}]}),/testTickers/);
@@ -41,5 +41,5 @@ const second=buildTickerHoldoutWalkForwardSplits(samples,{folds:[
  {foldId:"second",trainStartDate:date(1),trainEndDate:date(7),testStartDate:date(8),testEndDate:date(9),testTickers:["BBB"]}
 ],embargoDays:0});
 assert.equal(second.summary.leakageViolations,0);
-assert.ok(!second.splits[1].trainTickers.includes("BBB"));
+assert.ok(!second.splits[1].trainTickers.includes("BBB"));\nassert.deepEqual(second.splits[0].testLabelOverlapWithLaterFolds,["A2"]);\nassert.equal(second.summary.testSamplesWithLaterFoldLabelOverlap,1);
 console.log("Ticker holdout walk-forward validation PASS: instrument isolation, chronology, label purging and embargo.");
