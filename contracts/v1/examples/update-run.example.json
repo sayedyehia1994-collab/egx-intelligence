@@ -9,5 +9,5 @@
   "finishedAt": "2026-12-29T17:17:04+02:00",
   "session": null,
   "rowsWritten": null,
-  "failureReason": null
+  "failureReason": "Synthetic example: source permissions are not approved, so the source update was skipped."
 }
