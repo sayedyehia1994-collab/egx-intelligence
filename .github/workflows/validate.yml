@@ -65,6 +65,12 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check retained source permission evidence auditor
+        run: node --check scripts/audit-source-permission-evidence.mjs
+      - name: Test retained source permission evidence auditor
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Audit committed source permission evidence
+        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
       - name: Test EGX official source rights review remains fail-closed
         run: node scripts/test-egx-official-rights-review.mjs
       - name: Check market data admission gate
