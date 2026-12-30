@@ -5,6 +5,10 @@ import { reconcileTickerMaster, normalizeReutersCode, isValidEgyptianIsin, hashN
 assert.equal(normalizeReutersCode("abuk"), "ABUK.CA");
 assert.equal(normalizeReutersCode("ABUK.CA"), "ABUK.CA");
 assert.equal(normalizeReutersCode(" "), null);
+assert.equal(normalizeReutersCode("BAD CODE"), null, "spaces are not valid Reuters symbol characters");
+assert.equal(normalizeReutersCode("ABUK/ALT.CA"), null, "slashes are not valid Reuters symbol characters");
+assert.equal(normalizeReutersCode(".CA"), null, "a Reuters symbol must begin with an alphanumeric character");
+assert.equal(normalizeReutersCode("A".repeat(21)), null, "the normalized symbol body may not exceed 20 characters");
 assert.equal(isValidEgyptianIsin("EGS38191C010"), true);
 assert.equal(isValidEgyptianIsin("EGS12345C010"), false, "checksum-invalid ISIN must be rejected");
 assert.equal(isValidEgyptianIsin("EGS38191C01S"), false, "ISIN check digit must be numeric");
@@ -78,5 +82,10 @@ alphaCheckDigitDirectory.capture.normalized_securities_sha256 = hashNormalizedSe
 const alphaCheckDigitReport = reconcileTickerMaster(master, alphaCheckDigitDirectory, captureBytes);
 assert.equal(alphaCheckDigitReport.records.find(x => x.source_ticker === "ABUK").status, "exact_code_missing_valid_isin", "alphabetic ISIN check digit must not be admitted");
 
+assert.throws(() => reconcileTickerMaster({ instruments: [{ source_ticker: "BAD CODE" }] }, directory, captureBytes), /Invalid source ticker/);
+const malformedOfficialDirectory = structuredClone(directory);
+malformedOfficialDirectory.securities[0].reuters_code = "ABUK/ALT.CA";
+malformedOfficialDirectory.capture.normalized_securities_sha256 = hashNormalizedSecurities(malformedOfficialDirectory.securities);
+assert.throws(() => reconcileTickerMaster(master, malformedOfficialDirectory, captureBytes), /without a valid Reuters code/);
 assert.throws(() => reconcileTickerMaster({ instruments: [{ source_ticker: "ABUK" }, { source_ticker: "ABUK.CA" }] }, directory, captureBytes), /Duplicate source ticker after normalization/);
 console.log("Ticker identity reconciliation contract PASS: exact-code only; ISO 6166 checksum, duplicate ISINs, ambiguous and unmatched identities stay blocked.");
