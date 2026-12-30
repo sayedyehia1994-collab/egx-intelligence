@@ -45,6 +45,32 @@ for (let index = 0; index < trialIds.length; index += 1) {
     resultStatus: "complete", summary: { netReturn: 0.01 }
   }, `2026-12-29T10:0${index + 1}:30.000Z`);
 }
+function rehashRegistry(value) {
+  let previousHash = "GENESIS";
+  for (const event of value.events) {
+    event.previousHash = previousHash;
+    const unsigned = {
+      sequence: event.sequence,
+      eventType: event.eventType,
+      occurredAt: event.occurredAt,
+      payload: event.payload,
+      previousHash
+    };
+    event.eventHash = sha256(unsigned);
+    previousHash = event.eventHash;
+  }
+  return value;
+}
+
+function updateRegisteredProtocol(value, trialId, mutate) {
+  const registration = value.events.find(event => event.eventType === "trial_registered" && event.payload.trialId === trialId);
+  mutate(registration.payload.protocol);
+  registration.payload.protocolHash = sha256(registration.payload.protocol);
+  const result = value.events.find(event => event.eventType === "result_attached" && event.payload.trialId === trialId);
+  result.payload.protocolHash = registration.payload.protocolHash;
+  return rehashRegistry(value);
+}
+
 const observations = Array.from({ length: 12 }, (_, index) => {
   const day = String(index + 1).padStart(2, "0");
   return {
@@ -83,6 +109,18 @@ assert.equal(report.splits.find(split => split.overfitEvent).outOfSampleRelative
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { nGroups: 6 }), /must match the preregistered/);
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { embargoDays: 1 }), /must match the preregistered/);
 assert.deepEqual(report.protocol.preregisteredSplitConfiguration, protocol.pbo);
+const missingPboProtocol = structuredClone(registry);
+updateRegisteredProtocol(missingPboProtocol, "TRIAL_A", value => { delete value.pbo; });
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(missingPboProtocol, {
+  ...matrix, registryHeadHash: missingPboProtocol.events.at(-1).eventHash
+}), /must preregister protocol.pbo/);
+
+const inconsistentPboProtocol = structuredClone(registry);
+updateRegisteredProtocol(inconsistentPboProtocol, "TRIAL_B", value => { value.pbo.nGroups = 6; });
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(inconsistentPboProtocol, {
+  ...matrix, registryHeadHash: inconsistentPboProtocol.events.at(-1).eventHash
+}), /identical preregistered PBO split configuration/);
+
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, { ...matrix, primaryMetric: "total_return" }, { nGroups: 4 }), /primaryMetric/);
 const duplicateDate = structuredClone(matrix);
 duplicateDate.observations[1].signalDate = duplicateDate.observations[0].signalDate;
