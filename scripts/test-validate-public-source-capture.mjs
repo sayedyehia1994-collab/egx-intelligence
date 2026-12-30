@@ -42,5 +42,22 @@ try {
   assert.deepEqual(validateCaptureManifest({schemaVersion:2,captures:[base.captures[0]]},registry,root),{
     status:"blocked",admitted:0,rejected:1,errors:["invalid_manifest_schema"]
   });
+  for (const invalidTimestamp of [
+    "2026-02-31T17:00:00Z",
+    "2026-12-29T24:00:00Z",
+    "2026-12-29T17:60:00Z",
+    "2026-12-29T17:00:60Z",
+    "2026-12-29T17:00:00+14:01",
+    "2026-12-29"
+  ]) {
+    const invalidRetrieved = structuredClone(base);
+    invalidRetrieved.captures[0].retrievedAt = invalidTimestamp;
+    assert.ok(validateCaptureManifest(invalidRetrieved, registry, root).errors.includes("captures[0]:invalid_retrieval_timestamp"),
+      "Invalid retrieval timestamps must be rejected: " + invalidTimestamp);
+    const invalidPublished = structuredClone(base);
+    invalidPublished.captures[0].publishedAt = invalidTimestamp;
+    assert.ok(validateCaptureManifest(invalidPublished, registry, root).errors.includes("captures[0]:invalid_publication_timestamp"),
+      "Invalid publication timestamps must be rejected: " + invalidTimestamp);
+  }
   console.log("Public source capture gate PASS: primary-source allowlist, manual-only access, explicit rights, safe paths, malformed-manifest rejection and synthetic fixtures.");
 } finally { await rm(root,{recursive:true,force:true}); await rm(outside,{recursive:true,force:true}); }
