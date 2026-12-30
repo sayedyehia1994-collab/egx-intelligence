@@ -262,8 +262,8 @@ const oldVerifiedEvent = byteVerifiedIdentityReport.events.find(event => event.i
 assert.equal(oldVerifiedEvent.identityBasis, "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED");
 assert.ok(oldVerifiedEvent.confounders.some(item => item.id === "RENAMED-SYMBOL" && item.identityMatchBasis === "byte_verified_bitemporal_identity"),
   "A byte-verified bitemporal ISIN must connect the same security across a ticker change.");
-assert.ok(oldVerifiedEvent.confounders.some(item => item.id === "REUSED-SYMBOL" && item.identityMatchBasis === "different_verified_instruments"),
-  "Bitemporal ticker reuse must separate different securities despite the same ticker.");
+assert.equal(oldVerifiedEvent.confounders.some(item => item.id === "REUSED-SYMBOL"), false,
+  "Bitemporal ticker reuse must exclude a different verified security despite the same ticker.");
 const missingDecisionTime = buildIssuerEventStudy(index, benchmark, documents, { events: [identityEvents[0]] }, {}, {
   ledger: identityLedger, verification: identityVerification
 });
