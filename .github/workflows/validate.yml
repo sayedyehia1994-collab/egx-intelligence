@@ -70,6 +70,10 @@ jobs:
         run: node scripts/validate-data-contracts.mjs --examples
       - name: Test data contract invariants and outcome separation
         run: node scripts/test-data-contracts.mjs
+      - name: Check source outcome pipeline bridge
+        run: node --check scripts/source-outcome-pipeline.mjs
+      - name: Test source refresh to admission and publication outcome bridge
+        run: node scripts/test-source-outcome-pipeline.mjs
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
