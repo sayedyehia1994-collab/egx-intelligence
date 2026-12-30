@@ -46,6 +46,9 @@ async function listDataFiles(root, directory = "data") {
   const files = [];
   for (const entry of entries) {
     const child = relative(root, resolve(absolute, entry.name)).split("\\").join("/");
+    if (entry.isSymbolicLink()) {
+      throw new Error("symbolic_link_under_data_block_publication: " + child);
+    }
     if (entry.isDirectory()) files.push(...await listDataFiles(root, child));
     else if (entry.isFile()) files.push(child);
   }
