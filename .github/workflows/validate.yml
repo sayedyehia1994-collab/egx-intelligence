@@ -154,6 +154,26 @@ jobs:
       - name: Test corporate action register audit
         run: node scripts/test-corporate-action-register.mjs
 
+      # Issuer-event register, verifier, and classifier checks are local
+      # integrity tests; keep them executable even when market-history rights
+      # are denied. Only data-consuming research builds remain gated.
+      - name: Test curated issuer event register and source contracts
+        run: node scripts/test-issuer-event-register.mjs
+      - name: Check primary source document verifier
+        run: node --check scripts/verify-source-document.mjs
+      - name: Test primary source document byte integrity
+        run: node scripts/test-source-document-verifier.mjs
+      - name: Check issuer event evidence classifier
+        run: node --check scripts/classify-issuer-event-evidence.mjs
+      - name: Test issuer event evidence classification
+        run: node scripts/test-classify-issuer-event-evidence.mjs
+      - name: Check issuer event register audit
+        run: node --check scripts/audit-issuer-event-register.mjs
+      - name: Test issuer event register audit
+        run: node scripts/test-issuer-event-register-audit.mjs
+      - name: Audit curated issuer event register evidence
+        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -265,30 +285,6 @@ jobs:
           name: egx-corporate-action-price-windows
           path: /tmp/corporate-action-price-windows.json
           if-no-files-found: error
-      - name: Test curated issuer event register and source contracts
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-issuer-event-register.mjs
-      - name: Check primary source document verifier
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/verify-source-document.mjs
-      - name: Test primary source document byte integrity
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-source-document-verifier.mjs
-      - name: Check issuer event evidence classifier
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/classify-issuer-event-evidence.mjs
-      - name: Test issuer event evidence classification
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-classify-issuer-event-evidence.mjs
-      - name: Check issuer event register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/audit-issuer-event-register.mjs
-      - name: Test issuer event register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-issuer-event-register-audit.mjs
-      - name: Audit curated issuer event register evidence
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
       - name: Build issuer event evidence classification artifact
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/classify-issuer-event-evidence.mjs data/reference/issuer-events-register.json --out /tmp/issuer-event-evidence-classification.json
