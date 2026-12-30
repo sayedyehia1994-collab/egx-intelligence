@@ -11,10 +11,19 @@ const claim = (recordId, instrumentId, identifierType, identifierValue, extra = 
   recordId, instrumentId, identifierType, identifierValue,
   validFrom: "2026-01-01", validTo: null,
   knownFrom: "2026-01-02T00:00:00Z", knownTo: null,
-  sourceId: "synthetic-primary-fixture",
-  sourceUrl: "https://example.org/synthetic-evidence",
+  sourceId: "egx_official",
+  sourceUrl: "https://egx.com.eg/synthetic-evidence",
   evidenceStatus: "byte_verified_primary",
   sourceDocumentHash: hash,
+  sourceVerification: {
+    sourceId: "egx_official",
+    sourceUrl: "https://egx.com.eg/synthetic-evidence",
+    publicationAt: "2026-01-02T00:00:00Z",
+    retrievedAt: "2026-01-02T00:00:00Z",
+    algorithm: "sha256",
+    sha256: "a".repeat(64),
+    byteLength: 64
+  },
   ...extra
 });
 const register = { records: [
@@ -52,7 +61,7 @@ assert.equal(auditTickerTemporalBridge(reconciliation, expired, context).records
 
 // Secondary/unverified evidence and missing hashes fail closed.
 const unverified = { records: register.records.map(row => ({ ...row, evidenceStatus: "secondary" })) };
-assert.equal(auditTickerTemporalBridge(reconciliation, unverified, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_required");
+assert.equal(auditTickerTemporalBridge(reconciliation, unverified, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
 const unhashed = { records: register.records.map(row => ({ ...row, sourceDocumentHash: null })) };
 assert.equal(auditTickerTemporalBridge(reconciliation, unhashed, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_required");
 
