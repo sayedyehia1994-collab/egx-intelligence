@@ -1,12 +1,11 @@
 /**
  * Research-only bitemporal instrument identity audit.
- *
- * valid-time answers when an identifier applied in the market.
- * knowledge-time answers when the platform had an evidenced version of that fact.
- * Intervals are half-open: [from, to). This module never changes ticker eligibility.
+ * valid-time describes when an identifier applied in the market.
+ * knowledge-time describes when the platform held an evidenced version.
+ * Both intervals are half-open: [from, to). This never changes trading eligibility.
  */
-const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
-const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const IDENTIFIER_TYPES = new Set(["reuters_code", "isin", "exchange_code", "ticker_alias"]);
 
 function validDate(value) {
@@ -28,17 +27,12 @@ function knowledgeOverlaps(aFrom, aTo, bFrom, bTo) {
   return Date.parse(aFrom) < bEnd && Date.parse(bFrom) < aEnd;
 }
 
-/**
- * @param {{records: Array<object>}} register
- * @returns {{ok:boolean, errors:string[], warnings:string[], summary:object, conflicts:Array<object>}}
- */
 export function auditTemporalInstrumentIdentity(register) {
   const errors = [], warnings = [], conflicts = [];
   if (!register || !Array.isArray(register.records)) {
     return { ok: false, errors: ["records must be an array"], warnings, summary: null, conflicts };
   }
-  const ids = new Set();
-  const normalized = [];
+  const ids = new Set(), normalized = [];
   for (const [index, record] of register.records.entries()) {
     const label = record?.recordId || "record#" + index;
     if (!record || typeof record !== "object" || Array.isArray(record)) {
@@ -48,8 +42,10 @@ export function auditTemporalInstrumentIdentity(register) {
     for (const field of ["recordId", "instrumentId", "identifierType", "identifierValue", "validFrom", "knownFrom", "sourceId", "sourceUrl"]) {
       if (typeof record[field] !== "string" || !record[field].trim()) errors.push(label + ": missing " + field);
     }
-    if (ids.has(record.recordId)) errors.push(label + ": duplicate recordId");
-    ids.add(record.recordId);
+    if (typeof record.recordId === "string") {
+      if (ids.has(record.recordId)) errors.push(label + ": duplicate recordId");
+      ids.add(record.recordId);
+    }
     if (!/^EGX:[A-Z0-9._:-]+$/.test(record.instrumentId || "")) errors.push(label + ": instrumentId must be a canonical EGX identifier");
     if (!IDENTIFIER_TYPES.has(record.identifierType)) errors.push(label + ": unsupported identifierType");
     if (!validDate(record.validFrom)) errors.push(label + ": validFrom must be a real YYYY-MM-DD date");
@@ -79,8 +75,7 @@ export function auditTemporalInstrumentIdentity(register) {
   for (let i = 0; i < normalized.length; i++) {
     for (let j = i + 1; j < normalized.length; j++) {
       const a = normalized[i], b = normalized[j];
-      if (a.identifierType !== b.identifierType || a.identifierValue !== b.identifierValue ||
-          a.instrumentId === b.instrumentId) continue;
+      if (a.identifierType !== b.identifierType || a.identifierValue !== b.identifierValue || a.instrumentId === b.instrumentId) continue;
       if (validDate(a.validFrom) && validDate(b.validFrom) &&
           intervalOverlaps(a.validFrom, a.validTo, b.validFrom, b.validTo) &&
           validTimestamp(a.knownFrom) && validTimestamp(b.knownFrom) &&
@@ -97,10 +92,7 @@ export function auditTemporalInstrumentIdentity(register) {
   }
   if (conflicts.length) errors.push("conflicting instrument identity claims exist");
   return {
-    ok: errors.length === 0,
-    errors,
-    warnings,
-    conflicts,
+    ok: errors.length === 0, errors, warnings, conflicts,
     summary: {
       recordCount: register.records.length,
       uniqueInstruments: new Set(normalized.map(x => x.instrumentId).filter(Boolean)).size,
