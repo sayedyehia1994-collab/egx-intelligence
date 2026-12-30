@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+/**
+ * Scheduled audit runner. It records every source decision, but never fabricates
+ * prices or sessions. A source without all required rights is skipped before an
+ * adapter can run. No market-data adapter is intentionally wired in this phase.
+ */
+import { readFile, mkdir, appendFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { decideMarketSession } from "./market-session-scheduler.mjs";
+import { validateRegistry, decide } from "./source-permission-gate.mjs";
+
+const PERMISSIONS_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
+const CALENDAR_PATH = new URL("../data/reference/market-calendar-overrides.json", import.meta.url);
+const STATUS_PATH = new URL("../data/reference/update-status.json", import.meta.url);
+const LEDGER_DIR = new URL("../data/market-data/update-runs/", import.meta.url);
+const REQUIRED_USES = ["collect", "store", "process"];
+
+function parseArgs(argv) {
+  const args = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === "--date") args.date = argv[++i];
+    else if (argv[i] === "--write") args.write = true;
+    else throw new TypeError("unknown argument: " + argv[i]);
+  }
+  return args;
+}
+
+function safeId(value) {
+  return String(value).replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+
+export async function buildDailyMarketUpdate({ now = new Date(), date = null, permissions, calendar = {}, runId = "manual-local-run" }) {
+  validateRegistry(permissions);
+  const calendarDecision = decideMarketSession({ now, date, calendar });
+  const startedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString();
+  const asOf = calendarDecision.sessionDate;
+  const sourceRuns = permissions.sources.map(source => {
+    const checks = REQUIRED_USES.map(use => decide(permissions, source.id, use));
+    const denied = checks.filter(check => !check.allowed);
+    const status = denied.length ? "skipped_no_permission" : "skipped_no_data";
+    return {
+      schemaVersion: "1.0.0", sourceId: source.id, asOf, retrievedAt: startedAt,
+      runId: safeId(runId + "-" + source.id), status, startedAt, finishedAt: startedAt,
+      session: null,
+      rowsWritten: null,
+      failureReason: denied.length
+        ? "Required permissions are not approved: " + denied.map(item => item.use + "=" + item.decision).join(", ")
+        : "Permissions are present but no reviewed provider adapter is configured; no market data was fetched.",
+      permissionChecks: checks.map(item => ({ use: item.use, decision: item.decision, code: item.code }))
+    };
+  });
+  const blockedCount = sourceRuns.filter(item => item.status === "skipped_no_permission").length;
+  const status = blockedCount === sourceRuns.length ? "blocked_no_source_permissions" : "no_provider_adapter_configured";
+  // Source registry counts are not an EGX instrument-universe denominator.
+  // Never infer full-market coverage or a complete session from source outcomes.
+  const coverageAssessment = {
+    status: "not_assessed",
+    complete: false,
+    universe: "not_defined",
+    expectedInstrumentCount: null,
+    observedInstrumentCount: null,
+    reason: "No authoritative, rights-approved point-in-time EGX instrument universe and no complete instrument-level source results are available."
+  };
+  return {
+    schemaVersion: "1.0.0", status, asOf, recordedAt: startedAt,
+    calendar: calendarDecision,
+    coverageAssessment,
+    sessionCompleteness: "not_established",
+    sourceCount: sourceRuns.length,
+    skippedNoPermissionCount: blockedCount,
+    noAdapterCount: sourceRuns.length - blockedCount,
+    pricesFetched: false, sessionPublished: false,
+    sources: sourceRuns,
+    note: "Scheduler and audit ledger only. No prices were fetched and no trading session was published."
+  };
+}
+
+export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR, statusPath = STATUS_PATH } = {}) {
+  const month = report.asOf.slice(0, 7);
+  const ledgerPath = new URL(month + ".jsonl", ledgerDir);
+  await mkdir(ledgerDir, { recursive: true });
+  const existing = await readFile(ledgerPath, "utf8").catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
+  const parsed = existing.split("\n").filter(Boolean).map(line => JSON.parse(line));
+  const already = report.sources.every(source => parsed.some(item => item.runId === source.runId));
+  if (!already) {
+    const known = new Set(parsed.map(item => item.runId));
+    const rows = report.sources.filter(source => !known.has(source.runId)).map(source => JSON.stringify(source)).join("\n");
+    if (rows) await appendFile(ledgerPath, rows + "\n", "utf8");
+  }
+  await mkdir(dirname(statusPath), { recursive: true });
+  const snapshot = {
+    schemaVersion: "1.0.0", status: report.status, asOf: report.asOf,
+    recordedAt: report.recordedAt, calendar: report.calendar,
+    coverageAssessment: report.coverageAssessment,
+    sessionCompleteness: report.sessionCompleteness,
+    sourceCount: report.sourceCount, skippedNoPermissionCount: report.skippedNoPermissionCount,
+    noAdapterCount: report.noAdapterCount, pricesFetched: false, sessionPublished: false,
+    sources: report.sources.map(({ sourceId, status, failureReason }) => ({ sourceId, status, failureReason })),
+    ledger: "data/market-data/update-runs/" + month + ".jsonl",
+    note: report.note
+  };
+  await writeFile(statusPath, JSON.stringify(snapshot, null, 2) + "\n", "utf8");
+  return { ledgerPath: String(ledgerPath), snapshot };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const permissions = JSON.parse(await readFile(PERMISSIONS_PATH, "utf8"));
+  const calendar = JSON.parse(await readFile(CALENDAR_PATH, "utf8"));
+  const report = await buildDailyMarketUpdate({
+    now: new Date(), date: args.date, permissions,
+    calendar, runId: process.env.GITHUB_RUN_ID || "manual-" + Date.now()
+  });
+  if (args.write) {
+    const persisted = await persistDailyMarketUpdate(report);
+    process.stdout.write(JSON.stringify({ ...report, persistence: persisted }, null, 2) + "\n");
+  } else {
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 1; });
+}
