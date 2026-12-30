@@ -146,6 +146,14 @@ jobs:
       - name: Test corporate action price-window diagnostic
         run: node scripts/test-corporate-action-price-windows.mjs
 
+      # Register integrity checks are repository-local and must run even when
+      # external historical-source permissions are denied. Only report builds
+      # that consume external market history remain behind the rights gate.
+      - name: Check corporate action register audit
+        run: node --check scripts/audit-corporate-action-register.mjs
+      - name: Test corporate action register audit
+        run: node scripts/test-corporate-action-register.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -237,12 +245,6 @@ jobs:
       - name: Test overlapping market data audit
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-overlapping-market-data.mjs
-      - name: Check corporate action register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/audit-corporate-action-register.mjs
-      - name: Test corporate action register audit
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-action-register.mjs
       - name: Build corporate action audit report
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
