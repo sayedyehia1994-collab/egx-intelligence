@@ -63,3 +63,39 @@ const plan = buildForwardOnlyWalkForwardSplits(samples, {
 node --check scripts/forward-walk-forward-validation.mjs
 node scripts/test-forward-walk-forward-validation.mjs
 ```
+
+
+## Held-out ticker forward validation
+
+The separate `scripts/ticker-holdout-validation.mjs` planner answers a different question from the time-only walk-forward and CPCV splitters: can a model trained on other instruments, using only earlier observations, be evaluated on instruments excluded from that fold's entire training set?
+
+Each fold declares `testTickers` plus chronological train and test windows. Every training sample belonging to a held-out ticker is excluded, including samples dated before the test window. Training labels that reach the test start are purged, and a configurable pre-test calendar-day embargo is applied. A fold is ineligible if any requested held-out ticker has no test observations.
+
+This is a stricter cross-instrument transfer test, not a replacement for ordinary time-series validation. It can reveal whether a signal depends on ticker-specific patterns, but it does not prove future performance on the full EGX universe. Shared dates, sectors, common news, market-wide shocks and macro conditions still create cross-sectional dependence; statistical inference requires date/sector-aware clustering or block resampling. The split planner itself does not fit models or estimate performance.
+
+Example:
+
+```js
+import { buildTickerHoldoutWalkForwardSplits } from "./ticker-holdout-validation.mjs";
+
+const plan = buildTickerHoldoutWalkForwardSplits(samples, {
+  embargoDays: 5,
+  folds: [{
+    foldId: "unseen-instruments-2025",
+    trainStartDate: "2020-01-01",
+    trainEndDate: "2024-12-31",
+    testStartDate: "2025-01-01",
+    testEndDate: "2025-12-31",
+    testTickers: ["COMI", "EAST"]
+  }]
+});
+```
+
+The caller must supply point-in-time-valid samples and a justified ticker holdout design. Ticker identity changes, delistings, ticker reuse, survivorship bias and corporate actions remain upstream data-contract concerns. Current tests use synthetic fixtures only; no market data or source permissions are involved.
+
+Reproduce with:
+
+```bash
+node --check scripts/ticker-holdout-validation.mjs
+node scripts/test-ticker-holdout-validation.mjs
+```
