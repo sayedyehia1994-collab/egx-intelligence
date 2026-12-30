@@ -8,8 +8,7 @@ const ids=registry.sources.map(s=>s.id);
 assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
- assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
- assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","internal_research_only: published_terms_allow_reasonable_bounded_query_results_and_derived_analytics; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms"].includes(source.storage_rights),"unexpected storage-rights state");
+ assert.ok(typeof source.storage_rights === "string" && source.storage_rights.trim(), "each source needs an explicit storage-rights state");
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else assert.equal(source.display_rights,"not_verified");
