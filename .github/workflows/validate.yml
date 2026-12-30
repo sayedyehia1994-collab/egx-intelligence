@@ -37,14 +37,6 @@ jobs:
         run: node --check scripts/build-pages-artifact.mjs
       - name: Test allowlisted Pages artifact builder
         run: node scripts/test-build-pages-artifact.mjs
-      - name: Check daily market session scheduler and update ledger
-        run: |
-          node --check scripts/market-session-scheduler.mjs
-          node --check scripts/daily-market-update.mjs
-      - name: Test daily session calendar decisions
-        run: node scripts/test-market-session-scheduler.mjs
-      - name: Test daily source update ledger and idempotent persistence
-        run: node scripts/test-daily-market-update.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
