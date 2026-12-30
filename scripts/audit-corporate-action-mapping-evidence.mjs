@@ -94,7 +94,7 @@ export function auditCorporateActionMappingEvidence(register) {
       eventId: event.id,
       ticker: instrument.ticker ?? null,
       status: OFFICIAL_EGX_HOSTS.has(host) ? "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED" : "MAPPING_EVIDENCE_REQUIRES_SOURCE_CLASS_REVIEW",
-      severity: "review",
+      severity: "block",
       evidenceHost: host,
       reason: OFFICIAL_EGX_HOSTS.has(host)
         ? "an official EGX URL is authoritative as a source, but the page must be reviewed to confirm it explicitly asserts this exact ISIN-to-ticker pair"
