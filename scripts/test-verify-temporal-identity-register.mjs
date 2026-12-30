@@ -8,6 +8,7 @@ import { verifySourceDocument } from "./verify-source-document.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-temporal-identity-"));
 const outsidePath = root + "-outside.pdf";
+const outsideDirectory = root + "-outside-directory";
 const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process","display","redistribute"],defaultDecision:"denied",sources:[{id:"egx_official",name:"Egyptian Exchange",class:"official_primary",reason:"Synthetic test approval covers only storage and processing for temporary test evidence.",approval:{evidenceUrl:"https://example.com/permission-letter",evidenceDocumentPath:"evidence/permission-letter.txt",evidenceSha256:"a".repeat(64),reviewer:"test reviewer",reviewedAt:"2026-12-29",scope:"synthetic test fixture only",uses:["store","process"]},uses:{collect:"denied",store:"approved",process:"approved",display:"denied",redistribute:"denied"}}]};
 
 try {
@@ -78,6 +79,16 @@ try {
   assert.equal(symlinkResult.ok, false);
   assert.ok(symlinkResult.errors.some(error => error.includes("must resolve to a file inside the repository root")));
 
+  // Intermediate directory symlinks must be rejected as well as leaf symlinks.
+  await mkdir(outsideDirectory, { recursive: true });
+  await writeFile(join(outsideDirectory, "identity.pdf"), bytes);
+  await symlink(outsideDirectory, join(root, "evidence", "external-directory"));
+  const parentSymlinkEscape = structuredClone(register);
+  parentSymlinkEscape.records[0].sourceDocumentPath = "evidence/external-directory/identity.pdf";
+  const parentSymlinkResult = await verifyTemporalIdentityRegister(parentSymlinkEscape, { repositoryRoot: root, permissionRegistry });
+  assert.equal(parentSymlinkResult.ok, false);
+  assert.ok(parentSymlinkResult.errors.some(error => error.includes("must resolve to a file inside the repository root")));
+
   const deniedPermissions=structuredClone(permissionRegistry);
   deniedPermissions.sources[0].uses.store="denied";
   deniedPermissions.sources[0].approval.uses=["process"];
@@ -106,4 +117,5 @@ try {
 } finally {
   await rm(root, { recursive: true, force: true });
   await rm(outsidePath, { force: true });
+  await rm(outsideDirectory, { recursive: true, force: true });
 }
