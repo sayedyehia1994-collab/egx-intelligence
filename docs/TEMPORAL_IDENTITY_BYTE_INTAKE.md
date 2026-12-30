@@ -38,3 +38,16 @@ A successful empty-register check means only that there are currently zero claim
 ## Cross-check with the public-source capture and permission gates
 
 The public-source capture validator now requires the independent source-permissions registry as a fourth input. A capture cannot self-declare `storageAuthorized: true` and bypass the project policy: both `store` and `process` must independently be approved for that source with the evidence-backed approval record. Manual document download remains distinct from automated collection; this validator continues to reject automated collection. The current EGX, FRA, MCDR and issuer-IR permission keys remain denied, so no real source capture can currently pass until a specific, evidenced permission change is reviewed and committed. Synthetic tests use a temporary fixture approval only; they do not change the project permission registry.
+
+## Permission evidence is independently byte-verified
+
+A claim's source permissions are not accepted from approval-shaped JSON alone. Every approved source/use must also retain the original permission document at `approval.evidenceDocumentPath` and record its SHA-256 in `approval.evidenceSha256`. The permission evidence auditor re-reads those bytes, rejects missing or unsafe paths (including symlink escapes), and recomputes the digest. The public-source capture CLI, temporal identity intake CLI and permission-gate CLI all fail closed if this evidence audit fails.
+
+Run:
+
+```sh
+node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
+node scripts/test-audit-source-permission-evidence.mjs
+```
+
+A matching hash proves byte integrity only. A human reviewer must still determine that the retained document is authentic, issued by an authorized party, current, and covers the exact approved use. The committed source-permissions registry still has no approved uses; test approvals and documents are synthetic temporary fixtures only.
