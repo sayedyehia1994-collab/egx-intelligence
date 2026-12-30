@@ -33,7 +33,7 @@ assert.equal(overlap.ok, false);
 assert.equal(overlap.conflicts.length, 1);
 
 const nonOverlappingKnowledge = auditTemporalInstrumentIdentity({ records: [
-  { ...base, recordId: "old-knowledge", identifierType: "reuters_code", identifierValue: "SAME.CA", knownTo: "2026-12-29T00:00:00Z" },
+  { ...base, recordId: "old-knowledge", identifierType: "reuters_code", identifierValue: "SAME.CA", knownFrom: "2026-12-28T00:00:00Z", knownTo: "2026-12-29T00:00:00Z" },
   { ...base, recordId: "new-knowledge", instrumentId: "EGX:OTHER", identifierType: "reuters_code", identifierValue: "SAME.CA", knownFrom: "2026-12-29T00:00:00Z" }
 ] });
 assert.equal(nonOverlappingKnowledge.ok, true, "superseded knowledge versions do not conflict");
