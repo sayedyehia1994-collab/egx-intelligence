@@ -94,7 +94,14 @@
         "issuerCode": null,
         "ticker": "INEG",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS3E3B1C014",
+          "assertedReutersCode": "INEG.CA"
+        }
       },
       "reportedDate": "2026-11-22",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm subscription/ex-right dates against circular",
@@ -242,7 +249,14 @@
         "issuerCode": null,
         "ticker": "CIRA",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS65541C012",
+          "assertedReutersCode": "CIRA.CA"
+        }
       },
       "reportedDate": "2026-12-22",
       "dateSemantics": "Official EGX dividend notice published 2026-12-09 states entitlement through 2026-12-21 and price-limit movement from 2026-12-22; the latter is treated as the ex-dividend/price-adjustment session.",
@@ -271,8 +285,9 @@
         "isin": "EGS385S1C012",
         "issuerCode": null,
         "ticker": "FERC",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://ferchem.com.eg/corporate-profile/"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://ferchem.com.eg/corporate-profile/",
+        "mappingReviewReason": "The issuer profile confirms EGX ticker FERC but does not state ISIN EGS385S1C012; the exact ISIN-to-ticker pair still requires an official EGX or issuer-primary source that explicitly displays both."
       },
       "reportedDate": "2025-09-09",
       "dateSemantics": "EGX Operations Committee decision date as reproduced in market notices; the first resumed trading session and reference-price reset took effect on 2025-09-10.",
