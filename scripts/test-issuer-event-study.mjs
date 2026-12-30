@@ -273,7 +273,7 @@ assert.ok(missingDecisionTime.events[0].confounders.some(item => item.classifica
 const conflictingEventIsin = buildIssuerEventStudy(index, benchmark, documents, { events: [{
   ...asKnownEvents[0], isin: "EGS60231C015"
 }] }, {}, { ledger: identityLedger, verification: identityVerification });
-assert.equal(conflictingEventIsin.events[0].identityBasis, "IDENTITY_EVIDENCE_BYTES_NOT_VERIFIED");
+assert.equal(conflictingEventIsin.events[0].identityBasis, "IDENTITY_EVENT_ISIN_CONFLICT");
 assert.equal(conflictingEventIsin.events[0].identityResolution.eventIsinConflict, true,
   "A checksum-valid event ISIN that conflicts with the official point-in-time mapping must be quarantined.");
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
