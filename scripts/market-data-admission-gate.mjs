@@ -252,10 +252,21 @@ export function evaluateMarketDataAdmission({
   }
   if (!validCalendarDate(marketSessionDate)) {
     block("market_session_date", "explicit_valid_market_session_date_required");
-  } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
-    block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
+  } else if (timestamp(decisionAt)) {
+    const cairoParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date(decisionAt));
+    const cairoValues = Object.fromEntries(cairoParts.map(part => [part.type, part.value]));
+    const decisionCairoDate = cairoValues.year + "-" + cairoValues.month + "-" + cairoValues.day;
+    if (marketSessionDate > decisionCairoDate) {
+      block("market_session_date", "future_market_session_cannot_be_admitted_at_decision_time");
+    } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
+      block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
+    } else {
+      pass("market_session_date", "explicit completed market session date matches snapshot observation date");
+    }
   } else {
-    pass("market_session_date", "explicit market session date matches snapshot observation date");
+    block("market_session_date", "valid_decision_timestamp_required_to_bound_market_session_date");
   }
   // A date-shaped value is not proof that EGX actually held a trading session.
   // Require the fail-closed scheduler's confirmed, evidence-backed decision.
