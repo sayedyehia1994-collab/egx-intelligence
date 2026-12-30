@@ -32,9 +32,9 @@ const validDate = value => {
 };
 
 const EVENT_DATE_FIELDS = {
-  cash_dividend: ["exDividendDate"],
-  extraordinary_cash_dividend: ["exDividendDate"],
-  stock_dividend: ["exDividendDate"],
+  cash_dividend: ["exDividendDate", "priceAdjustmentDate"],
+  extraordinary_cash_dividend: ["exDividendDate", "priceAdjustmentDate"],
+  stock_dividend: ["exDividendDate", "priceAdjustmentDate"],
   rights_issue: ["exRightDate"],
   stock_split: ["splitEffectiveDate"],
   reverse_stock_split: ["splitEffectiveDate"],
