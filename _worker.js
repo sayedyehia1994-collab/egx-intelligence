@@ -12,19 +12,17 @@
  * Without all three the gate fails closed (503).
  *
  * WHY A DURABLE OBJECT: sessions must be revocable. KV reads can be stale for
- * up to 60 seconds, so a logout would not take effect immediately. A SQLite
- * backed Durable Object is strongly consistent (available on the Workers Free
- * plan), so /__logout ends the session on the next request. If the object
- * cannot start (for example the account hit its daily limit), every request
- * returns 503 rather than serving content.
+ * up to 60 seconds. A SQLite backed Durable Object is strongly consistent
+ * (Workers Free plan), so /__logout ends the session on the next request, and
+ * the login counter is incremented atomically inside one object instance.
  *
  * COOKIE: sid.exp.sig
  *   sid = 32 random bytes, base64url
  *   sig = HMAC-SHA256(signingKey, "v1|" + sid + "|" + exp)
  *   every protected request re-checks signature, exp and the stored session.
  *
- * RATE LIMIT: 5 failed logins per IP per 15 minutes, counted in the same
- * strongly consistent store. No KV anywhere on the request path.
+ * RATE LIMIT: 5 login attempts per IP per 15 minutes, counted atomically in
+ * the same strongly consistent store. No KV anywhere on the request path.
  */
 const COOKIE_NAME = 'egx_gate';
 const TTL_SECONDS = 60 * 60 * 12;
@@ -102,14 +100,24 @@ async function storeDelete(env, name, key) {
   } catch (e) { throw new GateUnavailable('delete failed'); }
 }
 
+async function storeIncrement(env, name, key, windowSeconds) {
+  const stub = await stubFor(env, name);
+  try {
+    const res = await stub.fetch('https://gate/inc?key=' + encodeURIComponent(key) + '&window=' + windowSeconds);
+    const body = await res.json();
+    return Number(body.value);
+  } catch (e) { throw new GateUnavailable('increment failed'); }
+}
+
 export class GateStore {
   constructor(state) {
     this.state = state;
   }
   async fetch(request) {
     const url = new URL(request.url);
+    const key = url.searchParams.get('key');
     if (url.pathname === '/get') {
-      const v = await this.state.storage.get(url.searchParams.get('key'));
+      const v = await this.state.storage.get(key);
       return Response.json({ value: v === undefined ? null : v });
     }
     if (url.pathname === '/put') {
@@ -118,8 +126,22 @@ export class GateStore {
       return Response.json({ ok: true });
     }
     if (url.pathname === '/delete') {
-      await this.state.storage.delete(url.searchParams.get('key'));
+      await this.state.storage.delete(key);
       return Response.json({ ok: true });
+    }
+    if (url.pathname === '/inc') {
+      const windowSeconds = Number(url.searchParams.get('window') || 900);
+      const now = Math.floor(Date.now() / 1000);
+      const cur = await this.state.storage.get(key);
+      let count = 0;
+      let resetAt = now + windowSeconds;
+      if (cur && typeof cur === 'object' && Number(cur.resetAt) > now) {
+        count = Number(cur.count) || 0;
+        resetAt = Number(cur.resetAt);
+      }
+      count = count + 1;
+      await this.state.storage.put(key, { count: count, resetAt: resetAt });
+      return Response.json({ value: count });
     }
     return new Response('bad op', { status: 400 });
   }
@@ -169,14 +191,11 @@ async function handle(request, env) {
     const submitted = String(form.get('password') || '');
     const next = String(form.get('next') || '/');
     const rlName = 'rl:' + ip;
-    const fails = Number((await storeGet(env, rlName, 'n')) || 0);
-    if (fails >= MAX_FAILS) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
+    const attempt = await storeIncrement(env, rlName, 'n', FAIL_WINDOW_SECONDS);
+    if (attempt > MAX_FAILS) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
     const a = await hmac(signingKey, 'pw|' + submitted);
     const b = await hmac(signingKey, 'pw|' + password);
-    if (!sameStr(a, b)) {
-      await storePut(env, rlName, 'n', fails + 1);
-      return loginPage(next, 'كلمة السر غلط.');
-    }
+    if (!sameStr(a, b)) return loginPage(next, 'كلمة السر غلط.');
     await storeDelete(env, rlName, 'n');
     const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
     const sid = newSid();
