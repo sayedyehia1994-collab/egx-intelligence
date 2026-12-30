@@ -102,4 +102,6 @@ assert.equal(malformedResult.records.every(row => row.status === "blocked_curren
 
 assert.equal(auditTickerTemporalBridge(reconciliation, register, { observationDate: "not-a-date", asOf: context.asOf }).ok, false);
 assert.equal(auditTickerTemporalBridge(reconciliation, register, { observationDate: context.observationDate, asOf: "2026-12-30" }).ok, false);
+assert.equal(auditTickerTemporalBridge(reconciliation, register, { observationDate: context.observationDate, asOf: "2026-02-31T08:00:00Z" }).ok, false,
+  "impossible calendar dates in knowledge cutoffs must be rejected");
 console.log("Ticker/temporal identity bridge PASS: synthetic only; no snapshot-to-history inference; valid-time and knowledge-time enforced; all outputs research-only.");
