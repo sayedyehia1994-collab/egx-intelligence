@@ -56,6 +56,7 @@ export async function verifyTemporalIdentityRegister(register, { repositoryRoot 
       errors.push(label + ": record must be an object");
       continue;
     }
+    const recordErrorStart = errors.length;
     if (record.evidenceStatus !== "byte_verified_primary") {
       errors.push(label + ": evidenceStatus must be byte_verified_primary");
     }
@@ -97,6 +98,7 @@ export async function verifyTemporalIdentityRegister(register, { repositoryRoot 
       errors.push(label + ": knownFrom cannot precede original-byte retrieval time");
       continue;
     }
+    if (errors.length > recordErrorStart) continue;
     verified.push({ recordId: record.recordId, sourceDocumentHash: "sha256:" + computed.evidence.sha256, byteLength: computed.evidence.byteLength });
   }
 
