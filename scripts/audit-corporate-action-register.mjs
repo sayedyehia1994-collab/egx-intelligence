@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","right_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISIN_RE = /^EGS[A-Z0-9]{9}$/;
+const ALLOWED_MAPPING_STATUSES = new Set(["verified", "provisional_secondary", "unresolved"]);
 
 export function auditCorporateActions(register) {
   const errors = [];
@@ -22,9 +23,13 @@ export function auditCorporateActions(register) {
     if (!event.sourceUrl || !event.sourceUrl.startsWith("https://")) errors.push(`${prefix}: https sourceUrl is required`);
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
     if (!event.adjustmentStatus || event.adjustmentStatus === "approved") errors.push(`${prefix}: automatic adjustment must remain blocked pending reconciliation`);
-    if (event.instrument?.mappingStatus === "verified" && !event.instrument?.ticker) errors.push(`${prefix}: verified mapping requires ticker`);
-    if (event.instrument?.mappingStatus === "verified" && !event.instrument?.mappingEvidenceUrl?.startsWith("https://")) errors.push(`${prefix}: verified mapping requires source evidence URL`);
-    if (event.instrument?.ticker && event.instrument?.mappingStatus !== "verified") errors.push(`${prefix}: ticker cannot be used before mapping is verified`);
+    const mappingStatus = event.instrument?.mappingStatus;
+    if (mappingStatus && !ALLOWED_MAPPING_STATUSES.has(mappingStatus)) errors.push(`${prefix}: unsupported mapping status`);
+    if (mappingStatus === "verified" && !event.instrument?.ticker) errors.push(`${prefix}: verified mapping requires ticker`);
+    if (mappingStatus === "verified" && !event.instrument?.mappingEvidenceUrl?.startsWith("https://")) errors.push(`${prefix}: verified mapping requires source evidence URL`);
+    if (mappingStatus === "provisional_secondary" && event.instrument?.ticker && !event.instrument?.mappingReviewReason) errors.push(`${prefix}: provisional ticker requires an explicit mapping review reason`);
+    if (mappingStatus === "provisional_secondary" && event.instrument?.ticker && !event.instrument?.mappingEvidenceUrl?.startsWith("https://")) errors.push(`${prefix}: provisional ticker requires its discovery evidence URL`);
+    if (event.instrument?.ticker && mappingStatus === "unresolved") errors.push(`${prefix}: unresolved mapping cannot carry a ticker claim`);
     return {
       id: event.id || null,
       name: event.instrument?.name || null,
