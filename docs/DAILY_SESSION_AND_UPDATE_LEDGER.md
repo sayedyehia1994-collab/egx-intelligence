@@ -16,7 +16,7 @@ It does **not** add a market-data provider, commit data back to the repository, 
 
 ## Persistent update ledger
 
-- A scheduled GitHub Actions workflow runs after the expected close window (15:00 UTC; 17:00 Cairo in winter and 18:00 in summer).
+- The scheduled GitHub Actions workflow checks two UTC slots (15:00 and 16:00 UTC, Sunday-Thursday) and proceeds only when the runner's IANA `Africa/Cairo` clock reports hour `18`. This selects 15:00 UTC during Cairo summer time and 16:00 UTC during winter time, so the ledger target remains 18:00 Cairo year-round. The non-selected slot is an explicit no-op; manual `workflow_dispatch` bypasses the time gate. GitHub Actions cron is best-effort and may be delayed, so this is a target window rather than a minute-level SLA.
 - For every registered source, the runner records `collect`, `store`, `process` and `display` permission decisions independently for audit. A source is not eligible for a platform refresh unless all four uses are explicitly approved with retained evidence; permission to collect or process does not imply permission to display. These checks do not authorize a refresh when the calendar gate is closed.
 - Calendar-gated outcomes take precedence: an unconfirmed weekday is `skipped_session_unconfirmed`, and a weekend/confirmed closure is `skipped_no_session`. Only after a confirmed trading session do sources without all required permissions receive `skipped_no_permission`; a permitted source still receives `skipped_no_data` until a reviewed adapter is explicitly configured.
 - No adapter is called in this phase. No prices are fetched, no bar rows are written, and no session is published.
