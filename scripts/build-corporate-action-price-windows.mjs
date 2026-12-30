@@ -90,14 +90,14 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       const eligibleAdjustmentAnchor=["exDividendDate","exRightDate","splitEffectiveDate","priceAdjustmentDate"].includes(anchor.label);
       let theoreticalRatio=null;
       let theoreticalRatioBasis="not_eligible_or_terms_unconfirmed";
-      const explicitShareRatio=event.terms?.newSharesPerOldShare;
+      const explicitShareRatio=event.terms?.postActionSharesPerPreActionShare;
       const hasExplicitShareRatio=finite(explicitShareRatio)&&explicitShareRatio>0;
       if(eligibleAdjustmentAnchor&&["stock_split","reverse_stock_split","stock_dividend"].includes(event.type)){
         if(hasExplicitShareRatio){
-          // This field is explicitly defined as new shares per one existing
-          // share. Legacy ratio1/ratio2 fields are intentionally ignored:
+          // This field is explicitly defined as total post-action shares per
+          // one pre-action share. Legacy ratio1/ratio2 fields are ignored:
           // their numerator/denominator semantics are not standardized.
-          theoreticalRatio=1/(1+explicitShareRatio);
+          theoreticalRatio=1/explicitShareRatio;
           theoreticalRatioBasis="explicit_new_shares_per_existing_share";
         }else{
           theoreticalRatioBasis="blocked_ambiguous_share_ratio_semantics";
