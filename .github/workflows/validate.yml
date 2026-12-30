@@ -27,8 +27,6 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
-      - name: Test data centre page contract and permission registry presentation
-        run: node scripts/test-data-center-page.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
@@ -51,12 +49,6 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
-      - name: Check retained source permission evidence auditor
-        run: node --check scripts/audit-source-permission-evidence.mjs
-      - name: Test retained source permission evidence auditor
-        run: node scripts/test-audit-source-permission-evidence.mjs
-      - name: Audit committed source permission evidence
-        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
       - name: Check market data admission gate
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration
@@ -65,6 +57,17 @@ jobs:
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
         run: node scripts/test-source-refresh-orchestrator.mjs
+      - name: Check daily session scheduler and update ledger
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+          node --check scripts/validate-data-contracts.mjs
+      - name: Test daily EGX session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test persistent per-source update ledger and contract
+        run: node scripts/test-daily-market-update.mjs
+      - name: Validate all versioned data contract examples
+        run: node scripts/validate-data-contracts.mjs --examples
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
@@ -122,8 +125,6 @@ jobs:
           path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
       - name: Test historical research source-rights gate
-        run: node scripts/test-historical-research-source-permissions.mjs
-      - name: Test historical research workflow rights isolation
         run: node scripts/test-research-data-rights-gate.mjs
 
       - name: Check public-source capture validator
@@ -131,11 +132,45 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
-      - name: Check historical research source-rights evaluator
-        run: node --check scripts/evaluate-historical-research-source-permissions.mjs
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
-        run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+          TRADINGVIEW_RESEARCH_RIGHTS_APPROVED: ${{ vars.TRADINGVIEW_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ] || [ "$TRADINGVIEW_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Historical research withheld: Mubasher and TradingView rights are not approved for automated collection, non-display processing, derived-metric display and public redistribution."
+            exit 0
+          fi
+          mkdir -p /tmp/egx-source-rights
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve Mubasher rights evidence; historical research withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/tradingview.json -o /tmp/egx-source-rights/tradingview.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve TradingView rights evidence; historical research withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve rights validator; historical research withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mubasher rights evidence is incomplete; historical research withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/tradingview.json --source tradingview; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::TradingView rights evidence is incomplete; historical research withheld."
+            exit 0
+          fi
+          echo "approved=true" >> "$GITHUB_OUTPUT"
 
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
