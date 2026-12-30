@@ -758,6 +758,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Evaluate source-data rights before independent safety research
+        id: source_rights
+        run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
         uses: actions/checkout@v4
