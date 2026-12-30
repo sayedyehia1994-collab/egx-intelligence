@@ -60,3 +60,4 @@
 .audited-financial-foot{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;color:var(--muted);font-size:10px}
 .audited-financial-foot a{color:var(--teal);text-decoration:underline}
 @media(max-width:760px){.audited-financial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.audited-financial-head{align-items:flex-start}.audited-financial-head .tag{white-space:nowrap}}
+@media(max-width:760px){.table-wrap table th:nth-child(n+4),.table-wrap table td:nth-child(n+4){display:none}.table-mobile-note{display:block;color:#71859e;font-size:10px;padding:8px 12px 0}}
