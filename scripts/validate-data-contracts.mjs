@@ -156,7 +156,7 @@ const INVARIANTS = {
   },
   successfulRunNeedsSession(record, path, errors) {
     if (record.status === "success" && !record.session) errors.push(path + ": a successful run must name the session it published");
-  }
+  },
   blockedRefreshNeverInvokesAdapter(record, path, errors) {
     if (record.status === "blocked" && record.adapterInvoked !== false) errors.push(path + ": a blocked refresh must not invoke an adapter");
   },
