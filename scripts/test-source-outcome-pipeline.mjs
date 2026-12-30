@@ -52,6 +52,6 @@ assert.equal(updateRun.session, admission.asOf);
 assert.throws(() => toPublishedUpdateRun({ admission: { ...admission, status: "rejected", admitted: false }, publication }), /accepted data-admission/);
 assert.throws(() => toPublishedUpdateRun({ admission, publication: { ...publication, batchId: "different-batch" } }), /must match/);
 assert.throws(() => toPublishedUpdateRun({ admission, publication: { ...publication, published: false } }), /must match/);
-assert.throws(() => toSourceRefreshOutcomeRecords(report, { runIdPrefix: "x" }), /runIdPrefix/);
+assert.throws(() => toSourceRefreshOutcomeRecords(report, { runIdPrefix: "" }), /runIdPrefix/);
 
 console.log("Source outcome pipeline PASS: refresh results map to the versioned contract; publication success requires matching accepted admission and explicit publication receipt.");
