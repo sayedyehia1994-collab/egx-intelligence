@@ -6,6 +6,7 @@
  */
 import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
@@ -41,7 +42,7 @@ async function countFiles(directory) {
 
 export async function buildPagesArtifact({
   root = process.cwd(),
-  outputDir = resolve(root, ".pages-artifact"),
+  outputDir = resolve(root, "pages-artifact"),
   registry = null
 } = {}) {
   const repositoryRoot = resolve(root);
@@ -112,7 +113,7 @@ export async function buildPagesArtifact({
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const report = await buildPagesArtifact();
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
