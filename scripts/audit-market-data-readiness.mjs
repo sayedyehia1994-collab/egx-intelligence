@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 
@@ -11,6 +11,10 @@ const USES = ["collect", "store", "process", "display"];
 
 const UNVERIFIED_AUTOMATION = new Set([
   "not_verified",
+  "blocked_pending_identity_data_provenance_and_final_contract_review",
+  "blocked_pending_api_key_and_rights_approval",
+  "not_admitted_pending_market_MIC_mapping_EOD_eligibility_and_authenticated_coverage_test",
+  "not_available_as_a_verified_free_public_data_API",
   "software_may_be_self_hosted; upstream_data_automation_not_approved_until_each_provider_terms_and_project_use_are_reviewed"
 ]);
 const PROHIBITED_AUTOMATION = new Set([
@@ -95,6 +99,6 @@ async function main() {
   const report = buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 1; });
 }
