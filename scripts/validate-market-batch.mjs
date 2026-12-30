@@ -4,6 +4,25 @@ import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identi
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 
+function validGregorianDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function validOffsetTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match || !validGregorianDate(match[1])) return false;
+  const [, , hour, minute, second, zone, , offsetHour, offsetMinute] = match;
+  if (+hour > 23 || +minute > 59 || +second > 59) return false;
+  if (zone !== "Z" && (+offsetHour > 14 || +offsetMinute > 59 || (+offsetHour === 14 && +offsetMinute !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 /**
  * Fail-closed validation for normalized market-data batches.
  * This does not fetch data or certify a vendor. It validates provenance and shape
@@ -16,11 +35,11 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
   for(const k of required)if(batch[k]===undefined||batch[k]===null||batch[k]==="")errors.push("missing "+k);
   if(batch.licenseStatus!=="approved_for_display")errors.push("licenseStatus must be approved_for_display");
   if(!["split_dividend_adjusted","unadjusted","vendor_adjusted_verified"].includes(batch.adjustmentBasis))errors.push("unsupported adjustmentBasis");
-  const retrieved=Date.parse(batch.retrievedAt||"");
-  if(!Number.isFinite(retrieved))errors.push("retrievedAt must be a valid ISO timestamp");
+  const retrieved=validOffsetTimestamp(batch.retrievedAt)?Date.parse(batch.retrievedAt):NaN;
+  if(!Number.isFinite(retrieved))errors.push("retrievedAt must be a valid Gregorian-date, timezone-aware ISO timestamp");
   else if(retrieved>now.getTime()+5*60*1000)errors.push("retrievedAt is in the future");
-  const session=Date.parse((batch.sessionDate||"")+"T00:00:00Z");
-  if(!Number.isFinite(session))errors.push("sessionDate must be YYYY-MM-DD");
+  const session=validGregorianDate(batch.sessionDate)?Date.parse(batch.sessionDate+"T00:00:00Z"):NaN;
+  if(!Number.isFinite(session))errors.push("sessionDate must be a real Gregorian YYYY-MM-DD date");
   else if((now.getTime()-session)/86400000>maxAgeDays)errors.push("market session is older than freshness threshold");
   if(!Array.isArray(batch.instruments)||batch.instruments.length===0)errors.push("instruments must be a non-empty array");
   const seen=new Set();let bars=0;
@@ -88,6 +107,12 @@ export async function validateMarketBatchAdmission(batch, {
     if (!ticker || !decisionAt || !normalizedTicker || normalizedTicker !== normalizedReutersCode) {
       errors.push((instrument?.ticker || "instrument") + ": ticker and reutersCode must identify the same normalized Reuters symbol, and explicit timezone-aware identityDecisionAt is required");
       identity.push({ ticker: instrument?.ticker || null, status: "IDENTITY_DECISION_TIME_MISSING", eligible: false });
+      continue;
+    }
+    if (validOffsetTimestamp(decisionAt) && validOffsetTimestamp(batch.retrievedAt) &&
+      Date.parse(decisionAt) > Date.parse(batch.retrievedAt)) {
+      errors.push(ticker + ": identityDecisionAt cannot be later than the market batch retrieval timestamp");
+      identity.push({ ticker, status: "IDENTITY_DECISION_TIME_AFTER_BATCH_RETRIEVAL", eligible: false });
       continue;
     }
     let resolution;
