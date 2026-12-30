@@ -385,7 +385,8 @@ function render(){
  const content=$("#pageContent");
  const publication=state.data.publicationStatus;
  const publicationApproved=publication?.status==="source_data_permissions_approved";
- if(publicationApproved){
+ if(publicationApproved || state.page==="methodology"){
+  // Methodology is static governance documentation and remains available while source data is withheld.
   content.innerHTML=pages[state.page]();
  }else{
   content.innerHTML=pageHead("PUBLICATION SAFETY GATE",titles[state.page],"تم إيقاف عرض بيانات السوق والنتائج المشتقة لحين إثبات صلاحيات المصادر والاستخدامات المطلوبة.")+
