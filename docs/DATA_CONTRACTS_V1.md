@@ -1,6 +1,6 @@
 # Data contracts v1
 
-**Status:** implemented. Seven contracts, one example each, one validator, one test.
+**Status:** implemented. Nine contracts, one example each, one validator, one test.
 **Files:** `contracts/v1/*.schema.json` · `contracts/v1/examples/` · `scripts/validate-data-contracts.mjs` · `scripts/test-data-contracts.mjs`
 
 ## What a contract is here
@@ -21,7 +21,7 @@ capture provenance, quality verdict and update run.
 | `corporate-action` | one event | type, reported date, effective session, ratio, adjustment status, evidence |
 | `source-record` | one capture | url, SHA-256 of the retained bytes, the permission use it relies on |
 | `quality-report` | one instrument's data quality | status, named checks, reasons |
-| `update-run` | one run of one source | status, start/finish, session published, failure reason |
+| `source-refresh-outcome` | one source's retrieval attempt | permission checks, adapter invocation, batch metadata, bounded failure, explicit `dataAdmission=not_evaluated` |\n| `data-admission-outcome` | one retrieved batch's admission decision | rights, provenance, session, identity, quality and coverage gates, reasons |\n| `update-run` | one run of one source | status, start/finish, session published, failure reason |
 
 ## The rules the contracts enforce
 
@@ -39,13 +39,13 @@ capture provenance, quality verdict and update run.
    an end date.
 6. **A verdict needs a reason.** A `blocked` or `review` quality report needs at least one reason; a
    failed update run needs a failure reason; a successful run must name the session it published.
-7. **Unknown fields are refused.** A record cannot smuggle an extra field past review; adding one is
+7. **Refresh is not admission.** A successful adapter result only proves that a source returned a batch. It cannot set `admitted=true`; the refresh contract fixes admission to `not_evaluated`. A blocked or unconfigured source cannot invoke an adapter.\n8. **Admission is fail-closed.** A batch is accepted only when rights, provenance, session, identity, quality and coverage all pass. Rejected decisions need a reason; `not_evaluated` can never be admitted.\n9. **Unknown fields are refused.** A record cannot smuggle an extra field past review; adding one is
    a contract change.
 
 ## Running it
 
 ```sh
-node scripts/validate-data-contracts.mjs --list                  # the seven contracts
+node scripts/validate-data-contracts.mjs --list                  # the nine contracts
 node scripts/validate-data-contracts.mjs --examples              # every example must pass
 node scripts/validate-data-contracts.mjs --entity bar --file /tmp/one-bar.json
 node scripts/validate-data-contracts.mjs --examples --strict-permissions
