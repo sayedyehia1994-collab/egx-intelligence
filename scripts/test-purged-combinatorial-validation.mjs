@@ -9,6 +9,7 @@ const date = index => new Date(Date.UTC(2027,0,1+index)).toISOString().slice(0,1
 const samples=Array.from({length:24},(_,i)=>({
   sampleId:`S${String(i).padStart(2,"0")}`,
   ticker:`T${i%3}`,
+  sector:["Banks","Industrials","Consumer"][i%3],
   signalDate:date(i),
   labelEndDate:date(i+2)
 }));
@@ -24,6 +25,10 @@ assert.ok(sameDateReport.groups[0].sampleIds.includes("S00"));
 assert.ok(sameDateReport.groups[0].sampleIds.includes("S00B"),"same-session observations must remain in one time group");
 assert.equal(report.summary.leakageViolations,0);
 assert.equal(report.summary.eligibleSplits,4);
+assert.equal(report.splits[0].dependenceDiagnostics.testTickerClusters.clusterCount,3);
+assert.equal(report.splits[0].dependenceDiagnostics.testSignalDateClusters.clusterCount,6);
+assert.equal(report.splits[0].dependenceDiagnostics.testSectorClusters.clusterCount,3);
+assert.equal(report.splits[0].dependenceDiagnostics.testTickerClusters.largestClusterShare,Number((1/3).toFixed(6)));
 assert.equal(report.biasAssessment.status,"not_estimable");
 assert.equal(report.biasAssessment.pbo,null);
 assert.equal(report.biasAssessment.dsr,null);
