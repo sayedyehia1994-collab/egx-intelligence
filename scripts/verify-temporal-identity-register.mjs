@@ -5,7 +5,7 @@ import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-ide
 import { verifySourceDocument } from "./verify-source-document.mjs";
 
 const HASH = /^sha256:[a-f0-9]{64}$/i;
-const TIMESTAMP = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const isTimestamp = value => typeof value === "string" && TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
 
 function sameEvidence(a, b) {
@@ -15,7 +15,7 @@ function sameEvidence(a, b) {
 }
 
 async function resolveEvidencePath(root, value) {
-  if (typeof value !== "string" || !value.trim() || isAbsolute(value) || value.includes("\\\\")) {
+  if (typeof value !== "string" || !value.trim() || isAbsolute(value) || value.includes("\\")) {
     throw new Error("sourceDocumentPath must be a non-empty repository-relative path");
   }
   const segments = value.split("/");
@@ -69,7 +69,7 @@ export async function verifyTemporalIdentityRegister(register, { repositoryRoot 
         sourceId: record.sourceId,
         sourceUrl: record.sourceUrl,
         publicationAt: record.publicationAt,
-        retrievedAt: record.sourceVerification?.retrievedAt
+        retrievedAt: record.retrievedAt
       });
     } catch (error) {
       errors.push(label + ": original source bytes unavailable or unsafe: " + error.message);
