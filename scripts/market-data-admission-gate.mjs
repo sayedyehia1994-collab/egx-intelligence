@@ -10,6 +10,13 @@ import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-ev
 import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
+const validCalendarDate = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+};
 const timestamp = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
   const datePart = value.slice(0, 10), [year, month, day] = datePart.split("-").map(Number);
@@ -237,7 +244,7 @@ export function evaluateMarketDataAdmission({
       block("temporal_identity_ledger", "invalid_bitemporal_identity_ledger:" + error.message);
     }
   }
-  if (typeof marketSessionDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(marketSessionDate) || !Number.isFinite(Date.parse(marketSessionDate + "T00:00:00Z"))) {
+  if (!validCalendarDate(marketSessionDate))
     block("market_session_date", "explicit_valid_market_session_date_required");
   } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
     block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
