@@ -25,7 +25,7 @@ const register = { records: [
 ] };
 const context = { observationDate: "2026-12-24", asOf: "2026-12-30T08:00:00Z" };
 const result = auditTickerTemporalBridge(reconciliation, register, context);
-assert.equal(result.ok, true);
+assert.equal(result.ok, true, JSON.stringify(result.errors));
 assert.equal(result.summary.temporallyBoundResearchOnly, 2);
 assert.equal(result.summary.blocked, 1);
 assert.equal(result.summary.productionEligible, false);
