@@ -88,7 +88,7 @@ async function main() {
     readFile(args.permissions || "data/reference/source-permissions.json", "utf8").then(JSON.parse)
   ]);
   const result = validateCaptureManifest(manifest, registry, root, permissionRegistry);
-  for (const [i, capture] of manifest.captures.entries()) {
+  for (const [i, capture] of (Array.isArray(manifest.captures) ? manifest.captures : []).entries()) {
     if (!capture.relativePath || path.isAbsolute(capture.relativePath)) continue;
     try {
       const file = await resolveSafeEvidencePath(root, capture.relativePath);
@@ -102,10 +102,10 @@ async function main() {
     const close = error.indexOf("]:", open);
     if (open >= 0 && close > open) rejectedIndexes.add(error.slice(open + 1, close));
   }
-  result.rejected = result.errors.includes("invalid_manifest_schema") || result.errors.includes("invalid_source_registry_schema")
-    ? manifest.captures.length
+  result.rejected = result.errors.includes("invalid_manifest_schema") || result.errors.includes("invalid_source_registry_schema") || result.errors.includes("invalid_source_permissions_registry")
+    ? (Array.isArray(manifest.captures) ? manifest.captures.length : 0)
     : rejectedIndexes.size;
-  result.admitted = manifest.captures.length - result.rejected;
+  result.admitted = (Array.isArray(manifest.captures) ? manifest.captures.length : 0) - result.rejected;
   if (result.errors.length) result.status = "blocked";
   console.log(JSON.stringify(result, null, 2));
   if (result.status !== "validated") process.exitCode = 1;
