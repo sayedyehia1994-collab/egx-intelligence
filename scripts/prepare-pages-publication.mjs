@@ -228,6 +228,9 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     messageAr: withheld.length || withheldDocuments.length
       ? "تم تعليق عرض مجموعات بيانات السوق والبيانات المالية والأبحاث المرتبطة بها؛ لأن صلاحيات المعالجة أو العرض أو إعادة النشر غير مثبتة لكل مصدر. ستظل واجهة المنصة والمنهجية وسجل الصلاحيات متاحة، ولن تُعرض بيانات غير مصرح بها."
       : "اجتازت مجموعات البيانات بوابة الصلاحيات المسجلة.",
+    // Exact dataset-group allowlist consumed by the browser. Paths omitted here
+    // are absent from the artifact and must never be requested by the client.
+    publishedDatasets: DATASET_RULES.filter(dataset => !withheld.some(item => item.path === dataset.path)).map(dataset => dataset.path),
     withheld,
     withheldDocuments
   };

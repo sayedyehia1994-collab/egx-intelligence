@@ -8,6 +8,10 @@ import { loadRegistry } from "./source-permission-gate.mjs";
 assert.ok(DATASET_RULES.some(dataset => dataset.sources.includes("tradingview_market_data")), "dataset rules must use the canonical TradingView source id");
 assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview")), "dataset rules must not use the obsolete TradingView alias");
 
+const appSource = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
+assert.match(appSource, /content\.innerHTML=pages\[state\.page\]\(\)/, "module pages must render even when unrelated datasets are withheld");
+assert.doesNotMatch(appSource, /if\(publicationApproved \|\| state\.page===\"methodology\"/, "a global publication flag must not blank every analytical route");
+assert.match(appSource, /publishedDatasets/, "the client must load only dataset groups retained in the publication artifact");
 const pagesWorkflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
 assert.match(pagesWorkflow, /deploy:\n\s+if: github\.ref ===? ['"]refs\/heads\/main['"]/, "Pages deployment must be restricted to main, including manual workflow dispatch");
 
@@ -94,6 +98,7 @@ const status = await preparePagesPublication({ root, registry, generatedAt: "202
 assert.equal(status.status, "source_data_withheld_pending_permissions");
 assert.equal(status.withheld.length, DATASET_RULES.length);
 assert.equal(status.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
+assert.deepEqual(status.publishedDatasets, [], "no dataset group is published while every registered source use remains unapproved");
 for (const dataset of DATASET_RULES) {
   await assert.rejects(access(resolve(root, dataset.path)), { code: "ENOENT" }, dataset.path + " must not enter the Pages artifact");
 }

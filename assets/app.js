@@ -38,8 +38,8 @@ function alertSnapshot(){
  const publication=state.data.publicationStatus, el=$("#snapshotAlert");
  if(publication?.status!=="source_data_permissions_approved"){
   el.className="snapshot-alert error";
-  el.textContent=publication?.messageAr||"حالة صلاحيات النشر غير متاحة أو غير معتمدة. تم إيقاف تحميل وعرض بيانات السوق.";
-  $("#dataDate").textContent="البيانات معلّقة";
+  el.textContent="المنصة متاحة للتنقل؛ تم حجب مجموعات البيانات التي لم تثبت صلاحيات نشرها. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
+  $("#dataDate").textContent="بيانات السوق غير منشورة";
   return;
  }
  const s=state.data.status;
@@ -410,17 +410,16 @@ function render(){
  const content=$("#pageContent");
  const publication=state.data.publicationStatus;
  const publicationApproved=publication?.status==="source_data_permissions_approved";
- if(publicationApproved || state.page==="methodology" || state.page==="dataCenter"){
-  // Governance views remain available while source-derived market datasets are withheld.
-  content.innerHTML=pages[state.page]();
- }else{
-  content.innerHTML=pageHead("PUBLICATION SAFETY GATE",titles[state.page],"تم إيقاف عرض بيانات السوق والنتائج المشتقة لحين إثبات صلاحيات المصادر والاستخدامات المطلوبة.")+
-   '<section class="section-card"><div class="section-head"><h2>البيانات غير متاحة للنشر</h2><span class="tag amber">بوابة مغلقة</span></div><div class="section-body"><div class="note-box warn" role="status">'+esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر. تم الإيقاف الاحترازي.")+'</div><p class="muted">لن يتم عرض لقطة قديمة أو أرقام مشتقة أو نتائج نماذج عند غياب موافقة النشر الصريحة. ستظل المنهجية ومركز البيانات وسجلات الحوكمة متاحة دون عرض بيانات السوق.</p></div></section>';
+ // A withheld dataset must not disable unrelated navigation or module UI.
+ // The publication builder removes every unapproved dataset from the artifact;
+ // the page renderer therefore shows the module's own honest empty state.
+ content.innerHTML=pages[state.page]();
+ if(!publicationApproved && state.page!=="methodology" && state.page!=="dataCenter"){
+  const notice='<div class="note-box warn" role="status" style="margin-bottom:14px"><b>الوحدة متاحة — بياناتها غير منشورة حاليًا.</b><br>'+
+   esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر؛ لذلك لم يتم تحميل بيانات السوق.")+
+   '<br>يمكنك التنقل واستخدام أجزاء الواجهة التي لا تحتاج إلى بيانات سوق. لن نعرض أرقامًا قديمة أو غير مصرح بها.</div>';
+  content.insertAdjacentHTML("afterbegin",notice);
  }
-
- const search=$("#stockSearch");if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");next.focus();next.setSelectionRange(pos,pos);});
- const sort=$("#sortSelect");if(sort){sort.value=state.sort;sort.addEventListener("change",e=>{state.sort=e.target.value;render();});}
- const dir=$("#directionSelect");if(dir){dir.value=String(state.direction);dir.addEventListener("change",e=>{state.direction=Number(e.target.value);render();});}
 }
 async function init(){
  try{
@@ -435,12 +434,24 @@ async function init(){
   try{const response=await fetch(DATA_FILES[key],{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Governance metadata load failed:",key,error);}
  }));
- if(state.data.publicationStatus?.status==="source_data_permissions_approved"){
-  await Promise.all(Object.entries(DATA_FILES).filter(([key])=>!["publicationStatus","sourcePermissions","updateStatus"].includes(key)).map(async([key,url])=>{
-   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
-   catch(error){console.warn("Approved data load failed:",key,error);}
-  }));
- }
+ // Load only dataset groups explicitly retained by the publication builder.
+ // Older/malformed status files have no allowlist and therefore load no market data.
+ const published=new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
+ const datasetForKey={
+  status:"data/legacy-snapshot",market:"data/legacy-snapshot",screener:"data/legacy-snapshot",
+  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",fundamentals:"data/legacy-snapshot",
+  levels:"data/legacy-snapshot",probability:"data/legacy-snapshot",
+  tickerMaster:"data/reference/ticker-master.json",news:"data/news-feed.json",
+  backtest:"data/backtest-results.json",dataQuality:"data/reference/market-data-quality.json",
+  researchExclusions:"data/reference/research-exclusion-events.json",
+  technicalResearch:"data/reference/technical-research-status.json",
+  auditedMetrics:"data/financial-statements",financialReconciliation:"data/financial-statements",
+  earningsQuality:"data/financial-statements"
+ };
+ await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])).map(async([key,url])=>{
+  try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
+  catch(error){console.warn("Published dataset failed to load:",key,error);}
+ }));
  alertSnapshot();render();
 }
 window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
