@@ -49,5 +49,15 @@ assert.throws(() => buildForwardOnlyWalkForwardSplits(samples, { folds: [
 assert.throws(() => buildForwardOnlyWalkForwardSplits(samples, { folds: [
   { trainStartDate: "2027-02-30", trainEndDate: date(4), testStartDate: date(6), testEndDate: date(7) }
 ] }), /invalid trainStartDate/);
+assert.throws(() => buildForwardOnlyWalkForwardSplits(samples, { folds: [
+  { trainStartDate: "0000-01-01", trainEndDate: date(4), testStartDate: date(6), testEndDate: date(7) }
+] }), /invalid trainStartDate/);
+const yearOnePlan = buildForwardOnlyWalkForwardSplits([
+  { sampleId: "year-one", signalDate: "0001-01-01", labelEndDate: "0001-01-02" },
+  { sampleId: "year-one-test", signalDate: "0001-01-05", labelEndDate: "0001-01-06" }
+], { embargoDays: 0, folds: [
+  { trainStartDate: "0001-01-01", trainEndDate: "0001-01-02", testStartDate: "0001-01-05", testEndDate: "0001-01-06" }
+] });
+assert.equal(yearOnePlan.splits[0].eligible, true, "Gregorian year 0001 must remain valid");
 
 console.log("Forward-only walk-forward validation PASS: strict chronology, label purging, pre-test embargo and expanding windows.");
