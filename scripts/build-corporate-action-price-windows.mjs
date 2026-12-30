@@ -24,6 +24,7 @@ const validTimestamp=value=>{
 
 export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]},identityVerification={records:[]}){
   const dates=Array.isArray(index?.dates)?index.dates:[];
+  const invalidPriceIndex=!Array.isArray(index?.dates)||dates.length===0||dates.some((date,i)=>!validDate(date)||(i>0&&date<=dates[i-1]));
   const identityRecords=Array.isArray(identityLedger?.records)?identityLedger.records:[];
   const verificationById=new Map((identityVerification?.records||[]).map(record=>[record?.record_id,record]));
   const hasVerifiedBytes=record=>{
@@ -67,7 +68,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         candidates.length===0?"blocked_temporal_identity_not_established":
         candidates.length>1?"blocked_ambiguous_temporal_identity":"resolved_by_isin_and_effective_session";
       const doc=resolvedTicker?documents[resolvedTicker]:null;
-      const valid=!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
+      const valid=!invalidPriceIndex&&!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
       const bars=[];
       if(valid){
         const n=Math.min(doc.i.length,doc.c.length);
@@ -115,7 +116,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         theoreticalMechanicalRatio:round(theoreticalRatio),
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
         mechanicalComparison,
-        observationStatus:!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
+        observationStatus:invalidPriceIndex?"blocked_invalid_or_nonchronological_price_index":!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
       };
     });
     const comparable=windows.filter(w=>w.mechanicalComparison!=="not_comparable");
@@ -153,6 +154,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
   return {
     schemaVersion:1,status:"corporate_action_price_windows_diagnostic_only",
     asof:index?.asof||dates.at(-1)||null,
+    priceIndexStatus:invalidPriceIndex?"blocked_invalid_or_nonchronological_dates":"valid_strictly_increasing_gregorian_dates",
     source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json"},
     identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,byteVerifiedRecords:identityRecords.filter(hasVerifiedBytes).length,policy:"ISIN + effective session + knowledge-time decision + retained-byte verification required; ticker fallback prohibited"},
     totals:{registeredEvents:events.length,mappedEvents:events.filter(e=>e.ticker).length,
