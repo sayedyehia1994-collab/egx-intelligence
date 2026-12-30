@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DATASET_RULES, SAFE_DATA_FILES, assertDatasetCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
@@ -31,6 +31,10 @@ const unexpected = join(root, "data/unclassified-source-derived.json");
 await writeFile(unexpected, "{}\n", "utf8");
 await assert.rejects(assertDatasetCoverage({ root }), /unclassified_data_files_block_publication/);
 await rm(unexpected);
+const linked = join(root, "data", "linked-governance.json");
+await symlink(resolve(root, SAFE_DATA_FILES[0]), linked);
+await assert.rejects(assertDatasetCoverage({ root }), /symbolic_link_under_data_block_publication/);
+await rm(linked);
 
 const status = await preparePagesPublication({ root, registry, generatedAt: "2026-12-30T00:00:00.000Z" });
 assert.equal(status.status, "source_data_withheld_pending_permissions");
