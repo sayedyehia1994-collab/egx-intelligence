@@ -35,3 +35,7 @@ Until this adapter and its tests exist, the orchestrator output remains in memor
 This change adds orchestration and synthetic tests only. No source adapter is connected, no provider is queried, and no live update is claimed. The current source-permission registry has zero approved collection/storage/processing combinations, so real adapters remain blocked until written or published rights evidence is reviewed and recorded.
 
 No paid feed, hidden endpoint, unauthorised scraping, or credential is used. A future provider adapter must independently satisfy its own terms, rate limits, provenance, coverage, adjustment-basis and point-in-time checks before it can be injected into the orchestrator.
+
+## Permission approval byte integrity
+
+Before any injected adapter is invoked, the orchestrator re-reads every retained approval document and verifies its SHA-256 against the independent permission registry. A forged, missing or unsafe evidence path blocks the entire refresh before adapter invocation. Synthetic tests use temporary fixtures only; no real source is approved by the test setup.
