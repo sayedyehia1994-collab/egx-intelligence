@@ -8,15 +8,15 @@ The estimator computes a conditional Probability of Backtest Overfitting (PBO) d
 
 - The prospective registry must pass its append-only integrity audit.
 - The matrix must pass `auditTrialReturnMatrix`, bind to the exact registry head, and include every registered trial column on every common observation.
-- All trials must have completed results and consistent preregistered validation window, primary metric, costs, data snapshot and universe.
+- All trials must have completed results and consistent preregistered validation window, primary metric, costs, data snapshot, universe and `protocol.pbo` configuration (`nGroups`, `embargoDays`, `maxSplits`). Runtime overrides are rejected unless they exactly match the configuration hashed before results are observed.
 - Invalidated family members block estimation; they cannot be silently removed or treated as valid return series.
 - Matrix `primaryMetric` must be `mean_net_return`; returns must be periodic, net of costs, denominated in EGP, with declared daily, weekly or monthly frequency.
 - Exactly one portfolio-return observation is allowed per period. Duplicate signal dates and overlapping return intervals are rejected. Event-level ticker observations must first be transformed into a defensible portfolio-period return series under a separately documented weighting and execution policy; the estimator will not invent one.
-- At least four unique periods and two registered trials are required. The default uses six chronological groups, with exactly half of the groups held out in each symmetric split.
+- At least four unique periods and two registered trials are required. The number of chronological groups, calendar-day embargo and split cap are fixed in each trial registration before results are observed; exactly half of the groups are test groups in each symmetric split.
 
 ## Calculation
 
-1. Create all symmetric combinations of half the chronological groups as test groups; the other half are candidate in-sample observations.
+1. Read the immutable `protocol.pbo` configuration from every registered family member, reject missing or inconsistent settings, and create all symmetric combinations of half the chronological groups as test groups; the other half are candidate in-sample observations.
 2. Reuse the registry-bound CPCV planner, including its label-interval purging and embargo. If any split is ineligible or has a leakage violation, the full estimate fails closed.
 3. Score every trial in each in-sample and out-of-sample partition using the arithmetic mean of periodic net returns.
 4. Select the highest in-sample mean. Exact selection ties resolve by ascending trial ID for deterministic reproducibility.
