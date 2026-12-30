@@ -39,7 +39,7 @@ export function assessCorporateActionTerms(event) {
   if (event?.type === "rights_issue") {
     if (!validDate(terms.exRightDate)) missing.push("exRightDate");
     if (!positive(terms.subscriptionPriceEgp)) missing.push("subscriptionPriceEgp");
-    if (!positive(terms.entitlementRatio)) missing.push("entitlementRatio");
+    if (!positive(terms.rightsPerExistingShare)) missing.push("rightsPerExistingShare");
     if (typeof terms.unsubscribedRightsTreatment !== "string" || !terms.unsubscribedRightsTreatment.trim()) missing.push("unsubscribedRightsTreatment");
     if (!positive(terms.referencePriceBeforeExRightEgp)) missing.push("referencePriceBeforeExRightEgp");
     return { status: missing.length ? "blocked_incomplete_rights_issue_terms" : "terms_complete_diagnostic_only", missing, diagnosticTermsComplete: missing.length === 0, automaticAdjustmentEligible: false };
