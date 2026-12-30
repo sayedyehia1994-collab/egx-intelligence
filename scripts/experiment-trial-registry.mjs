@@ -110,6 +110,7 @@ export function auditExperimentRegistry(registry) {
   const trials = new Map();
   const results = new Map();
   const invalidated = new Set();
+  const sealedFamilies = new Set();
   let previousHash = GENESIS;
   let previousOccurredAt = null;
   const consumedHoldoutWindows = [];
@@ -144,7 +145,9 @@ export function auditExperimentRegistry(registry) {
     if (event?.eventType === "trial_registered") {
       validateRegistration(event.payload, policy, errors);
       const trialId = event.payload?.trialId;
+      const familyId = event.payload?.familyId;
       const holdout = event.payload?.protocol?.holdout;
+      if (sealedFamilies.has(familyId)) addError(errors, `trial family is sealed after its first result or invalidation: ${familyId}`);
       if (consumedHoldoutWindows.some(window => holdout?.startDate <= window.endDate && holdout?.endDate >= window.startDate)) addError(errors, `trial ${trialId} attempts to reuse a consumed holdout window`);
       if (trials.has(trialId)) addError(errors, `duplicate trial registration: ${trialId}`);
       else trials.set(trialId, event);
@@ -166,6 +169,7 @@ export function auditExperimentRegistry(registry) {
         if (!["complete", "failed"].includes(payload.resultStatus)) addError(errors, `resultStatus must be complete or failed: ${payload.trialId}`);
         if (!payload.summary || typeof payload.summary !== "object" || Array.isArray(payload.summary)) addError(errors, `result summary must be an object: ${payload.trialId}`);
         results.set(payload.trialId, event);
+        if (registered.payload?.familyId) sealedFamilies.add(registered.payload.familyId);
       }
     } else if (event?.eventType === "trial_invalidated") {
       const trialId = event.payload?.trialId;
@@ -173,6 +177,8 @@ export function auditExperimentRegistry(registry) {
       if (invalidated.has(trialId)) addError(errors, `duplicate invalidation: ${trialId}`);
       if (typeof event.payload?.reason !== "string" || !event.payload.reason.trim()) addError(errors, `invalidation reason is required: ${trialId}`);
       invalidated.add(trialId);
+      const registered = trials.get(trialId);
+      if (registered?.payload?.familyId) sealedFamilies.add(registered.payload.familyId);
     } else if (event?.eventType === "holdout_accessed") {
       const payload = event.payload ?? {};
       const family = [...trials.values()].filter(item => item.payload?.familyId === payload.familyId);
@@ -224,7 +230,7 @@ export function auditExperimentRegistry(registry) {
     registryId: registry?.registryId ?? null,
     status,
     integrity: { valid: errors.length === 0, eventCount: events.length, headHash: events.at(-1)?.eventHash ?? GENESIS, errors },
-    trialCounts: { registered: registeredTrials, completed: completedTrials, failed: failedTrials, pending: registeredTrials - results.size, invalidated: invalidated.size, holdoutAccessEvents },
+    trialCounts: { registered: registeredTrials, completed: completedTrials, failed: failedTrials, pending: registeredTrials - results.size, invalidated: invalidated.size, sealedFamilies: sealedFamilies.size, holdoutAccessEvents },
     biasAssessment: {
       status: "not_estimable",
       pbo: null,
