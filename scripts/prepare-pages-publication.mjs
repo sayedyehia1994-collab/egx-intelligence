@@ -14,13 +14,13 @@ export const DATASET_RULES = [
   { path: "data/financial-statements", sources: ["issuer_ir"], uses: ["store", "process", "display", "redistribute"] },
   { path: "data/backtest-results.json", sources: ["mubasher", "tradingview", "yahoo_yfinance"], uses: ["process", "display"] },
   { path: "data/news-feed.json", sources: ["arab_finance"], uses: ["collect", "store", "process", "display", "redistribute"] },
-  { path: "data/reference/ticker-master.json", sources: ["egx_official"], uses: ["store", "process", "display"] },
+  { path: "data/reference/ticker-master.json", sources: ["tradingview"], uses: ["store", "process", "display"] },
   { path: "data/reference/market-data-quality.json", sources: ["mubasher", "tradingview", "yahoo_yfinance"], uses: ["process", "display"] },
-  { path: "data/reference/research-exclusion-events.json", sources: ["egx_official", "issuer_ir"], uses: ["process", "display"] },
-  { path: "data/reference/technical-research-status.json", sources: ["mubasher", "tradingview", "yahoo_yfinance"], uses: ["process", "display"] },
-  { path: "data/reference/company-event-register.json", sources: ["egx_official", "issuer_ir"], uses: ["store", "process", "display"] },
-  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir"], uses: ["store", "process", "display"] },
-  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir"], uses: ["store", "process", "display"] },
+  { path: "data/reference/research-exclusion-events.json", sources: ["egx_official", "issuer_ir", "mubasher", "arab_finance", "unregistered_secondary_event_sources"], uses: ["process", "display"] },
+  { path: "data/reference/technical-research-status.json", sources: ["mubasher", "tradingview", "yahoo_yfinance", "egx_official", "issuer_ir", "mcdr_official"], uses: ["process", "display"] },
+  { path: "data/reference/company-event-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
+  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir", "mubasher", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
+  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
   { path: "data/reference/sector-classification-evidence.json", sources: ["egx_official"], uses: ["store", "process", "display"] }
 ];
 
