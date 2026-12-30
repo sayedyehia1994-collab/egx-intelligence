@@ -51,9 +51,21 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
   });
   const blockedCount = sourceRuns.filter(item => item.status === "skipped_no_permission").length;
   const status = blockedCount === sourceRuns.length ? "blocked_no_source_permissions" : "no_provider_adapter_configured";
+  // Source registry counts are not an EGX instrument-universe denominator.
+  // Never infer full-market coverage or a complete session from source outcomes.
+  const coverageAssessment = {
+    status: "not_assessed",
+    complete: false,
+    universe: "not_defined",
+    expectedInstrumentCount: null,
+    observedInstrumentCount: null,
+    reason: "No authoritative, rights-approved point-in-time EGX instrument universe and no complete instrument-level source results are available."
+  };
   return {
     schemaVersion: "1.0.0", status, asOf, recordedAt: startedAt,
     calendar: calendarDecision,
+    coverageAssessment,
+    sessionCompleteness: "not_established",
     sourceCount: sourceRuns.length,
     skippedNoPermissionCount: blockedCount,
     noAdapterCount: sourceRuns.length - blockedCount,
@@ -79,6 +91,8 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
   const snapshot = {
     schemaVersion: "1.0.0", status: report.status, asOf: report.asOf,
     recordedAt: report.recordedAt, calendar: report.calendar,
+    coverageAssessment: report.coverageAssessment,
+    sessionCompleteness: report.sessionCompleteness,
     sourceCount: report.sourceCount, skippedNoPermissionCount: report.skippedNoPermissionCount,
     noAdapterCount: report.noAdapterCount, pricesFetched: false, sessionPublished: false,
     sources: report.sources.map(({ sourceId, status, failureReason }) => ({ sourceId, status, failureReason })),
