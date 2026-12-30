@@ -28,7 +28,7 @@ function isOfficialEgxEvidenceUrl(value) {
     const url = new URL(value);
     return url.protocol === "https:" &&
       ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(url.hostname) &&
-      !url.username && !url.password;
+      !url.username && !url.password && !url.port;
   } catch {
     return false;
   }
