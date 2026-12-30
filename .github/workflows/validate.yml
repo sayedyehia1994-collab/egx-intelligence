@@ -2,9 +2,9 @@ name: Validate EGX Intelligence
 
 on:
   push:
-    branches: [main, 'research/**']
+    branches: [main, 'research/**', 'hardening/**']
   pull_request:
-    branches: [main, feat/technical-engine-core-final-validation-2026-12-27]
+    branches: [main, 'research/**', feat/technical-engine-core-final-validation-2026-12-27]
   workflow_dispatch:
 
 permissions:

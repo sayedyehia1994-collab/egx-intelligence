@@ -21,7 +21,7 @@ The protocol is covered by the existing trial `protocolHash`; post-hoc changes i
 - Exact registry-head and family binding through the existing trial-return matrix audit.
 - All registered family trials, with completed results and identical data/universe fingerprints.
 - Periodic portfolio-level net returns in EGP, with daily, weekly or monthly frequency.
-- Exactly one observation per period, no duplicate signal dates, and strictly non-overlapping return intervals.
+- Exactly one observation per period, valid proleptic Gregorian dates with year >= 0001, no duplicate signal dates, and strictly non-overlapping return intervals.
 - Strictly non-overlapping intervals do **not** establish serial independence. The estimator does not test or correct autocorrelation, volatility clustering, heteroskedasticity or effective time-sample size; IID/time-dependence assumptions must be independently justified before interpreting the numerical DSR.
 - At least 30 common periods. For `M >= 2` registered trials, the common-sample return matrix must also have `T > M` periods because a centered `T × M` matrix cannot have full column rank otherwise; the estimator separately checks positive definiteness. This is a necessary rank bound, not a guarantee of a well-conditioned estimate.
 - No invalidated trial members. The full trial family must remain visible.

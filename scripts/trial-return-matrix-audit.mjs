@@ -3,7 +3,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { auditExperimentRegistry } from "./experiment-trial-registry.mjs";
 const HEX64=/^[a-f0-9]{64}$/i;
-const validDate=v=>{if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
+const validDate=v=>{if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number(v.slice(0,4))<1)return false;const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
 export function auditTrialReturnMatrix(registry,matrix){
  const errors=[],warnings=[],ra=auditExperimentRegistry(registry);
  if(!ra.integrity.valid)errors.push("prospective registry integrity is invalid");
