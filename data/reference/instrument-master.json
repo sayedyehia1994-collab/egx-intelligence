@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "asOf": "2026-12-30",
+  "product": "EGX Intelligence",
+  "status": "template_only_no_instruments_admitted",
+  "policy": "fail_closed_identity_and_rights",
+  "identityRules": [
+    "Never infer instrument identity from issuer or instrument name similarity.",
+    "ISIN must pass checksum validation and be supported by retained primary evidence.",
+    "Ticker aliases are effective-dated and knowledge-dated; a current ticker does not prove historical identity.",
+    "A structurally resolved identity is not admitted until the exact original evidence bytes are retained and independently re-hashed.",
+    "Instrument families remain separate; debt and fund instruments must not be coerced into equity fields.",
+    "The cross-asset master does not replace the equity-only bitemporal Reuters/ISIN identity ledger; equity ticker history must also pass that dedicated resolver and retained-capture verifier.",
+    "An ISIN checksum proves only structural validity; it does not prove issuance, ownership, listing, or permission to use source data."
+  ],
+  "requiredRecordFields": [
+    "instrumentId",
+    "instrumentFamily",
+    "isin",
+    "issuerId",
+    "exchangeCode",
+    "marketSegment",
+    "currency",
+    "status",
+    "validFrom",
+    "sourceEvidence",
+    "knownFrom"
+  ],
+  "instrumentFamilies": [
+    "equity",
+    "treasury_bill",
+    "government_bond",
+    "sukuk",
+    "corporate_bond",
+    "securitization_tranche",
+    "fund_etf"
+  ],
+  "marketSegments": [
+    "main",
+    "sme",
+    "otc",
+    "debt",
+    "funds",
+    "unknown_pending_evidence"
+  ],
+  "records": [],
+  "admissionBoundary": {
+    "eligible": false,
+    "reason": "No canonical instrument records have been admitted. Populate only from verified primary evidence after rights review.",
+    "requiredEvidence": [
+      "sourceUrl",
+      "capturedAt",
+      "sha256",
+      "byteLength",
+      "retainedPath",
+      "reviewedBy",
+      "reviewedAt"
+    ]
+  }
+}
