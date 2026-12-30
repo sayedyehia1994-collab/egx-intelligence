@@ -174,6 +174,13 @@ jobs:
       - name: Audit curated issuer event register evidence
         run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
 
+      # This reconciliation contract uses synthetic retained bytes only; it does not
+      # access market history or require external-source processing permissions.
+      - name: Check ticker identity reconciliation
+        run: node --check scripts/reconcile-ticker-identities.mjs
+      - name: Test ticker identity reconciliation
+        run: node scripts/test-ticker-identity-reconciliation.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -526,12 +533,6 @@ jobs:
       - name: Test conservative ticker master
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-ticker-master.mjs
-      - name: Check ticker identity reconciliation
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/reconcile-ticker-identities.mjs
-      - name: Test ticker identity reconciliation
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-ticker-identity-reconciliation.mjs
       - name: Check financial statement validator
         if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/validate-financial-statement.mjs
