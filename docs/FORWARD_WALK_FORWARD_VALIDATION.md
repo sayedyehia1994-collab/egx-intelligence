@@ -91,7 +91,7 @@ const plan = buildTickerHoldoutWalkForwardSplits(samples, {
 });
 ```
 
-The caller must supply point-in-time-valid samples and a justified ticker holdout design. Ticker identity changes, delistings, ticker reuse, survivorship bias and corporate actions remain upstream data-contract concerns. Current tests use synthetic fixtures only; no market data or source permissions are involved.
+The caller must supply point-in-time-valid samples and a justified ticker holdout design. Ticker identity changes, delistings, ticker reuse, survivorship bias and corporate actions remain upstream data-contract concerns. Current tests use synthetic fixtures only; no market data or source permissions are involved.\n\nEach fold also reports test-sample concentration by signal date and, when supplied, by sector. It flags test observations whose forward-label interval overlaps a later fold's test window. These are dependence diagnostics, not corrected effective sample sizes, confidence intervals or evidence of independence. Sector labels must be point-in-time valid; missing sector labels are reported as unclustered. The planner uses indexed sample lookup to avoid repeated full-array scans.
 
 Reproduce with:
 
