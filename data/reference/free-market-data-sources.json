@@ -53,12 +53,17 @@
         "market_notices"
       ],
       "observation_url": "https://beta.egx.com.eg/en",
-      "observed_at": "2026-12-29",
+      "observed_at": "2026-12-30",
       "observed_evidence_urls": [
         "https://beta.egx.com.eg/en",
         "https://beta.egx.com.eg/ar/listed/stocks",
-        "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR"
-      ]
+        "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR",
+        "https://beta.egx.com.eg/en/market/indices/license?index=CASE30",
+        "https://beta.egx.com.eg/en/market/indices/constituents?index=CASE30",
+        "https://beta.egx.com.eg/en/market/indices/overview?index=CASE30"
+      ],
+      "rights_review": "2026-12-30",
+      "rights_review_note": "EGX public pages show listed securities, market-watch and index-history observations; no automated collection or general reuse license was found. EGX states its indices are registered trademarks and requires a special license to issue derivatives or other financial instruments using an index. Public visibility/export controls do not grant collect/store/process/display/redistribute rights."
     },
     {
       "id": "fra_official",
