@@ -11,6 +11,12 @@ const now = new Date("2026-12-29T15:00:00.000Z");
 const report = await buildDailyMarketUpdate({ now, date: "2026-12-29", permissions, calendar, runId: "test-run-1" });
 assert.equal(report.pricesFetched, false);
 assert.equal(report.sessionPublished, false);
+assert.equal(report.coverageAssessment.status, "not_assessed");
+assert.equal(report.coverageAssessment.complete, false);
+assert.equal(report.coverageAssessment.universe, "not_defined");
+assert.equal(report.coverageAssessment.expectedInstrumentCount, null);
+assert.equal(report.coverageAssessment.observedInstrumentCount, null);
+assert.equal(report.sessionCompleteness, "not_established");
 assert.equal(report.calendar.decision, "candidate_requires_official_confirmation");
 assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
@@ -43,6 +49,9 @@ try {
   const snapshot = JSON.parse(await readFile(statusPath, "utf8"));
   assert.equal(snapshot.pricesFetched, false);
   assert.equal(snapshot.sessionPublished, false);
+  assert.equal(snapshot.coverageAssessment.status, "not_assessed");
+  assert.equal(snapshot.coverageAssessment.complete, false);
+  assert.equal(snapshot.sessionCompleteness, "not_established");
   assert.equal(snapshot.sources.length, permissions.sources.length);
 } finally {
   await rm(dir, { recursive: true, force: true });
