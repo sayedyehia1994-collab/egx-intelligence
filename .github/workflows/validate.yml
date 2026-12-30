@@ -144,7 +144,6 @@ jobs:
       - name: Check corporate action price-window diagnostic
         run: node --check scripts/build-corporate-action-price-windows.mjs
       - name: Test corporate action price-window diagnostic
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-corporate-action-price-windows.mjs
 
       - name: Evaluate source-data rights before historical research processing
