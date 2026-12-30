@@ -26,6 +26,8 @@
   "defaultDecision": "denied",
   "approvalRequires": [
     "evidenceUrl (https)",
+    "evidenceDocumentPath (safe repository-relative path)",
+    "evidenceSha256 (SHA-256 of retained original bytes)",
     "reviewer",
     "reviewedAt (ISO-8601 date)",
     "scope",
