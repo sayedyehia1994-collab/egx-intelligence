@@ -207,6 +207,30 @@ const legacyBooleanOnlyReport = buildIssuerEventStudy(index, benchmark, document
 assert.equal(legacyBooleanOnlyReport.events[0].status, "quarantined_confounded_window");
 assert.ok(legacyBooleanOnlyReport.events[0].confounders.some(item => item.classification === "primary_source_byte_verification_missing_or_invalid"));
 
+// Stable ISIN identity must prevent ticker-reuse false confounders, while
+// an ISIN match must still connect events across ticker changes.
+const identityEvents = [
+  { id: "OLD-SYMBOL", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+  { id: "REUSED-SYMBOL", ticker: "AAA", isin: "EGS60231C015", type: "earnings_release", studyDate: dates[51] },
+  { id: "RENAMED-SYMBOL", ticker: "NEW", isin: "EGS01071C017", type: "cash_dividend", studyDate: dates[52] }
+];
+const identityReport = buildIssuerEventStudy(index, benchmark, documents, { events: identityEvents });
+const oldSymbolEvent = identityReport.events.find(event => event.id === "OLD-SYMBOL");
+assert.equal(oldSymbolEvent.confounders.some(item => item.id === "REUSED-SYMBOL"), false,
+  "Two different ISINs must not be conflated because an issuer reuses a ticker.");
+const renamedSymbolEvent = identityReport.events.find(event => event.id === "OLD-SYMBOL");
+assert.ok(renamedSymbolEvent.confounders.some(item => item.id === "RENAMED-SYMBOL" && item.identityMatchBasis === "isin"),
+  "A stable ISIN must connect issuer events across ticker changes.");
+const conservativeFallbackReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [
+    { id: "IDENTITY-KNOWN", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+    { id: "IDENTITY-MISSING", ticker: "AAA", type: "earnings_release", studyDate: dates[51] }
+  ]
+});
+assert.ok(conservativeFallbackReport.events[0].confounders.some(item =>
+  item.id === "IDENTITY-MISSING" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "Missing ISIN must not silently prove distinct identity; ticker fallback remains conservative.");
+
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
