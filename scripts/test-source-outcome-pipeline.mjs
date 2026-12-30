@@ -68,7 +68,7 @@ assert.equal(reviewOutcome.status, "not_evaluated", "review eligibility is not p
 assert.equal(reviewOutcome.admitted, false);
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), reviewOutcome), []);
 
-const blocked = { ...eligibleResearch, status: "BLOCKED", eligibleForResearch: false, blockers: [{ gate: "source_permission:collect", reason: "permission_denied" }] };
+const blocked = { ...eligibleResearch, status: "BLOCKED", eligibleForResearch: false, gates: eligibleResearch.gates.map(gate => gate.id === "source_permission:collect" ? { ...gate, passed: false } : gate), blockers: [{ gate: "source_permission:collect", reason: "permission_denied" }] };
 const rejectedOutcome = toDataAdmissionOutcome({
   evaluation: blocked, sourceId: "provider_ok", asOf: "2026-12-29",
   retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "batch-1", runId: "admission-rejected-001", mode: "research"
