@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
 
 const now = new Date("2026-12-29T15:00:00.000Z");
@@ -82,4 +83,13 @@ assert.throws(() => decideMarketSession({
 
 
 
-console.log(JSON.stringify({ status: "pass", checks: 17 }));
+const dailyWorkflow = await readFile(new URL("../.github/workflows/daily-market-session.yml", import.meta.url), "utf8");
+assert.match(dailyWorkflow, /cron: "0 15,16 \\* \\* 0-4"/,
+  "the scheduled workflow must cover both seasonal UTC offsets");
+assert.match(dailyWorkflow, /TZ=Africa\\/Cairo date \\+%H/,
+  "the workflow must gate the two UTC triggers using the Cairo timezone database");
+assert.match(dailyWorkflow, /steps\\.cairo_time\\.outputs\\.hour == '18'/,
+  "only the trigger that lands at 18:00 Cairo may record the daily ledger");
+assert.match(dailyWorkflow, /github\\.event_name == 'workflow_dispatch' \\|\\| steps\\.cairo_time\\.outputs\\.hour == '18'/,
+  "manual workflow dispatch must remain available regardless of the scheduled gate");
+console.log(JSON.stringify({ status: "pass", checks: 21 }));
