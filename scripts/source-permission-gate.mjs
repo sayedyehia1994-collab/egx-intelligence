@@ -63,7 +63,7 @@ function validateApproval(source) {
   }
   requireEvidence(approval.evidenceUrl, "approval.evidenceUrl for " + source.id);
   const evidencePath = requireEvidence(approval.evidenceDocumentPath, "approval.evidenceDocumentPath for " + source.id);
-  if (evidencePath.startsWith("/") || evidencePath.includes("\\\\") || evidencePath.split("/").some(part => !part || part === "." || part === "..")) {
+  if (evidencePath.startsWith("/") || evidencePath.includes("\\") || evidencePath.split("/").some(part => !part || part === "." || part === "..")) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.evidenceDocumentPath for " + source.id + " must be a safe repository-relative path");
   }
   if (!/^[a-f0-9]{64}$/i.test(approval.evidenceSha256 || "")) {
