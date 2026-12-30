@@ -105,7 +105,7 @@ export function validateInstrumentMaster(master, rootDir = process.cwd()) {
   for (let i = 0; i < aliases.length; i++) {
     for (let j = i + 1; j < aliases.length; j++) {
       const a = aliases[i], b = aliases[j];
-      if (a.instrumentId !== b.instrumentId && a.symbol === b.symbol && a.exchangeCode === b.exchangeCode && a.from < b.to && b.from < a.to && Date.parse(a.knownFrom) < Date.parse(b.knownTo) && Date.parse(b.knownFrom) < Date.parse(a.knownTo)) {
+      if (a.instrumentId !== b.instrumentId && a.symbol === b.symbol && a.exchangeCode === b.exchangeCode && a.from <= b.to && b.from <= a.to && Date.parse(a.knownFrom) < Date.parse(b.knownTo) && Date.parse(b.knownFrom) < Date.parse(a.knownTo)) {
         errors.push(`${a.instrumentId}/${b.instrumentId}: overlapping effective ticker alias ${a.exchangeCode}:${a.symbol}`);
       }
     }
