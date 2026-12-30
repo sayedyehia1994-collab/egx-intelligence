@@ -76,9 +76,9 @@ async function main() {
   ]);
   const evidenceResult = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot: fileURLToPath(ROOT) });
   const report = buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult });
-  await writeFile(OUTPUT_PATH, JSON.stringify(report, null, 2) + "\\n", "utf8");
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  await writeFile(OUTPUT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(error => { process.stderr.write(error.stack + "\\n"); process.exitCode = 1; });
+  main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 1; });
 }
