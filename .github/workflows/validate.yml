@@ -310,11 +310,12 @@ jobs:
       - name: Test free-first market source registry policy
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-free-source-registry.mjs
+      # These checks use only synthetic in-memory fixtures and must run even
+      # when external-source permissions are denied. Only the data build below
+      # remains behind the source-rights gate.
       - name: Check issuer event study
-        if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/issuer-event-study.mjs
       - name: Test issuer event study admission and confounder controls
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-issuer-event-study.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'
