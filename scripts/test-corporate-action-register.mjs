@@ -16,7 +16,7 @@ assert.equal(report.adjustmentReadyEvents, 0);
 assert.equal(report.automaticAdjustmentEnabled, false);
 assert.equal(report.eventsByType.stock_dividend, 2);
 assert.equal(report.eventsByType.stock_split, 1);
-assert.equal(report.eventsByType.right_issue, 1);
+assert.equal(report.eventsByType.rights_issue, 1);
 assert.equal(report.eventsByType.capital_increase_unclassified, 2);
 assert.equal(report.eventsByType.cash_dividend, 1);
 const cira = register.events.find(event => event.instrument.ticker === "CIRA");
