@@ -12,6 +12,9 @@ const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process
 try {
   await mkdir(join(root, "evidence"), { recursive: true });
   const bytes = Buffer.from("synthetic original EGX identity evidence fixture");
+  const permissionBytes = Buffer.from("synthetic permission approval fixture; not a real approval");
+  await writeFile(join(root, "evidence", "permission-letter.txt"), permissionBytes);
+  permissionRegistry.sources[0].approval.evidenceSha256 = createHash("sha256").update(permissionBytes).digest("hex");
   await writeFile(join(root, "evidence", "identity.pdf"), bytes);
   const digest = createHash("sha256").update(bytes).digest("hex");
   const metadata = {
@@ -74,6 +77,11 @@ try {
   assert.equal(deniedEvidence.records.length,0,"permission-blocked evidence must not appear in verified records");
   assert.equal(deniedEvidence.summary.rejectedClaimCount,2);
   const invalidPermissions=await verifyTemporalIdentityRegister({records:[]},{repositoryRoot:root,permissionRegistry:{schemaVersion:"bad"}});
+  const tamperedPermission=structuredClone(permissionRegistry);
+  tamperedPermission.sources[0].approval.evidenceSha256="0".repeat(64);
+  const permissionTamper=await verifyTemporalIdentityRegister(register,{repositoryRoot:root,permissionRegistry:tamperedPermission});
+  assert.equal(permissionTamper.ok,false);
+  assert.ok(permissionTamper.errors.some(error=>error.includes("permission_evidence_sha256_mismatch")));
   assert.equal(invalidPermissions.ok,false);
 
   const empty = await verifyTemporalIdentityRegister({ records: [] }, { repositoryRoot: root, permissionRegistry });
