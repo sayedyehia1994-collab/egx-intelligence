@@ -1,0 +1,100 @@
+/**
+ * Bridges orchestration results to versioned outcome contracts.
+ * This module does not persist data, grant permissions, evaluate admission,
+ * or publish a market session. Publication records require an explicit receipt.
+ */
+const REFRESH_STATUSES = new Set(["blocked", "not_configured", "succeeded", "partial", "failed"]);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function requiredString(value, label) {
+  if (typeof value !== "string" || !value.trim()) throw new TypeError(label + " must be a non-empty string");
+  return value;
+}
+function validDate(value) {
+  if (typeof value !== "string" || !DATE.test(value)) return false;
+  const [y,m,d] = value.split("-").map(Number);
+  if (y < 1 || m < 1 || m > 12) return false;
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  return d >= 1 && d <= [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+}
+function validTimestamp(value) {
+  if (typeof value !== "string" || !TIMESTAMP.test(value) || !validDate(value.slice(0,10))) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
+/** Convert each source result into the exact source-refresh-outcome contract. */
+export function toSourceRefreshOutcomeRecords(report, { runIdPrefix, retrievedAt = report?.completedAt } = {}) {
+  requiredString(runIdPrefix, "runIdPrefix");
+  if (!report || typeof report !== "object" || !Array.isArray(report.results) ||
+      !validDate(report.requestedSession) || !validTimestamp(retrievedAt)) {
+    throw new TypeError("a valid refresh report, requested session and retrieval timestamp are required");
+  }
+  return report.results.map((result, index) => {
+    const sourceId = requiredString(result.sourceId, "refresh result sourceId");
+    if (!REFRESH_STATUSES.has(result.status)) throw new TypeError("unknown refresh status for " + sourceId);
+    const permissionChecks = Array.isArray(result.permissionChecks) ? result.permissionChecks.map(check => {
+      if (!["collect", "store", "process"].includes(check.use) ||
+          !["approved", "denied", "prohibited"].includes(check.decision) ||
+          typeof check.code !== "string" || !check.code) {
+        throw new TypeError("invalid permission check for " + sourceId);
+      }
+      return { use: check.use, decision: check.decision, code: check.code };
+    }) : [];
+    const adapterInvoked = !["blocked", "not_configured"].includes(result.status);
+    const batchId = typeof result.batchId === "string" && result.batchId.trim() ? result.batchId : null;
+    const recordCount = Number.isSafeInteger(result.recordCount) && result.recordCount >= 0 ? result.recordCount : null;
+    const failureReason = result.status === "failed"
+      ? requiredString(result.reason || result.errorCode || "adapter_failed", "failure reason")
+      : result.status === "blocked" || result.status === "not_configured"
+        ? requiredString(result.reason || "refresh_not_attempted", "blocked refresh reason")
+        : null;
+    return {
+      schemaVersion: "1.0.0",
+      sourceId,
+      asOf: report.requestedSession,
+      retrievedAt,
+      runId: runIdPrefix + "-" + String(index + 1).padStart(3, "0"),
+      status: result.status,
+      adapterInvoked,
+      batchId: result.status === "succeeded" ? requiredString(batchId, "successful refresh batchId") : batchId,
+      recordCount: result.status === "succeeded" && recordCount === null
+        ? (() => { throw new TypeError("successful refresh recordCount must be a non-negative safe integer"); })()
+        : recordCount,
+      failureReason,
+      permissionChecks,
+      dataAdmission: { status: "not_evaluated", admitted: false }
+    };
+  });
+}
+
+/**
+ * A successful publication record can only be built from an accepted admission
+ * for the same source/session/batch and an explicit persistence receipt.
+ */
+export function toPublishedUpdateRun({ admission, publication }) {
+  if (!admission || admission.status !== "accepted" || admission.admitted !== true) {
+    throw new TypeError("publication requires an accepted data-admission outcome");
+  }
+  if (!publication || publication.published !== true ||
+      publication.sourceId !== admission.sourceId ||
+      publication.session !== admission.asOf ||
+      publication.batchId !== admission.batchId ||
+      !validTimestamp(publication.publishedAt) ||
+      !Number.isSafeInteger(publication.rowsWritten) || publication.rowsWritten < 0) {
+    throw new TypeError("publication receipt must match the accepted source, session and batch");
+  }
+  return {
+    schemaVersion: "1.0.0",
+    sourceId: admission.sourceId,
+    asOf: admission.asOf,
+    retrievedAt: admission.retrievedAt,
+    runId: requiredString(publication.runId, "publication runId"),
+    status: "success",
+    startedAt: publication.startedAt || publication.publishedAt,
+    finishedAt: publication.publishedAt,
+    session: admission.asOf,
+    rowsWritten: publication.rowsWritten,
+    failureReason: null
+  };
+}
