@@ -20,6 +20,27 @@ const record = {
 };
 const ledger = { schema_version: "1.0.0", records: [record] };
 assert.deepEqual(validateTemporalIdentityLedger(ledger), { valid: true, record_count: 1, unique_reuters_codes: 1, unique_isins: 1 });
+const earlyCentury = {
+  ...record,
+  record_id: "ABUK-EARLY-CENTURY",
+  valid_from: "0001-01-01",
+  known_from: "0001-01-01T00:00:00Z",
+  evidence: { ...evidence, captured_at: "0001-01-01T00:00:00Z" }
+};
+assert.equal(validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [earlyCentury] }).record_count, 1,
+  "calendar validation must not inherit JavaScript Date.UTC's special handling of years 0001-0099");
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  ...record, evidence: { ...evidence, captured_at: "2026-01-02T09:00:00+14:01" }
+}] }), /timezone-aware/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  ...record, evidence: { ...evidence, captured_at: "2026-01-02T09:00:00+15:00" }
+}] }), /timezone-aware/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  ...record, reuters_code: "BAD CODE.CA"
+}] }), /syntactically valid CODE.CA/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  ...record, reuters_code: "ABUK/ALT.CA"
+}] }), /syntactically valid CODE.CA/);
 const resolved = resolveInstrumentIdentity(ledger, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" });
 assert.equal(resolved.status, "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED");
 assert.equal(resolved.identityResolved, true);
