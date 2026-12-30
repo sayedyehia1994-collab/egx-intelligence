@@ -64,3 +64,7 @@ The Pages artifact boundary classifies both `data/` and `docs/`. Source-derived 
 Methodology, architecture, data contracts, source-rights policy and operational-governance documents remain on an explicit safe-document allowlist. Any new or unclassified document under `docs/`, just like any unclassified data file, blocks artifact preparation. Symlinks under either tree also block publication. The repository itself is unchanged by this build-time filtering; only the temporary Pages artifact workspace is pruned.
 
 The publication status records withheld document paths and their denied source/use decisions. A missing approval or a forged/mismatched approval digest blocks preparation before any file is removed.
+
+## Minimal Pages runtime artifact
+
+The Pages workflow no longer uploads the repository root. A dedicated builder re-runs the source-permission publication preparation, then copies only `index.html`, `assets/` and the post-filtered `data/` tree into `.pages-artifact/`. It rejects symlinks, unsafe withheld paths, missing publication status, unclassified data/documents, and any withheld dataset that remains in the staged output. Repository docs, scripts, tests, contracts, workflows and README are excluded by construction.
