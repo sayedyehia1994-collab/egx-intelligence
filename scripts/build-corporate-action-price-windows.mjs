@@ -4,37 +4,53 @@ import { resolve, join, dirname } from "node:path";
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
 
-export function buildCorporateActionPriceWindowAudit(index,documents,register){
+export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]}){
   const dates=Array.isArray(index?.dates)?index.dates:[];
+  const identityRecords=Array.isArray(identityLedger?.records)?identityLedger.records:[];
   const events=[];
   for(const event of register?.events||[]){
-    const ticker=event.instrument?.ticker;
-    const doc=ticker?documents[ticker]:null;
-    const valid=!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
-    const bars=[];
-    if(valid){
-      const n=Math.min(doc.i.length,doc.c.length);
-      for(let j=0;j<n;j++){
-        const i=doc.i[j],close=doc.c[j];
-        if(Number.isInteger(i)&&i>=0&&i<dates.length&&finite(close)&&close>0)
-          bars.push({index:i,date:dates[i],close});
-      }
-      bars.sort((a,b)=>a.index-b.index);
-    }
+    const reportedTicker=event.instrument?.ticker||null;
+    const isin=typeof event.instrument?.isin==="string"?event.instrument.isin:null;
     const anchors=[];
-    const add=(label,date)=>{if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date))anchors.push({label,date});};
+    const add=(label,date)=>{if(typeof date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))anchors.push({label,date});};
     add("reported_date",event.reportedDate);
     for(const [key,value] of Object.entries(event.terms||{})){
       if(/date|cutoff|through/i.test(key)&&typeof value==="string")add(key,value);
     }
     const unique=[...new Map(anchors.map(a=>[a.label+":"+a.date,a])).values()];
     const windows=unique.map(anchor=>{
+      // Resolve the security by canonical ISIN and effective session. A ticker
+      // in the corporate-action register is descriptive metadata only; it is
+      // never sufficient to select a historical price series.
+      const candidates=isin?identityRecords.filter(record=>
+        record?.isin===isin&&record?.canonical_instrument_id===isin&&
+        typeof record.reuters_code==="string"&&/^[A-Z0-9]+\\.CA$/.test(record.reuters_code)&&
+        typeof record.valid_from==="string"&&record.valid_from<=anchor.date&&
+        (!record.valid_to_exclusive||anchor.date<record.valid_to_exclusive)
+      ):[];
+      const identity=candidates.length===1?candidates[0]:null;
+      const resolvedTicker=identity?identity.reuters_code.slice(0,-3):null;
+      const identityStatus=!isin?"blocked_missing_canonical_isin":
+        candidates.length===0?"blocked_temporal_identity_not_established":
+        candidates.length>1?"blocked_ambiguous_temporal_identity":"resolved_by_isin_and_effective_session";
+      const doc=resolvedTicker?documents[resolvedTicker]:null;
+      const valid=!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
+      const bars=[];
+      if(valid){
+        const n=Math.min(doc.i.length,doc.c.length);
+        for(let j=0;j<n;j++){
+          const i=doc.i[j],close=doc.c[j];
+          if(Number.isInteger(i)&&i>=0&&i<dates.length&&finite(close)&&close>0)
+            bars.push({index:i,date:dates[i],close});
+        }
+        bars.sort((a,b)=>a.index-b.index);
+      }
       const target=Date.parse(anchor.date);
       let before=null,after=null;
       for(const bar of bars){
-        const t=Date.parse(bar.date);
-        if(t<target)before=bar;
-        if(t>=target&&!after)after=bar;
+        const time=Date.parse(bar.date);
+        if(time<target)before=bar;
+        if(time>=target&&!after)after=bar;
       }
       const observedRatio=before&&after?after.close/before.close:null;
       const eligibleAdjustmentAnchor=["exDividendDate","exRightDate","splitEffectiveDate","priceAdjustmentDate"].includes(anchor.label);
@@ -52,6 +68,10 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         :observedRatio<theoreticalRatio?"observed_below_theoretical":"equal_at_reported_precision";
       return {
         anchor:anchor.label,anchorDate:anchor.date,
+        identityStatus,canonicalInstrumentId:isin,
+        identityRecordId:identity?.record_id||null,
+        resolvedReutersCode:identity?.reuters_code||null,
+        resolvedPriceSeriesTicker:resolvedTicker,
         priorSession:before?.date||null,priorClose:before?.close??null,
         firstSessionOnOrAfter:after?.date||null,firstCloseOnOrAfter:after?.close??null,
         observedCloseRatio:round(observedRatio),
@@ -59,21 +79,30 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
         theoreticalMechanicalRatio:round(theoreticalRatio),
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
         mechanicalComparison,
-        observationStatus:!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
+        observationStatus:!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
       };
     });
     const comparable=windows.filter(w=>w.mechanicalComparison!=="not_comparable");
     const divergences=comparable.filter(w=>w.mechanicalComparison!=="equal_at_reported_precision");
+    const identities=windows.map(w=>w.identityStatus);
+    const allResolved=identities.length>0&&identities.every(status=>status==="resolved_by_isin_and_effective_session");
+    const tickers=[...new Set(windows.map(w=>w.resolvedPriceSeriesTicker).filter(Boolean))];
+    const available=windows.filter(w=>w.resolvedPriceSeriesTicker).length;
     events.push({
-      eventId:event.id,ticker:ticker||null,company:event.instrument?.name||null,
+      eventId:event.id,ticker:reportedTicker,isin,company:event.instrument?.name||null,
       eventType:event.type,reportedDate:event.reportedDate,
       mappingStatus:event.instrument?.mappingStatus||"unresolved",
-      seriesAvailable:!!doc,barCount:bars.length,
-      firstSeriesDate:bars[0]?.date||null,lastSeriesDate:bars.at(-1)?.date||null,
+      temporalIdentityStatus:!isin?"blocked_missing_canonical_isin":allResolved?"resolved_for_all_anchors":identities.includes("blocked_ambiguous_temporal_identity")?"blocked_ambiguous_temporal_identity":"blocked_temporal_identity_not_established",
+      resolvedPriceSeriesTickers:tickers,
+      seriesAvailable:allResolved&&available===windows.length,
+      barCount:null,
+      firstSeriesDate:null,lastSeriesDate:null,
       anchors:windows,
       mechanicalComparisonSummary:comparable.length===0?"not_comparable":divergences.length===0?"equal_at_reported_precision":"directional_divergence_requires_review",
-      status:!ticker?"blocked_unmapped_instrument":!doc?"blocked_missing_price_series":"review_required",
+      status:!reportedTicker?"blocked_unmapped_instrument":!allResolved?"blocked_temporal_identity_not_established":available!==windows.length?"blocked_missing_price_series":"review_required",
       limitations:[
+        "Price-series selection requires a unique canonical Egyptian ISIN identity record effective on each anchor date; the register ticker is never used as an identity substitute.",
+        "The temporal identity ledger is currently incomplete; absent or ambiguous evidence blocks price-series resolution.",
         "EGX monthly-report date is not automatically treated as the ex-date.",
         "A close-to-close ratio is a diagnostic and does not prove the vendor price basis.",
         "Observed ratio may reflect market movement, liquidity, other disclosures, or pre-adjusted data.",
@@ -88,6 +117,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
     schemaVersion:1,status:"corporate_action_price_windows_diagnostic_only",
     asof:index?.asof||dates.at(-1)||null,
     source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json"},
+    identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,policy:"ISIN plus effective-session resolution required; ticker fallback prohibited"},
     totals:{registeredEvents:events.length,mappedEvents:events.filter(e=>e.ticker).length,
       eventsWithPriceSeries:usable,eventsWithoutPriceSeries:events.length-usable,anchorWindows:totalAnchors},
     policy:{automaticAdjustmentEnabled:false,adjustmentReadyEvents:0,
@@ -95,21 +125,22 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register){
     events
   };
 }
-
 async function main(){
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));
+  const identityPath=resolve(value("--identity-ledger","data/reference/temporal-instrument-identity-ledger.template.json"));
   const out=resolve(value("--out","/tmp/corporate-action-price-windows.json"));
   const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
   const register=JSON.parse(await readFile(registerPath,"utf8"));
-  const tickers=[...new Set((register.events||[]).map(e=>e.instrument?.ticker).filter(Boolean))];
+  const identityLedger=JSON.parse(await readFile(identityPath,"utf8"));
+  const tickers=[...new Set((identityLedger.records||[]).map(r=>r.reuters_code).filter(code=>typeof code==="string"&&/^[A-Z0-9]+\\.CA$/.test(code)).map(code=>code.slice(0,-3)))];
   const documents={};
   for(const ticker of tickers){
     try{documents[ticker]=JSON.parse(await readFile(join(inputDir,"chart-data",ticker+".json"),"utf8"));}
     catch{documents[ticker]=null;}
   }
-  const report=buildCorporateActionPriceWindowAudit(index,documents,register);
+  const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger);
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,asof:report.asof,totals:report.totals,policy:report.policy},null,2));
