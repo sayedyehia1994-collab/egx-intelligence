@@ -1,13 +1,19 @@
 # EGX Market Data Readiness Audit
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c434aba32d58925a4058bb66c2d65a492247a06a2e83197ca53415b9a75c426c -->
+
 Run:
 
 ```sh
-node scripts/audit-market-data-readiness.mjs
+node scripts/audit-market-data-readiness.mjs > /tmp/egx-market-data-readiness.json
 node scripts/test-market-data-readiness.mjs
 ```
 
-The audit produces `data/reference/market-data-readiness.json`. It compares the source catalogue with the independent permission registry and retained permission evidence. It explicitly reports missing collection, storage, processing and display approvals, unverified automation, prohibited terms and the absence of an attested production adapter.
+The audit writes JSON to standard output. The command above saves it outside the repository. It compares the source catalogue with the independent permission registry and retained permission evidence. It explicitly reports missing collection, storage, processing and display approvals, unverified automation, prohibited terms, unverified storage or display rights, permission evidence errors and the absence of an attested production adapter.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 This is a diagnostic only. It does not call providers, scrape public pages, fetch prices, change permissions, or publish a market session. A free API tier, public webpage, open-source client licence, or visible quote is not itself a licence to collect, retain, process or redisplay exchange data.
 

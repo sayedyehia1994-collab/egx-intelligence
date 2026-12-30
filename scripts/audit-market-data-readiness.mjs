@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
@@ -8,13 +7,22 @@ import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-ev
 const ROOT = new URL("../", import.meta.url);
 const SOURCE_PATH = new URL("../data/reference/free-market-data-sources.json", import.meta.url);
 const PERMISSION_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
-const OUTPUT_PATH = new URL("../data/reference/market-data-readiness.json", import.meta.url);
 const USES = ["collect", "store", "process", "display"];
+
+const PROHIBITED_AUTOMATION = new Set([
+  "blocked_by_published_terms",
+  "blocked_by_Yahoo_automated_collection_terms",
+  "blocked_by_upstream_TradingView_terms_without_express_written_consent",
+  "prohibited_without_express_prior_permission",
+  "prohibited_without_express_prior_written_consent"
+]);
+const hasUnverifiedRights = value => typeof value === "string" && /^not_verified(?:$|[;_])/.test(value);
 
 export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult }) {
   if (!sourceRegistry || !Array.isArray(sourceRegistry.sources)) throw new TypeError("source_registry_sources_required");
   validateRegistry(permissionRegistry);
   const permissionSources = new Map(permissionRegistry.sources.map(source => [source.id, source]));
+  const permissionEvidenceErrors = evidenceResult?.errors ?? [];
   const sources = sourceRegistry.sources.map(source => {
     const decisions = Object.fromEntries(USES.map(use => {
       const decision = decide(permissionRegistry, source.id, use);
@@ -28,9 +36,12 @@ export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, e
     if (!registrySource) blockers.push("source_missing_from_permission_registry");
     if (blockedUses.length) blockers.push("permissions_not_approved:" + blockedUses.join(","));
     if (manualOnly) blockers.push("automated_access_not_verified");
-    if (source.automation_status === "blocked_by_published_terms") blockers.push("published_terms_block_automation");
-    if (source.storage_rights === "not_verified") blockers.push("storage_rights_not_verified");
-    if (source.display_rights === "not_verified") blockers.push("display_rights_not_verified");
+    if (PROHIBITED_AUTOMATION.has(source.automation_status)) blockers.push("published_terms_block_automation");
+    if (hasUnverifiedRights(source.storage_rights)) blockers.push("storage_rights_not_verified");
+    if (hasUnverifiedRights(source.display_rights)) blockers.push("display_rights_not_verified");
+    // The verifier reports source failures as "source <id>: <error>".
+    const evidenceErrors = permissionEvidenceErrors.filter(error => error.startsWith("source " + source.id + ": "));
+    if (evidenceErrors.length) blockers.push("permission_evidence_not_verified");
     // A readiness audit is deliberately not an adapter or a permission grant.
     blockers.push("no_production_adapter_attested_by_readiness_audit");
     return {
@@ -43,6 +54,7 @@ export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, e
       displayRights: source.display_rights ?? "not_declared",
       permissions: decisions,
       blockedUses,
+      permissionEvidenceErrors: evidenceErrors,
       blockers: [...new Set(blockers)],
       productionReady: false
     };
@@ -56,6 +68,7 @@ export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, e
     pricesFetched: false,
     marketSessionPublished: false,
     permissionEvidenceVerified: evidenceOk,
+    permissionEvidenceErrors,
     sourceCount: sources.length,
     productionReadySourceCount: sources.filter(source => source.productionReady).length,
     sources,
@@ -76,7 +89,6 @@ async function main() {
   ]);
   const evidenceResult = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot: fileURLToPath(ROOT) });
   const report = buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult });
-  await writeFile(OUTPUT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
