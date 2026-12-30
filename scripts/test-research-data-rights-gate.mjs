@@ -20,7 +20,7 @@ assert.match(gateBlock, /--registry data\/reference\/source-permissions\.json/);
 assert.match(gateBlock, /--github-output "\$GITHUB_OUTPUT"/);
 assert.match(evaluator, /"approved=" \+ String\(result\.approved\)/);
 assert.match(evaluator, /verifyApprovalEvidenceRegistry/);
-assert.match(evaluator, /HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED/);
+assert.match(evaluator, /historical_research_processing_not_permitted/);
 
 for (const consumer of [
   "run-historical-backtest.mjs",
