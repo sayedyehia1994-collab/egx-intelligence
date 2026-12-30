@@ -56,6 +56,10 @@ try {
   const valid = validateInstrumentMaster({ records: [base] }, root);
   assert.equal(valid.valid, true, valid.errors.join("; "));
 
+  const badKnowledgeTimestamp = validateInstrumentMaster({ records: [{ ...base, knownFrom: "2026-01-02T25:00:00Z" }] }, root);
+  assert.equal(badKnowledgeTimestamp.valid, false);
+  assert.ok(badKnowledgeTimestamp.errors.some(x => x.includes("knownFrom")));
+
   const badDate = validateInstrumentMaster({ records: [{ ...base, validFrom: "2026-02-30" }] }, root);
   assert.equal(badDate.valid, false);
   assert.ok(badDate.errors.some(x => x.includes("validFrom")));
