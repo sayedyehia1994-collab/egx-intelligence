@@ -34,23 +34,39 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
   const calendarDecision = decideMarketSession({ now, date, calendar });
   const startedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString();
   const asOf = calendarDecision.sessionDate;
+  const sessionGateStatus = calendarDecision.decision === "weekend_no_session" || calendarDecision.decision === "confirmed_holiday"
+    ? "skipped_no_session"
+    : calendarDecision.confirmed !== true
+      ? "skipped_session_unconfirmed"
+      : null;
   const sourceRuns = permissions.sources.map(source => {
     const checks = REQUIRED_USES.map(use => decide(permissions, source.id, use));
     const denied = checks.filter(check => !check.allowed);
-    const status = denied.length ? "skipped_no_permission" : "skipped_no_data";
+    const status = sessionGateStatus || (denied.length ? "skipped_no_permission" : "skipped_no_data");
+    const failureReason = sessionGateStatus === "skipped_no_session"
+      ? "The selected Cairo date is confirmed to have no EGX trading session; no source refresh was attempted."
+      : sessionGateStatus === "skipped_session_unconfirmed"
+        ? "The selected weekday is only a candidate; official EGX calendar evidence has not confirmed a trading session, so no source refresh was attempted."
+        : denied.length
+          ? "Required permissions are not approved: " + denied.map(item => item.use + "=" + item.decision).join(", ")
+          : "Permissions are present but no reviewed provider adapter is configured; no market data was fetched.";
     return {
       schemaVersion: "1.0.0", sourceId: source.id, asOf, retrievedAt: startedAt,
       runId: safeId(runId + "-" + source.id), status, startedAt, finishedAt: startedAt,
       session: null,
       rowsWritten: null,
-      failureReason: denied.length
-        ? "Required permissions are not approved: " + denied.map(item => item.use + "=" + item.decision).join(", ")
-        : "Permissions are present but no reviewed provider adapter is configured; no market data was fetched.",
+      failureReason,
       permissionChecks: checks.map(item => ({ use: item.use, decision: item.decision, code: item.code }))
     };
   });
   const blockedCount = sourceRuns.filter(item => item.status === "skipped_no_permission").length;
-  const status = blockedCount === sourceRuns.length ? "blocked_no_source_permissions" : "no_provider_adapter_configured";
+  const noSession = sessionGateStatus === "skipped_no_session";
+  const unconfirmedSession = sessionGateStatus === "skipped_session_unconfirmed";
+  const status = noSession
+    ? "no_market_session"
+    : unconfirmedSession
+      ? "session_unconfirmed"
+      : blockedCount === sourceRuns.length ? "blocked_no_source_permissions" : "no_provider_adapter_configured";
   // Source registry counts are not an EGX instrument-universe denominator.
   // Never infer full-market coverage or a complete session from source outcomes.
   const coverageAssessment = {
