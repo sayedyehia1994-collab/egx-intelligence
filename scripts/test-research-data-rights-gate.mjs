@@ -61,6 +61,11 @@ for (let i = 0; i < gatedSteps.length; i += 1) {
       assert.match(gatedSteps[i + 2], /evaluate-historical-research-source-permissions\.mjs/);
       continue;
     }
+    if (gatedSteps[i].includes("Test free-first market source registry policy")) {
+      assert.equal(gatedSteps[i + 1], "        run: node scripts/test-free-source-registry.mjs",
+        "static source-registry policy tests must run even when market-data rights are withheld");
+      continue;
+    }
     count += 1;
     assert.equal(
       gatedSteps[i + 1],

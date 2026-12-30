@@ -43,6 +43,10 @@ jobs:
         run: node --check assets/backtest-engine.js
       - name: Check news desk JavaScript
         run: node --check assets/news-desk.js
+      - name: Check full market coverage center
+        run: node --check assets/coverage-center.js
+      - name: Test full market coverage map and source permissions
+        run: node scripts/test-market-coverage-map.mjs
       - name: Test historical backtest engine
         run: node scripts/test-backtest-engine.mjs
       - name: Check historical data runner
@@ -325,7 +329,6 @@ jobs:
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-market-source-comparison.mjs
       - name: Test free-first market source registry policy
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-free-source-registry.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'

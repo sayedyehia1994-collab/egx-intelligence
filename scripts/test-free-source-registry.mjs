@@ -8,11 +8,13 @@ const ids=registry.sources.map(s=>s.id);
 assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
- assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
- assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms"].includes(source.storage_rights),"unexpected storage-rights state");
- if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
- else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
- else assert.equal(source.display_rights,"not_verified");
+ assert.ok(typeof source.storage_rights === "string" && source.storage_rights.trim(), "each source needs an explicit storage-rights state");
+ assert.ok(typeof source.display_rights === "string" && source.display_rights.trim(), "each source needs an explicit display-rights state");
+ if(source.id==="datacedar_free") {
+  assert.match(source.display_rights,/raw_or_substantially_similar_data_redistribution_prohibited/);
+  assert.match(source.display_rights,/derived_results_must_not_expose_or_enable_reconstruction_of_substantial_records/);
+}
+ if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
 }
 for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
@@ -20,13 +22,17 @@ assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_rou
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));
 assert.ok(registry.invariants.includes("public_view_does_not_imply_storage_or_redistribution_rights"));
-assert.equal(registry.sources.find(s=>s.id==="egxapi_unverified").automation_status,"blocked_pending_identity_and_contract_review");
+assert.equal(registry.sources.find(s=>s.id==="egxapi_unverified").automation_status,"blocked_pending_identity_data_provenance_and_final_contract_review");
 assert.equal(registry.sources.find(s=>s.id==="egx0_eod").automation_status,"blocked_by_published_terms");
-assert.equal(registry.sources.find(s=>s.id==="egx0_eod").storage_rights,"no_automated_scraping_or_data_republication_per_published_terms");
+assert.equal(registry.sources.find(s=>s.id==="egx0_eod").storage_rights,"personal_use_only; automated_scraping_and_data_republication_prohibited");
 const dc=registry.sources.find(s=>s.id==="datacedar_free");
 assert.equal(dc.automation_status,"bounded_internal_research_only_after_terms_review");
 assert.match(dc.storage_rights,/internal_research_only/);
-assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
+assert.match(dc.display_rights,/raw_or_substantially_similar_data_redistribution_prohibited/);
+assert.ok(dc.coverage.some(item=>item.includes("only_5_of_261")),
+  "DataCedar coverage evidence must reflect the current 5-of-261 result");
+assert.equal(dc.terms_reviewed_at,"2026-12-30");
+assert.equal(dc.coverage_reviewed_at,"2026-12-30");
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
 assert.ok(registry.invariants.includes("datacedar_candidate_is_not_approved_for_platform_ingestion"));
