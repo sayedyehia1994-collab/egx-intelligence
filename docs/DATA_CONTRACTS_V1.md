@@ -10,8 +10,8 @@ schema and it is not a promise that the data exists. It is the gate that stops a
 source, no as-of date, an invented price or a zero standing in for a missing value from reaching a
 page or a calculation.
 
-The seven entities are the ones that carry a decision: identity, session, price, corporate action,
-capture provenance, quality verdict and update run.
+The nine entities are the ones that carry a decision: identity, session, price, corporate action,
+capture provenance, quality verdict, source refresh, data admission and update publication.
 
 | Contract | One record is | Carries |
 |---|---|---|
@@ -26,7 +26,7 @@ capture provenance, quality verdict and update run.
 ## The rules the contracts enforce
 
 1. **Every record carries its provenance.** `sourceId`, `asOf` (the session or knowledge date) and
-   `retrievedAt` (when it was fetched) are required on all seven, and they are three different
+   `retrievedAt` (when it was fetched) are required on all nine, and they are three different
    things. `sourceId` must exist in `data/reference/source-permissions.json`.
 2. **Missing is not zero.** In a `bar`, every price field is a number or `null`, and `missing` lists
    the fields that are absent. A field listed as missing must be `null`; a `null` price must be
