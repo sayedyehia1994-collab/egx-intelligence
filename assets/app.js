@@ -113,7 +113,7 @@ function overview(){
    '<div class="note-box warn"><b>لم يتم تحميل أسعار أو أحجام تداول.</b><br>'+esc(reason)+'</div>'+
    '<div class="grid stats-grid" style="margin-top:14px">'+
    stat("مجموعات البيانات المنشورة",publishedCount,"وفق سجل صلاحيات النشر")+
-   stat("رموز في السجل المرجعي",referenceSymbols,"رموز مصدرية محفوظة؛ ليست قائمة رسمية مكتملة أو عدد الأسهم المتداولة")
+   stat("رموز في السجل المرجعي",referenceSymbols,"رموز مصدرية محفوظة؛ ليست قائمة رسمية مكتملة أو عدد الأسهم المتداولة")+
    stat("مجموعات محجوبة",withheld,"بانتظار إثبات حقوق الاستخدام")+
    stat("أسهم قابلة للتحليل","غير متاح","لن نعرض صفرًا باعتباره عدد أسهم البورصة")+
    stat("آخر تحديث سوقي","غير متاح","حالة لقطة بيانات السوق")+
@@ -447,6 +447,7 @@ function render(){
  const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
+ alertSnapshot();
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
  const content=$("#pageContent");
@@ -494,7 +495,7 @@ async function init(){
   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Published dataset failed to load:",key,error);}
  }));
- alertSnapshot();render();
+ render();
 }
 window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
 $("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
