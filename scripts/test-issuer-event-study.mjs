@@ -243,6 +243,7 @@ assert.ok(invalidChecksumReport.events[0].confounders.some(item =>
 
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
+assert.equal(clean.identityBasis, "ticker_fallback_identity_unverified");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
 assert.equal(clean.confounders.some(item => item.id === "MNA-BBB-01"), false);
 assert.equal(clean.announcementTiming, "unknown");
