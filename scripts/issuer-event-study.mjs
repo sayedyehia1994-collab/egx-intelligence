@@ -452,6 +452,10 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       eventsRegistered: results.length,
       eventsWithExplicitDates: results.filter(event => event.eventDate).length,
       analyzableEvents: analyzable.length,
+      identityResolvedAndByteVerifiedEvents: results.filter(event => event.identityBasis === "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED").length,
+      identityUnverifiedOrUnresolvedEvents: results.filter(event => event.identityBasis !== "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED").length,
+      identityEventIsinConflicts: results.filter(event => event.identityBasis === "IDENTITY_EVENT_ISIN_CONFLICT").length,
+      temporalIdentityQuarantines: results.filter(event => event.confounders?.some(confounder => confounder.classification === "temporal_instrument_identity_not_byte_verified")).length,
       referencePriceOnlyEvents: results.filter(event =>
         event.status === "reference_price_only" || event.status === "reference_price_only_quarantined"
       ).length,
