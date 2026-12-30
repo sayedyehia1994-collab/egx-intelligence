@@ -15,8 +15,8 @@ const permissions = await loadRegistry();
 const exampleDir = new URL("examples/", CONTRACT_DIR);
 const exampleFiles = (await readdir(exampleDir)).filter(name => name.endsWith(".json"));
 
-// 1. All seven decision-bearing entities have a contract, and each one is usable.
-const expected = ["bar", "corporate-action", "instrument", "quality-report", "session", "source-record", "update-run"];
+// 1. All nine decision-bearing entities have a contract, and each one is usable.
+const expected = ["bar", "corporate-action", "data-admission-outcome", "instrument", "quality-report", "session", "source-record", "source-refresh-outcome", "update-run"];
 assert.deepEqual([...contracts.keys()].sort(), expected);
 for (const [name, schema] of contracts) {
   assert.ok(schema.title, name + " needs a title");
@@ -40,6 +40,36 @@ for (const file of exampleFiles) {
 
 const bar = () => structuredClone(examples.get("bar"));
 const instrument = () => structuredClone(examples.get("instrument"));
+
+ // Refresh success is not admission, and blocked sources never reach adapters.
+const refreshOutcome = () => structuredClone(examples.get("source-refresh-outcome"));
+const admissionOutcome = () => structuredClone(examples.get("data-admission-outcome"));
+const invokedWhileBlocked = refreshOutcome();
+invokedWhileBlocked.adapterInvoked = true;
+assert.match(validateRecord(contracts.get("source-refresh-outcome"), invokedWhileBlocked).join("\\n"), /blocked refresh must not invoke an adapter/);
+const refreshPretendsAdmitted = refreshOutcome();
+refreshPretendsAdmitted.dataAdmission = { status: "accepted", admitted: true };
+assert.match(validateRecord(contracts.get("source-refresh-outcome"), refreshPretendsAdmitted).join("\\n"), /refresh outcome must never imply data admission/);
+const successWithoutBatch = refreshOutcome();
+successWithoutBatch.status = "succeeded";
+successWithoutBatch.adapterInvoked = true;
+assert.match(validateRecord(contracts.get("source-refresh-outcome"), successWithoutBatch).join("\\n"), /needs batchId and non-negative recordCount/);
+const failedRefreshNoReason = refreshOutcome();
+failedRefreshNoReason.status = "failed";
+assert.match(validateRecord(contracts.get("source-refresh-outcome"), failedRefreshNoReason).join("\\n"), /failed refresh needs failureReason/);
+const acceptedWithUnassessedCoverage = admissionOutcome();
+acceptedWithUnassessedCoverage.status = "accepted";
+acceptedWithUnassessedCoverage.admitted = true;
+acceptedWithUnassessedCoverage.checks = { rights: "passed", provenance: "passed", session: "passed", identity: "passed", quality: "passed", coverage: "not_assessed" };
+acceptedWithUnassessedCoverage.reasons = [];
+assert.match(validateRecord(contracts.get("data-admission-outcome"), acceptedWithUnassessedCoverage).join("\\n"), /every gate, including coverage, to pass/);
+const rejectedWithoutReason = admissionOutcome();
+rejectedWithoutReason.reasons = [];
+assert.match(validateRecord(contracts.get("data-admission-outcome"), rejectedWithoutReason).join("\\n"), /rejected admission needs at least one reason/);
+const notEvaluatedButAdmitted = admissionOutcome();
+notEvaluatedButAdmitted.status = "not_evaluated";
+notEvaluatedButAdmitted.admitted = true;
+assert.match(validateRecord(contracts.get("data-admission-outcome"), notEvaluatedButAdmitted).join("\\n"), /not-evaluated admission cannot be admitted/);
 
 // 3. Missing is not zero, and zero is not missing.
 const unlistedNull = bar();
