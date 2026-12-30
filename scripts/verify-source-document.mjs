@@ -11,7 +11,7 @@ const OFFICIAL_HOSTS = {
 };
 const isTimestamp = value => {
   if (typeof value !== "string") return false;
-  const match = /^(\\d{4}-\\d{2}-\\d{2})T([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.\\d+)?(Z|[+-](\\d{2}):([0-5]\\d))$/.exec(value);
+  const match = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?(Z|[+-](\d{2}):([0-5]\d))$/.exec(value);
   if (!match) return false;
   const date = new Date(match[1] + "T00:00:00Z");
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return false;
