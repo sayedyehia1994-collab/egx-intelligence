@@ -63,4 +63,5 @@ assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://example.com/holiday", reviewer: "r", reviewedAt: "2026-01-01" }] }
 }), /official EGX HTTPS evidenceUrl/);
-\nconsole.log(JSON.stringify({ status: "pass", checks: 15 }));
+
+console.log(JSON.stringify({ status: "pass", checks: 15 }));
