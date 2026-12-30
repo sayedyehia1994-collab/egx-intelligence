@@ -7,6 +7,8 @@ import { verifyTemporalIdentityRegister } from "./verify-temporal-identity-regis
 import { verifySourceDocument } from "./verify-source-document.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-temporal-identity-"));
+const permissionRegistry={schemaVersion:"1.0.0",uses:["collect","store","process","display","redistribute"],defaultDecision:"denied",sources:[{id:"egx_official",name:"Egyptian Exchange",class:"official_primary",reason:"Synthetic test approval covers only storage and processing for temporary test evidence.",approval:{evidenceUrl:"https://example.com/permission-letter",reviewer:"test reviewer",reviewedAt:"2026-12-29",scope:"synthetic test fixture only",uses:["store","process"]},uses:{collect:"denied",store:"approved",process:"approved",display:"denied",redistribute:"denied"}}]};
+
 try {
   await mkdir(join(root, "evidence"), { recursive: true });
   const bytes = Buffer.from("synthetic original EGX identity evidence fixture");
@@ -35,40 +37,49 @@ try {
     claim("i1", "isin", "EGS000000001")
   ] };
 
-  const valid = await verifyTemporalIdentityRegister(register, { repositoryRoot: root });
+  const valid = await verifyTemporalIdentityRegister(register, { repositoryRoot: root, permissionRegistry });
   assert.equal(valid.ok, true, JSON.stringify(valid.errors));
   assert.equal(valid.summary.byteVerifiedClaimCount, 2);
   assert.equal(valid.summary.productionEligible, false);
 
   const tamperedBytes = Buffer.from("different bytes");
   await writeFile(join(root, "evidence", "identity.pdf"), tamperedBytes);
-  const tampered = await verifyTemporalIdentityRegister(register, { repositoryRoot: root });
+  const tampered = await verifyTemporalIdentityRegister(register, { repositoryRoot: root, permissionRegistry });
   assert.equal(tampered.ok, false);
   assert.equal(tampered.errors.some(error => error.includes("SHA-256")), true);
 
   await writeFile(join(root, "evidence", "identity.pdf"), bytes);
   const forgedAttestation = structuredClone(register);
   forgedAttestation.records[0].sourceVerification.sha256 = "b".repeat(64);
-  assert.equal((await verifyTemporalIdentityRegister(forgedAttestation, { repositoryRoot: root })).ok, false);
+  assert.equal((await verifyTemporalIdentityRegister(forgedAttestation, { repositoryRoot: root, permissionRegistry })).ok, false);
 
   const futureKnowledge = structuredClone(register);
   futureKnowledge.records[0].knownFrom = "2026-01-02T00:00:00Z";
-  assert.equal((await verifyTemporalIdentityRegister(futureKnowledge, { repositoryRoot: root })).ok, false);
+  assert.equal((await verifyTemporalIdentityRegister(futureKnowledge, { repositoryRoot: root, permissionRegistry })).ok, false);
 
   const traversal = structuredClone(register);
   traversal.records[0].sourceDocumentPath = "../outside.pdf";
-  assert.equal((await verifyTemporalIdentityRegister(traversal, { repositoryRoot: root })).ok, false);
+  assert.equal((await verifyTemporalIdentityRegister(traversal, { repositoryRoot: root, permissionRegistry })).ok, false);
 
   const missing = structuredClone(register);
   missing.records[0].sourceDocumentPath = "evidence/missing.pdf";
-  assert.equal((await verifyTemporalIdentityRegister(missing, { repositoryRoot: root })).ok, false);
+  assert.equal((await verifyTemporalIdentityRegister(missing, { repositoryRoot: root, permissionRegistry })).ok, false);
 
-  const empty = await verifyTemporalIdentityRegister({ records: [] }, { repositoryRoot: root });
+  const deniedPermissions=structuredClone(permissionRegistry);
+  deniedPermissions.sources[0].uses.store="denied";
+  deniedPermissions.sources[0].approval.uses=["process"];
+  const deniedEvidence=await verifyTemporalIdentityRegister(register,{repositoryRoot:root,permissionRegistry:deniedPermissions});
+  assert.equal(deniedEvidence.ok,false);
+  assert.ok(deniedEvidence.errors.some(error=>error.includes("source permission for store is not approved")));
+  const invalidPermissions=await verifyTemporalIdentityRegister({records:[]},{repositoryRoot:root,permissionRegistry:{schemaVersion:"bad"}});
+  assert.equal(invalidPermissions.ok,false);
+
+  const empty = await verifyTemporalIdentityRegister({ records: [] }, { repositoryRoot: root, permissionRegistry });
   assert.equal(empty.ok, true);
   assert.equal(empty.summary.identityClaimCount, 0);
   assert.equal(empty.warnings.length, 1);
 
-  const malformed = await verifyTemporalIdentityRegister({ records: [null] }, { repositoryRoot: root });
+  const malformed = await verifyTemporalIdentityRegister({ records: [null] }, { repositoryRoot: root, permissionRegistry });
   assert.equal(malformed.ok, false);
   assert.equal(malformed.summary.productionEligible, false);
   console.log("Temporal identity byte-intake PASS: original bytes re-hashed, exact source attestation matched, unsafe paths and future knowledge rejected; synthetic fixtures only.");
