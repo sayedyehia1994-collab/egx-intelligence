@@ -71,6 +71,8 @@ try {
   const deniedEvidence=await verifyTemporalIdentityRegister(register,{repositoryRoot:root,permissionRegistry:deniedPermissions});
   assert.equal(deniedEvidence.ok,false);
   assert.ok(deniedEvidence.errors.some(error=>error.includes("source permission for store is not approved")));
+  assert.equal(deniedEvidence.records.length,0,"permission-blocked evidence must not appear in verified records");
+  assert.equal(deniedEvidence.summary.rejectedClaimCount,2);
   const invalidPermissions=await verifyTemporalIdentityRegister({records:[]},{repositoryRoot:root,permissionRegistry:{schemaVersion:"bad"}});
   assert.equal(invalidPermissions.ok,false);
 
