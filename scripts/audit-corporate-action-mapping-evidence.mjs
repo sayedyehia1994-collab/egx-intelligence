@@ -48,6 +48,19 @@ export function auditCorporateActionMappingEvidence(register) {
     }
     const host = url.hostname.toLowerCase();
     if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") {
+      const validIsin = typeof instrument.isin === "string" && /^EGS[A-Z0-9]{9}$/.test(instrument.isin);
+      const validTicker = typeof instrument.ticker === "string" && /^[A-Z0-9]{2,12}$/.test(instrument.ticker);
+      if (!validIsin || !validTicker) {
+        findings.push({
+          eventId: event.id,
+          ticker: instrument.ticker ?? null,
+          status: "OFFICIAL_MAPPING_INSTRUMENT_IDENTIFIER_INVALID",
+          severity: "block",
+          evidenceHost: host,
+          reason: "verified official mapping requires a valid EGX ISIN and a canonical uppercase Reuters ticker code"
+        });
+        continue;
+      }
       const review = instrument.mappingEvidenceReview;
       const validReviewDate = isValidCalendarDate(review?.reviewedAt);
       const reviewMatchesClaim = review?.method === "manual_content_review_of_official_egx_disclosure" &&
