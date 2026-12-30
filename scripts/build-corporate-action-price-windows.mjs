@@ -72,6 +72,9 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         identityRecordId:identity?.record_id||null,
         resolvedReutersCode:identity?.reuters_code||null,
         resolvedPriceSeriesTicker:resolvedTicker,
+        priceSeriesAvailable:valid,
+        barCount:bars.length,
+        firstSeriesDate:bars[0]?.date||null,lastSeriesDate:bars.at(-1)?.date||null,
         priorSession:before?.date||null,priorClose:before?.close??null,
         firstSessionOnOrAfter:after?.date||null,firstCloseOnOrAfter:after?.close??null,
         observedCloseRatio:round(observedRatio),
@@ -87,7 +90,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
     const identities=windows.map(w=>w.identityStatus);
     const allResolved=identities.length>0&&identities.every(status=>status==="resolved_by_isin_and_effective_session");
     const tickers=[...new Set(windows.map(w=>w.resolvedPriceSeriesTicker).filter(Boolean))];
-    const available=windows.filter(w=>w.resolvedPriceSeriesTicker).length;
+    const available=windows.filter(w=>w.priceSeriesAvailable).length;
     events.push({
       eventId:event.id,ticker:reportedTicker,isin,company:event.instrument?.name||null,
       eventType:event.type,reportedDate:event.reportedDate,
@@ -95,8 +98,9 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       temporalIdentityStatus:!isin?"blocked_missing_canonical_isin":allResolved?"resolved_for_all_anchors":identities.includes("blocked_ambiguous_temporal_identity")?"blocked_ambiguous_temporal_identity":"blocked_temporal_identity_not_established",
       resolvedPriceSeriesTickers:tickers,
       seriesAvailable:allResolved&&available===windows.length,
-      barCount:null,
-      firstSeriesDate:null,lastSeriesDate:null,
+      barCount:windows.reduce((sum,w)=>sum+(w.barCount||0),0),
+      firstSeriesDate:windows.map(w=>w.firstSeriesDate).filter(Boolean).sort()[0]||null,
+      lastSeriesDate:windows.map(w=>w.lastSeriesDate).filter(Boolean).sort().at(-1)||null,
       anchors:windows,
       mechanicalComparisonSummary:comparable.length===0?"not_comparable":divergences.length===0?"equal_at_reported_precision":"directional_divergence_requires_review",
       status:!reportedTicker?"blocked_unmapped_instrument":!allResolved?"blocked_temporal_identity_not_established":available!==windows.length?"blocked_missing_price_series":"review_required",
