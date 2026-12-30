@@ -15,6 +15,15 @@ assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],{...g
   "Reuters ticker aliases with and without .CA must be treated as the same instrument for duplicate detection.");
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],instrumentId:""}]}).ok,false);
 assert.equal(validateMarketBatch({...good,sessionDate:"2020-01-01"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false);
+assert.equal(validateMarketBatch({...good,sessionDate:"2026-02-30"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false,
+  "Impossible session dates must be rejected.");
+assert.equal(validateMarketBatch({...good,retrievedAt:"2026-12-26"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false,
+  "Retrieval timestamps must include an explicit timezone.");
+assert.equal(validateMarketBatch({...good,retrievedAt:"2026-12-26T25:00:00Z"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false,
+  "Out-of-range retrieval clock values must be rejected.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"2026-02-30"}]}]}).ok,false,
+  "Impossible bar dates must be rejected.");
+
 
 const noIdentity = await validateMarketBatchAdmission(good, { now: new Date("2026-12-26T12:00:00Z") });
 assert.equal(noIdentity.ok, false, "A non-empty instrumentId cannot bypass missing point-in-time identity evidence.");
@@ -64,6 +73,17 @@ try {
   });
   assert.equal(admitted.ok, true, "A matching effective/knowledge-time identity with freshly verified retained bytes should pass.");
   assert.equal(admitted.identity[0].status, "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED");
+  const futureIdentityDecision = await validateMarketBatchAdmission({
+    ...identityBatch,
+    instruments: [{ ...identityBatch.instruments[0], identityDecisionAt: "2026-12-27T10:00:00Z" }]
+  }, {
+    now: new Date("2026-12-27T12:00:00Z"),
+    identityControls: { ledger, verification },
+    repositoryRoot: identityDir
+  });
+  assert.equal(futureIdentityDecision.ok, false,
+    "Identity knowledge cannot be evaluated after the market batch was retrieved.");
+
   const mismatchedTickerAlias = await validateMarketBatchAdmission({
     ...identityBatch,
     instruments: [{ ...identityBatch.instruments[0], ticker: "OTHER", reutersCode: "ABUK.CA" }]
