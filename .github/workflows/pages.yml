@@ -24,12 +24,16 @@ jobs:
         run: node scripts/prepare-pages-publication.mjs
       - name: Test source-permission-safe Pages artifact
         run: node scripts/test-pages-publication-boundary.mjs
+      - name: Build minimal allowlisted Pages artifact
+        run: node scripts/build-pages-artifact.mjs
+      - name: Test minimal allowlisted Pages artifact
+        run: node scripts/test-build-pages-artifact.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: .pages-artifact
 
   deploy:
     if: github.ref == 'refs/heads/main'
