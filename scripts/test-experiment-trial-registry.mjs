@@ -213,7 +213,7 @@ yearZeroProtocol.validation.startDate = "0000-01-01";
 const yearZeroRegistration = { ...registration, trialId: "EGX-MOMENTUM-005", protocol: yearZeroProtocol, protocolHash: sha256(yearZeroProtocol) };
 assert.throws(
   () => appendRegistryEvent(empty, "trial_registered", yearZeroRegistration, "2026-12-29T10:00:00.000Z"),
-  /valid startDate\\/endDate/
+  /valid startDate\/endDate/
 );
 
 const backwards = appendRegistryEvent(registered, "trial_invalidated", { trialId: registration.trialId, reason: "fixture invalidation" }, "2026-12-29T10:01:00.000Z");
