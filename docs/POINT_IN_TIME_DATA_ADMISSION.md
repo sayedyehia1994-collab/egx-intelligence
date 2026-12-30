@@ -38,7 +38,7 @@ The study accepts a resolved identity only when all of the following hold:
 - the event carries an explicit `identityDecisionAt` timezone-aware timestamp; the event date, announcement date, file build time, and current time are never substituted for that historical knowledge boundary;
 - the bitemporal ledger resolves the event ticker for the exact effective session and that decision-time boundary;
 - the event's optional checksum-valid ISIN does not conflict with the ledger's official mapping;
-- the retained-original-byte verification report contains a successful record for the exact ledger record ID, matching source URL, SHA-256, and a repository-relative retained path.
+- the retained-original-byte verification report contains a successful record for the exact ledger record ID, matching source URL, SHA-256, byte length, and a repository-relative retained path; the issuer-study CLI re-opens and re-hashes the retained file again at build time, so a stale verification report cannot survive later file tampering.
 
 The study CLI reads `data/reference/temporal-instrument-identity-ledger.template.json` by default. A populated verification report can be supplied with `--identity-verification FILE`; an alternate ledger can be supplied with `--identity-ledger FILE`. With the intentionally empty template or no matching verification record, events remain identity-unverified and are quarantined from clean descriptive aggregates. For unresolved identities, same-ticker matching remains a conservative confounder fallback; different ticker symbols are not joined merely because their event records contain the same ISIN string.
 
