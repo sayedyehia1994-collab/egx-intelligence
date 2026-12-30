@@ -47,6 +47,8 @@ The EGX page's displayed market turnover and instrument counts are a useful remi
 
 ## Critical distinction: cash dividends vs debt coupons
 
+The instrument-family and event-taxonomy definitions in `data/reference/market-coverage-map.json` are the canonical machine-readable starting contracts for these domains.
+
 Do not model these as one event type:
 - Equity cash dividend: per-share distribution, record/entitlement date, ex-date, payment date and withholding where applicable.
 - Stock dividend/bonus: share-count change and reference-price adjustment governed by the official event terms.
