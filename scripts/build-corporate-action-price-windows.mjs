@@ -1,13 +1,33 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
+import { validateTemporalIdentityLedger } from "./validate-temporal-instrument-identity.mjs";
 
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
+const validDate=value=>{
+  if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const leap=year%4===0&&(year%100!==0||year%400===0);
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return month>=1&&month<=12&&day>=1&&day<=days[month-1];
+};
+const validTimestamp=value=>typeof value==="string"&&
+  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)&&
+  validDate(value.slice(0,10))&&Number.isFinite(Date.parse(value));
 
 export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]},identityVerification={records:[]}){
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const identityRecords=Array.isArray(identityLedger?.records)?identityLedger.records:[];
-  const verifiedIds=new Set((identityVerification?.records||[]).filter(record=>record?.verified===true).map(record=>record.record_id));
+  const verificationById=new Map((identityVerification?.records||[]).map(record=>[record?.record_id,record]));
+  const hasVerifiedBytes=record=>{
+    const verification=verificationById.get(record?.record_id);
+    return verification?.verified===true&&
+      typeof verification.source_url==="string"&&verification.source_url===record?.evidence?.source_url&&
+      typeof verification.sha256==="string"&&verification.sha256.toLowerCase()===String(record?.evidence?.capture_sha256||"").toLowerCase()&&
+      typeof verification.source_document_path==="string"&&verification.source_document_path.length>0&&
+      Number.isInteger(verification.byte_length)&&verification.byte_length>0&&
+      validTimestamp(verification.verified_at);
+  };
   const events=[];
   for(const event of register?.events||[]){
     const reportedTicker=event.instrument?.ticker||null;
@@ -24,8 +44,8 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       // in the corporate-action register is descriptive metadata only; it is
       // never sufficient to select a historical price series.
       const decisionAt=event.identityDecisionAt;
-      const candidates=isin&&typeof decisionAt==="string"&&Number.isFinite(Date.parse(decisionAt))?identityRecords.filter(record=>
-        verifiedIds.has(record?.record_id)&&
+      const candidates=isin&&validTimestamp(decisionAt)?identityRecords.filter(record=>
+        hasVerifiedBytes(record)&&
         record?.isin===isin&&record?.canonical_instrument_id===isin&&
         typeof record.reuters_code==="string"&&/^[A-Z0-9]+\.CA$/.test(record.reuters_code)&&
         typeof record.valid_from==="string"&&record.valid_from<=anchor.date&&
@@ -36,7 +56,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       const identity=candidates.length===1?candidates[0]:null;
       const resolvedTicker=identity?identity.reuters_code.slice(0,-3):null;
       const identityStatus=!isin?"blocked_missing_canonical_isin":
-        typeof decisionAt!=="string"||!Number.isFinite(Date.parse(decisionAt))?"blocked_missing_identity_decision_time":
+        !validTimestamp(decisionAt)?"blocked_missing_identity_decision_time":
         candidates.length===0?"blocked_temporal_identity_not_established":
         candidates.length>1?"blocked_ambiguous_temporal_identity":"resolved_by_isin_and_effective_session";
       const doc=resolvedTicker?documents[resolvedTicker]:null;
@@ -127,7 +147,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
     schemaVersion:1,status:"corporate_action_price_windows_diagnostic_only",
     asof:index?.asof||dates.at(-1)||null,
     source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json"},
-    identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,byteVerifiedRecords:verifiedIds.size,policy:"ISIN + effective session + knowledge-time decision + retained-byte verification required; ticker fallback prohibited"},
+    identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,byteVerifiedRecords:identityRecords.filter(hasVerifiedBytes).length,policy:"ISIN + effective session + knowledge-time decision + retained-byte verification required; ticker fallback prohibited"},
     totals:{registeredEvents:events.length,mappedEvents:events.filter(e=>e.ticker).length,
       eventsWithPriceSeries:usable,eventsWithoutPriceSeries:events.length-usable,anchorWindows:totalAnchors},
     policy:{automaticAdjustmentEnabled:false,adjustmentReadyEvents:0,
@@ -145,6 +165,7 @@ async function main(){
   const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
   const register=JSON.parse(await readFile(registerPath,"utf8"));
   const identityLedger=JSON.parse(await readFile(identityPath,"utf8"));
+  validateTemporalIdentityLedger(identityLedger);
   let identityVerification={records:[]};
   try{identityVerification=JSON.parse(await readFile(verificationPath,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
   const tickers=[...new Set((identityLedger.records||[]).map(r=>r.reuters_code).filter(code=>typeof code==="string"&&/^[A-Z0-9]+\.CA$/.test(code)).map(code=>code.slice(0,-3)))];
