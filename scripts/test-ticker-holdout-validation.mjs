@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { buildTickerHoldoutWalkForwardSplits } from "./ticker-holdout-validation.mjs";
 const date=day=>new Date(Date.UTC(2027,0,day)).toISOString().slice(0,10);
 const samples=[
- {sampleId:"A1",ticker:"AAA",signalDate:date(1),labelEndDate:date(2)},
+ {sampleId:"A1",ticker:" aaa ",signalDate:date(1),labelEndDate:date(2)},
  {sampleId:"A2",ticker:"AAA",sector:"Banks",signalDate:date(7),labelEndDate:date(8)},
  {sampleId:"B1",ticker:"BBB",signalDate:date(1),labelEndDate:date(2)},
  {sampleId:"B2",ticker:"BBB",signalDate:date(5),labelEndDate:date(5)},
@@ -23,7 +23,7 @@ assert.equal(report.summary.leakageViolations,0);
 assert.equal(report.summary.tickerLeakageFolds,0);
 const split=report.splits[0];
 assert.deepEqual(split.testSampleIds,["A2"]);
-assert.ok(!split.trainTickers.includes("AAA"),"held-out ticker must be absent from every training sample");
+assert.ok(!split.trainTickers.includes("AAA"),"held-out ticker must be absent from every training sample");\nassert.ok(!split.trainSampleIds.includes("A1"),"ticker case and whitespace variants must not leak into training");
 assert.ok(split.trainSampleIds.includes("B1"));
 assert.ok(split.purgedSampleIds.includes("C2"),"labels reaching test start must be purged");
 assert.ok(split.embargoedSampleIds.includes("D2"),"labels inside the pre-test embargo must be excluded");
@@ -35,7 +35,7 @@ assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples),/folds/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:[]}]}),/testTickers/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:["UNKNOWN"]}]}),/unknown test tickers/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],trainEndDate:date(7)}]}),/strictly before/);
-assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:["AAA","AAA"]}]}),/unique/);
+assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds:[{...folds[0],testTickers:["AAA","aaa"]}]}),/unique/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits([{sampleId:"x",signalDate:date(1),labelEndDate:date(2)}],{folds}),/requires ticker/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits([...samples,samples[0]],{folds}),/duplicate sampleId/);
 assert.throws(()=>buildTickerHoldoutWalkForwardSplits(samples,{folds,embargoDays:366}),/embargoDays/);
