@@ -1,0 +1,398 @@
+{
+  "schemaVersion": "1.0.0",
+  "asOf": "2026-12-30",
+  "product": "EGX Intelligence",
+  "policy": "free_sources_first_rights_aware_fail_closed",
+  "notice": "هذا سجل تغطية وقدرات. الروابط الرسمية متاحة للمراجعة اليدوية فقط ما لم تُسجل صلاحيات جمع وتخزين ومعالجة وعرض صريحة. لا يعني وجود رابط أن هناك تغذية آلية أو بيانات حديثة.",
+  "sources": [
+    {
+      "id": "egx",
+      "name": "البورصة المصرية EGX",
+      "role": "المصدر الأولي للسوق والإفصاحات",
+      "url": "https://beta.egx.com.eg/en",
+      "access": "public_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "market_summary",
+        "indices",
+        "listed_instruments",
+        "disclosures",
+        "dividend_announcements",
+        "bonds_bills_sukuk_segments",
+        "fund_prices"
+      ]
+    },
+    {
+      "id": "cbe_t_bills",
+      "name": "البنك المركزي المصري — مزادات أذون الخزانة",
+      "role": "إعلانات ونتائج المزادات الأولية",
+      "url": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
+      "access": "public_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "treasury_bill_auction_calendar",
+        "issue_and_maturity_dates",
+        "accepted_yields",
+        "auction_results"
+      ]
+    },
+    {
+      "id": "ecsd",
+      "name": "شركة الإيداع والقيد المركزي للأدوات الحكومية ECSD",
+      "role": "دورة حياة أدوات الدين الحكومية وما بعد التداول",
+      "url": "https://ecsd.org.eg/en/overview/",
+      "access": "public_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "government_bonds",
+        "treasury_bills",
+        "coupon_interest",
+        "redemptions",
+        "government_debt_corporate_actions"
+      ]
+    },
+    {
+      "id": "fra",
+      "name": "الهيئة العامة للرقابة المالية FRA",
+      "role": "التنظيم والعروض وزيادات رأس المال",
+      "url": "https://fra.gov.eg/",
+      "access": "public_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "offering_documents",
+        "capital_increase_approvals",
+        "regulatory_decisions",
+        "licensed_market_participants"
+      ]
+    },
+    {
+      "id": "issuers",
+      "name": "علاقات المستثمرين للشركات",
+      "role": "القوائم المالية والقرارات والإفصاحات الأصلية",
+      "url": null,
+      "access": "issuer_by_issuer_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "financial_statements",
+        "board_resolutions",
+        "earnings_releases",
+        "investor_presentations"
+      ]
+    },
+    {
+      "id": "mcdr",
+      "name": "مصر للمقاصة MCDR",
+      "role": "إجراءات الشركات المقيدة والتوزيعات",
+      "url": "https://www.mcdr.com.eg/",
+      "access": "public_manual_review",
+      "automation": "not_authorized",
+      "rights": "unverified",
+      "coverage": [
+        "cash_distributions",
+        "stock_dividends",
+        "rights_issues",
+        "capital_events"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "equities",
+      "name": "الأسهم الرئيسية",
+      "status": "partial_snapshot_only",
+      "detail": "شاشات الفاحص والتحليل موجودة، لكن لقطة الأسعار المستوردة ليست تغذية يومية معتمدة ولا تثبت اكتمال كل الأسهم.",
+      "modules": [
+        "screener",
+        "fundamentals",
+        "technicalResearch",
+        "signals"
+      ],
+      "gaps": [
+        "تغذية EOD مرخصة وشاملة",
+        "هوية تاريخية موثقة لكل ورقة",
+        "OHLCV وحجم وقيمة وعدد العمليات لكل جلسة"
+      ],
+      "sources": [
+        "egx"
+      ]
+    },
+    {
+      "id": "indices",
+      "name": "المؤشرات واتساع السوق",
+      "status": "partial_snapshot_only",
+      "detail": "ملخص ومؤشرات موجودة في اللقطة، لكن لا يوجد تحديث يومي موثق يغطي كل المؤشرات والقطاعات.",
+      "modules": [
+        "overview"
+      ],
+      "gaps": [
+        "سلاسل إغلاق تاريخية معتمدة",
+        "مكونات المؤشرات وتواريخ إعادة الموازنة",
+        "breadth قطاعي يومي"
+      ],
+      "sources": [
+        "egx"
+      ]
+    },
+    {
+      "id": "sme_otc",
+      "name": "سوق الشركات الصغيرة والمتوسطة وOTC",
+      "status": "not_integrated",
+      "detail": "تظهر كقطاعات مستقلة في ملخص EGX، لكن لم يثبت وجود universe تاريخي موحد وتغطية أسعار كاملة.",
+      "modules": [
+        "screener"
+      ],
+      "gaps": [
+        "قائمة أدوات منفصلة حسب السوق",
+        "حالة الإدراج والتداول والتعليق",
+        "تغطية الأسعار والسيولة"
+      ],
+      "sources": [
+        "egx"
+      ]
+    },
+    {
+      "id": "treasury",
+      "name": "أذون وسندات الخزانة الحكومية",
+      "status": "reference_only",
+      "detail": "EGX تعرض فئة T.Bonds/Bills/Sukuk، وCBE ينشر نتائج المزادات، وECSD يشرح التسوية والكوبونات والاسترداد. لا توجد بعد تغذية أسعار ثانوية يومية أو عوائد سوقية لكل أداة.",
+      "modules": [
+        "dataCenter"
+      ],
+      "gaps": [
+        "معرفات ISIN وشروط كل إصدار",
+        "سعر/عائد السوق الثانوي وتاريخ القياس",
+        "منحنى عائد قابل للمقارنة",
+        "مواعيد الاستحقاق والكوبونات والاسترداد"
+      ],
+      "sources": [
+        "egx",
+        "cbe_t_bills",
+        "ecsd"
+      ]
+    },
+    {
+      "id": "corporate_debt",
+      "name": "السندات وسندات التوريق والصكوك",
+      "status": "reference_only",
+      "detail": "وجود إفصاحات وأدوات دين في السوق لا يساوي وجود سجل كامل للأداة أو أسعارها وعوائدها.",
+      "modules": [
+        "news",
+        "dataCenter"
+      ],
+      "gaps": [
+        "سجل إصدار وISIN والشرائح",
+        "كوبون ثابت/متغير وشروط الاستحقاق",
+        "أسعار وعوائد التداول الثانوي",
+        "التعثر والتصنيف إن توفر رسميًا"
+      ],
+      "sources": [
+        "egx",
+        "ecsd"
+      ]
+    },
+    {
+      "id": "disclosures",
+      "name": "إفصاحات الشركات وقرارات الجمعيات",
+      "status": "curated_partial_manual",
+      "detail": "يوجد سجل أحداث مختار من إفصاحات رسمية، لكن موجز الأخبار نفسه فارغ ولا توجد تغطية تلقائية كاملة.",
+      "modules": [
+        "news"
+      ],
+      "gaps": [
+        "فهرس كامل لكل الإفصاحات",
+        "وقت النشر والمرفقات الأصلية وإصدارات التصحيح",
+        "ربط آلي موثوق بين الإفصاح وISIN/السهم"
+      ],
+      "sources": [
+        "egx",
+        "issuers"
+      ]
+    },
+    {
+      "id": "dividends_coupons",
+      "name": "التوزيعات النقدية والأرباح والكوبونات",
+      "status": "curated_partial_manual",
+      "detail": "توجد بعض أحداث الإجراءات الرأسمالية، لكن لا يوجد تقويم شامل مؤكد للتوزيعات النقدية وكوبونات أدوات الدين والاسترداد.",
+      "modules": [
+        "news",
+        "dataCenter"
+      ],
+      "gaps": [
+        "قيمة التوزيع/الكوبون لكل وحدة",
+        "تاريخ الاستحقاق وex-date والصرف",
+        "الضرائب والاستقطاعات حيث تنطبق",
+        "سجل تاريخي كامل وعدم تكرار الحدث"
+      ],
+      "sources": [
+        "egx",
+        "mcdr",
+        "ecsd"
+      ]
+    },
+    {
+      "id": "corporate_actions",
+      "name": "حقوق الاكتتاب وزيادات/تخفيضات رأس المال والتجزئة والاندماج",
+      "status": "research_only_blocked_adjustments",
+      "detail": "سجل إجراءات رأسمالية موجود، لكن تعديل الأسعار التاريخية محجوب حتى توثيق الهوية والشروط والتواريخ الفعلية.",
+      "modules": [
+        "dataQuality",
+        "methodology"
+      ],
+      "gaps": [
+        "النشرات والقرارات الأصلية لكل حدث",
+        "ex-date وrecord date وeffective date",
+        "تسوية عدد الأسهم ورأس المال والأسعار"
+      ],
+      "sources": [
+        "egx",
+        "fra",
+        "mcdr",
+        "issuers"
+      ]
+    },
+    {
+      "id": "financials",
+      "name": "القوائم المالية والتحليل الأساسي",
+      "status": "partial_samples_only",
+      "detail": "محرك تطبيع وحساب نسب واختبارات موجودة، مع عينات محدودة؛ لا توجد دفعة قوائم موثقة لكل الشركات والفترات.",
+      "modules": [
+        "fundamentals",
+        "earningsQuality"
+      ],
+      "gaps": [
+        "قوائم ربع سنوية/سنوية لكل مُصدر",
+        "الإيضاحات وتقرير المراجع وإعادة العرض",
+        "مقارنة الفترات والعملات والتجميع"
+      ],
+      "sources": [
+        "egx",
+        "issuers"
+      ]
+    },
+    {
+      "id": "technical",
+      "name": "التحليل الفني والنماذج",
+      "status": "engine_ready_data_blocked",
+      "detail": "محركات فنية متعددة واختبارات موجودة؛ تشغيلها على نطاق السوق يتطلب أسعارًا يومية صحيحة ومعدلة على أساس معلن.",
+      "modules": [
+        "technicalResearch",
+        "signals",
+        "patterns"
+      ],
+      "gaps": [
+        "سلاسل EOD مرخصة",
+        "معالجة الإجراءات الرأسمالية",
+        "تشغيل يومي لكل أداة مع حالة اكتمال"
+      ],
+      "sources": [
+        "egx"
+      ]
+    },
+    {
+      "id": "funds",
+      "name": "الصناديق وETF وصناديق الذهب والفضة",
+      "status": "reference_only",
+      "detail": "صفحة EGX تعرض أسعار/مؤشرات صناديق ذهب وفضة وبعض بيانات الصناديق، لكن لا توجد تغذية موحدة موصولة.",
+      "modules": [
+        "dataCenter"
+      ],
+      "gaps": [
+        "قائمة الصناديق وأكوادها وISIN",
+        "NAV وسعر التداول والوحدات",
+        "المصاريف وسياسة الاسترداد ومكونات الصندوق"
+      ],
+      "sources": [
+        "egx",
+        "fra"
+      ]
+    },
+    {
+      "id": "macro",
+      "name": "الاقتصاد الكلي والفائدة والتضخم والعملات",
+      "status": "not_integrated",
+      "detail": "لا توجد لوحة ماكرو موحدة مرتبطة زمنيًا بتحليل القطاعات والأسهم.",
+      "modules": [
+        "overview",
+        "methodology"
+      ],
+      "gaps": [
+        "قرارات الفائدة والتضخم وسعر الصرف",
+        "تاريخ الإعلان وتاريخ السريان والمراجعات",
+        "سلاسل زمنية ومصدر لكل قراءة"
+      ],
+      "sources": [
+        "cbe_t_bills",
+        "fra"
+      ]
+    },
+    {
+      "id": "ownership",
+      "name": "الملكية والحوكمة ومجالس الإدارات",
+      "status": "curated_partial_manual",
+      "detail": "توجد أحداث مُصدِر مختارة، لكن لا توجد قاعدة ملكية/حوكمة شاملة قابلة للتحديث.",
+      "modules": [
+        "news"
+      ],
+      "gaps": [
+        "تغيرات كبار المساهمين والإفصاحات",
+        "تشكيل مجالس الإدارة والأطراف المرتبطة",
+        "التمييز بين الإفصاح والاستنتاج"
+      ],
+      "sources": [
+        "egx",
+        "fra",
+        "issuers"
+      ]
+    },
+    {
+      "id": "news",
+      "name": "الأخبار ونشرة السوق",
+      "status": "not_connected_empty_feed",
+      "detail": "واجهة غرفة الأخبار موجودة، لكن ملف news-feed.json حالته empty_unconnected ولا توجد أخبار موثقة متصلة.",
+      "modules": [
+        "news"
+      ],
+      "gaps": [
+        "مصادر RSS/API مرخصة أو مراجعة يدوية",
+        "تصنيف وربط الأخبار بالأسهم",
+        "توقيت المصدر والتحقق من الادعاءات"
+      ],
+      "sources": [
+        "egx",
+        "issuers"
+      ]
+    },
+    {
+      "id": "portfolio_risk",
+      "name": "المحفظة والسيولة والمخاطر",
+      "status": "partial_engine_data_blocked",
+      "detail": "أدوات محاكاة ومخاطر قيد التطوير، لكنها لا تملك بعد بيانات سوق يومية موثقة كافية لاعتماد نتائج قابلة للتنفيذ.",
+      "modules": [
+        "decisions",
+        "performance"
+      ],
+      "gaps": [
+        "بيانات أسعار/سيولة كاملة",
+        "قيود تركّز وحدود تعرض ومخاطر فجوات",
+        "مقارنة بالعائد الخالي من المخاطر وتكلفة التنفيذ"
+      ],
+      "sources": [
+        "egx",
+        "cbe_t_bills"
+      ]
+    }
+  ],
+  "rules": [
+    "لا تُخلط الأسهم مع أذون الخزانة أو السندات؛ لكل فئة نموذج بيانات ومقاييس مختلفة.",
+    "كوبون السند/أذون الخزانة ليس توزيعة سهم: افصل coupon, maturity, yield, redemption عن cash dividend وex-date.",
+    "الإفصاح خبر/وثيقة بوقت نشر، وليس بالضرورة حدثًا نافذًا أو قرارًا نهائيًا.",
+    "لا تعدّل الأسعار تاريخيًا قبل إثبات ISIN والحدث وشروطه وتاريخ ex/effective الصحيح.",
+    "لا تعرض أي سعر على أنه حديث دون session_date وsource وretrieved_at وfreshness gate.",
+    "لا يوجد جمع آلي أو تخزين أو عرض من مصدر قبل منح الصلاحيات لكل استخدام على حدة."
+  ]
+}
