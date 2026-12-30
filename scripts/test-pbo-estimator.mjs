@@ -134,6 +134,9 @@ assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, duplicate
 const overlapping = structuredClone(matrix);
 overlapping.observations[0].labelEndDate = overlapping.observations[1].signalDate;
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, overlapping, { nGroups: 4 }), /strictly non-overlapping/);
+const yearZeroMatrix = structuredClone(matrix);
+yearZeroMatrix.observations[0].signalDate = "0000-01-01";
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, yearZeroMatrix, { nGroups: 4 }), /invalid dates/);
 const invalidated = appendRegistryEvent(registry, "trial_invalidated", {
   trialId: "TRIAL_C", reason: "synthetic invalidation test"
 }, "2026-12-29T10:10:00.000Z");
