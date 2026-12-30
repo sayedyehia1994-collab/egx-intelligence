@@ -90,12 +90,12 @@ assert.equal(report.policy.automaticAdjustmentEnabled,false);
 assert.equal(report.policy.adjustmentReadyEvents,0);
 assert.ok(report.events.every(e=>e.limitations.length>=5));
 
-const tickerReuseRegister={events:[{id:"reuse",reportedDate:"2026-11-04",instrument:{ticker:"WKOL",isin:"EGS01071C017",name:"Reused symbol"}}]};
+const tickerReuseRegister={events:[{id:"reuse",reportedDate:"2026-11-03",instrument:{ticker:"WKOL",isin:"EGS01071C017",name:"Reused symbol"}}]};
 const tickerReuseLedger={records:[
   {record_id:"old",reuters_code:"OLD.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:"2026-11-04"},
   {record_id:"new",reuters_code:"WKOL.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2026-11-04",valid_to_exclusive:null}
 ]};
-tickerReuseRegister.events[0].identityDecisionAt="2026-11-04T12:00:00Z";
+tickerReuseRegister.events[0].identityDecisionAt="2026-11-03T12:00:00Z";
 for(const record of tickerReuseLedger.records){record.known_from="2020-01-01T00:00:00Z";record.known_to_exclusive=null;}
 const reuseVerification={records:tickerReuseLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
 const reuseReport=buildCorporateActionPriceWindowAudit(index,{OLD:{i:[0,1,2,3,4,5],c:[100,99,66,66,67,68]},WKOL:{i:[0,1,2,3,4,5],c:[500,500,500,500,500,500]}},tickerReuseRegister,tickerReuseLedger,reuseVerification);
@@ -114,5 +114,16 @@ const ambiguousVerification={records:ambiguousLedger.records.map(record=>({recor
 const ambiguousReport=buildCorporateActionPriceWindowAudit(index,documents,register,ambiguousLedger,ambiguousVerification);
 assert.equal(ambiguousReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
   "Overlapping ISIN identity records must block resolution.");
+const missingKnowledgeLedger=structuredClone(identityLedger);
+delete missingKnowledgeLedger.records[0].known_from;
+const missingKnowledgeReport=buildCorporateActionPriceWindowAudit(index,documents,register,missingKnowledgeLedger,identityVerification);
+assert.equal(missingKnowledgeReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
+  "Identity records without knowledge-time bounds must not authorize historical joins.");
+const knowledgeLateLedger=structuredClone(identityLedger);
+knowledgeLateLedger.records[0].known_from="2026-12-31T00:00:00Z";
+const knowledgeLateReport=buildCorporateActionPriceWindowAudit(index,documents,register,knowledgeLateLedger,identityVerification);
+assert.equal(knowledgeLateReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
+  "Identity evidence not yet known at the decision time must not leak into historical analysis.");
+
 
 console.log("Corporate-action price-window diagnostics PASS: directional comparison, missing series, unmapped events and adjustment safety.");
