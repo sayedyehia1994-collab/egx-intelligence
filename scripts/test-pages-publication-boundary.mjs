@@ -13,22 +13,22 @@ for (const dataset of DATASET_RULES) {
   const target = resolve(root, dataset.path);
   if (dataset.path.endsWith(".json")) {
     await mkdir(join(target, ".."), { recursive: true });
-    await writeFile(target, "{}\n", "utf8");
+    await writeFile(target, "{}\\n", "utf8");
   } else {
     await mkdir(target, { recursive: true });
-    await writeFile(join(target, "sample.json"), "{}\n", "utf8");
+    await writeFile(join(target, "sample.json"), "{}\\n", "utf8");
   }
 }
 for (const safePath of SAFE_DATA_FILES) {
   const target = resolve(root, safePath);
   await mkdir(join(target, ".."), { recursive: true });
-  await writeFile(target, "{}\n", "utf8");
+  await writeFile(target, "{}\\n", "utf8");
 }
 
 const coverage = await assertDatasetCoverage({ root });
 assert.equal(coverage.classified, coverage.files);
 const unexpected = join(root, "data/unclassified-source-derived.json");
-await writeFile(unexpected, "{}\n", "utf8");
+await writeFile(unexpected, "{}\\n", "utf8");
 await assert.rejects(assertDatasetCoverage({ root }), /unclassified_data_files_block_publication/);
 await rm(unexpected);
 const linked = join(root, "data", "linked-governance.json");
@@ -46,9 +46,15 @@ for (const safePath of SAFE_DATA_FILES) await access(resolve(root, safePath));
 const persisted = JSON.parse(await readFile(join(root, "data/reference/publication-status.json"), "utf8"));
 assert.equal(persisted.withheld.length, DATASET_RULES.length);
 assert.ok(persisted.messageAr.includes("صلاحيات"));
+
+// Regression: the generated publication-status.json must remain classified,
+// so the exact prepare-then-test order used by the Pages workflow stays valid.
+const postPreparationCoverage = await assertDatasetCoverage({ root });
+assert.equal(postPreparationCoverage.classified, postPreparationCoverage.files);
+
 console.log(JSON.stringify({
   status: "pass",
-  classifiedDataFiles: status.coverage.classified,
+  classifiedDataFiles: postPreparationCoverage.classified,
   datasetsWithheld: status.withheld.length,
   blockedDecisions: status.withheld.reduce((sum, item) => sum + item.blocked.length, 0),
   safeGovernanceFilesPreserved: SAFE_DATA_FILES.length
