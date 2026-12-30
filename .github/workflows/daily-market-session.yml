@@ -25,6 +25,10 @@ on:
       - "contracts/v1/examples/update-run.example.json"
       - "scripts/validate-data-contracts.mjs"
       - "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md"
+      - "scripts/audit-daily-price-readiness.mjs"
+      - "scripts/test-daily-price-readiness.mjs"
+      - "data/reference/price-session-readiness.json"
+      - "docs/DAILY_PRICE_SESSION_PIPELINE.md"
       - ".github/workflows/daily-market-session.yml"
 
 permissions:
