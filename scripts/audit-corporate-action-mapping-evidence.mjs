@@ -22,6 +22,10 @@ export function auditCorporateActionMappingEvidence(register) {
       findings.push({ eventId: event?.id ?? null, status: "MISSING_INSTRUMENT_MAPPING", severity: "block", reason: "instrument mapping object is missing" });
       continue;
     }
+    if (instrument.mappingStatus === "provisional_secondary") {
+      findings.push({ eventId: event.id, ticker: instrument.ticker ?? null, status: "PROVISIONAL_MAPPING_REQUIRES_PRIMARY_IDENTITY_EVIDENCE", severity: "review", reason: instrument.mappingReviewReason || "candidate ticker and ISIN remain provisional until an official or issuer-primary source explicitly establishes the exact pair" });
+      continue;
+    }
     if (instrument.mappingStatus !== "verified") continue;
     let url;
     try { url = new URL(instrument.mappingEvidenceUrl); }
