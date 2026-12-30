@@ -15,13 +15,13 @@ const register = {
       id: "bonus", reportedDate: "2026-11-04",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "WKOL", isin:"EGS01071C017", name: "Wadi Kom Ombo", mappingStatus: "verified" },
       type: "stock_dividend",
-      terms: { ratio1: 1, ratio2: 0.5, newSharesPerOldShare: 0.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
+      terms: { ratio1: 1, ratio2: 0.5, postActionSharesPerPreActionShare: 1.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
     },
     {
       id: "split", reportedDate: "2026-11-11",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "MLIC", isin:"EGS385S1C012", name: "Misr Life", mappingStatus: "verified" },
       type: "stock_split",
-      terms: { ratio1: 1, ratio2: 10, newSharesPerOldShare: 9, splitEffectiveDate: "2026-11-11" }
+      terms: { ratio1: 1, ratio2: 10, postActionSharesPerPreActionShare: 10, splitEffectiveDate: "2026-11-11" }
     },
     {
       id: "rights", reportedDate: "2026-11-22",
@@ -117,8 +117,8 @@ assert.equal(ciraEx.observationStatus,"diagnostic_only_not_adjustment_evidence")
 
 // Legacy ratio1/ratio2 values are ambiguous and must never authorize a factor.
 const ambiguousRatioRegister=structuredClone(register);
-delete ambiguousRatioRegister.events.find(e=>e.id==="bonus").terms.newSharesPerOldShare;
-delete ambiguousRatioRegister.events.find(e=>e.id==="split").terms.newSharesPerOldShare;
+delete ambiguousRatioRegister.events.find(e=>e.id==="bonus").terms.postActionSharesPerPreActionShare;
+delete ambiguousRatioRegister.events.find(e=>e.id==="split").terms.postActionSharesPerPreActionShare;
 const ambiguousRatioReport=buildCorporateActionPriceWindowAudit(index,documents,ambiguousRatioRegister,identityLedger,identityVerification);
 for(const id of ["bonus","split"]){
   const event=ambiguousRatioReport.events.find(e=>e.eventId===id);
