@@ -75,6 +75,22 @@ const duplicate = structuredClone(register);
 duplicate.events.push(structuredClone(duplicate.events[0]));
 assert.ok(auditCorporateActions(duplicate).errors.some(error => error.includes("duplicate id")));
 
+const impossibleReportedDate = structuredClone(register);
+impossibleReportedDate.events[0].reportedDate = "2026-02-31";
+assert.ok(auditCorporateActions(impossibleReportedDate).errors.some(error => error.includes("reportedDate must be a real Gregorian")));
+
+const impossibleTermDate = structuredClone(register);
+impossibleTermDate.events[0].terms.priceAdjustmentDate = "2026-02-31";
+assert.ok(auditCorporateActions(impossibleTermDate).errors.some(error => error.includes("priceAdjustmentDate: must be a real Gregorian")));
+
+const impossibleAsOf = structuredClone(register);
+impossibleAsOf.asOf = "2026-13-01";
+assert.ok(auditCorporateActions(impossibleAsOf).errors.some(error => error.includes("asOf must be a real Gregorian")));
+
+const validLeapDay = structuredClone(register);
+validLeapDay.asOf = "2024-02-29";
+assert.equal(auditCorporateActions(validLeapDay).status, "valid_research_register_adjustment_blocked");
+
 const badIsin = structuredClone(register);
 badIsin.events[0].instrument.isin = "NOT-AN-ISIN";
 assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("invalid EGX ISIN")));
