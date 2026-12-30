@@ -42,7 +42,7 @@ assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "2024-0
   "Valid Gregorian leap days must remain accepted.");
 
 assert.deepEqual(
-  resolveEventDate({ type: "right_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
+  resolveEventDate({ type: "rights_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
   { date: null, field: null },
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
 );
@@ -90,7 +90,7 @@ const register = {
     {
       id: "RIGHT-AAA-01",
       ticker: "AAA",
-      type: "right_issue",
+      type: "rights_issue",
       reportedDate: dates[40],
       terms: { subscriptionEndDate: dates[42] }
     },
