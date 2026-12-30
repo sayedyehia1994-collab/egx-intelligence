@@ -162,12 +162,29 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
   await mkdir(ledgerDir, { recursive: true });
   const existing = await readFile(ledgerPath, "utf8").catch(error => error.code === "ENOENT" ? "" : Promise.reject(error));
   const parsed = existing.split("\n").filter(Boolean).map(line => JSON.parse(line));
-  const already = report.sources.every(source => parsed.some(item => item.runId === source.runId));
-  if (!already) {
-    const known = new Set(parsed.map(item => item.runId));
-    const rows = report.sources.filter(source => !known.has(source.runId)).map(source => JSON.stringify(toPersistedSourceOutcome(source))).join("\n");
-    if (rows) await appendFile(ledgerPath, rows + "\n", "utf8");
+  const existingByRunId = new Map();
+  for (const item of parsed) {
+    if (!item || typeof item.runId !== "string" || !item.runId) {
+      throw new Error("existing_daily_ledger_contains_invalid_run_id");
+    }
+    if (existingByRunId.has(item.runId)) {
+      throw new Error("existing_daily_ledger_contains_duplicate_run_id: " + item.runId);
+    }
+    existingByRunId.set(item.runId, item);
   }
+  const rowsToAppend = [];
+  for (const source of report.sources) {
+    const expected = toPersistedSourceOutcome(source);
+    const existingOutcome = existingByRunId.get(source.runId);
+    if (existingOutcome) {
+      if (JSON.stringify(existingOutcome) !== JSON.stringify(expected)) {
+        throw new Error("daily_ledger_run_id_conflict: " + source.runId);
+      }
+      continue;
+    }
+    rowsToAppend.push(JSON.stringify(expected));
+  }
+  if (rowsToAppend.length) await appendFile(ledgerPath, rowsToAppend.join("\n") + "\n", "utf8");
   await mkdir(dirname(statusPath), { recursive: true });
   const snapshot = {
     schemaVersion: "1.0.0", status: report.status, asOf: report.asOf,
