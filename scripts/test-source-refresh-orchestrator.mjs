@@ -129,6 +129,14 @@ await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["s
   "out-of-range clock values must be rejected");
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/,
   "out-of-range UTC offsets must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/,
+  "offsets beyond the ISO-8601 fourteen-hour boundary must be rejected");
+const leapDayStart = await runSourceRefresh({
+  permissionRegistry, sourceIds: ["source_ok"], startedAt: "2024-02-29T23:59:59+14:00",
+  adapters: { source_ok: async () => ({ status: "succeeded", batchId: "leap-day", asOf: "2024-02-29", recordCount: 1 }) }
+});
+assert.equal(leapDayStart.status, "success", "real leap days and the maximum legal UTC offset must remain valid");
+
 
 
 console.log("Source refresh orchestration PASS: independent source failures, permission isolation, partial status, no false completion and no raw payload leakage.");
