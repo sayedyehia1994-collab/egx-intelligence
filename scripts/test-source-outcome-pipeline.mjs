@@ -76,7 +76,8 @@ const rejectedOutcome = toDataAdmissionOutcome({
 assert.equal(rejectedOutcome.status, "rejected");
 assert.equal(rejectedOutcome.checks.rights, "failed");
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), rejectedOutcome), []);
-\n
+
+
 const eligibleProduction = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION", eligibleForResearch: false, eligibleForProduction: true, productionApprovalGranted: true };
 const productionAdmission = toDataAdmissionOutcome({
   evaluation: eligibleProduction, sourceId: "provider_ok", asOf: "2026-12-29",
