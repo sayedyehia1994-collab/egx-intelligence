@@ -2,7 +2,7 @@ name: Daily EGX session and update ledger
 
 on:
   schedule:
-    - cron: "0 15 * * 0-4"
+    - cron: "0 15,16 * * 0-4"
   workflow_dispatch:
     inputs:
       session_date:
@@ -70,7 +70,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Select the single 18:00 Cairo scheduled trigger
+        id: cairo_time
+        run: echo "hour=$(TZ=Africa/Cairo date +%H)" >> "$GITHUB_OUTPUT"
       - name: Record daily calendar decision and per-source update outcomes
+        if: github.event_name == 'workflow_dispatch' || steps.cairo_time.outputs.hour == '18'
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
           REQUESTED_SESSION_DATE: ${{ inputs.session_date }}
@@ -80,7 +84,11 @@ jobs:
           else
             node scripts/daily-market-update.mjs --write
           fi
+      - name: Explain non-selected UTC schedule trigger
+        if: github.event_name == 'schedule' && steps.cairo_time.outputs.hour != '18'
+        run: echo "Skipped this UTC trigger; the other seasonal UTC slot selects 18:00 Africa/Cairo."
       - name: Upload read-only daily source update audit artifact
+        if: github.event_name == 'workflow_dispatch' || steps.cairo_time.outputs.hour == '18'
         uses: actions/upload-artifact@v4
         with:
           name: egx-daily-source-update-audit-${{ github.run_id }}
