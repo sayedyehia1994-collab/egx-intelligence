@@ -87,6 +87,12 @@ function marketPulse(rows){
 }
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
+ const statusFreshness=window.EGXSnapshotFreshness?.evaluate(status);
+ const statusLabel=statusFreshness?.fresh
+  ?"فحص سابق داخل الصلاحية"
+  :statusFreshness?.reason==="expired"
+   ?"فحص سابق منتهي الصلاحية"
+   :"الحداثة غير مؤكدة";
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
  const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
  const trades=market.trading?.listed_stocks_incl_sme||{};
@@ -101,7 +107,7 @@ function overview(){
  '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
  section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
- '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>حالة فحص الحداثة</span><strong class="'+(statusFreshness?.fresh?"positive":"negative")+'">'+esc(statusLabel)+'</strong></div>'+
  '<div class="metric-row"><span>الأسهم المفحوصة في اللوحة</span><strong>'+fmt(status.panel_freshness?.panel_tickers,0)+'</strong></div>'+
  '<div class="metric-row"><span>أسهم قديمة وقت الفحص</span><strong>'+fmt(status.panel_freshness?.stale_tickers,0)+'</strong></div>'+
  '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div><div class="note-box warn" style="margin-top:14px">البيانات الحالية نسخة مرجعية مستوردة من المشروع السابق. لا يوجد حتى الآن تحديث تلقائي مستقل داخل المشروع الجديد.</div></div>',"فحص المصدر القديم")+
