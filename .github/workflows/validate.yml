@@ -37,3 +37,801 @@ jobs:
         run: node --check assets/app.js
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
+      - name: Check technical indicator engine JavaScript
+        run: node --check assets/technical-engine.js
+      - name: Test technical indicator engine formulas and prefix invariance
+        run: node scripts/test-technical-engine.mjs
+      - name: Check decision engine JavaScript
+        run: node --check assets/decision-engine.js
+      - name: Check historical backtest engine JavaScript
+        run: node --check assets/backtest-engine.js
+      - name: Check news desk JavaScript
+        run: node --check assets/news-desk.js
+      - name: Test historical backtest engine
+        run: node scripts/test-backtest-engine.mjs
+      - name: Check historical data runner
+        run: node --check scripts/run-historical-backtest.mjs
+      - name: Test historical data runner
+        run: node scripts/test-historical-backtest.mjs
+      - name: Check independent source permission gate
+        run: node --check scripts/source-permission-gate.mjs
+      - name: Test independent source permission keys
+        run: node scripts/test-source-permission-gate.mjs
+      # Do not clone, inspect or process the historical market dataset until its
+      # upstream collection, internal research and display rights are documented.
+      # These prospective-governance tests use only synthetic fixtures and committed
+      # registry files, so they remain runnable while licensed historical data is blocked.
+      - name: Check prospective experiment trial registry
+        run: node --check scripts/experiment-trial-registry.mjs
+      - name: Test prospective experiment trial registry
+        run: node scripts/test-experiment-trial-registry.mjs
+      - name: Fetch base registry history for append-only comparison
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if git cat-file -e "FETCH_HEAD:data/research/experiment-trial-registry.json" 2>/dev/null; then
+            git show "FETCH_HEAD:data/research/experiment-trial-registry.json" > /tmp/egx-experiment-trial-registry-base.json
+          else
+            printf '{"events":[]}\n' > /tmp/egx-experiment-trial-registry-base.json
+          fi
+      - name: Audit prospective experiment trial registry and append-only history
+        run: node scripts/experiment-trial-registry.mjs --registry data/research/experiment-trial-registry.json --base-registry /tmp/egx-experiment-trial-registry-base.json --out /tmp/egx-experiment-trial-registry-audit.json
+      - name: Upload prospective experiment trial registry audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-experiment-trial-registry-audit
+          path: /tmp/egx-experiment-trial-registry-audit.json
+          if-no-files-found: error
+      - name: Check trial return matrix readiness audit
+        run: node --check scripts/trial-return-matrix-audit.mjs
+      - name: Test trial return matrix readiness audit
+        run: node scripts/test-trial-return-matrix-audit.mjs
+      - name: Audit prospective trial-return matrix readiness
+        run: node scripts/trial-return-matrix-audit.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-return-matrix-audit.json
+      - name: Upload prospective trial-return matrix audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-return-matrix-audit
+          path: /tmp/egx-trial-return-matrix-audit.json
+          if-no-files-found: error
+      - name: Check purged combinatorial validation splitter
+        run: node --check scripts/purged-combinatorial-validation.mjs
+      - name: Test purged combinatorial validation splitter
+        run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Build prospective trial-family CPCV plan
+        run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
+      - name: Upload prospective trial-family CPCV plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-trial-family-cpcv
+          path: /tmp/egx-trial-family-cpcv.json
+          if-no-files-found: error
+      - name: Test historical research source-rights gate
+        run: node scripts/test-research-data-rights-gate.mjs
+
+      - name: Check public-source capture validator
+        run: node --check scripts/validate-public-source-capture.mjs
+      - name: Test rights-aware manual public-source capture gate
+        run: node scripts/test-validate-public-source-capture.mjs
+
+      - name: Evaluate source-data rights before historical research processing
+        id: source_rights
+        env:
+          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
+          TRADINGVIEW_RESEARCH_RIGHTS_APPROVED: ${{ vars.TRADINGVIEW_RESEARCH_RIGHTS_APPROVED }}
+        run: |
+          set -euo pipefail
+          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ] || [ "$TRADINGVIEW_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Historical research withheld: Mubasher and TradingView rights are not approved for automated collection, non-display processing, derived-metric display and public redistribution."
+            exit 0
+          fi
+          mkdir -p /tmp/egx-source-rights
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve Mubasher rights evidence; historical research withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/tradingview.json -o /tmp/egx-source-rights/tradingview.json; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve TradingView rights evidence; historical research withheld."
+            exit 0
+          fi
+          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Could not retrieve rights validator; historical research withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Mubasher rights evidence is incomplete; historical research withheld."
+            exit 0
+          fi
+          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/tradingview.json --source tradingview; then
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::TradingView rights evidence is incomplete; historical research withheld."
+            exit 0
+          fi
+          echo "approved=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout legacy historical market data
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Test full-history technical engine audit contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-technical-engine-audit.mjs
+      - name: Run full-universe technical indicator audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/run-technical-engine-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-engine-audit.json
+      - name: Upload full-universe technical indicator audit
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-engine-audit
+          path: /tmp/egx-technical-engine-audit.json
+          if-no-files-found: error
+      - name: Check multi-horizon technical factor lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/technical-factor-lab.mjs
+      - name: Test multi-horizon technical factor lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-technical-factor-lab.mjs
+      - name: Test issuer event exclusion registry
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-issuer-event-exclusion-registry.mjs
+      - name: Check per-ticker behavior fingerprint
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/per-ticker-behavior-fingerprint.mjs
+      - name: Test per-ticker behavior fingerprint contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-per-ticker-behavior-fingerprint.mjs
+      - name: Run full-universe multi-horizon technical factor research
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/technical-factor-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-technical-factor-lab.json
+      - name: Upload multi-horizon technical factor research
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-factor-lab
+          path: /tmp/egx-technical-factor-lab.json
+          if-no-files-found: error
+      - name: Run full-universe per-ticker behavior fingerprint
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/per-ticker-behavior-fingerprint.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-per-ticker-behavior.json
+      - name: Upload per-ticker behavior fingerprint
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-per-ticker-behavior-fingerprint
+          path: /tmp/egx-per-ticker-behavior.json
+          if-no-files-found: error
+      - name: Check technical scanner-reference parity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/run-technical-parity-audit.mjs
+      - name: Test technical scanner-reference parity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-technical-parity-audit.mjs
+      - name: Run same-session technical scanner-reference parity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/run-technical-parity-audit.mjs --input-dir legacy-data --out /tmp/egx-technical-parity-audit.json
+      - name: Upload technical scanner-reference parity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-technical-parity-audit
+          path: /tmp/egx-technical-parity-audit.json
+          if-no-files-found: error
+      - name: Test legacy archive previous-close proxy fallback
+        if: steps.source_rights.outputs.approved == 'true'
+        run: python3 legacy-data/scripts/test-build-archive-proxy.py
+      - name: Audit overlapping OHLCV history across legacy datasets
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-overlapping-market-data.mjs --input-dir legacy-data --out /tmp/overlap-data-audit.json
+      - name: Upload overlapping market data audit
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlapping-market-data-audit
+          path: /tmp/overlap-data-audit.json
+          if-no-files-found: error
+      - name: Test overlapping market data audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-overlapping-market-data.mjs
+      - name: Check corporate action register audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/audit-corporate-action-register.mjs
+      - name: Test corporate action register audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-corporate-action-register.mjs
+      - name: Build corporate action audit report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
+      - name: Upload corporate action audit report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-corporate-actions-audit
+          path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Check corporate action price-window diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-corporate-action-price-windows.mjs
+      - name: Test corporate action price-window diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-corporate-action-price-windows.mjs
+      - name: Build corporate action price-window report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-corporate-action-price-windows.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/corporate-action-price-windows.json
+      - name: Upload corporate action price-window report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-corporate-action-price-windows
+          path: /tmp/corporate-action-price-windows.json
+          if-no-files-found: error
+      - name: Test curated issuer event register and source contracts
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-issuer-event-register.mjs
+      - name: Check primary source document verifier
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/verify-source-document.mjs
+      - name: Test primary source document byte integrity
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-source-document-verifier.mjs
+      - name: Check issuer event evidence classifier
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/classify-issuer-event-evidence.mjs
+      - name: Test issuer event evidence classification
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-classify-issuer-event-evidence.mjs
+      - name: Check issuer event register audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/audit-issuer-event-register.mjs
+      - name: Test issuer event register audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-issuer-event-register-audit.mjs
+      - name: Audit curated issuer event register evidence
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-issuer-event-register.mjs data/reference/issuer-events-register.json
+      - name: Build issuer event evidence classification artifact
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/classify-issuer-event-evidence.mjs data/reference/issuer-events-register.json --out /tmp/issuer-event-evidence-classification.json
+      - name: Upload issuer event evidence classification
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-evidence-classification
+          path: /tmp/issuer-event-evidence-classification.json
+          if-no-files-found: error
+      - name: Check corporate event lifecycle validator
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/validate-corporate-event.mjs
+      - name: Test corporate event lifecycle admission gates
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-corporate-event-validator.mjs
+      - name: Check first affected exchange session resolver
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/resolve-first-affected-session.mjs
+      - name: Test first affected exchange session resolver
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-first-affected-session.mjs
+      - name: Check market source snapshot comparator
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/compare-market-source-snapshots.mjs
+      - name: Test market source snapshot comparison
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-market-source-comparison.mjs
+      - name: Test free-first market source registry policy
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-free-source-registry.mjs
+      - name: Check issuer event study
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/issuer-event-study.mjs
+      - name: Test issuer event study admission and confounder controls
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-issuer-event-study.mjs
+      - name: Build market-adjusted issuer event study
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/issuer-event-study.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-study.json
+      - name: Upload issuer event study report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-event-study-report
+          path: /tmp/issuer-event-study.json
+          if-no-files-found: error
+      - name: Check company event behavior study
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/company-event-behavior-study.mjs
+      - name: Test company event behavior study
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-company-event-behavior-study.mjs
+      - name: Build company event behavior research report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/company-event-behavior-study.mjs --input-dir legacy-data --register data/reference/company-event-register.json --out /tmp/company-event-behavior-study.json
+      - name: Upload company event behavior research report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-company-event-behavior-study
+          path: /tmp/company-event-behavior-study.json
+          if-no-files-found: error
+      - name: Check full-history market data quality audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-market-data-quality.mjs
+      - name: Test per-ticker market data quality audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-market-data-quality-audit.mjs
+      - name: Build full-universe market data quality report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out /tmp/market-data-quality.json
+      - name: Upload market data quality report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-market-data-quality-report
+          path: /tmp/market-data-quality.json
+          if-no-files-found: error
+      - name: Check full-universe price discontinuity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-price-discontinuity-audit.mjs
+      - name: Test price discontinuity audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-price-discontinuity-audit.mjs
+      - name: Build full-universe price discontinuity ledger
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/price-discontinuity-audit.json
+      - name: Upload price discontinuity review ledger
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-price-discontinuity-audit
+          path: /tmp/price-discontinuity-audit.json
+          if-no-files-found: error
+      - name: Check price event context crosswalk
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-price-event-context-crosswalk.mjs
+      - name: Test price event context crosswalk
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-price-event-context-crosswalk.mjs
+      - name: Build price event context crosswalk
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-price-event-context-crosswalk.mjs --ledger /tmp/price-discontinuity-audit.json --corporate-actions data/reference/corporate-actions-register.json --issuer-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --out /tmp/price-event-context-crosswalk.json
+      - name: Upload price event context crosswalk
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-event-context-crosswalk
+          path: /tmp/price-event-context-crosswalk.json
+          if-no-files-found: error
+      - name: Check capital increase price-basis diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/run-capital-increase-price-basis-audit.mjs
+      - name: Test capital increase price-basis diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-capital-increase-price-basis-audit.mjs
+      - name: Build full-universe capital increase price-basis diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/run-capital-increase-price-basis-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/egx-capital-increase-price-basis-audit.json
+      - name: Upload capital increase price-basis diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-capital-increase-price-basis-audit
+          path: /tmp/egx-capital-increase-price-basis-audit.json
+          if-no-files-found: error
+      - name: Run full-universe strategy candidate lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/strategy-candidate-lab.mjs --input-dir legacy-data --source chart-data --out /tmp/strategy-candidate-lab.json
+      - name: Upload aggregate strategy research report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-candidate-lab-report
+          path: /tmp/strategy-candidate-lab.json
+          if-no-files-found: error
+      - name: Check factor discovery lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/factor-discovery-lab.mjs
+      - name: Test factor discovery lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-factor-discovery-lab.mjs
+      - name: Run full-universe chronological factor discovery
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/factor-discovery-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-discovery.json
+      - name: Upload factor discovery research report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-factor-discovery-report
+          path: /tmp/egx-factor-discovery.json
+          if-no-files-found: error
+      - name: Check factor interaction lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/factor-interaction-lab.mjs
+      - name: Test factor interaction lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-factor-interaction-lab.mjs
+      - name: Run full-universe factor interaction diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/factor-interaction-lab.mjs --input-dir legacy-data --out /tmp/egx-factor-interactions.json
+      - name: Upload factor interaction research report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-factor-interaction-report
+          path: /tmp/egx-factor-interactions.json
+          if-no-files-found: error
+      - name: Check multi-factor robustness lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/multi-factor-robustness-lab.mjs
+      - name: Test multi-factor robustness lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-multi-factor-robustness-lab.mjs
+      - name: Run full-universe multi-factor robustness research
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/multi-factor-robustness-lab.mjs --input-dir legacy-data --out /tmp/egx-multifactor-robustness.json
+      - name: Upload multi-factor robustness report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-multifactor-robustness-report
+          path: /tmp/egx-multifactor-robustness.json
+          if-no-files-found: error
+      - name: Check portfolio simulation lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/portfolio-simulation-lab.mjs
+      - name: Test portfolio simulation lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-portfolio-simulation-lab.mjs
+      - name: Run full-universe capital-constrained portfolio simulation
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/portfolio-simulation-lab.mjs --input-dir legacy-data --exclusions data/reference/research-exclusion-events.json --out /tmp/egx-portfolio-simulation.json
+      - name: Upload portfolio simulation report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-portfolio-simulation-report
+          path: /tmp/egx-portfolio-simulation.json
+          if-no-files-found: error
+      - name: Check strategy candidate lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/strategy-candidate-lab.mjs
+      - name: Test strategy candidate lab
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-strategy-candidate-lab.mjs
+      - name: Check strategy excursion diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/strategy-excursion-diagnostics.mjs
+      - name: Test strategy excursion diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-strategy-excursion-diagnostics.mjs
+      - name: Run full-universe strategy excursion diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/strategy-excursion-diagnostics.mjs --input-dir legacy-data --out /tmp/strategy-excursion-diagnostics.json
+      - name: Upload strategy excursion diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-excursion-diagnostics
+          path: /tmp/strategy-excursion-diagnostics.json
+          if-no-files-found: error
+      - name: Check market intelligence JavaScript
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check assets/market-intelligence.js
+      - name: Test market intelligence contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-market-intelligence.mjs
+      - name: Test decision engine safety contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-decision-engine.mjs
+      - name: Validate imported data contracts
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-snapshot.mjs
+      - name: Audit data coverage and ticker consistency
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-data.mjs
+      - name: Rebuild conservative ticker master
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-ticker-master.mjs
+      - name: Verify ticker master is reproducible
+        if: steps.source_rights.outputs.approved == 'true'
+        run: git diff --exit-code -- data/reference/ticker-master.json
+      - name: Test conservative ticker master
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-ticker-master.mjs
+      - name: Check ticker identity reconciliation
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/reconcile-ticker-identities.mjs
+      - name: Test ticker identity reconciliation
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-ticker-identity-reconciliation.mjs
+      - name: Check financial statement validator
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/validate-financial-statement.mjs
+      - name: Test financial statement admission contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-statement.mjs
+      - name: Check financial metrics engine
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-financial-metrics.mjs
+      - name: Test financial metrics comparability and formulas
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-metrics.mjs
+      - name: Check audited financial metrics index builder
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-financial-metrics-index.mjs
+      - name: Test audited financial metrics index against source statements
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-metrics-index.mjs
+      - name: Check financial statement normalizer
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/normalize-financial-statement.mjs
+      - name: Test financial statement normalization and unmapped labels
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-statement-normalization.mjs
+      - name: Check financial peer comparability audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/audit-financial-comparability.mjs
+      - name: Test EGX sector classification evidence registry
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-sector-classification-evidence.mjs
+      - name: Test financial peer comparability gates
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-comparability.mjs
+      - name: Check financial reconciliation audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/audit-financial-reconciliation.mjs
+      - name: Test financial statement reconciliation diagnostics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-reconciliation.mjs
+      - name: Check financial reconciliation dashboard builder
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-financial-reconciliation-index.mjs
+      - name: Build financial reconciliation dashboard data
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-financial-reconciliation-index.mjs --out /tmp/financial-reconciliation-index.json
+      - name: Test financial reconciliation dashboard data
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-financial-reconciliation-index.mjs
+      - name: Upload financial reconciliation dashboard index
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: financial-reconciliation-dashboard-index
+          path: /tmp/financial-reconciliation-index.json
+          if-no-files-found: error
+      - name: Validate source-grounded Egytrans 2025 consolidated statements
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-validation.json
+      - name: Test Egytrans source-grounded financial sample
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-egytrans-financial-sample.mjs
+      - name: Build Egytrans 2025 financial metrics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-metrics.json
+      - name: Audit Egytrans 2025 accounting reconciliations
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/egytrans-2025-consolidated.json --out /tmp/egytrans-2025-reconciliation.json
+      - name: Upload Egytrans source-grounded accounting run
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egytrans-2025-accounting-sample
+          path: |
+            /tmp/egytrans-2025-validation.json
+            /tmp/egytrans-2025-metrics.json
+            /tmp/egytrans-2025-reconciliation.json
+          if-no-files-found: error
+      - name: Validate source-grounded TMG Holding 2025 consolidated statements
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-validation.json
+      - name: Test TMG Holding source-grounded financial sample
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-tmg-holding-financial-sample.mjs
+      - name: Build TMG Holding 2025 financial metrics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-metrics.json
+      - name: Audit TMG Holding 2025 accounting reconciliations
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/tmg-holding-2025-consolidated.json --out /tmp/tmg-2025-reconciliation.json
+      - name: Upload TMG Holding source-grounded accounting run
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmg-holding-2025-accounting-sample
+          path: |
+            /tmp/tmg-2025-validation.json
+            /tmp/tmg-2025-metrics.json
+            /tmp/tmg-2025-reconciliation.json
+          if-no-files-found: error
+      - name: Validate source-grounded Fawry 2025 consolidated statements
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-validation.json
+      - name: Test Fawry source-grounded financial sample
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-fawry-financial-sample.mjs
+      - name: Build Fawry 2025 financial metrics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-metrics.json
+      - name: Audit Fawry 2025 accounting reconciliations
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/fawry-2025-consolidated.json --out /tmp/fawry-2025-reconciliation.json
+      - name: Upload Fawry source-grounded accounting run
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fawry-2025-accounting-sample
+          path: |
+            /tmp/fawry-2025-validation.json
+            /tmp/fawry-2025-metrics.json
+            /tmp/fawry-2025-reconciliation.json
+          if-no-files-found: error
+
+      - name: Validate source-grounded Bonyan FY2025 audited statements
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-financial-statement.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-validation.json
+      - name: Test Bonyan source-grounded financial sample
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-bonyan-financial-sample.mjs
+      - name: Build Bonyan FY2025 financial metrics
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-financial-metrics.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-metrics.json
+      - name: Audit Bonyan FY2025 accounting reconciliations
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-financial-reconciliation.mjs --input data/financial-statements/samples/bonyan-2025-audited.json --out /tmp/bonyan-2025-reconciliation.json
+      - name: Upload Bonyan source-grounded accounting run
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonyan-2025-accounting-sample
+          path: |
+            /tmp/bonyan-2025-validation.json
+            /tmp/bonyan-2025-metrics.json
+            /tmp/bonyan-2025-reconciliation.json
+          if-no-files-found: error
+
+
+      - name: Check earnings-quality review engine
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/build-earnings-quality-review.mjs
+      - name: Test descriptive earnings-quality observations
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-earnings-quality-review.mjs
+      - name: Build audited earnings-quality review
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out /tmp/egx-earnings-quality-review.json
+      - name: Upload audited earnings-quality review
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-earnings-quality-review
+          path: /tmp/egx-earnings-quality-review.json
+          if-no-files-found: error
+
+      - name: Check central research orchestrator
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node --check scripts/central-research-orchestrator.mjs
+      - name: Test central research orchestrator completeness and safety gates
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-central-research-orchestrator.mjs
+      - name: Build unified full-universe research bundle
+        if: steps.source_rights.outputs.approved == 'true'
+        run: >-
+          node scripts/central-research-orchestrator.mjs
+          --technicalEngineAudit /tmp/egx-technical-engine-audit.json
+          --technicalFactors /tmp/egx-technical-factor-lab.json
+          --technicalParity /tmp/egx-technical-parity-audit.json
+          --overlappingMarketData /tmp/overlap-data-audit.json
+          --corporateActions /tmp/egx-corporate-actions-audit.json
+          --corporateActionPriceWindows /tmp/corporate-action-price-windows.json
+          --priceDiscontinuity /tmp/price-discontinuity-audit.json
+          --issuerEventStudy /tmp/issuer-event-study.json
+          --factorDiscovery /tmp/egx-factor-discovery.json
+          --multiFactorRobustness /tmp/egx-multifactor-robustness.json
+          --factorInteraction /tmp/egx-factor-interactions.json
+          --experimentTrialRegistry /tmp/egx-experiment-trial-registry-audit.json
+          --trialReturnMatrixAudit /tmp/egx-trial-return-matrix-audit.json
+          --trialFamilyCpcv /tmp/egx-trial-family-cpcv.json
+          --portfolioSimulation /tmp/egx-portfolio-simulation.json
+          --strategyCandidates /tmp/strategy-candidate-lab.json
+          --strategyExcursions /tmp/strategy-excursion-diagnostics.json
+          --tickerBehavior /tmp/egx-per-ticker-behavior.json
+          --marketDataQuality /tmp/market-data-quality.json
+          --out /tmp/egx-central-research-bundle.json
+      - name: Build EGX Control Center health report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: >-
+          node scripts/build-control-center.mjs
+          --bundle /tmp/egx-central-research-bundle.json
+          --corporate-actions /tmp/egx-corporate-actions-audit.json
+          --market-data-quality /tmp/market-data-quality.json
+          --price-discontinuity /tmp/price-discontinuity-audit.json
+          --financial-metrics data/financial-statements/derived/financial-metrics-index.json
+          --earnings-quality /tmp/egx-earnings-quality-review.json
+          --news-feed data/news-feed.json
+          --run-id "$GITHUB_RUN_ID"
+          --attempt "$GITHUB_RUN_ATTEMPT"
+          --commit "$GITHUB_SHA"
+          --ref "$GITHUB_REF"
+          --out /tmp/egx-control-center.json
+      - name: Upload EGX Control Center health report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-control-center-health
+          path: /tmp/egx-control-center.json
+          if-no-files-found: error
+
+  safety_controls:
+    name: Independent data and decision safety gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checkout legacy historical market data
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: sayedyehia1994-collab/egx-screener-site
+          ref: main
+          path: legacy-data
+      - name: Test corporate action register contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-corporate-action-register.mjs
+      - name: Build corporate action register audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/audit-corporate-action-register.mjs --input data/reference/corporate-actions-register.json --out /tmp/egx-corporate-actions-audit.json
+      - name: Upload independent corporate action audit
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-corporate-actions-audit
+          path: /tmp/egx-corporate-actions-audit.json
+          if-no-files-found: error
+      - name: Test market data quality audit
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-market-data-quality-audit.mjs
+      - name: Build independent full-universe market data quality report
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out /tmp/independent-market-data-quality.json
+      - name: Upload independent market data quality report
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-market-data-quality
+          path: /tmp/independent-market-data-quality.json
+          if-no-files-found: error
+      - name: Test price discontinuity ledger
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-price-discontinuity-audit.mjs
+      - name: Build independent price discontinuity ledger
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/build-price-discontinuity-audit.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/independent-price-discontinuity.json
+      - name: Upload independent price discontinuity ledger
+        if: steps.source_rights.outputs.approved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-price-discontinuity-ledger
+          path: /tmp/independent-price-discontinuity.json
+          if-no-files-found: error
+      - name: Test decision engine safety contract
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-decision-engine.mjs
+      - name: Validate imported data contracts
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/validate-snapshot.mjs
+
+      - name: Report historical research withheld by source-rights gate
+        if: steps.source_rights.outputs.approved != 'true'
+        run: |
+          {
+            echo "## Historical research withheld"
+            echo "The source-rights manifest is pending or could not be verified. No legacy market dataset was checked out or processed in this run."
+            echo "The synthetic unit tests and prospective governance audits ran independently."
+          } >> "$GITHUB_STEP_SUMMARY"
