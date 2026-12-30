@@ -25,7 +25,15 @@
         "issuerCode": "EGS0107",
         "ticker": "WKOL",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/sigmacalendar?section=3&sector=All"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/298632",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS01071C017",
+          "assertedReutersCode": "WKOL.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/298632"
+        }
       },
       "reportedDate": "2026-11-04",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -57,8 +65,9 @@
         "isin": "EGS60231C015",
         "issuerCode": "EGS6023",
         "ticker": "CANA",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46150876&newsType=EGX"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46150876&newsType=EGX",
+        "mappingReviewReason": "The current mappingEvidenceUrl is a secondary market-information source; an official or issuer-primary identity source must independently establish the ISIN-to-ticker mapping before this can be marked verified."
       },
       "reportedDate": "2026-11-12",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -92,7 +101,15 @@
         "issuerCode": null,
         "ticker": "INEG",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS3E3B1C014",
+          "assertedReutersCode": "INEG.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299737"
+        }
       },
       "reportedDate": "2026-11-22",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm subscription/ex-right dates against circular",
@@ -130,7 +147,15 @@
         "issuerCode": null,
         "ticker": "MLIC",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46160373&newsType=EGX"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299186",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS632D1C010",
+          "assertedReutersCode": "MLIC.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299186"
+        }
       },
       "reportedDate": "2026-11-11",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact split effective date against circular",
@@ -160,7 +185,15 @@
         "issuerCode": "EGS9500",
         "ticker": "ORAS",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299232",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS95001C011",
+          "assertedReutersCode": "ORAS.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299232"
+        }
       },
       "reportedDate": "2026-11-30",
       "dateSemantics": "EGX November monthly report date; EGX listing committee decision reproduced by market information provider states new shares listed and tradable from 2026-11-30",
@@ -238,7 +271,15 @@
         "issuerCode": null,
         "ticker": "CIRA",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS65541C012",
+          "assertedReutersCode": "CIRA.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299299"
+        }
       },
       "reportedDate": "2026-12-22",
       "dateSemantics": "Official EGX dividend notice published 2026-12-09 states entitlement through 2026-12-21 and price-limit movement from 2026-12-22; the latter is treated as the ex-dividend/price-adjustment session.",
@@ -268,7 +309,15 @@
         "issuerCode": null,
         "ticker": "FERC",
         "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://ferchem.com.eg/corporate-profile/"
+        "mappingEvidenceUrl": "https://beta.egx.com.eg/ar/news/299032",
+        "mappingEvidenceQuality": "explicit_isin_ticker_pair",
+        "mappingEvidenceReview": {
+          "reviewedAt": "2026-12-30",
+          "method": "manual_content_review_of_official_egx_disclosure",
+          "assertedIsin": "EGS385S1C012",
+          "assertedReutersCode": "FERC.CA",
+          "reviewedEvidenceUrl": "https://beta.egx.com.eg/ar/news/299032"
+        }
       },
       "reportedDate": "2025-09-09",
       "dateSemantics": "EGX Operations Committee decision date as reproduced in market notices; the first resumed trading session and reference-price reset took effect on 2025-09-10.",
