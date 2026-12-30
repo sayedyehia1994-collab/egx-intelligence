@@ -17,6 +17,7 @@ const coveredCalendar = {
 const coveredWeekday = decideMarketSession({ now, date: "2026-12-29", calendar: coveredCalendar });
 assert.equal(coveredWeekday.decision, "confirmed_trading");
 assert.equal(coveredWeekday.evidenceUrl, coveredCalendar.officialCalendar.evidenceUrl);
+assert.equal(coveredWeekday.reviewer, coveredCalendar.officialCalendar.reviewer);
 
 const coveredHoliday = decideMarketSession({
   now, date: "2026-12-29",
@@ -36,6 +37,7 @@ const specialOpen = decideMarketSession({
   calendar: { specialOpenDays: [{ date: "2026-12-26", evidenceUrl: "https://beta.egx.com.eg/en/session", reviewer: "reviewer", reviewedAt: "2026-12-25" }] }
 });
 assert.equal(specialOpen.decision, "confirmed_trading");
+assert.equal(specialOpen.reviewer, "reviewer");
 
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({
