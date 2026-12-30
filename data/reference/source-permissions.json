@@ -45,8 +45,8 @@
       "class": "official_primary",
       "manualReviewOnly": true,
       "approval": null,
-      "lastReviewed": null,
-      "reason": "Public pages and published documents are readable by hand. No automated retrieval, storage, processing, display or redistribution permission is on file; the registry records automation_status, storage_rights and display_rights as not_verified.",
+      "lastReviewed": "2026-12-30",
+      "reason": "Reviewed 2026-12-30: EGX public pages expose listed securities, market-watch, disclosures and historical index observations, but no general reuse license or automated collection permission was found. EGX states its indices are registered trademarks and requires a special license to issue derivatives or other financial instruments using an index. Public visibility/export controls do not grant collect/store/process/display/redistribute rights. All five permission keys remain denied pending written scope-specific authorization.",
       "uses": {
         "collect": "denied",
         "store": "denied",
