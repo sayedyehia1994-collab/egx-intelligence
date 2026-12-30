@@ -9,5 +9,5 @@
     "permissionChecks":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["use","decision","code"],"properties":{"use":{"enum":["collect","store","process"]},"decision":{"enum":["approved","denied","prohibited"]},"code":{"type":"string","minLength":1}}}},
     "dataAdmission":{"type":"object","additionalProperties":false,"required":["status","admitted"],"properties":{"status":{"const":"not_evaluated"},"admitted":{"const":false}}}
   },
-  "x-invariants":["blockedRefreshNeverInvokesAdapter","notConfiguredRefreshNeverInvokesAdapter","successfulRefreshNeedsBatch","failedRefreshNeedsReason","refreshNeverImpliesAdmission"]
+  "x-invariants":["blockedRefreshNeverInvokesAdapter","notConfiguredRefreshNeverInvokesAdapter","attemptedRefreshMustInvokeAdapter","successfulRefreshNeedsBatch","failedRefreshNeedsReason","refreshNeverImpliesAdmission"]
 }
