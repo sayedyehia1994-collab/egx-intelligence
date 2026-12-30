@@ -41,8 +41,10 @@ const publishedDatasets = ()=>{
 };
 function alertSnapshot(){
  const published=publishedDatasets(), el=$("#snapshotAlert");
+ el.hidden=false;
  if(!published?.includes(MARKET_DATASET)){
   el.className="snapshot-alert error";
+  el.hidden=state.page==="overview";
   el.textContent=published?"لم تُنشر لقطة بيانات السوق.":"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.";
   $("#dataDate").textContent=published?"بيانات السوق غير منشورة":"حالة النشر غير متاحة";
   return;
