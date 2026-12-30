@@ -23,7 +23,7 @@ The protocol is covered by the existing trial `protocolHash`; post-hoc changes i
 - Periodic portfolio-level net returns in EGP, with daily, weekly or monthly frequency.
 - Exactly one observation per period, no duplicate signal dates, and strictly non-overlapping return intervals.
 - Strictly non-overlapping intervals do **not** establish serial independence. The estimator does not test or correct autocorrelation, volatility clustering, heteroskedasticity or effective time-sample size; IID/time-dependence assumptions must be independently justified before interpreting the numerical DSR.
-- At least 30 common periods and enough observations for the trial-correlation estimate (`T >= M(M-1)/2)).
+- At least 30 common periods. For `M >= 2` registered trials, the common-sample return matrix must also have `T > M` periods because a centered `T × M` matrix cannot have full column rank otherwise; the estimator separately checks positive definiteness. This is a necessary rank bound, not a guarantee of a well-conditioned estimate.
 - No invalidated trial members. The full trial family must remain visible.
 
 Ticker/event-level observations are not portfolio returns. The estimator refuses them rather than inventing portfolio weights or aggregation assumptions.
@@ -34,7 +34,7 @@ Ticker/event-level observations are not portfolio returns. The estimator refuses
 2. Estimate skewness and Pearson kurtosis from the selected trial's periodic net-return series using population central moments.
 3. Compute every pairwise Pearson correlation across trial return series and the equal-weighted average correlation `rho_bar`.
 4. Estimate implied independent trials using Bailey–López de Prado Eq. 9: `N_hat = rho_bar + (1 - rho_bar) * M`, bounded to [1, M].
-5. Require the observed trial-correlation matrix to be positive definite; short or singular/collinear samples fail closed.
+5. Require `T > M` as the necessary sample-rank bound, then require the observed trial-correlation matrix to be positive definite; short or singular/collinear samples fail closed. The rank bound replaces the prior pair-count heuristic, which was not a mathematical requirement.
 6. Estimate the variance across the family Sharpe ratios (sample variance), then expected maximum Sharpe:
    `SR0 = nullSharpe + sqrt(Var(SR)) * ((1-gamma)*Phi^-1(1-1/N_hat) + gamma*Phi^-1(1-1/(N_hat*e)))`.
    For `N_hat = 1`, the multiplicity increment is zero.
