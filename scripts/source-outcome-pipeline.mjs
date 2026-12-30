@@ -123,14 +123,19 @@ export function toDataAdmissionOutcome({ evaluation, sourceId, asOf, retrievedAt
  * for the same source/session/batch and an explicit persistence receipt.
  */
 export function toPublishedUpdateRun({ admission, publication }) {
-  if (!admission || admission.status !== "accepted" || admission.admitted !== true || admission.scope !== "production") {
-    throw new TypeError("publication requires an accepted production-scoped data-admission outcome");
+  const requiredChecks = ["rights", "provenance", "session", "identity", "quality", "coverage"];
+  if (!admission || admission.status !== "accepted" || admission.admitted !== true || admission.scope !== "production" ||
+      !admission.checks || requiredChecks.some(key => admission.checks[key] !== "passed") ||
+      !Array.isArray(admission.reasons) || admission.reasons.length !== 0 ||
+      !validDate(admission.asOf) || !validTimestamp(admission.retrievedAt)) {
+    throw new TypeError("publication requires a fully checked, accepted production-scoped data-admission outcome");
   }
   if (!publication || publication.published !== true ||
       publication.sourceId !== admission.sourceId ||
       publication.session !== admission.asOf ||
       publication.batchId !== admission.batchId ||
       !validTimestamp(publication.publishedAt) ||
+      (publication.startedAt !== undefined && !validTimestamp(publication.startedAt)) ||
       !Number.isSafeInteger(publication.rowsWritten) || publication.rowsWritten < 0) {
     throw new TypeError("publication receipt must match the accepted source, session and batch");
   }
