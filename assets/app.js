@@ -1,3 +1,4 @@
+const MARKET_DATASET = "data/legacy-snapshot";
 const DATA_FILES = {
   status: "./data/legacy-snapshot/status.json",
   publicationStatus: "./data/reference/publication-status.json",
@@ -34,12 +35,16 @@ const getSignals = ticker=>state.data.signals?.tickers?.[ticker]||{};
 const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const nameOf = r=>r.name_ar||r.name||r.ticker;
+const publishedDatasets = ()=>{
+ const datasets=state.data.publicationStatus?.publishedDatasets;
+ return Array.isArray(datasets)?datasets:null;
+};
 function alertSnapshot(){
- const publication=state.data.publicationStatus, el=$("#snapshotAlert");
- if(publication?.status!=="source_data_permissions_approved"){
+ const published=publishedDatasets(), el=$("#snapshotAlert");
+ if(!published?.includes(MARKET_DATASET)){
   el.className="snapshot-alert error";
-  el.textContent="المنصة متاحة للتنقل؛ تم حجب مجموعات البيانات التي لم تثبت صلاحيات نشرها. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
-  $("#dataDate").textContent="بيانات السوق غير منشورة";
+  el.textContent=published?"لم تُنشر لقطة بيانات السوق.":"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.";
+  $("#dataDate").textContent=published?"بيانات السوق غير منشورة":"حالة النشر غير متاحة";
   return;
  }
  const s=state.data.status;
@@ -89,19 +94,20 @@ function marketPulse(rows){
 }
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
- const hasMarketRows=rows.length>0;
- if(!hasMarketRows){
+ const published=publishedDatasets();
+ const publishedCount=published?fmt(published.length,0):"غير متاح";
+ if(!published?.includes(MARKET_DATASET)){
   const publication=state.data.publicationStatus||{};
-  const withheld=Array.isArray(publication.withheld)?publication.withheld.length:0;
-  const reason=publication.messageAr||"لا توجد حاليًا مجموعات بيانات سوق معتمدة للنشر في هذه النسخة.";
-  return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","مركز متابعة السوق — حالة البيانات والتغطية المتاحة.","البيانات المنشورة: 0 مجموعة")+
+  const withheld=Array.isArray(publication.withheld)?fmt(publication.withheld.length,0):"غير متاح";
+  const reason=published?"لم تُنشر لقطة بيانات السوق في هذه النسخة.":"تعذر التحقق من سجل صلاحيات النشر.";
+  return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","مركز متابعة السوق — حالة البيانات والتغطية المتاحة.","البيانات المنشورة: "+publishedCount)+
    '<section class="section-card"><div class="section-head"><h2>بيانات السوق غير متاحة حاليًا</h2><small>حالة النشر</small></div><div class="section-body">'+
    '<div class="note-box warn"><b>لم يتم تحميل أسعار أو أحجام تداول.</b><br>'+esc(reason)+'</div>'+
    '<div class="grid stats-grid" style="margin-top:14px">'+
-   stat("مجموعات بيانات السوق المنشورة","0","لا توجد مجموعة اجتازت بوابة الصلاحيات")+
-   stat("مجموعات محجوبة",fmt(withheld,0),"بانتظار إثبات حقوق الاستخدام")+
+   stat("مجموعات البيانات المنشورة",publishedCount,"وفق سجل صلاحيات النشر")+
+   stat("مجموعات محجوبة",withheld,"بانتظار إثبات حقوق الاستخدام")+
    stat("أسهم قابلة للتحليل","غير متاح","لن نعرض صفرًا باعتباره عدد أسهم البورصة")+
-   stat("آخر تحديث سوقي","غير متاح","لا يوجد سجل تحديث سوق منشور")+
+   stat("آخر تحديث سوقي","غير متاح","حالة لقطة بيانات السوق")+
    '</div></div></section>'+
    '<div class="grid two-col" style="margin-top:14px">'+
    section("ما الذي ينقص لتشغيل اللوحة؟",'<div class="section-body"><div class="metric-list">'+
@@ -112,18 +118,22 @@ function overview(){
    section("ضمانات سلامة البيانات",'<div class="section-body"><p>لن يتم اختلاق أسعار أو استخدام لقطة قديمة على أنها جلسة حديثة. لن تظهر مؤشرات فنية أو توصيات قبل توفر بيانات كافية ومتحقق منها.</p><p class="stat-note">يمكن تصفح أقسام المنهجية والحوكمة ومراجعة حالة مصادر البيانات من القائمة.</p></div>')+
    '</div>';
  }
+ const screenerNotice=rows.length?"":'<div class="note-box warn" role="status" style="margin-bottom:14px">'+
+  (state.data.screener?"لقطة فاحص الأسهم المنشورة لا تحتوي على أسهم.":"تعذر تحميل بيانات فاحص الأسهم المنشورة.")+'</div>';
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
  const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
  const trades=market.trading?.listed_stocks_incl_sme||{};
  const activity=market.investor_activity?.rows||{};
  const totalNet=activity.Total?.institutions?.net;
- return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","نظرة موحدة على الأسهم والسيولة والبيانات المالية والإشارات الفنية.","الكون: "+fmt(rows.length,0)+" سهم")+
+ return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","نظرة موحدة على الأسهم والسيولة والبيانات المالية والإشارات الفنية.",rows.length?"الكون: "+fmt(rows.length,0)+" سهم":"البيانات المنشورة: "+publishedCount)+
+ screenerNotice+
  '<div class="grid stats-grid">'+
- stat("الأسهم في لقطة الفلتر",fmt(rows.length,0),"مصدرها لقطة السوق المعتمدة")+
+ stat("الأسهم في لقطة الفلتر",state.data.screener?fmt(rows.length,0):"غير متاح","مصدرها لقطة السوق المعتمدة")+
  stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير السوق للجلسة "+fmtDate(market.session_date))+
  stat("حجم التداول",fmt(trades.volume,0),"سهم — وفق تقرير السوق")+
- stat("صافي المؤسسات",fmt(totalNet,1)+" مليون","جنيه مصري — وفق تقرير السوق")+
- '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب لقطة البيانات المنشورة")+
+ stat("صافي المؤسسات",hasNumber(totalNet)?fmt(totalNet,1)+" مليون":"—","جنيه مصري — وفق تقرير السوق")+
+ '</div>'+(rows.length?'<div style="margin-top:14px">'+marketPulse(rows)+'</div>':"")+
+ '<div class="grid two-col">'+(rows.length?section("أعلى الأسهم من حيث قيمة التداول",top,"حسب لقطة البيانات المنشورة"):"")+
  section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
  '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
@@ -437,7 +447,7 @@ function render(){
  // The publication builder removes every unapproved dataset from the artifact;
  // the page renderer therefore shows the module's own honest empty state.
  content.innerHTML=pages[state.page]();
- if(!publicationApproved && state.page!=="methodology" && state.page!=="dataCenter"){
+ if(!publicationApproved && state.page!=="overview" && state.page!=="methodology" && state.page!=="dataCenter"){
   const notice='<div class="note-box warn" role="status" style="margin-bottom:14px"><b>الوحدة متاحة — بياناتها غير منشورة حاليًا.</b><br>'+
    esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر؛ لذلك لم يتم تحميل بيانات السوق.")+
    '<br>يمكنك التنقل واستخدام أجزاء الواجهة التي لا تحتاج إلى بيانات سوق. لن نعرض أرقامًا قديمة أو غير مصرح بها.</div>';
@@ -459,11 +469,11 @@ async function init(){
  }));
  // Load only dataset groups explicitly retained by the publication builder.
  // Older/malformed status files have no allowlist and therefore load no market data.
- const published=new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
+ const published=new Set(publishedDatasets());
  const datasetForKey={
-  status:"data/legacy-snapshot",market:"data/legacy-snapshot",screener:"data/legacy-snapshot",
-  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",fundamentals:"data/legacy-snapshot",
-  levels:"data/legacy-snapshot",probability:"data/legacy-snapshot",
+  status:MARKET_DATASET,market:MARKET_DATASET,screener:MARKET_DATASET,
+  signals:MARKET_DATASET,patterns:MARKET_DATASET,fundamentals:MARKET_DATASET,
+  levels:MARKET_DATASET,probability:MARKET_DATASET,
   tickerMaster:"data/reference/ticker-master.json",news:"data/news-feed.json",
   backtest:"data/backtest-results.json",dataQuality:"data/reference/market-data-quality.json",
   researchExclusions:"data/reference/research-exclusion-events.json",
