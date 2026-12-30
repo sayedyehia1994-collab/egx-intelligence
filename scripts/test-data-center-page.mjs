@@ -26,11 +26,22 @@ for (const forbidden of [/\b11\b/, /\b2026-/, /معتمدين/, /مصدر معت
   assert.doesNotMatch(body, forbidden, "the page must not carry a hardcoded count or date: " + forbidden);
 }
 
-// 4. The update status is an explicit absence, never a silent success.
-assert.equal(status.status, "not_yet_recorded", "no update run has been recorded yet");
-assert.equal(status.asOf, null, "an unrecorded update has no session");
-assert.deepEqual(status.sources, [], "an unrecorded update names no source");
-assert.ok(typeof status.note === "string" && status.note.length > 10, "the absence must be explained");
+// 4. The update ledger records real per-source state, never a silent success.
+assert.equal(status.status, "recorded", "the ledger is derived from the platform files");
+assert.ok(typeof status.asOf === "string" && status.asOf.length >= 10, "the ledger carries its generation time");
+assert.ok(Array.isArray(status.sources) && status.sources.length > permissions.sources.length,
+  "the ledger covers the published archive and every registered source");
+for (const source of status.sources) {
+  assert.ok(typeof source.status === "string" && source.status.length > 3, source.id + " needs an explicit status");
+  if (source.kind === "upstream_source") {
+    assert.ok(typeof source.failureReason === "string" && source.failureReason.length > 3,
+      source.id + " must name the missing right that keeps it closed");
+  }
+}
+const archiveRow = status.sources.find(source => source.id === "owner_published_archive");
+assert.ok(archiveRow, "the published archive needs its own ledger row");
+assert.ok(archiveRow.lastSession && Number.isFinite(archiveRow.lagDays), "the archive row carries its session and lag in days");
+assert.ok(typeof status.note === "string" && status.note.length > 10, "the ledger explains what it does not know");
 
 // 5. The page and the registry agree on the five uses.
 assert.deepEqual(permissions.uses, ["collect", "store", "process", "display", "redistribute"]);
