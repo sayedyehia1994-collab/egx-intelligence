@@ -390,12 +390,12 @@ function dataCenter(){
   ? section("جاهزية أسعار الجلسة",'<div class="section-body"><div class="metric-list">'+
     '<div class="metric-row"><span>الحالة</span><strong class="negative">'+esc(readiness.status||"غير محدد")+'</strong></div>'+
     '<div class="metric-row"><span>أسعار جلسة متاحة</span><strong>'+(readiness.sessionPricesAvailable===true?"نعم":"لا")+'</strong></div>'+
-    '<div class="metric-row"><span>مصادر مؤهلة للنشر</span><strong>'+fmt(readiness.eligibleSourceCount,0)+'</strong></div>'+
+    '<div class="metric-row"><span>مصادر مؤهلة للتحليل والعرض داخل المنصة</span><strong>'+fmt(readiness.eligibleSourceCount,0)+'</strong></div>'+
     '<div class="metric-row"><span>الأسهم ذات هوية موثقة</span><strong>'+fmt(readiness.instrumentCoverage?.verifiedCanonicalCount,0)+' / '+fmt(readiness.instrumentCoverage?.sourceTickerCount,0)+'</strong></div>'+
     '<div class="metric-row"><span>تقويم رسمي معتمد</span><strong>'+(readiness.officialCalendarReady===true?"نعم":"لا")+'</strong></div>'+
     '</div><div class="note-box warn" style="margin-top:12px">هذا فحص جاهزية وليس تحديث أسعار. لا توجد جلسة منشورة ما لم يظهر ملف أسعار موثّق ومقبول.</div>'+
     '<div class="metric-list" style="margin-top:10px">'+(blockerRows||'<div class="metric-row"><b>لا توجد عوائق مسجلة.</b></div>')+'</div></div>',
-    "متطلبات النشر على الموقع الثابت: الجمع والتخزين والمعالجة والعرض وإعادة النشر")
+    "أهلية التحليل والعرض داخل المنصة تتطلب الجمع والتخزين والمعالجة والعرض. إعادة توزيع البيانات الخام صلاحية منفصلة ولا تُفعّل تلقائيًا.")
   : section("جاهزية أسعار الجلسة",'<div class="note-box warn">تقرير الجاهزية غير متاح؛ لا يمكن تأكيد وجود أسعار جلسة منشورة.</div>');
  return head+
  '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
