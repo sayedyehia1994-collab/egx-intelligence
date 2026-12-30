@@ -34,7 +34,7 @@ export function auditCorporateActionMappingEvidence(register) {
       continue;
     }
     const host = url.hostname.toLowerCase();
-    if (OFFICIAL_EGX_HOSTS.has(host)) continue;
+    if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") continue;
     if (KNOWN_SECONDARY_HOSTS.has(host)) {
       findings.push({
         eventId: event.id,
@@ -49,10 +49,12 @@ export function auditCorporateActionMappingEvidence(register) {
     findings.push({
       eventId: event.id,
       ticker: instrument.ticker ?? null,
-      status: "MAPPING_EVIDENCE_REQUIRES_SOURCE_CLASS_REVIEW",
+      status: OFFICIAL_EGX_HOSTS.has(host) ? "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED" : "MAPPING_EVIDENCE_REQUIRES_SOURCE_CLASS_REVIEW",
       severity: "review",
       evidenceHost: host,
-      reason: "source authority and the exact ISIN-to-ticker assertion have not been established by the automated host policy"
+      reason: OFFICIAL_EGX_HOSTS.has(host)
+        ? "an official EGX URL is authoritative as a source, but the page must be reviewed to confirm it explicitly asserts this exact ISIN-to-ticker pair"
+        : "source authority and the exact ISIN-to-ticker assertion have not been established by the automated host policy"
     });
   }
   return {
