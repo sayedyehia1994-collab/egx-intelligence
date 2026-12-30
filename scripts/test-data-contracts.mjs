@@ -67,6 +67,12 @@ assert.match(validateRecord(contracts.get("data-admission-outcome"), acceptedWit
 const rejectedWithoutReason = admissionOutcome();
 rejectedWithoutReason.reasons = [];
 assert.match(validateRecord(contracts.get("data-admission-outcome"), rejectedWithoutReason).join("\\n"), /rejected admission needs at least one reason/);
+const missingAdmissionScope = admissionOutcome();
+delete missingAdmissionScope.scope;
+assert.match(validateRecord(contracts.get("data-admission-outcome"), missingAdmissionScope).join("\\n"), /missing required field scope/);
+const invalidAdmissionScope = admissionOutcome();
+invalidAdmissionScope.scope = "public_display_without_approval";
+assert.match(validateRecord(contracts.get("data-admission-outcome"), invalidAdmissionScope).join("\\n"), /not one of the allowed values/);
 const notEvaluatedButAdmitted = admissionOutcome();
 notEvaluatedButAdmitted.status = "not_evaluated";
 notEvaluatedButAdmitted.admitted = true;
