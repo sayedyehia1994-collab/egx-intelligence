@@ -82,6 +82,10 @@ jobs:
         run: node --check scripts/source-refresh-persistence-runner.mjs
       - name: Test end-to-end refresh outcome persistence with denied source
         run: node scripts/test-source-refresh-persistence-runner.mjs
+      - name: Check admission outcome persistence runner
+        run: node --check scripts/data-admission-persistence-runner.mjs
+      - name: Test end-to-end denied admission outcome persistence
+        run: node scripts/test-data-admission-persistence-runner.mjs
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
