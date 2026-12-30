@@ -17,3 +17,9 @@ assert.ok(app.includes('role="status"'), "fallback must be announced accessibly"
 assert.ok(app.includes("لن يتم عرض لقطة قديمة"), "fallback must explain stale data is not shown");
 assert.ok(app.includes('if(publicationApproved || state.page==="methodology")'), "static methodology must remain accessible while source-derived data is withheld");
 console.log("Publication status is fetched first; source-derived pages fail closed without approval while static methodology remains accessible.");
+
+assert.ok(app.includes('state.page==="dataCenter"'), "Data Center governance page must remain accessible while market data is withheld");
+assert.ok(app.includes('["sourcePermissions","updateStatus"]'), "source permissions and update ledger must load independently of market-data approval");
+assert.ok(app.includes('dataCenter:"مركز البيانات"'), "Data Center must be registered as a page");
+assert.ok(app.includes('sourcePermissions: "./data/reference/source-permissions.json"'), "Data Center must use the source permission registry");
+assert.ok(app.includes('updateStatus: "./data/reference/update-status.json"'), "Data Center must use the update status ledger");
