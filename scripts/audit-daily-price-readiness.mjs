@@ -119,7 +119,7 @@ async function main() {
     readJson("data/reference/source-permissions.json"),
     readJson("data/reference/market-calendar-overrides.json"),
     readJson("data/reference/ticker-master.json"),
-    readJson("data/reference/temporal-instrument-identity-ledger.json") || readJson("data/reference/temporal-instrument-identity-ledger.template.json"),
+    (await readJson("data/reference/temporal-instrument-identity-ledger.json")) || (await readJson("data/reference/temporal-instrument-identity-ledger.template.json")),
     readJson("data/reference/temporal-identity-byte-verification.json")
   ]);
   const evidence = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot: ROOT });
