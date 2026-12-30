@@ -269,6 +269,16 @@ const mismatchedByteHash = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.ok(mismatchedByteHash.blockers.some(x => x.gate === "identity_bytes:ABUK.CA"));
+const futureSession = evaluateMarketDataAdmission({
+  marketSessionDate: "2026-12-30", requestedTickers: ["ABUK"], reconciliationReport,
+  snapshot: { ...snapshot, observedThrough: "2026-12-30T15:00:00+02:00",
+    coverageCheck: { ...snapshot.coverageCheck, asOf: "2026-12-30T15:00:00+02:00" } },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(futureSession.blockers.some(x => x.gate === "market_session_date" &&
+  x.reason === "future_market_session_cannot_be_admitted_at_decision_time"),
+  "future market sessions must not be admitted as completed observations");
+
 const wrongSessionDate = evaluateMarketDataAdmission({
   marketSessionDate: "2026-12-27", requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
