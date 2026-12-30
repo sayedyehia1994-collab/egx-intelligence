@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check password gate worker
+        run: node --check _worker.js
+      - name: Test password gate worker
+        run: node scripts/test-password-worker.mjs
       - name: Check EGX Control Center
         run: node --check scripts/build-control-center.mjs
       - name: Test EGX Control Center fail-closed gates

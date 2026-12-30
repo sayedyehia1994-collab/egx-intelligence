@@ -52,6 +52,16 @@ assert.equal(records.get('192.0.2.1').count, 1);
 assert.equal((await login(env, 'fixture')).status, 303);
 assert.equal(records.size, 0);
 
+const ipv6 = '2001:db8:0:7::1';
+const samePrefix = '2001:0DB8:0000:0007:ABCD:0:0:2';
+const otherPrefix = '2001:db8:0:8::1';
+const ipv6Failures = await Promise.all(Array.from({ length: 5 }, () => login(env, 'wrong', '/', ipv6)));
+assert.ok(ipv6Failures.every(r => r.status === 401));
+const prefixDenied = await login(env, 'fixture', '/', samePrefix);
+assert.equal(prefixDenied.status, 401);
+assert.match(await prefixDenied.text(), /محاولات كتير/);
+assert.equal((await login(env, 'fixture', '/', otherPrefix)).status, 303);
+
 const broken = new Map();
 broken.set = () => { throw new Error('storage unavailable'); };
 const started = performance.now();

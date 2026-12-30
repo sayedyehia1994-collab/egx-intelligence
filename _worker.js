@@ -16,6 +16,7 @@
  *      in a separate Worker and bind that namespace to Pages.
  *      Replace GATE_KV before rollout: KV alone cannot serialize attempts
  *      and will deny logins. With neither binding only the delay applies.
+ *      The failure budget is per IPv4 address or IPv6 /64.
  *   3. On Cloudflare Pages, place _worker.js in the build output directory
  *      to run in advanced mode before static assets.
  *      On Workers with Static Assets, set main = "_worker.js" in Wrangler,
@@ -64,7 +65,23 @@ function readCookie(request, name) {
 }
 
 function clientKey(request) {
-  return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  if (!ip.includes(':')) return ip;
+  if (!/^[0-9a-f:.]+$/i.test(ip)) return 'unknown';
+
+  try {
+    // Use the URL parser to validate and canonicalize the IPv6 literal.
+    const host = new URL('http://[' + ip + ']/').hostname.slice(1, -1);
+    const [left, right] = host.split('::');
+    const groups = left ? left.split(':') : [];
+    if (right !== undefined) {
+      const tail = right ? right.split(':') : [];
+      groups.push(...Array(8 - groups.length - tail.length).fill('0'), ...tail);
+    }
+    return groups.slice(0, 4).join(':') + '::/64';
+  } catch {
+    return 'unknown';
+  }
 }
 
 // One object per client. Only password HMACs cross the binding.
