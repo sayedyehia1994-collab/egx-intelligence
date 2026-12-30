@@ -19,5 +19,5 @@
     "adjustmentStatus": {"enum": ["not_ready", "terms_confirmed", "adjustment_applied", "rejected"]},
     "evidence": {"type": ["string", "null"]}
   },
-  "x-invariants": ["appliedAdjustmentRequiresEvidence", "appliedAdjustmentRequiresEffectiveSession"]
+  "x-invariants": ["appliedAdjustmentRequiresEvidence", "appliedAdjustmentRequiresEffectiveSession", "appliedAdjustmentRequiresInstrument"]
 }

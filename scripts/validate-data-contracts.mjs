@@ -165,6 +165,12 @@ const INVARIANTS = {
   appliedAdjustmentRequiresEffectiveSession(record, path, errors) {
     if (record.adjustmentStatus === "adjustment_applied" && !record.effectiveSession) errors.push(path + ": an applied adjustment needs effectiveSession");
   },
+  appliedAdjustmentRequiresInstrument(record, path, errors) {
+    if (record.adjustmentStatus === "adjustment_applied" &&
+        (typeof record.instrumentId !== "string" || !record.instrumentId.trim())) {
+      errors.push(path + ": an applied adjustment needs a non-empty instrumentId");
+    }
+  },
   captureRequiresPermissionUse(record, path, errors) {
     if (!record.permissionUse) errors.push(path + ": a capture record must name the permission use it relies on");
   },
