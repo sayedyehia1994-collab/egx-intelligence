@@ -83,6 +83,18 @@ assert.throws(() => decideMarketSession({
 
 
 
+const cairoHour = instant => new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo", hour: "2-digit", hourCycle: "h23"
+}).format(new Date(instant));
+assert.equal(cairoHour("2026-07-01T15:00:00.000Z"), "18",
+  "the summer UTC slot must resolve to 18:00 Cairo");
+assert.equal(cairoHour("2026-12-30T16:00:00.000Z"), "18",
+  "the winter UTC slot must resolve to 18:00 Cairo");
+assert.equal(cairoHour("2026-07-01T16:00:00.000Z"), "19",
+  "the non-selected summer UTC slot must be skipped");
+assert.equal(cairoHour("2026-12-30T15:00:00.000Z"), "17",
+  "the non-selected winter UTC slot must be skipped");
+
 const dailyWorkflow = await readFile(new URL("../.github/workflows/daily-market-session.yml", import.meta.url), "utf8");
 assert.ok(dailyWorkflow.includes('cron: "0 15,16 * * 0-4"'),
   "the scheduled workflow must cover both seasonal UTC offsets");
@@ -92,4 +104,4 @@ assert.ok(dailyWorkflow.includes("steps.cairo_time.outputs.hour == '18'"),
   "only the trigger that lands at 18:00 Cairo may record the daily ledger");
 assert.ok(dailyWorkflow.includes("github.event_name == 'workflow_dispatch' || steps.cairo_time.outputs.hour == '18'"),
   "manual workflow dispatch must remain available regardless of the scheduled gate");
-console.log(JSON.stringify({ status: "pass", checks: 21 }));
+console.log(JSON.stringify({ status: "pass", checks: 25 }));
