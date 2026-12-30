@@ -31,6 +31,12 @@ jobs:
         run: node --check scripts/audit-ticker-temporal-bridge.mjs
       - name: Test ticker temporal identity bridge
         run: node scripts/test-ticker-temporal-bridge.mjs
+      - name: Check temporal identity byte-intake validator
+        run: node --check scripts/verify-temporal-identity-register.mjs
+      - name: Test temporal identity byte-intake validator
+        run: node scripts/test-verify-temporal-identity-register.mjs
+      - name: Audit retained temporal identity evidence bytes
+        run: node scripts/verify-temporal-identity-register.mjs --register data/reference/temporal-instrument-identities.json
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
