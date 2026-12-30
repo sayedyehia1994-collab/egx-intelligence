@@ -7,7 +7,8 @@ const makeEvent = (id, url, mappingStatus = "verified") => ({
 });
 const report = auditCorporateActionMappingEvidence({
   events: [
-    makeEvent("EGX_OFFICIAL", "https://beta.egx.com.eg/ar/news/123"),
+    makeEvent("EGX_OFFICIAL_UNREVIEWED", "https://beta.egx.com.eg/ar/news/123"),
+    { ...makeEvent("EGX_OFFICIAL_EXACT", "https://beta.egx.com.eg/ar/news/124"), instrument: { ticker: "EGX_OFFICIAL_EXACT", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/124", mappingEvidenceQuality: "explicit_isin_ticker_pair" } },
     makeEvent("SECONDARY_SIGMA", "https://www.sigma-cap.com/main/news_page_exact?newsId=1"),
     makeEvent("SECONDARY_OKAZ", "https://okazinvest.com/okaz/newDetails.aspx?id=1"),
     makeEvent("UNKNOWN_HOST", "https://issuer-example.invalid/investor-relations"),
@@ -15,10 +16,11 @@ const report = auditCorporateActionMappingEvidence({
   ]
 });
 assert.equal(report.status, "blocked");
-assert.equal(report.verifiedMappingClaims, 4);
+assert.equal(report.verifiedMappingClaims, 5);
 assert.equal(report.blockingCount, 2);
-assert.equal(report.reviewCount, 1);
-assert.equal(report.findings.some(item => item.eventId === "EGX_OFFICIAL"), false);
+assert.equal(report.reviewCount, 2);
+assert.equal(report.findings.some(item => item.eventId === "EGX_OFFICIAL_EXACT"), false);
+assert.equal(report.findings.find(item => item.eventId === "EGX_OFFICIAL_UNREVIEWED").status, "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED");
 assert.equal(report.findings.some(item => item.eventId === "NOT_CLAIMED"), false);
 assert.equal(report.findings.find(item => item.eventId === "SECONDARY_SIGMA").status, "SECONDARY_MAPPING_EVIDENCE_CANNOT_SUPPORT_VERIFIED_STATUS");
 assert.equal(report.findings.find(item => item.eventId === "UNKNOWN_HOST").status, "MAPPING_EVIDENCE_REQUIRES_SOURCE_CLASS_REVIEW");
