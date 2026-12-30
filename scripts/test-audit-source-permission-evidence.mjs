@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
+import { verifyApprovalEvidenceRegistry, verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 
 const root = await mkdtemp(path.join(tmpdir(), "egx-permission-evidence-"));
 const outside = await mkdtemp(path.join(tmpdir(), "egx-permission-outside-"));
@@ -35,10 +35,14 @@ try {
   assert.equal(valid.ok, true);
   assert.equal(valid.verified.length, 1);
   assert.equal(valid.verified[0].sha256, sha256);
+  const validSync = verifyApprovalEvidenceRegistrySync(base, { repositoryRoot: root });
+  assert.equal(validSync.ok, true);
+  assert.equal(validSync.verified[0].sha256, sha256);
 
   const tampered = structuredClone(base);
   tampered.sources[0].approval.evidenceSha256 = "0".repeat(64);
   assert.ok((await verifyApprovalEvidenceRegistry(tampered, { repositoryRoot: root })).errors.some(e => e.includes("sha256_mismatch")));
+  assert.ok(verifyApprovalEvidenceRegistrySync(tampered, { repositoryRoot: root }).errors.some(e => e.includes("sha256_mismatch")));
 
   const missing = structuredClone(base);
   missing.sources[0].approval.evidenceDocumentPath = "evidence/missing.txt";
@@ -46,7 +50,7 @@ try {
 
   const traversal = structuredClone(base);
   traversal.sources[0].approval.evidenceDocumentPath = "../outside.txt";
-  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("safe repository-relative path") || e.includes("unsafe_or_invalid_evidence_document_path")));
+  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("safe repository-relative path")));
 
   await writeFile(path.join(outside, "escape.txt"), "outside");
   await symlink(path.join(outside, "escape.txt"), path.join(root, "evidence", "escape.txt"));
