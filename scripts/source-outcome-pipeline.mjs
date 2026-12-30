@@ -71,10 +71,10 @@ export function toSourceRefreshOutcomeRecords(report, { runIdPrefix, retrievedAt
 
 const GATE_GROUPS = [
   ["coverage", /coverage|same_session/],
-  ["session", /market_session|session_date|observation_cutoff/],
+  ["session", /market_session|session_date|observation_cutoff|decision_timestamp/],
   ["identity", /identity|canonical|requested_instruments|temporal/],
   ["quality", /freshness|quality|snapshot_contract/],
-  ["provenance", /provenance|snapshot_|raw_|access_method|source_identity/],
+  ["provenance", /provenance|snapshot_|raw_|access_method|source_identity|point_in_time/],
   ["rights", /permission|rights|terms_review|storage|display|redistribution|production_source_approval|research_scope|bounded_query|non_redistribution|source_registry/]
 ];
 
