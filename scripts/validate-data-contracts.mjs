@@ -151,6 +151,11 @@ const INVARIANTS = {
   failedRunNeedsReason(record, path, errors) {
     if (record.status === "failed" && !record.failureReason) errors.push(path + ": a failed run needs failureReason");
   },
+  skippedRunNeedsReason(record, path, errors) {
+    if (typeof record.status === "string" && record.status.startsWith("skipped_") && !record.failureReason) {
+      errors.push(path + ": a skipped run needs failureReason");
+    }
+  },
   successfulRunNeedsSession(record, path, errors) {
     if (record.status === "success" && !record.session) errors.push(path + ": a successful run must name the session it published");
   }
