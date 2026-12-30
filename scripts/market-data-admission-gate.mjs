@@ -73,6 +73,7 @@ export function evaluateMarketDataAdmission({
   rightsReview,
   decisionAt,
   marketSessionDate,
+  marketSessionDecision,
   temporalIdentityLedger,
   identityByteVerification,
   permissionRegistry,
@@ -250,6 +251,30 @@ export function evaluateMarketDataAdmission({
     block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
   } else {
     pass("market_session_date", "explicit market session date matches snapshot observation date");
+  }
+  // A date-shaped value is not proof that EGX actually held a trading session.
+  // Require the fail-closed scheduler's confirmed, evidence-backed decision.
+  if (!marketSessionDecision || typeof marketSessionDecision !== "object" || Array.isArray(marketSessionDecision)) {
+    block("market_session_decision", "confirmed_exchange_session_decision_required");
+  } else if (marketSessionDecision.decision !== "confirmed_trading" || marketSessionDecision.confirmed !== true) {
+    block("market_session_decision", "market_session_is_not_confirmed_trading");
+  } else if (marketSessionDecision.sessionDate !== marketSessionDate) {
+    block("market_session_decision", "confirmed_session_date_does_not_match_requested_market_session");
+  } else {
+    let calendarEvidenceUrl;
+    try { calendarEvidenceUrl = new URL(marketSessionDecision.evidenceUrl); } catch { calendarEvidenceUrl = null; }
+    const officialCalendarEvidence = calendarEvidenceUrl &&
+      calendarEvidenceUrl.protocol === "https:" &&
+      ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(calendarEvidenceUrl.hostname) &&
+      !calendarEvidenceUrl.username && !calendarEvidenceUrl.password && !calendarEvidenceUrl.port;
+    if (!officialCalendarEvidence || typeof marketSessionDecision.reviewer !== "string" ||
+        !marketSessionDecision.reviewer.trim() || !validCalendarDate(marketSessionDecision.reviewedAt)) {
+      block("market_session_decision_evidence", "confirmed_session_requires_official_egx_evidence_reviewer_and_review_date");
+    } else if (timestamp(decisionAt) && marketSessionDecision.reviewedAt > decisionAt.slice(0, 10)) {
+      block("market_session_decision_time", "session_calendar_evidence_was_not_reviewed_by_decision_timestamp");
+    } else {
+      pass("market_session_decision", "confirmed EGX trading-session decision matches the requested session and has point-in-time official evidence metadata");
+    }
   }
   const byteReport = identityByteVerification && typeof identityByteVerification === "object" ? identityByteVerification : {};
   if (byteReport.schema_version !== "1.0.0" || byteReport.verification_method !== "sha256_of_retained_original_bytes" || byteReport.verified !== true || !timestamp(byteReport.verified_at) || !Array.isArray(byteReport.records)) {
