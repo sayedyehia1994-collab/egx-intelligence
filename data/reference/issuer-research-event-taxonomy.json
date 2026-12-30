@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "research_only_event_type_taxonomy",
+  "policy": "These categories organize issuer disclosures for research and event-study review only. They are not canonical lifecycle event types, instrument admissions, corporate-action price adjustments, or source-use approvals. Every record remains quarantined until its primary source bytes, publication timing, instrument identity and event-date semantics are independently verified.",
+  "categories": {
+    "mergers_acquisitions": "Acquisition, merger, combination and transaction-completion disclosures.",
+    "listing_and_market_segment": "IPO debuts, delisting notices and exchange market-segment transitions.",
+    "equity_issuance": "Capital subscriptions, bonus shares, employee plans and other equity issuance events.",
+    "financial_reporting": "Issuer earnings and financial-statement release events.",
+    "secondary_market_activity": "Secondary share sales and accelerated bookbuild transactions.",
+    "tender_offer": "Mandatory tender offers and share-swap execution events.",
+    "strategic_development": "Strategic partnership and business-development announcements.",
+    "management_and_governance": "Management changes and corporate-governance meeting outcomes.",
+    "issuer_financing": "Financing agreements entered into by an issuer or subsidiary.",
+    "cash_distribution": "Cash dividend announcements; lifecycle payment dates remain separately governed by the canonical event ledger."
+  },
+  "eventTypeCategories": {
+    "acquisition_announcement": "mergers_acquisitions",
+    "acquisition_share_issuance": "mergers_acquisitions",
+    "mandatory_delisting_notice": "listing_and_market_segment",
+    "ipo_trading_debut": "listing_and_market_segment",
+    "employee_incentive_share_issuance": "equity_issuance",
+    "market_segment_transition": "listing_and_market_segment",
+    "cash_capital_increase_subscription": "equity_issuance",
+    "ipo_trading_debut_with_strategic_stake": "listing_and_market_segment",
+    "acquisition_completion_announcement": "mergers_acquisitions",
+    "earnings_release": "financial_reporting",
+    "bonus_share_capital_increase_board_approval": "equity_issuance",
+    "employee_stock_ownership_plan_share_issuance": "equity_issuance",
+    "bonus_share_capital_increase_effective": "equity_issuance",
+    "merger_combination_shareholder_approval": "mergers_acquisitions",
+    "merger_share_issuance": "mergers_acquisitions",
+    "accelerated_bookbuild_secondary_share_sale": "secondary_market_activity",
+    "mandatory_tender_offer_approval": "tender_offer",
+    "mandatory_tender_offer_share_swap_execution_announcement": "tender_offer",
+    "strategic_partnership_announcement": "strategic_development",
+    "chief_executive_resignation": "management_and_governance",
+    "subsidiary_financing_agreement": "issuer_financing",
+    "extraordinary_general_meeting_failed_quorum": "management_and_governance",
+    "cash_dividend_announcement": "cash_distribution"
+  },
+  "requiredHandling": [
+    "Keep announcementDate, primary publication timestamp, studyDate and implementation/effective dates separate.",
+    "Do not infer an event-study session from a date-only announcement when the publication timing is unknown.",
+    "Do not infer instrument identity from ticker alone or from a checksum-valid ISIN without retained primary evidence.",
+    "Do not treat research category assignment as permission to collect, store, process, display or redistribute the underlying source."
+  ]
+}
