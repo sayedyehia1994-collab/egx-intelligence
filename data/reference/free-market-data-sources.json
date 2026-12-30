@@ -364,6 +364,23 @@
       "evidence_url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
       "observed_at": "2026-12-29",
       "notes": "Page describes CSV fields as code, date, open, high, low, close and volume and caps each requested period at one month; no data reuse licence was found, and page footer states all rights reserved."
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher",
+      "class": "secondary_market_data",
+      "domains": [],
+      "free_access": "not_verified_for_project_scope",
+      "coverage": [
+        "legacy_dataset_provenance_reference_only"
+      ],
+      "access": "manual review only; no automated collection, durable storage, processing, display or redistribution permission is assumed",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "not_admitted_until_source_identity_current_terms_coverage_and_project_use_rights_are_independently_reviewed",
+      "url": null
     }
   ],
   "explicit_exclusions": [
