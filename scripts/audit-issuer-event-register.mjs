@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
+import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value + "T00:00:00Z")) &&
@@ -18,6 +19,9 @@ export function auditIssuerEventRegister(register) {
   if (!isDate(register.asOf)) errors.push("asOf must be a valid YYYY-MM-DD date");
   const ids = new Set();
   const byTicker = new Map();
+  let eventsWithChecksumValidIsin = 0;
+  let tickerFallbackIdentityUnverified = 0;
+  let invalidIsin = 0;
   for (const [index, event] of register.events.entries()) {
     const label = event?.id || "event#" + index;
     if (!event || typeof event !== "object" || Array.isArray(event)) { errors.push(label + ": event must be an object"); continue; }
@@ -44,6 +48,16 @@ export function auditIssuerEventRegister(register) {
         if (url.protocol !== "https:") errors.push(label + ": evidence URL must use HTTPS");
       } catch { errors.push(label + ": evidence URL must be valid"); }
     }
+    const suppliedIsin = event?.isin || event?.instrument?.isin || event?.canonicalInstrumentId || event?.instrument?.canonicalInstrumentId;
+    if (suppliedIsin && !isValidEgyptianIsin(suppliedIsin)) {
+      invalidIsin++;
+      errors.push(label + ": supplied ISIN is not checksum-valid for an Egyptian security");
+    } else if (suppliedIsin) {
+      eventsWithChecksumValidIsin++;
+    } else if (event.ticker) {
+      tickerFallbackIdentityUnverified++;
+      warnings.push(label + ": no checksum-valid ISIN; ticker fallback identity remains unverified and may be affected by ticker reuse");
+    }
     if (!hasByteVerifiedEvidence(event)) warnings.push(label + ": original primary document lacks a valid byte-level source verification record; quarantine from clean event-study aggregates");
     if (!event.ticker) warnings.push(label + ": ticker/ canonical instrument mapping unavailable; exclude from ticker return calculations");
     if (/republished|market_news_service|market_data_provider/i.test(event.primaryEvidenceQuality || "")) {
@@ -64,7 +78,8 @@ export function auditIssuerEventRegister(register) {
       republishedEvidence: warnings.filter(x => x.includes("republished or mediated")).length,
       unmappedEvents: warnings.filter(x => x.includes("mapping unavailable")).length,
       pendingAdjustmentEvents: warnings.filter(x => x.includes("price basis pending")).length,
-      missingByteVerifiedEvidence: warnings.filter(x => x.includes("lacks a valid byte-level source verification record")).length }
+      missingByteVerifiedEvidence: warnings.filter(x => x.includes("lacks a valid byte-level source verification record")).length,
+      eventsWithChecksumValidIsin, tickerFallbackIdentityUnverified, invalidIsin }
   };
 }
 
