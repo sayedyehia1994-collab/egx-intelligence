@@ -142,7 +142,7 @@ function loginPage(nextPath, message) {
     + '<h1>هذه الصفحة محمية بكلمة سر</h1>'
     + '<p>مش نسخة بهوية مستخدم: كلمة سر واحدة تحمي كل الملفات. من غير الكلمة مش هتقدر تفتح أي صفحة أو ملف بيانات.</p>'
     + '<input type="password" name="password" autocomplete="current-password" placeholder="كلمة السر" required autofocus>'
-    + '<input type="hidden" name="next" value="' + nextPath.replace(/"/g, '&quot;') + '">'
+    + '<input type="hidden" name="next" value="' + nextPath.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">'
     + '<button type="submit">دخول</button>'
     + (message ? '<div class="err">' + message + '</div>' : '')
     + '</form></body></html>';

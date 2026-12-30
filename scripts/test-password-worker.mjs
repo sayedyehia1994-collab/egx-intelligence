@@ -72,4 +72,12 @@ assert.match(await denied.text(), /<form /);
 assert.equal(denied.headers.get('set-cookie'), null);
 assert.equal((await login({ ...secrets, GATE_KV: {} }, 'fixture')).status, 401);
 assert.equal((await login(secrets, 'fixture', '/reports?q=1')).headers.get('location'), origin + '/reports?q=1');
+// A literal ampersand in the URL must survive HTML attribute parsing.
+const returnPath = '/reports?q=a&copy;b&view=summary';
+const form = await worker.fetch(new Request(origin + returnPath, {
+  headers: { Accept: 'text/html' }
+}), secrets);
+assert.equal(form.status, 401);
+assert.ok((await form.text()).includes('name="next" value="/reports?q=a&amp;copy;b&amp;view=summary"'));
+assert.equal((await login(secrets, 'fixture', returnPath)).headers.get('location'), origin + returnPath);
 console.log('Password Worker checks passed');
