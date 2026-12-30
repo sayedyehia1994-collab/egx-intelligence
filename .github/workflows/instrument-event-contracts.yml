@@ -1,0 +1,52 @@
+name: Cross-asset instrument and issuer-event admission
+
+on:
+  pull_request:
+    paths:
+      - "data/reference/instrument-master.json"
+      - "data/reference/issuer-event-ledger.json"
+      - "scripts/*instrument-master*"
+      - "scripts/*issuer-event-ledger*"
+      - "scripts/test-instrument-event-contracts.mjs"
+      - ".github/workflows/instrument-event-contracts.yml"
+  push:
+    branches:
+      - "integration/**"
+    paths:
+      - "data/reference/instrument-master.json"
+      - "data/reference/issuer-event-ledger.json"
+      - "scripts/*instrument-master*"
+      - "scripts/*issuer-event-ledger*"
+      - "scripts/test-instrument-event-contracts.mjs"
+      - ".github/workflows/instrument-event-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  admission-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate canonical JSON contracts
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/instrument-master.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/issuer-event-ledger.json','utf8'))"
+      - name: Check cross-asset instrument validator syntax
+        run: node --check scripts/validate-instrument-master.mjs
+      - name: Test cross-asset instrument admission
+        run: node scripts/test-instrument-master-validator.mjs
+      - name: Validate empty canonical instrument master
+        run: node scripts/validate-instrument-master.mjs
+      - name: Check issuer-event validator syntax
+        run: node --check scripts/validate-issuer-event-ledger.mjs
+      - name: Test issuer-event admission and retained source bytes
+        run: node scripts/test-issuer-event-ledger-validator.mjs
+      - name: Validate empty issuer-event ledger
+        run: node scripts/validate-issuer-event-ledger.mjs
+      - name: Test canonical family and event taxonomy contracts
+        run: node scripts/test-instrument-event-contracts.mjs
