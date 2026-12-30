@@ -94,7 +94,7 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
   };
   const output = resolve(root, "data/reference/publication-status.json");
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, JSON.stringify(status, null, 2) + "\\n", "utf8");
+  await writeFile(output, JSON.stringify(status, null, 2) + "\n", "utf8");
   return status;
 }
 
@@ -106,5 +106,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     classifiedDataFiles: status.coverage.classified,
     withheldDatasets: status.withheld.length,
     blockedDecisions: status.withheld.reduce((sum, item) => sum + item.blocked.length, 0)
-  }, null, 2) + "\\n");
+  }, null, 2) + "\n");
 }
