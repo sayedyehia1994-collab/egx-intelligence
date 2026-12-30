@@ -146,7 +146,7 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
   });
   const overlappingEvents = (registeredEvents || []).filter(candidate => {
     if (candidate === event || (candidate?.id && candidate.id === event?.id)) return false;
-    if (!sameEventInstrument(event, candidate).matches) return false;
+    if (!sameEventInstrument(event, candidate, resolvedIdentities).matches) return false;
     const candidateDate = resolveEventDate(candidate).date;
     if (!validDate(candidateDate)) return false;
     const candidatePosition = sessionDates.indexOf(candidateDate);
@@ -157,7 +157,7 @@ function eventConfounders(event, start, end, exclusions, registeredEvents, sessi
   }).map(candidate => {
     const candidateDate = resolveEventDate(candidate).date;
     const candidatePosition = sessionDates.indexOf(candidateDate);
-    const identity = sameEventInstrument(event, candidate);
+    const identity = sameEventInstrument(event, candidate, resolvedIdentities);
     return {
       id: candidate.id || null,
       classification: "overlapping_registered_issuer_event_window",
