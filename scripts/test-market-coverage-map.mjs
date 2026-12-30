@@ -16,3 +16,10 @@ assert.ok(registry.rules.some(x=>x.includes("كوبون السند/أذون ال
 const news=registry.capabilities.find(x=>x.id==="news");
 assert.equal(news.status,"not_connected_empty_feed");
 console.log("Market coverage map tests passed.");
+
+assert.ok(registry.instrumentFamilies.length >= 7,"instrument families must remain separate");
+for(const id of ["equity","treasury_bill","government_bond","sukuk","corporate_bond","securitization_tranche","fund_etf"]) assert.ok(registry.instrumentFamilies.some(x=>x.id===id),`missing instrument family: ${id}`);
+for(const id of ["cash_dividend","bond_coupon","floating_coupon_reset","treasury_bill_maturity","principal_redemption","rights_issue"]) assert.ok(registry.eventTaxonomy.some(x=>x.id===id),`missing cashflow/event type: ${id}`);
+assert.notEqual(registry.instrumentFamilies.find(x=>x.id==="treasury_bill").cashFlowModel,registry.instrumentFamilies.find(x=>x.id==="equity").cashFlowModel);
+assert.ok(registry.eventTaxonomy.find(x=>x.id==="cash_dividend").dates.includes("exDate"));
+assert.ok(registry.eventTaxonomy.find(x=>x.id==="bond_coupon").dates.includes("couponDate"));
