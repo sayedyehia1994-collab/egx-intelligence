@@ -60,8 +60,16 @@ const permissionRegistry = {
   }]
 };
 const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
+const sessionDecisionFor = date => ({
+  sessionDate: date, decision: "confirmed_trading", confirmed: true,
+  evidenceUrl: "https://beta.egx.com.eg/en/market-data/trading-calendar",
+  reviewer: "synthetic test reviewer", reviewedAt: date
+});
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
-  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry, repositoryRoot: permissionEvidenceRoot, marketSessionDate: "2026-12-28", ...args
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry,
+  repositoryRoot: permissionEvidenceRoot, marketSessionDate: "2026-12-28",
+  marketSessionDecision: sessionDecisionFor(args.marketSessionDate ?? "2026-12-28"),
+  ...args
 });
 
 const rightsReview = {
@@ -122,7 +130,7 @@ assert.ok(forgedPermissionAdmission.blockers.some(x => x.gate === "source_permis
 const permissionBlocked = rawEvaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", reconciliationReport, requestedTickers: ["ABUK", "COMI"],
   snapshot, rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2,
-  marketSessionDate: "2026-12-28", temporalIdentityLedger, identityByteVerification,
+  marketSessionDate: "2026-12-28", marketSessionDecision: sessionDecisionFor("2026-12-28"), temporalIdentityLedger, identityByteVerification,
   permissionRegistry: actualPermissionRegistry
 });
 assert.equal(permissionBlocked.status, "BLOCKED", "rights-review metadata must not override the independent denied source keys");
@@ -266,6 +274,31 @@ const wrongSessionDate = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.ok(wrongSessionDate.blockers.some(x => x.gate === "market_session_date"));
+const unconfirmedSession = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), decision: "candidate_requires_official_confirmation", confirmed: false },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(unconfirmedSession.blockers.some(x => x.gate === "market_session_decision"));
+const mismatchedSessionDecision = evaluateMarketDataAdmission({
+  marketSessionDecision: sessionDecisionFor("2026-12-27"),
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(mismatchedSessionDecision.blockers.some(x => x.gate === "market_session_decision"));
+const missingSessionDecision = rawEvaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry,
+  repositoryRoot: permissionEvidenceRoot, marketSessionDate: "2026-12-28",
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(missingSessionDecision.blockers.some(x => x.gate === "market_session_decision"));
+const untrustedCalendarEvidence = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), evidenceUrl: "https://example.com/calendar" },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(untrustedCalendarEvidence.blockers.some(x => x.gate === "market_session_decision_evidence"));
 
 for (const impossibleDate of ["2026-02-31", "2026-04-31", "2026-13-01", "2026-00-10"]) {
   const invalidSession = evaluateMarketDataAdmission({
