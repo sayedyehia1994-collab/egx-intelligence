@@ -80,6 +80,12 @@ jobs:
         run: node --check scripts/verify-corporate-action-identity-binding.mjs
       - name: Test corporate-action temporal identity binding gate
         run: node scripts/test-corporate-action-identity-binding.mjs
+      - name: Check corporate-action mapping evidence authority audit
+        run: node --check scripts/audit-corporate-action-mapping-evidence.mjs
+      - name: Test corporate-action mapping evidence authority audit
+        run: node scripts/test-corporate-action-mapping-evidence-audit.mjs
+      - name: Audit current corporate-action mapping evidence claims
+        run: node scripts/audit-corporate-action-mapping-evidence.mjs data/reference/corporate-actions-register.json
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
