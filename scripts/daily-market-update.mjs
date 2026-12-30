@@ -60,6 +60,9 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
     };
   });
   const blockedCount = sourceRuns.filter(item => item.status === "skipped_no_permission").length;
+  const skippedNoSessionCount = sourceRuns.filter(item => item.status === "skipped_no_session").length;
+  const skippedSessionUnconfirmedCount = sourceRuns.filter(item => item.status === "skipped_session_unconfirmed").length;
+  const noAdapterCount = sourceRuns.filter(item => item.status === "skipped_no_data").length;
   const noSession = sessionGateStatus === "skipped_no_session";
   const unconfirmedSession = sessionGateStatus === "skipped_session_unconfirmed";
   const status = noSession
@@ -84,7 +87,9 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
     sessionCompleteness: "not_established",
     sourceCount: sourceRuns.length,
     skippedNoPermissionCount: blockedCount,
-    noAdapterCount: sourceRuns.length - blockedCount,
+    skippedNoSessionCount,
+    skippedSessionUnconfirmedCount,
+    noAdapterCount,
     pricesFetched: false, sessionPublished: false,
     sources: sourceRuns,
     note: "Scheduler and audit ledger only. No prices were fetched and no trading session was published."
@@ -110,6 +115,8 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
     coverageAssessment: report.coverageAssessment,
     sessionCompleteness: report.sessionCompleteness,
     sourceCount: report.sourceCount, skippedNoPermissionCount: report.skippedNoPermissionCount,
+    skippedNoSessionCount: report.skippedNoSessionCount,
+    skippedSessionUnconfirmedCount: report.skippedSessionUnconfirmedCount,
     noAdapterCount: report.noAdapterCount, pricesFetched: false, sessionPublished: false,
     sources: report.sources.map(({ sourceId, status, failureReason }) => ({ sourceId, status, failureReason })),
     ledger: "data/market-data/update-runs/" + month + ".jsonl",
