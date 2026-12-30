@@ -80,6 +80,26 @@ assert.equal(auditTickerTemporalBridge(reconciliation, conflict, context).ok, fa
 const duplicate = { records: [...register.records, claim("r1-copy", "EGX:SYNTHETIC-1", "reuters_code", "SYN1.CA")] };
 assert.equal(auditTickerTemporalBridge(reconciliation, duplicate, context).records[0].reason, "reuters_code:ambiguous_temporal_claim");
 
+// A status label or a plausible-looking hash without a verifier attestation is not evidence.
+const statusOnly = { records: register.records.map(row => ({ ...row, sourceVerification: null })) };
+assert.equal(auditTickerTemporalBridge(reconciliation, statusOnly, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
+
+// The attested URL and digest must exactly match the claim's source and document hash.
+const wrongUrl = { records: register.records.map(row => ({ ...row, sourceVerification: { ...row.sourceVerification, sourceUrl: "https://fra.gov.eg/other-document" } })) };
+assert.equal(auditTickerTemporalBridge(reconciliation, wrongUrl, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
+const wrongDigest = { records: register.records.map(row => ({ ...row, sourceVerification: { ...row.sourceVerification, sha256: "b".repeat(64) } })) };
+assert.equal(auditTickerTemporalBridge(reconciliation, wrongDigest, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
+
+// A claim cannot be known before the verifier actually retrieved the source bytes.
+const prematureKnowledge = { records: register.records.map(row => ({ ...row, knownFrom: "2026-01-01T00:00:00Z" })) };
+assert.equal(auditTickerTemporalBridge(reconciliation, prematureKnowledge, context).records[0].reason, "reuters_code:primary_byte_verified_evidence_record_required");
+
+// Malformed current reconciliation rows must be blocked, not crash the audit.
+const malformedRows = { records: [null, { status: "verified_exact_reuters_and_isin", reuters_code: {}, isin: "EGS000000001" }] };
+const malformedResult = auditTickerTemporalBridge(malformedRows, register, context);
+assert.equal(malformedResult.ok, true);
+assert.equal(malformedResult.records.every(row => row.status === "blocked_current_snapshot_reconciliation"), true);
+
 assert.equal(auditTickerTemporalBridge(reconciliation, register, { observationDate: "not-a-date", asOf: context.asOf }).ok, false);
 assert.equal(auditTickerTemporalBridge(reconciliation, register, { observationDate: context.observationDate, asOf: "2026-12-30" }).ok, false);
 console.log("Ticker/temporal identity bridge PASS: synthetic only; no snapshot-to-history inference; valid-time and knowledge-time enforced; all outputs research-only.");
