@@ -56,6 +56,7 @@ successWithoutBatch.adapterInvoked = true;
 assert.match(validateRecord(contracts.get("source-refresh-outcome"), successWithoutBatch).join("\\n"), /needs batchId and non-negative recordCount/);
 const failedRefreshNoReason = refreshOutcome();
 failedRefreshNoReason.status = "failed";
+failedRefreshNoReason.failureReason = null;
 assert.match(validateRecord(contracts.get("source-refresh-outcome"), failedRefreshNoReason).join("\\n"), /failed refresh needs failureReason/);
 const acceptedWithUnassessedCoverage = admissionOutcome();
 acceptedWithUnassessedCoverage.status = "accepted";
