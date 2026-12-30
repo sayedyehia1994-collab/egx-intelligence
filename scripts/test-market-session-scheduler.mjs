@@ -52,6 +52,13 @@ const specialOpen = decideMarketSession({
 assert.equal(specialOpen.decision, "confirmed_trading");
 assert.equal(specialOpen.reviewer, "reviewer");
 
+const tamperedEvidence = { ...coveredCalendar, officialCalendar: { ...coveredCalendar.officialCalendar, evidenceSha256: "0".repeat(64) } };
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: tamperedEvidence }), /SHA-256 mismatch/);
+const missingEvidence = { ...coveredCalendar, officialCalendar: { ...coveredCalendar.officialCalendar, evidenceDocumentPath: "evidence/missing.txt" } };
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: missingEvidence }), /evidence file is unavailable/);
+const traversingEvidence = { ...coveredCalendar, officialCalendar: { ...coveredCalendar.officialCalendar, evidenceDocumentPath: "../outside.txt" } };
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: traversingEvidence }), /safe retained evidence path/);
+
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "0000-01-01" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { officialCalendar: { ...coveredCalendar.officialCalendar, reviewedAt: "2026-12-30", ...evidenceFields } } }), /reviewedAt cannot be in the future/);
