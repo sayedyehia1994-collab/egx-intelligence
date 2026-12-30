@@ -174,6 +174,7 @@ export function auditExperimentRegistry(registry) {
       const trialId = event.payload?.trialId;
       if (!trials.has(trialId)) addError(errors, `cannot invalidate unknown trial: ${trialId}`);
       if (invalidated.has(trialId)) addError(errors, `duplicate invalidation: ${trialId}`);
+      if (results.has(trialId)) addError(errors, `completed trial cannot be invalidated after result attachment: ${trialId}`);
       if (typeof event.payload?.reason !== "string" || !event.payload.reason.trim()) addError(errors, `invalidation reason is required: ${trialId}`);
       invalidated.add(trialId);
     } else if (event?.eventType === "holdout_accessed") {
