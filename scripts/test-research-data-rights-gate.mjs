@@ -20,6 +20,22 @@ assert.match(gateBlock, /--registry data\/reference\/source-permissions\.json/);
 assert.match(gateBlock, /--github-output "\$GITHUB_OUTPUT"/);
 assert.match(evaluator, /"approved=" \+ String\(result\.approved\)/);
 assert.match(evaluator, /verifyApprovalEvidenceRegistry/);
+assert.match(evaluator, /HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED/);
+
+for (const consumer of [
+  "run-historical-backtest.mjs",
+  "factor-discovery-lab.mjs",
+  "strategy-candidate-lab.mjs",
+  "run-technical-engine-audit.mjs"
+]) {
+  const source = await readFile(new URL("./" + consumer, import.meta.url), "utf8");
+  const mainStart = source.indexOf("async function main");
+  const guard = source.indexOf("await assertHistoricalResearchProcessingAllowed();", mainStart);
+  const firstDataRead = source.indexOf("await readFile(", mainStart);
+  assert.ok(mainStart >= 0 && guard > mainStart && firstDataRead > guard,
+    consumer + " must enforce source rights before reading historical market data");
+  assert.match(source, /assertHistoricalResearchProcessingAllowed/);
+}
 
 const gatedSteps = lines.slice(checkout, report);
 let count = 0;
