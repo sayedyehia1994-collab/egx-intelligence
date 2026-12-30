@@ -10,6 +10,21 @@ import { validateTemporalIdentityLedger, resolveInstrumentIdentity } from "./val
 const emptyTemplate = JSON.parse(readFileSync("data/reference/temporal-instrument-identity-ledger.template.json", "utf8"));
 assert.equal(emptyTemplate.ledger_status, "EMPTY_AWAITING_OFFICIAL_EFFECTIVE_DATED_EVIDENCE");
 assert.equal(validateTemporalIdentityLedger(emptyTemplate).record_count, 0);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  record_id: "INVALID-DATE", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010",
+  valid_from: "2026-02-30", valid_to_exclusive: null, known_from: "2026-01-02T09:00:00+02:00", known_to_exclusive: null,
+  evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-02T09:00:00+02:00", capture_sha256: "a".repeat(64) }
+}] }), /Invalid effective-date interval/);
+assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{
+  record_id: "INVALID-YEAR-ZERO", reuters_code: "ABUK.CA", isin: "EGS38191C010", canonical_instrument_id: "EGS38191C010",
+  valid_from: "0000-01-01", valid_to_exclusive: null, known_from: "2026-01-02T09:00:00+02:00", known_to_exclusive: null,
+  evidence: { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-02T09:00:00+02:00", capture_sha256: "a".repeat(64) }
+}] }), /Invalid effective-date interval/);
+for (const invalidTimestamp of ["2026-01-02T25:00:00+02:00", "2026-01-02T09:00:60+02:00", "2026-01-02T09:00:00+14:01", "2026-01-02T09:00:00+02:99", "2026-01-02T09:00:00"]) {
+  assert.throws(() => validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, known_from: invalidTimestamp }] }), /Invalid knowledge-time interval/);
+}
+assert.equal(validateTemporalIdentityLedger({ schema_version: "1.0.0", records: [{ ...record, valid_from: "0001-01-01" }] }).record_count, 1,
+  "Gregorian year 0001 is valid and must not be shifted into 1901 by Date.UTC.");
 assert.equal(resolveInstrumentIdentity(emptyTemplate, { reutersCode: "ABUK", sessionDate: "2024-06-01", decisionAt: "2026-01-03T10:00:00+02:00" }).status, "IDENTITY_NOT_ESTABLISHED_AS_OF", "an empty template must never invent or admit identity");
 
 const evidence = { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-02T09:00:00+02:00", capture_sha256: "a".repeat(64) };
