@@ -8,7 +8,12 @@
   "sourceId": null,
   "eligibleSourceCount": 0,
   "eligibleSources": [],
-  "requiredUses": ["collect", "store", "process", "display", "redistribute"],
+  "requiredUses": [
+    "collect",
+    "store",
+    "process",
+    "display"
+  ],
   "sourceAudit": [],
   "instrumentCoverage": {
     "sourceTickerCount": 299,
@@ -20,10 +25,24 @@
   "officialCalendarReady": false,
   "admittedDailyPriceFileCount": 0,
   "blockers": [
-    {"code":"NO_PRODUCTION_SOURCE_WITH_ALL_STATIC_PUBLICATION_RIGHTS","message":"No registered source has verified collection, storage, processing, display and redistribution rights for the public static website."},
-    {"code":"OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED","message":"The reviewed official EGX calendar is missing; a weekday alone cannot confirm a trading session."},
-    {"code":"INSTRUMENT_IDENTITY_COVERAGE_INCOMPLETE","message":"The current ticker list is not fully reconciled to canonical EGX/ISIN identities with retained-byte evidence."},
-    {"code":"NO_VALIDATED_DAILY_PRICE_BATCH","message":"No daily price batch has been admitted to the platform's market-data store."}
+    {
+      "code": "NO_PRODUCTION_SOURCE_WITH_INGESTION_AND_DISPLAY_RIGHTS",
+      "message": "No registered source has verified collection, storage, processing and in-platform display rights for daily analysis."
+    },
+    {
+      "code": "OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED",
+      "message": "The reviewed official EGX calendar is missing; a weekday alone cannot confirm a trading session."
+    },
+    {
+      "code": "INSTRUMENT_IDENTITY_COVERAGE_INCOMPLETE",
+      "message": "The current ticker list is not fully reconciled to canonical EGX/ISIN identities with retained-byte evidence."
+    },
+    {
+      "code": "NO_VALIDATED_DAILY_PRICE_BATCH",
+      "message": "No daily price batch has been admitted to the platform's market-data store."
+    }
   ],
-  "note": "This report is a readiness audit, not a market-data update. No prices or trading session are inferred from missing files, successful tests, or public-page visibility."
+  "note": "This report is a readiness audit, not a market-data update. No prices or trading session are inferred from missing files, successful tests, or public-page visibility.",
+  "redistributionUse": "redistribute",
+  "rawRedistributionEnabled": false
 }
