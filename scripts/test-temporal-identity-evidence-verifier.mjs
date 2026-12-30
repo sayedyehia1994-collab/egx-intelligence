@@ -27,6 +27,37 @@ try {
   assert.equal(good.verified_count, 1);
   const freshRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: good, repositoryRoot: dir });
   assert.equal(freshRecheck.verified, true, "Downstream admission must freshly re-read and hash the retained evidence.");
+
+  const forgedEarlyReport = structuredClone(good);
+  forgedEarlyReport.verified_at = "2026-12-27T09:00:00+02:00";
+  forgedEarlyReport.records[0].verified_at = forgedEarlyReport.verified_at;
+  const earlyRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: forgedEarlyReport, repositoryRoot: dir });
+  assert.equal(earlyRecheck.verified, false, "A re-verification report dated before source capture must never be admitted.");
+  assert.ok(earlyRecheck.report_errors.includes("verification_report_precedes_source_capture"));
+  assert.ok(earlyRecheck.records[0].errors.includes("verification_precedes_source_capture"));
+
+  const mismatchedRecordTimestamp = structuredClone(good);
+  mismatchedRecordTimestamp.records[0].verified_at = "2026-12-28T08:59:59+02:00";
+  const mismatchedTimestampRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: mismatchedRecordTimestamp, repositoryRoot: dir });
+  assert.equal(mismatchedTimestampRecheck.verified, false);
+  assert.ok(mismatchedTimestampRecheck.records[0].errors.includes("verification_record_timestamp_mismatch"));
+
+  const duplicateReportRecord = structuredClone(good);
+  duplicateReportRecord.records.push(structuredClone(duplicateReportRecord.records[0]));
+  duplicateReportRecord.record_count += 1;
+  duplicateReportRecord.verified_count += 1;
+  const duplicateRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: duplicateReportRecord, repositoryRoot: dir });
+  assert.equal(duplicateRecheck.verified, false, "Duplicate report rows must not be silently ignored.");
+  assert.ok(duplicateRecheck.report_errors.includes("verification_record_count_mismatch"));
+  assert.ok(duplicateRecheck.report_errors.includes("duplicate_verification_record_id"));
+
+  const extraReportRecord = structuredClone(good);
+  extraReportRecord.records.push({ ...structuredClone(extraReportRecord.records[0]), record_id: "UNEXPECTED-v1" });
+  extraReportRecord.record_count += 1;
+  extraReportRecord.verified_count += 1;
+  const extraRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: extraReportRecord, repositoryRoot: dir });
+  assert.equal(extraRecheck.verified, false);
+  assert.ok(extraRecheck.report_errors.includes("unexpected_verification_record_id"));
   await writeFile(path, Buffer.from("tampered after initial verification"));
   const tamperedRecheck = await reverifyTemporalIdentityEvidenceReport({ ledger, verification: good, repositoryRoot: dir });
   assert.equal(tamperedRecheck.verified, false, "A previously verified report must not survive later retained-byte tampering.");
