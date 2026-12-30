@@ -23,6 +23,10 @@ jobs:
         run: node scripts/test-control-center.mjs
       - name: Check market data quality validator
         run: node --check scripts/validate-market-batch.mjs
+      - name: Check bitemporal instrument identity audit
+        run: node --check scripts/audit-temporal-instrument-identity.mjs
+      - name: Test bitemporal instrument identity audit
+        run: node scripts/test-temporal-instrument-identity.mjs
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
