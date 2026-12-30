@@ -49,6 +49,10 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check Pages publication boundary
+        run: node --check scripts/prepare-pages-publication.mjs
+      - name: Test Pages publication boundary
+        run: node scripts/test-pages-publication-boundary.mjs
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
