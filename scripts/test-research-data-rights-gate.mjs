@@ -25,6 +25,12 @@ const gatedSteps = lines.slice(checkout, report);
 let count = 0;
 for (let i = 0; i < gatedSteps.length; i += 1) {
   if (gatedSteps[i].startsWith("      - name:")) {
+    if (gatedSteps[i].includes("Evaluate source-data rights before independent safety research")) {
+      assert.equal(gatedSteps[i + 1], "        id: source_rights",
+        "the independent safety job must create its own local source-rights output");
+      assert.match(gatedSteps[i + 2], /evaluate-historical-research-source-permissions\.mjs/);
+      continue;
+    }
     count += 1;
     assert.equal(
       gatedSteps[i + 1],
