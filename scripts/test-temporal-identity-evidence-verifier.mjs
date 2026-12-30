@@ -25,6 +25,15 @@ try {
   const good = await verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
   assert.equal(good.verified, true);
   assert.equal(good.verified_count, 1);
+  for (const invalidTimestamp of ["2026-12-29T25:00:00+02:00", "2026-12-29T09:00:60+02:00", "2026-12-29T09:00:00+14:01", "2026-12-29T09:00:00+02:99", "0000-12-29T09:00:00Z"]) {
+    await assert.rejects(
+      () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: invalidTimestamp, repositoryRoot: dir }),
+      /verifiedAt must be a timezone-aware ISO timestamp/
+    );
+  }
+  const yearOneLedger = { ...ledger, records: [{ ...record, valid_from: "0001-01-01" }] };
+  const yearOneValid = await verifyTemporalIdentityEvidence({ ledger: yearOneLedger, captures, verifiedAt: "2026-12-29T09:00:00+02:00", repositoryRoot: dir });
+  assert.equal(yearOneValid.verified, true, "Gregorian year 0001 must remain valid across verifier and ledger.");
   assert.equal(good.records[0].source_document_path, "egx-directory.bin");
   await assert.rejects(
     () => verifyTemporalIdentityEvidence({ ledger, captures, verifiedAt: "2026-02-30T09:00:00+02:00", repositoryRoot: dir }),
