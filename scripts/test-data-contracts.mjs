@@ -122,6 +122,19 @@ const appliedWithoutEvidence = structuredClone(examples.get("corporate-action"))
 appliedWithoutEvidence.adjustmentStatus = "adjustment_applied";
 assert.match(validateRecord(contracts.get("corporate-action"), appliedWithoutEvidence).join("\n"), /applied adjustment needs evidence/);
 
+const appliedWithoutInstrument = structuredClone(examples.get("corporate-action"));
+appliedWithoutInstrument.adjustmentStatus = "adjustment_applied";
+appliedWithoutInstrument.evidence = "https://beta.egx.com.eg/en/disclosures/test";
+appliedWithoutInstrument.effectiveSession = "2026-12-29";
+appliedWithoutInstrument.instrumentId = null;
+assert.match(validateRecord(contracts.get("corporate-action"), appliedWithoutInstrument).join("\n"), /applied adjustment needs a non-empty instrumentId/);
+const appliedWithBlankInstrument = structuredClone(appliedWithoutInstrument);
+appliedWithBlankInstrument.instrumentId = "   ";
+assert.match(validateRecord(contracts.get("corporate-action"), appliedWithBlankInstrument).join("\n"), /applied adjustment needs a non-empty instrumentId/);
+const appliedWithInstrument = structuredClone(appliedWithoutInstrument);
+appliedWithInstrument.instrumentId = "EGS38191C010";
+assert.deepEqual(validateRecord(contracts.get("corporate-action"), appliedWithInstrument), [], "an applied adjustment with a populated instrumentId passes shape validation");
+
 const blockedWithoutReason = structuredClone(examples.get("quality-report"));
 blockedWithoutReason.status = "blocked";
 blockedWithoutReason.reasons = [];
