@@ -94,6 +94,7 @@ const status = await preparePagesPublication({ root, registry, generatedAt: "202
 assert.equal(status.status, "source_data_withheld_pending_permissions");
 assert.equal(status.withheld.length, DATASET_RULES.length);
 assert.equal(status.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
+assert.deepEqual(status.publishedDatasets, [], "no dataset group is published while every registered source use remains unapproved");
 for (const dataset of DATASET_RULES) {
   await assert.rejects(access(resolve(root, dataset.path)), { code: "ENOENT" }, dataset.path + " must not enter the Pages artifact");
 }
