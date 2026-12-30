@@ -13,7 +13,7 @@ It is not a strategy, signal generator, broker connection, execution engine, or 
 - Development, validation and holdout windows must be valid calendar dates, strictly chronological and non-overlapping.
 - The holdout must be declared `not_accessed` and begin after `policy.previouslyViewedThrough`. The already inspected 2024–2026 period cannot be relabelled as an untouched holdout.
 - The protocol fixes the primary metric, costs per side, long-only status, no leverage and no automatic execution before the trial starts.
-- Results must be attached after preregistration, carry the same protocol hash, include an artifact SHA-256 and valid start/completion timestamps.
+- Every trial registration in a family must be appended before any result or invalidation event for that family. The first result attachment or invalidation seals the family permanently; later registrations are rejected, including after a failed result. Results must carry the same protocol hash, include an artifact SHA-256 and valid start/completion timestamps.
 - Trial IDs and results are single-assignment. Corrections are appended as explicit invalidation events; historical events are never edited or deleted.
 - A holdout can be revealed only after every trial in its registered family has a result or has been invalidated, and only after the declared holdout end date. The reveal event must carry the holdout artifact SHA-256 and a reason.
 - Once a holdout window is revealed, overlapping future registrations or a second reveal are rejected. This prevents repeated peeking and re-use of the same final test period.
