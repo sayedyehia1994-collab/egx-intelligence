@@ -61,6 +61,20 @@ assert.equal(sameBarSummary.sampleSize,2);
 assert.equal(sameBarSummary.nonOverlappingSampleSize,1,"same-bar duplicate event observations must not both count as independent windows");
 assert.equal(sameBarSummary.overlappingSampleSize,1);
 
+const crossTypeOverlapStudy=study.analyze(bars,calc,{horizons:[2],additionalEvents:[
+ {type:"cross_type_alpha",source:"cross_type_test",eventDate:bars[8].date,confirmedDate:bars[8].date},
+ {type:"cross_type_beta",source:"cross_type_test",eventDate:bars[9].date,confirmedDate:bars[9].date},
+ {type:"cross_type_gamma",source:"cross_type_test",eventDate:bars[14].date,confirmedDate:bars[14].date}
+],patternOptions:{leftBars:1,rightBars:1,minPivotSeparation:2,minPriceChangePct:.1,minRsiChange:1}});
+const crossTypeSummary=crossTypeOverlapStudy.crossEventTypeOverlapSummary.find(s=>s.horizon===2);
+assert.ok(crossTypeSummary,"all-event-type overlap diagnostics must be emitted for each horizon");
+assert.equal(crossTypeSummary.sampleSize,crossTypeOverlapStudy.events.filter(e=>e.outcomes.find(o=>o.horizon===2)?.status==="measured").length);
+assert.ok(crossTypeSummary.crossEventTypeOverlapPairCount>=1,"overlapping observations from different event types must be counted as dependent pairs");
+assert.ok(crossTypeSummary.eventsInCrossEventTypeOverlap>=2,"both observations in a cross-type overlap must be identified");
+assert.ok(crossTypeSummary.nonOverlappingSampleSize<crossTypeSummary.sampleSize,"the combined non-overlap diagnostic must cover all event types, not each type in isolation");
+assert.equal(crossTypeSummary.overlappingSampleSize,crossTypeSummary.sampleSize-crossTypeSummary.nonOverlappingSampleSize);
+assert.ok(crossTypeOverlapStudy.limitations.some(x=>x.includes("clustered statistical inference")));
+
 assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:-1}),/roundTripCostBps/);
 assert.throws(()=>study.analyze(bars,calc,{roundTripCostBps:10000}),/roundTripCostBps/);
 
