@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
+import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -98,7 +99,7 @@ function eventTicker(event) {
 
 function eventIsin(event) {
   const value = event?.isin || event?.instrument?.isin || event?.canonicalInstrumentId || event?.instrument?.canonicalInstrumentId;
-  return typeof value === "string" && /^EGS[A-Z0-9]{9,10}$/.test(value) ? value : null;
+  return isValidEgyptianIsin(value) ? value.trim().toUpperCase() : null;
 }
 
 // Prefer stable security identity over a reusable symbol. If either side lacks
