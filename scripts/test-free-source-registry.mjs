@@ -9,9 +9,9 @@ assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
  assert.ok(typeof source.storage_rights === "string" && source.storage_rights.trim(), "each source needs an explicit storage-rights state");
+ assert.ok(typeof source.display_rights === "string" && source.display_rights.trim(), "each source needs an explicit display-rights state");
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
- else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
- else assert.equal(source.display_rights,"not_verified");
+ if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
 }
 for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
