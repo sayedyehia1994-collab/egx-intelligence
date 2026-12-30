@@ -50,3 +50,7 @@ The validation workflow runs:
 - No automatic corporate-action adjustment.
 - No BUY/SELL signal, short selling, leverage, or order execution.
 - No production approval by construction.
+
+## Permission approval byte integrity
+
+The independent source-permission registry is not trusted from approval metadata alone. Before returning research or production-review eligibility, the admission gate re-reads each retained permission document from a safe repository-relative path and recalculates SHA-256. A missing document, path escape, symlink escape or digest mismatch adds a hard admission blocker. This proves byte integrity only; human review must still establish authenticity and exact legal scope.
