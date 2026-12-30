@@ -405,14 +405,18 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
         typeof item.source_document_path === "string" && item.source_document_path.length > 0 &&
         item.source_url === resolution.evidence?.source_url
       );
-      const eligible = resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" && resolution.identityResolved === true && !!verifiedRecord;
+      const eventIsinCandidate = eventIsin(event);
+      const eventIsinConflict = !!eventIsinCandidate && resolution.isin !== eventIsinCandidate;
+      const eligible = resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" && resolution.identityResolved === true && !!verifiedRecord && !eventIsinConflict;
       const assessment = {
         status: eligible ? "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED" : resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" ? "IDENTITY_EVIDENCE_BYTES_NOT_VERIFIED" : resolution.status,
         eligible,
         identityRecordId: resolution.identity_record_id || null,
+        eventIsinCandidate,
+        eventIsinConflict,
         canonicalInstrumentId: eligible ? resolution.canonical_instrument_id : null,
         isin: eligible ? resolution.isin : null,
-        reason: eligible ? null : verifiedRecord ? resolution.reason : "A matching successful retained-original-byte verification record is required."
+        reason: eligible ? null : eventIsinConflict ? "Event-supplied checksum-valid ISIN conflicts with the official bitemporal identity record." : verifiedRecord ? resolution.reason : "A matching successful retained-original-byte verification record is required."
       };
       identityAssessments.set(event?.id, assessment);
       if (eligible) resolvedIdentities.set(event.id, { canonicalInstrumentId: resolution.canonical_instrument_id, isin: resolution.isin });
@@ -494,12 +498,16 @@ async function main() {
   const additionalEventsPath = value("--additional-events") ? resolve(value("--additional-events")) : null;
   const benchmarkPath = resolve(value("--benchmark") || join(inputDir, "index_series.json"));
   const outPath = resolve(value("--out") || "/tmp/issuer-event-study.json");
-  const [index, register, exclusions, benchmark, additionalEvents] = await Promise.all([
+  const identityLedgerPath = resolve(value("--identity-ledger") || "data/reference/temporal-instrument-identity-ledger.template.json");
+  const identityVerificationPath = value("--identity-verification") ? resolve(value("--identity-verification")) : null;
+  const [index, register, exclusions, benchmark, additionalEvents, identityLedger, identityVerification] = await Promise.all([
     readFile(join(inputDir, "chart-data-index.json"), "utf8").then(JSON.parse),
     readFile(registerPath, "utf8").then(JSON.parse),
     readFile(exclusionsPath, "utf8").then(JSON.parse),
     readFile(benchmarkPath, "utf8").then(JSON.parse),
-    additionalEventsPath ? readFile(additionalEventsPath, "utf8").then(JSON.parse) : Promise.resolve({ events: [] })
+    additionalEventsPath ? readFile(additionalEventsPath, "utf8").then(JSON.parse) : Promise.resolve({ events: [] }),
+    readFile(identityLedgerPath, "utf8").then(JSON.parse),
+    identityVerificationPath ? readFile(identityVerificationPath, "utf8").then(JSON.parse) : Promise.resolve({ records: [] })
   ]);
   const combinedRegister = {
     ...register,
@@ -513,7 +521,7 @@ async function main() {
       documents[symbol] = JSON.parse(await readFile(join(inputDir, "chart-data", `${symbol}.json`), "utf8"));
     } catch {}
   }
-  const report = buildIssuerEventStudy(index, benchmark, documents, combinedRegister, exclusions);
+  const report = buildIssuerEventStudy(index, benchmark, documents, combinedRegister, exclusions, { ledger: identityLedger, verification: identityVerification });
   await writeFile(outPath, JSON.stringify(report, null, 2) + "\n");
   process.stdout.write(JSON.stringify({ status: report.status, audit: report.audit, output: outPath }, null, 2) + "\n");
 }
