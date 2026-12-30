@@ -225,26 +225,4 @@ export async function runSourceRefresh({
       reason: "source refresh orchestration does not validate or admit market-data batches"
     }
   };
-  /* legacy return shape replaced by outcomeReport + contract records */
-  return {
-    schemaVersion: "1.0.0",
-    status,
-    requestedSession,
-    startedAt,
-    completedAt,
-    sourceCount: results.length,
-    attemptedCount: succeededCount + partialCount + failedCount,
-    succeededCount,
-    partialCount,
-    failedCount,
-    blockedCount,
-    notConfiguredCount,
-    complete: status === "success",
-    dataAdmission: {
-      status: "not_evaluated",
-      admitted: false,
-      reason: "source refresh orchestration does not validate or admit market-data batches"
-    },
-    results
-  };
 }
