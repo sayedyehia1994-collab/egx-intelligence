@@ -18,6 +18,9 @@ These are the first families to combine because they describe different market d
 | Volatility / risk | ATR(14), normalized ATR, Bollinger bandwidth and %B, realized volatility | Is volatility expanding or contracting, and how large are moves? | Volatility is not direction. OHLC estimators require valid raw/adjusted price basis. |
 | Participation / money flow | Relative volume, CMF(20), MFI(14), OBV slope | Is price movement accompanied by volume participation? | Volume quality, stale prints, block trades and corporate actions can distort these measures. |
 | Price structure | Confirmed pivots, support/resistance zones, breakout/retest, failed breakout | Has price actually changed structure? | Pivots must be confirmed without future leakage; breakout levels must be known at decision time. |
+
+For the implemented upward-breakout lifecycle, a retest is recorded only after a post-breakout bar closes back above the previously confirmed resistance and its low remains within a symmetric ATR-scaled tolerance band around that level. A deeper undercut is not silently classified as a successful retest; the lifecycle remains awaiting a valid retest or a separately observed failure/expiry. These are descriptive event definitions, not trade instructions.
+
 | Relative strength | Stock/EGX benchmark and stock/sector ratios, Mansfield-style RS | Is the stock leading its benchmark/sector? | Requires point-in-time benchmark constituents, sector mapping and survivorship controls. |
 
 ## Tier 2 — high-value specialist candidates
