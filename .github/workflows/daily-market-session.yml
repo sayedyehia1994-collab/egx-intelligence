@@ -16,6 +16,11 @@ on:
       - "scripts/test-market-session-scheduler.mjs"
       - "scripts/test-daily-market-update.mjs"
       - "data/reference/market-calendar-overrides.json"
+      - "data/reference/source-permissions.json"
+      - "contracts/v1/update-run.schema.json"
+      - "contracts/v1/examples/update-run.example.json"
+      - "scripts/validate-data-contracts.mjs"
+      - "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md"
       - ".github/workflows/daily-market-session.yml"
 
 permissions:
@@ -42,6 +47,8 @@ jobs:
         run: node scripts/test-market-session-scheduler.mjs
       - name: Test source-gated update ledger and idempotent persistence
         run: node scripts/test-daily-market-update.mjs
+      - name: Validate versioned update-run contract examples
+        run: node scripts/validate-data-contracts.mjs --examples
 
   scheduled-ledger:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
