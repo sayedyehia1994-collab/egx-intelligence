@@ -73,6 +73,61 @@ export async function verifyTemporalIdentityEvidence({ ledger, captures, verifie
   return { schema_version: "1.0.0", verified, verification_method: "sha256_of_retained_original_bytes", verified_at: verifiedAt, record_count: records.length, verified_count: records.filter(record => record.verified).length, records };
 }
 
+
+export async function reverifyTemporalIdentityEvidenceReport({ ledger, verification, repositoryRoot = process.cwd() }) {
+  validateTemporalIdentityLedger(ledger);
+  const reportRecords = Array.isArray(verification?.records) ? verification.records : [];
+  const records = [];
+  for (const ledgerRecord of ledger.records) {
+    const supplied = reportRecords.find(item => item?.record_id === ledgerRecord.record_id);
+    const result = {
+      record_id: ledgerRecord.record_id,
+      verified: false,
+      source_url: supplied?.source_url ?? null,
+      sha256: null,
+      byte_length: null,
+      source_document_path: supplied?.source_document_path ?? null,
+      verified_at: verification?.verified_at ?? null,
+      errors: []
+    };
+    if (!supplied || supplied.verified !== true) result.errors.push("successful_verification_record_missing");
+    if (supplied?.source_url !== ledgerRecord.evidence.source_url) result.errors.push("verification_source_url_mismatch");
+    if (typeof supplied?.sha256 !== "string" || supplied.sha256.toLowerCase() !== ledgerRecord.evidence.capture_sha256.toLowerCase()) {
+      result.errors.push("verification_sha256_does_not_match_ledger");
+    }
+    if (!Number.isInteger(supplied?.byte_length) || supplied.byte_length <= 0) result.errors.push("verification_byte_length_missing_or_invalid");
+    if (typeof supplied?.source_document_path !== "string" || !supplied.source_document_path) {
+      result.errors.push("retained_original_bytes_path_missing");
+    } else {
+      try {
+        const retained = await resolveRetainedCapture(repositoryRoot, supplied.source_document_path);
+        result.source_document_path = retained.relativePath;
+        const bytes = await readFile(retained.absolutePath);
+        result.sha256 = createHash("sha256").update(bytes).digest("hex");
+        result.byte_length = bytes.byteLength;
+        if (result.sha256.toLowerCase() !== ledgerRecord.evidence.capture_sha256.toLowerCase()) result.errors.push("current_retained_bytes_sha256_mismatch");
+        if (bytes.byteLength !== supplied.byte_length) result.errors.push("current_retained_bytes_length_mismatch");
+      } catch (error) {
+        result.errors.push("current_retained_bytes_unreadable:" + (error.code || error.message));
+      }
+    }
+    result.verified = result.errors.length === 0;
+    records.push(result);
+  }
+  const verified = records.length > 0 && records.every(record => record.verified) &&
+    verification?.verified === true && verification.record_count === records.length &&
+    verification.verified_count === records.length && validTimestamp(verification.verified_at);
+  return {
+    schema_version: "1.0.0",
+    verified,
+    verification_method: "fresh_sha256_recheck_of_retained_original_bytes",
+    verified_at: verification?.verified_at ?? null,
+    record_count: records.length,
+    verified_count: records.filter(record => record.verified).length,
+    records
+  };
+}
+
 function isMainModule() {
   if (!process.argv[1]) return false;
   try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
