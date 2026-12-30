@@ -37,11 +37,17 @@ function alertSnapshot(){
  const s=state.data.status, el=$("#snapshotAlert");
  if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
  const session=s.session||s.expected_session||"غير محدد";
- const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
+ const freshness=window.EGXSnapshotFreshness?.evaluate(s);
+ const ok=freshness?.fresh===true;
  el.className="snapshot-alert "+(ok?"ok":"");
+ const staleReason=freshness?.reason==="expired"
+  ?"انتهت صلاحية فحص الحداثة المسجل."
+  :freshness?.reason==="missing_expiry"
+   ?"لا يوجد وقت انتهاء موثوق لفحص الحداثة."
+   :"حالة الحداثة غير مؤكدة أو فشل التحقق منها.";
  el.innerHTML=ok
- ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت آخر تحديث: <b>ناجح</b>. هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
- : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
+ ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. فحص الحداثة ما زال داخل فترة صلاحيته. هذه ليست تغذية لحظية."
+ : "تنبيه: <b>"+staleReason+"</b> آخر جلسة مسجلة: <b>"+esc(session)+"</b>. البيانات المعروضة لقطة مرجعية قديمة ولا تؤكد أسعار الجلسة الحالية؛ لا تعتمد عليها كبيانات حديثة.";
  $("#dataDate").textContent="جلسة "+session;
 }
 function pageHead(kicker,title,desc,meta=""){
