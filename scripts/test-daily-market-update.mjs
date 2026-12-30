@@ -92,6 +92,18 @@ try {
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
   const second = await readFile(ledgerPath, "utf8");
   assert.equal(second, first, "same run must not be appended twice");
+  const conflictingReport = {
+    ...report,
+    sources: report.sources.map((source, index) => index === 0
+      ? { ...source, failureReason: source.failureReason + " (conflicting replay)" }
+      : source)
+  };
+  await assert.rejects(
+    () => persistDailyMarketUpdate(conflictingReport, { ledgerDir, statusPath }),
+    /daily_ledger_run_id_conflict/,
+    "reusing a run ID with different audit content must fail closed"
+  );
+  assert.equal(await readFile(ledgerPath, "utf8"), first, "a conflicting replay must not mutate the ledger");
   const maliciousReport = {
     ...report,
     sources: report.sources.map(source => ({ ...source, prices: [{ date: "2026-12-29", close: 9999 }], bars: [{ close: 9999 }] }))
