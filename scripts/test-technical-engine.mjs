@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const source=await readFile(new URL("../assets/technical-engine.js",import.meta.url),"utf8");
+const zonesSource=await readFile(new URL("../assets/technical-zones.js",import.meta.url),"utf8");
 const context={globalThis:{},window:{}};
 vm.runInNewContext(source,context);
+vm.runInNewContext(zonesSource,context);
 const engine=context.window.EGXTechnicalEngine||context.globalThis.EGXTechnicalEngine;
 assert.ok(engine,"technical engine must export its API");
 assert.deepEqual(JSON.parse(JSON.stringify(engine.ema([1,2,3,4,5],3))),[null,null,2,3,4],"EMA must seed with the first-period SMA then apply exponential smoothing");
@@ -82,6 +84,10 @@ const badVolume=[{...bars[0],volume:-1}];
 assert.ok(engine.validateBars(badVolume).errors.some(e=>e.code==="invalid_volume"));
 const impossibleDate=[{...bars[0],date:"2026-02-30"}];
 assert.ok(engine.validateBars(impossibleDate).errors.some(e=>e.code==="invalid_date"));
+const yearZeroDate=[{...bars[0],date:"0000-01-01"}];
+assert.ok(engine.validateBars(yearZeroDate).errors.some(e=>e.code==="invalid_date"),"year zero must be rejected consistently with the other date validators");
+const yearOneDate=[{...bars[0],date:"0001-01-01"}];
+assert.equal(engine.validateBars(yearOneDate).valid,true,"Gregorian year 0001 must remain valid");
 
 const zeroVolume=bars.slice(0,5).map(b=>({...b,volume:0}));
 assert.equal(engine.relativeVolume(zeroVolume,3)[3],null);
@@ -164,6 +170,14 @@ assert.equal(swingCalc.rows[3].confirmedSwingHigh.pivotDate,"2026-01-03");
 assert.equal(swingCalc.rows[9].swingStructure,"higher_high_higher_low");
 const tied=[{date:"2026-02-01",high:2,low:1,close:1.5},{date:"2026-02-02",high:5,low:2,close:3},{date:"2026-02-03",high:5,low:1.5,close:3},{date:"2026-02-04",high:2,low:1,close:1.5}];
 assert.equal(engine.confirmedSwings(tied,1,1)[2].confirmedHigh,null,"equal adjacent highs are not a unique pivot");
+const tiedHighZones=context.window.EGXTechnicalZones.analyze(tied,{leftBars:1,rightBars:1});
+assert.equal(tiedHighZones.pivots.filter(p=>p.kind==="high").length,0,"zone clustering must reject the same tied high plateau as the engine");
+const tiedLow=[{date:"2026-02-11",high:5,low:4,close:4.5},{date:"2026-02-12",high:6,low:1,close:3},{date:"2026-02-13",high:5,low:1,close:3},{date:"2026-02-14",high:6,low:4,close:5}];
+assert.equal(engine.confirmedSwings(tiedLow,1,1)[2].confirmedLow,null,"equal adjacent lows are not a unique pivot");
+assert.equal(context.window.EGXTechnicalZones.analyze(tiedLow,{leftBars:1,rightBars:1}).pivots.filter(p=>p.kind==="low").length,0,"zone clustering must reject the same tied low plateau as the engine");
+const zoneParity=context.window.EGXTechnicalZones.analyze(swingBars,{leftBars:1,rightBars:1});
+const engineParity=engine.confirmedSwings(swingBars,1,1).flatMap(row=>[row.confirmedHigh,row.confirmedLow].filter(Boolean).map(p=>({kind:p.type,index:p.pivotIndex,pivotDate:p.pivotDate,confirmedDate:p.confirmationDate})));
+assert.deepEqual(JSON.parse(JSON.stringify(zoneParity.pivots.map(p=>({kind:p.kind,index:p.index,pivotDate:p.pivotDate,confirmedDate:p.confirmedDate})))),JSON.parse(JSON.stringify(engineParity)),"zones and technical engine must emit identical confirmed pivots");
 
 const breakoutBars=[
  {date:"2026-03-01",open:8,high:9,low:7,close:8,volume:100},
@@ -178,6 +192,10 @@ const swingFixture=Array(breakoutBars.length).fill(null);swingFixture[2]={latest
 const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture,{relativeVolumeValues:Array(7).fill(1.8)});
 assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");assert.equal(breakoutEvents[3].upwardBreakout.relativeVolume,1.8,"breakout retains contemporaneous relative-volume context");
 assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");assert.equal(breakoutEvents[4].upwardRetest.relativeVolume,1.8);
+const deepUndercutBars=[...breakoutBars.slice(0,4),{date:"2026-03-05",open:10.5,high:11,low:9.5,close:10.5,volume:120}];
+const deepUndercut=engine.confirmedBreakouts(deepUndercutBars,Array(5).fill(1),swingFixture.slice(0,5));
+assert.equal(deepUndercut[4].upwardRetest,null,"a deep undercut beyond the symmetric ATR tolerance must not count as a successful retest");
+assert.equal(deepUndercut[4].phase,"awaiting_retest");
 assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");assert.equal(breakoutEvents[5].upwardContinuation.relativeVolume,1.8);
 const failedBars=[...breakoutBars.slice(0,5),{date:"2026-03-06",open:10.5,high:11,low:9.5,close:9.8,volume:130}];
 const failedEvents=engine.confirmedBreakouts(failedBars,Array(6).fill(1),swingFixture.slice(0,6));

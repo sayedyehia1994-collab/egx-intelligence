@@ -8,6 +8,14 @@
     typeof value !== "boolean" && Number.isFinite(Number(value));
   const number = value => finite(value) ? Number(value) : null;
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  function validGregorianDate(value){
+    if(typeof value!=="string"||!datePattern.test(value))return false;
+    const [year,month,day]=value.split("-").map(Number);
+    if(year<1||month<1||month>12)return false;
+    const leap=year%4===0&&(year%100!==0||year%400===0);
+    const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+    return day>=1&&day<=days[month-1];
+  }
 
   function validateBars(bars){
     const errors=[],warnings=[];
@@ -15,8 +23,7 @@
     let previousDate=null;
     for(let i=0;i<bars.length;i++){
       const bar=bars[i]||{},date=String(bar.date??"");
-      const parsedDate=new Date(date+"T00:00:00Z");
-      if(!datePattern.test(date)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date)errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
+      if(!validGregorianDate(date))errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
       else{
         if(previousDate!==null){
           if(date===previousDate)errors.push({index:i,code:"duplicate_date",message:"duplicate session date"});
@@ -259,7 +266,7 @@
         active=null;
       }else if(active){
         const age=i-active.breakoutIndex;
-        if(!active.retested&&i>active.breakoutIndex&&low!==null&&close!==null&&atrNow!==null&&low<=active.level+atrNow*retestAtrTolerance&&close>active.level){
+        if(!active.retested&&i>active.breakoutIndex&&low!==null&&close!==null&&atrNow!==null&&low<=active.level+atrNow*retestAtrTolerance&&low>=active.level-atrNow*retestAtrTolerance&&close>active.level){
           active.retested=true;active.retestDate=bars[i].date;event.upwardRetest={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:age,relativeVolume};
         }else if(active.retested&&i>active.retestIndex&&close!==null&&close>active.breakoutHigh){
           event.upwardContinuation={level:active.level,breakoutDate:active.breakoutDate,retestDate:active.retestDate,date:bars[i].date,barsSinceBreakout:age,breakoutHigh:active.breakoutHigh,relativeVolume};

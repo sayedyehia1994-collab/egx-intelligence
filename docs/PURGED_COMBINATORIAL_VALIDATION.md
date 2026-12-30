@@ -58,3 +58,8 @@ Output is research-only and must not be interpreted as a strategy ranking or pro
 ## Automated trial-family CPCV artifact
 
 The validation workflow invokes the trial-family bridge after the return-matrix audit and uploads `egx-trial-family-cpcv`. With an empty prospective registry, it emits `no_prospective_trial_family_available` and no fabricated splits. If trials exist but the matrix is missing or fails its registry-bound readiness audit, the step fails closed. A valid matrix produces chronological purged/embargoed splits carrying exact trial IDs and source fingerprints. The central bundle includes this CPCV artifact as a required item; split plans still do not compute PBO/DSR.
+
+
+## Cross-sectional concentration diagnostics
+
+Each split now reports training ticker concentration and test-sample concentration by ticker, signal date and optional sector. Ticker labels are normalized by trimming and uppercasing for these diagnostic groups. Missing ticker/sector labels remain explicitly unclustered. These counts and largest-cluster shares make date/ticker/sector concentration visible, but they do not estimate effective independent sample size, correct confidence intervals, or establish cross-sectional independence. CPCV remains combinatorial rather than forward-only; use the separate ticker-held-out forward planner when testing transfer to instruments excluded from training.
