@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -11,8 +11,11 @@ mkdirSync(path.join(evidenceRoot, "evidence"));
 const evidenceBytes = Buffer.from("synthetic EGX calendar evidence fixture; not an actual exchange calendar");
 writeFileSync(path.join(evidenceRoot, "evidence", "calendar.txt"), evidenceBytes);
 const evidenceFields = { evidenceDocumentPath: "evidence/calendar.txt", evidenceSha256: createHash("sha256").update(evidenceBytes).digest("hex") };
+const outsideEvidencePath = path.join(tmpdir(), "egx-calendar-outside-" + process.pid + ".txt");
+writeFileSync(outsideEvidencePath, evidenceBytes);
+symlinkSync(outsideEvidencePath, path.join(evidenceRoot, "evidence", "escape.txt"));
 process.chdir(evidenceRoot);
-process.on("exit", () => { process.chdir(originalCwd); rmSync(evidenceRoot, { recursive: true, force: true }); });
+process.on("exit", () => { process.chdir(originalCwd); rmSync(evidenceRoot, { recursive: true, force: true }); rmSync(outsideEvidencePath, { force: true }); });
 
 const now = new Date("2026-12-29T15:00:00.000Z");
 const weekday = decideMarketSession({ now, date: "2026-12-29" });
@@ -58,6 +61,8 @@ const missingEvidence = { ...coveredCalendar, officialCalendar: { ...coveredCale
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: missingEvidence }), /evidence file is unavailable/);
 const traversingEvidence = { ...coveredCalendar, officialCalendar: { ...coveredCalendar.officialCalendar, evidenceDocumentPath: "../outside.txt" } };
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: traversingEvidence }), /safe retained evidence path/);
+const symlinkEscape = { ...coveredCalendar, officialCalendar: { ...coveredCalendar.officialCalendar, evidenceDocumentPath: "evidence/escape.txt" } };
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: symlinkEscape }), /path escapes the repository/);
 
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "0000-01-01" }), /real YYYY-MM-DD/);
