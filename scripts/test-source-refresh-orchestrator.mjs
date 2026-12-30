@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
+
+const repositoryRoot = await mkdtemp(join(tmpdir(), "egx-source-refresh-"));
+await mkdir(join(repositoryRoot, "evidence"), { recursive: true });
+const permissionBytes = Buffer.from("synthetic source permission fixture; not a real approval");
+await writeFile(join(repositoryRoot, "evidence/permission.txt"), permissionBytes);
+const permissionHash = createHash("sha256").update(permissionBytes).digest("hex");
 
 const approvedSource = id => ({
   id,
@@ -9,6 +18,8 @@ const approvedSource = id => ({
   reason: "Synthetic test fixture with explicit bounded internal research approval.",
   approval: {
     evidenceUrl: "https://example.com/permission-letter",
+    evidenceDocumentPath: "evidence/permission.txt",
+    evidenceSha256: permissionHash,
     reviewer: "test fixture",
     reviewedAt: "2026-12-28",
     scope: "bounded internal research fixture only",
@@ -37,6 +48,7 @@ let blockedAdapterCalled = false;
 let partialAdapterCalled = false;
 const report = await runSourceRefresh({
   permissionRegistry,
+  repositoryRoot,
   sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success"],
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
@@ -70,16 +82,31 @@ assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider
 
 const allBlocked = await runSourceRefresh({
   permissionRegistry,
+  repositoryRoot,
   sourceIds: ["source_blocked"],
   adapters: { source_blocked: async () => { throw new Error("must not run"); } }
 });
 assert.equal(allBlocked.status, "blocked");
 assert.equal(allBlocked.attemptedCount, 0);
 
-const noneConfigured = await runSourceRefresh({ permissionRegistry, sourceIds: ["source_not_configured"] });
+const noneConfigured = await runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_not_configured"] });
 assert.equal(noneConfigured.status, "not_configured");
 
 // The repository's real registry currently grants no refresh permission to any source.
+const forgedPermissions = structuredClone(permissionRegistry);
+forgedPermissions.sources[0].approval.evidenceSha256 = "0".repeat(64);
+let forgedAdapterCalled = false;
+await assert.rejects(
+  runSourceRefresh({
+    permissionRegistry: forgedPermissions,
+    repositoryRoot,
+    sourceIds: ["source_ok"],
+    adapters: { source_ok: async () => { forgedAdapterCalled = true; return { status: "succeeded", batchId: "must-not-run", asOf: "2026-12-28", recordCount: 1 }; } }
+  }),
+  /source_permission_evidence_invalid.*sha256_mismatch/
+);
+assert.equal(forgedAdapterCalled, false, "an unverified permission must block every adapter before invocation");
+
 const actualRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 let actualAdapterCalls = 0;
 const actualAdapters = Object.fromEntries(actualRegistry.sources.map(source => [source.id, async () => { actualAdapterCalls += 1; return { status: "succeeded" }; }]));
@@ -89,8 +116,9 @@ assert.equal(actualState.blockedCount, actualRegistry.sources.length);
 assert.equal(actualState.attemptedCount, 0);
 assert.equal(actualAdapterCalls, 0, "the current all-denied registry must prevent every real adapter invocation");
 
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
 
-console.log("Source refresh orchestration PASS: independent source failures, permission isolation, partial status, no false completion and no raw payload leakage.");
+console.log("Source refresh orchestration PASS: independent source failures, byte-verified permission isolation, partial status, no false completion and no raw payload leakage.");
+await rm(repositoryRoot, { recursive: true, force: true });
