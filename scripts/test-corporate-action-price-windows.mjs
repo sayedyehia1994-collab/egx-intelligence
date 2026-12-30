@@ -26,7 +26,7 @@ const register = {
     {
       id: "rights", reportedDate: "2026-11-22",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "INEG", isin:"EGS3E3B1C014", name: "Integrated Engineering", mappingStatus: "verified" },
-      type: "right_issue",
+      type: "rights_issue",
       terms: { rightSharePrice: 0.1025, subscriptionEndDate: "2026-11-13" }
     },
     {
