@@ -1,5 +1,6 @@
 const DATA_FILES = {
   status: "./data/legacy-snapshot/status.json",
+  publicationStatus: "./data/reference/publication-status.json",
   market: "./data/legacy-snapshot/market_summary.json",
   screener: "./data/legacy-snapshot/screener.json",
   signals: "./data/legacy-snapshot/signals.json",
@@ -32,7 +33,14 @@ const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
- const s=state.data.status, el=$("#snapshotAlert");
+ const publication=state.data.publicationStatus, el=$("#snapshotAlert");
+ if(publication?.status==="source_data_withheld_pending_permissions"){
+  el.className="snapshot-alert error";
+  el.textContent=publication.messageAr||"تم تعليق عرض البيانات لحين إثبات صلاحيات المصدر.";
+  $("#dataDate").textContent="البيانات معلّقة";
+  return;
+ }
+ const s=state.data.status;
  if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
  const session=s.session||s.expected_session||"غير محدد";
  const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
@@ -243,6 +251,7 @@ function performance(){
 }
 
 function dataQualityPage(){
+ if(!state.data.dataQuality)return pageHead("DATA QUALITY CONTROL","جودة البيانات التاريخية","حالة تدقيق جودة البيانات ومصدرها.")+'<div class="note-box warn">تم تعليق عرض نتائج تدقيق السلاسل التاريخية لحين إثبات صلاحيات معالجة البيانات وعرض المؤشرات المشتقة.</div>';
  const q=state.data.dataQuality||{}, registry=q.tickers||{}, entries=Object.entries(registry).map(([ticker,x])=>({ticker,...x}));
  const blocked=entries.filter(x=>x.technicalStatus==="blocked").sort((a,b)=>(b.sessionsSinceLastTrade||0)-(a.sessionsSinceLastTrade||0));
  const historical=entries.filter(x=>x.historicalReview?.length).sort((a,b)=>(b.maxCloseMovePctAll||0)-(a.maxCloseMovePctAll||0));
@@ -368,7 +377,7 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function render(){
- const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology};
+ const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
