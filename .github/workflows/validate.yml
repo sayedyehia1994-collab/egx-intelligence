@@ -68,6 +68,8 @@ jobs:
         run: node scripts/test-daily-market-update.mjs
       - name: Validate all versioned data contract examples
         run: node scripts/validate-data-contracts.mjs --examples
+      - name: Test data contract invariants and outcome separation
+        run: node scripts/test-data-contracts.mjs
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
