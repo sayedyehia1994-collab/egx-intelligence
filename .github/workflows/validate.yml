@@ -29,6 +29,20 @@ jobs:
         run: node --check assets/app.js
       - name: Test data centre page contract and permission registry presentation
         run: node scripts/test-data-center-page.mjs
+      - name: Test publication hold UI fallback across pages
+        run: node scripts/test-pages-publication-ui-fallback.mjs
+      - name: Check Pages publication boundary
+        run: node --check scripts/prepare-pages-publication.mjs
+      - name: Test Pages publication boundary
+        run: node scripts/test-pages-publication-boundary.mjs
+      - name: Check daily market session scheduler and update ledger
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+      - name: Test daily session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test daily source update ledger and idempotent persistence
+        run: node scripts/test-daily-market-update.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
@@ -51,6 +65,14 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check retained source permission evidence auditor
+        run: node --check scripts/audit-source-permission-evidence.mjs
+      - name: Test retained source permission evidence auditor
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Audit committed source permission evidence
+        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
+      - name: Test EGX official source rights review remains fail-closed
+        run: node scripts/test-egx-official-rights-review.mjs
       - name: Check market data admission gate
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration

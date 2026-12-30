@@ -53,12 +53,17 @@
         "market_notices"
       ],
       "observation_url": "https://beta.egx.com.eg/en",
-      "observed_at": "2026-12-29",
+      "observed_at": "2026-12-30",
       "observed_evidence_urls": [
         "https://beta.egx.com.eg/en",
         "https://beta.egx.com.eg/ar/listed/stocks",
-        "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR"
-      ]
+        "https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR",
+        "https://beta.egx.com.eg/en/market/indices/license?index=CASE30",
+        "https://beta.egx.com.eg/en/market/indices/constituents?index=CASE30",
+        "https://beta.egx.com.eg/en/market/indices/overview?index=CASE30"
+      ],
+      "rights_review": "2026-12-30",
+      "rights_review_note": "EGX public pages show listed securities, market-watch and index-history observations; no automated collection or general reuse license was found. EGX states its indices are registered trademarks and requires a special license to issue derivatives or other financial instruments using an index. Public visibility/export controls do not grant collect/store/process/display/redistribute rights."
     },
     {
       "id": "fra_official",
@@ -232,22 +237,31 @@
     },
     {
       "id": "egxapi_unverified",
-      "name": "EGXAPI public claims",
+      "name": "EGXAPI — developer-preview EGX trading and market-data API",
       "class": "unverified_third_party_api",
       "domains": [
-        "egxapi.com"
+        "egxapi.com",
+        "api.egxapi.com"
       ],
-      "free_access": "provider_claims_free_api_and_realtime_data",
+      "free_access": "provider_claims_free_full_API_real_time_and_full_history_no_card",
       "coverage": [
-        "provider_claims_realtime_quotes_trades_bars_and_events"
+        "provider_claims_all_EGX_listings_live_quotes_trades_bars_and_full_history",
+        "REST_and_WebSocket_claimed"
       ],
-      "access": "provider_signup_and_API_key_claimed",
-      "automation_status": "blocked_pending_identity_and_contract_review",
+      "access": "developer_preview; API key signup advertised; no credentials requested or endpoint tested",
+      "automation_status": "blocked_pending_identity_data_provenance_and_final_contract_review",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
-      "priority": 4,
-      "admission": "do_not_connect_or_use_as_source_until_operator_identity_terms_and_actual_data_are_independently_verified",
-      "url": "https://egxapi.com/pricing/"
+      "priority": 2,
+      "admission": "Do not integrate: public legal center labels Terms of Service a design draft and says body text is placeholder; no completed API licence, data-processing agreement, exchange authorization, data provenance or operating entity evidence verified. Free pricing claims are not a data licence.",
+      "url": "https://egxapi.com/",
+      "pricing_url": "https://egxapi.com/pricing/",
+      "legal_url": "https://egxapi.com/legal/",
+      "evidence_urls": [
+        "https://egxapi.com/pricing/",
+        "https://egxapi.com/legal/"
+      ],
+      "observed_at": "2026-12-29"
     },
     {
       "id": "egx_mcp_unofficial",
@@ -381,6 +395,205 @@
       "priority": 3,
       "admission": "not_admitted_until_source_identity_current_terms_coverage_and_project_use_rights_are_independently_reviewed",
       "url": null
+    },
+    {
+      "id": "borsa_open_source_aggregator",
+      "name": "borsa — self-hosted EGX market-data API aggregator",
+      "class": "open_source_market_data_aggregation_software",
+      "domains": [
+        "borsa.ashh.me",
+        "github.com/7ashraf/borsa"
+      ],
+      "free_access": "MIT_licensed_self_hostable_software; upstream Alpha_Vantage_and_Finnhub_require_operator_keys_with_free_tiers_subject_to_provider_limits; Yahoo_provider_is_optional_and_disabled_by_default",
+      "coverage": [
+        "project_claims_200_plus_preconfigured_EGX_symbols",
+        "normalized_quote_and_batch_quote_endpoints",
+        "provider_fallback_and_in_process_TTL_cache",
+        "historical_OHLCV_support_documented_in_project_changelog",
+        "actual_symbol_coverage_and_freshness_must_be_tested_per_upstream_provider"
+      ],
+      "access": "self_hosted_FastAPI_aggregator; operator supplies and configures upstream provider credentials; public demo exists but is not a production data entitlement",
+      "automation_status": "software_may_be_self_hosted; upstream_data_automation_not_approved_until_each_provider_terms_and_project_use_are_reviewed",
+      "storage_rights": "MIT_license_covers_software_only; upstream_market_data_storage_rights_not_granted_by_borsa_license_and_must_be_verified_per_provider",
+      "display_rights": "not_verified; raw_market_data_display_or_redistribution_requires_upstream_provider_rights",
+      "priority": 3,
+      "admission": "integration_middleware_candidate_only; do_not_treat_as_independent_data_source_or_license; Alpha_Vantage_and_Finnhub free tiers require separate terms_and_coverage_review; Yahoo_yfinance remains disabled and excluded unless expressly authorized; no production ingestion until source provenance, symbol/session coverage, rate limits, storage and display rights are verified",
+      "url": "https://borsa.ashh.me/",
+      "repository_url": "https://github.com/7ashraf/borsa",
+      "documentation_url": "https://borsa.ashh.me/docs/",
+      "disclaimer_url": "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md",
+      "software_license": "MIT",
+      "software_license_scope": "borsa_software_only_not_upstream_market_data",
+      "upstream_providers": [
+        {
+          "name": "Alpha Vantage",
+          "access": "operator_API_key; provider advertises free tier",
+          "permission_status": "not_reviewed_for_EGX_Intelligence_project_scope"
+        },
+        {
+          "name": "Finnhub",
+          "access": "operator_API_key; provider advertises free tier",
+          "permission_status": "not_reviewed_for_EGX_Intelligence_project_scope"
+        },
+        {
+          "name": "Yahoo Finance via yfinance",
+          "access": "optional_unofficial_provider_disabled_by_default",
+          "permission_status": "excluded_pending_express_permission_and_terms_review"
+        }
+      ],
+      "observed_at": "2026-12-29",
+      "evidence_urls": [
+        "https://borsa.ashh.me/",
+        "https://borsa.ashh.me/docs/",
+        "https://github.com/7ashraf/borsa",
+        "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md"
+      ]
+    },
+    {
+      "id": "egxpy_tradingview_client",
+      "name": "EGXPY — open-source EGX downloader / TradingView client",
+      "class": "community_market_data_client",
+      "domains": [
+        "github.com/mmabas77/egxpy",
+        "github.com/rongardF/tvdatafeed",
+        "egxpy-lab.streamlit.app"
+      ],
+      "free_access": "MIT_licensed_client_software; no underlying TradingView data licence granted",
+      "coverage": [
+        "repository_claims_intraday_daily_weekly_monthly_EGX_history",
+        "not_an_independent_market_data_source"
+      ],
+      "access": "Python package uses tvDatafeed dependency; notebook outputs show no-login TradingView access warnings",
+      "automation_status": "blocked_by_upstream_TradingView_terms_without_express_written_consent",
+      "storage_rights": "not_verified_and_not_authorized_for_project_archiving",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "Research lead only. The repository's MIT licence covers code, not TradingView data. Its notebook explicitly warns no-login access may be limited; do not run automated ingestion or rely on it for production.",
+      "url": "https://github.com/mmabas77/egxpy",
+      "repository_url": "https://github.com/mmabas77/egxpy",
+      "evidence_urls": [
+        "https://github.com/mmabas77/egxpy",
+        "https://github.com/rongardF/tvdatafeed",
+        "https://www.tradingview.com/policies/"
+      ],
+      "observed_at": "2026-12-29"
+    },
+    {
+      "id": "egx_data_yahoo_frontend",
+      "name": "EGX Data — community GitHub Pages historical downloader",
+      "class": "community_market_data_frontend",
+      "domains": [
+        "github.com/essamanalyst/egx-data"
+      ],
+      "free_access": "public_frontend_and_MIT_licensed_code_claimed",
+      "coverage": [
+        "repository_claims_35_plus_stocks_and_up_to_10_years_daily_history",
+        "source_is_Yahoo_Finance"
+      ],
+      "access": "browser-side Yahoo Finance requests through third-party CORS proxy corsproxy.io",
+      "automation_status": "blocked_by_Yahoo_automated_collection_terms",
+      "storage_rights": "not_authorized; repository says browser fetch only and no storage, but that does not grant platform rights",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "Do not integrate. MIT applies to the frontend code only. The data path uses Yahoo Finance and a third-party CORS proxy; CORS proxy availability is not permission and Yahoo terms remain controlling.",
+      "url": "https://github.com/essamanalyst/egx-data",
+      "repository_url": "https://github.com/essamanalyst/egx-data",
+      "evidence_urls": [
+        "https://github.com/essamanalyst/egx-data",
+        "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html"
+      ],
+      "observed_at": "2026-12-29"
+    },
+    {
+      "id": "twelve_data_global_api",
+      "name": "Twelve Data global market-data API (Egypt/XCAI licensing conflict)",
+      "class": "third_party_global_market_data",
+      "domains": [
+        "twelvedata.com"
+      ],
+      "free_access": "Basic_free_for_API_evaluation_only; XCAI_directory_minimum_individual_Pro_and_business_Venture; Egypt_EOD_entitlement_and_license_status_unresolved",
+      "coverage": [
+        "Egyptian_Exchange_XCAI_listed_in_exchange_directory_with_minimum_individual_Pro_and_business_Venture",
+        "XCAI_exchange_page_lists_Beltone_Holding_as_trial_symbol_only_not_full_universe_evidence",
+        "XCAI_exchange_page_delay_field_is_dash_and_does_not_confirm_realtime_delayed_or_EOD_entitlement",
+        "provider_EOD_support_article_lists_Egypt_Exchange_MIC_MCIA_among_markets_requiring_license_or_not_supported_and_says_that_exclusion_list_does_not_include_EOD_data",
+        "provider_market_coverage_page_lists_Egypt_under_Pro_and_business_Venture_but_does_not_show_EOD_delay",
+        "stocks_reference_endpoint_is_documented_to_filter_by_exchange_MIC_but_live_XCAI_or_MCIA_symbol_list_could_not_be_retrieved_without_authenticated_access",
+        "no_authenticated_time_series_or_earliest_timestamp_test_completed"
+      ],
+      "access": "Public exchange directory, business pricing, support EOD policy and reference API documentation reviewed; direct /stocks?exchange=XCAI endpoint returned inaccessible through public web tool; no API key requested or used",
+      "automation_status": "not_admitted_pending_market_MIC_mapping_EOD_eligibility_and_authenticated_coverage_test",
+      "storage_rights": "not_verified; no Egypt-specific retention/archive permission established",
+      "display_rights": "not_verified; business page requires additional approval for non-US commercial price data and separate agreement for redistribution; EOD external distribution add-on is custom",
+      "priority": 4,
+      "admission": "Do not integrate or pay. There is a material provider-documentation conflict: XCAI is listed with individual Pro/business Venture minimums, but the EOD support article lists Egypt Exchange under MIC MCIA among markets requiring a license or not supported (while noting that this exception list does not include EOD). The exchange page shows only Beltone as a trial symbol and no delay value. The EOD external-distribution add-on is custom; non-US commercial price data needs additional approval and redistribution needs a separate agreement. Neither symbol-universe coverage nor Egypt EOD access, history, retention, or display rights is verified. Resolve XCAI vs MCIA mapping and obtain explicit written provider confirmation before any integration.",
+      "url": "https://twelvedata.com/exchanges/XCAI",
+      "documentation_url": "https://twelvedata.com/docs",
+      "evidence_urls": [
+        "https://twelvedata.com/exchanges/XCAI",
+        "https://twelvedata.com/exchanges?country=Egypt",
+        "https://twelvedata.com/stocks/",
+        "https://twelvedata.com/pricing-business",
+        "https://support.twelvedata.com/en/articles/12682324-end-of-day-eod-pricing-market-data",
+        "https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data"
+      ],
+      "observed_at": "2026-12-30",
+      "pricing_url": "https://twelvedata.com/pricing-business"
+    },
+    {
+      "id": "eodhd_global_api",
+      "name": "EOD Historical Data global API",
+      "class": "third_party_global_market_data",
+      "domains": [
+        "eodhd.com"
+      ],
+      "free_access": "free_plan_20_calls_per_day_and_one_year_EOD_history_for_supported_symbols",
+      "coverage": [
+        "60_plus_exchanges_claimed; Egypt_symbol_support_must_be_checked_via_exchange_list",
+        "bulk_API_not_in_free_plan"
+      ],
+      "access": "free API key; 20 calls/day; one-year EOD history",
+      "automation_status": "personal_noncommercial_use_only; project_use_not_eligible",
+      "storage_rights": "private_personal_noncommercial_storage_only",
+      "display_rights": "prohibited_for_sharing_display_or_redistribution_under_personal_plan",
+      "priority": 4,
+      "admission": "Not suitable for EGX Intelligence. Provider terms limit free/personal plans to private non-commercial use and prohibit sharing, display and redistribution. Coverage of EGX tickers must be checked separately and no paid plan may be used under project policy.",
+      "url": "https://eodhd.com/lp/historical-eod-api",
+      "terms_url": "https://eodhd.com/financial-apis/terms-conditions",
+      "evidence_urls": [
+        "https://eodhd.com/lp/historical-eod-api",
+        "https://eodhd.com/financial-apis/terms-conditions",
+        "https://eodhd.com/financial-apis/commercial-vs-personal-license-use"
+      ],
+      "observed_at": "2026-12-29"
+    },
+    {
+      "id": "egxlytics_greenedge",
+      "name": "Neuro Systems / GreenEdge (formerly EGXLytics)",
+      "class": "commercial_EGX_research_service",
+      "domains": [
+        "egxlytics.com",
+        "egxlytics.github.io"
+      ],
+      "free_access": "guided_demo_uses_synthetic_data; service_access_requires_eligible_plan",
+      "coverage": [
+        "EGX_research_features_claimed",
+        "public_demo_explicitly_synthetic",
+        "underlying_market_data_feed_and_API_rights_not_verified"
+      ],
+      "access": "web research application and plan-based access; legacy EGXPY docs link not currently accessible",
+      "automation_status": "not_available_as_a_verified_free_public_data_API",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "Do not treat as free data source. Current public demo explicitly labels its sample data synthetic; site directs users to plans and does not establish a public free data API or upstream feed rights.",
+      "url": "https://egxlytics.com/",
+      "documentation_url": "https://egxlytics.com/docs",
+      "evidence_urls": [
+        "https://egxlytics.com/",
+        "https://egxlytics.com/docs"
+      ],
+      "observed_at": "2026-12-29"
     }
   ],
   "explicit_exclusions": [

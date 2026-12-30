@@ -151,6 +151,11 @@ const INVARIANTS = {
   failedRunNeedsReason(record, path, errors) {
     if (record.status === "failed" && !record.failureReason) errors.push(path + ": a failed run needs failureReason");
   },
+  skippedRunNeedsReason(record, path, errors) {
+    if (typeof record.status === "string" && record.status.startsWith("skipped_") && !record.failureReason) {
+      errors.push(path + ": a skipped run needs failureReason");
+    }
+  },
   successfulRunNeedsSession(record, path, errors) {
     if (record.status === "success" && !record.session) errors.push(path + ": a successful run must name the session it published");
   }
@@ -159,10 +164,14 @@ const INVARIANTS = {
 export function validateRecord(schema, record, path = "record") {
   const errors = [];
   validateNode(schema, record, path, errors);
-  for (const name of schema["x-invariants"] || []) {
-    const rule = INVARIANTS[name];
-    if (!rule) errors.push(path + ": schema names an unknown invariant " + name);
-    else rule(record, path, errors);
+  // Do not execute cross-field invariants on values that already failed the object contract.
+  // Malformed input must produce validation errors, never crash the validator.
+  if (record !== null && typeof record === "object" && !Array.isArray(record)) {
+    for (const name of schema["x-invariants"] || []) {
+      const rule = INVARIANTS[name];
+      if (!rule) errors.push(path + ": schema names an unknown invariant " + name);
+      else rule(record, path, errors);
+    }
   }
   return errors;
 }

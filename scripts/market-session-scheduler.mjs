@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/**
+ * EGX session calendar decision helper.
+ * A normal trading day is confirmed only inside a reviewed official calendar
+ * coverage window. Outside it, weekdays remain candidates and fail closed.
+ */
+export const MARKET_TIME_ZONE = "Africa/Cairo";
+export const MARKET_WEEKDAYS_UTC = [0, 1, 2, 3, 4]; // Sunday through Thursday
+
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function partsFor(date, timeZone = MARKET_TIME_ZONE) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const isoDate = values.year + "-" + values.month + "-" + values.day;
+  return { isoDate, weekdayIndex: new Date(isoDate + "T00:00:00Z").getUTCDay() };
+}
+
+function isOfficialCalendarEvidenceUrl(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === "https:" &&
+      (host === "egx.com.eg" || host.endsWith(".egx.com.eg")) &&
+      !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function validateEvidence(item, label) {
+  if (!item || typeof item !== "object" || !validDate(item.date)) {
+    throw new TypeError(label + " entries need a real YYYY-MM-DD date");
+  }
+  if (!isOfficialCalendarEvidenceUrl(item.evidenceUrl) ||
+      typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
+    throw new TypeError(label + " entries require official EGX HTTPS evidenceUrl, reviewer and valid reviewedAt");
+  }
+}
+
+function validateOfficialCalendar(officialCalendar) {
+  if (officialCalendar === null || officialCalendar === undefined) return null;
+  if (!validDate(officialCalendar.from) || !validDate(officialCalendar.through) || officialCalendar.from > officialCalendar.through ||
+      !isOfficialCalendarEvidenceUrl(officialCalendar.evidenceUrl) ||
+      typeof officialCalendar.reviewer !== "string" || !officialCalendar.reviewer.trim() ||
+      !validDate(officialCalendar.reviewedAt)) {
+    throw new TypeError("officialCalendar requires a valid date range, official EGX HTTPS evidenceUrl, reviewer and reviewedAt");
+  }
+  return officialCalendar;
+}
+
+export function decideMarketSession({ now = new Date(), date = null, calendar = {}, timeZone = MARKET_TIME_ZONE } = {}) {
+  const instant = now instanceof Date ? now : new Date(now);
+  if (!Number.isFinite(instant.getTime())) throw new TypeError("now must be a valid date");
+  const selected = date || partsFor(instant, timeZone).isoDate;
+  if (!validDate(selected)) throw new TypeError("date must be a real YYYY-MM-DD date");
+  const day = new Date(selected + "T00:00:00Z").getUTCDay();
+  const closures = calendar.closures || [];
+  const specialOpenDays = calendar.specialOpenDays || [];
+  if (!Array.isArray(closures) || !Array.isArray(specialOpenDays)) throw new TypeError("calendar overrides must be arrays");
+  closures.forEach(item => validateEvidence(item, "closures"));
+  specialOpenDays.forEach(item => validateEvidence(item, "specialOpenDays"));
+  if (new Set(closures.map(x => x.date)).size !== closures.length ||
+      new Set(specialOpenDays.map(x => x.date)).size !== specialOpenDays.length) {
+    throw new TypeError("calendar override dates must be unique within each list");
+  }
+  const officialCalendar = validateOfficialCalendar(calendar.officialCalendar);
+  const closed = closures.find(item => item.date === selected);
+  const opened = specialOpenDays.find(item => item.date === selected);
+  if (closed && opened) throw new TypeError("a date cannot be both closed and specially open");
+  const base = { sessionDate: selected, timeZone, weekday: day, generatedAt: instant.toISOString() };
+  if (closed) return { ...base, decision: "confirmed_holiday", confirmed: true, evidenceUrl: closed.evidenceUrl, reviewedAt: closed.reviewedAt };
+  if (opened) return { ...base, decision: "confirmed_trading", confirmed: true, evidenceUrl: opened.evidenceUrl, reviewedAt: opened.reviewedAt };
+  if (!MARKET_WEEKDAYS_UTC.includes(day)) {
+    return { ...base, decision: "weekend_no_session", confirmed: true, evidenceUrl: null,
+      note: "Friday/Saturday are treated as non-trading weekdays; no session record is created." };
+  }
+  if (officialCalendar && selected >= officialCalendar.from && selected <= officialCalendar.through) {
+    return { ...base, decision: "confirmed_trading", confirmed: true,
+      evidenceUrl: officialCalendar.evidenceUrl, reviewedAt: officialCalendar.reviewedAt };
+  }
+  return { ...base, decision: "candidate_requires_official_confirmation", confirmed: false, evidenceUrl: null,
+    note: "Sunday-Thursday is only a weekday candidate outside the reviewed official calendar coverage window." };
+}
