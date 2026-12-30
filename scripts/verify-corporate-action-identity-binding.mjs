@@ -56,14 +56,20 @@ export function verifyCorporateActionIdentityBinding({ event, ledger, evidenceVe
   }
 
   const evidence = resolution.evidence;
-  const verification = evidenceVerification?.records?.find(item => item.record_id === resolution.identity_record_id);
+  const verification = Array.isArray(evidenceVerification?.records)
+    ? evidenceVerification.records.find(item => item.record_id === resolution.identity_record_id)
+    : null;
+  const verifiedAt = evidenceVerification?.verified_at;
+  const validVerificationTimestamp = typeof verifiedAt === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(verifiedAt) &&
+    Number.isFinite(Date.parse(verifiedAt));
   if (!verification || verification.verified !== true ||
       verification.source_url !== evidence.source_url ||
       typeof verification.sha256 !== "string" ||
       verification.sha256.toLowerCase() !== evidence.capture_sha256.toLowerCase() ||
       evidenceVerification.verification_method !== "sha256_of_retained_original_bytes" ||
-      !Number.isFinite(Date.parse(evidenceVerification.verified_at)) ||
-      Date.parse(evidenceVerification.verified_at) < Date.parse(evidence.captured_at)) {
+      !validVerificationTimestamp ||
+      Date.parse(verifiedAt) < Date.parse(evidence.captured_at)) {
     return {
       status: "IDENTITY_EVIDENCE_NOT_VERIFIED",
       identityBindingVerified: false,
@@ -86,7 +92,7 @@ export function verifyCorporateActionIdentityBinding({ event, ledger, evidenceVe
     identityEvidence: {
       sourceUrl: evidence.source_url,
       captureSha256: evidence.capture_sha256,
-      verifiedAt: evidenceVerification.verified_at
+      verifiedAt
     },
     errors: [],
     reason: "Identity mapping and retained evidence bytes are verified. Corporate-event source-content review, event terms, effective-session confirmation, vendor price-basis reconciliation, and source-use permissions remain separate admission gates."
