@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -24,7 +24,7 @@ try {
     recordId, instrumentId: "EGX:SYNTHETIC-1", identifierType, identifierValue,
     validFrom: "2026-01-01", validTo: null,
     knownFrom: "2026-01-03T00:00:00Z", knownTo: null,
-    sourceId: metadata.sourceId, sourceUrl: metadata.sourceUrl,
+    ...metadata,
     evidenceStatus: "byte_verified_primary",
     sourceDocumentHash: "sha256:" + digest,
     sourceDocumentPath: "evidence/identity.pdf",
