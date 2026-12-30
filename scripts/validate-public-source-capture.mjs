@@ -68,6 +68,7 @@ export function validateCaptureManifest(manifest, registry, root) {
     if (url.protocol !== "https:" || !allowed.has(url.hostname)) errors.push(`${prefix}:source_host_not_allowlisted`);
     if (!validIsoTimestamp(capture.retrievedAt)) errors.push(`${prefix}:invalid_retrieval_timestamp`);
     if (capture.publishedAt != null && !validIsoTimestamp(capture.publishedAt)) errors.push(`${prefix}:invalid_publication_timestamp`);
+    if (validIsoTimestamp(capture.retrievedAt) && validIsoTimestamp(capture.publishedAt) && Date.parse(capture.publishedAt) > Date.parse(capture.retrievedAt)) errors.push(`${prefix}:publication_after_retrieval`);
     if (typeof capture.relativePath !== "string" || path.isAbsolute(capture.relativePath)) errors.push(`${prefix}:invalid_relative_path`);
     else {
       const resolved = path.resolve(root, capture.relativePath);
