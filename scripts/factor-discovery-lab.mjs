@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
 const quantile = (a,q) => { if(!a.length)return null; const s=[...a].sort((x,y)=>x-y); const p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p); return s[lo]+(s[hi]-s[lo])*(p-lo); };
@@ -102,6 +103,7 @@ export function runFactorStudy(index,docs,{horizon=5,minIndex=200,exclusions={}}
  return {schema_version:1,status:"exploratory_factor_discovery_not_validated",dataset:{source_repository:"sayedyehia1994-collab/egx-screener-site",asof:index.asof||null,dateRange:{from:index.dates?.[0]||null,to:index.dates?.at(-1)||null},tickerCount:(Array.isArray(index.tickers)?index.tickers:Object.values(index.tickers||{})).length,audit:built.audit},protocol:{signalUsesDataThroughSignalClose:true,entry:"next available ticker-traded-bar close",exit:"close after five subsequent ticker-traded bars",horizonTickerBars:horizon,developmentYears:"2019-2022",validationYear:2023,previouslyViewedDiagnosticYears:"2024-2026",binning:"quintile cutoffs learned on development data only and frozen for validation/previously viewed diagnostic period",outcome:"forward gross price return; positive means >0%; hit3 means >=3%",features:featureNames,listingStatusPolicy:"hard final-delisting and inactive-market regime windows are excluded before feature generation"},baseline,factors,ranking:ranked,limitations:["This is factor discovery, not a trading strategy or BUY signal.","2024-2026 was inspected in prior research and is a retrospective diagnostic period, not an untouched holdout or independent confirmation.","Forward observations overlap across dates and are clustered by ticker; nominal sample sizes overstate independent information.","Known hard delisting and inactive-market regimes are excluded; the surviving-ticker universe still creates survivorship bias and a complete point-in-time constituent history is unavailable.","Returns are gross price-only; fees, slippage, corporate actions and executable liquidity are not independently validated.","Turnover is only close multiplied by volume, not verified traded value.","Historical open is a previous-close proxy and is not used.","No multiple-testing correction is applied; apparent winners require a future untouched period or a pre-registered follow-up."]};
 }
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
  const args=process.argv.slice(2),val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(val("--input-dir","../egx-screener-site")),out=resolve(val("--out","/tmp/egx-factor-discovery.json"));
  const index=JSON.parse(await readFile(join(dir,"chart-data-index.json"),"utf8"));
