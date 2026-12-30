@@ -34,12 +34,13 @@ export function toSourceRefreshOutcomeRecords(report, { runIdPrefix, retrievedAt
     const sourceId = requiredString(result.sourceId, "refresh result sourceId");
     if (!REFRESH_STATUSES.has(result.status)) throw new TypeError("unknown refresh status for " + sourceId);
     const permissionChecks = Array.isArray(result.permissionChecks) ? result.permissionChecks.map(check => {
+      const decision = check.decision ?? (check.allowed === true ? "approved" : check.allowed === false ? "denied" : null);
       if (!["collect", "store", "process"].includes(check.use) ||
-          !["approved", "denied", "prohibited"].includes(check.decision) ||
+          !["approved", "denied", "prohibited"].includes(decision) ||
           typeof check.code !== "string" || !check.code) {
         throw new TypeError("invalid permission check for " + sourceId);
       }
-      return { use: check.use, decision: check.decision, code: check.code };
+      return { use: check.use, decision, code: check.code };
     }) : [];
     const adapterInvoked = !["blocked", "not_configured"].includes(result.status);
     const batchId = typeof result.batchId === "string" && result.batchId.trim() ? result.batchId : null;
