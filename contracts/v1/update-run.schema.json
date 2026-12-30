@@ -11,7 +11,7 @@
     "asOf": {"type": "string", "format": "date"},
     "retrievedAt": {"type": "string", "format": "date-time"},
     "runId": {"type": "string", "minLength": 3},
-    "status": {"enum": ["success", "partial", "failed", "skipped_no_permission", "skipped_no_data"]},
+    "status": {"enum": ["success", "partial", "failed", "skipped_no_permission", "skipped_no_data", "skipped_no_session", "skipped_session_unconfirmed"]},
     "startedAt": {"type": "string", "format": "date-time"},
     "finishedAt": {"type": ["string", "null"], "format": "date-time"},
     "session": {"type": ["string", "null"], "format": "date"},
