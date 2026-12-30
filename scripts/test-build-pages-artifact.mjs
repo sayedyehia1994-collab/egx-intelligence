@@ -8,7 +8,7 @@ const root = await mkdtemp(join(tmpdir(), "egx-pages-artifact-"));
 try {
   await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data/reference"), { recursive: true });
-  await mkdir(join(root, "data/market-data"), { recursive: true });
+  await mkdir(join(root, "data/legacy-snapshot"), { recursive: true });
   await mkdir(join(root, "docs"), { recursive: true });
   await mkdir(join(root, "scripts"), { recursive: true });
   await mkdir(join(root, "contracts"), { recursive: true });
@@ -30,6 +30,8 @@ try {
   await writeFile(join(root, "README.md"), "repository notes\n");
 
   const output = join(root, ".pages-artifact");
+  await assert.rejects(buildPagesArtifact({ root, outputDir: output }), /withheld_dataset_present_in_pages_artifact/);
+  await rm(join(root, "data/legacy-snapshot"), { recursive: true, force: true });
   const report = await buildPagesArtifact({ root, outputDir: output });
   assert.equal(report.status, "pass");
   assert.deepEqual(report.includedTopLevel, ["assets", "data", "index.html"]);
@@ -48,7 +50,7 @@ try {
   await assert.rejects(access(join(output, "contracts")));
   await assert.rejects(access(join(output, ".github")));
   await assert.rejects(access(join(output, "README.md")));
-  await assert.rejects(access(join(output, "data/market-data/should-not-be-present.json")));
+  await assert.rejects(access(join(output, "data/legacy-snapshot/should-not-be-present.json")));
 
   const symlinkRoot = join(root, "symlink-case");
   await mkdir(join(symlinkRoot, "assets"), { recursive: true });
