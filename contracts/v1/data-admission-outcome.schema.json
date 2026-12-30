@@ -2,10 +2,10 @@
   "$schema":"https://json-schema.org/draft/2020-12/schema",
   "$id":"egx-intelligence/contracts/v1/data-admission-outcome.schema.json",
   "title":"One market-data batch admission outcome","type":"object","additionalProperties":false,
-  "required":["schemaVersion","sourceId","asOf","retrievedAt","runId","batchId","status","admitted","checks","reasons"],
+  "required":["schemaVersion","sourceId","asOf","retrievedAt","runId","batchId","scope","status","admitted","checks","reasons"],
   "properties":{
     "schemaVersion":{"const":"1.0.0"},"sourceId":{"type":"string","minLength":1},"asOf":{"type":"string","format":"date"},"retrievedAt":{"type":"string","format":"date-time"},"runId":{"type":"string","minLength":3},"batchId":{"type":"string","minLength":1},
-    "status":{"enum":["accepted","rejected","not_evaluated"]},"admitted":{"type":"boolean"},
+    "scope":{"enum":["bounded_internal_research","production"]},\n    "status":{"enum":["accepted","rejected","not_evaluated"]},"admitted":{"type":"boolean"},
     "checks":{"type":"object","additionalProperties":false,"required":["rights","provenance","session","identity","quality","coverage"],"properties":{"rights":{"enum":["passed","failed","not_evaluated"]},"provenance":{"enum":["passed","failed","not_evaluated"]},"session":{"enum":["passed","failed","not_evaluated"]},"identity":{"enum":["passed","failed","not_evaluated"]},"quality":{"enum":["passed","failed","not_evaluated"]},"coverage":{"enum":["passed","failed","not_assessed"]}}},
     "reasons":{"type":"array","items":{"type":"string","minLength":1}}
   },
