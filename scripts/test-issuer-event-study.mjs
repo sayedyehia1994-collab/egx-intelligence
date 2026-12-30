@@ -231,6 +231,16 @@ assert.ok(conservativeFallbackReport.events[0].confounders.some(item =>
   item.id === "IDENTITY-MISSING" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
   "Missing ISIN must not silently prove distinct identity; ticker fallback remains conservative.");
 
+const invalidChecksumReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [
+    { id: "IDENTITY-CHECKSUM-VALID", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+    { id: "IDENTITY-CHECKSUM-INVALID", ticker: "AAA", isin: "EGS01071C018", type: "earnings_release", studyDate: dates[51] }
+  ]
+});
+assert.ok(invalidChecksumReport.events[0].confounders.some(item =>
+  item.id === "IDENTITY-CHECKSUM-INVALID" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "A malformed/checksum-invalid ISIN must not be treated as a distinct stable identity.");
+
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
