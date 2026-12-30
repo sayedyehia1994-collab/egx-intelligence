@@ -10,7 +10,7 @@ It does **not** add a market-data provider and does not publish a trading sessio
 - The scheduler uses the IANA timezone `Africa/Cairo`, so daylight-saving changes are handled by the runtime timezone database.
 - Sunday through Thursday are treated as possible EGX trading weekdays; Friday and Saturday are non-session days.
 - A weekday is only a candidate outside a reviewed official-calendar coverage window. Inside that window, weekdays are confirmed trading days unless a specifically evidenced closure overrides them.
-- The coverage window requires an official HTTPS source, reviewer, review date, and explicit from/through dates. Confirmed closures and exceptional weekend open days are explicit overrides.
+- The coverage window requires an HTTPS source on an exact EGX-owned hostname (`egx.com.eg`, `www.egx.com.eg`, or `beta.egx.com.eg`), reviewer, review date, and explicit from/through dates. The same host check applies to closure and exceptional-open-day evidence; arbitrary HTTPS sites and lookalike hostnames fail closed. Confirmed closures and exceptional weekend open days are explicit overrides.
 - Conflicting, incomplete or undocumented calendar evidence fails closed. The current official-calendar coverage is null because no official calendar has yet been admitted.
 
 ## Persistent update ledger
