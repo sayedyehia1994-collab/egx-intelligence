@@ -30,6 +30,7 @@ assert.equal(report.sessionDate, null);
 assert.equal(report.sourceId, null);
 assert.deepEqual(report.requiredUses, ["collect", "store", "process", "display"]);
 assert.equal(report.redistributionUse, "redistribute");
+assert.deepEqual(report.redistributionEligibleSources, []);
 assert.equal(report.rawRedistributionEnabled, false);
 assert.ok(report.blockers.some(item => item.code === "NO_PRODUCTION_SOURCE_WITH_INGESTION_AND_DISPLAY_RIGHTS"));
 assert.ok(report.blockers.some(item => item.code === "OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED"));
@@ -61,6 +62,8 @@ const ready = auditDailyPriceReadiness({
 assert.equal(ready.ingestionReady, true, "four ingestion/display rights, official calendar and complete identity evidence should unlock ingestion");
 assert.equal(ready.sessionPricesAvailable, false, "ingestion readiness is not proof that a price batch exists");
 assert.equal(ready.status, "awaiting_daily_batch");
+assert.deepEqual(ready.redistributionEligibleSources, ["licensed_feed"]);
+assert.equal(ready.rawRedistributionEnabled, false, "an approved source permission does not itself publish or expose raw redistribution endpoints");
 
 
 const displayOnlyReady = auditDailyPriceReadiness({
@@ -79,6 +82,7 @@ const displayOnlyReady = auditDailyPriceReadiness({
 assert.equal(displayOnlyReady.ingestionReady, true, "in-platform daily analysis must not require raw redistribution rights");
 assert.equal(displayOnlyReady.rawRedistributionEnabled, false, "raw downloads and public data APIs remain disabled without redistribution approval");
 assert.equal(displayOnlyReady.sourceAudit[0].redistributionBlocked, true);
+assert.deepEqual(displayOnlyReady.redistributionEligibleSources, []);
 
 console.log(JSON.stringify({
   status: "pass",
