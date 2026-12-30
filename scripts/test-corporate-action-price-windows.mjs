@@ -13,19 +13,19 @@ const register = {
   events: [
     {
       id: "bonus", reportedDate: "2026-11-04",
-      instrument: { ticker: "WKOL", isin:"EGS01071C017", name: "Wadi Kom Ombo", mappingStatus: "verified" },
+      identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "WKOL", isin:"EGS01071C017", name: "Wadi Kom Ombo", mappingStatus: "verified" },
       type: "stock_dividend",
       terms: { ratio1: 1, ratio2: 0.5, entitlementCutoff: "2026-11-03", distributionDate: "2026-11-04", exDividendDate: "2026-11-04" }
     },
     {
       id: "split", reportedDate: "2026-11-11",
-      instrument: { ticker: "MLIC", isin:"EGS385S1C012", name: "Misr Life", mappingStatus: "verified" },
+      identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "MLIC", isin:"EGS385S1C012", name: "Misr Life", mappingStatus: "verified" },
       type: "stock_split",
       terms: { ratio1: 1, ratio2: 10, splitEffectiveDate: "2026-11-11" }
     },
     {
       id: "rights", reportedDate: "2026-11-22",
-      instrument: { ticker: "INEG", isin:"EGS3E3B1C014", name: "Integrated Engineering", mappingStatus: "verified" },
+      identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "INEG", isin:"EGS3E3B1C014", name: "Integrated Engineering", mappingStatus: "verified" },
       type: "right_issue",
       terms: { rightSharePrice: 0.1025, subscriptionEndDate: "2026-11-13" }
     },
@@ -37,7 +37,7 @@ const register = {
     },
     {
       id: "cira-cash-dividend", reportedDate: "2026-12-22",
-      instrument: { ticker: "CIRA", isin:"EGS65541C012", name: "CIRA Education", mappingStatus: "verified" },
+      identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "CIRA", isin:"EGS65541C012", name: "CIRA Education", mappingStatus: "verified" },
       type: "cash_dividend",
       terms: {
         cashPerShareEgp: 0.5353554899,
@@ -50,13 +50,15 @@ const register = {
   ]
 };
 const identityLedger={schema_version:"1.0.0",records:[
-  {record_id:"WKOL-identity",reuters_code:"WKOL.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:null},
+  {record_id:"WKOL-identity",reuters_code:"WKOL.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
   {record_id:"CANA-identity",reuters_code:"CANA.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2020-01-01",valid_to_exclusive:null},
   {record_id:"MLIC-identity",reuters_code:"MLIC.CA",isin:"EGS385S1C012",canonical_instrument_id:"EGS385S1C012",valid_from:"2020-01-01",valid_to_exclusive:null},
   {record_id:"INEG-identity",reuters_code:"INEG.CA",isin:"EGS3E3B1C014",canonical_instrument_id:"EGS3E3B1C014",valid_from:"2020-01-01",valid_to_exclusive:null},
   {record_id:"CIRA-identity",reuters_code:"CIRA.CA",isin:"EGS65541C012",canonical_instrument_id:"EGS65541C012",valid_from:"2020-01-01",valid_to_exclusive:null}
 ]};
-const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger);
+for(const event of register.events)event.identityDecisionAt="2026-12-30T12:00:00Z";
+const identityVerification={records:identityLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
+const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,identityVerification);
 assert.equal(report.totals.registeredEvents,5);
 assert.equal(report.totals.eventsWithPriceSeries,4);
 assert.equal(report.totals.eventsWithoutPriceSeries,1);
@@ -93,7 +95,10 @@ const tickerReuseLedger={records:[
   {record_id:"old",reuters_code:"OLD.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:"2026-11-04"},
   {record_id:"new",reuters_code:"WKOL.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2026-11-04",valid_to_exclusive:null}
 ]};
-const reuseReport=buildCorporateActionPriceWindowAudit(index,{OLD:{i:[0,1,2,3,4,5],c:[100,99,66,66,67,68]},WKOL:{i:[0,1,2,3,4,5],c:[500,500,500,500,500,500]}},tickerReuseRegister,tickerReuseLedger);
+tickerReuseRegister.events[0].identityDecisionAt="2026-11-04T12:00:00Z";
+for(const record of tickerReuseLedger.records){record.known_from="2020-01-01T00:00:00Z";record.known_to_exclusive=null;}
+const reuseVerification={records:tickerReuseLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
+const reuseReport=buildCorporateActionPriceWindowAudit(index,{OLD:{i:[0,1,2,3,4,5],c:[100,99,66,66,67,68]},WKOL:{i:[0,1,2,3,4,5],c:[500,500,500,500,500,500]}},tickerReuseRegister,tickerReuseLedger,reuseVerification);
 assert.equal(reuseReport.events[0].anchors[0].resolvedPriceSeriesTicker,"OLD",
   "Effective-dated ISIN mapping must select the old ticker series, not the reused current symbol.");
 assert.equal(reuseReport.events[0].anchors[0].identityRecordId,"old");
@@ -101,9 +106,12 @@ const noLedgerReport=buildCorporateActionPriceWindowAudit(index,documents,regist
 assert.equal(noLedgerReport.totals.eventsWithPriceSeries,0,
   "A missing temporal identity ledger must block price-series selection rather than fall back to ticker.");
 assert.equal(noLedgerReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established");
+const unverifiedReport=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,{records:[]});
+assert.equal(unverifiedReport.totals.eventsWithPriceSeries,0,"Identity records without retained-byte verification must not authorize price joins.");
 const ambiguousLedger=structuredClone(identityLedger);
 ambiguousLedger.records.push({...ambiguousLedger.records[0],record_id:"WKOL-duplicate"});
-const ambiguousReport=buildCorporateActionPriceWindowAudit(index,documents,register,ambiguousLedger);
+const ambiguousVerification={records:ambiguousLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
+const ambiguousReport=buildCorporateActionPriceWindowAudit(index,documents,register,ambiguousLedger,ambiguousVerification);
 assert.equal(ambiguousReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
   "Overlapping ISIN identity records must block resolution.");
 
