@@ -72,7 +72,7 @@ delete missingAdmissionScope.scope;
 assert.match(validateRecord(contracts.get("data-admission-outcome"), missingAdmissionScope).join("\\n"), /missing required field scope/);
 const invalidAdmissionScope = admissionOutcome();
 invalidAdmissionScope.scope = "public_display_without_approval";
-assert.match(validateRecord(contracts.get("data-admission-outcome"), invalidAdmissionScope).join("\\n"), /not one of the allowed values/);
+assert.match(validateRecord(contracts.get("data-admission-outcome"), invalidAdmissionScope).join("\\n"), /must be one of bounded_internal_research, production/);
 const notEvaluatedButAdmitted = admissionOutcome();
 notEvaluatedButAdmitted.status = "not_evaluated";
 notEvaluatedButAdmitted.admitted = true;
