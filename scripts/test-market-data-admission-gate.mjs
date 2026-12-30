@@ -308,8 +308,16 @@ for (const impossibleDate of ["0000-01-01", "2026-02-31", "2026-04-31", "2026-13
   assert.ok(invalidSession.blockers.some(x => x.gate === "market_session_date"),
     `impossible market session date must be blocked: ${impossibleDate}`);
 }
-const leapDaySession = evaluateMarketDataAdmission({
+const earlyYearSession = evaluateMarketDataAdmission({
   marketSessionDate: "0001-01-01", requestedTickers: ["ABUK"], reconciliationReport,
+  snapshot: { ...snapshot, observedThrough: "0001-01-01T15:00:00+02:00",
+    coverageCheck: { ...snapshot.coverageCheck, asOf: "0001-01-01T15:00:00+02:00" } },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(!earlyYearSession.blockers.some(x => x.gate === "market_session_date"),
+  "Gregorian year 0001 must pass calendar-date validation");
+const leapDaySession = evaluateMarketDataAdmission({
+  marketSessionDate: "2024-02-29", requestedTickers: ["ABUK"], reconciliationReport,
   snapshot: { ...snapshot, observedThrough: "2024-02-29T15:00:00+02:00",
     coverageCheck: { ...snapshot.coverageCheck, asOf: "2024-02-29T15:00:00+02:00" } },
   rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
