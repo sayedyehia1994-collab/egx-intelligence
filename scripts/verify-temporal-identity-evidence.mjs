@@ -77,6 +77,17 @@ export async function verifyTemporalIdentityEvidence({ ledger, captures, verifie
 export async function reverifyTemporalIdentityEvidenceReport({ ledger, verification, repositoryRoot = process.cwd() }) {
   validateTemporalIdentityLedger(ledger);
   const reportRecords = Array.isArray(verification?.records) ? verification.records : [];
+  const reportErrors = [];
+  const reportIds = reportRecords.map(item => item?.record_id).filter(id => typeof id === "string");
+  if (!validTimestamp(verification?.verified_at)) reportErrors.push("verification_report_timestamp_missing_or_invalid");
+  else if (ledger.records.some(record => Date.parse(verification.verified_at) < Date.parse(record.evidence.captured_at))) {
+    reportErrors.push("verification_report_precedes_source_capture");
+  }
+  if (reportRecords.length !== ledger.records.length) reportErrors.push("verification_record_count_mismatch");
+  if (new Set(reportIds).size !== reportIds.length) reportErrors.push("duplicate_verification_record_id");
+  if (reportRecords.some(item => !ledger.records.some(record => record.record_id === item?.record_id))) {
+    reportErrors.push("unexpected_verification_record_id");
+  }
   const records = [];
   for (const ledgerRecord of ledger.records) {
     const supplied = reportRecords.find(item => item?.record_id === ledgerRecord.record_id);
@@ -91,6 +102,10 @@ export async function reverifyTemporalIdentityEvidenceReport({ ledger, verificat
       errors: []
     };
     if (!supplied || supplied.verified !== true) result.errors.push("successful_verification_record_missing");
+    if (validTimestamp(verification?.verified_at) && Date.parse(verification.verified_at) < Date.parse(ledgerRecord.evidence.captured_at)) {
+      result.errors.push("verification_precedes_source_capture");
+    }
+    if (supplied?.verified_at !== verification?.verified_at) result.errors.push("verification_record_timestamp_mismatch");
     if (supplied?.source_url !== ledgerRecord.evidence.source_url) result.errors.push("verification_source_url_mismatch");
     if (typeof supplied?.sha256 !== "string" || supplied.sha256.toLowerCase() !== ledgerRecord.evidence.capture_sha256.toLowerCase()) {
       result.errors.push("verification_sha256_does_not_match_ledger");
@@ -114,12 +129,13 @@ export async function reverifyTemporalIdentityEvidenceReport({ ledger, verificat
     result.verified = result.errors.length === 0;
     records.push(result);
   }
-  const verified = records.length > 0 && records.every(record => record.verified) &&
+  const verified = records.length > 0 && reportErrors.length === 0 && records.every(record => record.verified) &&
     verification?.verified === true && verification.record_count === records.length &&
     verification.verified_count === records.length && validTimestamp(verification.verified_at);
   return {
     schema_version: "1.0.0",
     verified,
+    report_errors: reportErrors,
     verification_method: "fresh_sha256_recheck_of_retained_original_bytes",
     verified_at: verification?.verified_at ?? null,
     record_count: records.length,
