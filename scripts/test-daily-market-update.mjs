@@ -19,6 +19,9 @@ assert.equal(report.coverageAssessment.observedInstrumentCount, null);
 assert.equal(report.sessionCompleteness, "not_established");
 assert.equal(report.calendar.decision, "candidate_requires_official_confirmation");
 assert.equal(report.status, "session_unconfirmed");
+assert.equal(report.skippedNoSessionCount, 0);
+assert.equal(report.skippedSessionUnconfirmedCount, permissions.sources.length);
+assert.equal(report.noAdapterCount, 0);
 assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_session_unconfirmed"));
@@ -32,12 +35,17 @@ const confirmedCalendarReport = await buildDailyMarketUpdate({
 });
 assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
 assert.equal(confirmedCalendarReport.status, "blocked_no_source_permissions");
+assert.equal(confirmedCalendarReport.skippedNoSessionCount, 0);
+assert.equal(confirmedCalendarReport.skippedSessionUnconfirmedCount, 0);
 assert.ok(confirmedCalendarReport.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
 
 const weekendReport = await buildDailyMarketUpdate({ now, date: "2026-12-25", permissions, calendar, runId: "test-weekend" });
 assert.equal(weekendReport.calendar.decision, "weekend_no_session");
 assert.equal(weekendReport.status, "no_market_session");
+assert.equal(weekendReport.skippedNoSessionCount, permissions.sources.length);
+assert.equal(weekendReport.skippedSessionUnconfirmedCount, 0);
+assert.equal(weekendReport.noAdapterCount, 0);
 assert.ok(weekendReport.sources.every(item => item.status === "skipped_no_session"));
 assert.ok(weekendReport.sources.every(item => item.session === null));
 assert.ok(weekendReport.sources.every(item => item.failureReason.includes("no EGX trading session")));
@@ -49,6 +57,8 @@ const holidayReport = await buildDailyMarketUpdate({
 });
 assert.equal(holidayReport.calendar.decision, "confirmed_holiday");
 assert.equal(holidayReport.status, "no_market_session");
+assert.equal(holidayReport.skippedNoSessionCount, permissions.sources.length);
+assert.equal(holidayReport.noAdapterCount, 0);
 assert.ok(holidayReport.sources.every(item => item.status === "skipped_no_session"));
 
 const updateRunSchema = (await loadContracts()).get("update-run");
