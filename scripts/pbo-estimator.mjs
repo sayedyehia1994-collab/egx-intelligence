@@ -5,7 +5,7 @@ import { reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit
 import { buildTrialFamilyPurgedSplits } from "./purged-combinatorial-validation.mjs";
 
 const validDate = value => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
@@ -23,7 +23,10 @@ function validatePeriodicReturnSeries(registry, matrix, readiness, nGroups) {
   if (rows.length < nGroups) errors.push("observation count must be at least nGroups");
   const dates = new Set();
   rows.forEach((row, index) => {
-    if (!validDate(row.signalDate) || !validDate(row.labelEndDate)) return;
+    if (!validDate(row.signalDate) || !validDate(row.labelEndDate)) {
+      errors.push("observation " + row.observationId + " has invalid Gregorian dates");
+      return;
+    }
     if (dates.has(row.signalDate)) errors.push("PBO requires exactly one portfolio return observation per period; duplicate signalDate " + row.signalDate);
     dates.add(row.signalDate);
     if (index > 0) {
