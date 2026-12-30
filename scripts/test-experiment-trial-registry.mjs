@@ -116,6 +116,35 @@ const result = {
   summary: { netReturnPct: 4.2, maxDrawdownPct: -3.1 }
 };
 const completed = appendRegistryEvent(registered, "result_attached", result, "2026-12-29T10:11:00.000Z");
+
+const secondFamilyTrial = {
+  ...registration,
+  trialId: "EGX-MOMENTUM-006",
+  protocol: structuredClone(protocol),
+  protocolHash: sha256(protocol)
+};
+const familyWithTwoTrials = appendRegistryEvent(registered, "trial_registered", secondFamilyTrial, "2026-12-29T10:01:00.000Z");
+const firstFamilyResult = appendRegistryEvent(familyWithTwoTrials, "result_attached", {
+  ...result,
+  startedAt: "2026-12-29T10:05:00.000Z",
+  completedAt: "2026-12-29T10:10:00.000Z"
+}, "2026-12-29T10:11:00.000Z");
+assert.equal(auditExperimentRegistry(firstFamilyResult).trialCounts.sealedFamilies, 1);
+assert.throws(
+  () => appendRegistryEvent(firstFamilyResult, "trial_registered", {
+    ...registration, trialId: "EGX-MOMENTUM-007",
+    protocol: structuredClone(protocol), protocolHash: sha256(protocol)
+  }, "2026-12-29T10:12:00.000Z"),
+  /trial family is sealed after its first result or invalidation/
+);
+assert.throws(
+  () => appendRegistryEvent(appendOnlyNext, "trial_registered", {
+    ...registration, trialId: "EGX-MOMENTUM-008",
+    protocol: structuredClone(protocol), protocolHash: sha256(protocol)
+  }, "2026-12-29T10:02:00.000Z"),
+  /trial family is sealed after its first result or invalidation/
+);
+
 const completedAudit = auditExperimentRegistry(completed);
 assert.equal(completedAudit.integrity.valid, true);
 assert.equal(completedAudit.trialCounts.completed, 1);
