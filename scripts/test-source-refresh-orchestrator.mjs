@@ -169,7 +169,7 @@ await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
   startedAt: "2026-12-28T09:00:00+02:00",
   marketSessionDecision: { ...marketSessionDecision, reviewedAt: "2026-12-29" }
-}), /review date cannot be after the refresh start date/);
+}), /review date cannot be after the refresh start or current date/);
 await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2027-01-01",
   marketSessionDecision: { ...marketSessionDecision, sessionDate: "2027-01-01", reviewedAt: "2027-01-01" },
