@@ -22,13 +22,13 @@ assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_rou
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));
 assert.ok(registry.invariants.includes("public_view_does_not_imply_storage_or_redistribution_rights"));
-assert.equal(registry.sources.find(s=>s.id==="egxapi_unverified").automation_status,"blocked_pending_identity_and_contract_review");
+assert.equal(registry.sources.find(s=>s.id==="egxapi_unverified").automation_status,"blocked_pending_identity_data_provenance_and_final_contract_review");
 assert.equal(registry.sources.find(s=>s.id==="egx0_eod").automation_status,"blocked_by_published_terms");
 assert.equal(registry.sources.find(s=>s.id==="egx0_eod").storage_rights,"no_automated_scraping_or_data_republication_per_published_terms");
 const dc=registry.sources.find(s=>s.id==="datacedar_free");
 assert.equal(dc.automation_status,"bounded_internal_research_only_after_terms_review");
 assert.match(dc.storage_rights,/internal_research_only/);
-assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
+assert.match(dc.display_rights,/raw_or_substantially_similar_data_redistribution_prohibited/);
 assert.ok(dc.coverage.some(item=>item.includes("only_5_of_261")),
   "DataCedar coverage evidence must reflect the current 5-of-261 result");
 assert.equal(dc.terms_reviewed_at,"2026-12-30");
