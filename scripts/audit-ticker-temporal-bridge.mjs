@@ -62,7 +62,7 @@ export function auditTickerTemporalBridge(reconciliation, identityRegister, { ob
   }
 
   const records = reconciliation.records.map(row => {
-    if (row.status !== "verified_exact_reuters_and_isin" || !row.reuters_code || !row.isin) {
+    if (!row || typeof row !== "object" || row.status !== "verified_exact_reuters_and_isin" || typeof row.reuters_code !== "string" || !row.reuters_code.trim() || typeof row.isin !== "string" || !row.isin.trim()) {
       return { source_ticker: row.source_ticker, status: "blocked_current_snapshot_reconciliation", reason: row.status || "missing_reconciliation_status", instrument_id: null };
     }
     const ticker = findUniqueClaim(identityRegister.records, "reuters_code", row.reuters_code.trim().toUpperCase(), observationDate, asOf);
