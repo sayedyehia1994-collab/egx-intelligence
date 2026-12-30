@@ -144,6 +144,7 @@ assert.match(validateRecord(contracts.get("quality-report"), blockedWithoutReaso
 
 const failedWithoutReason = structuredClone(examples.get("update-run"));
 failedWithoutReason.status = "failed";
+failedWithoutReason.failureReason = null;
 assert.match(validateRecord(contracts.get("update-run"), failedWithoutReason).join("\n"), /needs failureReason/);
 
 const successWithoutSession = structuredClone(examples.get("update-run"));
