@@ -71,4 +71,4 @@ assert.throws(() => decideMarketSession({
   "lookalike EGX hostnames must not be accepted as official evidence");
 
 
-console.log(JSON.stringify({ status: "pass", checks: 13 }));
+console.log(JSON.stringify({ status: "pass", checks: 16 }));
