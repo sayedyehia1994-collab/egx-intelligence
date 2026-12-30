@@ -409,7 +409,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
       const eventIsinConflict = !!eventIsinCandidate && resolution.isin !== eventIsinCandidate;
       const eligible = resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" && resolution.identityResolved === true && !!verifiedRecord && !eventIsinConflict;
       const assessment = {
-        status: eligible ? "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED" : resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" ? "IDENTITY_EVIDENCE_BYTES_NOT_VERIFIED" : resolution.status,
+        status: eligible ? "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED" : eventIsinConflict ? "IDENTITY_EVENT_ISIN_CONFLICT" : resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" ? "IDENTITY_EVIDENCE_BYTES_NOT_VERIFIED" : resolution.status,
         eligible,
         identityRecordId: resolution.identity_record_id || null,
         eventIsinCandidate,
