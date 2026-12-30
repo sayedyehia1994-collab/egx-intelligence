@@ -14,7 +14,407 @@
     "process",
     "display"
   ],
-  "sourceAudit": [],
+  "sourceAudit": [
+    {
+      "sourceId": "egx_official",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "fra_official",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "mcdr_official",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "issuer_ir",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egx0_eod",
+      "eligible": false,
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "datacedar_free",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "yahoo_yfinance",
+      "eligible": false,
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "arab_finance",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egxapi_unverified",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egx_mcp_unofficial",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egid_authorized_distributor",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "tradingview_market_data",
+      "eligible": false,
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "sikafinance_egx_index_csv",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "borsa_open_source_aggregator",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egxpy_tradingview_client",
+      "eligible": false,
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "prohibited",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egx_data_yahoo_frontend",
+      "eligible": false,
+      "uses": {
+        "collect": "prohibited",
+        "store": "prohibited",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "twelve_data_global_api",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "eodhd_global_api",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    },
+    {
+      "sourceId": "egxlytics_greenedge",
+      "eligible": false,
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "missingUses": [
+        "collect",
+        "store",
+        "process",
+        "display"
+      ],
+      "redistributionAllowed": false,
+      "redistributionBlocked": true,
+      "productionMetadataReady": false,
+      "retainedApprovalEvidenceVerified": false
+    }
+  ],
   "instrumentCoverage": {
     "sourceTickerCount": 299,
     "verifiedCanonicalCount": 0,
