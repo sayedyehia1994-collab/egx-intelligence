@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 
 /**
@@ -25,7 +26,8 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
   const seen=new Set();let bars=0;
   for(const inst of batch.instruments||[]){
     if(!inst||typeof inst.ticker!=="string"||!inst.ticker.trim()){errors.push("instrument has no ticker");continue;}
-    if(seen.has(inst.ticker))errors.push("duplicate ticker "+inst.ticker);seen.add(inst.ticker);
+    const normalizedTicker = normalizeReutersCode(inst.ticker);
+    if(seen.has(normalizedTicker))errors.push("duplicate normalized Reuters ticker "+normalizedTicker);seen.add(normalizedTicker);
     if(typeof inst.instrumentId!=="string"||!inst.instrumentId.trim())errors.push(inst.ticker+": missing canonical instrumentId");
     if(!Array.isArray(inst.bars)||inst.bars.length===0){errors.push(inst.ticker+": bars must be non-empty");continue;}
     let prev="";
@@ -81,8 +83,10 @@ export async function validateMarketBatchAdmission(batch, {
   for (const instrument of batch?.instruments || []) {
     const ticker = instrument?.reutersCode || instrument?.ticker;
     const decisionAt = instrument?.identityDecisionAt;
-    if (!ticker || !decisionAt) {
-      errors.push((instrument?.ticker || "instrument") + ": explicit reutersCode/ticker and timezone-aware identityDecisionAt are required");
+    const normalizedTicker = normalizeReutersCode(instrument?.ticker);
+    const normalizedReutersCode = normalizeReutersCode(ticker);
+    if (!ticker || !decisionAt || !normalizedTicker || normalizedTicker !== normalizedReutersCode) {
+      errors.push((instrument?.ticker || "instrument") + ": ticker and reutersCode must identify the same normalized Reuters symbol, and explicit timezone-aware identityDecisionAt is required");
       identity.push({ ticker: instrument?.ticker || null, status: "IDENTITY_DECISION_TIME_MISSING", eligible: false });
       continue;
     }
