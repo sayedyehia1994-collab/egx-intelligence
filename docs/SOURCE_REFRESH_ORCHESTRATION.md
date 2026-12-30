@@ -44,3 +44,20 @@ No paid feed, hidden endpoint, unauthorised scraping, or credential is used. A f
 ## Permission approval byte integrity
 
 Before any injected adapter is invoked, the orchestrator re-reads every retained approval document and verifies its SHA-256 against the independent permission registry. A forged, missing or unsafe evidence path blocks the entire refresh before adapter invocation. Synthetic tests use temporary fixtures only; no real source is approved by the test setup.
+
+## Contract bridge and publication boundary
+
+`scripts/source-outcome-pipeline.mjs` maps each in-memory per-source refresh result to the
+versioned `source-refresh-outcome` contract. It preserves blocked and unconfigured states,
+records whether an adapter was invoked, carries bounded failure reasons and permission decisions,
+and always fixes admission to `not_evaluated / admitted=false`. It does not copy raw provider
+payloads.
+
+The same module can build a successful `update-run` record only from an accepted
+`data-admission-outcome` and an explicit publication receipt whose source, session and batch
+match exactly. A rejected, pending or mismatched admission cannot become a successful publication.
+The bridge is pure/in-memory: it does not persist, admit, or publish data itself. A caller must
+still run the independent admission gate and a separately authorized persistence/publication step.
+
+The bridge tests use synthetic records only. They do not approve any source or change the current
+rights registry.
