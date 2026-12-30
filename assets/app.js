@@ -32,6 +32,8 @@ const money = v=>hasNumber(v)?ltr(num(Number(v)/1e6,1)+" مليون"):"—";
 const pct = v=>hasNumber(v)?ltr(num(v,2)+"%"):"—";
 const isoTime = v=>v?ltr(esc(v)):"—";
 // Free text that may quote signed numbers: escape first, then isolate the numbers.
+const STATUS_AR={imported_snapshot_ok_at_import_time:"لقطة مستوردة — نجحت وقت الاستيراد",imported_snapshot_state_unknown:"لقطة مستوردة — الحالة غير مؤكدة",not_published:"غير منشور",blocked_by_rights:"محجوب — حق غير مسجّل",blocked_by_published_terms:"محجوب — شروط المصدر",partially_open:"مفتوح جزئيًا"};
+const statusAr = v=>STATUS_AR[v]||v||"—";
 const arabizeUses = v=>esc(v).replace(/\b(collect|store|process|display|redistribute)\b/g,m=>USE_AR[m]||m);
 const prose = v=>esc(v).replace(/([-\u2212]?\d+(?:[.,]\d+)?)/g,'<span dir="ltr">$1</span>');
 const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -415,7 +417,7 @@ function datasetPanel(){
   const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
   return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"—")+'</td><td style="font-size:10px">'+rights+'</td></tr>';
  });
- const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(s.status||"—")+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px">'+arabizeUses(s.failureReason||"—")+'</td></tr>');
+ const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(statusAr(s.status))+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px;white-space:normal;min-width:190px">'+arabizeUses(s.failureReason||"—")+'</td></tr>');
  return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="6" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"مقروء من publication-status.json")+
  section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+isoTime(upd.asOf):"")+
  '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
