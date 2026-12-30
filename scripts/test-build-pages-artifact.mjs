@@ -25,7 +25,7 @@ try {
   await writeFile(join(root, ".github/workflows/pages.yml"), "workflow\n");
   await writeFile(join(root, "README.md"), "repository notes\n");
 
-  const output = join(root, ".pages-artifact");
+  const output = join(root, "pages-artifact");
   const registry = await loadRegistry();
   const report = await buildPagesArtifact({ root, outputDir: output, registry });
   assert.equal(report.status, "pass");
@@ -53,7 +53,7 @@ try {
   await writeFile(join(symlinkRoot, "index.html"), "<main></main>\n");
   await symlink(join(root, "assets/app.js"), join(symlinkRoot, "assets", "linked.js"));
   await assert.rejects(buildPagesArtifact({ root: symlinkRoot, registry }), /symbolic_link_in_pages_runtime_asset/);
-  await assert.rejects(access(join(symlinkRoot, ".pages-artifact")));
+  await assert.rejects(access(join(symlinkRoot, "pages-artifact")));
 
   console.log(JSON.stringify({
     status: "pass",
