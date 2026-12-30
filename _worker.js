@@ -10,8 +10,12 @@
  *   1. Set PRIVATE_SITE_PASSWORD and PRIVATE_SITE_SIGNING_KEY as encrypted
  *      secrets in Settings -> Variables and Secrets. Use a random signing key
  *      of at least 32 characters. Without both secrets the gate returns 503.
- *   2. Optionally bind a KV namespace as GATE_KV for login rate limiting.
- *      Without it, failed password checks have only a fixed response delay.
+ *   2. For optional rate limiting, bind GATE_LIMITER to the GateLimiter
+ *      Durable Object below (Wrangler durable_objects.bindings, migration
+ *      new_sqlite_classes = ["GateLimiter"]). For Pages, deploy the class
+ *      in a separate Worker and bind that namespace to Pages.
+ *      Replace GATE_KV before rollout: KV alone cannot serialize attempts
+ *      and will deny logins. With neither binding only the delay applies.
  *   3. On Cloudflare Pages, place _worker.js in the build output directory
  *      to run in advanced mode before static assets.
  *      On Workers with Static Assets, set main = "_worker.js" in Wrangler,
@@ -63,23 +67,48 @@ function clientKey(request) {
   return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
 }
 
-async function tooManyFails(env, ip) {
-  if (!env.GATE_KV) return false;
-  const raw = await env.GATE_KV.get('rl:' + ip);
-  return raw !== null && Number(raw) >= MAX_FAILS;
+// One object per client. Only password HMACs cross the binding.
+export class GateLimiter {
+  constructor(state) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    const { submitted, expected } = await request.json();
+    const status = await this.state.blockConcurrencyWhile(async () => {
+      const storage = this.state.storage;
+      const previous = await storage.get('failures');
+      const now = Date.now();
+      const count = previous && previous.until > now ? previous.count : 0;
+      if (count >= MAX_FAILS) return 429;
+
+      if (sameStr(submitted, expected)) {
+        if (previous) await storage.delete('failures');
+        return 204;
+      }
+      await storage.put('failures', { count: count + 1, until: now + FAIL_WINDOW_SECONDS * 1000 });
+      return 401;
+    });
+    return new Response(null, { status });
+  }
 }
 
-async function noteFail(env, ip) {
-  if (!env.GATE_KV) return;
-  const key = 'rl:' + ip;
-  const raw = await env.GATE_KV.get(key);
-  const next = (raw === null ? 0 : Number(raw)) + 1;
-  await env.GATE_KV.put(key, String(next), { expirationTtl: FAIL_WINDOW_SECONDS });
-}
-
-async function clearFails(env, ip) {
-  if (!env.GATE_KV) return;
-  await env.GATE_KV.delete('rl:' + ip);
+async function checkLogin(env, ip, submitted, expected) {
+  if (!env.GATE_LIMITER) {
+    if (env.GATE_KV) return 503;
+    return sameStr(submitted, expected) ? 204 : 401;
+  }
+  try {
+    const id = env.GATE_LIMITER.idFromName(ip);
+    const result = await env.GATE_LIMITER.get(id).fetch('https://gate.internal/check', {
+      method: 'POST',
+      body: JSON.stringify({ submitted, expected })
+    });
+    return result.status;
+  } catch {
+    console.error('gate: login limiter unavailable');
+    return 503;
+  }
 }
 
 function loginPage(nextPath, message) {
@@ -126,17 +155,16 @@ export default {
       const form = await request.formData();
       const submitted = String(form.get('password') || '');
       const next = String(form.get('next') || '/');
-      if (await tooManyFails(env, ip)) {
-        return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
-      }
       const a = await hmac(signingKey, 'pw|' + submitted);
       const b = await hmac(signingKey, 'pw|' + password);
-      if (!sameStr(a, b)) {
-        await noteFail(env, ip);
-        await new Promise(function (r) { setTimeout(r, 400); });
-        return loginPage(next, 'كلمة السر غلط.');
+      const status = await checkLogin(env, ip, a, b);
+      if (status === 429) {
+        return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
       }
-      await clearFails(env, ip);
+      if (status !== 204) {
+        await new Promise(function (r) { setTimeout(r, 400); });
+        return loginPage(next, status === 401 ? 'كلمة السر غلط.' : 'الدخول غير متاح مؤقتًا. جرّب بعد شوية.');
+      }
       const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
       const sig = await hmac(signingKey, 'v1|' + exp);
       const cookie = COOKIE_NAME + '=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
