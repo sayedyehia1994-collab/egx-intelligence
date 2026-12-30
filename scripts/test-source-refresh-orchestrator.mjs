@@ -25,6 +25,7 @@ const permissionRegistry = {
     approvedSource("source_ok"),
     approvedSource("source_failure"),
     approvedSource("source_partial"),
+    approvedSource("source_partial_wrong_session"),
     approvedSource("source_not_configured"),
     approvedSource("source_empty_result"),
     approvedSource("source_incomplete_success"),
@@ -81,6 +82,21 @@ assert.equal(wrongSession.succeededCount, 0);
 assert.equal(wrongSession.failedCount, 1);
 assert.equal(wrongSession.results[0].reason, "requested_session_mismatch");
 assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
+
+// Partial provider results must also identify the requested session when they supply an asOf date.
+const wrongPartialSession = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_partial_wrong_session"],
+  requestedSession: "2026-12-28",
+  adapters: {
+    source_partial_wrong_session: async () => ({ status: "partial", asOf: "2026-12-27", recordCount: 4 })
+  }
+});
+assert.equal(wrongPartialSession.status, "failed");
+assert.equal(wrongPartialSession.partialCount, 0);
+assert.equal(wrongPartialSession.failedCount, 1);
+assert.equal(wrongPartialSession.results[0].reason, "requested_session_mismatch");
+assert.equal(wrongPartialSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
 
 const allBlocked = await runSourceRefresh({
