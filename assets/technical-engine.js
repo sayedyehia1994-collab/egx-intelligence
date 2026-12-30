@@ -266,7 +266,7 @@
         active=null;
       }else if(active){
         const age=i-active.breakoutIndex;
-        if(!active.retested&&i>active.breakoutIndex&&low!==null&&close!==null&&atrNow!==null&&low<=active.level+atrNow*retestAtrTolerance&&close>active.level){
+        if(!active.retested&&i>active.breakoutIndex&&low!==null&&close!==null&&atrNow!==null&&low<=active.level+atrNow*retestAtrTolerance&&low>=active.level-atrNow*retestAtrTolerance&&close>active.level){
           active.retested=true;active.retestDate=bars[i].date;event.upwardRetest={level:active.level,breakoutDate:active.breakoutDate,date:bars[i].date,barsSinceBreakout:age,relativeVolume};
         }else if(active.retested&&i>active.retestIndex&&close!==null&&close>active.breakoutHigh){
           event.upwardContinuation={level:active.level,breakoutDate:active.breakoutDate,retestDate:active.retestDate,date:bars[i].date,barsSinceBreakout:age,breakoutHigh:active.breakoutHigh,relativeVolume};
