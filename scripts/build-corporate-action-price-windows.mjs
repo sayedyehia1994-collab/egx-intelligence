@@ -68,16 +68,16 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         candidates.length===0?"blocked_temporal_identity_not_established":
         candidates.length>1?"blocked_ambiguous_temporal_identity":"resolved_by_isin_and_effective_session";
       const doc=resolvedTicker?documents[resolvedTicker]:null;
-      const valid=!invalidPriceIndex&&!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
+      const hasSeriesArrays=!!doc&&Array.isArray(doc.i)&&Array.isArray(doc.c);
+      const seriesStructureValid=hasSeriesArrays&&doc.i.length===doc.c.length&&doc.i.every((i,j)=>
+        Number.isInteger(i)&&i>=0&&i<dates.length&&(j===0||i>doc.i[j-1])&&finite(doc.c[j])&&doc.c[j]>0);
+      const valid=!invalidPriceIndex&&seriesStructureValid;
       const bars=[];
       if(valid){
-        const n=Math.min(doc.i.length,doc.c.length);
-        for(let j=0;j<n;j++){
+        for(let j=0;j<doc.i.length;j++){
           const i=doc.i[j],close=doc.c[j];
-          if(Number.isInteger(i)&&i>=0&&i<dates.length&&finite(close)&&close>0)
-            bars.push({index:i,date:dates[i],close});
+          bars.push({index:i,date:dates[i],close});
         }
-        bars.sort((a,b)=>a.index-b.index);
       }
       const target=Date.parse(anchor.date);
       let before=null,after=null;
@@ -107,6 +107,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         resolvedReutersCode:identity?.reuters_code||null,
         resolvedPriceSeriesTicker:resolvedTicker,
         priceSeriesAvailable:valid,
+        priceSeriesStatus:invalidPriceIndex?"blocked_invalid_price_index":!hasSeriesArrays?"blocked_missing_price_series":!seriesStructureValid?"blocked_malformed_price_series_arrays":"valid_aligned_price_series_arrays",
         barCount:bars.length,
         firstSeriesDate:bars[0]?.date||null,lastSeriesDate:bars.at(-1)?.date||null,
         priorSession:before?.date||null,priorClose:before?.close??null,
@@ -116,7 +117,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         theoreticalMechanicalRatio:round(theoreticalRatio),
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
         mechanicalComparison,
-        observationStatus:invalidPriceIndex?"blocked_invalid_or_nonchronological_price_index":!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
+        observationStatus:invalidPriceIndex?"blocked_invalid_or_nonchronological_price_index":!seriesStructureValid?"blocked_malformed_price_series_arrays":!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
       };
     });
     const comparable=windows.filter(w=>w.mechanicalComparison!=="not_comparable");
