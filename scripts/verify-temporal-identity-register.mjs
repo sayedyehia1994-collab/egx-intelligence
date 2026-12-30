@@ -120,7 +120,10 @@ async function main() {
   const value = name => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
   const registerPath = value("--register") || "data/reference/temporal-instrument-identities.json";
   const repositoryRoot = value("--root") || process.cwd();
-  const register = JSON.parse(await readFile(resolve(repositoryRoot, registerPath), "utf8"));
+  const [register, permissionRegistry] = await Promise.all([
+    readFile(resolve(repositoryRoot, registerPath), "utf8").then(JSON.parse),
+    readFile(value("--permissions") || resolve(repositoryRoot, "data/reference/source-permissions.json"), "utf8").then(JSON.parse)
+  ]);
   const result = await verifyTemporalIdentityRegister(register, { repositoryRoot, permissionRegistry });
   console.log(JSON.stringify(result, null, 2));
   if (!result.ok) process.exitCode = 1;
