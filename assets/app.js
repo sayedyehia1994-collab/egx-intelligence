@@ -34,9 +34,9 @@ const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
  const publication=state.data.publicationStatus, el=$("#snapshotAlert");
- if(publication?.status==="source_data_withheld_pending_permissions"){
+ if(publication?.status!=="source_data_permissions_approved"){
   el.className="snapshot-alert error";
-  el.textContent=publication.messageAr||"تم تعليق عرض البيانات لحين إثبات صلاحيات المصدر.";
+  el.textContent=publication?.messageAr||"حالة صلاحيات النشر غير متاحة أو غير معتمدة. تم إيقاف تحميل وعرض بيانات السوق.";
   $("#dataDate").textContent="البيانات معلّقة";
   return;
  }
@@ -383,20 +383,33 @@ function render(){
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
  const content=$("#pageContent");
- content.innerHTML=pages[state.page]();
- if(state.data.publicationStatus?.status==="source_data_withheld_pending_permissions"){
-  const publicationNotice=document.createElement("div");
-  publicationNotice.className="note-box warn";
-  publicationNotice.setAttribute("role","status");
-  publicationNotice.textContent=state.data.publicationStatus.messageAr||"تم تعليق عرض البيانات لحين إثبات صلاحيات المصدر.";
-  content.prepend(publicationNotice);
+ const publication=state.data.publicationStatus;
+ const publicationApproved=publication?.status==="source_data_permissions_approved";
+ if(publicationApproved){
+  content.innerHTML=pages[state.page]();
+ }else{
+  content.innerHTML=pageHead("PUBLICATION SAFETY GATE",titles[state.page],"تم إيقاف عرض بيانات السوق والنتائج المشتقة لحين إثبات صلاحيات المصادر والاستخدامات المطلوبة.")+
+   '<section class="section-card"><div class="section-head"><h2>البيانات غير متاحة للنشر</h2><span class="tag amber">بوابة مغلقة</span></div><div class="section-body"><div class="note-box warn" role="status">'+esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر. تم الإيقاف الاحترازي.")+'</div><p class="muted">لن يتم عرض لقطة قديمة أو أرقام مشتقة أو نتائج نماذج عند غياب موافقة النشر الصريحة. ستظل المنهجية وسجلات الحوكمة متاحة في المستودع البرمجي.</p></div></section>';
  }
+
  const search=$("#stockSearch");if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");next.focus();next.setSelectionRange(pos,pos);});
  const sort=$("#sortSelect");if(sort){sort.value=state.sort;sort.addEventListener("change",e=>{state.sort=e.target.value;render();});}
  const dir=$("#directionSelect");if(dir){dir.value=String(state.direction);dir.addEventListener("change",e=>{state.direction=Number(e.target.value);render();});}
 }
 async function init(){
- await Promise.all(Object.entries(DATA_FILES).map(async([key,url])=>{try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);state.data[key]=await r.json();}catch(e){console.warn("Data load failed:",key,e);}}));
+ try{
+  const response=await fetch(DATA_FILES.publicationStatus,{cache:"no-store"});
+  if(!response.ok)throw new Error("publication_status_http_"+response.status);
+  state.data.publicationStatus=await response.json();
+ }catch(error){
+  console.error("Publication status unavailable; data loading blocked.",error);
+ }
+ if(state.data.publicationStatus?.status==="source_data_permissions_approved"){
+  await Promise.all(Object.entries(DATA_FILES).filter(([key])=>key!=="publicationStatus").map(async([key,url])=>{
+   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
+   catch(error){console.warn("Approved data load failed:",key,error);}
+  }));
+ }
  alertSnapshot();render();
 }
 window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
