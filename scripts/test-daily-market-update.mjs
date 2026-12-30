@@ -7,8 +7,8 @@ import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const permissions = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const workflow = await readFile(new URL("../.github/workflows/daily-market-session.yml", import.meta.url), "utf8");
-assert.match(workflow, /permissions:\\s+contents:\\s+read/, "scheduled ledger must remain read-only against repository contents");
-assert.match(workflow, /retention-days:\\s*90/, "daily audit artifacts must use the reviewed 90-day retention window");
+assert.match(workflow, /permissions:\s+contents:\s+read/, "scheduled ledger must remain read-only against repository contents");
+assert.match(workflow, /retention-days:\s*90/, "daily audit artifacts must use the reviewed 90-day retention window");
 assert.doesNotMatch(workflow, /git push|contents: write/, "scheduled ledger must not write commits or mutate main");
 const calendar = JSON.parse(await readFile(new URL("../data/reference/market-calendar-overrides.json", import.meta.url), "utf8"));
 const now = new Date("2026-12-29T15:00:00.000Z");
