@@ -12,6 +12,45 @@ const validDate = value => {
   return day >= 1 && day <= days[month - 1];
 };
 
+const positive = value => typeof value === "number" && Number.isFinite(value) && value > 0;
+
+export function assessCorporateActionTerms(event) {
+  const terms = event?.terms || {};
+  const missing = [];
+  if (["cash_dividend", "extraordinary_cash_dividend"].includes(event?.type)) {
+    if (terms.currency !== "EGP") missing.push("currency_EGP");
+    if (!positive(terms.cashPerShareEgp)) missing.push("cashPerShareEgp");
+    if (!validDate(terms.exDividendDate)) missing.push("explicit_exDividendDate");
+    if (!validDate(terms.paymentDate)) missing.push("paymentDate");
+    return { status: missing.length ? "blocked_incomplete_cash_dividend_terms" : "terms_complete_diagnostic_only", missing, diagnosticTermsComplete: missing.length === 0, automaticAdjustmentEligible: false };
+  }
+  if (event?.type === "stock_dividend") {
+    if (!positive(terms.postActionSharesPerPreActionShare)) missing.push("postActionSharesPerPreActionShare");
+    if (!validDate(terms.exDividendDate) && !validDate(terms.priceAdjustmentDate)) missing.push("explicit_ex_or_price_adjustment_date");
+    const ambiguousRatio = !positive(terms.postActionSharesPerPreActionShare);
+    return { status: ambiguousRatio ? "blocked_ambiguous_share_ratio_semantics" : missing.length ? "blocked_missing_stock_dividend_terms" : "terms_complete_diagnostic_only", missing, diagnosticTermsComplete: missing.length === 0, automaticAdjustmentEligible: false };
+  }
+  if (["stock_split", "reverse_stock_split"].includes(event?.type)) {
+    if (!positive(terms.postActionSharesPerPreActionShare)) missing.push("postActionSharesPerPreActionShare");
+    if (!validDate(terms.splitEffectiveDate)) missing.push("splitEffectiveDate");
+    const ambiguousRatio = !positive(terms.postActionSharesPerPreActionShare);
+    return { status: ambiguousRatio ? "blocked_ambiguous_share_ratio_semantics" : missing.length ? "blocked_missing_split_terms" : "terms_complete_diagnostic_only", missing, diagnosticTermsComplete: missing.length === 0, automaticAdjustmentEligible: false };
+  }
+  if (event?.type === "rights_issue") {
+    if (!validDate(terms.exRightDate)) missing.push("exRightDate");
+    if (!positive(terms.subscriptionPriceEgp)) missing.push("subscriptionPriceEgp");
+    if (!positive(terms.entitlementRatio)) missing.push("entitlementRatio");
+    if (typeof terms.unsubscribedRightsTreatment !== "string" || !terms.unsubscribedRightsTreatment.trim()) missing.push("unsubscribedRightsTreatment");
+    if (!positive(terms.referencePriceBeforeExRightEgp)) missing.push("referencePriceBeforeExRightEgp");
+    return { status: missing.length ? "blocked_incomplete_rights_issue_terms" : "terms_complete_diagnostic_only", missing, diagnosticTermsComplete: missing.length === 0, automaticAdjustmentEligible: false };
+  }
+  if (event?.type === "capital_increase_unclassified") {
+    return { status: "non_price_capital_or_share_count_event", missing: [], diagnosticTermsComplete: false, automaticAdjustmentEligible: false };
+  }
+  return { status: "non_price_identity_or_corporate_event", missing: [], diagnosticTermsComplete: false, automaticAdjustmentEligible: false };
+}
+
+
 export function auditCorporateActions(register) {
   const errors = [];
   const warnings = [];
@@ -52,7 +91,8 @@ export function auditCorporateActions(register) {
       type: event.type || null,
       adjustmentStatus: event.adjustmentStatus || null,
       mappingStatus: event.instrument?.mappingStatus || "missing",
-      mappingEvidenceAssessment
+      mappingEvidenceAssessment,
+      termsAssessment: assessCorporateActionTerms(event)
     };
   });
   const unmappedEvents = events.filter(e => !e.ticker || e.mappingStatus !== "verified").length;
@@ -64,6 +104,7 @@ export function auditCorporateActions(register) {
     adjustmentReadyEvents: 0,
     automaticAdjustmentEnabled: false,
     eventsByType: Object.fromEntries([...new Set(events.map(e => e.type))].map(type => [type, events.filter(e => e.type === type).length])),
+    termsAssessmentCounts: Object.fromEntries([...new Set(events.map(e => e.termsAssessment.status))].map(status => [status, events.filter(e => e.termsAssessment.status === status).length])),
     errors,
     warnings,
     events
