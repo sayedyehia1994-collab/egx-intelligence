@@ -1,0 +1,36 @@
+name: Instrument and issuer-event contracts
+
+on:
+  pull_request:
+    paths:
+      - "data/reference/instrument-master.json"
+      - "data/reference/issuer-event-ledger.json"
+      - "scripts/test-instrument-event-contracts.mjs"
+      - ".github/workflows/instrument-event-contracts.yml"
+  push:
+    branches:
+      - "integration/**"
+    paths:
+      - "data/reference/instrument-master.json"
+      - "data/reference/issuer-event-ledger.json"
+      - "scripts/test-instrument-event-contracts.mjs"
+      - ".github/workflows/instrument-event-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate instrument and event JSON
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/instrument-master.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/issuer-event-ledger.json','utf8'))"
+      - name: Test canonical instrument and issuer-event contracts
+        run: node scripts/test-instrument-event-contracts.mjs
