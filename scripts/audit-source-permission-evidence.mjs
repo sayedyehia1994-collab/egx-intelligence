@@ -31,7 +31,7 @@ export function verifyApprovalEvidenceRegistrySync(registry, { repositoryRoot = 
     const label = "source " + source.id;
     try {
       const relativePath = approval.evidenceDocumentPath;
-      if (typeof relativePath !== "string" || !relativePath.trim() || path.isAbsolute(relativePath) || relativePath.includes("\\\\") ||
+      if (typeof relativePath !== "string" || !relativePath.trim() || path.isAbsolute(relativePath) || relativePath.includes("\\") ||
           relativePath.split("/").some(part => !part || part === "." || part === "..")) {
         throw new Error("unsafe_or_invalid_evidence_document_path");
       }
@@ -63,7 +63,7 @@ export async function verifyApprovalEvidenceRegistry(registry, { repositoryRoot 
     const label = "source " + source.id;
     try {
       const relativePath = approval.evidenceDocumentPath;
-      if (typeof relativePath !== "string" || !relativePath.trim() || path.isAbsolute(relativePath) || relativePath.includes("\\\\") ||
+      if (typeof relativePath !== "string" || !relativePath.trim() || path.isAbsolute(relativePath) || relativePath.includes("\\") ||
           relativePath.split("/").some(part => !part || part === "." || part === "..")) {
         throw new Error("unsafe_or_invalid_evidence_document_path");
       }
