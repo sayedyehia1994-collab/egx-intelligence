@@ -6,9 +6,10 @@ export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 function validSessionDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+  return day >= 1 && day <= days[month - 1];
 }
 
 function validTimestamp(value) {
@@ -17,9 +18,10 @@ function validTimestamp(value) {
   if (!match) return false;
   const [, year, month, day, hour, minute, second, zone, offsetHour = "0", offsetMinute = "0"] = match;
   const y = Number(year), m = Number(month), d = Number(day);
+  if (y < 1 || m < 1 || m > 12) return false;
   const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (m < 1 || m > 12 || d < 1 || d > days[m - 1]) return false;
+  if (d < 1 || d > days[m - 1]) return false;
   if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
   if (zone !== "Z" && (Number(offsetHour) > 14 || Number(offsetMinute) > 59 ||
       (Number(offsetHour) === 14 && Number(offsetMinute) !== 0))) return false;
