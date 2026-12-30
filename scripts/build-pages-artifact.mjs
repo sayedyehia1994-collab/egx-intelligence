@@ -4,10 +4,13 @@
  * Repository documentation, workflows, contracts, scripts, tests and README
  * are never copied into the public artifact.
  */
-import { access, copyFile, mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
+import { assertDatasetCoverage, assertDocumentCoverage } from "./prepare-pages-publication.mjs";
 
 async function copyTree(source, destination) {
+  const sourceStat = await lstat(source);
+  if (sourceStat.isSymbolicLink() || !sourceStat.isDirectory()) throw new Error("pages_runtime_directory_must_be_real_directory: " + source);
   await mkdir(destination, { recursive: true });
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
@@ -54,6 +57,10 @@ export async function buildPagesArtifact({
   const data = resolve(repositoryRoot, "data");
   const statusPath = resolve(data, "reference/publication-status.json");
   for (const path of [index, assets, data, statusPath]) await access(path);
+  const indexStat = await lstat(index);
+  if (indexStat.isSymbolicLink() || !indexStat.isFile()) throw new Error("pages_index_must_be_regular_file");
+  await assertDatasetCoverage({ root: repositoryRoot });
+  await assertDocumentCoverage({ root: repositoryRoot });
 
   const publication = JSON.parse(await readFile(statusPath, "utf8"));
   if (!publication || typeof publication.status !== "string") {
@@ -69,6 +76,10 @@ export async function buildPagesArtifact({
 
     for (const withheld of publication.withheld || []) {
       const candidate = resolve(output, withheld.path);
+      const candidateRelative = relative(output, candidate);
+      if (!candidateRelative || candidateRelative === ".." || candidateRelative.startsWith(".." + sep)) {
+        throw new Error("unsafe_withheld_dataset_path_in_publication_status: " + withheld.path);
+      }
       try {
         await access(candidate);
         throw new Error("withheld_dataset_present_in_pages_artifact: " + withheld.path);
