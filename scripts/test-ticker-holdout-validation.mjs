@@ -8,10 +8,10 @@ const samples=[
  {sampleId:"B2",ticker:"BBB",signalDate:date(5),labelEndDate:date(5)},
  {sampleId:"B3",ticker:"BBB",signalDate:date(7),labelEndDate:date(8)},
  {sampleId:"C1",ticker:"CCC",signalDate:date(1),labelEndDate:date(2)},
- {sampleId:"C2",ticker:"CCC",signalDate:date(4),labelEndDate:date(4)},
+ {sampleId:"C2",ticker:"CCC",signalDate:date(4),labelEndDate:date(7)},
  {sampleId:"C3",ticker:"CCC",signalDate:date(7),labelEndDate:date(9)},
  {sampleId:"D1",ticker:"DDD",signalDate:date(1),labelEndDate:date(2)},
- {sampleId:"D2",ticker:"DDD",signalDate:date(6),labelEndDate:date(6)},
+ {sampleId:"D2",ticker:"DDD",signalDate:date(5),labelEndDate:date(6)},
  {sampleId:"D3",ticker:"DDD",signalDate:date(8),labelEndDate:date(9)}
 ];
 const folds=[{foldId:"heldout-A",trainStartDate:date(1),trainEndDate:date(5),testStartDate:date(7),testEndDate:date(9),testTickers:["AAA"]}];
