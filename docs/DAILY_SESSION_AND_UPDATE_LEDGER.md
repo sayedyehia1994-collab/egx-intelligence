@@ -17,8 +17,8 @@ It does **not** add a market-data provider, commit data back to the repository, 
 ## Persistent update ledger
 
 - A scheduled GitHub Actions workflow runs after the expected close window (15:00 UTC; 17:00 Cairo in winter and 18:00 in summer).
-- For every registered source, the runner checks `collect`, `store` and `process` permissions independently after the calendar gate has confirmed a session.
-- Sources without all required permissions receive `skipped_no_permission`; even a source with permission receives `skipped_no_data` until a reviewed adapter is explicitly configured.
+- For every registered source, the runner records `collect`, `store` and `process` permission decisions independently for audit. These checks do not authorize a refresh when the calendar gate is closed.
+- Calendar-gated outcomes take precedence: an unconfirmed weekday is `skipped_session_unconfirmed`, and a weekend/confirmed closure is `skipped_no_session`. Only after a confirmed trading session do sources without all required permissions receive `skipped_no_permission`; a permitted source still receives `skipped_no_data` until a reviewed adapter is explicitly configured.
 - No adapter is called in this phase. No prices are fetched, no bar rows are written, and no session is published.
 - The runner's source count is only the number of registered providers; it is **not** an instrument-universe denominator. Every report and dashboard snapshot therefore sets coverage to `not_assessed`, leaves expected/observed instrument counts null, and marks session completeness `not_established`. A complete session can be claimed only after an authoritative, point-in-time EGX instrument universe and complete instrument-level results are independently evidenced and rights-approved.
 - During the workflow run, per-source outcomes append to the runner workspace at `data/market-data/update-runs/YYYY-MM.jsonl`; the latest snapshot is written to the runner workspace at `data/reference/update-status.json`.
