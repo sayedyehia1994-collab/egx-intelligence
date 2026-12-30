@@ -76,6 +76,7 @@ assert.equal(status.factorValidation.prospectiveTrialRegistry.dsr,null);
 assert.ok(rendered.includes("حقوق Mubasher وTradingView"));
 assert.ok(pagesWorkflow.includes("rm -rf legacy-data"));
 assert.ok(pagesWorkflow.indexOf("rm -rf legacy-data")<pagesWorkflow.indexOf("actions/upload-pages-artifact@v3"));
-assert.ok(pagesWorkflow.includes("path: ."));
+assert.ok(pagesWorkflow.includes("path: site-artifact"));
+assert.match(pagesWorkflow, /--exclude='\/data\/market-data\/\*\*'/);
 assert.ok(status.limitations.some(x=>x.includes("BUY أو SELL")));
 console.log("Technical research workspace and evidence contract passed.");

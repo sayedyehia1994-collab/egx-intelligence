@@ -28,8 +28,16 @@ assert.equal(report.ingestionReady, false, "current registry must remain blocked
 assert.equal(report.status, "blocked");
 assert.equal(report.sessionDate, null);
 assert.equal(report.sourceId, null);
-assert.deepEqual(report.requiredUses, ["collect", "store", "process", "display", "redistribute"]);
-assert.ok(report.blockers.some(item => item.code === "NO_PRODUCTION_SOURCE_WITH_ALL_STATIC_PUBLICATION_RIGHTS"));
+assert.deepEqual(report.requiredUses, ["collect", "store", "process", "display"]);
+assert.equal(report.redistributionUse, "redistribute");
+assert.deepEqual(report.redistributionEligibleSources, []);
+assert.equal(report.rawRedistributionEnabled, false);
+assert.equal(report.sourceAudit.length, permissionRegistry.sources.length, "audit must expose an independent decision for every registered source");
+const publishedReadiness = await load("data/reference/price-session-readiness.json");
+assert.deepEqual(publishedReadiness.sourceAudit, report.sourceAudit, "published readiness snapshot must match the audited per-source permission decisions");
+assert.equal(publishedReadiness.redistributionUse, "redistribute");
+assert.equal(publishedReadiness.rawRedistributionEnabled, false);
+assert.ok(report.blockers.some(item => item.code === "NO_PRODUCTION_SOURCE_WITH_INGESTION_AND_DISPLAY_RIGHTS"));
 assert.ok(report.blockers.some(item => item.code === "OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED"));
 assert.ok(report.blockers.some(item => item.code === "INSTRUMENT_IDENTITY_COVERAGE_INCOMPLETE"));
 assert.ok(report.blockers.some(item => item.code === "NO_VALIDATED_DAILY_PRICE_BATCH"));
@@ -56,9 +64,30 @@ const ready = auditDailyPriceReadiness({
   permissionEvidenceValid: true,
   assessedAt: "2026-12-30T15:00:00.000Z"
 });
-assert.equal(ready.ingestionReady, true, "all five rights, official calendar and complete identity evidence should unlock ingestion");
+assert.equal(ready.ingestionReady, true, "four ingestion/display rights, official calendar and complete identity evidence should unlock ingestion");
 assert.equal(ready.sessionPricesAvailable, false, "ingestion readiness is not proof that a price batch exists");
 assert.equal(ready.status, "awaiting_daily_batch");
+assert.deepEqual(ready.redistributionEligibleSources, ["licensed_feed"]);
+assert.equal(ready.rawRedistributionEnabled, false, "an approved source permission does not itself publish or expose raw redistribution endpoints");
+
+
+const displayOnlyReady = auditDailyPriceReadiness({
+  sourceRegistry: { sources: [fullyReadySource] },
+  permissionRegistry: { sources: [{
+    id: "licensed_feed", approval: { evidenceUrl: "https://example.com/approval" },
+    uses: { collect: "approved", store: "approved", process: "approved", display: "approved", redistribute: "denied" }
+  }] },
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en", reviewer: "reviewer", reviewedAt: "2026-12-29" } },
+  tickerMaster: { instruments: [{ identity_status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS000000000" }] },
+  temporalIdentityLedger: { records: [{ record_id: "instrument-1" }] },
+  identityVerification: { verified: true, verification_method: "sha256_of_retained_original_bytes", record_count: 1, verified_count: 1 },
+  dailyPriceFiles: [], permissionEvidenceValid: true,
+  assessedAt: "2026-12-30T15:00:00.000Z"
+});
+assert.equal(displayOnlyReady.ingestionReady, true, "in-platform daily analysis must not require raw redistribution rights");
+assert.equal(displayOnlyReady.rawRedistributionEnabled, false, "raw downloads and public data APIs remain disabled without redistribution approval");
+assert.equal(displayOnlyReady.sourceAudit[0].redistributionBlocked, true);
+assert.deepEqual(displayOnlyReady.redistributionEligibleSources, []);
 
 console.log(JSON.stringify({
   status: "pass",

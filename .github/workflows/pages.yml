@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/pages.yml"
+      - "scripts/test-pages-publication-boundary.mjs"
 
 permissions:
   contents: read
@@ -11,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -21,12 +25,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Checkout legacy historical market data
+        if: github.event_name != 'pull_request'
         uses: actions/checkout@v4
         with:
           repository: sayedyehia1994-collab/egx-screener-site
           ref: main
           path: legacy-data
       - name: Build live per-ticker historical data quality gate
+        if: github.event_name != 'pull_request'
         run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out data/reference/market-data-quality.json
       - name: Build source-grounded financial reconciliation dashboard data
         run: node scripts/build-financial-reconciliation-index.mjs --out data/financial-statements/derived/financial-reconciliation-index.json
@@ -36,14 +42,21 @@ jobs:
         run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out data/financial-statements/derived/earnings-quality-review.json
       - name: Remove legacy source archive from the published site
         run: rm -rf legacy-data
+      - name: Assemble public site without restricted market-data storage
+        run: |
+          mkdir -p site-artifact
+          rsync -a --exclude='/.git/**' --exclude='/.github/**' --exclude='/legacy-data/**' --exclude='/site-artifact/**' --exclude='/data/market-data/**' ./ site-artifact/
+      - name: Verify restricted market-data files cannot enter the Pages artifact
+        run: node scripts/test-pages-publication-boundary.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site-artifact
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     environment:
       name: github-pages
