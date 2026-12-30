@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DATASET_RULES, preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { DATASET_RULES, SAFE_DATA_FILES, assertDatasetCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
@@ -11,15 +11,24 @@ for (const dataset of DATASET_RULES) {
   const target = resolve(root, dataset.path);
   if (dataset.path.endsWith(".json")) {
     await mkdir(join(target, ".."), { recursive: true });
-    await writeFile(target, "{}\n", "utf8");
+    await writeFile(target, "{}\\n", "utf8");
   } else {
     await mkdir(target, { recursive: true });
-    await writeFile(join(target, "sample.json"), "{}\n", "utf8");
+    await writeFile(join(target, "sample.json"), "{}\\n", "utf8");
   }
 }
-const safeRegistryPath = join(root, "data/reference/source-permissions.json");
-await mkdir(join(root, "data/reference"), { recursive: true });
-await writeFile(safeRegistryPath, "{}\n", "utf8");
+for (const safePath of SAFE_DATA_FILES) {
+  const target = resolve(root, safePath);
+  await mkdir(join(target, ".."), { recursive: true });
+  await writeFile(target, "{}\\n", "utf8");
+}
+
+const coverage = await assertDatasetCoverage({ root });
+assert.equal(coverage.classified, DATASET_RULES.length + SAFE_DATA_FILES.length + 1);
+const unexpected = join(root, "data/unclassified-source-derived.json");
+await writeFile(unexpected, "{}\\n", "utf8");
+await assert.rejects(assertDatasetCoverage({ root }), /unclassified_data_files_block_publication/);
+await rm(unexpected);
 
 const status = await preparePagesPublication({ root, registry, generatedAt: "2026-12-30T00:00:00.000Z" });
 assert.equal(status.status, "source_data_withheld_pending_permissions");
@@ -27,14 +36,14 @@ assert.equal(status.withheld.length, DATASET_RULES.length);
 for (const dataset of DATASET_RULES) {
   await assert.rejects(access(resolve(root, dataset.path)), { code: "ENOENT" }, dataset.path + " must not enter the Pages artifact");
 }
-await access(safeRegistryPath);
+for (const safePath of SAFE_DATA_FILES) await access(resolve(root, safePath));
 const persisted = JSON.parse(await readFile(join(root, "data/reference/publication-status.json"), "utf8"));
 assert.equal(persisted.withheld.length, DATASET_RULES.length);
 assert.ok(persisted.messageAr.includes("صلاحيات"));
 console.log(JSON.stringify({
   status: "pass",
-  datasetsChecked: DATASET_RULES.length,
+  classifiedDataFiles: status.coverage.classified,
   datasetsWithheld: status.withheld.length,
   blockedDecisions: status.withheld.reduce((sum, item) => sum + item.blocked.length, 0),
-  safeGovernanceRegistryPreserved: true
+  safeGovernanceFilesPreserved: SAFE_DATA_FILES.length
 }));
