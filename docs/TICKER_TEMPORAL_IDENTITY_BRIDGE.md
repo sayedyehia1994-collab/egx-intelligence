@@ -9,9 +9,13 @@ This contract connects the current-snapshot ticker reconciliation output to the 
 - A row must first have `verified_exact_reuters_and_isin` from the existing capture-integrity-checked reconciliation.
 - Reuters code and ISIN must each resolve to exactly one active bitemporal claim at the requested market observation date and platform knowledge timestamp.
 - Both claims must resolve to the same stable `instrumentId`.
-- Both claims require `byte_verified_primary` evidence status and a SHA-256 document hash.
+- Both claims require `byte_verified_primary` status plus a verifier-shaped `sourceVerification` record from the existing primary-source verifier; its exact source URL and SHA-256 must match the identity claim, and the claim's `knownFrom` cannot precede the verifier's `retrievedAt`.
 - The bitemporal register must pass its own structural and conflict audit.
 - The caller must provide `observationDate` and `asOf`. The current directory's `retrieved_at` is deliberately not converted into `validFrom`.
+
+## Evidence-verification boundary
+
+The bridge validates the shape and consistency of the verifier-produced attestation; it does not possess or re-hash the original document bytes. Original bytes must first pass `verifySourceDocument` in `scripts/verify-source-document.mjs`. A status label or hash string alone is not byte verification. The synthetic tests exercise attestation contracts only, not real source documents.
 
 ## Fail-closed outcomes
 
