@@ -34,7 +34,7 @@ for (let index = 0; index < trialIds.length; index += 1) {
     hypothesis: "Test a falsifiable preregistered return hypothesis " + trialId,
     strategyId: "long_only_candidate", codeCommit: "b".repeat(40),
     dataSnapshotSha256: dataHash, universeDefinitionSha256: universeHash,
-    featureSet: ["frozen_feature_" + index], protocol,
+    featureSet: ["frozen_feature_" + index], protocol: structuredClone(protocol),
     protocolHash: sha256(protocol)
   };
   registry = appendRegistryEvent(registry, "trial_registered", registration, `2026-12-29T10:0${index + 1}:00.000Z`);
