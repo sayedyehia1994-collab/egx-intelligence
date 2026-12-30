@@ -32,6 +32,11 @@ assert.deepEqual(report.requiredUses, ["collect", "store", "process", "display"]
 assert.equal(report.redistributionUse, "redistribute");
 assert.deepEqual(report.redistributionEligibleSources, []);
 assert.equal(report.rawRedistributionEnabled, false);
+assert.equal(report.sourceAudit.length, permissionRegistry.sources.length, "audit must expose an independent decision for every registered source");
+const publishedReadiness = await load("data/reference/price-session-readiness.json");
+assert.deepEqual(publishedReadiness.sourceAudit, report.sourceAudit, "published readiness snapshot must match the audited per-source permission decisions");
+assert.equal(publishedReadiness.redistributionUse, "redistribute");
+assert.equal(publishedReadiness.rawRedistributionEnabled, false);
 assert.ok(report.blockers.some(item => item.code === "NO_PRODUCTION_SOURCE_WITH_INGESTION_AND_DISPLAY_RIGHTS"));
 assert.ok(report.blockers.some(item => item.code === "OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED"));
 assert.ok(report.blockers.some(item => item.code === "INSTRUMENT_IDENTITY_COVERAGE_INCOMPLETE"));
