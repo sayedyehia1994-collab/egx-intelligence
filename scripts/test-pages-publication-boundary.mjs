@@ -5,7 +5,9 @@ import { join, resolve } from "node:path";
 import { DATASET_RULES, SAFE_DATA_FILES, assertDatasetCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
-const repositoryCoverage = await assertDatasetCoverage({ root: process.cwd() });\nassert.equal(repositoryCoverage.classified, repositoryCoverage.files);\nconst root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
+const repositoryCoverage = await assertDatasetCoverage({ root: process.cwd() });
+assert.equal(repositoryCoverage.classified, repositoryCoverage.files);
+const root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
 const registry = await loadRegistry();
 for (const dataset of DATASET_RULES) {
   const target = resolve(root, dataset.path);
