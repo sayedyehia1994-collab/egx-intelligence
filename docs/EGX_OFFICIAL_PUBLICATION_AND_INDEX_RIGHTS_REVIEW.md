@@ -67,4 +67,4 @@ The publication status records withheld document paths and their denied source/u
 
 ## Minimal Pages runtime artifact
 
-The Pages workflow no longer uploads the repository root. A dedicated builder re-runs the source-permission publication preparation, then copies only `index.html`, `assets/` and the post-filtered `data/` tree into `.pages-artifact/`. It rejects symlinks, unsafe withheld paths, missing publication status, unclassified data/documents, and any withheld dataset that remains in the staged output. Repository docs, scripts, tests, contracts, workflows and README are excluded by construction.
+The Pages workflow no longer uploads the repository root. A dedicated builder re-runs the source-permission publication preparation, then copies only `index.html`, `assets/` and the post-filtered `data/` tree into `pages-artifact/`. It rejects symlinks, unsafe withheld paths, missing publication status, unclassified data/documents, and any withheld dataset that remains in the staged output. Repository docs, scripts, tests, contracts, workflows and README are excluded by construction.
