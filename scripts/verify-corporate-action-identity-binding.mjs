@@ -61,7 +61,7 @@ export function verifyCorporateActionIdentityBinding({ event, ledger, evidenceVe
     : null;
   const verifiedAt = evidenceVerification?.verified_at;
   const validVerificationTimestamp = typeof verifiedAt === "string" &&
-    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(verifiedAt) &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(verifiedAt) &&
     Number.isFinite(Date.parse(verifiedAt));
   if (!verification || verification.verified !== true ||
       verification.source_url !== evidence.source_url ||
