@@ -26,7 +26,11 @@ try {
   await writeFile(join(root, "README.md"), "repository notes\n");
 
   const output = join(root, "pages-artifact");
-  const registry = await loadRegistry();
+  const registry = structuredClone(await loadRegistry());
+  for (const source of registry.sources) {
+    source.approval = null;
+    for (const use of registry.uses) source.uses[use] = "denied";
+  }
   const report = await buildPagesArtifact({ root, outputDir: output, registry });
   assert.equal(report.status, "pass");
   assert.deepEqual(report.includedTopLevel, ["assets", "data", "index.html"]);
