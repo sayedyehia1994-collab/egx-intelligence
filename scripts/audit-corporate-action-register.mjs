@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
-const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","right_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
+const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","rights_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
 const validDate = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
