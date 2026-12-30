@@ -415,7 +415,7 @@ function render(){
   content.innerHTML=pages[state.page]();
  }else{
   content.innerHTML=pageHead("PUBLICATION SAFETY GATE",titles[state.page],"تم إيقاف عرض بيانات السوق والنتائج المشتقة لحين إثبات صلاحيات المصادر والاستخدامات المطلوبة.")+
-   '<section class="section-card"><div class="section-head"><h2>البيانات غير متاحة للنشر</h2><span class="tag amber">بوابة مغلقة</span></div><div class="section-body"><div class="note-box warn" role="status">'+esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر. تم الإيقاف الاحترازي.")+'</div><p class="muted">لن يتم عرض لقطة قديمة أو أرقام مشتقة أو نتائج نماذج عند غياب موافقة النشر الصريحة. ستظل المنهجية وسجلات الحوكمة متاحة في المستودع البرمجي.</p></div></section>';
+   '<section class="section-card"><div class="section-head"><h2>البيانات غير متاحة للنشر</h2><span class="tag amber">بوابة مغلقة</span></div><div class="section-body"><div class="note-box warn" role="status">'+esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر. تم الإيقاف الاحترازي.")+'</div><p class="muted">لن يتم عرض لقطة قديمة أو أرقام مشتقة أو نتائج نماذج عند غياب موافقة النشر الصريحة. ستظل المنهجية ومركز البيانات وسجلات الحوكمة متاحة دون عرض بيانات السوق.</p></div></section>';
  }
 
  const search=$("#stockSearch");if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");next.focus();next.setSelectionRange(pos,pos);});
