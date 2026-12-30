@@ -41,7 +41,7 @@ assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_session_unconfirmed"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
-assert.ok(report.sources.every(item => item.failureReason && item.permissionChecks.length === 4 && item.permissionChecks.some(check => check.use === "display" && check.decision === "denied")));
+assert.ok(report.sources.every(item => item.failureReason && item.permissionChecks.length === 4 && item.permissionChecks.every(check => check.decision !== "approved")));
 
 const confirmedCalendarReport = await buildDailyMarketUpdate({
   now, date: "2026-12-29", permissions,
