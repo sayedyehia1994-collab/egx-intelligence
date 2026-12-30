@@ -6,7 +6,8 @@
  */
 import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import { assertDatasetCoverage, assertDocumentCoverage } from "./prepare-pages-publication.mjs";
+import { preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { loadRegistry } from "./source-permission-gate.mjs";
 
 async function copyTree(source, destination) {
   const sourceStat = await lstat(source);
@@ -40,7 +41,8 @@ async function countFiles(directory) {
 
 export async function buildPagesArtifact({
   root = process.cwd(),
-  outputDir = resolve(root, ".pages-artifact")
+  outputDir = resolve(root, ".pages-artifact"),
+  registry = null
 } = {}) {
   const repositoryRoot = resolve(root);
   const output = resolve(outputDir);
@@ -55,14 +57,14 @@ export async function buildPagesArtifact({
   const index = resolve(repositoryRoot, "index.html");
   const assets = resolve(repositoryRoot, "assets");
   const data = resolve(repositoryRoot, "data");
-  const statusPath = resolve(data, "reference/publication-status.json");
-  for (const path of [index, assets, data, statusPath]) await access(path);
+  for (const path of [index, assets, data]) await access(path);
   const indexStat = await lstat(index);
   if (indexStat.isSymbolicLink() || !indexStat.isFile()) throw new Error("pages_index_must_be_regular_file");
-  await assertDatasetCoverage({ root: repositoryRoot });
-  await assertDocumentCoverage({ root: repositoryRoot });
-
-  const publication = JSON.parse(await readFile(statusPath, "utf8"));
+  const publication = await preparePagesPublication({ root: repositoryRoot, registry: registry || await loadRegistry() });
+  const statusPath = resolve(data, "reference/publication-status.json");
+  await access(statusPath);
+  const persistedPublication = JSON.parse(await readFile(statusPath, "utf8"));
+  if (persistedPublication.status !== publication.status) throw new Error("publication_status_changed_during_pages_build");
   if (!publication || typeof publication.status !== "string") {
     throw new Error("valid_publication_status_required_for_pages_artifact");
   }
