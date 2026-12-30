@@ -56,8 +56,13 @@ const identityLedger={schema_version:"1.0.0",records:[
   {record_id:"INEG-identity",reuters_code:"INEG.CA",isin:"EGS3E3B1C014",canonical_instrument_id:"EGS3E3B1C014",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
   {record_id:"CIRA-identity",reuters_code:"CIRA.CA",isin:"EGS65541C012",canonical_instrument_id:"EGS65541C012",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null}
 ]};
+for(const record of identityLedger.records)record.evidence={source_url:"https://beta.egx.com.eg/en/listed/stocks",captured_at:"2020-01-01T00:00:00Z",capture_sha256:"a".repeat(64)};
 for(const event of register.events)event.identityDecisionAt="2026-12-30T12:00:00Z";
-const identityVerification={records:identityLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
+const identityVerification={records:identityLedger.records.map(record=>({
+  record_id:record.record_id,verified:true,source_url:record.evidence.source_url,
+  sha256:record.evidence.capture_sha256,source_document_path:"fixtures/"+record.record_id+".bin",
+  byte_length:100,verified_at:"2026-12-30T12:01:00Z"
+}))};
 const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,identityVerification);
 assert.equal(report.totals.registeredEvents,5);
 assert.equal(report.totals.eventsWithPriceSeries,4);
@@ -95,9 +100,14 @@ const tickerReuseLedger={records:[
   {record_id:"old",reuters_code:"OLD.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:"2026-11-04",known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
   {record_id:"new",reuters_code:"WKOL.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2026-11-04",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null}
 ]};
+for(const record of tickerReuseLedger.records)record.evidence={source_url:"https://beta.egx.com.eg/en/listed/stocks",captured_at:"2020-01-01T00:00:00Z",capture_sha256:"b".repeat(64)};
 tickerReuseRegister.events[0].identityDecisionAt="2026-11-03T12:00:00Z";
 for(const record of tickerReuseLedger.records){record.known_from="2020-01-01T00:00:00Z";record.known_to_exclusive=null;}
-const reuseVerification={records:tickerReuseLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
+const reuseVerification={records:tickerReuseLedger.records.map(record=>({
+  record_id:record.record_id,verified:true,source_url:record.evidence.source_url,
+  sha256:record.evidence.capture_sha256,source_document_path:"fixtures/"+record.record_id+".bin",
+  byte_length:100,verified_at:"2026-11-03T12:01:00Z"
+}))};
 const reuseReport=buildCorporateActionPriceWindowAudit(index,{OLD:{i:[0,1,2,3,4,5],c:[100,99,66,66,67,68]},WKOL:{i:[0,1,2,3,4,5],c:[500,500,500,500,500,500]}},tickerReuseRegister,tickerReuseLedger,reuseVerification);
 assert.equal(reuseReport.events[0].anchors[0].resolvedPriceSeriesTicker,"OLD",
   "Effective-dated ISIN mapping must select the old ticker series, not the reused current symbol.");
@@ -124,6 +134,16 @@ knowledgeLateLedger.records[0].known_from="2026-12-31T00:00:00Z";
 const knowledgeLateReport=buildCorporateActionPriceWindowAudit(index,documents,register,knowledgeLateLedger,identityVerification);
 assert.equal(knowledgeLateReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
   "Identity evidence not yet known at the decision time must not leak into historical analysis.");
+const invalidDecisionRegister=structuredClone(register);
+invalidDecisionRegister.events[0].identityDecisionAt="2026-12-30";
+const invalidDecisionReport=buildCorporateActionPriceWindowAudit(index,documents,invalidDecisionRegister,identityLedger,identityVerification);
+assert.equal(invalidDecisionReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
+  "A date-only identity decision must not be accepted as a timezone-aware timestamp.");
+const forgedVerification={records:identityVerification.records.map(record=>({...record,sha256:"f".repeat(64)}))};
+const forgedVerificationReport=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,forgedVerification);
+assert.equal(forgedVerificationReport.totals.eventsWithPriceSeries,0,
+  "A verified flag with a byte hash that does not match the ledger must not authorize a price join.");
+
 
 
 console.log("Corporate-action price-window diagnostics PASS: directional comparison, missing series, unmapped events and adjustment safety.");
