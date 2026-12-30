@@ -18,7 +18,8 @@ const DATA_FILES = {
   earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json",
   sourcePermissions: "./data/reference/source-permissions.json",
   updateStatus: "./data/reference/update-status.json",
-  priceReadiness: "./data/reference/price-session-readiness.json"
+  priceReadiness: "./data/reference/price-session-readiness.json",
+  coverage: "./data/reference/market-coverage-map.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -407,8 +408,8 @@ function dataCenter(){
 }
 
 function render(){
- const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology,dataCenter};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
+ const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology,dataCenter,coverage:()=>window.EGXCoverageCenter.render(state.data.coverage)};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات",coverage:"التغطية الشاملة"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
