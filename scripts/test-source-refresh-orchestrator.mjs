@@ -27,6 +27,11 @@ const approvedSource = id => ({
   },
   uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" }
 });
+const marketSessionDecision = {
+  decision: "confirmed_trading", confirmed: true, sessionDate: "2026-12-28",
+  evidenceUrl: "https://www.egx.com.eg/en/TradingCalendar", reviewer: "synthetic reviewer", reviewedAt: "2026-12-28"
+};
+const refresh = options => runSourceRefresh({ marketSessionDecision, ...options });
 const permissionRegistry = {
   schemaVersion: "1.0.0",
   policy: "fail_closed_independent_source_permission_keys",
@@ -47,7 +52,7 @@ const permissionRegistry = {
 assert.deepEqual(REQUIRED_REFRESH_USES, ["collect", "store", "process"]);
 let blockedAdapterCalled = false;
 let partialAdapterCalled = false;
-const report = await runSourceRefresh({
+const report = await refresh({
   permissionRegistry,
   repositoryRoot,
   sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success"],
@@ -81,7 +86,7 @@ assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reas
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_success_result");
 
 // An adapter cannot silently substitute a different session for the one requested.
-const wrongSession = await runSourceRefresh({
+const wrongSession = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"],
   requestedSession: "2026-12-28",
   adapters: { source_ok: async () => ({ status: "succeeded", batchId: "wrong-session", asOf: "2026-12-27", recordCount: 12 }) }
@@ -91,7 +96,7 @@ assert.equal(wrongSession.succeededCount, 0);
 assert.equal(wrongSession.failedCount, 1);
 assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 
-const wrongPartialSession = await runSourceRefresh({
+const wrongPartialSession = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_partial_wrong_session"],
   requestedSession: "2026-12-28",
   adapters: { source_partial_wrong_session: async () => ({ status: "partial", asOf: "2026-12-27", recordCount: 4 }) }
@@ -102,7 +107,7 @@ assert.equal(wrongPartialSession.failedCount, 1);
 assert.equal(wrongPartialSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
 
-const allBlocked = await runSourceRefresh({
+const allBlocked = await refresh({
   permissionRegistry,
   repositoryRoot,
   sourceIds: ["source_blocked"],
@@ -111,7 +116,7 @@ const allBlocked = await runSourceRefresh({
 assert.equal(allBlocked.status, "blocked");
 assert.equal(allBlocked.attemptedCount, 0);
 
-const noneConfigured = await runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_not_configured"] });
+const noneConfigured = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_not_configured"] });
 assert.equal(noneConfigured.status, "not_configured");
 
 // The repository's real registry currently grants no refresh permission to any source.
@@ -119,7 +124,7 @@ const forgedPermissions = structuredClone(permissionRegistry);
 forgedPermissions.sources[0].approval.evidenceSha256 = "0".repeat(64);
 let forgedAdapterCalled = false;
 await assert.rejects(
-  runSourceRefresh({
+  refresh({
     permissionRegistry: forgedPermissions,
     repositoryRoot,
     sourceIds: ["source_ok"],
@@ -132,22 +137,43 @@ assert.equal(forgedAdapterCalled, false, "an unverified permission must block ev
 const actualRegistry = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 let actualAdapterCalls = 0;
 const actualAdapters = Object.fromEntries(actualRegistry.sources.map(source => [source.id, async () => { actualAdapterCalls += 1; return { status: "succeeded" }; }]));
-const actualState = await runSourceRefresh({ permissionRegistry: actualRegistry, sourceIds: actualRegistry.sources.map(source => source.id), adapters: actualAdapters });
+const actualState = await refresh({ permissionRegistry: actualRegistry, sourceIds: actualRegistry.sources.map(source => source.id), adapters: actualAdapters });
 assert.equal(actualState.status, "blocked");
 assert.equal(actualState.blockedCount, actualRegistry.sources.length);
 assert.equal(actualState.attemptedCount, 0);
 assert.equal(actualAdapterCalls, 0, "the current all-denied registry must prevent every real adapter invocation");
 
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "0000-01-01" }), /real YYYY-MM-DD/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "0000-01-01T09:00:00Z" }), /valid timestamp/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T24:00:00Z" }), /valid timestamp/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/);
-const leapDayStart = await runSourceRefresh({
+await assert.rejects(() => runSourceRefresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
+  startedAt: "2026-12-28T09:00:00+02:00", adapters: { source_ok: async () => { throw new Error("must not run"); } }
+}), /marketSessionDecision/);
+await assert.rejects(() => refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
+  marketSessionDecision: { ...marketSessionDecision, sessionDate: "2026-12-27" }
+}), /exact requested EGX session/);
+await assert.rejects(() => refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
+  marketSessionDecision: { ...marketSessionDecision, confirmed: false }
+}), /exact requested EGX session/);
+await assert.rejects(() => refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
+  marketSessionDecision: { ...marketSessionDecision, evidenceUrl: "https://example.com/calendar" }
+}), /official EGX HTTPS evidence/);
+await assert.rejects(() => refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-30",
+  startedAt: "2026-12-28T09:00:00+02:00",
+  marketSessionDecision: { ...marketSessionDecision, sessionDate: "2026-12-30" }
+}), /future EGX sessions/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "0000-01-01" }), /real YYYY-MM-DD/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
+await assert.rejects(() => refresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "0000-01-01T09:00:00Z" }), /valid timestamp/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T24:00:00Z" }), /valid timestamp/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/);
+await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/);
+const leapDayStart = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2024-02-29T23:59:59+14:00",
   adapters: { source_ok: async () => ({ status: "succeeded", batchId: "leap-day", asOf: "2024-02-29", recordCount: 1 }) }
 });
