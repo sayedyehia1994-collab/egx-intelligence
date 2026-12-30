@@ -139,9 +139,9 @@ assert.equal(actualState.attemptedCount, 0);
 assert.equal(actualAdapterCalls, 0, "the current all-denied registry must prevent every real adapter invocation");
 
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "0000-01-01" }), /real YYYY-MM-DD/);\nawait assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
-await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/);
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "0000-01-01T09:00:00Z" }), /valid timestamp/);\nawait assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T24:00:00Z" }), /valid timestamp/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/);
