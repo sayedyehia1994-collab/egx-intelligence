@@ -64,8 +64,12 @@ duplicate.events.push(structuredClone(duplicate.events[0]));
 assert.ok(auditCorporateActions(duplicate).errors.some(error => error.includes("duplicate id")));
 
 const badIsin = structuredClone(register);
-badIsin.events[0].instrument.isin = "NOT-AN-ISIN";
-assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("invalid EGX ISIN")));
+badIsin.events[0].instrument.isin = "EGS01071C018";
+assert.ok(auditCorporateActions(badIsin).errors.some(error => error.includes("invalid Egyptian ISIN checksum")));
+
+const impossibleDate = structuredClone(register);
+impossibleDate.events[0].reportedDate = "2026-02-31";
+assert.ok(auditCorporateActions(impossibleDate).errors.some(error => error.includes("real Gregorian")));
 
 const unsafe = structuredClone(register);
 unsafe.events[0].adjustmentStatus = "approved";
