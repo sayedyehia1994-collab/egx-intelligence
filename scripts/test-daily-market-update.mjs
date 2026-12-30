@@ -18,18 +18,39 @@ assert.equal(report.coverageAssessment.expectedInstrumentCount, null);
 assert.equal(report.coverageAssessment.observedInstrumentCount, null);
 assert.equal(report.sessionCompleteness, "not_established");
 assert.equal(report.calendar.decision, "candidate_requires_official_confirmation");
+assert.equal(report.status, "session_unconfirmed");
 assert.equal(report.sourceCount, permissions.sources.length);
 assert.equal(report.sources.length, permissions.sources.length);
-assert.ok(report.sources.every(item => item.status === "skipped_no_permission"));
+assert.ok(report.sources.every(item => item.status === "skipped_session_unconfirmed"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
+assert.ok(report.sources.every(item => item.failureReason && item.permissionChecks.length === 3));
+
 const confirmedCalendarReport = await buildDailyMarketUpdate({
   now, date: "2026-12-29", permissions,
   calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01" } },
   runId: "test-confirmed-calendar"
 });
 assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
+assert.equal(confirmedCalendarReport.status, "blocked_no_source_permissions");
+assert.ok(confirmedCalendarReport.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
-assert.ok(report.sources.every(item => item.failureReason));
+
+const weekendReport = await buildDailyMarketUpdate({ now, date: "2026-12-25", permissions, calendar, runId: "test-weekend" });
+assert.equal(weekendReport.calendar.decision, "weekend_no_session");
+assert.equal(weekendReport.status, "no_market_session");
+assert.ok(weekendReport.sources.every(item => item.status === "skipped_no_session"));
+assert.ok(weekendReport.sources.every(item => item.session === null));
+assert.ok(weekendReport.sources.every(item => item.failureReason.includes("no EGX trading session")));
+
+const holidayReport = await buildDailyMarketUpdate({
+  now, date: "2026-12-27", permissions,
+  calendar: { closures: [{ date: "2026-12-27", evidenceUrl: "https://egx.com.eg/en/notice", reviewer: "reviewer", reviewedAt: "2026-12-27" }] },
+  runId: "test-holiday"
+});
+assert.equal(holidayReport.calendar.decision, "confirmed_holiday");
+assert.equal(holidayReport.status, "no_market_session");
+assert.ok(holidayReport.sources.every(item => item.status === "skipped_no_session"));
+
 const updateRunSchema = (await loadContracts()).get("update-run");
 assert.ok(report.sources.every(item => validateRecord(updateRunSchema, item).length === 0), "every persisted source outcome must satisfy update-run contract");
 assert.ok(validateRecord(updateRunSchema, null).length > 0, "null records must return validation errors instead of throwing");
@@ -52,9 +73,10 @@ try {
   assert.equal(snapshot.coverageAssessment.status, "not_assessed");
   assert.equal(snapshot.coverageAssessment.complete, false);
   assert.equal(snapshot.sessionCompleteness, "not_established");
+  assert.equal(snapshot.status, "session_unconfirmed");
   assert.equal(snapshot.sources.length, permissions.sources.length);
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
 
-console.log(JSON.stringify({ status: "pass", sources: permissions.sources.length, persistence: "pass" }));
+console.log(JSON.stringify({ status: "pass", sources: permissions.sources.length, calendarGates: "pass", persistence: "pass" }));
