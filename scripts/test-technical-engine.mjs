@@ -192,6 +192,10 @@ const swingFixture=Array(breakoutBars.length).fill(null);swingFixture[2]={latest
 const breakoutEvents=engine.confirmedBreakouts(breakoutBars,Array(7).fill(1),swingFixture,{relativeVolumeValues:Array(7).fill(1.8)});
 assert.equal(breakoutEvents[3].upwardBreakout.level,10,"breakout uses resistance confirmed before the current bar");assert.equal(breakoutEvents[3].upwardBreakout.relativeVolume,1.8,"breakout retains contemporaneous relative-volume context");
 assert.equal(breakoutEvents[4].upwardRetest.level,10,"retest requires touch and close back above resistance");assert.equal(breakoutEvents[4].upwardRetest.relativeVolume,1.8);
+const deepUndercutBars=[...breakoutBars.slice(0,4),{date:"2026-03-05",open:10.5,high:11,low:9.5,close:10.5,volume:120}];
+const deepUndercut=engine.confirmedBreakouts(deepUndercutBars,Array(5).fill(1),swingFixture.slice(0,5));
+assert.equal(deepUndercut[4].upwardRetest,null,"a deep undercut beyond the symmetric ATR tolerance must not count as a successful retest");
+assert.equal(deepUndercut[4].phase,"awaiting_retest");
 assert.equal(breakoutEvents[5].upwardContinuation.level,10,"continuation requires close above breakout-bar high after retest");assert.equal(breakoutEvents[5].upwardContinuation.relativeVolume,1.8);
 const failedBars=[...breakoutBars.slice(0,5),{date:"2026-03-06",open:10.5,high:11,low:9.5,close:9.8,volume:130}];
 const failedEvents=engine.confirmedBreakouts(failedBars,Array(6).fill(1),swingFixture.slice(0,6));
