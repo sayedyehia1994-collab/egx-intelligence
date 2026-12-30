@@ -24,8 +24,9 @@
         "isin": "EGS01071C017",
         "issuerCode": "EGS0107",
         "ticker": "WKOL",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/sigmacalendar?section=3&sector=All"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/sigmacalendar?section=3&sector=All",
+        "mappingReviewReason": "The current mappingEvidenceUrl is a secondary market-information source; an official or issuer-primary identity source must independently establish the ISIN-to-ticker mapping before this can be marked verified."
       },
       "reportedDate": "2026-11-04",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -57,8 +58,9 @@
         "isin": "EGS60231C015",
         "issuerCode": "EGS6023",
         "ticker": "CANA",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46150876&newsType=EGX"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46150876&newsType=EGX",
+        "mappingReviewReason": "The current mappingEvidenceUrl is a secondary market-information source; an official or issuer-primary identity source must independently establish the ISIN-to-ticker mapping before this can be marked verified."
       },
       "reportedDate": "2026-11-12",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact ex-date against circular",
@@ -129,8 +131,9 @@
         "isin": "EGS632D1C010",
         "issuerCode": null,
         "ticker": "MLIC",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46160373&newsType=EGX"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://www.sigma-cap.com/main/news_page_exact?newsId=46160373&newsType=EGX",
+        "mappingReviewReason": "The current mappingEvidenceUrl is a secondary market-information source; an official or issuer-primary identity source must independently establish the ISIN-to-ticker mapping before this can be marked verified."
       },
       "reportedDate": "2026-11-11",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm exact split effective date against circular",
@@ -159,8 +162,9 @@
         "isin": "EGS95001C011",
         "issuerCode": "EGS9500",
         "ticker": "ORAS",
-        "mappingStatus": "verified",
-        "mappingEvidenceUrl": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2"
+        "mappingStatus": "provisional_secondary",
+        "mappingEvidenceUrl": "https://www.okazinvest.com/okaz/newDetails.aspx?id=1311690&nb=2",
+        "mappingReviewReason": "The current mappingEvidenceUrl is a secondary market-information source; an official or issuer-primary identity source must independently establish the ISIN-to-ticker mapping before this can be marked verified."
       },
       "reportedDate": "2026-11-30",
       "dateSemantics": "EGX November monthly report date; EGX listing committee decision reproduced by market information provider states new shares listed and tradable from 2026-11-30",
