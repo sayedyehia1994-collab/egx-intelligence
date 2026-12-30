@@ -147,7 +147,13 @@ export function auditExperimentRegistry(registry) {
     if (event?.eventType === "trial_registered") {
       validateRegistration(event.payload, policy, errors);
       const trialId = event.payload?.trialId;
+      const familyId = event.payload?.familyId;
       const holdout = event.payload?.protocol?.holdout;
+      const familyAlreadyStarted = [...trials.values()].some(item =>
+        item.payload?.familyId === familyId &&
+        (results.has(item.payload?.trialId) || invalidated.has(item.payload?.trialId))
+      );
+      if (familyAlreadyStarted) addError(errors, `cannot add a trial to family ${familyId} after a member has a result or invalidation; family is sealed`);
       if (consumedHoldoutWindows.some(window => holdout?.startDate <= window.endDate && holdout?.endDate >= window.startDate)) addError(errors, `trial ${trialId} attempts to reuse a consumed holdout window`);
       if (trials.has(trialId)) addError(errors, `duplicate trial registration: ${trialId}`);
       else trials.set(trialId, event);
