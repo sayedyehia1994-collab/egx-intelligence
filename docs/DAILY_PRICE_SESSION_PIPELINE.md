@@ -12,7 +12,7 @@ Permission to use data inside the platform is not the same as permission to redi
 2. **Raw redistribution** is a separate permission. Without explicit approval, raw source files, downloadable price datasets and public raw-data APIs must remain disabled. A source may still be eligible for internal processing and in-platform display when redistribution is denied.
 3. Source metadata must also mark automation, storage and display as authorized, and the approval evidence must pass the retained-byte audit. No permission is inferred from a free account, public webpage, or accessible endpoint.
 
-The readiness report exposes `redistributionAllowed` separately from source eligibility and reports whether raw redistribution is enabled. This does not weaken the fail-closed rule: missing any of the four ingestion/display permissions blocks that source.
+The readiness report exposes `redistributionAllowed` per source and lists `redistributionEligibleSources` separately from ingestion eligibility. The report does not enable raw downloads or public raw-data APIs: `rawRedistributionEnabled` remains false because no redistribution endpoint is implemented by this pipeline. Any future export surface must enforce the permission for the exact source and dataset. This does not weaken the fail-closed rule: missing any of the four ingestion/display permissions blocks that source.
 
 ## Remaining data-quality gates
 
@@ -34,4 +34,4 @@ EGID describes licensed market-data products; a free public page is not a projec
 
 ## Activation sequence
 
-When a source with documented four-use ingestion/display permission is available, its daily batch can be tested against session, identity, completeness, provenance and market-batch admission gates. Raw exports and public data APIs require the separate redistribution approval and must remain off otherwise.
+When a source with documented four-use ingestion/display permission is available, its daily batch can be tested against session, identity, completeness, provenance and market-batch admission gates. Raw exports and public data APIs remain off in this implementation. A source-specific redistribution approval is recorded separately, but it does not by itself create or enable an export surface.
