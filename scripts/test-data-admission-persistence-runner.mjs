@@ -24,6 +24,10 @@ try {
     runId: "synthetic-admission-denied-001",
     mode: "production"
   };
+  await assert.rejects(
+    persistEvaluatedAdmission(evaluation, { ...metadata, mode: "research" }, { ledgerDir: dir }),
+    /evaluation mode must match/
+  );
   const result = await persistEvaluatedAdmission(evaluation, metadata, { ledgerDir: dir });
   assert.equal(result.outcome.status, "rejected");
   assert.equal(result.outcome.admitted, false);
