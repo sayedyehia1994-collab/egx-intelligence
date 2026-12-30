@@ -73,10 +73,12 @@ const rightsReview = {
   displayAllowed: false,
   redistributionAllowed: false
 };
-const research = evaluateMarketDataAdmission({
-  registry, sourceId: "datacedar_free", reconciliationReport,
-  requestedTickers: ["ABUK", "COMI"], snapshot, rightsReview,
+const validAdmissionArgs = {
+  reconciliationReport, snapshot, rightsReview,
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+};
+const research = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free", requestedTickers: ["ABUK", "COMI"], ...validAdmissionArgs
 });
 assert.equal(research.status, "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH");
 assert.equal(research.eligibleForResearch, true);
@@ -88,16 +90,16 @@ assert.equal(research.blockers.length, 0);
 // The admission gate re-reads retained bytes itself; a forged verification JSON
 // cannot override a missing, changed, or repository-escaping evidence file.
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), Buffer.from("tampered identity bytes"));
-const tamperedIdentityBytes = evaluateMarketDataAdmission({ requestedTickers: ["ABUK"] });
-assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("sha256_mismatch")));
+const tamperedIdentityBytes = evaluateMarketDataAdmission({ requestedTickers: ["ABUK"], ...validAdmissionArgs });
+assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("sha256_mismatch")), JSON.stringify(tamperedIdentityBytes.blockers));
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
 
 const traversalIdentityBytes = evaluateMarketDataAdmission({
   identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record =>
     record.record_id === "ABUK-v1" ? { ...record, source_document_path: "../identity.pdf" } : record) },
-  requestedTickers: ["ABUK"]
+  requestedTickers: ["ABUK"], ...validAdmissionArgs
 });
-assert.ok(traversalIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("unsafe_segments")));
+assert.ok(traversalIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("unsafe_segments")), JSON.stringify(traversalIdentityBytes.blockers));
 
 const outsideIdentityPath = permissionEvidenceRoot + "-outside.pdf";
 await writeFile(outsideIdentityPath, bytes);
@@ -105,9 +107,9 @@ await symlink(outsideIdentityPath, join(permissionEvidenceRoot, "evidence/identi
 const symlinkIdentityBytes = evaluateMarketDataAdmission({
   identityByteVerification: { ...identityByteVerification, records: identityByteVerification.records.map(record =>
     record.record_id === "ABUK-v1" ? { ...record, source_document_path: "evidence/identity-escape.pdf" } : record) },
-  requestedTickers: ["ABUK"]
+  requestedTickers: ["ABUK"], ...validAdmissionArgs
 });
-assert.ok(symlinkIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("escapes_repository_root")));
+assert.ok(symlinkIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("escapes_repository_root")), JSON.stringify(symlinkIdentityBytes.blockers));
 
 const forgedPermissionRegistry = structuredClone(permissionRegistry);
 forgedPermissionRegistry.sources[0].approval.evidenceSha256 = "0".repeat(64);
