@@ -32,14 +32,6 @@ for (const outcome of outcomes) {
 assert.equal(outcomes[2].batchId, "batch-1");
 assert.equal(outcomes[3].failureReason, "adapter_threw");
 
-const admission = {
-  schemaVersion: "1.0.0", sourceId: "provider_ok", asOf: "2026-12-29",
-  retrievedAt: "2026-12-30T21:45:00+02:00", runId: "admission-001", batchId: "batch-1",
-  status: "accepted", admitted: true,
-  checks: { rights: "passed", provenance: "passed", session: "passed", identity: "passed", quality: "passed", coverage: "passed" },
-  reasons: []
-};
-
 const gateIds = ["source_permission:collect", "raw_provenance_hash", "market_session_date", "canonical_uniqueness", "freshness", "coverage_completeness"];
 const eligibleResearch = {
   sourceId: "provider_ok", status: "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH",
