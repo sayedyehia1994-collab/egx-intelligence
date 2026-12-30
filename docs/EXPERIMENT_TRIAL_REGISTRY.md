@@ -44,3 +44,8 @@ Before any PBO implementation, build a common-sample matrix and run `scripts/tri
 ## Safety and interpretation
 
 The ledger accepts only long-only, unlevered trials. It does not authorize BUY signals, short selling, automatic execution or production deployment. All reports remain research-only until independent data rights, point-in-time universe, corporate-action, execution-cost, liquidity, holdout and statistical gates are separately satisfied.
+
+
+## Post-result invalidation and holdout-consumption guards
+
+A trial cannot be invalidated after a result has been attached. Invalidation is reserved for stopping a trial before its result is recorded; the append-only event history preserves that decision and its reason. An untouched holdout cannot be consumed for a family unless at least one family trial completed successfully, and every family trial has either a recorded result or a prior invalidation. This prevents consuming the final holdout solely for a family whose trials were all abandoned or failed. These are registry-integrity gates, not a substitute for independent review of the evidence artifact.
