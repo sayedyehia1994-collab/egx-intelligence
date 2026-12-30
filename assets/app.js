@@ -15,7 +15,9 @@ const DATA_FILES = {
   technicalResearch: "./data/reference/technical-research-status.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
-  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json"
+  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json",
+  sourcePermissions: "./data/reference/source-permissions.json",
+  updateStatus: "./data/reference/update-status.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -367,9 +369,31 @@ function methodology(){
  section("قواعد عدم التضليل",'<div class="section-body"><ul class="list-clean"><li><span>البيانات المفقودة</span><b>لا تتحول إلى صفر</b></li><li><span>السعر المتأخر</span><b>لا يوصف بأنه لحظي</b></li><li><span>المحرك غير المختبر</span><b>لا يدخل الإنتاج</b></li><li><span>البيانات التاريخية</span><b>لا تُستبدل بصمت</b></li><li><span>إشارة فنية</span><b>ليست توصية تداول</b></li></ul></div>')+'</div>'+
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
+function dataCenter(){
+ const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
+ const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
+ if(!perm)return head+'<div class="note-box warn">ملف الصلاحيات غير متاح في هذه النسخة، لذلك لا تُعرض حالة أي مصدر. الملف المفقود لا يعني أن المصادر معتمدة.</div>';
+ const uses=Array.isArray(perm.uses)?perm.uses:[],sources=Array.isArray(perm.sources)?perm.sources:[];
+ const useLabels={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
+ const label={approved:"معتمد",denied:"مقفول",prohibited:"ممنوع"},tone={approved:"teal",denied:"warn",prohibited:"negative"};
+ const countApproved=sources.reduce((n,s)=>n+uses.filter(u=>(s.uses||{})[u]==="approved").length,0);
+ const countProhibited=sources.reduce((n,s)=>n+uses.filter(u=>(s.uses||{})[u]==="prohibited").length,0);
+ const rows=sources.map(s=>'<div class="section-card" style="margin-bottom:10px"><div class="section-head"><h2>'+esc(s.name)+'</h2><small>'+esc(s.id)+'</small></div><div class="section-body"><div class="metric-list">'+uses.map(u=>{const d=(s.uses||{})[u]||"denied";return '<div class="metric-row"><span>'+esc(useLabels[u]||u)+'</span><b class="tag '+(tone[d]||"warn")+'">'+(label[d]||"مقفول")+'</b></div>';}).join('')+'</div></div></div>').join('');
+ const updateState=upd&&upd.status?upd.status:"not_yet_recorded";
+ const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":esc(updateState);
+ const updateNote=upd&&upd.note?esc(upd.note):"لا يوجد سجل تحديث بعد؛ وغياب السجل ليس تحديثًا ناجحًا.";
+ return head+
+ '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
+ stat("استخدامات معتمدة",fmt(countApproved,0),countApproved?"مسجّلة بدليل مكتوب":"لا شيء معتمد")+
+ stat("استخدامات ممنوعة",fmt(countProhibited,0),"تمنعها شروط المصدر نفسه")+
+ stat("حالة التحديث",updateText,updateNote)+'</div>'+
+ section("مفاتيح الصلاحيات لكل مصدر",rows||'<div class="empty">لا توجد مصادر مسجّلة.</div>',"معتمد = دليل مكتوب على الملف · مقفول = مفيش إذن · ممنوع = شروط المصدر بتمنعه")+
+ '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>';
+}
+
 function render(){
- const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات"};
+ const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology,dataCenter};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
