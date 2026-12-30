@@ -60,6 +60,7 @@ for(const event of register.events)event.identityDecisionAt="2026-12-30T12:00:00
 const identityVerification={records:identityLedger.records.map(record=>({record_id:record.record_id,verified:true}))};
 const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,identityVerification);
 assert.equal(report.totals.registeredEvents,5);
+console.log("DEBUG identity admission",JSON.stringify(report.events.map(event=>({id:event.eventId,status:event.status,temporal:event.temporalIdentityStatus,anchors:event.anchors.map(anchor=>({date:anchor.anchorDate,status:anchor.identityStatus,code:anchor.resolvedReutersCode,series:anchor.priceSeriesAvailable}))}))));
 assert.equal(report.totals.eventsWithPriceSeries,4);
 assert.equal(report.totals.eventsWithoutPriceSeries,1);
 const bonus=report.events.find(e=>e.eventId==="bonus");
