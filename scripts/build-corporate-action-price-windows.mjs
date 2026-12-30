@@ -89,13 +89,31 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       const observedRatio=before&&after?after.close/before.close:null;
       const eligibleAdjustmentAnchor=["exDividendDate","exRightDate","splitEffectiveDate","priceAdjustmentDate"].includes(anchor.label);
       let theoreticalRatio=null;
-      if(eligibleAdjustmentAnchor&&event.type==="stock_split"&&finite(event.terms?.ratio2)&&event.terms.ratio2>0)
-        theoreticalRatio=1/event.terms.ratio2;
-      if(eligibleAdjustmentAnchor&&event.type==="stock_dividend"&&finite(event.terms?.ratio1)&&finite(event.terms?.ratio2)&&event.terms.ratio1>0)
-        theoreticalRatio=event.terms.ratio1/(event.terms.ratio1+event.terms.ratio2);
-      if(eligibleAdjustmentAnchor&&event.type==="cash_dividend"&&finite(event.terms?.cashPerShareEgp)&&
-        before?.close>0&&event.terms.cashPerShareEgp>=0&&event.terms.cashPerShareEgp<before.close)
-        theoreticalRatio=(before.close-event.terms.cashPerShareEgp)/before.close;
+      let theoreticalRatioBasis="not_eligible_or_terms_unconfirmed";
+      const explicitShareRatio=event.terms?.newSharesPerOldShare;
+      const hasExplicitShareRatio=finite(explicitShareRatio)&&explicitShareRatio>0;
+      if(eligibleAdjustmentAnchor&&["stock_split","reverse_stock_split","stock_dividend"].includes(event.type)){
+        if(hasExplicitShareRatio){
+          // This field is explicitly defined as new shares per one existing
+          // share. Legacy ratio1/ratio2 fields are intentionally ignored:
+          // their numerator/denominator semantics are not standardized.
+          theoreticalRatio=1/(1+explicitShareRatio);
+          theoreticalRatioBasis="explicit_new_shares_per_existing_share";
+        }else{
+          theoreticalRatioBasis="blocked_ambiguous_share_ratio_semantics";
+        }
+      }
+      if(eligibleAdjustmentAnchor&&["cash_dividend","extraordinary_cash_dividend"].includes(event.type)){
+        const cash=event.terms?.cashPerShareEgp;
+        const explicitExDate=event.terms?.exDividendDate;
+        if(anchor.label==="exDividendDate"&&anchor.date===explicitExDate&&event.terms?.currency==="EGP"&&
+          finite(cash)&&cash>0&&before?.close>cash){
+          theoreticalRatio=(before.close-cash)/before.close;
+          theoreticalRatioBasis="explicit_egp_cash_per_share_and_ex_dividend_date";
+        }else{
+          theoreticalRatioBasis="blocked_missing_cash_dividend_terms_or_reference";
+        }
+      }
       const mechanicalComparison=observedRatio===null||theoreticalRatio===null
         ?"not_comparable"
         :observedRatio>theoreticalRatio?"observed_above_theoretical"
@@ -115,6 +133,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
         observedCloseRatio:round(observedRatio),
         eligibleAdjustmentAnchor,
         theoreticalMechanicalRatio:round(theoreticalRatio),
+        theoreticalRatioBasis,
         ratioDifference:round(observedRatio!==null&&theoreticalRatio!==null?observedRatio-theoreticalRatio:null),
         mechanicalComparison,
         observationStatus:invalidPriceIndex?"blocked_invalid_or_nonchronological_price_index":!seriesStructureValid?"blocked_malformed_price_series_arrays":!identity?"blocked_identity_unresolved":!before||!after?"insufficient_window":"diagnostic_only_not_adjustment_evidence"
