@@ -394,5 +394,261 @@
     "لا تعدّل الأسعار تاريخيًا قبل إثبات ISIN والحدث وشروطه وتاريخ ex/effective الصحيح.",
     "لا تعرض أي سعر على أنه حديث دون session_date وsource وretrieved_at وfreshness gate.",
     "لا يوجد جمع آلي أو تخزين أو عرض من مصدر قبل منح الصلاحيات لكل استخدام على حدة."
+  ],
+  "instrumentFamilies": [
+    {
+      "id": "equity",
+      "name": "سهم",
+      "requiredIdentity": [
+        "isin",
+        "issuerId",
+        "exchangeCode",
+        "marketSegment",
+        "shareClass"
+      ],
+      "marketData": [
+        "sessionDate",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover",
+        "trades"
+      ],
+      "cashFlowModel": "cash_dividend_and_stock_dividend"
+    },
+    {
+      "id": "treasury_bill",
+      "name": "أذون خزانة",
+      "requiredIdentity": [
+        "isin",
+        "issueDate",
+        "maturityDate",
+        "tenorDays",
+        "currency"
+      ],
+      "marketData": [
+        "auctionDate",
+        "acceptedYield",
+        "secondaryMarketPriceOrYield",
+        "asOf"
+      ],
+      "cashFlowModel": "discount_instrument_principal_redemption_no_equity_coupon"
+    },
+    {
+      "id": "government_bond",
+      "name": "سند حكومي",
+      "requiredIdentity": [
+        "isin",
+        "issuerId",
+        "issueDate",
+        "maturityDate",
+        "currency",
+        "nominalValue",
+        "couponType",
+        "dayCountConvention"
+      ],
+      "marketData": [
+        "cleanPrice",
+        "dirtyPrice",
+        "accruedInterest",
+        "yieldToMaturity",
+        "asOf"
+      ],
+      "cashFlowModel": "coupon_interest_and_principal_redemption"
+    },
+    {
+      "id": "sukuk",
+      "name": "صك",
+      "requiredIdentity": [
+        "isin",
+        "issuerId",
+        "issueDate",
+        "maturityDate",
+        "currency",
+        "nominalValue",
+        "profitDistributionTerms"
+      ],
+      "marketData": [
+        "cleanPrice",
+        "dirtyPrice",
+        "accruedProfit",
+        "yieldOrProfitRate",
+        "asOf"
+      ],
+      "cashFlowModel": "profit_distribution_and_redemption_per_issuance_terms"
+    },
+    {
+      "id": "corporate_bond",
+      "name": "سند شركة",
+      "requiredIdentity": [
+        "isin",
+        "issuerId",
+        "issueDate",
+        "maturityDate",
+        "currency",
+        "nominalValue",
+        "couponType",
+        "seniority"
+      ],
+      "marketData": [
+        "cleanPrice",
+        "dirtyPrice",
+        "accruedInterest",
+        "yieldToMaturity",
+        "asOf"
+      ],
+      "cashFlowModel": "coupon_interest_and_principal_redemption"
+    },
+    {
+      "id": "securitization_tranche",
+      "name": "شريحة سند توريق",
+      "requiredIdentity": [
+        "isin",
+        "issuerId",
+        "trancheId",
+        "seniority",
+        "issueDate",
+        "maturityDate",
+        "currency",
+        "paymentWaterfall"
+      ],
+      "marketData": [
+        "cleanPrice",
+        "dirtyPrice",
+        "accruedInterest",
+        "yieldToMaturity",
+        "asOf"
+      ],
+      "cashFlowModel": "tranche_cashflow_waterfall_and_amortization"
+    },
+    {
+      "id": "fund_etf",
+      "name": "صندوق / ETF",
+      "requiredIdentity": [
+        "isin",
+        "fundManager",
+        "fundType",
+        "currency"
+      ],
+      "marketData": [
+        "nav",
+        "marketPrice",
+        "unitsOutstanding",
+        "asOf"
+      ],
+      "cashFlowModel": "fund_distribution_and_redemption_terms"
+    }
+  ],
+  "eventTaxonomy": [
+    {
+      "id": "cash_dividend",
+      "name": "توزيع نقدي للسهم",
+      "dates": [
+        "announcementDate",
+        "recordDate",
+        "exDate",
+        "paymentDate"
+      ],
+      "amount": "cashPerShare"
+    },
+    {
+      "id": "stock_dividend",
+      "name": "توزيع أسهم مجانية",
+      "dates": [
+        "announcementDate",
+        "recordDate",
+        "exDate",
+        "distributionDate"
+      ],
+      "amount": "shareRatio"
+    },
+    {
+      "id": "bond_coupon",
+      "name": "كوبون/فائدة سند",
+      "dates": [
+        "announcementDate",
+        "accrualStartDate",
+        "accrualEndDate",
+        "couponDate",
+        "paymentDate"
+      ],
+      "amount": "couponRateOrAmount"
+    },
+    {
+      "id": "floating_coupon_reset",
+      "name": "إعادة تسعير كوبون متغير",
+      "dates": [
+        "resetAnnouncementDate",
+        "periodStartDate",
+        "periodEndDate",
+        "paymentDate"
+      ],
+      "amount": "benchmarkPlusSpread"
+    },
+    {
+      "id": "principal_redemption",
+      "name": "استرداد أصل سند",
+      "dates": [
+        "announcementDate",
+        "redemptionDate"
+      ],
+      "amount": "principalAmount"
+    },
+    {
+      "id": "treasury_bill_maturity",
+      "name": "استحقاق أذون خزانة",
+      "dates": [
+        "issueDate",
+        "maturityDate"
+      ],
+      "amount": "redemptionValue"
+    },
+    {
+      "id": "rights_issue",
+      "name": "حق اكتتاب",
+      "dates": [
+        "announcementDate",
+        "recordDate",
+        "exDate",
+        "subscriptionStartDate",
+        "subscriptionEndDate",
+        "listingDate"
+      ],
+      "amount": "subscriptionPriceAndRatio"
+    },
+    {
+      "id": "capital_change",
+      "name": "زيادة/تخفيض رأس المال",
+      "dates": [
+        "announcementDate",
+        "effectiveDate",
+        "listingDate"
+      ],
+      "amount": "capitalAndShareCountChange"
+    },
+    {
+      "id": "split_or_reverse_split",
+      "name": "تجزئة/دمج أسهم",
+      "dates": [
+        "announcementDate",
+        "recordDate",
+        "exDate",
+        "effectiveDate"
+      ],
+      "amount": "shareConversionRatio"
+    },
+    {
+      "id": "merger_or_acquisition",
+      "name": "اندماج/استحواذ",
+      "dates": [
+        "announcementDate",
+        "approvalDate",
+        "effectiveDate",
+        "listingDate"
+      ],
+      "amount": "considerationAndExchangeRatio"
+    }
   ]
 }
