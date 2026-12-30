@@ -79,3 +79,10 @@ The validation workflow runs:
 ## Permission approval byte integrity
 
 The independent source-permission registry is not trusted from approval metadata alone. Before returning research or production-review eligibility, the admission gate re-reads each retained permission document and each referenced identity-evidence document from safe repository-relative paths and recalculates SHA-256 and byte length. A missing document, path escape, symlink escape or digest mismatch adds a hard admission blocker. This proves byte integrity only; human review must still establish authenticity and exact legal scope.
+
+
+## Source refresh is not market-data admission
+
+The independent source-refresh orchestrator now requires an explicit `confirmed_trading` session decision matching the exact requested session before it can invoke any provider adapter. The decision must cite an official EGX HTTPS host, identify a reviewer, have a valid review date no later than the Cairo-local refresh start date, and cannot refer to a future Cairo-local session. Missing, unconfirmed, mismatched, non-EGX, future-session or future-reviewed decisions fail before adapter invocation.
+
+A provider adapter result of `succeeded` means only that the adapter reported a successful retrieval operation. The orchestrator emits `dataAdmission.status=not_evaluated` and `dataAdmission.admitted=false`; it does not parse, validate or admit the returned market-data batch. A separate full admission decision must still pass the independent source-rights, provenance, point-in-time, same-session coverage, canonical bitemporal identity and retained-byte gates documented above. Neither a successful adapter nor a successful refresh status is permission to use the returned prices for research or trading.
