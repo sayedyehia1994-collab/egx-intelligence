@@ -181,6 +181,9 @@ const INVARIANTS = {
   notEvaluatedAdmissionCannotBeAdmitted(record, path, errors) {
     if (record.status === "not_evaluated" && record.admitted !== false) errors.push(path + ": not-evaluated admission cannot be admitted");
   },
+  admissionScopeIsExplicit(record, path, errors) {
+    if (!["bounded_internal_research", "production"].includes(record.scope)) errors.push(path + ": admission scope must be explicit");
+  },
   admissionStatusMatchesDecision(record, path, errors) {
     if (record.status === "accepted" && record.admitted !== true) errors.push(path + ": accepted status requires admitted=true");
     if (record.status !== "accepted" && record.admitted !== false) errors.push(path + ": only accepted status may set admitted=true");
