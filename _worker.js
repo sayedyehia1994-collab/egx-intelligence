@@ -81,6 +81,7 @@ async function storeGet(env, name, key) {
   const stub = await stubFor(env, name);
   try {
     const res = await stub.fetch('https://gate/get?key=' + encodeURIComponent(key));
+    if (!res.ok) throw new GateUnavailable('read rejected');
     const body = await res.json();
     return body.value === undefined ? null : body.value;
   } catch (e) { throw new GateUnavailable('read failed'); }
@@ -89,14 +90,16 @@ async function storeGet(env, name, key) {
 async function storePut(env, name, key, value) {
   const stub = await stubFor(env, name);
   try {
-    await stub.fetch('https://gate/put', { method: 'POST', body: JSON.stringify({ key: key, value: value }) });
+    const res = await stub.fetch('https://gate/put', { method: 'POST', body: JSON.stringify({ key: key, value: value }) });
+    if (!res.ok) throw new GateUnavailable('write rejected');
   } catch (e) { throw new GateUnavailable('write failed'); }
 }
 
 async function storeDelete(env, name, key) {
   const stub = await stubFor(env, name);
   try {
-    await stub.fetch('https://gate/delete?key=' + encodeURIComponent(key));
+    const res = await stub.fetch('https://gate/delete?key=' + encodeURIComponent(key));
+    if (!res.ok) throw new GateUnavailable('delete rejected');
   } catch (e) { throw new GateUnavailable('delete failed'); }
 }
 
@@ -104,6 +107,7 @@ async function storeIncrement(env, name, key, windowSeconds) {
   const stub = await stubFor(env, name);
   try {
     const res = await stub.fetch('https://gate/inc?key=' + encodeURIComponent(key) + '&window=' + windowSeconds);
+    if (!res.ok) throw new GateUnavailable('increment rejected');
     const body = await res.json();
     return Number(body.value);
   } catch (e) { throw new GateUnavailable('increment failed'); }
