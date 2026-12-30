@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { toSourceRefreshOutcomeRecords, toPublishedUpdateRun } from "./source-outcome-pipeline.mjs";
+import { toSourceRefreshOutcomeRecords, toDataAdmissionOutcome, toPublishedUpdateRun } from "./source-outcome-pipeline.mjs";
 import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const contracts = await loadContracts();
@@ -39,7 +39,43 @@ const admission = {
   checks: { rights: "passed", provenance: "passed", session: "passed", identity: "passed", quality: "passed", coverage: "passed" },
   reasons: []
 };
-const publication = {
+
+const gateIds = ["source_permission:collect", "raw_provenance_hash", "market_session_date", "canonical_uniqueness", "freshness", "coverage_completeness"];
+const eligibleResearch = {
+  sourceId: "provider_ok", status: "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH",
+  eligibleForResearch: true, eligibleForProduction: false, productionApprovalGranted: false,
+  blockers: [], gates: gateIds.map(id => ({ id, passed: true, reason: "synthetic test only" }))
+};
+const researchAdmission = toDataAdmissionOutcome({
+  evaluation: eligibleResearch, sourceId: "provider_ok", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "batch-1", runId: "admission-research-001", mode: "research"
+});
+assert.equal(researchAdmission.status, "accepted");
+assert.equal(researchAdmission.scope, "bounded_internal_research");
+assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), researchAdmission), []);
+assert.throws(() => toPublishedUpdateRun({ admission: researchAdmission, publication: {
+  published: true, sourceId: "provider_ok", session: "2026-12-29", batchId: "batch-1",
+  runId: "publish-research", publishedAt: "2026-12-30T21:46:05+02:00", rowsWritten: 5
+} }), /production-scoped/);
+
+const reviewOnly = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION_REVIEW", eligibleForResearch: false, eligibleForProductionReview: true };
+const reviewOutcome = toDataAdmissionOutcome({
+  evaluation: reviewOnly, sourceId: "provider_ok", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "batch-1", runId: "admission-review-001", mode: "production"
+});
+assert.equal(reviewOutcome.status, "not_evaluated", "review eligibility is not production admission");
+assert.equal(reviewOutcome.admitted, false);
+assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), reviewOutcome), []);
+
+const blocked = { ...eligibleResearch, status: "BLOCKED", eligibleForResearch: false, blockers: [{ gate: "source_permission:collect", reason: "permission_denied" }] };
+const rejectedOutcome = toDataAdmissionOutcome({
+  evaluation: blocked, sourceId: "provider_ok", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "batch-1", runId: "admission-rejected-001", mode: "research"
+});
+assert.equal(rejectedOutcome.status, "rejected");
+assert.equal(rejectedOutcome.checks.rights, "failed");
+assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), rejectedOutcome), []);
+\nconst publication = {
   published: true, sourceId: "provider_ok", session: "2026-12-29", batchId: "batch-1",
   runId: "publish-001", startedAt: "2026-12-30T21:46:00+02:00",
   publishedAt: "2026-12-30T21:46:05+02:00", rowsWritten: 5
