@@ -44,6 +44,12 @@ try {
   assert.equal(beforeInstrumentLife.valid, false);
   assert.ok(beforeInstrumentLife.errors.some(x => x.includes("precedes instrument validFrom")));
 
+  const invalidEvidenceTimestamp = validateIssuerEventLedger(instruments, {
+    events: [{ ...baseEvent, sourceEvidence: [{ ...evidence, reviewedAt: "2026-01-02T25:00:00Z" }] }]
+  }, root);
+  assert.equal(invalidEvidenceTimestamp.valid, false);
+  assert.ok(invalidEvidenceTimestamp.errors.some(x => x.includes("timezone-aware")));
+
   const impossibleDate = validateIssuerEventLedger(instruments, { events: [{ ...baseEvent, exDate: "2026-02-30" }] }, root);
   assert.equal(impossibleDate.valid, false);
   assert.ok(impossibleDate.errors.some(x => x.includes("exDate")));
