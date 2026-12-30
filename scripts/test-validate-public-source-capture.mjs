@@ -39,6 +39,12 @@ try {
   assert.deepEqual(validateCaptureManifest({schemaVersion:1,captures:[base.captures[0]]},{},root),{
     status:"blocked",admitted:0,rejected:1,errors:["invalid_source_registry_schema"]
   });
+  assert.deepEqual(validateCaptureManifest({schemaVersion:1,captures:[base.captures[0]]},{sources:[null]},root),{
+    status:"blocked",admitted:0,rejected:1,errors:["invalid_source_registry_schema"]
+  });
+  assert.deepEqual(validateCaptureManifest({schemaVersion:1,captures:[base.captures[0]]},{sources:[registry.sources[0],{...registry.sources[0]}]},root),{
+    status:"blocked",admitted:0,rejected:1,errors:["duplicate_source_registry_id"]
+  });
   assert.deepEqual(validateCaptureManifest({schemaVersion:2,captures:[base.captures[0]]},registry,root),{
     status:"blocked",admitted:0,rejected:1,errors:["invalid_manifest_schema"]
   });
