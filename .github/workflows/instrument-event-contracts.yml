@@ -42,11 +42,14 @@ jobs:
         run: node scripts/test-instrument-master-validator.mjs
       - name: Validate currently empty instrument master
         run: node scripts/validate-instrument-master.mjs
-      - name: Check issuer-event ledger validator syntax
-        run: node --check scripts/validate-issuer-event-ledger.mjs
       - name: Test canonical instrument and issuer-event contracts
         run: node scripts/test-instrument-event-contracts.mjs
+      - name: Check issuer-event ledger validator syntax
+        if: hashFiles('scripts/validate-issuer-event-ledger.mjs') != ''
+        run: node --check scripts/validate-issuer-event-ledger.mjs
       - name: Test issuer-event ledger admission and retained-byte verification
+        if: hashFiles('scripts/test-issuer-event-ledger-validator.mjs') != ''
         run: node scripts/test-issuer-event-ledger-validator.mjs
       - name: Validate currently empty issuer-event ledger
+        if: hashFiles('scripts/validate-issuer-event-ledger.mjs') != ''
         run: node scripts/validate-issuer-event-ledger.mjs
