@@ -28,7 +28,7 @@ Each evaluated batch must provide:
 - a bitemporal identity ledger with effective-session and knowledge-time intervals;
 - an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL, and naming the repository-relative evidence path. The admission gate independently re-reads that file, recalculates its SHA-256 and byte length, and rejects traversal or symlink escapes; a caller-supplied `verified=true` flag is insufficient.
 
-A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility.
+A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility. The admission gate also requires an explicit `marketSessionDecision` from the reviewed session-calendar workflow: it must be `confirmed_trading`, carry `confirmed: true`, match the requested `marketSessionDate`, and include official EGX HTTPS evidence, a reviewer, and a review date no later than the decision timestamp. A syntactically valid weekday or a caller-supplied session date alone cannot establish that trading occurred; unconfirmed weekdays, holidays, and mismatched session decisions remain blocked.
 
 ## Current data state
 
