@@ -382,7 +382,15 @@ function render(){
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
- $("#pageContent").innerHTML=pages[state.page]();
+ const content=$("#pageContent");
+ content.innerHTML=pages[state.page]();
+ if(state.data.publicationStatus?.status==="source_data_withheld_pending_permissions"){
+  const publicationNotice=document.createElement("div");
+  publicationNotice.className="note-box warn";
+  publicationNotice.setAttribute("role","status");
+  publicationNotice.textContent=state.data.publicationStatus.messageAr||"تم تعليق عرض البيانات لحين إثبات صلاحيات المصدر.";
+  content.prepend(publicationNotice);
+ }
  const search=$("#stockSearch");if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");next.focus();next.setSelectionRange(pos,pos);});
  const sort=$("#sortSelect");if(sort){sort.value=state.sort;sort.addEventListener("change",e=>{state.sort=e.target.value;render();});}
  const dir=$("#directionSelect");if(dir){dir.value=String(state.direction);dir.addEventListener("change",e=>{state.direction=Number(e.target.value);render();});}
