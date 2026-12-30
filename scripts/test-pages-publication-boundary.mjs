@@ -12,6 +12,9 @@ const appSource = await readFile(new URL("../assets/app.js", import.meta.url), "
 assert.match(appSource, /content\.innerHTML=pages\[state\.page\]\(\)/, "module pages must render even when unrelated datasets are withheld");
 assert.doesNotMatch(appSource, /if\(publicationApproved \|\| state\.page===\"methodology\"/, "a global publication flag must not blank every analytical route");
 assert.match(appSource, /publishedDatasets/, "the client must load only dataset groups retained in the publication artifact");
+assert.match(appSource, /const search=\$\("#stockSearch"\)/, "screener search must be rebound after page rendering");
+assert.match(appSource, /const sort=\$\("#sortSelect"\)/, "screener sort must be rebound after page rendering");
+assert.match(appSource, /const dir=\$\("#directionSelect"\)/, "screener direction must be rebound after page rendering");
 const pagesWorkflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
 assert.match(pagesWorkflow, /deploy:\n\s+if: github\.ref ===? ['"]refs\/heads\/main['"]/, "Pages deployment must be restricted to main, including manual workflow dispatch");
 
