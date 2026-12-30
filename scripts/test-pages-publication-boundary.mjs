@@ -8,6 +8,9 @@ import { loadRegistry } from "./source-permission-gate.mjs";
 assert.ok(DATASET_RULES.some(dataset => dataset.sources.includes("tradingview_market_data")), "dataset rules must use the canonical TradingView source id");
 assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview")), "dataset rules must not use the obsolete TradingView alias");
 
+const pagesWorkflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+assert.match(pagesWorkflow, /deploy:\n\s+if: github\.ref ===? ['"]refs\/heads\/main['"]/, "Pages deployment must be restricted to main, including manual workflow dispatch");
+
 const repositoryCoverage = await assertDatasetCoverage({ root: process.cwd() });
 assert.equal(repositoryCoverage.classified, repositoryCoverage.files);
 const root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
@@ -60,5 +63,6 @@ console.log(JSON.stringify({
   classifiedDataFiles: postPreparationCoverage.classified,
   datasetsWithheld: status.withheld.length,
   blockedDecisions: status.withheld.reduce((sum, item) => sum + item.blocked.length, 0),
-  safeGovernanceFilesPreserved: SAFE_DATA_FILES.length
+  safeGovernanceFilesPreserved: SAFE_DATA_FILES.length,
+  deploymentBranchGuard: "main_only"
 }));
