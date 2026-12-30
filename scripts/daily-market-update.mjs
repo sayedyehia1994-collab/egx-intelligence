@@ -8,6 +8,7 @@ import { readFile, mkdir, appendFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
 import { validateRegistry, decide } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 
 const PERMISSIONS_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
 const CALENDAR_PATH = new URL("../data/reference/market-calendar-overrides.json", import.meta.url);
@@ -29,8 +30,10 @@ function safeId(value) {
   return String(value).replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
-export async function buildDailyMarketUpdate({ now = new Date(), date = null, permissions, calendar = {}, runId = "manual-local-run" }) {
+export async function buildDailyMarketUpdate({ now = new Date(), date = null, permissions, calendar = {}, runId = "manual-local-run", repositoryRoot = process.cwd() }) {
   validateRegistry(permissions);
+  const permissionEvidence = verifyApprovalEvidenceRegistrySync(permissions, { repositoryRoot });
+  if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   const calendarDecision = decideMarketSession({ now, date, calendar });
   const startedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString();
   const asOf = calendarDecision.sessionDate;
