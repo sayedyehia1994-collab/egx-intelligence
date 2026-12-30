@@ -81,8 +81,9 @@ const GATE_GROUPS = [
 function admissionCheckStates(evaluation) {
   const states = { rights: "not_evaluated", provenance: "not_evaluated", session: "not_evaluated", identity: "not_evaluated", quality: "not_evaluated", coverage: "not_assessed" };
   for (const gate of evaluation.gates || []) {
+    if (!gate || typeof gate.id !== "string" || typeof gate.passed !== "boolean") throw new TypeError("admission evaluation contains a malformed gate");
     const group = GATE_GROUPS.find(([, pattern]) => pattern.test(gate.id))?.[0];
-    if (!group) continue;
+    if (!group) throw new TypeError("unmapped admission gate: " + gate.id);
     if (!gate.passed) states[group] = "failed";
     else if (states[group] !== "failed") states[group] = "passed";
   }
