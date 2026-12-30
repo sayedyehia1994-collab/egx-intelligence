@@ -1,0 +1,88 @@
+# Point-in-time market-data admission
+
+## Purpose
+
+A market-data batch is not admissible merely because its parser succeeds, its provider describes it as free, or a separate rights-review record says it may be used. Admission requires independent checks for source permissions, documented terms, source provenance, point-in-time freshness, same-session coverage, canonical instrument identity, bitemporal identity, and retained original-byte verification.
+
+This module is a fail-closed research control. It is not a downloader, does not grant permission, and does not approve production use.
+
+## Independent permission keys
+
+`scripts/market-data-admission-gate.mjs` now calls the independent source permission registry through `scripts/source-permission-gate.mjs`.
+
+Required uses:
+- Bounded internal research: `collect`, `store`, and `process`.
+- Production review eligibility: `collect`, `store`, `process`, and `display`.
+
+Raw-data redistribution is a separate permission and is not implied by display permission. Any workflow that offers raw downloads must require the separate `redistribute` key.
+
+A missing, malformed, unknown, denied, or prohibited permission key blocks admission. A legacy `rightsReview` object cannot override the independent source registry. The source registry and the terms review are separate gates and both must pass.
+
+## Evidence and point-in-time controls
+
+Each evaluated batch must provide:
+- a registered source ID and a versioned terms review;
+- source-matched snapshot metadata, timezone-aware retrieval/knowledge/observation timestamps, and a SHA-256 plus byte length for the retained raw response;
+- an explicit freshness budget and complete same-session coverage for the requested instruments;
+- a directory reconciliation record with exact Reuters-code and checksum-valid Egyptian ISIN matches;
+- a bitemporal identity ledger with effective-session and knowledge-time intervals;
+- an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL, and naming the repository-relative evidence path. The admission gate independently re-reads that file, recalculates its SHA-256 and byte length, and rejects traversal or symlink escapes; a caller-supplied `verified=true` flag is insufficient.
+
+A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility. The admission gate also requires an explicit `marketSessionDecision` from the reviewed session-calendar workflow: it must be `confirmed_trading`, carry `confirmed: true`, match the requested `marketSessionDate`, and include official EGX HTTPS evidence, a reviewer, and a review date no later than the decision timestamp. A syntactically valid weekday or a caller-supplied session date alone cannot establish that trading occurred; unconfirmed weekdays, holidays, and mismatched session decisions remain blocked. This currently validates the decision's evidence metadata and official hostname; it does **not** independently retain, hash, or re-parse the calendar evidence bytes. Until that separate evidence-byte control is implemented and populated, this metadata check must not be described as proof that the cited page's contents are authentic or complete.
+
+## Normalized market-batch identity admission
+
+`validateMarketBatch` is a structural/provenance preflight only. It does not establish canonical instrument identity and must not be used as an admission decision. The full `validateMarketBatchAdmission` path additionally requires:
+
+- a populated bitemporal identity ledger and its retained-original-byte verification report;
+- an explicit timezone-aware `identityDecisionAt` on every instrument, no later than the batch retrieval timestamp; future knowledge cannot leak backward, and batch retrieval time/build time are never substituted;
+- resolution of the exact Reuters code for the batch's market session and decision-time knowledge boundary;
+- an exact match between the displayed ticker and the supplied Reuters code after normalization (including `.CA` aliases), plus an exact match between the caller-supplied `instrumentId` and the resolved canonical instrument ID;
+- a successful fresh SHA-256 and byte-length recheck of the retained original evidence, including source URL and repository-relative path.
+
+A missing ledger, empty/unresolved mapping, missing decision timestamp, mismatched instrument ID, stale verification report, changed evidence bytes, or unsafe retained path blocks the entire batch. The CLI therefore requires both an identity-ledger file and a verification-report file; the empty template intentionally cannot admit a real batch. Synthetic CI fixtures exercise successful resolution, mismatched IDs, missing decision time and post-verification tampering. This is an admission control only; it does not activate a provider, grant data rights, or certify price accuracy.
+
+## Issuer-event identity joins
+
+The issuer-event study does not treat a checksum-valid Egyptian ISIN as proof that the security belonged to a ticker on a historical event date. An ISIN found on an event record is retained as a candidate and is compared with the point-in-time mapping; it cannot independently establish a cross-ticker join or suppress a same-ticker confounder.
+
+The study accepts a resolved identity only when all of the following hold:
+- the event carries an explicit `identityDecisionAt` timezone-aware timestamp; the event date, announcement date, file build time, and current time are never substituted for that historical knowledge boundary;
+- the bitemporal ledger resolves the event ticker for the exact effective session and that decision-time boundary;
+- the event's optional checksum-valid ISIN does not conflict with the ledger's official mapping;
+- the retained-original-byte verification report contains a successful record for the exact ledger record ID, matching source URL, SHA-256, byte length, and a repository-relative retained path; the issuer-study CLI re-opens and re-hashes the retained file again at build time, so a stale verification report cannot survive later file tampering.
+
+The study CLI reads `data/reference/temporal-instrument-identity-ledger.template.json` by default. A populated verification report can be supplied with `--identity-verification FILE`; an alternate ledger can be supplied with `--identity-ledger FILE`. With the intentionally empty template or no matching verification record, events remain identity-unverified and are quarantined from clean descriptive aggregates. For unresolved identities, same-ticker matching remains a conservative confounder fallback; different ticker symbols are not joined merely because their event records contain the same ISIN string.
+
+This control is a research admission boundary, not a source of historical identity data. The ledger remains empty until official effective-dated evidence and retained source bytes are legitimately available and independently reviewed.
+## Current data state
+
+The temporal identity ledger template is intentionally empty. No official effective-dated identity history is fabricated or inferred. The current source permission registry also remains closed; the new tests use synthetic fixtures only. Therefore, no live or historical market batch becomes eligible through this change.
+
+DataCedar's published terms (updated 2026-12-23) permit reasonable bounded query results and derived analytics for internal research, while prohibiting substantial archive mirroring and raw or substantially similar redistribution. Its EGX coverage page lists 261 directory entries but currently reports only 3 of 261 with enough recent daily prices for a full page; the first available date varies by symbol, and minute history is not backfilled. The free Explorer plan is limited to one year of daily history, seven days of minute history, three symbols per request, and one request per second. This is not a full-universe historical source. Despite the bounded internal-use language, the project permission registry remains denied pending explicit project-scope approval and a measurable coverage evaluation; no DataCedar request or processing is currently admitted.
+
+## CI contract
+
+The validation workflow runs:
+- market-data admission tests, including a regression proving that an otherwise valid legacy rights-review fixture cannot bypass denied independent permission keys;
+- bitemporal identity tests for historical as-known replay, correction boundaries, empty-ledger abstention, and conflicting mappings;
+- retained-byte verification tests for source URL, SHA-256, byte length, missing files, and impossible verification chronology.
+
+## Non-goals
+
+- No live provider connection or scheduled price collector.
+- No scraping, hidden endpoints, paid data subscription, or credential use.
+- No automatic corporate-action adjustment.
+- No BUY/SELL signal, short selling, leverage, or order execution.
+- No production approval by construction.
+
+## Permission approval byte integrity
+
+The independent source-permission registry is not trusted from approval metadata alone. Before returning research or production-review eligibility, the admission gate re-reads each retained permission document and each referenced identity-evidence document from safe repository-relative paths and recalculates SHA-256 and byte length. A missing document, path escape, symlink escape or digest mismatch adds a hard admission blocker. This proves byte integrity only; human review must still establish authenticity and exact legal scope.
+
+
+## Source refresh is not market-data admission
+
+The independent source-refresh orchestrator now requires an explicit `confirmed_trading` session decision matching the exact requested session before it can invoke any provider adapter. The decision must cite an official EGX HTTPS host, identify a reviewer, have a valid review date no later than both the Cairo-local refresh start date and the actual execution date, and cannot refer to a future Cairo-local session. The orchestrator compares `startedAt` against its execution clock, so a caller cannot move the clock forward to make a future session appear current. Missing, unconfirmed, mismatched, non-EGX, future-session, future-reviewed or caller-fabricated future-start decisions fail before adapter invocation.
+
+A provider adapter result of `succeeded` means only that the adapter reported a successful retrieval operation. The orchestrator emits `dataAdmission.status=not_evaluated` and `dataAdmission.admitted=false`; it does not parse, validate or admit the returned market-data batch. A separate full admission decision must still pass the independent source-rights, provenance, point-in-time, same-session coverage, canonical bitemporal identity and retained-byte gates documented above. Neither a successful adapter nor a successful refresh status is permission to use the returned prices for research or trading.

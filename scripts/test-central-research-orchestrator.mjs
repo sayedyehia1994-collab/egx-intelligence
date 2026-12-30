@@ -42,7 +42,7 @@ reports.corporateActions = {
   status: "valid_research_register_adjustment_blocked",
   asOf: "2026-11-30",
   totalEvents: 6, unmappedEvents: 0, adjustmentReadyEvents: 0, automaticAdjustmentEnabled: false,
-  eventsByType: { stock_dividend: 2, right_issue: 1 }, errors: [],
+  eventsByType: { stock_dividend: 2, rights_issue: 1 }, errors: [],
   events: [{ id: "EGX-X", name: "Example issuer", ticker: "EXM", type: "stock_dividend", adjustmentStatus: "pending", mappingStatus: "verified" }]
 };
 reports.corporateActionPriceWindows = {

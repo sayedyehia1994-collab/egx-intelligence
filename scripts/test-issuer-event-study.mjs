@@ -36,11 +36,41 @@ assert.deepEqual(
   { date: dates[41], field: "terms.exDividendDate" },
   "Cash-dividend studies must use an explicit ex-dividend date, never a generic reported date."
 );
+assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "0000-01-01" }), { date: null, field: null },
+  "Year zero is not a valid Gregorian event date and must not enter the study.");
+assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "2024-02-29" }), { date: "2024-02-29", field: "studyDate" },
+  "Valid Gregorian leap days must remain accepted.");
+
 assert.deepEqual(
-  resolveEventDate({ type: "right_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
+  resolveEventDate({ type: "stock_dividend", reportedDate: dates[40], terms: { priceAdjustmentDate: dates[41] } }),
+  { date: dates[41], field: "terms.priceAdjustmentDate" },
+  "An explicit price-adjustment session may be used without relabeling it as an ex-date."
+);
+
+assert.deepEqual(
+  resolveEventDate({ type: "rights_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
   { date: null, field: null },
   "Reported dates and subscription deadlines must not be substituted for an ex-right date."
 );
+assert.deepEqual(
+  resolveEventDate({ type: "rights_issue", reportedDate: dates[40], terms: { exRightDate: dates[41] } }),
+  { date: dates[41], field: "terms.exRightDate" },
+  "Rights-issue studies require the explicit ex-right date."
+);
+for (const [type, field] of [
+  ["extraordinary_cash_dividend", "exDividendDate"],
+  ["reverse_stock_split", "splitEffectiveDate"],
+  ["capital_decrease", "capitalDecreaseEffectiveDate"],
+  ["demerger", "demergerEffectiveDate"],
+  ["rebranding", "rebrandingEffectiveDate"],
+  ["symbol_change", "symbolChangeEffectiveDate"]
+]) {
+  assert.deepEqual(
+    resolveEventDate({ type, reportedDate: dates[40], terms: { [field]: dates[41] } }),
+    { date: dates[41], field: `terms.${field}` },
+    `${type} must resolve only from its explicit effective-date term.`
+  );
+}
 
 const debutHistory = { i: [], h: [], l: [], c: [], v: [] };
 for (let position = 50; position < dates.length; position++) {
@@ -85,7 +115,7 @@ const register = {
     {
       id: "RIGHT-AAA-01",
       ticker: "AAA",
-      type: "right_issue",
+      type: "rights_issue",
       reportedDate: dates[40],
       terms: { subscriptionEndDate: dates[42] }
     },
@@ -207,8 +237,78 @@ const legacyBooleanOnlyReport = buildIssuerEventStudy(index, benchmark, document
 assert.equal(legacyBooleanOnlyReport.events[0].status, "quarantined_confounded_window");
 assert.ok(legacyBooleanOnlyReport.events[0].confounders.some(item => item.classification === "primary_source_byte_verification_missing_or_invalid"));
 
+// A checksum-valid ISIN is only a candidate: without bitemporal and retained-byte
+// evidence it must not establish cross-ticker identity or rule out ticker reuse.
+const identityEvents = [
+  { id: "OLD-SYMBOL", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+  { id: "REUSED-SYMBOL", ticker: "AAA", isin: "EGS60231C015", type: "earnings_release", studyDate: dates[51] },
+  { id: "RENAMED-SYMBOL", ticker: "NEW", isin: "EGS01071C017", type: "cash_dividend", studyDate: dates[52] }
+];
+const identityReport = buildIssuerEventStudy(index, benchmark, documents, { events: identityEvents });
+const oldSymbolEvent = identityReport.events.find(event => event.id === "OLD-SYMBOL");
+assert.ok(oldSymbolEvent.confounders.some(item => item.id === "REUSED-SYMBOL" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "Different event ISIN values without a bitemporal identity proof must not suppress conservative same-ticker confounder matching.");
+assert.equal(oldSymbolEvent.confounders.some(item => item.id === "RENAMED-SYMBOL"), false,
+  "A checksum-valid ISIN alone must not connect a changed ticker to a prior security.");
+assert.equal(oldSymbolEvent.identityBasis, "checksum_valid_isin_candidate_unverified");
+assert.equal(identityReport.events.find(event => event.id === "OLD-SYMBOL").identityResolution, null);
+
+const conservativeFallbackReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [
+    { id: "IDENTITY-KNOWN", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+    { id: "IDENTITY-MISSING", ticker: "AAA", type: "earnings_release", studyDate: dates[51] }
+  ]
+});
+assert.ok(conservativeFallbackReport.events[0].confounders.some(item =>
+  item.id === "IDENTITY-MISSING" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "Missing or unverified identity must retain conservative same-ticker confounder matching.");
+
+const invalidChecksumReport = buildIssuerEventStudy(index, benchmark, documents, {
+  events: [
+    { id: "IDENTITY-CHECKSUM-VALID", ticker: "AAA", isin: "EGS01071C017", type: "board_change", studyDate: dates[50] },
+    { id: "IDENTITY-CHECKSUM-INVALID", ticker: "AAA", isin: "EGS01071C018", type: "earnings_release", studyDate: dates[51] }
+  ]
+});
+assert.ok(invalidChecksumReport.events[0].confounders.some(item =>
+  item.id === "IDENTITY-CHECKSUM-INVALID" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "A malformed/checksum-invalid ISIN must not be treated as proof of distinct identity.");
+
+const identityEvidence = { source_url: "https://beta.egx.com.eg/en/listed/stocks", captured_at: "2026-01-01T09:00:00+02:00", capture_sha256: "a".repeat(64) };
+const identityKnownFrom = "2026-01-01T09:00:00+02:00";
+const identityLedger = { schema_version: "1.0.0", records: [
+  { record_id: "AAA-OLD", reuters_code: "AAA.CA", isin: "EGS01071C017", canonical_instrument_id: "EGS01071C017", valid_from: dates[0], valid_to_exclusive: dates[51], known_from: identityKnownFrom, known_to_exclusive: null, evidence: identityEvidence },
+  { record_id: "AAA-REUSED", reuters_code: "AAA.CA", isin: "EGS60231C015", canonical_instrument_id: "EGS60231C015", valid_from: dates[51], valid_to_exclusive: null, known_from: identityKnownFrom, known_to_exclusive: null, evidence: identityEvidence },
+  { record_id: "NEW-RENAMED", reuters_code: "NEW.CA", isin: "EGS01071C017", canonical_instrument_id: "EGS01071C017", valid_from: dates[52], valid_to_exclusive: null, known_from: identityKnownFrom, known_to_exclusive: null, evidence: identityEvidence }
+]};
+const identityVerification = { records: identityLedger.records.map(record => ({
+  record_id: record.record_id, verified: true, sha256: record.evidence.capture_sha256,
+  source_document_path: "data/reference/fixtures/egx-listing.bin", source_url: record.evidence.source_url
+})) };
+const asKnownEvents = identityEvents.map(event => ({ ...event, identityDecisionAt: "2026-01-02T09:00:00+02:00" }));
+const byteVerifiedIdentityReport = buildIssuerEventStudy(index, benchmark, documents, { events: asKnownEvents }, {}, {
+  ledger: identityLedger, verification: identityVerification
+});
+const oldVerifiedEvent = byteVerifiedIdentityReport.events.find(event => event.id === "OLD-SYMBOL");
+assert.equal(oldVerifiedEvent.identityBasis, "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED");
+assert.ok(oldVerifiedEvent.confounders.some(item => item.id === "RENAMED-SYMBOL" && item.identityMatchBasis === "byte_verified_bitemporal_identity"),
+  "A byte-verified bitemporal ISIN must connect the same security across a ticker change.");
+assert.equal(oldVerifiedEvent.confounders.some(item => item.id === "REUSED-SYMBOL"), false,
+  "Bitemporal ticker reuse must exclude a different verified security despite the same ticker.");
+const missingDecisionTime = buildIssuerEventStudy(index, benchmark, documents, { events: [identityEvents[0]] }, {}, {
+  ledger: identityLedger, verification: identityVerification
+});
+assert.equal(missingDecisionTime.events[0].identityBasis, "IDENTITY_DECISION_TIME_OR_EVENT_KEY_MISSING");
+assert.ok(missingDecisionTime.events[0].confounders.some(item => item.classification === "temporal_instrument_identity_not_byte_verified"),
+  "The build timestamp must never be substituted for an event's explicit identity decision time.");
+const conflictingEventIsin = buildIssuerEventStudy(index, benchmark, documents, { events: [{
+  ...asKnownEvents[0], isin: "EGS60231C015"
+}] }, {}, { ledger: identityLedger, verification: identityVerification });
+assert.equal(conflictingEventIsin.events[0].identityBasis, "IDENTITY_EVENT_ISIN_CONFLICT");
+assert.equal(conflictingEventIsin.events[0].identityResolution.eventIsinConflict, true,
+  "A checksum-valid event ISIN that conflicts with the official point-in-time mapping must be quarantined.");
 const clean = report.events.find(event => event.id === "MNA-BBB-01");
 assert.equal(clean.status, "descriptive_only");
+assert.equal(clean.identityBasis, "ticker_fallback_identity_unverified");
 assert.equal(clean.confounders.some(item => item.id === "BBB-self-event-window"), false);
 assert.equal(clean.confounders.some(item => item.id === "MNA-BBB-01"), false);
 assert.equal(clean.announcementTiming, "unknown");

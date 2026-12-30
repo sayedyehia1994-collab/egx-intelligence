@@ -1,0 +1,87 @@
+name: Daily EGX session and update ledger
+
+on:
+  schedule:
+    - cron: "0 15 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      session_date:
+        description: "Optional Cairo market date (YYYY-MM-DD)"
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - "scripts/market-session-scheduler.mjs"
+      - "scripts/daily-market-update.mjs"
+      - "scripts/source-permission-gate.mjs"
+      - "scripts/audit-source-permission-evidence.mjs"
+      - "scripts/test-audit-source-permission-evidence.mjs"
+      - "scripts/test-source-permission-gate.mjs"
+      - "scripts/test-market-session-scheduler.mjs"
+      - "scripts/test-daily-market-update.mjs"
+      - "data/reference/market-calendar-overrides.json"
+      - "data/reference/source-permissions.json"
+      - "contracts/v1/update-run.schema.json"
+      - "contracts/v1/examples/update-run.example.json"
+      - "scripts/validate-data-contracts.mjs"
+      - "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md"
+      - ".github/workflows/daily-market-session.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: egx-daily-market-ledger
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check scheduler and ledger scripts
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+      - name: Test Cairo session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test retained source permission evidence and path safety
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Test source-gated update ledger and idempotent persistence
+        run: node scripts/test-daily-market-update.mjs
+      - name: Validate versioned update-run contract examples
+        run: node scripts/validate-data-contracts.mjs --examples
+
+  scheduled-ledger:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Record daily calendar decision and per-source update outcomes
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          REQUESTED_SESSION_DATE: ${{ inputs.session_date }}
+        run: |
+          if [ -n "$REQUESTED_SESSION_DATE" ]; then
+            node scripts/daily-market-update.mjs --date "$REQUESTED_SESSION_DATE" --write
+          else
+            node scripts/daily-market-update.mjs --write
+          fi
+      - name: Upload read-only daily source update audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-daily-source-update-audit-${{ github.run_id }}
+          path: |
+            data/reference/update-status.json
+            data/market-data/update-runs/*.jsonl
+          if-no-files-found: error
+          retention-days: 30

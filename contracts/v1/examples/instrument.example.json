@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T10:00:00+02:00",
+  "sourceTicker": "SAMPLE",
+  "displayName": "Contract example instrument, not a listed security",
+  "market": "EGX",
+  "sector": null,
+  "identityStatus": "source_symbol_unverified",
+  "canonicalInstrumentId": null,
+  "isin": null,
+  "listingStatus": "unknown",
+  "effectiveFrom": null,
+  "effectiveTo": null,
+  "evidence": null
+}

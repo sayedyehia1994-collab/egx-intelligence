@@ -68,6 +68,18 @@ const badMissingCodeDirectory = { ...directory, securities: [...directory.securi
 badMissingCodeDirectory.capture.normalized_securities_sha256 = hashNormalizedSecurities(badMissingCodeDirectory.securities);
 assert.throws(() => reconcileTickerMaster(master, badMissingCodeDirectory, captureBytes), /Missing Reuters code/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-02-30T10:00:00Z" }, captureBytes), /timezone-aware/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "0000-01-01T00:00:00Z" }, captureBytes), /timezone-aware/,
+  "Gregorian year zero must be rejected");
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-04-31T10:00:00Z" }, captureBytes), /timezone-aware/,
+  "impossible month/day combinations must be rejected");
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-12-26T25:00:00Z" }, captureBytes), /timezone-aware/,
+  "out-of-range clock fields must be rejected");
+assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-12-26T10:00:00+14:30" }, captureBytes), /timezone-aware/,
+  "UTC offsets beyond ±14:00 must be rejected");
+const yearOneDirectory = { ...directory, retrieved_at: "0001-01-01T00:00:00Z" };
+assert.equal(reconcileTickerMaster(master, yearOneDirectory, captureBytes).source.retrieved_at, "0001-01-01T00:00:00Z",
+  "valid Gregorian year 0001 must not be remapped to 1901");
+
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "not-a-hash" } }, captureBytes), /SHA-256/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, source_url: "https://example.com/listed/stocks" }, captureBytes), /official EGX hostname/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, retrieved_at: "2026-12-26T10:00:00" }, captureBytes), /timezone-aware/);

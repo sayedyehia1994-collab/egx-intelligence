@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import "../assets/technical-engine.js";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const engine=globalThis.EGXTechnicalEngine;
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
@@ -725,6 +726,7 @@ export function buildTechnicalFactorStudy(index,documents,exclusions={},{
 }
 
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const exclusionsPath=resolve(value("--exclusions","data/reference/research-exclusion-events.json"));

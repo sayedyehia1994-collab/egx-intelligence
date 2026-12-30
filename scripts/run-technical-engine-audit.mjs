@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import "../assets/technical-engine.js";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const engine=globalThis.EGXTechnicalEngine;
 if(!engine)throw new Error("EGXTechnicalEngine was not loaded");
@@ -115,6 +116,7 @@ export function buildTechnicalEngineAudit(index,documents,{maxGapSessions=5}={})
 }
 
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const out=resolve(value("--out","/tmp/egx-technical-engine-audit.json"));

@@ -20,30 +20,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Checkout legacy historical market data
-        uses: actions/checkout@v4
-        with:
-          repository: sayedyehia1994-collab/egx-screener-site
-          ref: main
-          path: legacy-data
-      - name: Build live per-ticker historical data quality gate
-        run: node scripts/build-market-data-quality.mjs --input-dir legacy-data --out data/reference/market-data-quality.json
-      - name: Build source-grounded financial reconciliation dashboard data
-        run: node scripts/build-financial-reconciliation-index.mjs --out data/financial-statements/derived/financial-reconciliation-index.json
-      - name: Test descriptive earnings-quality review
-        run: node scripts/test-earnings-quality-review.mjs
-      - name: Build earnings-quality review data for the website
-        run: node scripts/build-earnings-quality-review.mjs --input data/financial-statements/derived/financial-metrics-index.json --out data/financial-statements/derived/earnings-quality-review.json
-      - name: Remove legacy source archive from the published site
-        run: rm -rf legacy-data
+      - name: Prepare source-permission-safe Pages artifact
+        run: node scripts/prepare-pages-publication.mjs
+      - name: Test source-permission-safe Pages artifact
+        run: node scripts/test-pages-publication-boundary.mjs
+      - name: Build minimal allowlisted Pages artifact
+        run: node scripts/build-pages-artifact.mjs
+      - name: Test minimal allowlisted Pages artifact
+        run: node scripts/test-build-pages-artifact.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: pages-artifact
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     environment:
       name: github-pages

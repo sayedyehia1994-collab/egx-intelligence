@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "egx_official",
+  "asOf": "2026-12-29",
+  "retrievedAt": "2026-12-29T10:00:00+02:00",
+  "captureId": "example-capture-0001",
+  "url": "https://beta.egx.com.eg/en/listed/stocks",
+  "bytesSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "permissionUse": "collect",
+  "normalizerVersion": null,
+  "note": "Contract example. The digest is a placeholder, not a real capture hash."
+}

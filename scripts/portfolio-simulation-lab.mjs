@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { buildObservations } from "./factor-discovery-lab.mjs";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const MODEL={id:"momentum_rsi_volume",factors:["momentum20","rsi14","volumeAcceleration5v20"]};
 const COSTS_BPS_PER_SIDE=[10,25,50];
@@ -380,6 +381,7 @@ export function runPortfolioSimulation(index,docs,{startingCapital=STARTING_CAPI
   ]};
 }
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
  const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
  const dir=resolve(value("--input-dir","../egx-screener-site")),out=resolve(value("--out","/tmp/egx-portfolio-simulation.json"));
  const exclusionsPath=resolve(value("--exclusions","data/reference/research-exclusion-events.json"));

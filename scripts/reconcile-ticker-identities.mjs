@@ -8,6 +8,25 @@ export function normalizeReutersCode(value) {
   return code.endsWith(".CA") ? code : code + ".CA";
 }
 
+function isValidGregorianDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function isValidOffsetTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match || !isValidGregorianDate(match[1])) return false;
+  const [, , hour, minute, second, zone, , offsetHour, offsetMinute] = match;
+  if (+hour > 23 || +minute > 59 || +second > 59) return false;
+  if (zone !== "Z" && (+offsetHour > 14 || +offsetMinute > 59 || (+offsetHour === 14 && +offsetMinute !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 export function isValidEgyptianIsin(value) {
   if (typeof value !== "string") return false;
   const isin = value.trim().toUpperCase();
@@ -45,13 +64,8 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   if (sourceUrl.protocol !== "https:" || !["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(sourceUrl.hostname)) {
     throw new Error("directory source_url must use an approved official EGX hostname over HTTPS");
   }
-  const timestampDate = typeof directory.retrieved_at === "string" ? directory.retrieved_at.slice(0, 10) : "";
-  const [timestampYear, timestampMonth, timestampDay] = timestampDate.split("-").map(Number);
-  const calendarDateValid = /^\d{4}-\d{2}-\d{2}$/.test(timestampDate) &&
-    Number.isInteger(timestampYear) && Number.isInteger(timestampMonth) && Number.isInteger(timestampDay) &&
-    new Date(Date.UTC(timestampYear, timestampMonth - 1, timestampDay)).toISOString().slice(0, 10) === timestampDate;
-  if (typeof directory.retrieved_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(directory.retrieved_at) || !calendarDateValid || Number.isNaN(Date.parse(directory.retrieved_at))) {
-    throw new Error("directory retrieved_at must be a valid timezone-aware ISO-8601 timestamp");
+  if (!isValidOffsetTimestamp(directory.retrieved_at)) {
+    throw new Error("directory retrieved_at must be a valid Gregorian-date, timezone-aware ISO-8601 timestamp with a UTC offset no greater than ±14:00");
   }
   const capture = directory.capture;
   if (!capture || !/^[a-f0-9]{64}$/i.test(capture.sha256 ?? "")) throw new Error("directory capture.sha256 must be a 64-character SHA-256 of retained original capture bytes");

@@ -20,16 +20,40 @@ export function verifyCaptureHash(expected, bytes) {
   return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();
 }
 
+function validIsoTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, zone, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > days[month - 1]) return false;
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  if (zone !== "Z") {
+    const offsetHour = Number(offsetHourText), offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) return false;
+  }
+  return Number.isFinite(Date.parse(value));
+}
+
 export function validateCaptureManifest(manifest, registry, root) {
   const errors = [];
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.captures)) {
     const rejected = Array.isArray(manifest?.captures) ? manifest.captures.length : 0;
     return { status: "blocked", admitted: 0, rejected, errors: ["invalid_manifest_schema"] };
   }
-  if (!Array.isArray(registry?.sources)) {
+  if (!Array.isArray(registry?.sources) || registry.sources.some((source) =>
+    !source || typeof source !== "object" || Array.isArray(source) ||
+    typeof source.id !== "string" || source.id.trim() === "")) {
     return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["invalid_source_registry_schema"] };
   }
-  const sources = new Map(registry.sources.filter((s) => s && typeof s.id === "string").map((s) => [s.id, s]));
+  const sourceIds = registry.sources.map((source) => source.id);
+  if (new Set(sourceIds).size !== sourceIds.length) {
+    return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["duplicate_source_registry_id"] };
+  }
+  const sources = new Map(registry.sources.map((source) => [source.id, source]));
   let admitted = 0;
   for (const [index, capture] of manifest.captures.entries()) {
     const prefix = `captures[${index}]`;
@@ -48,8 +72,9 @@ export function validateCaptureManifest(manifest, registry, root) {
     const allowed = new Set(Array.isArray(source.domains) ? source.domains.filter((d) => typeof d === "string") : []);
     if (source.url) { try { allowed.add(new URL(source.url).hostname); } catch {} }
     if (url.protocol !== "https:" || !allowed.has(url.hostname)) errors.push(`${prefix}:source_host_not_allowlisted`);
-    if (!Number.isFinite(Date.parse(capture.retrievedAt))) errors.push(`${prefix}:invalid_retrieval_timestamp`);
-    if (capture.publishedAt != null && !Number.isFinite(Date.parse(capture.publishedAt))) errors.push(`${prefix}:invalid_publication_timestamp`);
+    if (!validIsoTimestamp(capture.retrievedAt)) errors.push(`${prefix}:invalid_retrieval_timestamp`);
+    if (capture.publishedAt != null && !validIsoTimestamp(capture.publishedAt)) errors.push(`${prefix}:invalid_publication_timestamp`);
+    if (validIsoTimestamp(capture.retrievedAt) && validIsoTimestamp(capture.publishedAt) && Date.parse(capture.publishedAt) > Date.parse(capture.retrievedAt)) errors.push(`${prefix}:publication_after_retrieval`);
     if (typeof capture.relativePath !== "string" || path.isAbsolute(capture.relativePath)) errors.push(`${prefix}:invalid_relative_path`);
     else {
       const resolved = path.resolve(root, capture.relativePath);
