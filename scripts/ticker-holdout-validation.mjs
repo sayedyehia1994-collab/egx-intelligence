@@ -26,8 +26,28 @@ function normalizeSamples(samples) {
     if (!ticker) throw new Error(`sample ${sampleId} requires ticker`);
     if (!validDate(sample.signalDate) || !validDate(sample.labelEndDate)) throw new Error(`sample ${sampleId} has invalid dates`);
     if (sample.labelEndDate < sample.signalDate) throw new Error(`sample ${sampleId} labelEndDate precedes signalDate`);
-    return { ...sample, sampleId, ticker };
+    const sector = typeof sample.sector === "string" && sample.sector.trim() ? sample.sector.trim() : null;
+    return { ...sample, sampleId, ticker, sector };
   }).sort((a,b) => a.signalDate.localeCompare(b.signalDate) || a.ticker.localeCompare(b.ticker) || a.sampleId.localeCompare(b.sampleId));
+}
+
+function summarizeClusters(rows, key) {
+  const counts = new Map();
+  for (const row of rows) {
+    const value = key === "signalDate" ? row.signalDate : row.sector;
+    if (value === null || value === undefined) continue;
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const entries = [...counts].map(([value, count]) => ({ value, count })).sort((a,b) => b.count - a.count || String(a.value).localeCompare(String(b.value)));
+  const total = entries.reduce((sum, item) => sum + item.count, 0);
+  return {
+    clusterCount: entries.length,
+    clusteredSampleCount: total,
+    unclusteredSampleCount: rows.length - total,
+    largestClusterCount: entries[0]?.count ?? 0,
+    largestClusterShare: total ? Number(((entries[0]?.count ?? 0) / total).toFixed(6)) : null,
+    clusters: entries
+  };
 }
 
 function normalizeFolds(folds) {
@@ -63,7 +83,8 @@ export function buildTickerHoldoutWalkForwardSplits(samples, { folds, embargoDay
   const rows = normalizeSamples(samples);
   const windows = normalizeFolds(folds);
   const knownTickers = new Set(rows.map(row => row.ticker));
-  const splits = windows.map(fold => {
+  const rowById = new Map(rows.map(row => [row.sampleId, row]));
+  const splits = windows.map((fold, foldIndex) => {
     const unknown = fold.testTickers.filter(ticker => !knownTickers.has(ticker));
     if (unknown.length) throw new Error(`fold ${fold.foldId} references unknown test tickers: ${unknown.join(", ")}`);
     const heldOut = new Set(fold.testTickers);
@@ -76,20 +97,31 @@ export function buildTickerHoldoutWalkForwardSplits(samples, { folds, embargoDay
       else if (embargoDays > 0 && row.labelEndDate >= embargoCutoff) embargoed.push(row.sampleId);
       else train.push(row.sampleId);
     }
-    const trainTickers = [...new Set(train.map(id => rows.find(row => row.sampleId === id).ticker))].sort();
+    const trainRows = train.map(id => rowById.get(id));
+    const trainTickers = [...new Set(trainRows.map(row => row.ticker))].sort();
     const testTickers = [...new Set(test.map(row => row.ticker))].sort();
     const tickerLeakage = trainTickers.some(ticker => heldOut.has(ticker));
     const leakageFree = !tickerLeakage && train.every(id => {
-      const row = rows.find(item => item.sampleId === id);
+      const row = rowById.get(id);
       return row.signalDate <= fold.trainEndDate && row.labelEndDate < embargoCutoff && row.signalDate < fold.testStartDate;
     });
     const testLabelEndDate = test.reduce((latest,row) => row.labelEndDate > latest ? row.labelEndDate : latest, test[0]?.labelEndDate ?? null);
+    const laterWindows = windows.slice(foldIndex + 1);
+    const testLabelOverlapWithLaterFolds = test.filter(row =>
+      laterWindows.some(later => row.signalDate <= later.testEndDate && row.labelEndDate >= later.testStartDate)
+    ).map(row => row.sampleId);
     return {
       splitId:fold.foldId,
       windows:{trainStartDate:fold.trainStartDate,trainEndDate:fold.trainEndDate,testStartDate:fold.testStartDate,testEndDate:fold.testEndDate,embargoCutoffDateExclusive:embargoCutoff,testLabelEndDate},
       heldOutTickers:[...fold.testTickers].sort(),
       trainTickers,
       testTickers,
+      dependenceDiagnostics: {
+        signalDateClusters: summarizeClusters(test, "signalDate"),
+        sectorClusters: summarizeClusters(test, "sector"),
+        interpretation: "Date and sector concentration diagnostics only; they do not estimate independent sample size or correct uncertainty."
+      },
+      testLabelOverlapWithLaterFolds,
       sampleCounts:{trainCandidates:candidates.length,train:train.length,test:test.length,purged:purged.length,embargoed:embargoed.length},
       trainSampleIds:train,
       testSampleIds:test.map(row=>row.sampleId),
@@ -113,7 +145,7 @@ export function buildTickerHoldoutWalkForwardSplits(samples, { folds, embargoDay
     },
     dataset:{sampleCount:rows.length,uniqueSignalDates:new Set(rows.map(row=>row.signalDate)).size,uniqueTickers:knownTickers.size},
     configuration:{embargoDays,minTrainSamples,minTestSamples,foldCount:splits.length},
-    summary:{eligibleFolds:splits.filter(split=>split.eligible).length,ineligibleFolds:splits.filter(split=>!split.eligible).length,leakageViolations:splits.filter(split=>!split.leakageFree).length,tickerLeakageFolds:splits.filter(split=>split.tickerLeakage).length,totalTrainSamples:splits.reduce((sum,split)=>sum+split.sampleCounts.train,0),totalTestSamples:splits.reduce((sum,split)=>sum+split.sampleCounts.test,0)},
+    summary:{eligibleFolds:splits.filter(split=>split.eligible).length,ineligibleFolds:splits.filter(split=>!split.eligible).length,leakageViolations:splits.filter(split=>!split.leakageFree).length,tickerLeakageFolds:splits.filter(split=>split.tickerLeakage).length,testSamplesWithLaterFoldLabelOverlap:splits.reduce((sum,split)=>sum+split.testLabelOverlapWithLaterFolds.length,0),totalTrainSamples:splits.reduce((sum,split)=>sum+split.sampleCounts.train,0),totalTestSamples:splits.reduce((sum,split)=>sum+split.sampleCounts.test,0)},
     performanceAssessment:{status:"not_computed",metrics:null,reason:"A split plan does not fit models, generate predictions, calculate returns or estimate performance."},
     decision:"Research-only split plan. No model performance, predictive edge, BUY signal or production eligibility is produced.",
     splits
