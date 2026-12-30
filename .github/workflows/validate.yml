@@ -94,6 +94,10 @@ jobs:
         run: node --check scripts/forward-walk-forward-validation.mjs
       - name: Test forward-only walk-forward chronology and leakage controls
         run: node scripts/test-forward-walk-forward-validation.mjs
+      - name: Check preregistered multiple-testing correction
+        run: node --check scripts/multiple-testing-correction.mjs
+      - name: Test Holm BH and BY multiple-testing adjustments
+        run: node scripts/test-multiple-testing-correction.mjs
       - name: Build prospective trial-family CPCV plan
         run: node scripts/purged-combinatorial-validation.mjs --registry data/research/experiment-trial-registry.json --matrix data/research/trial-return-matrix.json --out /tmp/egx-trial-family-cpcv.json
       - name: Upload prospective trial-family CPCV plan
