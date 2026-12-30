@@ -90,6 +90,10 @@ jobs:
         run: node --check scripts/purged-combinatorial-validation.mjs
       - name: Test purged combinatorial validation splitter
         run: node scripts/test-purged-combinatorial-validation.mjs
+      - name: Check ticker-held-out forward validation planner
+        run: node --check scripts/ticker-holdout-validation.mjs
+      - name: Test ticker-held-out forward validation planner
+        run: node scripts/test-ticker-holdout-validation.mjs
       - name: Check forward-only walk-forward splitter
         run: node --check scripts/forward-walk-forward-validation.mjs
       - name: Test forward-only walk-forward chronology and leakage controls
