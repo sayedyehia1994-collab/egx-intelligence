@@ -157,6 +157,34 @@ const INVARIANTS = {
   successfulRunNeedsSession(record, path, errors) {
     if (record.status === "success" && !record.session) errors.push(path + ": a successful run must name the session it published");
   }
+  blockedRefreshNeverInvokesAdapter(record, path, errors) {
+    if (record.status === "blocked" && record.adapterInvoked !== false) errors.push(path + ": a blocked refresh must not invoke an adapter");
+  },
+  notConfiguredRefreshNeverInvokesAdapter(record, path, errors) {
+    if (record.status === "not_configured" && record.adapterInvoked !== false) errors.push(path + ": an unconfigured refresh cannot invoke an adapter");
+  },
+  successfulRefreshNeedsBatch(record, path, errors) {
+    if (record.status === "succeeded" && (!record.batchId || !Number.isSafeInteger(record.recordCount) || record.recordCount < 0)) errors.push(path + ": a succeeded refresh needs batchId and non-negative recordCount");
+  },
+  failedRefreshNeedsReason(record, path, errors) {
+    if (record.status === "failed" && !record.failureReason) errors.push(path + ": a failed refresh needs failureReason");
+  },
+  refreshNeverImpliesAdmission(record, path, errors) {
+    if (record.dataAdmission && (record.dataAdmission.status !== "not_evaluated" || record.dataAdmission.admitted !== false)) errors.push(path + ": refresh outcome must never imply data admission");
+  },
+  acceptedAdmissionNeedsAllChecks(record, path, errors) {
+    if (record.status === "accepted" && record.checks && Object.values(record.checks).some(value => value !== "passed")) errors.push(path + ": accepted admission requires every gate, including coverage, to pass");
+  },
+  rejectedAdmissionNeedsReason(record, path, errors) {
+    if (record.status === "rejected" && (!Array.isArray(record.reasons) || record.reasons.length === 0)) errors.push(path + ": rejected admission needs at least one reason");
+  },
+  notEvaluatedAdmissionCannotBeAdmitted(record, path, errors) {
+    if (record.status === "not_evaluated" && record.admitted !== false) errors.push(path + ": not-evaluated admission cannot be admitted");
+  },
+  admissionStatusMatchesDecision(record, path, errors) {
+    if (record.status === "accepted" && record.admitted !== true) errors.push(path + ": accepted status requires admitted=true");
+    if (record.status !== "accepted" && record.admitted !== false) errors.push(path + ": only accepted status may set admitted=true");
+  }
 };
 
 export function validateRecord(schema, record, path = "record") {
