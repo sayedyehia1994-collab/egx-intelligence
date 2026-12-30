@@ -21,6 +21,7 @@ export function auditDailyPriceReadiness({
   const permissionSources = new Map((permissionRegistry?.sources || []).map(source => [source.id, source]));
   const marketSources = new Map((sourceRegistry?.sources || []).map(source => [source.id, source]));
   const eligibleSources = [];
+  const redistributionEligibleSources = [];
   const sourceAudit = [];
 
   for (const source of permissionRegistry?.sources || []) {
@@ -34,6 +35,7 @@ export function auditDailyPriceReadiness({
     const evidenceReady = permissionEvidenceValid && Boolean(source.approval);
     const eligible = missing.length === 0 && productionMetadataReady && evidenceReady;
     if (eligible) eligibleSources.push(source.id);
+    if (eligible && redistributionAllowed) redistributionEligibleSources.push(source.id);
     sourceAudit.push({
       sourceId: source.id,
       eligible,
@@ -98,7 +100,8 @@ export function auditDailyPriceReadiness({
     eligibleSources,
     requiredUses: REQUIRED_INGESTION_USES,
     redistributionUse: REDISTRIBUTION_USE,
-    rawRedistributionEnabled: eligibleSources.some(id => sourceAudit.some(item => item.sourceId === id && item.redistributionAllowed)),
+    redistributionEligibleSources,
+    rawRedistributionEnabled: false,
     sourceAudit,
     instrumentCoverage: {
       sourceTickerCount: instruments.length,
