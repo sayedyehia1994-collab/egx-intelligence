@@ -98,7 +98,7 @@ This repository now implements the following **offline-only** components:
 
 Still **not implemented**: live two-source retrieval, scheduled market collection, a provider adapter, persistent raw-payload storage, an approved complete EGX directory capture, or a live event-discovery connection. The ticker reconciler validates a supplied retained capture; no complete official directory capture is currently admitted. A DataCedar API client, pagination/retry/rate-limit enforcement, and mocked provider HTTP tests are also absent.
 
-The existing `scripts/validate-market-batch.mjs` validates one normalized market batch; it does not retrieve data, prove canonical instrument identity, or replace the two-source comparator. Passing any offline validator is not evidence that a source is licensed, complete, current, or connected to the platform.
+The existing `scripts/validate-market-batch.mjs` provides a structural/provenance preflight and a separate `validateMarketBatchAdmission` path. Only the latter can pass the point-in-time identity gate, and only with a populated bitemporal ledger, explicit per-instrument `identityDecisionAt`, exact canonical-ID matching, and a fresh retained-original-byte SHA-256 recheck. The default empty identity template fails closed. Neither path retrieves data, grants source rights, certifies price accuracy/completeness, or replaces the two-source comparator. Passing an offline validator is not evidence that a source is licensed, complete, current, or connected to the platform.
 
 ## 8. DataCedar: research candidate only, no adapter
 
