@@ -49,3 +49,8 @@ The ledger accepts only long-only, unlevered trials. It does not authorize BUY s
 ## Post-result invalidation and holdout-consumption guards
 
 A trial cannot be invalidated after a result has been attached. Invalidation is reserved for stopping a trial before its result is recorded; the append-only event history preserves that decision and its reason. An untouched holdout cannot be consumed for a family unless at least one family trial completed successfully, and every family trial has either a recorded result or a prior invalidation. This prevents consuming the final holdout solely for a family whose trials were all abandoned or failed. These are registry-integrity gates, not a substitute for independent review of the evidence artifact.
+
+
+## Family sealing before execution
+
+All variants in a trial family must be preregistered before any member receives a result or is invalidated. Once execution outcomes begin to enter the append-only registry, the family is sealed against additional variants. This prevents adaptive expansion of the trial family after observing an early result, which would understate multiple-testing and selection bias.
