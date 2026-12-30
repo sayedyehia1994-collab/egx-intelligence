@@ -86,6 +86,15 @@ for (const id of [
   assert.ok(source.blockers.includes("automated_access_not_verified"), id);
   assert.ok(!source.blockers.includes("published_terms_block_automation"), id);
 }
+const tradingView = byId.get("tradingview_market_data");
+assert.ok(tradingView.blockers.includes("display_rights_not_verified"));
+assert.ok(!tradingView.blockers.includes("storage_rights_not_verified"));
+assert.ok(byId.get("borsa_open_source_aggregator").blockers.includes("storage_rights_not_verified"));
+const eodhd = byId.get("eodhd_global_api");
+assert.ok(eodhd.blockers.includes("project_use_not_eligible"));
+assert.ok(!eodhd.blockers.includes("published_terms_block_automation"));
+assert.ok(!eodhd.blockers.includes("automated_access_not_verified"));
+assert.ok(!eodhd.blockers.includes("display_rights_not_verified"));
 for (const source of catalogueReport.sources.filter(row => row.automationStatus.startsWith("bounded_"))) {
   assert.ok(!source.blockers.includes("automated_access_not_verified"), source.sourceId);
   assert.ok(!source.blockers.includes("published_terms_block_automation"), source.sourceId);

@@ -24,7 +24,12 @@ const PROHIBITED_AUTOMATION = new Set([
   "prohibited_without_express_prior_permission",
   "prohibited_without_express_prior_written_consent"
 ]);
-const hasUnverifiedRights = value => typeof value === "string" && /^not_verified(?:$|[;_])/.test(value);
+const QUALIFIED_UNVERIFIED_RIGHTS = new Set([
+  "display_only_subject_to_account_and_exchange_entitlements; project display rights not verified",
+  "MIT_license_covers_software_only; upstream_market_data_storage_rights_not_granted_by_borsa_license_and_must_be_verified_per_provider"
+]);
+const hasUnverifiedRights = value => typeof value === "string" &&
+  (/^not_verified(?:$|[;_])/.test(value) || QUALIFIED_UNVERIFIED_RIGHTS.has(value));
 
 export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult }) {
   if (!sourceRegistry || !Array.isArray(sourceRegistry.sources)) throw new TypeError("source_registry_sources_required");
@@ -45,6 +50,9 @@ export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, e
     if (blockedUses.length) blockers.push("permissions_not_approved:" + blockedUses.join(","));
     if (automationUnverified) blockers.push("automated_access_not_verified");
     if (PROHIBITED_AUTOMATION.has(source.automation_status)) blockers.push("published_terms_block_automation");
+    if (source.automation_status === "personal_noncommercial_use_only; project_use_not_eligible") {
+      blockers.push("project_use_not_eligible");
+    }
     if (hasUnverifiedRights(source.storage_rights)) blockers.push("storage_rights_not_verified");
     if (hasUnverifiedRights(source.display_rights)) blockers.push("display_rights_not_verified");
     // The verifier reports source failures as "source <id>: <error>".
