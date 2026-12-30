@@ -257,6 +257,7 @@ function analyzeEvent(event, index, benchmark, documents, exclusions, registered
     id: event?.id || null,
     ticker: eventTicker(event),
     isin: eventIsin(event),
+    identityBasis: eventIsin(event) ? "checksum_valid_egyptian_isin" : eventTicker(event) ? "ticker_fallback_identity_unverified" : "identity_unavailable",
     issuerName: event?.issuerName || event?.instrument?.name || null,
     type: event?.type || "unclassified",
     announcementDate: event?.announcementDate || null,
