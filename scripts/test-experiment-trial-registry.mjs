@@ -132,6 +132,12 @@ assert.equal(completedAudit.trialCounts.pending, 0);
 assert.equal(completedAudit.status, "registered_trials_recorded_bias_estimation_blocked");
 assert.equal(completedAudit.biasAssessment.pbo, null);
 assert.throws(
+  () => appendRegistryEvent(completed, "trial_registered", {
+    ...registration, trialId: "EGX-MOMENTUM-006"
+  }, "2026-12-29T10:12:00.000Z"),
+  /family is sealed/
+);
+assert.throws(
   () => appendRegistryEvent(registered, "result_attached", {
     ...result, completedAt: "2026-12-29T10:12:00.000Z"
   }, "2026-12-29T10:11:00.000Z"),
