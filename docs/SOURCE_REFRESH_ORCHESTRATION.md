@@ -98,3 +98,14 @@ to that append-only adapter. It runs the refresh cycle, persists only the genera
 It does not run admission, write market payloads, or claim publication. Its end-to-end test uses
 the current denied source registry and asserts that the injected adapter is never invoked while
 the blocked outcome is still recorded in a temporary test ledger.
+
+
+## Admission outcome persistence runner
+
+`scripts/data-admission-persistence-runner.mjs` accepts the result of an already executed
+admission gate, converts it through the versioned admission contract, and appends that outcome
+to the separate admission ledger. It does not execute the gate, fetch provider data, or publish
+anything. Its integration test invokes the real admission evaluator with an unregistered
+synthetic source and verifies that the resulting rejection is persisted, schema-valid, and
+idempotent on replay. This proves the denied path only; it does not demonstrate an accepted
+production batch or grant source permissions.
