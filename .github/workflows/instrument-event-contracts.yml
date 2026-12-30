@@ -21,10 +21,15 @@ on:
     paths:
       - "data/reference/instrument-master.json"
       - "data/reference/issuer-event-ledger.json"
+      - "data/reference/corporate-actions-register.json"
+      - "data/reference/issuer-events-register.json"
+      - "data/reference/canonical-event-intake-crosswalk.json"
       - "scripts/*instrument-master*"
       - "scripts/reconcile-ticker-identities.mjs"
       - "scripts/*issuer-event-ledger*"
       - "scripts/test-instrument-event-contracts.mjs"
+      - "scripts/audit-canonical-event-intake.mjs"
+      - "scripts/test-canonical-event-intake.mjs"
       - ".github/workflows/instrument-event-contracts.yml"
   workflow_dispatch:
 
