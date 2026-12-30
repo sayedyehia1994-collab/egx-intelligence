@@ -37,7 +37,7 @@ A ticker mapping is valid only when it applies to the requested market session a
 - a populated bitemporal identity ledger and its retained-original-byte verification report;
 - an explicit timezone-aware `identityDecisionAt` on every instrument; batch retrieval time and build time are never substituted;
 - resolution of the exact Reuters code for the batch's market session and decision-time knowledge boundary;
-- an exact match between the caller-supplied `instrumentId` and the resolved canonical instrument ID;
+- an exact match between the displayed ticker and the supplied Reuters code after normalization (including `.CA` aliases), plus an exact match between the caller-supplied `instrumentId` and the resolved canonical instrument ID;
 - a successful fresh SHA-256 and byte-length recheck of the retained original evidence, including source URL and repository-relative path.
 
 A missing ledger, empty/unresolved mapping, missing decision timestamp, mismatched instrument ID, stale verification report, changed evidence bytes, or unsafe retained path blocks the entire batch. The CLI therefore requires both an identity-ledger file and a verification-report file; the empty template intentionally cannot admit a real batch. Synthetic CI fixtures exercise successful resolution, mismatched IDs, missing decision time and post-verification tampering. This is an admission control only; it does not activate a provider, grant data rights, or certify price accuracy.
