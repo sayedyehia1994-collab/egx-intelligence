@@ -18,8 +18,8 @@ function normalizeSamples(samples) {
   const ids = new Set();
   return samples.map((sample, index) => {
     if (!sample || typeof sample !== "object") throw new Error(`sample ${index} must be an object`);
-    const sampleId = String(sample.sampleId ?? "");
-    const ticker = String(sample.ticker ?? "").trim();
+    const sampleId = String(sample.sampleId ?? "").trim();
+    const ticker = String(sample.ticker ?? "").trim().toUpperCase();
     if (!sampleId.trim()) throw new Error(`sample ${index} requires sampleId`);
     if (ids.has(sampleId)) throw new Error(`duplicate sampleId: ${sampleId}`);
     ids.add(sampleId);
@@ -68,7 +68,7 @@ function normalizeFolds(folds) {
     if (previousTestEnd !== null && fold.testStartDate <= previousTestEnd) throw new Error("test windows must be strictly chronological and non-overlapping");
     previousTestEnd = fold.testEndDate;
     if (!Array.isArray(fold.testTickers) || fold.testTickers.length === 0) throw new Error(`fold ${foldId} requires testTickers`);
-    const testTickers = fold.testTickers.map(value => String(value ?? "").trim());
+    const testTickers = fold.testTickers.map(value => String(value ?? "").trim().toUpperCase());
     if (testTickers.some(value => !value) || new Set(testTickers).size !== testTickers.length) throw new Error(`fold ${foldId} testTickers must be non-empty and unique`);
     return { foldId, trainStartDate:fold.trainStartDate, trainEndDate:fold.trainEndDate,
       testStartDate:fold.testStartDate, testEndDate:fold.testEndDate, testTickers };
