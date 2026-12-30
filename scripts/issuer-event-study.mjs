@@ -32,11 +32,17 @@ const validDate = value => {
 };
 
 const EVENT_DATE_FIELDS = {
-  cash_dividend: ["exDividendDate", "priceAdjustmentDate"],
-  stock_dividend: ["exDividendDate", "priceAdjustmentDate"],
+  cash_dividend: ["exDividendDate"],
+  extraordinary_cash_dividend: ["exDividendDate"],
+  stock_dividend: ["exDividendDate"],
   rights_issue: ["exRightDate"],
   stock_split: ["splitEffectiveDate"],
-  capital_increase_unclassified: ["listingAndTradingEffectiveDate", "effectiveDate"]
+  reverse_stock_split: ["splitEffectiveDate"],
+  capital_increase_unclassified: ["listingAndTradingEffectiveDate"],
+  capital_decrease: ["capitalDecreaseEffectiveDate"],
+  demerger: ["demergerEffectiveDate"],
+  rebranding: ["rebrandingEffectiveDate"],
+  symbol_change: ["symbolChangeEffectiveDate"]
 };
 
 export function resolveEventDate(event) {
