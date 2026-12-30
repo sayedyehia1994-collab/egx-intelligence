@@ -34,4 +34,27 @@ const invalid = auditCorporateActionMappingEvidence({ events: [makeEvent("BAD_UR
 assert.equal(invalid.status, "blocked");
 assert.equal(invalid.findings[0].status, "MAPPING_EVIDENCE_URL_INVALID");
 
-console.log(JSON.stringify({ status: "pass", cases: ["official-egx-host", "secondary-host-block", "unknown-host-review", "non-verified-mapping-ignored", "invalid-url", "invalid-register"] }));
+const makeReviewedClaim = reviewedAt => ({
+  id: "DATE_VALIDATION",
+  instrument: {
+    ticker: "DATE_VALIDATION",
+    isin: "EGS123456789",
+    mappingStatus: "verified",
+    mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/126",
+    mappingEvidenceQuality: "explicit_isin_ticker_pair",
+    mappingEvidenceReview: {
+      reviewedAt,
+      method: "manual_content_review_of_official_egx_disclosure",
+      assertedIsin: "EGS123456789",
+      assertedReutersCode: "DATE_VALIDATION.CA",
+      reviewedEvidenceUrl: "https://beta.egx.com.eg/ar/news/126"
+    }
+  }
+});
+const impossibleDate = auditCorporateActionMappingEvidence({ events: [makeReviewedClaim("2026-02-31")] });
+assert.equal(impossibleDate.blockingCount, 1, "impossible calendar dates must block verified mapping claims");
+assert.equal(impossibleDate.findings[0].status, "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID");
+const leapDate = auditCorporateActionMappingEvidence({ events: [makeReviewedClaim("2024-02-29")] });
+assert.equal(leapDate.status, "clear", "valid Gregorian leap dates must remain admissible");
+
+console.log(JSON.stringify({ status: "pass", cases: ["official-egx-host", "secondary-host-block", "unknown-host-review", "non-verified-mapping-ignored", "invalid-url", "invalid-register", "impossible-review-date-block", "valid-leap-date"] }));
