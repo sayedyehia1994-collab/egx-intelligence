@@ -4,10 +4,14 @@
  * Repository documentation, workflows, contracts, scripts, tests and README
  * are never copied into the public artifact.
  */
-import { access, copyFile, mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
+import { preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { loadRegistry } from "./source-permission-gate.mjs";
 
 async function copyTree(source, destination) {
+  const sourceStat = await lstat(source);
+  if (sourceStat.isSymbolicLink() || !sourceStat.isDirectory()) throw new Error("pages_runtime_directory_must_be_real_directory: " + source);
   await mkdir(destination, { recursive: true });
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
@@ -37,7 +41,8 @@ async function countFiles(directory) {
 
 export async function buildPagesArtifact({
   root = process.cwd(),
-  outputDir = resolve(root, ".pages-artifact")
+  outputDir = resolve(root, ".pages-artifact"),
+  registry = null
 } = {}) {
   const repositoryRoot = resolve(root);
   const output = resolve(outputDir);
@@ -52,10 +57,14 @@ export async function buildPagesArtifact({
   const index = resolve(repositoryRoot, "index.html");
   const assets = resolve(repositoryRoot, "assets");
   const data = resolve(repositoryRoot, "data");
+  for (const path of [index, assets, data]) await access(path);
+  const indexStat = await lstat(index);
+  if (indexStat.isSymbolicLink() || !indexStat.isFile()) throw new Error("pages_index_must_be_regular_file");
+  const publication = await preparePagesPublication({ root: repositoryRoot, registry: registry || await loadRegistry() });
   const statusPath = resolve(data, "reference/publication-status.json");
-  for (const path of [index, assets, data, statusPath]) await access(path);
-
-  const publication = JSON.parse(await readFile(statusPath, "utf8"));
+  await access(statusPath);
+  const persistedPublication = JSON.parse(await readFile(statusPath, "utf8"));
+  if (persistedPublication.status !== publication.status) throw new Error("publication_status_changed_during_pages_build");
   if (!publication || typeof publication.status !== "string") {
     throw new Error("valid_publication_status_required_for_pages_artifact");
   }
@@ -69,6 +78,10 @@ export async function buildPagesArtifact({
 
     for (const withheld of publication.withheld || []) {
       const candidate = resolve(output, withheld.path);
+      const candidateRelative = relative(output, candidate);
+      if (!candidateRelative || candidateRelative === ".." || candidateRelative.startsWith(".." + sep)) {
+        throw new Error("unsafe_withheld_dataset_path_in_publication_status: " + withheld.path);
+      }
       try {
         await access(candidate);
         throw new Error("withheld_dataset_present_in_pages_artifact: " + withheld.path);
