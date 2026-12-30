@@ -12,9 +12,15 @@ const validDate=value=>{
   const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
   return year>=1&&month>=1&&month<=12&&day>=1&&day<=days[month-1];
 };
-const validTimestamp=value=>typeof value==="string"&&
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&
-  validDate(value.slice(0,10))&&Number.isFinite(Date.parse(value));
+const validTimestamp=value=>{
+  if(typeof value!=="string")return false;
+  const match=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if(!match||!validDate(match[1]))return false;
+  const [, ,hour,minute,second,zone,,offsetHour,offsetMinute]=match;
+  if(+hour>23||+minute>59||+second>59)return false;
+  if(zone!=="Z"&&(+offsetHour>14||+offsetMinute>59||(+offsetHour===14&&+offsetMinute!==0)))return false;
+  return Number.isFinite(Date.parse(value));
+};
 
 export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]},identityVerification={records:[]}){
   const dates=Array.isArray(index?.dates)?index.dates:[];

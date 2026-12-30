@@ -147,6 +147,20 @@ invalidDecisionRegister.events[0].identityDecisionAt="2026-12-30";
 const invalidDecisionReport=buildCorporateActionPriceWindowAudit(index,documents,invalidDecisionRegister,identityLedger,identityVerification);
 assert.equal(invalidDecisionReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
   "A date-only identity decision must not be accepted as a timezone-aware timestamp.");
+for(const invalidDecisionAt of [
+  "2026-12-30T24:00:00Z",
+  "2026-12-30T12:60:00Z",
+  "2026-12-30T12:00:60Z",
+  "2026-12-30T12:00:00+14:01",
+  "2026-12-30T12:00:00+15:00",
+  "2026-02-31T12:00:00Z"
+]){
+  const malformed=structuredClone(register);
+  malformed.events[0].identityDecisionAt=invalidDecisionAt;
+  const malformedReport=buildCorporateActionPriceWindowAudit(index,documents,malformed,identityLedger,identityVerification);
+  assert.equal(malformedReport.events.find(e=>e.eventId==="bonus").status,"blocked_temporal_identity_not_established",
+    "Invalid clock, UTC offset or Gregorian timestamp must not authorize a corporate-action identity join: "+invalidDecisionAt);
+}
 const forgedVerification={records:identityVerification.records.map(record=>({...record,sha256:"f".repeat(64)}))};
 const forgedVerificationReport=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,forgedVerification);
 assert.equal(forgedVerificationReport.totals.eventsWithPriceSeries,0,
