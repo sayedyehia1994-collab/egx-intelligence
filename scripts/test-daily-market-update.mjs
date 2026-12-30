@@ -23,6 +23,22 @@ const confirmedCalendarReport = await buildDailyMarketUpdate({
 });
 assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
+const forgedPermissions = structuredClone(permissions);
+const egxPermission = forgedPermissions.sources.find(source => source.id === "egx_official");
+egxPermission.uses.store = "approved";
+egxPermission.approval = {
+  evidenceUrl: "https://example.com/synthetic-approval",
+  evidenceDocumentPath: "data/reference/source-permissions.json",
+  evidenceSha256: "0".repeat(64),
+  reviewer: "synthetic test only",
+  reviewedAt: "2026-12-30",
+  scope: "synthetic fixture only",
+  uses: ["store"]
+};
+await assert.rejects(
+  buildDailyMarketUpdate({ now, date: "2026-12-29", permissions: forgedPermissions, calendar, runId: "forged-permission-test" }),
+  /source_permission_evidence_invalid.*sha256_mismatch/
+);
 assert.ok(report.sources.every(item => item.failureReason));
 const updateRunSchema = (await loadContracts()).get("update-run");
 const contractFailures = report.sources.map(item => ({ sourceId: item.sourceId, errors: validateRecord(updateRunSchema, item) })).filter(item => item.errors.length);
