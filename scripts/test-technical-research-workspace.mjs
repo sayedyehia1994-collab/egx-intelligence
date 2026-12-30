@@ -80,6 +80,9 @@ assert.ok(!pagesWorkflow.includes("repository: sayedyehia1994-collab/egx-screene
 assert.ok(!pagesWorkflow.includes("build-market-data-quality.mjs"));
 assert.ok(!pagesWorkflow.includes("build-financial-reconciliation-index.mjs"));
 assert.ok(pagesWorkflow.indexOf("prepare-pages-publication.mjs")<pagesWorkflow.indexOf("actions/upload-pages-artifact@v3"));
-assert.ok(pagesWorkflow.includes("path: ."));
+assert.ok(pagesWorkflow.includes("scripts/build-pages-artifact.mjs"));
+assert.ok(pagesWorkflow.includes("scripts/test-build-pages-artifact.mjs"));
+assert.ok(pagesWorkflow.includes("path: pages-artifact"));
+assert.ok(!pagesWorkflow.includes("path: .\\n"), "Pages must not upload the repository root");
 assert.ok(status.limitations.some(x=>x.includes("BUY أو SELL")));
 console.log("Technical research workspace and evidence contract passed.");
