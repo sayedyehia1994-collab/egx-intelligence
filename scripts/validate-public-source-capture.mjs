@@ -44,10 +44,16 @@ export function validateCaptureManifest(manifest, registry, root) {
     const rejected = Array.isArray(manifest?.captures) ? manifest.captures.length : 0;
     return { status: "blocked", admitted: 0, rejected, errors: ["invalid_manifest_schema"] };
   }
-  if (!Array.isArray(registry?.sources)) {
+  if (!Array.isArray(registry?.sources) || registry.sources.some((source) =>
+    !source || typeof source !== "object" || Array.isArray(source) ||
+    typeof source.id !== "string" || source.id.trim() === "")) {
     return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["invalid_source_registry_schema"] };
   }
-  const sources = new Map(registry.sources.filter((s) => s && typeof s.id === "string").map((s) => [s.id, s]));
+  const sourceIds = registry.sources.map((source) => source.id);
+  if (new Set(sourceIds).size !== sourceIds.length) {
+    return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["duplicate_source_registry_id"] };
+  }
+  const sources = new Map(registry.sources.map((source) => [source.id, source]));
   let admitted = 0;
   for (const [index, capture] of manifest.captures.entries()) {
     const prefix = `captures[${index}]`;
