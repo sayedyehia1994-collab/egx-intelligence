@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { decide, validateRegistry } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
+
+const ROOT = new URL("../", import.meta.url);
+const SOURCE_PATH = new URL("../data/reference/free-market-data-sources.json", import.meta.url);
+const PERMISSION_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
+const OUTPUT_PATH = new URL("../data/reference/market-data-readiness.json", import.meta.url);
+const USES = ["collect", "store", "process", "display"];
+
+export function buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult }) {
+  if (!sourceRegistry || !Array.isArray(sourceRegistry.sources)) throw new TypeError("source_registry_sources_required");
+  validateRegistry(permissionRegistry);
+  const permissionSources = new Map(permissionRegistry.sources.map(source => [source.id, source]));
+  const sources = sourceRegistry.sources.map(source => {
+    const decisions = Object.fromEntries(USES.map(use => {
+      const decision = decide(permissionRegistry, source.id, use);
+      return [use, { decision: decision.decision, allowed: decision.allowed, code: decision.code }];
+    }));
+    const blockedUses = USES.filter(use => !decisions[use].allowed);
+    const registrySource = permissionSources.get(source.id);
+    const manualOnly = source.automation_status === "not_verified" ||
+      registrySource?.manualReviewOnly === true;
+    const blockers = [];
+    if (!registrySource) blockers.push("source_missing_from_permission_registry");
+    if (blockedUses.length) blockers.push("permissions_not_approved:" + blockedUses.join(","));
+    if (manualOnly) blockers.push("automated_access_not_verified");
+    if (source.automation_status === "blocked_by_published_terms") blockers.push("published_terms_block_automation");
+    if (source.storage_rights === "not_verified") blockers.push("storage_rights_not_verified");
+    if (source.display_rights === "not_verified") blockers.push("display_rights_not_verified");
+    // A readiness audit is deliberately not an adapter or a permission grant.
+    blockers.push("no_production_adapter_attested_by_readiness_audit");
+    return {
+      sourceId: source.id,
+      name: source.name,
+      class: source.class,
+      url: source.url ?? null,
+      automationStatus: source.automation_status ?? "not_declared",
+      storageRights: source.storage_rights ?? "not_declared",
+      displayRights: source.display_rights ?? "not_declared",
+      permissions: decisions,
+      blockedUses,
+      blockers: [...new Set(blockers)],
+      productionReady: false
+    };
+  });
+  const evidenceOk = evidenceResult?.ok === true;
+  return {
+    schemaVersion: "1.0.0",
+    generatedAt: new Date().toISOString(),
+    status: "blocked_pending_rights_and_provider_integration",
+    productionReady: false,
+    pricesFetched: false,
+    marketSessionPublished: false,
+    permissionEvidenceVerified: evidenceOk,
+    sourceCount: sources.length,
+    productionReadySourceCount: sources.filter(source => source.productionReady).length,
+    sources,
+    nextActions: [
+      "Obtain a written, project-specific grant covering automated collection, storage, processing and display from a provider or the exchange.",
+      "Retain the original permission document and SHA-256 evidence, then record only the exact approved uses in source-permissions.json.",
+      "Implement and test a provider adapter against the approved API or file format; do not infer rights from a free tier or software licence.",
+      "Validate full-universe coverage, session completeness, timestamps, corporate actions, instrument identity and independent cross-checks before publication."
+    ],
+    note: "This report is diagnostic only. It does not fetch, store, process or publish market data and never changes source permissions."
+  };
+}
+
+async function main() {
+  const [sourceRegistry, permissionRegistry] = await Promise.all([
+    readFile(SOURCE_PATH, "utf8").then(JSON.parse),
+    readFile(PERMISSION_PATH, "utf8").then(JSON.parse)
+  ]);
+  const evidenceResult = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot: fileURLToPath(ROOT) });
+  const report = buildMarketDataReadiness({ sourceRegistry, permissionRegistry, evidenceResult });
+  await writeFile(OUTPUT_PATH, JSON.stringify(report, null, 2) + "\\n", "utf8");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+}
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(error => { process.stderr.write(error.stack + "\\n"); process.exitCode = 1; });
+}
