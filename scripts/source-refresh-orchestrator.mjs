@@ -28,6 +28,36 @@ function validTimestamp(value) {
   return Number.isFinite(Date.parse(value));
 }
 
+function validateConfirmedSessionDecision(decision, requestedSession, startedAt) {
+  if (!decision || typeof decision !== "object" || Array.isArray(decision)) {
+    throw new TypeError("marketSessionDecision must be a confirmed EGX trading-session decision");
+  }
+  if (decision.decision !== "confirmed_trading" || decision.confirmed !== true ||
+      !validSessionDate(decision.sessionDate) || decision.sessionDate !== requestedSession) {
+    throw new TypeError("marketSessionDecision must confirm the exact requested EGX session");
+  }
+  let evidenceUrl;
+  try { evidenceUrl = new URL(decision.evidenceUrl); } catch { evidenceUrl = null; }
+  const officialEvidence = evidenceUrl && evidenceUrl.protocol === "https:" &&
+    ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(evidenceUrl.hostname) &&
+    !evidenceUrl.username && !evidenceUrl.password && !evidenceUrl.port;
+  if (!officialEvidence || typeof decision.reviewer !== "string" || !decision.reviewer.trim() ||
+      !validSessionDate(decision.reviewedAt)) {
+    throw new TypeError("marketSessionDecision requires official EGX HTTPS evidence, reviewer and valid review date");
+  }
+  const cairoParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date(startedAt));
+  const parts = Object.fromEntries(cairoParts.map(part => [part.type, part.value]));
+  const decisionDate = parts.year + "-" + parts.month + "-" + parts.day;
+  if (decision.sessionDate > decisionDate) {
+    throw new TypeError("future EGX sessions cannot be refreshed before their Cairo-local session date");
+  }
+  if (decision.reviewedAt > decisionDate) {
+    throw new TypeError("marketSessionDecision review date cannot be after the refresh start date");
+  }
+}
+
 function safeErrorCode(error) {
   return typeof error?.code === "string" && /^[A-Z0-9_]{1,64}$/.test(error.code)
     ? error.code
@@ -47,6 +77,7 @@ export async function runSourceRefresh({
   sourceIds,
   adapters = {},
   requestedSession = null,
+  marketSessionDecision,
   startedAt = new Date().toISOString(),
   repositoryRoot = process.cwd()
 }) {
@@ -65,6 +96,10 @@ export async function runSourceRefresh({
   if (!validTimestamp(startedAt)) {
     throw new TypeError("startedAt must be a valid timestamp");
   }
+  if (requestedSession === null) {
+    throw new TypeError("requestedSession is required for a market-data refresh");
+  }
+  validateConfirmedSessionDecision(marketSessionDecision, requestedSession, startedAt);
 
   const results = [];
   for (const sourceId of sourceIds) {
