@@ -25,6 +25,7 @@ const permissionRegistry = {
     approvedSource("source_ok"),
     approvedSource("source_failure"),
     approvedSource("source_partial"),
+    approvedSource("source_partial_wrong_session"),
     approvedSource("source_not_configured"),
     approvedSource("source_empty_result"),
     approvedSource("source_incomplete_success"),
@@ -66,6 +67,36 @@ assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
 assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_success_result");
+
+// A provider cannot mark a different trading session as a successful refresh.
+const wrongSession = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_ok"],
+  requestedSession: "2026-12-28",
+  adapters: {
+    source_ok: async () => ({ status: "succeeded", batchId: "wrong-session-batch", asOf: "2026-12-27", recordCount: 12 })
+  }
+});
+assert.equal(wrongSession.status, "failed");
+assert.equal(wrongSession.succeededCount, 0);
+assert.equal(wrongSession.failedCount, 1);
+assert.equal(wrongSession.results[0].reason, "requested_session_mismatch");
+assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
+
+// Partial provider results must also identify the requested session when they supply an asOf date.
+const wrongPartialSession = await runSourceRefresh({
+  permissionRegistry,
+  sourceIds: ["source_partial_wrong_session"],
+  requestedSession: "2026-12-28",
+  adapters: {
+    source_partial_wrong_session: async () => ({ status: "partial", asOf: "2026-12-27", recordCount: 4 })
+  }
+});
+assert.equal(wrongPartialSession.status, "failed");
+assert.equal(wrongPartialSession.partialCount, 0);
+assert.equal(wrongPartialSession.failedCount, 1);
+assert.equal(wrongPartialSession.results[0].reason, "requested_session_mismatch");
+assert.equal(wrongPartialSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
 
 const allBlocked = await runSourceRefresh({
@@ -92,5 +123,20 @@ assert.equal(actualAdapterCalls, 0, "the current all-denied registry must preven
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/,
+  "impossible Gregorian start dates must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T24:00:00Z" }), /valid timestamp/,
+  "out-of-range clock values must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/,
+  "out-of-range UTC offsets must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/,
+  "offsets beyond the ISO-8601 fourteen-hour boundary must be rejected");
+const leapDayStart = await runSourceRefresh({
+  permissionRegistry, sourceIds: ["source_ok"], startedAt: "2024-02-29T23:59:59+14:00",
+  adapters: { source_ok: async () => ({ status: "succeeded", batchId: "leap-day", asOf: "2024-02-29", recordCount: 1 }) }
+});
+assert.equal(leapDayStart.status, "success", "real leap days and the maximum legal UTC offset must remain valid");
+
+
 
 console.log("Source refresh orchestration PASS: independent source failures, permission isolation, partial status, no false completion and no raw payload leakage.");
