@@ -57,6 +57,22 @@ const invalidYearZero = buildCorporateActionPriceWindowAudit(
 assert.equal(invalidYearZero.events[0].anchors.length, 0,
   "Year-zero event anchors must be rejected as invalid Gregorian dates.");
 
+for (const malformedDates of [
+  ["2026-11-02", "2026-02-31", "2026-11-04"],
+  ["2026-11-02", "2026-11-02", "2026-11-04"],
+  ["2026-11-04", "2026-11-03", "2026-11-05"]
+]) {
+  const malformedIndex = buildCorporateActionPriceWindowAudit(
+    { dates: malformedDates }, documents, register,
+    { records: [] }, { records: [] }
+  );
+  assert.equal(malformedIndex.priceIndexStatus, "blocked_invalid_or_nonchronological_dates",
+    "Malformed, duplicate or nonchronological price-index sessions must be rejected.");
+  assert.ok(malformedIndex.events.every(event => event.anchors.every(anchor =>
+    anchor.observationStatus === "blocked_invalid_or_nonchronological_price_index")),
+  "Invalid price-index dates must block every corporate-action price observation.");
+}
+
 const identityLedger={schema_version:"1.0.0",records:[
   {record_id:"WKOL-identity",reuters_code:"WKOL.CA",isin:"EGS01071C017",canonical_instrument_id:"EGS01071C017",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
   {record_id:"CANA-identity",reuters_code:"CANA.CA",isin:"EGS60231C015",canonical_instrument_id:"EGS60231C015",valid_from:"2020-01-01",valid_to_exclusive:null,known_from:"2020-01-01T00:00:00Z",known_to_exclusive:null},
