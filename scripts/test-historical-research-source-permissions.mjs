@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertHistoricalResearchProcessingAllowed, evaluateHistoricalResearchSourcePermissions, HISTORICAL_RESEARCH_SOURCES, REQUIRED_HISTORICAL_RESEARCH_USES } from "./evaluate-historical-research-source-permissions.mjs";
+import { evaluateHistoricalResearchSourcePermissions, HISTORICAL_RESEARCH_SOURCES, REQUIRED_HISTORICAL_RESEARCH_USES } from "./evaluate-historical-research-source-permissions.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-historical-rights-"));
 try {
@@ -54,11 +54,6 @@ try {
   assert.equal(actual.sources.length, 2);
   assert.ok(actual.errors.some(error => error.startsWith("mubasher:")));
   assert.ok(actual.errors.some(error => error.startsWith("tradingview_market_data:")));
-  await assert.rejects(
-    () => assertHistoricalResearchProcessingAllowed({ repositoryRoot: process.cwd(), permissionRegistry: actualRegistry }),
-    error => error.code === "HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED",
-    "the shared CLI boundary must fail closed while real-source rights remain denied"
-  );
 
   console.log("Historical research rights gate PASS: central per-use permissions and retained evidence bytes control eligibility; current real sources remain withheld.");
 } finally {

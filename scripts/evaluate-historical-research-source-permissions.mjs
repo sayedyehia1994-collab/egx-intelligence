@@ -33,7 +33,7 @@ export async function assertHistoricalResearchProcessingAllowed({
   });
   if (!result.approved) {
     const error = new Error(
-      "Historical research processing is blocked: central source permissions or retained approval evidence are not approved."
+      "historical_research_processing_not_permitted: central source permissions or retained approval evidence are not approved."
     );
     error.name = "HistoricalResearchRightsError";
     error.code = "HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED";

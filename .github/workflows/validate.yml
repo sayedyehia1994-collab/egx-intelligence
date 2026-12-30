@@ -27,6 +27,24 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Check source permission evidence auditor
+        run: node --check scripts/audit-source-permission-evidence.mjs
+      - name: Test retained source permission evidence
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Audit committed source permission evidence
+        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
+      - name: Check Pages publication boundary
+        run: node --check scripts/prepare-pages-publication.mjs
+      - name: Test Pages publication boundary
+        run: node scripts/test-pages-publication-boundary.mjs
+      - name: Check minimal Pages artifact builder
+        run: node --check scripts/build-pages-artifact.mjs
+      - name: Test minimal Pages artifact builder
+        run: node scripts/test-build-pages-artifact.mjs
+      - name: Check historical research source-rights evaluator
+        run: node --check scripts/evaluate-historical-research-source-permissions.mjs
+      - name: Test historical research source-rights evaluator
+        run: node scripts/test-historical-research-source-permissions.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
