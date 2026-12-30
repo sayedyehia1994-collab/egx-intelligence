@@ -58,7 +58,7 @@ const ready = auditDailyPriceReadiness({
   permissionEvidenceValid: true,
   assessedAt: "2026-12-30T15:00:00.000Z"
 });
-assert.equal(ready.ingestionReady, true, "all five rights, official calendar and complete identity evidence should unlock ingestion");
+assert.equal(ready.ingestionReady, true, "four ingestion/display rights, official calendar and complete identity evidence should unlock ingestion");
 assert.equal(ready.sessionPricesAvailable, false, "ingestion readiness is not proof that a price batch exists");
 assert.equal(ready.status, "awaiting_daily_batch");
 
