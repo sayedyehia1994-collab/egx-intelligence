@@ -111,6 +111,7 @@ assert.ok(report.multiplicity.effectiveIndependentTrialCount >= 1 && report.mult
 assert.ok(report.estimand.dsr >= 0 && report.estimand.dsr <= 1);
 assert.ok(trialIds.includes(report.selection.selectedTrialId));
 assert.equal(report.protocol.sharpeBasis, "Non-annualized per-period Sharpe ratio; all return observations are common-period, portfolio-level and net of costs.");
+assert.match(report.protocol.temporalDependence, /does not establish independent observations/);
 
 const invalidated = appendRegistryEvent(registry, "trial_invalidated", {
   trialId: "TRIAL_C", reason: "synthetic invalidation test"
