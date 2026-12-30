@@ -44,14 +44,16 @@ jobs:
         run: rm -rf legacy-data
       - name: Verify restricted market-data files cannot enter the Pages artifact
         run: node scripts/test-pages-publication-boundary.mjs
+      - name: Assemble public site without restricted market-data storage
+        run: |
+          mkdir -p site-artifact
+          rsync -a --exclude='/.git/**' --exclude='/.github/**' --exclude='/legacy-data/**' --exclude='/site-artifact/**' --exclude='/data/market-data/**' ./ site-artifact/
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            .
-            !./data/market-data/**
+          path: site-artifact
 
   deploy:
     if: github.event_name != 'pull_request'
