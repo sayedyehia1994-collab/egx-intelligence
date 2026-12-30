@@ -27,6 +27,8 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Test evidence-backed data centre page
+        run: node scripts/test-data-center-page.mjs
       - name: Check source permission evidence auditor
         run: node --check scripts/audit-source-permission-evidence.mjs
       - name: Test retained source permission evidence
