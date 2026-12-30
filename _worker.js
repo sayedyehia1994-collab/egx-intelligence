@@ -2,18 +2,24 @@
  * Password gate for the private EGX Intelligence deployment.
  *
  * Server-side gate checked at the edge before any static asset is served.
- * It is NOT an identity provider: no accounts, no audit log, no per-user
- * revocation. The page says "password protected", not "private to a person".
+ * NOT an identity provider: one shared password, no accounts, no audit log.
+ * The page says "password protected", not "private to a person".
  *
- * SETUP (Cloudflare only; nothing secret goes into git):
- *   1. Secrets: PRIVATE_SITE_PASSWORD, PRIVATE_SITE_SIGNING_KEY.
- *   2. Optional KV binding GATE_KV for login rate limiting (free plan).
- *   3. On Cloudflare Pages this file is advanced mode and owns every request;
- *      on Workers static assets set assets.run_worker_first = true.
- *   4. Without both secrets the gate fails closed (503).
+ * REQUIRED BINDINGS (Cloudflare only, never in git):
+ *   PRIVATE_SITE_PASSWORD     secret
+ *   PRIVATE_SITE_SIGNING_KEY  secret
+ *   GATE_KV                   KV namespace (sessions + login rate limit)
+ * Without all three the gate fails closed (503).
  *
- * ROUTES: POST /__gate (login), GET|POST /__logout (clears the cookie).
- * LIMITS: one shared password; a leaked cookie is valid until it expires.
+ * SESSION MODEL: cookie value is sid.exp.sig where
+ *   sig = HMAC-SHA256(signingKey, "v1|" + sid + "|" + exp)
+ *   and sid must still exist in KV as sess:<sid> = <exp>.
+ * /__logout deletes sess:<sid>, so a copied cookie stops working immediately.
+ *
+ * RATE LIMIT: 5 failed logins per IP per 15 minutes, counted in KV
+ * (shared storage, not per-isolate memory).
+ *
+ * LIMITS: one shared password; a stolen cookie works until logout or expiry.
  */
 const COOKIE_NAME = 'egx_gate';
 const TTL_SECONDS = 60 * 60 * 12;
@@ -51,26 +57,15 @@ function readCookie(request, name) {
 }
 
 function clientKey(request) {
-  return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
-async function tooManyFails(env, ip) {
-  if (!env.GATE_KV) return false;
-  const raw = await env.GATE_KV.get('rl:' + ip);
-  return raw !== null && Number(raw) >= MAX_FAILS;
-}
-
-async function noteFail(env, ip) {
-  if (!env.GATE_KV) return;
-  const key = 'rl:' + ip;
-  const raw = await env.GATE_KV.get(key);
-  const next = (raw === null ? 0 : Number(raw)) + 1;
-  await env.GATE_KV.put(key, String(next), { expirationTtl: FAIL_WINDOW_SECONDS });
-}
-
-async function clearFails(env, ip) {
-  if (!env.GATE_KV) return;
-  await env.GATE_KV.delete('rl:' + ip);
+function randomSid() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  let s = '';
+  for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, '0');
+  return s;
 }
 
 function loginPage(nextPath, message) {
@@ -98,53 +93,66 @@ function plain(status, text) {
   return new Response(text, { status: status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+function clearCookie() {
+  return COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+}
+
 export default {
   async fetch(request, env) {
     const password = env.PRIVATE_SITE_PASSWORD;
     const signingKey = env.PRIVATE_SITE_SIGNING_KEY;
-    if (!password || !signingKey) return plain(503, 'gate misconfigured');
+    if (!password || !signingKey || !env.GATE_KV) return plain(503, 'gate misconfigured');
     const url = new URL(request.url);
     const ip = clientKey(request);
+    const cookie = readCookie(request, COOKIE_NAME);
 
     if (url.pathname === '/__logout') {
-      return new Response(null, {
-        status: 303,
-        headers: { location: '/', 'set-cookie': COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0', 'cache-control': 'no-store' }
-      });
+      const parts = cookie.split('.');
+      if (parts.length === 3 && parts[0]) await env.GATE_KV.delete('sess:' + parts[0]);
+      return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': clearCookie(), 'cache-control': 'no-store' } });
     }
 
     if (url.pathname === '/__gate' && request.method === 'POST') {
       const form = await request.formData();
       const submitted = String(form.get('password') || '');
       const next = String(form.get('next') || '/');
-      if (await tooManyFails(env, ip)) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
+      const failKey = 'rl:' + ip;
+      const fails = Number((await env.GATE_KV.get(failKey)) || 0);
+      if (fails >= MAX_FAILS) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
       const a = await hmac(signingKey, 'pw|' + submitted);
       const b = await hmac(signingKey, 'pw|' + password);
       if (!sameStr(a, b)) {
-        await noteFail(env, ip);
-        await new Promise(function (r) { setTimeout(r, 400); });
+        await env.GATE_KV.put(failKey, String(fails + 1), { expirationTtl: FAIL_WINDOW_SECONDS });
         return loginPage(next, 'كلمة السر غلط.');
       }
-      await clearFails(env, ip);
+      await env.GATE_KV.delete(failKey);
       const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
-      const sig = await hmac(signingKey, 'v1|' + exp);
-      const cookie = COOKIE_NAME + '=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
+      const sid = randomSid();
+      await env.GATE_KV.put('sess:' + sid, String(exp), { expirationTtl: TTL_SECONDS });
+      const sig = await hmac(signingKey, 'v1|' + sid + '|' + exp);
+      const cookieOut = COOKIE_NAME + '=' + sid + '.' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
       const target = next.indexOf('/') === 0 ? next : '/';
-      return new Response(null, { status: 303, headers: { location: target, 'set-cookie': cookie, 'cache-control': 'no-store' } });
+      return new Response(null, { status: 303, headers: { location: target, 'set-cookie': cookieOut, 'cache-control': 'no-store' } });
     }
 
-    const cookie = readCookie(request, COOKIE_NAME);
     if (cookie) {
-      const dot = cookie.indexOf('.');
-      const exp = Number(cookie.slice(0, dot));
-      const sig = cookie.slice(dot + 1);
-      if (exp && exp > Math.floor(Date.now() / 1000)) {
-        const want = await hmac(signingKey, 'v1|' + exp);
-        if (sameStr(sig, want)) {
-          const res = await env.ASSETS.fetch(request);
-          const out = new Response(res.body, res);
-          out.headers.set('cache-control', 'private, no-store');
-          return out;
+      const parts = cookie.split('.');
+      if (parts.length === 3) {
+        const sid = parts[0];
+        const exp = Number(parts[1]);
+        const sig = parts[2];
+        const now = Math.floor(Date.now() / 1000);
+        if (sid && exp && exp > now) {
+          const want = await hmac(signingKey, 'v1|' + sid + '|' + exp);
+          if (sameStr(sig, want)) {
+            const live = await env.GATE_KV.get('sess:' + sid);
+            if (live !== null && Number(live) === exp) {
+              const res = await env.ASSETS.fetch(request);
+              const out = new Response(res.body, res);
+              out.headers.set('cache-control', 'private, no-store');
+              return out;
+            }
+          }
         }
       }
     }
