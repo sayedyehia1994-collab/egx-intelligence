@@ -17,6 +17,7 @@ const report=buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:1,emb
 assert.equal(report.status,"purged_combinatorial_split_plan_research_only");
 assert.equal(report.configuration.splitCount,4);
 assert.equal(report.groups.length,4);
+assert.equal(report.dataset.uniqueTickers,3,"ticker metadata counts must be case/whitespace normalized");
 const sameDateReport=buildPurgedCombinatorialSplits([
   ...samples,
   {sampleId:"S00B",ticker:"T9",signalDate:date(0),labelEndDate:date(1)}
