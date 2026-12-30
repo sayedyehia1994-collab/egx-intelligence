@@ -29,3 +29,12 @@
 - https://twelvedata.com/terms
 - https://site.financialmodelingprep.com/terms-of-service
 - https://beta.egx.com.eg/ar/market/indices/license
+## تحديث 30-12-2026 — البورصة المصرية (EGX): تمت قراءة الشروط
+
+المصدر: https://www.egx.com.eg/en/Disclamer.aspx (Disclaimer)
+
+النص: «you are permitted to view and print one copy of the contents for your personal, noncommercial use. You cannot copy, store, either in hardcopy or in an electronic retrieval system, transmit, transfer, perform, broadcast, publish, reproduce, create a derivative work from, display, distribute ... to any third person ... without the prior written permission of EGX. Requests for such permission ... should be sent to: info@egx.com.eg»
+
+القراءة: لا يسمح بالتخزين ولا بإعادة العرض لأي شخص آخر من غير إذن كتابي مسبق. المسموح فقط هو العرض والطباعة لنسخة واحدة للاستخدام الشخصي غير التجاري.
+
+الخلاصة: أي موصل لبيانات EGX — حتى على نسخة محمية بكلمة سر — محتاج إذن كتابي من info@egx.com.eg أولًا. وبكده لا يوجد حاليًا أي مصدر (مجاني أو رسمي) يسمح بالجمع + التخزين + المعالجة + إعادة العرض من غير ترخيص. النسخة الخاصة تفضل على الأرشيف بتاريخه.
