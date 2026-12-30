@@ -22,6 +22,7 @@ The protocol is covered by the existing trial `protocolHash`; post-hoc changes i
 - All registered family trials, with completed results and identical data/universe fingerprints.
 - Periodic portfolio-level net returns in EGP, with daily, weekly or monthly frequency.
 - Exactly one observation per period, no duplicate signal dates, and strictly non-overlapping return intervals.
+- Strictly non-overlapping intervals do **not** establish serial independence. The estimator does not test or correct autocorrelation, volatility clustering, heteroskedasticity or effective time-sample size; IID/time-dependence assumptions must be independently justified before interpreting the numerical DSR.
 - At least 30 common periods and enough observations for the trial-correlation estimate (`T >= M(M-1)/2)).
 - No invalidated trial members. The full trial family must remain visible.
 
