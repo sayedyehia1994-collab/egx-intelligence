@@ -8,18 +8,21 @@
  * REQUIRED BINDINGS (Cloudflare only, never in git):
  *   PRIVATE_SITE_PASSWORD     secret
  *   PRIVATE_SITE_SIGNING_KEY  secret
- *   GATE_KV                   KV namespace (sessions + login rate limit)
+ *   SESSIONS                  Durable Object binding -> class GateStore
  * Without all three the gate fails closed (503).
  *
- * SESSION MODEL: cookie value is sid.exp.sig where
+ * WHY A DURABLE OBJECT: sessions must be revocable. KV reads can be stale for
+ * up to 60 seconds, so a logout would not take effect immediately. A SQLite
+ * backed Durable Object is strongly consistent (available on the Workers Free
+ * plan), so /__logout really ends the session on the next request.
+ *
+ * COOKIE: sid.exp.sig
+ *   sid = 32 random bytes, base64url
  *   sig = HMAC-SHA256(signingKey, "v1|" + sid + "|" + exp)
- *   and sid must still exist in KV as sess:<sid> = <exp>.
- * /__logout deletes sess:<sid>, so a copied cookie stops working immediately.
+ *   every protected request re-checks the signature, exp, and the stored session.
  *
- * RATE LIMIT: 5 failed logins per IP per 15 minutes, counted in KV
- * (shared storage, not per-isolate memory).
- *
- * LIMITS: one shared password; a stolen cookie works until logout or expiry.
+ * RATE LIMIT: 5 failed logins per IP per 15 minutes, counted in the same
+ * strongly consistent store.
  */
 const COOKIE_NAME = 'egx_gate';
 const TTL_SECONDS = 60 * 60 * 12;
@@ -27,16 +30,15 @@ const MAX_FAILS = 5;
 const FAIL_WINDOW_SECONDS = 15 * 60;
 const enc = new TextEncoder();
 
-function b64url(buf) {
+function b64urlFromBytes(bytes) {
   let s = '';
-  const bytes = new Uint8Array(buf);
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 async function hmac(keyStr, msg) {
   const key = await crypto.subtle.importKey('raw', enc.encode(keyStr), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+  return b64urlFromBytes(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(msg))));
 }
 
 function sameStr(a, b) {
@@ -60,12 +62,55 @@ function clientKey(request) {
   return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
-function randomSid() {
-  const b = new Uint8Array(16);
+function newSid() {
+  const b = new Uint8Array(32);
   crypto.getRandomValues(b);
-  let s = '';
-  for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, '0');
-  return s;
+  return b64urlFromBytes(b);
+}
+
+async function store(env, name) {
+  const id = env.SESSIONS.idFromName(name);
+  return env.SESSIONS.get(id);
+}
+
+async function storeGet(env, name, key) {
+  const stub = await store(env, name);
+  const res = await stub.fetch('https://gate/get?key=' + encodeURIComponent(key));
+  const body = await res.json();
+  return body.value === undefined ? null : body.value;
+}
+
+async function storePut(env, name, key, value) {
+  const stub = await store(env, name);
+  await stub.fetch('https://gate/put', { method: 'POST', body: JSON.stringify({ key: key, value: value }) });
+}
+
+async function storeDelete(env, name, key) {
+  const stub = await store(env, name);
+  await stub.fetch('https://gate/delete?key=' + encodeURIComponent(key));
+}
+
+export class GateStore {
+  constructor(state) {
+    this.state = state;
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/get') {
+      const v = await this.state.storage.get(url.searchParams.get('key'));
+      return Response.json({ value: v === undefined ? null : v });
+    }
+    if (url.pathname === '/put') {
+      const body = await request.json();
+      await this.state.storage.put(body.key, body.value);
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === '/delete') {
+      await this.state.storage.delete(url.searchParams.get('key'));
+      return Response.json({ ok: true });
+    }
+    return new Response('bad op', { status: 400 });
+  }
 }
 
 function loginPage(nextPath, message) {
@@ -93,42 +138,38 @@ function plain(status, text) {
   return new Response(text, { status: status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
-function clearCookie() {
-  return COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
-}
-
 export default {
   async fetch(request, env) {
     const password = env.PRIVATE_SITE_PASSWORD;
     const signingKey = env.PRIVATE_SITE_SIGNING_KEY;
-    if (!password || !signingKey || !env.GATE_KV) return plain(503, 'gate misconfigured');
+    if (!password || !signingKey || !env.SESSIONS) return plain(503, 'gate misconfigured');
     const url = new URL(request.url);
     const ip = clientKey(request);
     const cookie = readCookie(request, COOKIE_NAME);
 
     if (url.pathname === '/__logout') {
       const parts = cookie.split('.');
-      if (parts.length === 3 && parts[0]) await env.GATE_KV.delete('sess:' + parts[0]);
-      return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': clearCookie(), 'cache-control': 'no-store' } });
+      if (parts.length === 3 && parts[0]) await storeDelete(env, 'sess:' + parts[0], 'exp');
+      return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0', 'cache-control': 'no-store' } });
     }
 
     if (url.pathname === '/__gate' && request.method === 'POST') {
       const form = await request.formData();
       const submitted = String(form.get('password') || '');
       const next = String(form.get('next') || '/');
-      const failKey = 'rl:' + ip;
-      const fails = Number((await env.GATE_KV.get(failKey)) || 0);
+      const rlName = 'rl:' + ip;
+      const fails = Number((await storeGet(env, rlName, 'n')) || 0);
       if (fails >= MAX_FAILS) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
       const a = await hmac(signingKey, 'pw|' + submitted);
       const b = await hmac(signingKey, 'pw|' + password);
       if (!sameStr(a, b)) {
-        await env.GATE_KV.put(failKey, String(fails + 1), { expirationTtl: FAIL_WINDOW_SECONDS });
+        await storePut(env, rlName, 'n', fails + 1);
         return loginPage(next, 'كلمة السر غلط.');
       }
-      await env.GATE_KV.delete(failKey);
+      await storeDelete(env, rlName, 'n');
       const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
-      const sid = randomSid();
-      await env.GATE_KV.put('sess:' + sid, String(exp), { expirationTtl: TTL_SECONDS });
+      const sid = newSid();
+      await storePut(env, 'sess:' + sid, 'exp', exp);
       const sig = await hmac(signingKey, 'v1|' + sid + '|' + exp);
       const cookieOut = COOKIE_NAME + '=' + sid + '.' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
       const target = next.indexOf('/') === 0 ? next : '/';
@@ -145,7 +186,7 @@ export default {
         if (sid && exp && exp > now) {
           const want = await hmac(signingKey, 'v1|' + sid + '|' + exp);
           if (sameStr(sig, want)) {
-            const live = await env.GATE_KV.get('sess:' + sid);
+            const live = await storeGet(env, 'sess:' + sid, 'exp');
             if (live !== null && Number(live) === exp) {
               const res = await env.ASSETS.fetch(request);
               const out = new Response(res.body, res);
