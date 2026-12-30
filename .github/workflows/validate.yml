@@ -325,7 +325,6 @@ jobs:
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-market-source-comparison.mjs
       - name: Test free-first market source registry policy
-        if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-free-source-registry.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'
