@@ -66,6 +66,8 @@ const fixture = {
       reason: "Written permission covering automated retrieval is on file.",
       approval: {
         evidenceUrl: "https://example.com/permission-letter",
+        evidenceDocumentPath: "evidence/permission-letter.pdf",
+        evidenceSha256: "a".repeat(64),
         reviewer: "project owner",
         reviewedAt: "2026-12-29",
         scope: "automated retrieval of published closing prices",

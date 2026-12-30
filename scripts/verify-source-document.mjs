@@ -9,7 +9,18 @@ const OFFICIAL_HOSTS = {
   fra_official: ["fra.gov.eg"],
   mcdr_official: ["mcdr.com.eg"]
 };
-const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isTimestamp = value => {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?(Z|[+-](\d{2}):([0-5]\d))$/.exec(value);
+  if (!match) return false;
+  const date = new Date(match[1] + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return false;
+  if (match[5] !== "Z") {
+    const hours = Number(match[6]), minutes = Number(match[7]);
+    if (hours > 14 || (hours === 14 && minutes !== 0)) return false;
+  }
+  return Number.isFinite(Date.parse(value));
+};
 
 export function isApprovedPrimarySourceUrl(sourceId, sourceUrl) {
   if (!PRIMARY_SOURCES.has(sourceId) || typeof sourceUrl !== "string") return false;

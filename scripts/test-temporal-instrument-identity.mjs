@@ -45,6 +45,12 @@ assert.equal(malformed.ok, false);
 assert.ok(malformed.errors.some(x => x.includes("real YYYY-MM-DD")));
 assert.ok(malformed.errors.some(x => x.includes("timezone-aware")));
 
+const impossibleTimestamp = auditTemporalInstrumentIdentity({ records: [
+  { ...base, recordId: "impossible-time", knownFrom: "2026-02-31T08:00:00Z" }
+] });
+assert.equal(impossibleTimestamp.ok, false, "impossible calendar dates inside timestamps must be rejected");
+assert.ok(impossibleTimestamp.errors.some(x => x.includes("timezone-aware")));
+
 const unverified = auditTemporalInstrumentIdentity({ records: [
   { ...base, recordId: "unverified", evidenceStatus: "secondary_reproduction", sourceDocumentHash: null }
 ] });

@@ -14,7 +14,14 @@ function validDate(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function validTimestamp(value) {
-  return typeof value === "string" && TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+  if (typeof value !== "string" || !TIMESTAMP.test(value)) return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?(Z|[+-](\d{2}):([0-5]\d))$/.exec(value);
+  if (!match || !validDate(match[1])) return false;
+  if (match[5] !== "Z") {
+    const hours = Number(match[6]), minutes = Number(match[7]);
+    if (hours > 14 || (hours === 14 && minutes !== 0)) return false;
+  }
+  return Number.isFinite(Date.parse(value));
 }
 function intervalOverlaps(aFrom, aTo, bFrom, bTo) {
   const aEnd = aTo ?? "9999-12-31";

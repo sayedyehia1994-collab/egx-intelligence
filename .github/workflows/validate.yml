@@ -31,6 +31,12 @@ jobs:
         run: node --check scripts/audit-ticker-temporal-bridge.mjs
       - name: Test ticker temporal identity bridge
         run: node scripts/test-ticker-temporal-bridge.mjs
+      - name: Check temporal identity byte-intake validator
+        run: node --check scripts/verify-temporal-identity-register.mjs
+      - name: Test temporal identity byte-intake validator
+        run: node scripts/test-verify-temporal-identity-register.mjs
+      - name: Audit retained temporal identity evidence bytes
+        run: node scripts/verify-temporal-identity-register.mjs --register data/reference/temporal-instrument-identities.json
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
@@ -57,6 +63,12 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check source permission evidence auditor
+        run: node --check scripts/audit-source-permission-evidence.mjs
+      - name: Test source permission evidence auditor
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Audit retained source permission evidence
+        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
@@ -106,6 +118,8 @@ jobs:
           path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
       - name: Test historical research source-rights gate
+        run: node scripts/test-historical-research-source-permissions.mjs
+      - name: Test historical research workflow rights isolation
         run: node scripts/test-research-data-rights-gate.mjs
 
       - name: Check public-source capture validator
@@ -113,45 +127,11 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
+      - name: Check historical research source-rights evaluator
+        run: node --check scripts/evaluate-historical-research-source-permissions.mjs
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
-        env:
-          MUBASHER_RESEARCH_RIGHTS_APPROVED: ${{ vars.MUBASHER_RESEARCH_RIGHTS_APPROVED }}
-          TRADINGVIEW_RESEARCH_RIGHTS_APPROVED: ${{ vars.TRADINGVIEW_RESEARCH_RIGHTS_APPROVED }}
-        run: |
-          set -euo pipefail
-          if [ "$MUBASHER_RESEARCH_RIGHTS_APPROVED" != "true" ] || [ "$TRADINGVIEW_RESEARCH_RIGHTS_APPROVED" != "true" ]; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Historical research withheld: Mubasher and TradingView rights are not approved for automated collection, non-display processing, derived-metric display and public redistribution."
-            exit 0
-          fi
-          mkdir -p /tmp/egx-source-rights
-          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/mubasher.json -o /tmp/egx-source-rights/mubasher.json; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Could not retrieve Mubasher rights evidence; historical research withheld."
-            exit 0
-          fi
-          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/docs/data-source-rights/tradingview.json -o /tmp/egx-source-rights/tradingview.json; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Could not retrieve TradingView rights evidence; historical research withheld."
-            exit 0
-          fi
-          if ! curl -fsSL https://raw.githubusercontent.com/sayedyehia1994-collab/egx-screener-site/main/scripts/require-source-rights.py -o /tmp/egx-source-rights/require-source-rights.py; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Could not retrieve rights validator; historical research withheld."
-            exit 0
-          fi
-          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/mubasher.json --source mubasher; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Mubasher rights evidence is incomplete; historical research withheld."
-            exit 0
-          fi
-          if ! python3 /tmp/egx-source-rights/require-source-rights.py --manifest /tmp/egx-source-rights/tradingview.json --source tradingview; then
-            echo "approved=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::TradingView rights evidence is incomplete; historical research withheld."
-            exit 0
-          fi
-          echo "approved=true" >> "$GITHUB_OUTPUT"
+        run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
 
       - name: Checkout legacy historical market data
         if: steps.source_rights.outputs.approved == 'true'
