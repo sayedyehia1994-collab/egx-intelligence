@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const ALLOWED_TYPES = new Set(["cash_dividend","extraordinary_cash_dividend","stock_dividend","stock_split","reverse_stock_split","right_issue","capital_increase_unclassified","capital_decrease","demerger","rebranding","symbol_change"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -16,8 +17,8 @@ export function auditCorporateActions(register) {
     if (!event.id || seen.has(event.id)) errors.push(`${prefix}: missing or duplicate id`);
     seen.add(event.id);
     if (!event.instrument?.name) errors.push(`${prefix}: instrument name is required`);
-    if (event.instrument?.isin && !ISIN_RE.test(event.instrument.isin)) errors.push(`${prefix}: invalid EGX ISIN format`);
-    if (!DATE_RE.test(event.reportedDate || "")) errors.push(`${prefix}: reportedDate must be YYYY-MM-DD`);
+    if (event.instrument?.isin && !isValidEgyptianIsin(event.instrument.isin)) errors.push(`${prefix}: invalid Egyptian ISIN checksum or format`);
+    if (!validDate(event.reportedDate)) errors.push(`${prefix}: reportedDate must be a real Gregorian YYYY-MM-DD date`);
     if (!ALLOWED_TYPES.has(event.type)) errors.push(`${prefix}: unsupported event type`);
     if (!event.sourceUrl || !event.sourceUrl.startsWith("https://")) errors.push(`${prefix}: https sourceUrl is required`);
     if (!event.dateSemantics) errors.push(`${prefix}: dateSemantics must explain the reported date`);
