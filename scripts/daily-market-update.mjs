@@ -97,7 +97,7 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
 }
 
 function validGregorianDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (year < 1 || month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -108,7 +108,7 @@ function validGregorianDate(value) {
 function validatePersistableUpdateReport(report) {
   if (!report || typeof report !== "object" || Array.isArray(report) ||
       report.schemaVersion !== "1.0.0" || !validGregorianDate(report.asOf) ||
-      typeof report.recordedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(report.recordedAt) ||
+      typeof report.recordedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(report.recordedAt) ||
       !Number.isFinite(Date.parse(report.recordedAt)) || !Array.isArray(report.sources) ||
       report.pricesFetched !== false || report.sessionPublished !== false) {
     throw new TypeError("daily update report is not a valid non-price audit report");
