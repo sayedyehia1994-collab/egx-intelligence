@@ -83,12 +83,16 @@ export function decideMarketSession({ now = new Date(), date = null, calendar = 
   const closures = calendar.closures || [];
   const specialOpenDays = calendar.specialOpenDays || [];
   if (!Array.isArray(closures) || !Array.isArray(specialOpenDays)) throw new TypeError("calendar overrides must be arrays");
-  closures.forEach(item => validateEvidence(item, "closures", repositoryRoot));
-  specialOpenDays.forEach(item => validateEvidence(item, "specialOpenDays", repositoryRoot));
-  if (new Set(closures.map(x => x.date)).size !== closures.length ||
-      new Set(specialOpenDays.map(x => x.date)).size !== specialOpenDays.length) {
+  if (new Set(closures.map(x => x?.date)).size !== closures.length ||
+      new Set(specialOpenDays.map(x => x?.date)).size !== specialOpenDays.length) {
     throw new TypeError("calendar override dates must be unique within each list");
   }
+  const closureDates = new Set(closures.map(x => x?.date));
+  if (specialOpenDays.some(item => closureDates.has(item?.date))) {
+    throw new TypeError("a date cannot be both closed and specially open");
+  }
+  closures.forEach(item => validateEvidence(item, "closures", repositoryRoot));
+  specialOpenDays.forEach(item => validateEvidence(item, "specialOpenDays", repositoryRoot));
   const officialCalendar = validateOfficialCalendar(calendar.officialCalendar, repositoryRoot);
   const currentCairoDate = partsFor(instant, timeZone).isoDate;
   for (const item of [...closures, ...specialOpenDays]) {
