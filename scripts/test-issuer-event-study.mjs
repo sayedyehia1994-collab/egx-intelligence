@@ -36,6 +36,11 @@ assert.deepEqual(
   { date: dates[41], field: "terms.exDividendDate" },
   "Cash-dividend studies must use an explicit ex-dividend date, never a generic reported date."
 );
+assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "0000-01-01" }), { date: null, field: null },
+  "Year zero is not a valid Gregorian event date and must not enter the study.");
+assert.deepEqual(resolveEventDate({ type: "earnings_release", studyDate: "2024-02-29" }), { date: "2024-02-29", field: "studyDate" },
+  "Valid Gregorian leap days must remain accepted.");
+
 assert.deepEqual(
   resolveEventDate({ type: "right_issue", reportedDate: dates[40], terms: { subscriptionEndDate: dates[42] } }),
   { date: null, field: null },
