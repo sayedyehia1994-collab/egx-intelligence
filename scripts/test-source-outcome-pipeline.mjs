@@ -75,19 +75,34 @@ const rejectedOutcome = toDataAdmissionOutcome({
 assert.equal(rejectedOutcome.status, "rejected");
 assert.equal(rejectedOutcome.checks.rights, "failed");
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), rejectedOutcome), []);
-\nconst publication = {
+\n
+const eligibleProduction = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION", eligibleForResearch: false, eligibleForProduction: true, productionApprovalGranted: true };
+const productionAdmission = toDataAdmissionOutcome({
+  evaluation: eligibleProduction, sourceId: "provider_ok", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "batch-1", runId: "admission-production-001", mode: "production"
+});
+assert.equal(productionAdmission.status, "accepted");
+assert.equal(productionAdmission.scope, "production");
+assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), productionAdmission), []);
+assert.throws(() => toDataAdmissionOutcome({
+  evaluation: { ...eligibleResearch, gates: [...eligibleResearch.gates, { id: "unknown_gate", passed: true }] },
+  sourceId: "provider_ok", asOf: "2026-12-29", retrievedAt: "2026-12-30T21:45:00+02:00",
+  batchId: "batch-1", runId: "admission-unknown-001", mode: "research"
+}), /unmapped admission gate/);
+
+const publication = {
   published: true, sourceId: "provider_ok", session: "2026-12-29", batchId: "batch-1",
   runId: "publish-001", startedAt: "2026-12-30T21:46:00+02:00",
   publishedAt: "2026-12-30T21:46:05+02:00", rowsWritten: 5
 };
-const updateRun = toPublishedUpdateRun({ admission, publication });
+const updateRun = toPublishedUpdateRun({ admission: productionAdmission, publication });
 assert.deepEqual(validateRecord(contracts.get("update-run"), updateRun), []);
 assert.equal(updateRun.status, "success");
-assert.equal(updateRun.session, admission.asOf);
+assert.equal(updateRun.session, productionAdmission.asOf);
 
-assert.throws(() => toPublishedUpdateRun({ admission: { ...admission, status: "rejected", admitted: false }, publication }), /accepted data-admission/);
-assert.throws(() => toPublishedUpdateRun({ admission, publication: { ...publication, batchId: "different-batch" } }), /must match/);
-assert.throws(() => toPublishedUpdateRun({ admission, publication: { ...publication, published: false } }), /must match/);
+assert.throws(() => toPublishedUpdateRun({ admission: { ...productionAdmission, status: "rejected", admitted: false }, publication }), /accepted data-admission/);
+assert.throws(() => toPublishedUpdateRun({ admission: productionAdmission, publication: { ...publication, batchId: "different-batch" } }), /must match/);
+assert.throws(() => toPublishedUpdateRun({ admission: productionAdmission, publication: { ...publication, published: false } }), /must match/);
 assert.throws(() => toSourceRefreshOutcomeRecords(report, { runIdPrefix: "" }), /runIdPrefix/);
 
 console.log("Source outcome pipeline PASS: refresh results map to the versioned contract; publication success requires matching accepted admission and explicit publication receipt.");
