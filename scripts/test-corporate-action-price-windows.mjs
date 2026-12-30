@@ -21,7 +21,7 @@ const register = {
       id: "split", reportedDate: "2026-11-11",
       identityDecisionAt:"2026-12-30T12:00:00Z", instrument: { ticker: "MLIC", isin:"EGS385S1C012", name: "Misr Life", mappingStatus: "verified" },
       type: "stock_split",
-      terms: { ratio1: 1, ratio2: 10, newSharesPerOldShare: 10, splitEffectiveDate: "2026-11-11" }
+      terms: { ratio1: 1, ratio2: 10, newSharesPerOldShare: 9, splitEffectiveDate: "2026-11-11" }
     },
     {
       id: "rights", reportedDate: "2026-11-22",
