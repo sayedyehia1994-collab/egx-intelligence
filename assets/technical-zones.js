@@ -16,8 +16,8 @@
    for(let i=left;i<bars.length-right;i++){
     const high=num(bars[i].high),low=num(bars[i].low);
     const prior=bars.slice(i-left,i),later=bars.slice(i+1,i+right+1);
-    const pivotHigh=prior.every(b=>high>num(b.high))&&later.every(b=>high>=num(b.high));
-    const pivotLow=prior.every(b=>low<num(b.low))&&later.every(b=>low<=num(b.low));
+    const pivotHigh=prior.every(b=>high>num(b.high))&&later.every(b=>high>num(b.high));
+    const pivotLow=prior.every(b=>low<num(b.low))&&later.every(b=>low<num(b.low));
     if(pivotHigh)pivots.push({kind:"high",price:high,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
     if(pivotLow)pivots.push({kind:"low",price:low,pivotDate:bars[i].date,confirmedDate:bars[i+right].date,index:i});
    }
