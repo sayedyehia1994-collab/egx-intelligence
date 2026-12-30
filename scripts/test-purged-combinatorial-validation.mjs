@@ -41,6 +41,13 @@ assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,embargoDays:366}),/embargoDays/);
 assert.throws(()=>buildPurgedCombinatorialSplits([...samples,samples[0]],{nGroups:4}),/duplicate sampleId/);
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-02-30",labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),/invalid dates/);
+assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"year-zero",signalDate:"0000-01-01",labelEndDate:"0000-01-02"}],{nGroups:2,nTestGroups:1}),/invalid dates/);
+const yearOnePlan=buildPurgedCombinatorialSplits([
+  {sampleId:"year-one-train",signalDate:"0001-01-01",labelEndDate:"0001-01-02"},
+  {sampleId:"year-one-test",signalDate:"0001-01-05",labelEndDate:"0001-01-06"}
+],{nGroups:2,nTestGroups:1,embargoDays:0});
+assert.equal(yearOnePlan.dataset.uniqueSignalDates,2,"Gregorian year 0001 must remain valid in CPCV planning");
+assert.equal(yearOnePlan.summary.leakageViolations,0);
 assert.throws(()=>buildPurgedCombinatorialSplits([{sampleId:"X",signalDate:"2027-03-02",labelEndDate:"2027-03-01"}],{nGroups:2,nTestGroups:1}),/precedes/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:5}),/exceeds maxSplits/);
 assert.throws(()=>buildPurgedCombinatorialSplits(samples,{nGroups:4,nTestGroups:2,maxSplits:0}),/maxSplits/);
