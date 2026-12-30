@@ -141,6 +141,12 @@ jobs:
         run: node scripts/test-validate-public-source-capture.mjs
 
 
+      - name: Check corporate action price-window diagnostic
+        run: node --check scripts/build-corporate-action-price-windows.mjs
+      - name: Test corporate action price-window diagnostic
+        if: steps.source_rights.outputs.approved == 'true'
+        run: node scripts/test-corporate-action-price-windows.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -248,12 +254,6 @@ jobs:
           name: egx-corporate-actions-audit
           path: /tmp/egx-corporate-actions-audit.json
           if-no-files-found: error
-      - name: Check corporate action price-window diagnostic
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/build-corporate-action-price-windows.mjs
-      - name: Test corporate action price-window diagnostic
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-action-price-windows.mjs
       - name: Build corporate action price-window report
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/build-corporate-action-price-windows.mjs --input-dir legacy-data --register data/reference/corporate-actions-register.json --out /tmp/corporate-action-price-windows.json
