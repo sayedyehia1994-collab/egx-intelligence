@@ -69,6 +69,12 @@ assert.throws(() => decideMarketSession({
   calendar: { specialOpenDays: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg.evil.test/fake", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
 }), /require HTTPS evidenceUrl/,
   "lookalike EGX hostnames must not be accepted as official evidence");
+assert.throws(() => decideMarketSession({
+  now, date: "2026-12-29",
+  calendar: { specialOpenDays: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg:8443/fake", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
+}), /require HTTPS evidenceUrl/,
+  "nonstandard ports must not be accepted as official EGX evidence");
 
 
-console.log(JSON.stringify({ status: "pass", checks: 16 }));
+
+console.log(JSON.stringify({ status: "pass", checks: 17 }));
