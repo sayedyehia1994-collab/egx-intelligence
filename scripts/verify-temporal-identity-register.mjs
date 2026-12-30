@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-identity.mjs";
 import { verifySourceDocument } from "./verify-source-document.mjs";
 import { decide, validateRegistry as validateSourcePermissions } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 const HASH = /^sha256:[a-f0-9]{64}$/i;
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -45,6 +46,10 @@ export async function verifyTemporalIdentityRegister(register, { repositoryRoot 
   try { validateSourcePermissions(permissionRegistry); }
   catch {
     return { ok: false, errors: ["source permissions registry is invalid or missing"], warnings, records: [], summary: { productionEligible: false } };
+  }
+  const permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
+  if (!permissionEvidence.ok) {
+    return { ok: false, errors: permissionEvidence.errors.map(error => "source permission evidence: " + error), warnings, records: [], summary: { productionEligible: false, rejectedClaimCount: register.records.length } };
   }
   const temporal = auditTemporalInstrumentIdentity(register);
   if (!temporal.ok) errors.push(...temporal.errors.map(error => "temporal register: " + error));
