@@ -23,14 +23,16 @@ export function evaluateFundamentalRights(manifest, { repositoryRoot = process.c
     if (doc.terms_status !== "reviewed_and_approved") missing.push("terms_status_approval");
     const approvedPermissions = REQUIRED_PERMISSIONS.filter(permission => doc.rights?.[permission] === "approved");
     if (approvedPermissions.length > 0) {
-      if (typeof doc.rights_evidence_url !== "string" || !/^https:\\/\\/[^\\s]+$/.test(doc.rights_evidence_url)) missing.push("rights_evidence_url");
+      let validEvidenceUrl = false;
+      try { const evidenceUrl = new URL(doc.rights_evidence_url); validEvidenceUrl = evidenceUrl.protocol === "https:" && Boolean(evidenceUrl.hostname); } catch {}
+      if (!validEvidenceUrl) missing.push("rights_evidence_url");
       if (typeof doc.rights_evidence_reviewer !== "string" || !doc.rights_evidence_reviewer.trim()) missing.push("rights_evidence_reviewer");
       if (typeof doc.rights_evidence_reviewed_at !== "string" || !Number.isFinite(Date.parse(doc.rights_evidence_reviewed_at))) missing.push("rights_evidence_reviewed_at");
       if (typeof doc.rights_evidence_scope !== "string" || !doc.rights_evidence_scope.trim()) missing.push("rights_evidence_scope");
       if (!Array.isArray(doc.rights_evidence_permissions) || approvedPermissions.some(permission => !doc.rights_evidence_permissions.includes(permission))) missing.push("rights_evidence_permissions_scope");
       if (typeof doc.rights_evidence_sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(doc.rights_evidence_sha256)) missing.push("rights_evidence_sha256");
       const evidencePath = doc.rights_evidence_file;
-      if (typeof evidencePath !== "string" || !evidencePath.trim() || path.isAbsolute(evidencePath) || evidencePath.includes("\\\\") ||
+      if (typeof evidencePath !== "string" || !evidencePath.trim() || path.isAbsolute(evidencePath) || evidencePath.includes("\\") ||
           evidencePath.split("/").some(part => !part || part === "." || part === "..")) {
         missing.push("rights_evidence_file_safe_repository_relative_path");
       } else {
