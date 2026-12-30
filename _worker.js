@@ -1,31 +1,33 @@
 /**
  * Password gate for the private EGX Intelligence deployment.
  *
- * WHAT THIS IS: a server-side password gate. Every request is checked at the
- * edge before any static asset is served. It is NOT an identity provider: it
- * does not know who you are, has no per-user accounts, no audit log and no way
- * to revoke a single session. The page says "password protected", not
- * "private to a person".
+ * WHAT THIS IS: a server-side password gate checked at the edge before any
+ * static asset is served. It is NOT an identity provider: no accounts, no
+ * audit log, no per-user revocation. The page says "password protected",
+ * not "private to a person".
  *
- * SETUP (Cloudflare Workers with Static Assets; keep secrets out of git):
- *   1. Worker -> Settings -> Variables and Secrets:
- *        PRIVATE_SITE_PASSWORD     = the single password (secret)
- *        PRIVATE_SITE_SIGNING_KEY  = random string, 32+ chars (secret)
- *   2. In Wrangler config, set main = "_worker.js" and point assets.directory
- *      at the directory containing only the intended static site files.
- *      Set assets.binding = "ASSETS" for env.ASSETS.fetch and set
- *      assets.run_worker_first = true so the gate runs before every asset.
- *      Keep _worker.js out of that directory, or exclude it with an entry
- *      for _worker.js in the asset directory's .assetsignore.
- *   3. Deploy. Without both secrets the worker fails closed (503).
+ * SETUP (Cloudflare; keep secrets out of git):
+ *   1. Set PRIVATE_SITE_PASSWORD and PRIVATE_SITE_SIGNING_KEY as encrypted
+ *      secrets in Settings -> Variables and Secrets. Use a random signing key
+ *      of at least 32 characters. Without both secrets the gate returns 503.
+ *   2. Optionally bind a KV namespace as GATE_KV for login rate limiting.
+ *      Without it, failed password checks have only a fixed response delay.
+ *   3. On Cloudflare Pages, place _worker.js in the build output directory
+ *      to run in advanced mode before static assets.
+ *      On Workers with Static Assets, set main = "_worker.js" in Wrangler,
+ *      point assets.directory at the intended static site files, and set
+ *      assets.binding = "ASSETS" and assets.run_worker_first = true.
+ *      Keep _worker.js outside assets.directory or exclude it via .assetsignore
+ *      in that directory so it is not uploaded as a static asset.
  *
- * LIMITS: one shared password; failed logins wait 1 second per response.
- * This delay does not limit concurrent attempts.
- * a leaked cookie stays valid until it expires (12h).
+ * ROUTES: POST /__gate (login), GET|POST /__logout (clears the cookie).
+ * LIMITS: one shared password; a leaked cookie is valid until it expires (12h).
+ * The fixed delay applies per failed response and does not limit concurrency.
  */
 const COOKIE_NAME = 'egx_gate';
 const TTL_SECONDS = 60 * 60 * 12;
-const FAILED_LOGIN_DELAY_MS = 1000;
+const MAX_FAILS = 5;
+const FAIL_WINDOW_SECONDS = 15 * 60;
 const enc = new TextEncoder();
 
 function b64url(buf) {
@@ -57,6 +59,29 @@ function readCookie(request, name) {
   return '';
 }
 
+function clientKey(request) {
+  return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+}
+
+async function tooManyFails(env, ip) {
+  if (!env.GATE_KV) return false;
+  const raw = await env.GATE_KV.get('rl:' + ip);
+  return raw !== null && Number(raw) >= MAX_FAILS;
+}
+
+async function noteFail(env, ip) {
+  if (!env.GATE_KV) return;
+  const key = 'rl:' + ip;
+  const raw = await env.GATE_KV.get(key);
+  const next = (raw === null ? 0 : Number(raw)) + 1;
+  await env.GATE_KV.put(key, String(next), { expirationTtl: FAIL_WINDOW_SECONDS });
+}
+
+async function clearFails(env, ip) {
+  if (!env.GATE_KV) return;
+  await env.GATE_KV.delete('rl:' + ip);
+}
+
 function loginPage(nextPath, message) {
   const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -78,25 +103,40 @@ function loginPage(nextPath, message) {
   return new Response(html, { status: 401, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+function plain(status, text) {
+  return new Response(text, { status: status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env) {
     const password = env.PRIVATE_SITE_PASSWORD;
     const signingKey = env.PRIVATE_SITE_SIGNING_KEY;
-    if (!password || !signingKey) {
-      return new Response('gate misconfigured', { status: 503, headers: { 'cache-control': 'no-store' } });
-    }
+    if (!password || !signingKey) return plain(503, 'gate misconfigured');
     const url = new URL(request.url);
+    const ip = clientKey(request);
+
+    if (url.pathname === '/__logout') {
+      return new Response(null, {
+        status: 303,
+        headers: { location: '/', 'set-cookie': COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0', 'cache-control': 'no-store' }
+      });
+    }
 
     if (url.pathname === '/__gate' && request.method === 'POST') {
       const form = await request.formData();
       const submitted = String(form.get('password') || '');
       const next = String(form.get('next') || '/');
+      if (await tooManyFails(env, ip)) {
+        return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
+      }
       const a = await hmac(signingKey, 'pw|' + submitted);
       const b = await hmac(signingKey, 'pw|' + password);
       if (!sameStr(a, b)) {
-        await scheduler.wait(FAILED_LOGIN_DELAY_MS);
+        await noteFail(env, ip);
+        await new Promise(function (r) { setTimeout(r, 400); });
         return loginPage(next, 'كلمة السر غلط.');
       }
+      await clearFails(env, ip);
       const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
       const sig = await hmac(signingKey, 'v1|' + exp);
       const cookie = COOKIE_NAME + '=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
@@ -129,9 +169,7 @@ export default {
     }
 
     const wantsHtml = (request.headers.get('Accept') || '').indexOf('text/html') !== -1;
-    if (!wantsHtml) {
-      return new Response('unauthorized', { status: 401, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-    }
+    if (!wantsHtml) return plain(401, 'unauthorized');
     return loginPage(url.pathname + url.search, '');
   }
 };
