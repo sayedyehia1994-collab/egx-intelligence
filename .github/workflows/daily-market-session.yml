@@ -13,6 +13,8 @@ on:
     paths:
       - "scripts/market-session-scheduler.mjs"
       - "scripts/daily-market-update.mjs"
+      - "scripts/source-permission-gate.mjs"
+      - "scripts/test-source-permission-gate.mjs"
       - "scripts/test-market-session-scheduler.mjs"
       - "scripts/test-daily-market-update.mjs"
       - "data/reference/market-calendar-overrides.json"
