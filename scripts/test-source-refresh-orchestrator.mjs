@@ -69,6 +69,12 @@ const report = await refresh({
 });
 assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
 assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
+assert.deepEqual(report.dataAdmission, {
+  status: "not_evaluated", admitted: false,
+  reason: "source refresh orchestration does not validate or admit market-data batches"
+}, "a successful provider refresh must never imply market-data admission");
+assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
+assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
 assert.equal(report.sourceCount, 8);
 assert.equal(report.attemptedCount, 5);
 assert.equal(report.succeededCount, 1);
@@ -159,6 +165,11 @@ await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
   marketSessionDecision: { ...marketSessionDecision, evidenceUrl: "https://example.com/calendar" }
 }), /official EGX HTTPS evidence/);
+await assert.rejects(() => refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-28",
+  startedAt: "2026-12-28T09:00:00+02:00",
+  marketSessionDecision: { ...marketSessionDecision, reviewedAt: "2026-12-29" }
+}), /review date cannot be after the refresh start date/);
 await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-30",
   startedAt: "2026-12-28T09:00:00+02:00",
