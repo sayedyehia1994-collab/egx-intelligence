@@ -3,11 +3,39 @@ import { readFile } from "node:fs/promises";
 import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
-const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  Number.isFinite(Date.parse(value + "T00:00:00Z")) &&
-  new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
+const isDate = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+};
 
-const isTimestamp = value => typeof value === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isTimestamp = value => {
+  if (typeof value !== "string") return false;
+  const match = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  if (!match || !isDate(match[1])) return false;
+  const [, , hour, minute, second, zone, , offsetHour, offsetMinute] = match;
+  if (+hour > 23 || +minute > 59 || +second > 59) return false;
+  if (zone !== "Z" && (+offsetHour > 14 || +offsetMinute > 59 || (+offsetHour === 14 && +offsetMinute !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
+};
+
+const officialEgxHost = hostname => ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(hostname.toLowerCase());
+
+const tickerEvidenceAssessment = event => {
+  if (event?.tickerEvidenceUrl) {
+    try {
+      const url = new URL(event.tickerEvidenceUrl);
+      if (url.protocol !== "https:") return "invalid_non_https_ticker_evidence";
+      if (officialEgxHost(url.hostname)) return "official_egx_ticker_reference_metadata_only_bytes_unverified";
+      if (/issuer_investor_relations/i.test(event.tickerEvidenceQuality || "")) return "issuer_ir_ticker_reference_metadata_only_bytes_unverified";
+      return "other_ticker_reference_not_primary_identity_proof";
+    } catch { return "invalid_ticker_evidence_url"; }
+  }
+  return event?.ticker ? "no_ticker_evidence_isin_unverified" : "no_ticker_or_ticker_evidence";
+};
 
 const hasByteVerifiedEvidence = event =>
   event?.primarySourceVerified !== false &&
@@ -22,6 +50,7 @@ export function auditIssuerEventRegister(register) {
   let eventsWithChecksumValidIsin = 0;
   let tickerFallbackIdentityUnverified = 0;
   let invalidIsin = 0;
+  const tickerEvidenceCounts = {};
   for (const [index, event] of register.events.entries()) {
     const label = event?.id || "event#" + index;
     if (!event || typeof event !== "object" || Array.isArray(event)) { errors.push(label + ": event must be an object"); continue; }
@@ -48,6 +77,10 @@ export function auditIssuerEventRegister(register) {
         if (url.protocol !== "https:") errors.push(label + ": evidence URL must use HTTPS");
       } catch { errors.push(label + ": evidence URL must be valid"); }
     }
+    const tickerEvidenceStatus = tickerEvidenceAssessment(event);
+    tickerEvidenceCounts[tickerEvidenceStatus] = (tickerEvidenceCounts[tickerEvidenceStatus] || 0) + 1;
+    if (tickerEvidenceStatus.startsWith("invalid_")) errors.push(label + ": tickerEvidenceUrl must be a valid HTTPS URL");
+    if (event.tickerEvidenceUrl && (typeof event.tickerEvidenceQuality !== "string" || !event.tickerEvidenceQuality.trim())) errors.push(label + ": tickerEvidenceQuality is required when tickerEvidenceUrl is supplied");
     const suppliedIsin = event?.isin || event?.instrument?.isin || event?.canonicalInstrumentId || event?.instrument?.canonicalInstrumentId;
     if (suppliedIsin && !isValidEgyptianIsin(suppliedIsin)) {
       invalidIsin++;
@@ -79,7 +112,7 @@ export function auditIssuerEventRegister(register) {
       unmappedEvents: warnings.filter(x => x.includes("mapping unavailable")).length,
       pendingAdjustmentEvents: warnings.filter(x => x.includes("price basis pending")).length,
       missingByteVerifiedEvidence: warnings.filter(x => x.includes("lacks a valid byte-level source verification record")).length,
-      eventsWithChecksumValidIsin, tickerFallbackIdentityUnverified, invalidIsin }
+      eventsWithChecksumValidIsin, tickerFallbackIdentityUnverified, invalidIsin, tickerEvidenceCounts }
   };
 }
 
