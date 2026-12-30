@@ -41,13 +41,15 @@ export const SAFE_DATA_FILES = [
   "data/research/experiment-trial-registry.json"
 ];
 
-const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance", "egx_official", "mcdr_official", "issuer_ir"];
+const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance"];
 const EVENT_RESEARCH_SOURCES = ["egx_official", "fra_official", "mcdr_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"];
+const MARKET_AND_EVENT_SOURCES = [...new Set([...MARKET_RESEARCH_SOURCES, ...EVENT_RESEARCH_SOURCES])];
+const COMBINED_RESEARCH_SOURCES = [...new Set([...MARKET_AND_EVENT_SOURCES, "egxapi_unverified", "egx_mcp_unofficial", "sikafinance_egx_index_csv"])];
 const FINANCIAL_RESEARCH_SOURCES = ["issuer_ir"];
 const MARKET_RESEARCH_USES = ["store", "process", "display", "redistribute"];
 
 export const SOURCE_DERIVED_DOCUMENT_RULES = [
-  { path: "docs/research/", sources: [...new Set([...MARKET_RESEARCH_SOURCES, ...EVENT_RESEARCH_SOURCES])], uses: MARKET_RESEARCH_USES },
+  { path: "docs/research/", sources: COMBINED_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES },
   ...[
     "docs/DECISION_ASSURANCE_GAP_REGISTER_2026-12-29.md",
     "docs/FACTOR_INTERACTION_LAB.md",
@@ -55,7 +57,6 @@ export const SOURCE_DERIVED_DOCUMENT_RULES = [
     "docs/HISTORICAL_BACKTEST_LAB.md",
     "docs/LEGACY_AUDIT.md",
     "docs/MARKET_DATA_FOUNDATION.md",
-    "docs/PORTFOLIO_DATA_QUALITY_CASE_REVIEW_2026-12-26.md",
     "docs/PORTFOLIO_SIMULATION_REVIEW_2026-12-26.md",
     "docs/PORTFOLIO_SIMULATION_REVIEW_2026-12-27.md",
     "docs/PRICE_BASIS_RECONCILIATION_RESEARCH.md",
@@ -66,6 +67,10 @@ export const SOURCE_DERIVED_DOCUMENT_RULES = [
     "docs/TECHNICAL_VALIDATION_RECHECK.md",
     "docs/TRIAL_RETURN_MATRIX_AUDIT.md"
   ].map(path => ({ path, sources: MARKET_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES })),
+  ...[
+    "docs/PORTFOLIO_DATA_QUALITY_CASE_REVIEW_2026-12-26.md",
+    "docs/PRICE_BASIS_RECONCILIATION_RESEARCH.md"
+  ].map(path => ({ path, sources: MARKET_AND_EVENT_SOURCES, uses: MARKET_RESEARCH_USES })),
   ...[
     "docs/COMPANY_EVENT_BEHAVIOR_STUDY.md",
     "docs/CORPORATE_ACTION_RECONCILIATION_2026-11.md",
@@ -218,7 +223,7 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     generatedAt,
     coverage,
     documentCoverage,
-    messageAr: withheld.length
+    messageAr: withheld.length || withheldDocuments.length
       ? "تم تعليق عرض مجموعات بيانات السوق والبيانات المالية والأبحاث المرتبطة بها؛ لأن صلاحيات المعالجة أو العرض أو إعادة النشر غير مثبتة لكل مصدر. ستظل واجهة المنصة والمنهجية وسجل الصلاحيات متاحة، ولن تُعرض بيانات غير مصرح بها."
       : "اجتازت مجموعات البيانات بوابة الصلاحيات المسجلة.",
     withheld,
