@@ -6,7 +6,7 @@ import { reportTrialReturnMatrixAvailability } from "./trial-return-matrix-audit
 const EULER_MASCHERONI = 0.5772156649015329;
 const EULER_NUMBER = Math.E;
 const validDate = value => {
-  if (typeof value !== "string" || value.length !== 10 || value[4] !== "-" || value[7] !== "-") return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
