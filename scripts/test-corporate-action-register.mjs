@@ -31,7 +31,7 @@ assert.equal(assessCorporateActionTerms({
   terms: {
     exRightDate: "2026-11-22",
     subscriptionPriceEgp: 0.1,
-    entitlementRatio: 0.8,
+    rightsPerExistingShare: 0.8,
     unsubscribedRightsTreatment: "cancelled",
     referencePriceBeforeExRightEgp: 1.2
   }
