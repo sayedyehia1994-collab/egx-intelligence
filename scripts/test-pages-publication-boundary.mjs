@@ -20,6 +20,8 @@ async function filesBelow(path) {
 }
 assert.deepEqual(await filesBelow(marketDataPath), [],
   "the staged public site must contain no files from the restricted market-data store");
+assert.match(workflow, /group: \$\{\{ github\.event_name == 'pull_request' && format\('pages-pr-\{0\}', github\.event\.pull_request\.number\) \|\| 'pages' \}\}/,
+  "pull-request validation must use a separate concurrency group from production deployments");
 assert.match(workflow, /if: github\.event_name != 'pull_request'/,
   "pull-request validation must never deploy Pages");
 console.log(JSON.stringify({status:"pass",restrictedPathExcluded:"data/market-data/**",pullRequestDeploy:"disabled"}));
