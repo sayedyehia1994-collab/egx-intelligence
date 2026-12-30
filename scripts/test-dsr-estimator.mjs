@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { computeDeflatedSharpeRatio, estimateTrialFamilyDsr } from "./dsr-estimator.mjs";
+import { computeDeflatedSharpeRatio, estimateTrialFamilyDsr, minimumPeriodsForFullRankTrialCorrelation } from "./dsr-estimator.mjs";
 import { appendRegistryEvent, sha256 } from "./experiment-trial-registry.mjs";
 
 const reference = computeDeflatedSharpeRatio({
@@ -17,6 +17,9 @@ const reference = computeDeflatedSharpeRatio({
 });
 assert.ok(Math.abs(reference.expectedMaximumSharpe - 0.1132) < 0.0002);
 assert.ok(Math.abs(reference.dsr - 0.9004) < 0.001);
+assert.equal(minimumPeriodsForFullRankTrialCorrelation(2), 3);
+assert.equal(minimumPeriodsForFullRankTrialCorrelation(9), 10);
+assert.throws(() => minimumPeriodsForFullRankTrialCorrelation(0), /positive integer/);
 assert.throws(() => computeDeflatedSharpeRatio({ observedSharpe: 1, varianceAcrossTrialSharpe: 0, independentTrialCount: 0.5, sampleSize: 100, skewness: 0, kurtosis: 3 }), /independentTrialCount/);
 assert.throws(() => computeDeflatedSharpeRatio({ observedSharpe: 1, varianceAcrossTrialSharpe: 0, independentTrialCount: 2, sampleSize: 29, skewness: 0, kurtosis: 3 }), /at least 30/);
 assert.throws(() => computeDeflatedSharpeRatio({ observedSharpe: 1, varianceAcrossTrialSharpe: 0, independentTrialCount: 2, sampleSize: 100, skewness: 0, kurtosis: 0 }), /Pearson kurtosis/);
