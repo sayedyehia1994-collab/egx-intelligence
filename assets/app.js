@@ -23,9 +23,16 @@ const DATA_FILES = {
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
 const hasNumber = v => v !== null && v !== undefined && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
-const fmt = (v,d=2)=>hasNumber(v)?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
-const money = v=>hasNumber(v)?fmt(Number(v)/1e6,1)+" مليون":"—";
-const pct = v=>hasNumber(v)?fmt(v,2)+"%":"—";
+// Numbers are isolated in an LTR span: inside an RTL line the minus sign and
+// the percent sign otherwise move to the wrong side ("0.07-" instead of "-0.07").
+const ltr = html=>'<span dir="ltr">'+html+'</span>';
+const num = (v,d=2)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v));
+const fmt = (v,d=2)=>hasNumber(v)?ltr(num(v,d)):"—";
+const money = v=>hasNumber(v)?ltr(num(Number(v)/1e6,1)+" مليون"):"—";
+const pct = v=>hasNumber(v)?ltr(num(v,2)+"%"):"—";
+const isoTime = v=>v?ltr(esc(v)):"—";
+// Free text that may quote signed numbers: escape first, then isolate the numbers.
+const prose = v=>esc(v).replace(/([-\u2212]?\d+(?:[.,]\d+)?)/g,'<span dir="ltr">$1</span>');
 const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rowObj = (fields,row)=>Object.fromEntries(fields.map((k,i)=>[k,row[i]]));
 const getRows = ()=>{const d=state.data.screener;return (d?.rows||[]).map(r=>rowObj(d.fields,r));};
@@ -134,7 +141,7 @@ function screener(){
  return pageHead("STOCK SCREENER","فاحص الأسهم","ابحث ورتّب الأسهم وفق بيانات السعر والسيولة والمؤشرات والنسب المتاحة.","عدد النتائج: "+fmt(rows.length,0))+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"><select class="field" id="sortSelect"><option value="turnover">قيمة التداول</option><option value="volume">حجم التداول</option><option value="change">التغير اليومي</option><option value="rsi">RSI</option><option value="mcap">القيمة السوقية</option></select><select class="field" id="directionSelect"><option value="-1">تنازلي</option><option value="1">تصاعدي</option></select></div>'+
  section("نتائج الفلترة",body,"أول 200 نتيجة")+
- '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.<br><b>عمود «درجة الاتجاه»:</b> قيمة معيارية من المزوّد على مقياس من -1 إلى +1: الموجب تحيّز شراء والسالب تحيّز بيع (المدى المرصود في هذه اللقطة: -0.60 إلى +0.70). لا تُعاد حسابتها في المنصة، وليست توصية تداول. الشرطة «—» تعني أن المزوّد لم يوفّر قيمة.</div>';
+ '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.<br><b>عمود «درجة الاتجاه»:</b> قيمة معيارية من المزوّد على مقياس من -1 إلى +1: الموجب تحيّز شراء والسالب تحيّز بيع (المدى المرصود في هذه اللقطة: <span dir="ltr">-0.60</span> إلى <span dir="ltr">+0.70</span>). لا تُعاد حسابتها في المنصة، وليست توصية تداول. الشرطة «—» تعني أن المزوّد لم يوفّر قيمة.</div>';
 }
 function fundamentals(){
  const rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")).toLowerCase().includes(state.query.toLowerCase()));
@@ -205,14 +212,14 @@ function patterns(){
 }
 function probability(){
  const d=state.data.probability||{}, scores=Object.values(d.scores||{}).sort((a,b)=>(b.probability_pct||0)-(a.probability_pct||0));
- return pageHead("QUANT MODEL","الاحتمالات الكمية","مخرجات نموذج إحصائي واحتمالات تاريخية — وليست توقعات مؤكدة.","النموذج: "+esc(d.version||"—"))+
+ return pageHead("QUANT MODEL","الاحتمالات الكمية","مخرجات نموذج إحصائي واحتمالات تاريخية — وليست توقعات مؤكدة.","النموذج: "+ltr(esc(d.version||"—")))+
  '<div class="grid stats-grid">'+stat("حجم عينة التدريب",fmt(d.fit_rows,0),"صفوف تدريب")+
  stat("حجم عينة الاختبار",fmt(d.holdout_rows,0),"صفوف خارج العينة")+
  stat("المعدل الأساسي",pct(d.base_rate_pct),"قبل تفسير أي درجة")+
  stat("عدد الدرجات",fmt(scores.length,0),"صفوف مخرجات النموذج")+'</div>'+
  section("أعلى الدرجات المسجلة",table(["السهم","الإغلاق عند القياس","الاحتمال","النطاق","المعدل المرصود في النطاق","مساحة المقاومة"],scores.slice(0,30).map(s=>'<tr><td><span class="ticker">'+esc(s.ticker)+'</span></td><td>'+fmt(s.close,3)+'</td><td><b>'+pct(s.probability_pct)+'</b></td><td>'+fmt(s.band,0)+'</td><td>'+pct(s.band_observed_pct)+'</td><td>'+pct(s.room_to_resistance_pct)+'</td></tr>')),"ترتيب وصفي فقط")+
  '<div class="note-box warn" style="margin-top:13px">النموذج في المصدر يستهدف الوصول إلى +2% خلال جلسة واحدة. يجب قراءة وصف التدريب والاختبار والانحيازات والقيود قبل تفسير أي احتمال. النسبة ليست احتمال ربح مضمونًا.</div>'+
- '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+esc(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+esc(d.recipe?.target||"غير متاح")+'</p></div></div>';
+ '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+prose(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+prose(d.recipe?.target||"غير متاح")+'</p></div></div>';
 }
 function decisionRadar(){
  const allRows=getRows();
@@ -407,9 +414,9 @@ function datasetPanel(){
   const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
   return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"—")+'</td><td style="font-size:10px">'+rights+'</td></tr>';
  });
- const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(s.status||"—")+'</td><td style="font-size:10px">'+esc(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+esc(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px">'+esc(s.failureReason||"—")+'</td></tr>');
+ const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(s.status||"—")+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px">'+esc(s.failureReason||"—")+'</td></tr>');
  return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="6" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"مقروء من publication-status.json")+
- section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+esc(upd.asOf):"")+
+ section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+isoTime(upd.asOf):"")+
  '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
 }
 
