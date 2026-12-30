@@ -119,14 +119,13 @@ const result = {
 };
 const completed = appendRegistryEvent(registered, "result_attached", result, "2026-12-29T10:11:00.000Z");
 const completedAudit = auditExperimentRegistry(completed);
-const completedThenInvalidated = appendRegistryEvent(completed, "trial_invalidated", {
-  trialId: registration.trialId,
-  reason: "This must be rejected because the result is already attached."
-}, "2026-12-29T10:12:00.000Z");
-assert.equal(auditExperimentRegistry(completedThenInvalidated).integrity.valid, false);
-assert.ok(auditExperimentRegistry(completedThenInvalidated).integrity.errors.some(x =>
-  x.includes("completed trial cannot be invalidated after result attachment")
-));
+assert.throws(
+  () => appendRegistryEvent(completed, "trial_invalidated", {
+    trialId: registration.trialId,
+    reason: "This must be rejected because the result is already attached."
+  }, "2026-12-29T10:12:00.000Z"),
+  /completed trial cannot be invalidated after result attachment/
+);
 assert.equal(completedAudit.integrity.valid, true);
 assert.equal(completedAudit.trialCounts.completed, 1);
 assert.equal(completedAudit.trialCounts.pending, 0);
