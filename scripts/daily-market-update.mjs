@@ -14,7 +14,7 @@ const PERMISSIONS_PATH = new URL("../data/reference/source-permissions.json", im
 const CALENDAR_PATH = new URL("../data/reference/market-calendar-overrides.json", import.meta.url);
 const STATUS_PATH = new URL("../data/reference/update-status.json", import.meta.url);
 const LEDGER_DIR = new URL("../data/market-data/update-runs/", import.meta.url);
-const REQUIRED_USES = ["collect", "store", "process"];
+const REQUIRED_USES = ["collect", "store", "process", "display"];
 
 function parseArgs(argv) {
   const args = {};
@@ -132,7 +132,7 @@ function validatePersistableUpdateReport(report) {
     seen.add(item.runId);
     for (const check of item.permissionChecks) {
       if (!check || typeof check !== "object" ||
-          !["collect", "store", "process"].includes(check.use) ||
+          !["collect", "store", "process", "display"].includes(check.use) ||
           typeof check.decision !== "string" || typeof check.code !== "string") {
         throw new TypeError("daily update permission check is malformed");
       }

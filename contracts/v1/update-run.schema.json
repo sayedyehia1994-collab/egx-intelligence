@@ -17,7 +17,7 @@
     "session": {"type": ["string", "null"], "format": "date"},
     "rowsWritten": {"type": ["integer", "null"], "minimum": 0},
     "failureReason": {"type": ["string", "null"]},
-    "permissionChecks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["use", "decision", "code"], "properties": {"use": {"enum": ["collect", "store", "process"]}, "decision": {"enum": ["approved", "denied", "prohibited"]}, "code": {"type": "string", "minLength": 1}}}}
+    "permissionChecks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["use", "decision", "code"], "properties": {"use": {"enum": ["collect", "store", "process", "display"]}, "decision": {"enum": ["approved", "denied", "prohibited"]}, "code": {"type": "string", "minLength": 1}}}}
   },
   "x-invariants": ["failedRunNeedsReason", "skippedRunNeedsReason", "successfulRunNeedsSession"]
 }
