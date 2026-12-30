@@ -12,10 +12,13 @@ assert.ok(gate >= 0, "price-source rights gate must exist");
 assert.ok(registry >= 0 && registry < gate, "prospective governance tests must run before the price-data gate");
 assert.ok(checkout > gate, "legacy market data checkout must follow the price-source rights gate");
 assert.ok(report > checkout, "withheld status must be reported after gated research steps");
-assert.match(lines.slice(gate, checkout).join("\n"), /id: source_rights/);
-assert.match(lines.slice(gate, checkout).join("\n"), /TRADINGVIEW_RESEARCH_RIGHTS_APPROVED/);
-assert.match(lines.slice(gate, checkout).join("\n"), /tradingview\.json/);
-assert.match(lines.slice(gate, checkout).join("\n"), /--source tradingview/);
+const historicalGateBlock = lines.slice(gate, checkout).join("\n");
+assert.match(historicalGateBlock, /id: source_rights/);
+assert.match(historicalGateBlock, /evaluate-historical-research-source-permissions\.mjs/);
+assert.match(historicalGateBlock, /data\/reference\/source-permissions\.json/);
+assert.match(historicalGateBlock, /--github-output/);
+assert.doesNotMatch(historicalGateBlock, /MUBASHER_RESEARCH_RIGHTS_APPROVED|TRADINGVIEW_RESEARCH_RIGHTS_APPROVED/);
+assert.doesNotMatch(historicalGateBlock, /curl -fsSL|raw\.githubusercontent\.com/);
 
 const fundamentalGate = lines.findIndex(line => line.includes("Evaluate issuer-document rights before fundamental processing"));
 assert.ok(fundamentalGate > gate, "issuer-document rights must have a separate gate");
