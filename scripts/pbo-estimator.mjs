@@ -58,17 +58,44 @@ function averageRanksAscending(scores) {
   return { ordered, ranks };
 }
 
-export function estimateProbabilityOfBacktestOverfitting(registry, matrix, {
-  nGroups = 6,
-  embargoDays = 0,
-  maxSplits = 2000
-} = {}) {
+function resolvePreregisteredPboConfiguration(registry, matrix, options) {
+  const registrations = (registry.events ?? []).filter(event =>
+    event.eventType === "trial_registered" && event.payload?.familyId === matrix.familyId);
+  const configurations = registrations.map(event => event.payload?.protocol?.pbo);
+  if (!configurations.length || configurations.some(value => !value || typeof value !== "object" || Array.isArray(value))) {
+    throw new Error("every family trial must preregister protocol.pbo split configuration before results are observed");
+  }
+  const canonical = JSON.stringify(configurations[0], Object.keys(configurations[0]).sort());
+  if (configurations.some(value => JSON.stringify(value, Object.keys(value).sort()) !== canonical)) {
+    throw new Error("all family trials must share one identical preregistered PBO split configuration");
+  }
+  const config = configurations[0];
+  if (!Number.isInteger(config.nGroups) || config.nGroups < 4 || config.nGroups > 12 || config.nGroups % 2 !== 0) {
+    throw new Error("protocol.pbo.nGroups must be an even integer from 4 to 12");
+  }
+  if (!Number.isInteger(config.embargoDays) || config.embargoDays < 0 || config.embargoDays > 365) {
+    throw new Error("protocol.pbo.embargoDays must be an integer from 0 to 365");
+  }
+  if (!Number.isInteger(config.maxSplits) || config.maxSplits < 1 || config.maxSplits > 200000) {
+    throw new Error("protocol.pbo.maxSplits must be an integer from 1 to 200000");
+  }
+  for (const key of ["nGroups", "embargoDays", "maxSplits"]) {
+    if (options[key] !== undefined && options[key] !== config[key]) {
+      throw new Error("runtime PBO " + key + " must match the preregistered protocol.pbo value");
+    }
+  }
+  return config;
+}
+
+export function estimateProbabilityOfBacktestOverfitting(registry, matrix, options = {}) {
   const readiness = reportTrialReturnMatrixAvailability(registry, matrix);
   if (readiness.status !== "complete_common_sample_matrix_ready_for_split_research" || readiness.errors.length) {
     throw new Error("PBO requires a complete registry-bound common-sample return matrix: " + [...readiness.errors, readiness.status].join("; "));
   }
   const invalidated = readiness.invalidatedTrialIds ?? [];
   if (invalidated.length) throw new Error("PBO is blocked while registered family members are invalidated; resolve data/protocol validity without silently removing trials: " + invalidated.join(", "));
+  const config = resolvePreregisteredPboConfiguration(registry, matrix, options);
+  const { nGroups, embargoDays, maxSplits } = config;
   const validationErrors = validatePeriodicReturnSeries(registry, matrix, readiness, nGroups);
   if (validationErrors.length) throw new Error("PBO periodic-return contract failed: " + validationErrors.join("; "));
 
@@ -153,6 +180,7 @@ export function estimateProbabilityOfBacktestOverfitting(registry, matrix, {
       pboThreshold: "An overfit event occurs only when the selected trial's out-of-sample rank logit is strictly below zero; exact median rank is not counted as overfitting.",
       purging: "Uses the registry-bound common-sample CPCV split plan; any split with leakage or ineligibility blocks the complete estimate.",
       embargoDays,
+      preregisteredSplitConfiguration: { nGroups, embargoDays, maxSplits },
       limits: "This estimate is conditional on the registered trial family, supplied periodic net returns, chosen partitions and mean-return metric. It is not a forward-only deployment estimate or proof of future profitability."
     },
     diagnostics: {
@@ -195,11 +223,11 @@ async function main() {
       decision: "No PBO estimate or strategy approval is available."
     };
   } else {
-    report = estimateProbabilityOfBacktestOverfitting(registry, matrix, {
-      nGroups: Number(value("--groups", 6)),
-      embargoDays: Number(value("--embargo-days", 0)),
-      maxSplits: Number(value("--max-splits", 2000))
-    });
+    const options = {};
+    if (args.includes("--groups")) options.nGroups = Number(value("--groups", null));
+    if (args.includes("--embargo-days")) options.embargoDays = Number(value("--embargo-days", null));
+    if (args.includes("--max-splits")) options.maxSplits = Number(value("--max-splits", null));
+    report = estimateProbabilityOfBacktestOverfitting(registry, matrix, options);
   }
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
