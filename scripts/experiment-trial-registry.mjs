@@ -190,6 +190,9 @@ export function auditExperimentRegistry(registry) {
       if (family.some(item => !results.has(item.payload.trialId) && !invalidated.has(item.payload.trialId))) {
         addError(errors, `all trials in family ${payload.familyId} must have results or be invalidated before holdout access`);
       }
+      if (!family.some(item => results.get(item.payload.trialId)?.payload?.resultStatus === "complete")) {
+        addError(errors, `holdout cannot be accessed for family ${payload.familyId} without at least one completed trial`);
+      }
       const window = windows[0];
       if (window && Date.parse(event.occurredAt) < Date.parse(`${window.endDate}T23:59:59.999Z`)) {
         addError(errors, `holdout accessed before its declared end date for family ${payload.familyId}`);
