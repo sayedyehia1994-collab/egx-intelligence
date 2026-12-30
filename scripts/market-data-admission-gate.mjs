@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
-import { realpathSync } from "node:fs";
+import { realpathSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 import { decide as decideSourcePermission, validateRegistry as validateSourcePermissionRegistry } from "./source-permission-gate.mjs";
@@ -18,6 +19,39 @@ const boundedResearchStatuses = new Set([
   "bounded_internal_research_only_after_terms_review",
   "bounded_research_only_terms_prohibit_bulk_copy"
 ]);
+
+function verifyRetainedIdentityBytes(repositoryRoot, record) {
+  const sourcePath = record?.source_document_path;
+  if (typeof sourcePath !== "string" || !sourcePath.trim() || isAbsolute(sourcePath) || sourcePath.includes("\\\\")) {
+    return { ok: false, reason: "identity_source_document_path_must_be_repository_relative" };
+  }
+  const segments = sourcePath.split("/");
+  if (segments.some(segment => !segment || segment === "." || segment === "..")) {
+    return { ok: false, reason: "identity_source_document_path_contains_unsafe_segments" };
+  }
+  if (!HASH.test(String(record.sha256 ?? "")) || !Number.isSafeInteger(record.byte_length) || record.byte_length <= 0) {
+    return { ok: false, reason: "identity_source_document_hash_or_length_invalid" };
+  }
+  try {
+    const root = realpathSync(repositoryRoot);
+    const target = realpathSync(resolve(root, ...segments));
+    const rel = relative(root, target);
+    if (!rel || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
+      return { ok: false, reason: "identity_source_document_path_escapes_repository_root" };
+    }
+    const bytes = readFileSync(target);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    if (sha256.toLowerCase() !== String(record.sha256).toLowerCase()) {
+      return { ok: false, reason: "identity_source_document_sha256_mismatch" };
+    }
+    if (bytes.length !== record.byte_length) {
+      return { ok: false, reason: "identity_source_document_byte_length_mismatch" };
+    }
+    return { ok: true, sha256, byteLength: bytes.length };
+  } catch (error) {
+    return { ok: false, reason: "identity_source_document_unavailable_or_unsafe:" + (error.code || "READ_FAILED") };
+  }
+}
 
 function addGate(gates, id, passed, reason) {
   gates.push({ id, passed, reason });
@@ -262,7 +296,12 @@ export function evaluateMarketDataAdmission({
         block("identity_bytes:" + code, "retained_original_bytes_not_verified_against_temporal_identity_evidence");
         continue;
       }
-      pass("temporal_identity:" + code, "effective-time and as-known identity matches snapshot and retained source bytes are SHA-256 verified");
+      const retainedBytes = verifyRetainedIdentityBytes(repositoryRoot, verified);
+      if (!retainedBytes.ok) {
+        block("identity_bytes:" + code, retainedBytes.reason);
+        continue;
+      }
+      pass("temporal_identity:" + code, "effective-time and as-known identity matches snapshot; retained source bytes were independently re-read and SHA-256 verified");
     }
   }
 
