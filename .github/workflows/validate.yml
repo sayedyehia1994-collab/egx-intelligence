@@ -63,6 +63,12 @@ jobs:
         run: node --check scripts/source-permission-gate.mjs
       - name: Test independent source permission keys
         run: node scripts/test-source-permission-gate.mjs
+      - name: Check source permission evidence auditor
+        run: node --check scripts/audit-source-permission-evidence.mjs
+      - name: Test source permission evidence auditor
+        run: node scripts/test-audit-source-permission-evidence.mjs
+      - name: Audit retained source permission evidence
+        run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
