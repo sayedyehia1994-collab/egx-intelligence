@@ -57,6 +57,17 @@ jobs:
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
         run: node scripts/test-source-refresh-orchestrator.mjs
+      - name: Check daily session scheduler and update ledger
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+          node --check scripts/validate-data-contracts.mjs
+      - name: Test daily EGX session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test persistent per-source update ledger and contract
+        run: node scripts/test-daily-market-update.mjs
+      - name: Validate all versioned data contract examples
+        run: node scripts/validate-data-contracts.mjs --examples
       - name: Check temporal instrument identity validator
         run: node --check scripts/validate-temporal-instrument-identity.mjs
       - name: Test bitemporal instrument identity ledger
