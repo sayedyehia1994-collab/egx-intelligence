@@ -27,8 +27,26 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Test data centre page contract and permission registry presentation
+        run: node scripts/test-data-center-page.mjs
       - name: Test publication hold UI fallback across pages
         run: node scripts/test-pages-publication-ui-fallback.mjs
+      - name: Check Pages publication boundary
+        run: node --check scripts/prepare-pages-publication.mjs
+      - name: Test Pages publication boundary
+        run: node scripts/test-pages-publication-boundary.mjs
+      - name: Check allowlisted Pages artifact builder
+        run: node --check scripts/build-pages-artifact.mjs
+      - name: Test allowlisted Pages artifact builder
+        run: node scripts/test-build-pages-artifact.mjs
+      - name: Check daily market session scheduler and update ledger
+        run: |
+          node --check scripts/market-session-scheduler.mjs
+          node --check scripts/daily-market-update.mjs
+      - name: Test daily session calendar decisions
+        run: node scripts/test-market-session-scheduler.mjs
+      - name: Test daily source update ledger and idempotent persistence
+        run: node scripts/test-daily-market-update.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
@@ -57,10 +75,24 @@ jobs:
         run: node scripts/test-audit-source-permission-evidence.mjs
       - name: Audit committed source permission evidence
         run: node scripts/audit-source-permission-evidence.mjs --registry data/reference/source-permissions.json
-      - name: Check Pages publication boundary
-        run: node --check scripts/prepare-pages-publication.mjs
-      - name: Test Pages publication boundary
-        run: node scripts/test-pages-publication-boundary.mjs
+      - name: Test EGX official source rights review remains fail-closed
+        run: node scripts/test-egx-official-rights-review.mjs
+      - name: Check market data admission gate
+        run: node --check scripts/market-data-admission-gate.mjs
+      - name: Test byte-verified market data admission and independent permission integration
+        run: node scripts/test-market-data-admission-gate.mjs
+      - name: Check source refresh orchestrator
+        run: node --check scripts/source-refresh-orchestrator.mjs
+      - name: Test source refresh with byte-verified permissions and failure isolation
+        run: node scripts/test-source-refresh-orchestrator.mjs
+      - name: Check temporal instrument identity validator
+        run: node --check scripts/validate-temporal-instrument-identity.mjs
+      - name: Test bitemporal instrument identity ledger
+        run: node scripts/test-temporal-instrument-identity.mjs
+      - name: Check retained identity evidence verifier
+        run: node --check scripts/verify-temporal-identity-evidence.mjs
+      - name: Test retained original-byte identity verification
+        run: node scripts/test-temporal-identity-evidence-verifier.mjs
       # Do not clone, inspect or process the historical market dataset until its
       # upstream collection, internal research and display rights are documented.
       # These prospective-governance tests use only synthetic fixtures and committed
