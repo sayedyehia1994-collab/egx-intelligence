@@ -31,7 +31,7 @@ const marketSessionDecision = {
   decision: "confirmed_trading", confirmed: true, sessionDate: "2026-12-28",
   evidenceUrl: "https://www.egx.com.eg/en/TradingCalendar", reviewer: "synthetic reviewer", reviewedAt: "2026-12-28"
 };
-const refresh = options => runSourceRefresh({ marketSessionDecision, ...options });
+const refresh = options => runSourceRefresh({ requestedSession: "2026-12-28", marketSessionDecision, ...options });
 const permissionRegistry = {
   schemaVersion: "1.0.0",
   policy: "fail_closed_independent_source_permission_keys",
@@ -174,7 +174,9 @@ await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceI
 await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/);
 await assert.rejects(() => refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+14:01" }), /valid timestamp/);
 const leapDayStart = await refresh({
-  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], startedAt: "2024-02-29T23:59:59+14:00",
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2024-02-29",
+  marketSessionDecision: { ...marketSessionDecision, sessionDate: "2024-02-29", reviewedAt: "2024-02-29" },
+  startedAt: "2024-02-29T23:59:59+14:00",
   adapters: { source_ok: async () => ({ status: "succeeded", batchId: "leap-day", asOf: "2024-02-29", recordCount: 1 }) }
 });
 assert.equal(leapDayStart.status, "success");
