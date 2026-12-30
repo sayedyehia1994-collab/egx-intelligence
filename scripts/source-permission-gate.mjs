@@ -62,6 +62,13 @@ function validateApproval(source) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.reviewedAt for " + source.id + " is not an ISO-8601 date");
   }
   requireEvidence(approval.evidenceUrl, "approval.evidenceUrl for " + source.id);
+  const evidencePath = requireEvidence(approval.evidenceDocumentPath, "approval.evidenceDocumentPath for " + source.id);
+  if (evidencePath.startsWith("/") || evidencePath.includes("\\\\") || evidencePath.split("/").some(part => !part || part === "." || part === "..")) {
+    throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.evidenceDocumentPath for " + source.id + " must be a safe repository-relative path");
+  }
+  if (!/^[a-f0-9]{64}$/i.test(approval.evidenceSha256 || "")) {
+    throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.evidenceSha256 for " + source.id + " must be a SHA-256 digest");
+  }
   if (!isHttpsEvidenceUrl(approval.evidenceUrl)) {
     throw new PermissionError("APPROVED_WITHOUT_EVIDENCE", "approval.evidenceUrl for " + source.id + " must be an https URL");
   }
