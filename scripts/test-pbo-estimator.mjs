@@ -12,7 +12,8 @@ const protocol = {
   validation: { startDate: "2021-01-01", endDate: "2022-12-31" },
   holdout: { startDate: "2027-01-01", endDate: "2027-12-31", status: "not_accessed" },
   longOnly: true, leverage: false, automaticExecution: false,
-  primaryMetric: "mean_net_return", costBpsPerSide: 25
+  primaryMetric: "mean_net_return", costBpsPerSide: 25,
+  pbo: { nGroups: 4, embargoDays: 0, maxSplits: 2000 }
 };
 let registry = {
   schemaVersion: 1,
@@ -79,7 +80,9 @@ assert.ok(report.splits.every(split => split.trainObservationCount === 6 && spli
 assert.equal(report.splits.find(split => split.overfitEvent).selectedInSampleWinner, "TRIAL_A");
 assert.equal(report.splits.find(split => split.overfitEvent).outOfSampleRelativeRank, 0.25);
 
-assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { nGroups: 5 }), /even integer/);
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { nGroups: 6 }), /must match the preregistered/);
+assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, matrix, { embargoDays: 1 }), /must match the preregistered/);
+assert.deepEqual(report.protocol.preregisteredSplitConfiguration, protocol.pbo);
 assert.throws(() => estimateProbabilityOfBacktestOverfitting(registry, { ...matrix, primaryMetric: "total_return" }, { nGroups: 4 }), /primaryMetric/);
 const duplicateDate = structuredClone(matrix);
 duplicateDate.observations[1].signalDate = duplicateDate.observations[0].signalDate;
@@ -106,7 +109,7 @@ try {
   writeFileSync(matrixPath, JSON.stringify(matrix));
   const cli = spawnSync(process.execPath, [
     resolve("scripts/pbo-estimator.mjs"), "--registry", registryPath,
-    "--matrix", matrixPath, "--groups", "4", "--embargo-days", "0", "--out", outputPath
+    "--matrix", matrixPath, "--out", outputPath
   ], { encoding: "utf8" });
   assert.equal(cli.status, 0, cli.stderr || cli.stdout);
   const cliReport = JSON.parse(readFileSync(outputPath, "utf8"));
