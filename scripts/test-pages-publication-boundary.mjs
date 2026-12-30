@@ -5,6 +5,11 @@ import { join, resolve } from "node:path";
 import { DATASET_RULES, SAFE_DATA_FILES, assertDatasetCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
+const permissionRegistry = await loadRegistry();
+const registeredSourceIds = new Set(permissionRegistry.sources.map(source => source.id));
+assert.ok(registeredSourceIds.has("tradingview_market_data"), "the TradingView source id must match the permission registry");
+assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview")), "dataset rules must not use the obsolete TradingView alias");
+
 const repositoryCoverage = await assertDatasetCoverage({ root: process.cwd() });
 assert.equal(repositoryCoverage.classified, repositoryCoverage.files);
 const root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
