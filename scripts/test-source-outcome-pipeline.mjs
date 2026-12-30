@@ -98,6 +98,16 @@ assert.equal(actualGateOutcome.checks.rights, "failed");
 assert.ok(actualGateOutcome.reasons.length > 0);
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), actualGateOutcome), []);
 
+assert.throws(() => toDataAdmissionOutcome({
+  evaluation: { ...actualGateBlocked, blockers: [{ gate: "source_registry" }] },
+  sourceId: "unregistered_synthetic_source", asOf: "2026-12-29",
+  retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "synthetic-batch-malformed",
+  runId: "admission-malformed-blocker-001", mode: "research"
+}), /malformed blocker|blocker reason/);
+assert.throws(() => toPublishedUpdateRun({
+  admission: { ...productionAdmission, batchId: "" }, publication
+}), /admission batchId/);
+
 
 const eligibleProduction = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION", eligibleForResearch: false, eligibleForProduction: true, productionApprovalGranted: true };
 const productionAdmission = toDataAdmissionOutcome({
