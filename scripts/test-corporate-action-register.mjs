@@ -90,6 +90,6 @@ assert.ok(auditCorporateActions(missingMappingEvidence).errors.some(error => err
 const guessedTicker = structuredClone(register);
 guessedTicker.events[0].instrument.ticker = "FAKE";
 guessedTicker.events[0].instrument.mappingStatus = "unresolved";
-assert.ok(auditCorporateActions(guessedTicker).errors.some(error => error.includes("mapping is verified")));
+assert.ok(auditCorporateActions(guessedTicker).errors.some(error => error.includes("unresolved mapping cannot carry a ticker claim")));
 
 console.log("Corporate action register audit PASS: source/date/ISIN validation, duplicate detection and fail-closed adjustment gate.");
