@@ -104,10 +104,6 @@ assert.throws(() => toDataAdmissionOutcome({
   retrievedAt: "2026-12-30T21:45:00+02:00", batchId: "synthetic-batch-malformed",
   runId: "admission-malformed-blocker-001", mode: "research"
 }), /malformed blocker|blocker reason/);
-assert.throws(() => toPublishedUpdateRun({
-  admission: { ...productionAdmission, batchId: "" }, publication
-}), /admission batchId/);
-
 
 const eligibleProduction = { ...eligibleResearch, status: "ELIGIBLE_FOR_PRODUCTION", eligibleForResearch: false, eligibleForProduction: true, productionApprovalGranted: true };
 const productionAdmission = toDataAdmissionOutcome({
@@ -117,6 +113,9 @@ const productionAdmission = toDataAdmissionOutcome({
 assert.equal(productionAdmission.status, "accepted");
 assert.equal(productionAdmission.scope, "production");
 assert.deepEqual(validateRecord(contracts.get("data-admission-outcome"), productionAdmission), []);
+assert.throws(() => toPublishedUpdateRun({
+  admission: { ...productionAdmission, batchId: "" }, publication
+}), /admission batchId/);
 assert.throws(() => toDataAdmissionOutcome({
   evaluation: { ...eligibleResearch, gates: [...eligibleResearch.gates, { id: "unknown_gate", passed: true }] },
   sourceId: "provider_ok", asOf: "2026-12-29", retrievedAt: "2026-12-30T21:45:00+02:00",
