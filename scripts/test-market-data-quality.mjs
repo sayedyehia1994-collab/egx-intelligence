@@ -11,6 +11,8 @@ assert.equal(validateMarketBatch({...good,licenseStatus:"unknown"}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"not-a-date"}]}]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],high:8}]}]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],good.instruments[0]]}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],{...good.instruments[0],ticker:"ABUK.CA"}]}).ok,false,
+  "Reuters ticker aliases with and without .CA must be treated as the same instrument for duplicate detection.");
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],instrumentId:""}]}).ok,false);
 assert.equal(validateMarketBatch({...good,sessionDate:"2020-01-01"},{now:new Date("2026-12-26T12:00:00Z")}).ok,false);
 
@@ -62,6 +64,15 @@ try {
   });
   assert.equal(admitted.ok, true, "A matching effective/knowledge-time identity with freshly verified retained bytes should pass.");
   assert.equal(admitted.identity[0].status, "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED");
+  const mismatchedTickerAlias = await validateMarketBatchAdmission({
+    ...identityBatch,
+    instruments: [{ ...identityBatch.instruments[0], ticker: "OTHER", reutersCode: "ABUK.CA" }]
+  }, {
+    now: new Date("2026-12-26T12:00:00Z"),
+    identityControls: { ledger, verification },
+    repositoryRoot: identityDir
+  });
+  assert.equal(mismatchedTickerAlias.ok, false, "A caller cannot pair one displayed ticker with another Reuters identity code.");
   const mismatchedId = await validateMarketBatchAdmission({
     ...identityBatch,
     instruments: [{ ...identityBatch.instruments[0], instrumentId: "EGS000000000" }]
