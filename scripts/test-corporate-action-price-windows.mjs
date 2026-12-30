@@ -101,7 +101,7 @@ assert.equal(bonus.anchors.find(a=>a.anchor==="exDividendDate").mechanicalCompar
 assert.equal(bonus.mechanicalComparisonSummary,"equal_at_reported_precision");
 const split=report.events.find(e=>e.eventId==="split");
 assert.equal(split.anchors.find(a=>a.anchor==="reported_date").theoreticalMechanicalRatio,null);
-assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalMechanicalRatio,0.090909);
+assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalMechanicalRatio,0.1);
 assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").theoreticalRatioBasis,"explicit_new_shares_per_existing_share");
 assert.equal(split.anchors.find(a=>a.anchor==="splitEffectiveDate").mechanicalComparison,"observed_below_theoretical");
 const cira=report.events.find(e=>e.eventId==="cira-cash-dividend");
