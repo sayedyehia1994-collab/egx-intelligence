@@ -13,36 +13,6 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 export const HISTORICAL_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data"];
 export const REQUIRED_HISTORICAL_RESEARCH_USES = ["collect", "store", "process", "display", "redistribute"];
 
-/**
- * CLI boundary for every consumer that opens the legacy historical market
- * dataset. Unit tests may call pure builders with synthetic fixtures, but a
- * real-data CLI must re-evaluate the central registry and retained evidence
- * immediately before reading its input dataset.
- */
-export async function assertHistoricalResearchProcessingAllowed({
-  repositoryRoot = process.cwd(),
-  permissionRegistry
-} = {}) {
-  const root = resolve(repositoryRoot);
-  const registry = permissionRegistry ?? JSON.parse(await readFile(
-    resolve(root, "data/reference/source-permissions.json"), "utf8"
-  ));
-  const result = await evaluateHistoricalResearchSourcePermissions({
-    permissionRegistry: registry,
-    repositoryRoot: root
-  });
-  if (!result.approved) {
-    const error = new Error(
-      "Historical research processing is blocked: central source permissions or retained approval evidence are not approved."
-    );
-    error.name = "HistoricalResearchRightsError";
-    error.code = "HISTORICAL_RESEARCH_SOURCE_RIGHTS_NOT_APPROVED";
-    error.result = result;
-    throw error;
-  }
-  return result;
-}
-
 export async function evaluateHistoricalResearchSourcePermissions({
   permissionRegistry,
   repositoryRoot = process.cwd()
