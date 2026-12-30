@@ -22,6 +22,7 @@ const DATA_FILES = {
   updateStatus: "./data/reference/update-status.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
+let initialized = false;
 const $ = (s,root=document)=>root.querySelector(s);
 const hasNumber = v => v !== null && v !== undefined && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
 const fmt = (v,d=2)=>hasNumber(v)?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
@@ -447,9 +448,10 @@ function render(){
  const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
- alertSnapshot();
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
+ if(!initialized)return;
+ alertSnapshot();
  const content=$("#pageContent");
  const publication=state.data.publicationStatus;
  const publicationApproved=publication?.status==="source_data_permissions_approved";
@@ -495,6 +497,7 @@ async function init(){
   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Published dataset failed to load:",key,error);}
  }));
+ initialized=true;
  render();
 }
 window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
