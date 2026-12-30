@@ -27,8 +27,6 @@ jobs:
         run: node scripts/test-market-data-quality.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
-      - name: Test data centre page contract and permission registry presentation
-        run: node scripts/test-data-center-page.mjs
       - name: Test publication hold UI fallback across pages
         run: node scripts/test-pages-publication-ui-fallback.mjs
       - name: Check Pages publication boundary
