@@ -152,6 +152,8 @@ export async function runSourceRefresh({
       results.push({
         sourceId,
         status: adapterStatus,
+        dataAdmitted: false,
+        admissionStatus: "not_evaluated",
         reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
         errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
         batchId: typeof output?.batchId === "string" ? output.batchId : null,
@@ -199,6 +201,11 @@ export async function runSourceRefresh({
     blockedCount,
     notConfiguredCount,
     complete: status === "success",
+    dataAdmission: {
+      status: "not_evaluated",
+      admitted: false,
+      reason: "source refresh orchestration does not validate or admit market-data batches"
+    },
     results
   };
 }
