@@ -216,7 +216,8 @@ const identityEvents = [
 ];
 const identityReport = buildIssuerEventStudy(index, benchmark, documents, { events: identityEvents });
 const oldSymbolEvent = identityReport.events.find(event => event.id === "OLD-SYMBOL");
-assert.equal(oldSymbolEvent.confounders.some(item => item.id === "REUSED-SYMBOL" && item.identityMatchBasis === "different_verified_instruments"), false);
+assert.ok(oldSymbolEvent.confounders.some(item => item.id === "REUSED-SYMBOL" && item.identityMatchBasis === "ticker_fallback_identity_unverified"),
+  "Different event ISIN values without a bitemporal identity proof must not suppress conservative same-ticker confounder matching.");
 assert.equal(oldSymbolEvent.confounders.some(item => item.id === "RENAMED-SYMBOL"), false,
   "A checksum-valid ISIN alone must not connect a changed ticker to a prior security.");
 assert.equal(oldSymbolEvent.identityBasis, "checksum_valid_isin_candidate_unverified");
