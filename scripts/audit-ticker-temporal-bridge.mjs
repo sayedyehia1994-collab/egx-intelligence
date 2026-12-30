@@ -1,4 +1,5 @@
 import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-identity.mjs";
+import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -25,8 +26,14 @@ function findUniqueClaim(records, type, value, observationDate, asOf) {
   );
   if (matches.length !== 1) return { ok: false, reason: matches.length ? "ambiguous_temporal_claim" : "missing_temporal_claim" };
   const record = matches[0];
-  if (record.evidenceStatus !== "byte_verified_primary" || !/^sha256:[a-f0-9]{64}$/i.test(record.sourceDocumentHash || "")) {
-    return { ok: false, reason: "primary_byte_verified_evidence_required" };
+  const verification = record.sourceVerification;
+  const validVerification = isValidSourceVerificationRecord(verification, record.sourceUrl) &&
+    verification.sha256.toLowerCase() === String(record.sourceDocumentHash || "").replace(/^sha256:/i, "").toLowerCase() &&
+    Date.parse(record.knownFrom) >= Date.parse(verification.retrievedAt);
+  if (record.evidenceStatus !== "byte_verified_primary" ||
+      !/^sha256:[a-f0-9]{64}$/i.test(record.sourceDocumentHash || "") ||
+      !validVerification) {
+    return { ok: false, reason: "primary_byte_verified_evidence_record_required" };
   }
   return { ok: true, record };
 }
