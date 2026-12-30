@@ -27,6 +27,7 @@ let registry = {
   events: []
 };
 const trialIds = ["TRIAL_A", "TRIAL_B", "TRIAL_C"];
+const registrations = [];
 for (let index = 0; index < trialIds.length; index += 1) {
   const trialId = trialIds[index];
   const registration = {
@@ -37,13 +38,18 @@ for (let index = 0; index < trialIds.length; index += 1) {
     featureSet: ["frozen_feature_" + index], protocol: structuredClone(protocol),
     protocolHash: sha256(protocol)
   };
+  registrations.push(registration);
   registry = appendRegistryEvent(registry, "trial_registered", registration, `2026-12-29T10:0${index + 1}:00.000Z`);
+}
+for (let index = 0; index < registrations.length; index += 1) {
+  const registration = registrations[index];
+  const minute = String(index + 4).padStart(2, "0");
   registry = appendRegistryEvent(registry, "result_attached", {
-    trialId, protocolHash: registration.protocolHash,
-    artifactSha256: "d".repeat(64), startedAt: `2026-12-29T10:0${index + 1}:10.000Z`,
-    completedAt: `2026-12-29T10:0${index + 1}:20.000Z`,
+    trialId: registration.trialId, protocolHash: registration.protocolHash,
+    artifactSha256: "d".repeat(64), startedAt: `2026-12-29T10:${minute}:10.000Z`,
+    completedAt: `2026-12-29T10:${minute}:20.000Z`,
     resultStatus: "complete", summary: { netReturn: 0.01 }
-  }, `2026-12-29T10:0${index + 1}:30.000Z`);
+  }, `2026-12-29T10:${minute}:30.000Z`);
 }
 function rehashRegistry(value) {
   let previousHash = "GENESIS";
