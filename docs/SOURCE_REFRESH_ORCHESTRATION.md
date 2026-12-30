@@ -73,3 +73,21 @@ production approval. Production publication requires an accepted production-scop
 and a matching explicit publication receipt.
 
 This is contract emission only. It does not persist raw market payloads or create a database.
+
+
+## Append-only outcome persistence adapter
+
+`scripts/persist-outcome-ledger.mjs` provides a separate local append-only persistence boundary for
+`source-refresh-outcome` and `data-admission-outcome` records. It validates every record against
+its versioned contract before writing, stores the two contract types in separate month-partitioned
+JSONL ledgers, rejects duplicate run IDs and conflicting replays, and treats an identical replay
+as idempotent. The schema's closed object shape prevents raw provider payload fields from entering
+these ledgers.
+
+This is a reusable persistence primitive, not a live ingestion integration. It is tested only with
+synthetic fixtures in temporary directories. It is not wired to the scheduled workflow, public
+repository data paths, a production database, or any provider adapter. A production caller still
+requires an approved storage location, access policy, source rights and explicit publication
+authorization. Refresh outcomes and admission outcomes remain separate from the `update-run`
+publication ledger; only a matching accepted production admission plus a real publication receipt
+can produce a successful `update-run`.
