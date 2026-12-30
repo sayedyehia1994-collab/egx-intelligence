@@ -29,6 +29,12 @@ jobs:
         run: node --check assets/app.js
       - name: Test data centre page contract and permission registry presentation
         run: node scripts/test-data-center-page.mjs
+      - name: Test publication hold UI fallback across pages
+        run: node scripts/test-pages-publication-ui-fallback.mjs
+      - name: Check Pages publication boundary
+        run: node --check scripts/prepare-pages-publication.mjs
+      - name: Test Pages publication boundary
+        run: node scripts/test-pages-publication-boundary.mjs
       - name: Check daily market session scheduler and update ledger
         run: |
           node --check scripts/market-session-scheduler.mjs
