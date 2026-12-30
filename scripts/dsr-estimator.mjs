@@ -264,6 +264,7 @@ export function estimateTrialFamilyDsr(registry, matrix) {
       sharpeBasis: "Non-annualized per-period Sharpe ratio; all return observations are common-period, portfolio-level and net of costs.",
       moments: "Population central-moment skewness and Pearson kurtosis are estimated from the selected trial's periodic net-return series.",
       correlation: "The implied independent trial count follows the paper's equal-weighted average-correlation interpolation. It captures linear dependence only; short-sample and non-positive-definite matrices fail closed.",
+      temporalDependence: "No serial-autocorrelation, volatility-clustering, heteroskedasticity or effective-time-sample-size correction is performed. Non-overlapping return intervals do not establish independent observations; DSR is conditional and must not guide decisions unless IID/time-dependence assumptions are independently justified.",
       inference: "DSR is a conditional probability that the selected strategy's true Sharpe exceeds the preregistered null threshold under the model assumptions; it is not a p-value for positive net profit or proof of future performance."
     },
     decision: "Research-only DSR diagnostic. No strategy ranking, BUY signal, short-selling, leverage, execution, holdout access or production eligibility is produced."
