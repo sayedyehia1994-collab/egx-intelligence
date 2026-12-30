@@ -32,7 +32,9 @@ export const SAFE_DATA_FILES = [
   "data/reference/free-market-data-sources.json",
   "data/reference/market-data-sources.json",
   "data/reference/source-permissions.json",
-  "data/research/experiment-trial-registry.json"
+  "data/research/experiment-trial-registry.json",
+  // Generated publication metadata is safe governance output, not source-derived data.
+  "data/reference/publication-status.json"
 ];
 
 async function listDataFiles(root, directory = "data") {
