@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 
 const ROOT = process.cwd();
-const REQUIRED_STATIC_SITE_USES = ["collect", "store", "process", "display", "redistribute"];
+const REQUIRED_INGESTION_USES = ["collect", "store", "process", "display"];
+const REDISTRIBUTION_USE = "redistribute";
 
 export function auditDailyPriceReadiness({
   sourceRegistry,
@@ -24,8 +25,9 @@ export function auditDailyPriceReadiness({
 
   for (const source of permissionRegistry?.sources || []) {
     const marketSource = marketSources.get(source.id);
-    const uses = Object.fromEntries(REQUIRED_STATIC_SITE_USES.map(use => [use, source.uses?.[use] || "denied"]));
-    const missing = REQUIRED_STATIC_SITE_USES.filter(use => uses[use] !== "approved");
+    const uses = Object.fromEntries([...REQUIRED_INGESTION_USES, REDISTRIBUTION_USE].map(use => [use, source.uses?.[use] || "denied"]));
+    const missing = REQUIRED_INGESTION_USES.filter(use => uses[use] !== "approved");
+    const redistributionAllowed = uses[REDISTRIBUTION_USE] === "approved";
     const productionMetadataReady = marketSource?.automation_status === "production_approved" &&
       marketSource?.storage_rights === "authorized" &&
       marketSource?.display_rights === "authorized";
@@ -37,6 +39,8 @@ export function auditDailyPriceReadiness({
       eligible,
       uses,
       missingUses: missing,
+      redistributionAllowed,
+      redistributionBlocked: !redistributionAllowed,
       productionMetadataReady,
       retainedApprovalEvidenceVerified: evidenceReady
     });
@@ -64,8 +68,8 @@ export function auditDailyPriceReadiness({
 
   const blockers = [];
   if (!eligibleSources.length) blockers.push({
-    code: "NO_PRODUCTION_SOURCE_WITH_ALL_STATIC_PUBLICATION_RIGHTS",
-    message: "No registered source has verified collection, storage, processing, display and redistribution rights for the public static website."
+    code: "NO_PRODUCTION_SOURCE_WITH_INGESTION_AND_DISPLAY_RIGHTS",
+    message: "No registered source has verified collection, storage, processing and in-platform display rights for daily analysis."
   });
   if (!officialCalendarReady) blockers.push({
     code: "OFFICIAL_SESSION_CALENDAR_NOT_ADMITTED",
@@ -92,7 +96,9 @@ export function auditDailyPriceReadiness({
     sourceId: null,
     eligibleSourceCount: eligibleSources.length,
     eligibleSources,
-    requiredUses: REQUIRED_STATIC_SITE_USES,
+    requiredUses: REQUIRED_INGESTION_USES,
+    redistributionUse: REDISTRIBUTION_USE,
+    rawRedistributionEnabled: eligibleSources.some(id => sourceAudit.some(item => item.sourceId === id && item.redistributionAllowed)),
     sourceAudit,
     instrumentCoverage: {
       sourceTickerCount: instruments.length,
