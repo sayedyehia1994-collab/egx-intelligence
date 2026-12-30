@@ -13,7 +13,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
     const reportedTicker=event.instrument?.ticker||null;
     const isin=typeof event.instrument?.isin==="string"?event.instrument.isin:null;
     const anchors=[];
-    const add=(label,date)=>{if(typeof date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))anchors.push({label,date});};
+    const add=(label,date)=>{if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date))anchors.push({label,date});};
     add("reported_date",event.reportedDate);
     for(const [key,value] of Object.entries(event.terms||{})){
       if(/date|cutoff|through/i.test(key)&&typeof value==="string")add(key,value);
