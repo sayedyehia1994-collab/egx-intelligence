@@ -44,5 +44,6 @@
   ],
   "note": "This report is a readiness audit, not a market-data update. No prices or trading session are inferred from missing files, successful tests, or public-page visibility.",
   "redistributionUse": "redistribute",
-  "rawRedistributionEnabled": false
+  "rawRedistributionEnabled": false,
+  "redistributionEligibleSources": []
 }
