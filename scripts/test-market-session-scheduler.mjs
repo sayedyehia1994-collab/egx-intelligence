@@ -53,8 +53,6 @@ assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/news/cal" } }
 }), /requires a valid date range, official EGX HTTPS evidenceUrl/);
-
-
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://egx.com.eg.attacker.invalid/calendar", reviewer: "r", reviewedAt: "2026-01-01" } }
