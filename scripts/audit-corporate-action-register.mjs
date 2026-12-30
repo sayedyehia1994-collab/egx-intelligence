@@ -14,6 +14,7 @@ const validDate = value => {
 
 export function auditCorporateActions(register) {
   const errors = [];
+  const warnings = [];
   if (!register || register.schemaVersion !== 1 || !Array.isArray(register.events)) {
     return { status: "invalid_register", errors: ["schemaVersion 1 and events array are required"], totalEvents: 0, unmappedEvents: 0, adjustmentReadyEvents: 0, events: [] };
   }
@@ -31,6 +32,16 @@ export function auditCorporateActions(register) {
     if (!event.adjustmentStatus || event.adjustmentStatus === "approved") errors.push(`${prefix}: automatic adjustment must remain blocked pending reconciliation`);
     if (event.instrument?.mappingStatus === "verified" && !event.instrument?.ticker) errors.push(`${prefix}: verified mapping requires ticker`);
     if (event.instrument?.mappingStatus === "verified" && !event.instrument?.mappingEvidenceUrl?.startsWith("https://")) errors.push(`${prefix}: verified mapping requires source evidence URL`);
+    let mappingEvidenceAssessment = "not_assessed";
+    if (event.instrument?.mappingStatus === "verified" && event.instrument?.mappingEvidenceUrl) {
+      let host = null;
+      try { host = new URL(event.instrument.mappingEvidenceUrl).hostname.toLowerCase(); } catch {}
+      const officialEgxHost = ["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"].includes(host);
+      mappingEvidenceAssessment = officialEgxHost
+        ? "official_egx_host_metadata_only_bytes_unverified"
+        : "non_official_reference_not_primary_identity_proof";
+      warnings.push(`${prefix}: ${mappingEvidenceAssessment}`);
+    }
     if (event.instrument?.ticker && event.instrument?.mappingStatus !== "verified") errors.push(`${prefix}: ticker cannot be used before mapping is verified`);
     return {
       id: event.id || null,
@@ -40,7 +51,8 @@ export function auditCorporateActions(register) {
       reportedDate: event.reportedDate || null,
       type: event.type || null,
       adjustmentStatus: event.adjustmentStatus || null,
-      mappingStatus: event.instrument?.mappingStatus || "missing"
+      mappingStatus: event.instrument?.mappingStatus || "missing",
+      mappingEvidenceAssessment
     };
   });
   const unmappedEvents = events.filter(e => !e.ticker || e.mappingStatus !== "verified").length;
@@ -53,6 +65,7 @@ export function auditCorporateActions(register) {
     automaticAdjustmentEnabled: false,
     eventsByType: Object.fromEntries([...new Set(events.map(e => e.type))].map(type => [type, events.filter(e => e.type === type).length])),
     errors,
+    warnings,
     events
   };
 }
