@@ -3,6 +3,7 @@ import { readFile, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { auditTemporalInstrumentIdentity } from "./audit-temporal-instrument-identity.mjs";
 import { verifySourceDocument } from "./verify-source-document.mjs";
+import { decide, validateRegistry as validateSourcePermissions } from "./source-permission-gate.mjs";
 
 const HASH = /^sha256:[a-f0-9]{64}$/i;
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -35,12 +36,16 @@ async function resolveEvidencePath(root, value) {
  * Re-verifies each identity claim against retained original bytes.
  * A copied sourceVerification object or hash string alone is never sufficient.
  */
-export async function verifyTemporalIdentityRegister(register, { repositoryRoot = process.cwd() } = {}) {
+export async function verifyTemporalIdentityRegister(register, { repositoryRoot = process.cwd(), permissionRegistry } = {}) {
   const errors = [], warnings = [], verified = [];
   if (!register || typeof register !== "object" || Array.isArray(register) || !Array.isArray(register.records)) {
     return { ok: false, errors: ["register.records must be an array"], warnings, records: [], summary: { productionEligible: false } };
   }
 
+  try { validateSourcePermissions(permissionRegistry); }
+  catch {
+    return { ok: false, errors: ["source permissions registry is invalid or missing"], warnings, records: [], summary: { productionEligible: false } };
+  }
   const temporal = auditTemporalInstrumentIdentity(register);
   if (!temporal.ok) errors.push(...temporal.errors.map(error => "temporal register: " + error));
   if (register.records.length === 0) warnings.push("identity register is empty; no real identity claims have been admitted");
@@ -53,6 +58,10 @@ export async function verifyTemporalIdentityRegister(register, { repositoryRoot 
     }
     if (record.evidenceStatus !== "byte_verified_primary") {
       errors.push(label + ": evidenceStatus must be byte_verified_primary");
+    }
+    for (const use of ["store", "process"]) {
+      const permission = decide(permissionRegistry, record.sourceId, use);
+      if (!permission.allowed) errors.push(label + ": source permission for " + use + " is not approved (" + permission.code + ")");
     }
     if (!HASH.test(record.sourceDocumentHash || "")) {
       errors.push(label + ": sourceDocumentHash must be sha256:<64 hex characters>");
@@ -112,7 +121,7 @@ async function main() {
   const registerPath = value("--register") || "data/reference/temporal-instrument-identities.json";
   const repositoryRoot = value("--root") || process.cwd();
   const register = JSON.parse(await readFile(resolve(repositoryRoot, registerPath), "utf8"));
-  const result = await verifyTemporalIdentityRegister(register, { repositoryRoot });
+  const result = await verifyTemporalIdentityRegister(register, { repositoryRoot, permissionRegistry });
   console.log(JSON.stringify(result, null, 2));
   if (!result.ok) process.exitCode = 1;
 }
