@@ -18,6 +18,10 @@ A source failure must not terminate the refresh cycle for every other source. Ea
 
 The output is an in-memory run summary. A later persistence layer must append it to the versioned update-run contract rather than overwrite previous observations.
 
+## Requested-session and timestamp integrity
+
+When a caller supplies `requestedSession`, every non-failed adapter result that supplies an `asOf` value must match it exactly. A `succeeded` result must always include a real session date, batch ID, and non-negative safe-integer record count. Missing or mismatched session identity cannot be promoted to success. The cycle's caller-supplied `startedAt` timestamp is validated for a real Gregorian date, clock range, and legal UTC offset before any adapter runs.
+
 ## Run summary versus persisted update-run records
 
 The orchestrator returns one **refresh-cycle summary** containing the outcomes of all requested sources. It is not itself a single `update-run` contract record: `contracts/v1/update-run.schema.json` describes one source's run. A persistence adapter is still required before any cycle is written to the data-centre status files.
