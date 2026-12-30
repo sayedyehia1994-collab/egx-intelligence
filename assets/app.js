@@ -420,6 +420,13 @@ function render(){
    '<br>يمكنك التنقل واستخدام أجزاء الواجهة التي لا تحتاج إلى بيانات سوق. لن نعرض أرقامًا قديمة أو غير مصرح بها.</div>';
   content.insertAdjacentHTML("afterbegin",notice);
  }
+ // Rebind screener controls after every page render; keep state in the model.
+ const search=$("#stockSearch");
+ if(search)search.addEventListener("input",e=>{state.query=e.target.value;const pos=e.target.selectionStart;render();const next=$("#stockSearch");if(next){next.focus();next.setSelectionRange(pos,pos);}});
+ const sort=$("#sortSelect");
+ if(sort){sort.value=state.sort;sort.addEventListener("change",e=>{state.sort=e.target.value;render();});}
+ const dir=$("#directionSelect");
+ if(dir){dir.value=String(state.direction);dir.addEventListener("change",e=>{state.direction=Number(e.target.value);render();});}
 }
 async function init(){
  try{
