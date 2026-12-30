@@ -23,7 +23,7 @@
     let previousDate=null;
     for(let i=0;i<bars.length;i++){
       const bar=bars[i]||{},date=String(bar.date??"");
-      if(!validGregorianDate(date)errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
+      if(!validGregorianDate(date))errors.push({index:i,code:"invalid_date",message:"date must be a real YYYY-MM-DD calendar date"});
       else{
         if(previousDate!==null){
           if(date===previousDate)errors.push({index:i,code:"duplicate_date",message:"duplicate session date"});
