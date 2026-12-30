@@ -7,6 +7,21 @@ import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const permissions = JSON.parse(await readFile(new URL("../data/reference/source-permissions.json", import.meta.url), "utf8"));
 const calendar = JSON.parse(await readFile(new URL("../data/reference/market-calendar-overrides.json", import.meta.url), "utf8"));
+
+const unverifiedApproval = structuredClone(permissions);
+unverifiedApproval.sources[0].uses.collect = "approved";
+unverifiedApproval.sources[0].approval = {
+  evidenceUrl: "https://example.com/permission-letter",
+  reviewer: "synthetic reviewer",
+  reviewedAt: "2026-12-28",
+  scope: "synthetic test only",
+  uses: ["collect"]
+};
+await assert.rejects(
+  () => buildDailyMarketUpdate({ now: new Date("2026-12-29T15:00:00.000Z"), date: "2026-12-29", permissions: unverifiedApproval, calendar }),
+  /source_permission_evidence_invalid.*unsafe_or_invalid_evidence_document_path/,
+  "the daily ledger must reject approval metadata without retained, hash-verified permission evidence"
+);
 const now = new Date("2026-12-29T15:00:00.000Z");
 const report = await buildDailyMarketUpdate({ now, date: "2026-12-29", permissions, calendar, runId: "test-run-1" });
 assert.equal(report.pricesFetched, false);
