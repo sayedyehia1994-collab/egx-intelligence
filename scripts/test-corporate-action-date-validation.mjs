@@ -28,6 +28,11 @@ const impossibleAsOf = validRegister();
 impossibleAsOf.asOf = "2026-13-01";
 assert.ok(auditCorporateActions(impossibleAsOf).errors.some(error => error.includes("asOf")));
 
+const numericDate = validRegister();
+numericDate.events[0].terms.exDividendDate = 20261230;
+assert.ok(auditCorporateActions(numericDate).errors.some(error => error.includes("exDividendDate")),
+  "numeric date encodings must be rejected");
+
 const leapDay = validRegister();
 leapDay.asOf = "2024-02-29";
 leapDay.events[0].reportedDate = "2024-02-29";
