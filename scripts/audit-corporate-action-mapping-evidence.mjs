@@ -41,7 +41,7 @@ export function auditCorporateActionMappingEvidence(register) {
     if (OFFICIAL_EGX_HOSTS.has(host) && instrument.mappingEvidenceQuality === "explicit_isin_ticker_pair") {
       const review = instrument.mappingEvidenceReview;
       const validReviewDate = typeof review?.reviewedAt === "string" &&
-        /^\\d{4}-\\d{2}-\\d{2}$/.test(review.reviewedAt) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(review.reviewedAt) &&
         Number.isFinite(Date.parse(review.reviewedAt));
       const reviewMatchesClaim = review?.method === "manual_content_review_of_official_egx_disclosure" &&
         validReviewDate &&
