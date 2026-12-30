@@ -123,5 +123,12 @@ assert.equal(actualAdapterCalls, 0, "the current all-denied registry must preven
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok", "source_ok"] }), /must be unique/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], requestedSession: "2026-02-30" }), /real YYYY-MM-DD/);
 await assert.rejects(() => runSourceRefresh({ permissionRegistry: null, sourceIds: ["source_ok"] }));
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-02-31T09:00:00Z" }), /valid timestamp/,
+  "impossible Gregorian start dates must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T24:00:00Z" }), /valid timestamp/,
+  "out-of-range clock values must be rejected");
+await assert.rejects(() => runSourceRefresh({ permissionRegistry, sourceIds: ["source_ok"], startedAt: "2026-12-30T09:00:00+15:00" }), /valid timestamp/,
+  "out-of-range UTC offsets must be rejected");
+
 
 console.log("Source refresh orchestration PASS: independent source failures, permission isolation, partial status, no false completion and no raw payload leakage.");
