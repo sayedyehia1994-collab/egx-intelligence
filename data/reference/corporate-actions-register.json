@@ -96,7 +96,7 @@
       },
       "reportedDate": "2026-11-22",
       "dateSemantics": "Date column in EGX November 2026 monthly report; confirm subscription/ex-right dates against circular",
-      "type": "right_issue",
+      "type": "rights_issue",
       "terms": {
         "shareIncrease": 400000000,
         "rightSharePrice": 0.1025,
