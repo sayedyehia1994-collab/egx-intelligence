@@ -1,5 +1,5 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { loadContracts, validateRecord } from "./validate-data-contracts.mjs";
 
 const CONTRACT_FILES = new Map([
@@ -8,7 +8,7 @@ const CONTRACT_FILES = new Map([
 ]);
 
 function validMonth(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}$/.test(value)) return false;
   const [year, month] = value.split("-").map(Number);
   return year >= 1 && month >= 1 && month <= 12;
 }
