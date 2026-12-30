@@ -226,6 +226,12 @@ async function main(argv) {
   }
   const registryPath = args.get("registry");
   const registry = await loadRegistry(registryPath ? registryPath : DEFAULT_REGISTRY);
+  const { verifyApprovalEvidenceRegistry } = await import("./audit-source-permission-evidence.mjs");
+  const evidenceAudit = await verifyApprovalEvidenceRegistry(registry, { repositoryRoot: process.cwd() });
+  if (!evidenceAudit.ok) {
+    process.stderr.write(JSON.stringify({ status: "error", code: "UNVERIFIED_PERMISSION_EVIDENCE", errors: evidenceAudit.errors }) + "\\n");
+    return 1;
+  }
 
   if (args.has("report")) {
     const report = { summary: summarise(registry), byUse: {} };
