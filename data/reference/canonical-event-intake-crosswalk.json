@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "reviewed_mapping_rules_no_auto_admission",
+  "policy": "This crosswalk classifies legacy research-register event types only. It never promotes records into the canonical issuer-event ledger. Reported dates, study dates, tickers, URLs and secondary reproductions are not substitutes for canonical instrument identity, explicit event dates or retained primary-document bytes.",
+  "supportedCanonicalTypes": [
+    "cash_dividend",
+    "stock_dividend",
+    "bond_coupon",
+    "floating_coupon_reset",
+    "principal_redemption",
+    "treasury_bill_maturity",
+    "rights_issue",
+    "capital_change",
+    "split_or_reverse_split",
+    "merger_or_acquisition"
+  ],
+  "sourceTypeMappings": {
+    "corporate_actions_register": {
+      "cash_dividend": "cash_dividend",
+      "extraordinary_cash_dividend": "cash_dividend",
+      "stock_dividend": "stock_dividend",
+      "rights_issue": "rights_issue",
+      "stock_split": "split_or_reverse_split",
+      "reverse_stock_split": "split_or_reverse_split",
+      "capital_increase_unclassified": "capital_change",
+      "capital_increase": "capital_change",
+      "capital_decrease": "capital_change",
+      "merger": "merger_or_acquisition",
+      "acquisition": "merger_or_acquisition"
+    },
+    "issuer_events_register": {
+      "cash_dividend_announcement": "cash_dividend",
+      "bonus_share_capital_increase_effective": "stock_dividend",
+      "acquisition_announcement": "merger_or_acquisition",
+      "acquisition_share_issuance": "merger_or_acquisition",
+      "acquisition_completion_announcement": "merger_or_acquisition",
+      "merger_combination_shareholder_approval": "merger_or_acquisition",
+      "merger_share_issuance": "merger_or_acquisition"
+    }
+  },
+  "datePolicy": {
+    "reportedDate": "Never infer exDate, effectiveDate or paymentDate from a report date.",
+    "announcementDate": "Preserve as announcementDate; it is not automatically publicationDate or effectiveDate.",
+    "studyDate": "Research-window metadata only; never use as an event effective date.",
+    "publicationDate": "Requires explicit primary-page publication timestamp or equivalent retained primary evidence."
+  }
+}
