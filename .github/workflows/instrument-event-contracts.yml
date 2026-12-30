@@ -8,12 +8,15 @@ on:
       - "data/reference/corporate-actions-register.json"
       - "data/reference/issuer-events-register.json"
       - "data/reference/canonical-event-intake-crosswalk.json"
+      - "data/reference/issuer-research-event-taxonomy.json"
       - "scripts/*instrument-master*"
       - "scripts/reconcile-ticker-identities.mjs"
       - "scripts/*issuer-event-ledger*"
       - "scripts/test-instrument-event-contracts.mjs"
       - "scripts/audit-canonical-event-intake.mjs"
       - "scripts/test-canonical-event-intake.mjs"
+      - "scripts/audit-issuer-research-event-taxonomy.mjs"
+      - "scripts/test-issuer-research-event-taxonomy.mjs"
       - ".github/workflows/instrument-event-contracts.yml"
   push:
     branches:
@@ -49,6 +52,7 @@ jobs:
           node -e "JSON.parse(require('node:fs').readFileSync('data/reference/instrument-master.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('data/reference/issuer-event-ledger.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('data/reference/canonical-event-intake-crosswalk.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('data/reference/issuer-research-event-taxonomy.json','utf8'))"
       - name: Check cross-asset instrument validator syntax
         run: node --check scripts/validate-instrument-master.mjs
       - name: Test cross-asset instrument admission
@@ -69,3 +73,9 @@ jobs:
         run: node scripts/test-canonical-event-intake.mjs
       - name: Build read-only canonical event intake readiness report
         run: node scripts/audit-canonical-event-intake.mjs /tmp/egx-canonical-event-intake-readiness.json
+      - name: Check issuer research event taxonomy audit syntax
+        run: node --check scripts/audit-issuer-research-event-taxonomy.mjs
+      - name: Test issuer research event taxonomy coverage
+        run: node scripts/test-issuer-research-event-taxonomy.mjs
+      - name: Build read-only issuer research event taxonomy report
+        run: node scripts/audit-issuer-research-event-taxonomy.mjs /tmp/egx-issuer-research-event-taxonomy-audit.json
