@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const finite = v => typeof v === "number" && Number.isFinite(v);
 const round = (v,n=2) => finite(v) ? Number(v.toFixed(n)) : null;
@@ -116,6 +117,7 @@ export function buildMarketDataQuality(index, documents, {
 }
 
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const out=resolve(value("--out","data/reference/market-data-quality.json"));

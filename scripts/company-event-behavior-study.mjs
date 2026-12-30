@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -255,6 +256,7 @@ export function buildCompanyEventBehaviorStudy({register,pricesByTicker={},bench
 }
 
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2),value=(key,fallback)=>{const i=args.indexOf(key);return i>=0?args[i+1]:fallback;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const registerPath=resolve(value("--register","data/reference/company-event-register.json"));

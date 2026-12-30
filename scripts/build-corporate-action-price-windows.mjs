@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { verifyTemporalIdentityEvidence } from "./verify-temporal-identity-evidence.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
@@ -156,6 +157,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
   };
 }
 async function main(){
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2),value=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));

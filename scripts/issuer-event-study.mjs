@@ -5,6 +5,7 @@ import { isValidSourceVerificationRecord } from "./verify-source-document.mjs";
 import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const round = (value, places = 4) => finite(value) ? Number(value.toFixed(places)) : null;
@@ -495,6 +496,7 @@ export function buildIssuerEventStudy(index, benchmarkDocument, documents, regis
 }
 
 async function main() {
+  await assertHistoricalResearchProcessingAllowed();
   const args = process.argv.slice(2);
   const value = name => {
     const position = args.indexOf(name);

@@ -4,6 +4,7 @@ import "../assets/backtest-engine.js";
 import { normalizeSeries } from "./run-historical-backtest.mjs";
 import { candidateSignals } from "./strategy-candidate-lab.mjs";
 import { applyHardListingStatusToBars } from "./factor-discovery-lab.mjs";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const engine = globalThis.EGXBacktestEngine;
 const mean = xs => xs.length ? xs.reduce((s,x)=>s+x,0)/xs.length : null;
@@ -188,6 +189,7 @@ export function runExcursionDiagnostics(index, docs, {exclusions={}}={}) {
 }
 
 async function main() {
+  await assertHistoricalResearchProcessingAllowed();
   const args=process.argv.slice(2), val=(k,d)=>{const i=args.indexOf(k);return i>=0?args[i+1]:d;};
   const dir=resolve(val("--input-dir","../egx-screener-site"));
   const out=resolve(val("--out","data/strategy-excursion-diagnostics.json"));

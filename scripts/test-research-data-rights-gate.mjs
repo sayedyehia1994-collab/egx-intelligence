@@ -26,7 +26,21 @@ for (const consumer of [
   "run-historical-backtest.mjs",
   "factor-discovery-lab.mjs",
   "strategy-candidate-lab.mjs",
-  "run-technical-engine-audit.mjs"
+  "run-technical-engine-audit.mjs",
+  "technical-factor-lab.mjs",
+  "per-ticker-behavior-fingerprint.mjs",
+  "run-technical-parity-audit.mjs",
+  "audit-overlapping-market-data.mjs",
+  "build-corporate-action-price-windows.mjs",
+  "issuer-event-study.mjs",
+  "company-event-behavior-study.mjs",
+  "build-market-data-quality.mjs",
+  "build-price-discontinuity-audit.mjs",
+  "run-capital-increase-price-basis-audit.mjs",
+  "factor-interaction-lab.mjs",
+  "multi-factor-robustness-lab.mjs",
+  "portfolio-simulation-lab.mjs",
+  "strategy-excursion-diagnostics.mjs"
 ]) {
   const source = await readFile(new URL("./" + consumer, import.meta.url), "utf8");
   const mainStart = source.indexOf("async function main");

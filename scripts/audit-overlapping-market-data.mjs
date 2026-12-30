@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
+import { assertHistoricalResearchProcessingAllowed } from "./evaluate-historical-research-source-permissions.mjs";
 
 const FIELDS = ["h", "l", "c", "v"];
 const PRICE_TOLERANCE = 0.0051; // Allows half-cent source rounding differences; larger price discrepancies fail.
@@ -88,6 +89,7 @@ export function auditOverlappingData(ohlc, chartIndex, chartDocs) {
 }
 
 async function main() {
+  await assertHistoricalResearchProcessingAllowed();
   const args = process.argv.slice(2);
   const val = (key, fallback) => { const i = args.indexOf(key); return i >= 0 ? args[i + 1] : fallback; };
   const dir = resolve(val("--input-dir", "../egx-screener-site"));
