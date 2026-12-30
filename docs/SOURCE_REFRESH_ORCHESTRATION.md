@@ -91,3 +91,10 @@ requires an approved storage location, access policy, source rights and explicit
 authorization. Refresh outcomes and admission outcomes remain separate from the `update-run`
 publication ledger; only a matching accepted production admission plus a real publication receipt
 can produce a successful `update-run`.
+
+`scripts/source-refresh-persistence-runner.mjs` now connects the permission-gated orchestrator
+to that append-only adapter. It runs the refresh cycle, persists only the generated
+`source-refresh-outcome` records, and returns the persistence receipt with the in-memory summary.
+It does not run admission, write market payloads, or claim publication. Its end-to-end test uses
+the current denied source registry and asserts that the injected adapter is never invoked while
+the blocked outcome is still recorded in a temporary test ledger.
