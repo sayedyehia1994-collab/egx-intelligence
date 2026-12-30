@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0",
+  "asOf": "2026-12-30",
+  "product": "EGX Intelligence",
+  "status": "template_only_no_events_admitted",
+  "policy": "immutable_evidence_fail_closed",
+  "eventTypes": [
+    "cash_dividend",
+    "stock_dividend",
+    "bond_coupon",
+    "floating_coupon_reset",
+    "principal_redemption",
+    "treasury_bill_maturity",
+    "rights_issue",
+    "capital_change",
+    "split_or_reverse_split",
+    "merger_or_acquisition"
+  ],
+  "dateSemantics": {
+    "publicationDate": "When the source document became publicly available.",
+    "announcementDate": "Date stated by the issuer or market in the announcement.",
+    "recordDate": "Entitlement snapshot date, where applicable.",
+    "exDate": "First session trading without the stated entitlement, where applicable.",
+    "effectiveDate": "Date the legal or instrument change takes effect.",
+    "listingDate": "Date new securities become listed or tradable, where applicable.",
+    "couponDate": "Contractual debt coupon payment date.",
+    "resetDate": "Date a floating-rate coupon resets.",
+    "paymentDate": "Date cash is scheduled to be paid.",
+    "maturityDate": "Contractual maturity date.",
+    "redemptionDate": "Date principal is scheduled to be redeemed."
+  },
+  "requiredEventFields": [
+    "eventId",
+    "instrumentId",
+    "eventType",
+    "publicationDate",
+    "sourceEvidence",
+    "reviewStatus"
+  ],
+  "cashflowSeparation": {
+    "cash_dividend": "Per-share equity distribution; never reuse debt coupon fields.",
+    "stock_dividend": "Share entitlement and resulting share-count change; not cash income.",
+    "bond_coupon": "Debt interest/profit cashflow governed by instrument terms and coupon schedule.",
+    "floating_coupon_reset": "Rate reset evidence and reset period; does not itself imply payment.",
+    "principal_redemption": "Repayment of debt principal, separate from coupon income.",
+    "treasury_bill_maturity": "Discount-instrument maturity/redemption; not an equity dividend."
+  },
+  "sourceEvidenceContract": {
+    "requiredFields": ["sourceUrl", "documentTitle", "publishedAt", "capturedAt", "sha256", "byteLength", "retainedPath", "reviewedBy", "reviewedAt"],
+    "immutable": true,
+    "hashAlgorithm": "SHA-256"
+  },
+  "events": [],
+  "admissionBoundary": {
+    "eligible": false,
+    "reason": "No event or cashflow records have been admitted. Synthetic fixtures must not be represented as market events."
+  }
+}
