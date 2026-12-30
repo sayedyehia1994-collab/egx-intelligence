@@ -8,7 +8,8 @@ const makeEvent = (id, url, mappingStatus = "verified") => ({
 const report = auditCorporateActionMappingEvidence({
   events: [
     makeEvent("EGX_OFFICIAL_UNREVIEWED", "https://beta.egx.com.eg/ar/news/123"),
-    { ...makeEvent("EGX_OFFICIAL_EXACT", "https://beta.egx.com.eg/ar/news/124"), instrument: { ticker: "EGX_OFFICIAL_EXACT", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/124", mappingEvidenceQuality: "explicit_isin_ticker_pair" } },
+    { ...makeEvent("EGX_OFFICIAL_EXACT", "https://beta.egx.com.eg/ar/news/124"), instrument: { ticker: "EGX_OFFICIAL_EXACT", isin: "EGS123456789", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/124", mappingEvidenceQuality: "explicit_isin_ticker_pair", mappingEvidenceReview: { reviewedAt: "2026-12-30", method: "manual_content_review_of_official_egx_disclosure", assertedIsin: "EGS123456789", assertedReutersCode: "EGX_OFFICIAL_EXACT.CA", reviewedEvidenceUrl: "https://beta.egx.com.eg/ar/news/124" } } },
+    { ...makeEvent("OFFICIAL_MISSING_REVIEW", "https://beta.egx.com.eg/ar/news/125"), instrument: { ticker: "OFFICIAL_MISSING_REVIEW", isin: "EGS123456780", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/125", mappingEvidenceQuality: "explicit_isin_ticker_pair" } },
     makeEvent("SECONDARY_SIGMA", "https://www.sigma-cap.com/main/news_page_exact?newsId=1"),
     makeEvent("SECONDARY_OKAZ", "https://okazinvest.com/okaz/newDetails.aspx?id=1"),
     makeEvent("UNKNOWN_HOST", "https://issuer-example.invalid/investor-relations"),
@@ -17,10 +18,11 @@ const report = auditCorporateActionMappingEvidence({
   ]
 });
 assert.equal(report.status, "blocked");
-assert.equal(report.verifiedMappingClaims, 5);
-assert.equal(report.blockingCount, 2);
+assert.equal(report.verifiedMappingClaims, 6);
+assert.equal(report.blockingCount, 3);
 assert.equal(report.reviewCount, 3);
 assert.equal(report.findings.some(item => item.eventId === "EGX_OFFICIAL_EXACT"), false);
+assert.equal(report.findings.find(item => item.eventId === "OFFICIAL_MISSING_REVIEW").status, "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID");
 assert.equal(report.findings.find(item => item.eventId === "EGX_OFFICIAL_UNREVIEWED").status, "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED");
 assert.equal(report.findings.some(item => item.eventId === "NOT_CLAIMED"), false);
 assert.equal(report.findings.find(item => item.eventId === "PROVISIONAL_SECONDARY").status, "PROVISIONAL_MAPPING_REQUIRES_PRIMARY_IDENTITY_EVIDENCE");
