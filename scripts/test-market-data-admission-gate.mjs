@@ -267,6 +267,23 @@ const wrongSessionDate = evaluateMarketDataAdmission({
 });
 assert.ok(wrongSessionDate.blockers.some(x => x.gate === "market_session_date"));
 
+for (const impossibleDate of ["2026-02-31", "2026-04-31", "2026-13-01", "2026-00-10"]) {
+  const invalidSession = evaluateMarketDataAdmission({
+    marketSessionDate: impossibleDate, requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+    decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+  });
+  assert.ok(invalidSession.blockers.some(x => x.gate === "market_session_date"),
+    `impossible market session date must be blocked: ${impossibleDate}`);
+}
+const leapDaySession = evaluateMarketDataAdmission({
+  marketSessionDate: "2024-02-29", requestedTickers: ["ABUK"], reconciliationReport,
+  snapshot: { ...snapshot, observedThrough: "2024-02-29T15:00:00+02:00",
+    coverageCheck: { ...snapshot.coverageCheck, asOf: "2024-02-29T15:00:00+02:00" } },
+  rightsReview, decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(!leapDaySession.blockers.some(x => x.gate === "market_session_date"),
+  "valid Gregorian leap day must pass calendar-date validation");
+
 // A symlink alias with spaces must still invoke the CLI; it must not silently exit 0.
 const cliPath = fileURLToPath(new URL("./market-data-admission-gate.mjs", import.meta.url));
 const cliDir = await mkdtemp(join(tmpdir(), "market admission cli "));
