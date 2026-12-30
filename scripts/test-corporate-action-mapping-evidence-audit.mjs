@@ -8,8 +8,8 @@ const makeEvent = (id, url, mappingStatus = "verified") => ({
 const report = auditCorporateActionMappingEvidence({
   events: [
     makeEvent("EGX_OFFICIAL_UNREVIEWED", "https://beta.egx.com.eg/ar/news/123"),
-    { ...makeEvent("EGX_OFFICIAL_EXACT", "https://beta.egx.com.eg/ar/news/124"), instrument: { ticker: "EGXOFFICIALEXACT", isin: "EGS123456789", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/124", mappingEvidenceQuality: "explicit_isin_ticker_pair", mappingEvidenceReview: { reviewedAt: "2026-12-30", method: "manual_content_review_of_official_egx_disclosure", assertedIsin: "EGS123456789", assertedReutersCode: "EGXOFFICIALEXACT.CA", reviewedEvidenceUrl: "https://beta.egx.com.eg/ar/news/124" } } },
-    { ...makeEvent("OFFICIALMISSINGREVIEW", "https://beta.egx.com.eg/ar/news/125"), instrument: { ticker: "OFFICIALMISSINGREVIEW", isin: "EGS123456780", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/125", mappingEvidenceQuality: "explicit_isin_ticker_pair" } },
+    { ...makeEvent("EGX_OFFICIAL_EXACT", "https://beta.egx.com.eg/ar/news/124"), instrument: { ticker: "EGXEXACT", isin: "EGS123456789", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/124", mappingEvidenceQuality: "explicit_isin_ticker_pair", mappingEvidenceReview: { reviewedAt: "2026-12-30", method: "manual_content_review_of_official_egx_disclosure", assertedIsin: "EGS123456789", assertedReutersCode: "EGXEXACT.CA", reviewedEvidenceUrl: "https://beta.egx.com.eg/ar/news/124" } } },
+    { ...makeEvent("MISSREVIEW", "https://beta.egx.com.eg/ar/news/125"), instrument: { ticker: "MISSREVIEW", isin: "EGS123456780", mappingStatus: "verified", mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/125", mappingEvidenceQuality: "explicit_isin_ticker_pair" } },
     makeEvent("SECONDARY_SIGMA", "https://www.sigma-cap.com/main/news_page_exact?newsId=1"),
     makeEvent("SECONDARY_OKAZ", "https://okazinvest.com/okaz/newDetails.aspx?id=1"),
     makeEvent("UNKNOWN_HOST", "https://issuer-example.invalid/investor-relations"),
@@ -22,7 +22,7 @@ assert.equal(report.verifiedMappingClaims, 6);
 assert.equal(report.blockingCount, 3);
 assert.equal(report.reviewCount, 3);
 assert.equal(report.findings.some(item => item.eventId === "EGX_OFFICIAL_EXACT"), false);
-assert.equal(report.findings.find(item => item.eventId === "OFFICIALMISSINGREVIEW").status, "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID");
+assert.equal(report.findings.find(item => item.eventId === "MISSREVIEW").status, "OFFICIAL_MAPPING_REVIEW_METADATA_INVALID");
 assert.equal(report.findings.find(item => item.eventId === "EGX_OFFICIAL_UNREVIEWED").status, "OFFICIAL_SOURCE_CONTENT_REVIEW_REQUIRED");
 assert.equal(report.findings.some(item => item.eventId === "NOT_CLAIMED"), false);
 assert.equal(report.findings.find(item => item.eventId === "PROVISIONALSECONDARY").status, "PROVISIONAL_MAPPING_REQUIRES_PRIMARY_IDENTITY_EVIDENCE");
@@ -57,9 +57,9 @@ assert.equal(malformedIdentifier.blockingCount, 1, "malformed identifiers must b
 assert.equal(malformedIdentifier.findings[0].status, "OFFICIAL_MAPPING_INSTRUMENT_IDENTIFIER_INVALID");
 
 const makeReviewedClaim = reviewedAt => ({
-  id: "DATE_VALIDATION",
+  id: "DATEVALID",
   instrument: {
-    ticker: "DATE_VALIDATION",
+    ticker: "DATEVALID",
     isin: "EGS123456789",
     mappingStatus: "verified",
     mappingEvidenceUrl: "https://beta.egx.com.eg/ar/news/126",
@@ -68,7 +68,7 @@ const makeReviewedClaim = reviewedAt => ({
       reviewedAt,
       method: "manual_content_review_of_official_egx_disclosure",
       assertedIsin: "EGS123456789",
-      assertedReutersCode: "DATE_VALIDATION.CA",
+      assertedReutersCode: "DATEVALID.CA",
       reviewedEvidenceUrl: "https://beta.egx.com.eg/ar/news/126"
     }
   }
