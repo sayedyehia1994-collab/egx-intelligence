@@ -22,7 +22,7 @@ const boundedResearchStatuses = new Set([
 
 function verifyRetainedIdentityBytes(repositoryRoot, record) {
   const sourcePath = record?.source_document_path;
-  if (typeof sourcePath !== "string" || !sourcePath.trim() || isAbsolute(sourcePath) || sourcePath.includes("\\\\")) {
+  if (typeof sourcePath !== "string" || !sourcePath.trim() || isAbsolute(sourcePath) || sourcePath.includes(String.fromCharCode(92))) {
     return { ok: false, reason: "identity_source_document_path_must_be_repository_relative" };
   }
   const segments = sourcePath.split("/");
