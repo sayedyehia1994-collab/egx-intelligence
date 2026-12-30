@@ -84,6 +84,20 @@ try {
   });
   assert.equal(malformedVerification.status, "IDENTITY_EVIDENCE_NOT_VERIFIED");
 
+  const impossibleVerificationDate = verifyCorporateActionIdentityBinding({
+    event, ledger,
+    evidenceVerification: { ...evidenceVerification, verified_at: "2026-02-31T01:00:00Z" }
+  });
+  assert.equal(impossibleVerificationDate.status, "IDENTITY_EVIDENCE_NOT_VERIFIED",
+    "impossible Gregorian dates in retained-byte verification timestamps must be rejected");
+
+  const invalidVerificationOffset = verifyCorporateActionIdentityBinding({
+    event, ledger,
+    evidenceVerification: { ...evidenceVerification, verified_at: "2026-03-01T01:00:00+15:00" }
+  });
+  assert.equal(invalidVerificationOffset.status, "IDENTITY_EVIDENCE_NOT_VERIFIED",
+    "out-of-range UTC offsets in retained-byte verification timestamps must be rejected");
+
   const accepted = verifyCorporateActionIdentityBinding({ event, ledger, evidenceVerification });
   assert.equal(accepted.status, "IDENTITY_BINDING_BYTE_VERIFIED_PENDING_EVENT_REVIEW");
   assert.equal(accepted.identityBindingVerified, true);
