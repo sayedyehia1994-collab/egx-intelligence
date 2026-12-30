@@ -112,6 +112,9 @@ const matrix = {
   returnBasis: "net_of_costs", primaryMetric: "mean_net_return",
   frequency: "daily", currency: "EGP", observations
 };
+const yearZeroMatrix = structuredClone(matrix);
+yearZeroMatrix.observations[0].signalDate = "0000-01-01";
+assert.throws(() => estimateTrialFamilyDsr(registry, yearZeroMatrix), /invalid dates/);
 const report = estimateTrialFamilyDsr(registry, matrix);
 assert.equal(report.status, "deflated_sharpe_ratio_research_only");
 assert.equal(report.family.trialCount, 3);
