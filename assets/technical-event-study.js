@@ -84,6 +84,55 @@
     summary.push({eventSource,eventType,horizon,sampleSize:sample.length,overlappingSampleSize:sample.length-nonOverlapping.length,nonOverlappingSampleSize:nonOverlapping.length,meanReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(v=>v>0).length/sample.length).toFixed(6)):null,negativeShare:sample.length?Number((sample.filter(v=>v<0).length/sample.length).toFixed(6)):null,nonOverlappingMeanReturnPct:nonOverlapping.length?Number((nonOverlapping.reduce((a,x)=>a+x.outcome.netForwardReturnPct,0)/nonOverlapping.length).toFixed(6)):null,nonOverlappingPositiveShare:nonOverlapping.length?Number((nonOverlapWins/nonOverlapping.length).toFixed(6)):null,nonOverlappingPositiveShareWilson95Lower:nonOverlapWilson.lower,nonOverlappingPositiveShareWilson95Upper:nonOverlapWilson.upper});
    }
   }
+  const crossEventTypeOverlapDiagnostics = horizons.map(horizon => {
+   const measured = events.map(event => ({
+    event,
+    outcome:event.outcomes.find(outcome => outcome.horizon === horizon)
+   })).filter(item => item.outcome?.status === "measured").sort((a,b) =>
+    a.event.confirmationIndex-b.event.confirmationIndex ||
+    a.event.eventSource.localeCompare(b.event.eventSource) ||
+    a.event.eventType.localeCompare(b.event.eventType) ||
+    a.event.eventDate.localeCompare(b.event.eventDate)
+   );
+   let overlapPairCount = 0;
+   const overlapPairExamples = [];
+   for(let i=0;i<measured.length;i++){
+    const left=measured[i],leftExit=left.event.confirmationIndex+horizon;
+    for(let j=i+1;j<measured.length;j++){
+     const right=measured[j];
+     if(right.event.confirmationIndex+1>leftExit)break;
+     if(left.event.eventSource===right.event.eventSource&&left.event.eventType===right.event.eventType)continue;
+     overlapPairCount++;
+     if(overlapPairExamples.length<50)overlapPairExamples.push({
+      first:{eventSource:left.event.eventSource,eventType:left.event.eventType,confirmedDate:left.event.confirmedDate},
+      second:{eventSource:right.event.eventSource,eventType:right.event.eventType,confirmedDate:right.event.confirmedDate}
+     });
+    }
+   }
+   const selected=[];let lastIncludedOutcomeIndex=-1;
+   for(const item of measured){
+    const entryIndex=item.event.confirmationIndex+1,exitIndex=item.event.confirmationIndex+horizon;
+    if(entryIndex>lastIncludedOutcomeIndex){selected.push(item);lastIncludedOutcomeIndex=exitIndex;}
+   }
+   const wins=selected.filter(item=>item.outcome.netForwardReturnPct>0).length;
+   const interval=wilson95(wins,selected.length);
+   const returns=selected.map(item=>item.outcome.netForwardReturnPct);
+   return {
+    horizon,
+    measuredEventCount:measured.length,
+    distinctEventTypeCount:new Set(measured.map(item=>JSON.stringify([item.event.eventSource,item.event.eventType]))).size,
+    crossEventTypeOverlapPairCount:overlapPairCount,
+    overlapPairExamples,
+    overlapPairExamplesTruncated:overlapPairCount>overlapPairExamples.length,
+    allEventTypesCombinedNonOverlappingSampleSize:selected.length,
+    allEventTypesCombinedOverlappingSampleSize:measured.length-selected.length,
+    allEventTypesCombinedNonOverlappingMeanReturnPct:returns.length?Number((returns.reduce((a,b)=>a+b,0)/returns.length).toFixed(6)):null,
+    allEventTypesCombinedNonOverlappingPositiveShare:returns.length?Number((wins/returns.length).toFixed(6)):null,
+    allEventTypesCombinedNonOverlappingPositiveShareWilson95Lower:interval.lower,
+    allEventTypesCombinedNonOverlappingPositiveShareWilson95Upper:interval.upper,
+    interpretation:"All event sources and types are combined within this single-instrument study. Greedy non-overlap selection is deterministic and descriptive; it does not establish statistical independence."
+   };
+  });
   const validationSamples=[];
   events.forEach((event,eventOrdinal)=>{
    for(const outcome of event.outcomes){
@@ -99,7 +148,7 @@
     stratifiedSummary.push({eventSource,eventType,horizon,dimension,bucket,sampleSize:sample.length,meanNetReturnPct:sample.length?Number((sample.reduce((a,b)=>a+b,0)/sample.length).toFixed(6)):null,medianNetReturnPct:sample.length?Number(median(sample).toFixed(6)):null,positiveShare:sample.length?Number((sample.filter(value=>value>0).length/sample.length).toFixed(6)):null});
    }
   }
-  return {schemaVersion:1,status:"retrospective_event_study_only",asOf:bars.at(-1).date,barCount:bars.length,horizons,events,summary,stratifiedSummary,validationSamples,methodology:{returnBasis:"next-bar-open entry to close of the Nth forward bar",entryTiming:"first executable reference is the open after event confirmation; no same-close fill assumption",roundTripCostBps,feesAndSlippage:"fixed round-trip basis-point deduction is applied; spread, market impact and broker-specific fees remain unmodeled",excursions:"MFE and MAE use forward-window highs/lows relative to next-bar open",overlappingEvents:"retained and counted; a separate non-overlapping sample count and mean are reported",stratification:"relative-volume bands use declared fixed thresholds; ATR percentile compares only with prior bars in the same instrument and is unavailable before the configured minimum history",benchmark:"not modeled",corporateActions:"not adjusted by this module"},limitations:["Forward returns are retrospective outcomes, never available at event time.","Next-bar open is a reference price, not a guaranteed fill; spread, market impact, liquidity, halts and broker-specific fees are not fully modeled.","Overlapping events and repeated observations can inflate apparent sample size; non-overlapping summaries are diagnostics, not clustered statistical inference.","Wilson intervals are approximate descriptive intervals for the non-overlapping positive-share count; non-overlap alone does not guarantee independent events.","No significance testing, parameter selection correction or out-of-sample claim is made.","Relative-volume strata are descriptive fixed-threshold cohorts; ATR regimes use only prior same-instrument ATR% history and are withheld when history is insufficient.","No liquidity or turnover proxy is inferred from close multiplied by volume.","validationSamples expose event confirmation and outcome-availability intervals for the existing purged/embargoed split-plan utility; they do not themselves execute CPCV or estimate performance.","Unadjusted or unverified source prices can invalidate return calculations.","No BUY, SELL, short-selling, leverage, position sizing or execution instruction is produced."]};
+  return {schemaVersion:1,status:"retrospective_event_study_only",asOf:bars.at(-1).date,barCount:bars.length,horizons,events,summary,crossEventTypeOverlapDiagnostics,stratifiedSummary,validationSamples,methodology:{returnBasis:"next-bar-open entry to close of the Nth forward bar",entryTiming:"first executable reference is the open after event confirmation; no same-close fill assumption",roundTripCostBps,feesAndSlippage:"fixed round-trip basis-point deduction is applied; spread, market impact and broker-specific fees remain unmodeled",excursions:"MFE and MAE use forward-window highs/lows relative to next-bar open",overlappingEvents:"retained and counted; per-type and all-event-types-combined non-overlapping diagnostics are reported",stratification:"relative-volume bands use declared fixed thresholds; ATR percentile compares only with prior bars in the same instrument and is unavailable before the configured minimum history",benchmark:"not modeled",corporateActions:"not adjusted by this module"},limitations:["Forward returns are retrospective outcomes, never available at event time.","Next-bar open is a reference price, not a guaranteed fill; spread, market impact, liquidity, halts and broker-specific fees are not fully modeled.","Overlapping events and repeated observations can inflate apparent sample size; per-type and cross-event-type non-overlapping summaries are diagnostics, not clustered statistical inference.","Wilson intervals are approximate descriptive intervals for the non-overlapping positive-share count; non-overlap alone does not guarantee independent events.","No significance testing, parameter selection correction or out-of-sample claim is made.","Relative-volume strata are descriptive fixed-threshold cohorts; ATR regimes use only prior same-instrument ATR% history and are withheld when history is insufficient.","No liquidity or turnover proxy is inferred from close multiplied by volume.","validationSamples expose event confirmation and outcome-availability intervals for the existing purged/embargoed split-plan utility; they do not themselves execute CPCV or estimate performance.","Unadjusted or unverified source prices can invalidate return calculations.","No BUY, SELL, short-selling, leverage, position sizing or execution instruction is produced."]};
  }
  root.EGXTechnicalEventStudy={analyze};
 })(typeof window!=="undefined"?window:globalThis);
