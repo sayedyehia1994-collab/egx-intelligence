@@ -82,6 +82,10 @@ const badVolume=[{...bars[0],volume:-1}];
 assert.ok(engine.validateBars(badVolume).errors.some(e=>e.code==="invalid_volume"));
 const impossibleDate=[{...bars[0],date:"2026-02-30"}];
 assert.ok(engine.validateBars(impossibleDate).errors.some(e=>e.code==="invalid_date"));
+const yearZeroDate=[{...bars[0],date:"0000-01-01"}];
+assert.ok(engine.validateBars(yearZeroDate).errors.some(e=>e.code==="invalid_date"),"year zero must be rejected consistently with the other date validators");
+const yearOneDate=[{...bars[0],date:"0001-01-01"}];
+assert.equal(engine.validateBars(yearOneDate).valid,true,"Gregorian year 0001 must remain valid");
 
 const zeroVolume=bars.slice(0,5).map(b=>({...b,volume:0}));
 assert.equal(engine.relativeVolume(zeroVolume,3)[3],null);
