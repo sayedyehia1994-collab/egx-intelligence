@@ -18,6 +18,7 @@ const valid = {
   }
 };
 assert.equal(evaluate(valid, Date.parse("2026-12-31T12:00:00Z")).fresh, true);
+assert.equal(evaluate(valid, Date.parse(valid.freshness.red_after)).reason, "expired");
 assert.deepEqual(
   JSON.parse(JSON.stringify(evaluate(valid, Date.parse("2027-01-03T00:00:00Z")))),
   { fresh: false, reason: "expired" }
