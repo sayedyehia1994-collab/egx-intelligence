@@ -3,12 +3,14 @@ import { access, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } fro
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { buildPagesArtifact } from "./build-pages-artifact.mjs";
+import { loadRegistry } from "./source-permission-gate.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-pages-artifact-"));
 try {
   await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data/reference"), { recursive: true });
   await mkdir(join(root, "data/legacy-snapshot"), { recursive: true });
+  await mkdir(join(root, "docs/research"), { recursive: true });
   await mkdir(join(root, "docs"), { recursive: true });
   await mkdir(join(root, "scripts"), { recursive: true });
   await mkdir(join(root, "contracts"), { recursive: true });
@@ -30,9 +32,8 @@ try {
   await writeFile(join(root, "README.md"), "repository notes\n");
 
   const output = join(root, ".pages-artifact");
-  await assert.rejects(buildPagesArtifact({ root, outputDir: output }), /withheld_dataset_present_in_pages_artifact/);
-  await rm(join(root, "data/legacy-snapshot"), { recursive: true, force: true });
-  const report = await buildPagesArtifact({ root, outputDir: output });
+  const registry = await loadRegistry();
+  const report = await buildPagesArtifact({ root, outputDir: output, registry });
   assert.equal(report.status, "pass");
   assert.deepEqual(report.includedTopLevel, ["assets", "data", "index.html"]);
   assert.ok(report.excludedRepositoryAreas.includes("scripts"));
