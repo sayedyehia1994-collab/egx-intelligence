@@ -15,4 +15,5 @@ assert.ok(app.includes('publication?.status==="source_data_permissions_approved"
 assert.ok(app.includes("PUBLICATION SAFETY GATE"), "safe page fallback must be visible");
 assert.ok(app.includes('role="status"'), "fallback must be announced accessibly");
 assert.ok(app.includes("لن يتم عرض لقطة قديمة"), "fallback must explain stale data is not shown");
-console.log("Publication status is fetched first; all market-data loading and page rendering fail closed without explicit approval.");
+assert.match(app, /publicationApproved \\|\\| state\\.page===\"methodology\"/, "static methodology must remain accessible while source-derived data is withheld");
+console.log("Publication status is fetched first; source-derived pages fail closed without approval while static methodology remains accessible.");
