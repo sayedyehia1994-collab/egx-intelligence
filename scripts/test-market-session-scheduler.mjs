@@ -1,5 +1,18 @@
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
+
+const originalCwd = process.cwd();
+const evidenceRoot = mkdtempSync(path.join(tmpdir(), "egx-calendar-evidence-"));
+mkdirSync(path.join(evidenceRoot, "evidence"));
+const evidenceBytes = Buffer.from("synthetic EGX calendar evidence fixture; not an actual exchange calendar");
+writeFileSync(path.join(evidenceRoot, "evidence", "calendar.txt"), evidenceBytes);
+const evidenceFields = { evidenceDocumentPath: "evidence/calendar.txt", evidenceSha256: createHash("sha256").update(evidenceBytes).digest("hex") };
+process.chdir(evidenceRoot);
+process.on("exit", () => { process.chdir(originalCwd); rmSync(evidenceRoot, { recursive: true, force: true }); });
 
 const now = new Date("2026-12-29T15:00:00.000Z");
 const weekday = decideMarketSession({ now, date: "2026-12-29" });
@@ -11,7 +24,7 @@ const coveredCalendar = {
   officialCalendar: {
     from: "2026-01-01", through: "2026-12-31",
     evidenceUrl: "https://beta.egx.com.eg/en/calendar",
-    reviewer: "reviewer", reviewedAt: "2026-01-01"
+    reviewer: "reviewer", reviewedAt: "2026-01-01", ...evidenceFields
   }
 };
 const coveredWeekday = decideMarketSession({ now, date: "2026-12-29", calendar: coveredCalendar });
@@ -21,7 +34,7 @@ assert.equal(coveredWeekday.reviewer, coveredCalendar.officialCalendar.reviewer)
 
 const coveredHoliday = decideMarketSession({
   now, date: "2026-12-29",
-  calendar: { ...coveredCalendar, closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
+  calendar: { ...coveredCalendar, closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28", ...evidenceFields }] }
 });
 assert.equal(coveredHoliday.decision, "confirmed_holiday");
 
@@ -34,14 +47,14 @@ assert.equal(saturday.decision, "weekend_no_session");
 
 const specialOpen = decideMarketSession({
   now, date: "2026-12-26",
-  calendar: { specialOpenDays: [{ date: "2026-12-26", evidenceUrl: "https://beta.egx.com.eg/en/session", reviewer: "reviewer", reviewedAt: "2026-12-25" }] }
+  calendar: { specialOpenDays: [{ date: "2026-12-26", evidenceUrl: "https://beta.egx.com.eg/en/session", reviewer: "reviewer", reviewedAt: "2026-12-25", ...evidenceFields }] }
 });
 assert.equal(specialOpen.decision, "confirmed_trading");
 assert.equal(specialOpen.reviewer, "reviewer");
 
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "0000-01-01" }), /real YYYY-MM-DD/);
-assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { officialCalendar: { ...coveredCalendar.officialCalendar, reviewedAt: "2026-12-30" } } }), /reviewedAt cannot be in the future/);
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { officialCalendar: { ...coveredCalendar.officialCalendar, reviewedAt: "2026-12-30", ...evidenceFields } } }), /reviewedAt cannot be in the future/);
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30" }] } }), /reviewedAt cannot be in the future/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
