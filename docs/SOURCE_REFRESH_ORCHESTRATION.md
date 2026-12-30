@@ -61,3 +61,15 @@ still run the independent admission gate and a separately authorized persistence
 
 The bridge tests use synthetic records only. They do not approve any source or change the current
 rights registry.
+
+## Admission outcome emission
+
+The admission gate CLI can additionally emit a versioned `data-admission-outcome` record
+alongside its detailed gate report. Supply `--outcome FILE --batchId ID --outcomeRunId ID`
+to write the record; its source, session and retrieval time are taken from the evaluated
+source/session and snapshot metadata. The outcome is scoped either to bounded internal research
+or production. A production-review-eligible result remains `not_evaluated`; it is not a
+production approval. Production publication requires an accepted production-scoped outcome
+and a matching explicit publication receipt.
+
+This is contract emission only. It does not persist raw market payloads or create a database.
