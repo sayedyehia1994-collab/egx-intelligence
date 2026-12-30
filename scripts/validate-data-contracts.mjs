@@ -16,6 +16,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { loadRegistry, decide } from "./source-permission-gate.mjs";
+import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 export const CONTRACT_DIR = new URL("../contracts/v1/", import.meta.url);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -165,10 +166,11 @@ const INVARIANTS = {
   appliedAdjustmentRequiresEffectiveSession(record, path, errors) {
     if (record.adjustmentStatus === "adjustment_applied" && !record.effectiveSession) errors.push(path + ": an applied adjustment needs effectiveSession");
   },
-  appliedAdjustmentRequiresInstrument(record, path, errors) {
-    if (record.adjustmentStatus === "adjustment_applied" &&
-        (typeof record.instrumentId !== "string" || !record.instrumentId.trim())) {
-      errors.push(path + ": an applied adjustment needs a non-empty instrumentId");
+  appliedAdjustmentRequiresCanonicalInstrumentId(record, path, errors) {
+    if (record.adjustmentStatus !== "adjustment_applied") return;
+    const match = typeof record.instrumentId === "string" ? /^EGX:(EGS[A-Z0-9]{8}[0-9])$/.exec(record.instrumentId) : null;
+    if (!match || !isValidEgyptianIsin(match[1])) {
+      errors.push(path + ": an applied adjustment needs a canonical EGX: instrumentId containing a checksum-valid Egyptian ISIN");
     }
   },
   captureRequiresPermissionUse(record, path, errors) {
