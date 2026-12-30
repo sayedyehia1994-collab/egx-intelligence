@@ -17,7 +17,8 @@ const DATA_FILES = {
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
   earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json",
   sourcePermissions: "./data/reference/source-permissions.json",
-  updateStatus: "./data/reference/update-status.json"
+  updateStatus: "./data/reference/update-status.json",
+  priceReadiness: "./data/reference/price-session-readiness.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -382,13 +383,27 @@ function dataCenter(){
  const updateState=upd&&upd.status?upd.status:"not_yet_recorded";
  const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":esc(updateState);
  const updateNote=upd&&upd.note?esc(upd.note):"لا يوجد سجل تحديث بعد؛ وغياب السجل ليس تحديثًا ناجحًا.";
+ const readiness=state.data.priceReadiness;
+ const blockers=Array.isArray(readiness?.blockers)?readiness.blockers:[];
+ const blockerRows=blockers.map(item=>'<div class="metric-row"><span>'+esc(item.code)+'</span><small>'+esc(item.message)+'</small></div>').join('');
+ const priceSection=readiness
+  ? section("جاهزية أسعار الجلسة",'<div class="section-body"><div class="metric-list">'+
+    '<div class="metric-row"><span>الحالة</span><strong class="negative">'+esc(readiness.status||"غير محدد")+'</strong></div>'+
+    '<div class="metric-row"><span>أسعار جلسة متاحة</span><strong>'+(readiness.sessionPricesAvailable===true?"نعم":"لا")+'</strong></div>'+
+    '<div class="metric-row"><span>مصادر مؤهلة للتحليل والعرض داخل المنصة</span><strong>'+fmt(readiness.eligibleSourceCount,0)+'</strong></div>'+
+    '<div class="metric-row"><span>الأسهم ذات هوية موثقة</span><strong>'+fmt(readiness.instrumentCoverage?.verifiedCanonicalCount,0)+' / '+fmt(readiness.instrumentCoverage?.sourceTickerCount,0)+'</strong></div>'+
+    '<div class="metric-row"><span>تقويم رسمي معتمد</span><strong>'+(readiness.officialCalendarReady===true?"نعم":"لا")+'</strong></div>'+
+    '</div><div class="note-box warn" style="margin-top:12px">هذا فحص جاهزية وليس تحديث أسعار. لا توجد جلسة منشورة ما لم يظهر ملف أسعار موثّق ومقبول.</div>'+
+    '<div class="metric-list" style="margin-top:10px">'+(blockerRows||'<div class="metric-row"><b>لا توجد عوائق مسجلة.</b></div>')+'</div></div>',
+    "أهلية التحليل والعرض داخل المنصة تتطلب الجمع والتخزين والمعالجة والعرض. إعادة توزيع البيانات الخام صلاحية منفصلة ولا تُفعّل تلقائيًا.")
+  : section("جاهزية أسعار الجلسة",'<div class="note-box warn">تقرير الجاهزية غير متاح؛ لا يمكن تأكيد وجود أسعار جلسة منشورة.</div>');
  return head+
  '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
  stat("استخدامات معتمدة",fmt(countApproved,0),countApproved?"مسجّلة بدليل مكتوب":"لا شيء معتمد")+
  stat("استخدامات ممنوعة",fmt(countProhibited,0),"تمنعها شروط المصدر نفسه")+
  stat("حالة التحديث",updateText,updateNote)+'</div>'+
  section("مفاتيح الصلاحيات لكل مصدر",rows||'<div class="empty">لا توجد مصادر مسجّلة.</div>',"معتمد = دليل مكتوب على الملف · مقفول = مفيش إذن · ممنوع = شروط المصدر بتمنعه")+
- '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>';
+ '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+priceSection;
 }
 
 function render(){
