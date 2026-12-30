@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
+import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 
 /**
  * Fail-closed validation for normalized market-data batches.
@@ -41,9 +43,106 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
   if(batch.sourceId==="egid"&&batch.licenseStatus!=="approved_for_display")errors.push("EGID feed cannot be used before written licensing approval");
   return {ok:errors.length===0,errors,warnings,summary:{sourceId:batch.sourceId||null,sessionDate:batch.sessionDate||null,instruments:seen.size,bars,adjustmentBasis:batch.adjustmentBasis||null,licenseStatus:batch.licenseStatus||null}};
 }
+
+/**
+ * Full identity admission layered on top of the shape/provenance validator.
+ * A non-empty instrumentId is never treated as proof: every ticker must resolve
+ * at the batch session and explicit decision-time boundary, with retained bytes
+ * freshly re-hashed from the repository.
+ */
+export async function validateMarketBatchAdmission(batch, {
+  now = new Date(),
+  maxAgeDays = 5,
+  identityControls = null,
+  repositoryRoot = process.cwd()
+} = {}) {
+  const base = validateMarketBatch(batch, { now, maxAgeDays });
+  const errors = [...base.errors];
+  const identity = [];
+  if (!identityControls?.ledger || !identityControls?.verification) {
+    errors.push("identity ledger and retained-byte verification report are required");
+    return { ...base, ok: false, errors, identity };
+  }
+  let fresh;
+  try {
+    fresh = await reverifyTemporalIdentityEvidenceReport({
+      ledger: identityControls.ledger,
+      verification: identityControls.verification,
+      repositoryRoot
+    });
+  } catch (error) {
+    errors.push("temporal identity evidence re-verification failed: " + error.message);
+    return { ...base, ok: false, errors, identity };
+  }
+  if (fresh.verified !== true) {
+    errors.push("temporal identity retained-original-byte evidence is not freshly verified");
+  }
+  const verifiedById = new Map((fresh.records || []).map(record => [record.record_id, record]));
+  for (const instrument of batch?.instruments || []) {
+    const ticker = instrument?.reutersCode || instrument?.ticker;
+    const decisionAt = instrument?.identityDecisionAt;
+    if (!ticker || !decisionAt) {
+      errors.push((instrument?.ticker || "instrument") + ": explicit reutersCode/ticker and timezone-aware identityDecisionAt are required");
+      identity.push({ ticker: instrument?.ticker || null, status: "IDENTITY_DECISION_TIME_MISSING", eligible: false });
+      continue;
+    }
+    let resolution;
+    try {
+      resolution = resolveInstrumentIdentity(identityControls.ledger, {
+        reutersCode: ticker,
+        sessionDate: batch.sessionDate,
+        decisionAt
+      });
+    } catch (error) {
+      errors.push(ticker + ": temporal identity resolution failed: " + error.message);
+      identity.push({ ticker, status: "IDENTITY_LEDGER_INVALID", eligible: false });
+      continue;
+    }
+    const verified = verifiedById.get(resolution.identity_record_id);
+    const eligible = resolution.status === "IDENTITY_RESOLVED_BYTE_VERIFICATION_REQUIRED" &&
+      resolution.identityResolved === true && fresh.verified === true &&
+      verified?.verified === true &&
+      verified.source_url === resolution.evidence?.source_url &&
+      verified.sha256?.toLowerCase() === resolution.evidence?.capture_sha256?.toLowerCase() &&
+      Number.isInteger(verified.byte_length) && verified.byte_length > 0 &&
+      typeof verified.source_document_path === "string" && verified.source_document_path.length > 0 &&
+      instrument.instrumentId === resolution.canonical_instrument_id;
+    if (!eligible) {
+      const reason = instrument.instrumentId !== resolution.canonical_instrument_id
+        ? "batch instrumentId does not match the resolved canonical instrument identity"
+        : "no matching freshly verified retained-original-byte identity record";
+      errors.push(ticker + ": " + reason + " (" + resolution.status + ")");
+    }
+    identity.push({
+      ticker,
+      status: eligible ? "IDENTITY_RESOLVED_AND_RETAINED_BYTES_VERIFIED" : resolution.status,
+      eligible,
+      identityRecordId: resolution.identity_record_id || null,
+      canonicalInstrumentId: eligible ? resolution.canonical_instrument_id : null
+    });
+  }
+  return {
+    ...base,
+    ok: errors.length === 0,
+    errors,
+    identity,
+    identityVerification: {
+      verified: fresh.verified,
+      verificationMethod: fresh.verification_method,
+      recordCount: fresh.record_count,
+      verifiedCount: fresh.verified_count
+    }
+  };
+}
+
 async function main(){
  const file=process.argv[2];if(!file){console.error("Usage: node scripts/validate-market-batch.mjs <batch.json>");process.exitCode=2;return;}
- const batch=JSON.parse(await readFile(file,"utf8"));const result=validateMarketBatch(batch);
+ const ledgerPath=process.argv[3], verificationPath=process.argv[4];
+ if(!ledgerPath||!verificationPath){console.error("Usage: node scripts/validate-market-batch.mjs <batch.json> <identity-ledger.json> <identity-verification.json>");process.exitCode=2;return;}
+ const [batch,ledger,verification]=await Promise.all([
+  readFile(file,"utf8").then(JSON.parse),readFile(ledgerPath,"utf8").then(JSON.parse),readFile(verificationPath,"utf8").then(JSON.parse)
+ ]);
+ const result=await validateMarketBatchAdmission(batch,{identityControls:{ledger,verification}});
  console.log(JSON.stringify(result,null,2));if(!result.ok)process.exitCode=1;
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname.endsWith(process.argv[1].split("/").at(-1)))main().catch(e=>{console.error(e);process.exitCode=1;});
