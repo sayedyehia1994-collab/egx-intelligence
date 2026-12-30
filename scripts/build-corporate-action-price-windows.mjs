@@ -4,9 +4,10 @@ import { resolve, join, dirname } from "node:path";
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const round=(v,n=6)=>finite(v)?Number(v.toFixed(n)):null;
 
-export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]}){
+export function buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger={records:[]},identityVerification={records:[]}){
   const dates=Array.isArray(index?.dates)?index.dates:[];
   const identityRecords=Array.isArray(identityLedger?.records)?identityLedger.records:[];
+  const verifiedIds=new Set((identityVerification?.records||[]).filter(record=>record?.verified===true).map(record=>record.record_id));
   const events=[];
   for(const event of register?.events||[]){
     const reportedTicker=event.instrument?.ticker||null;
@@ -22,15 +23,20 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
       // Resolve the security by canonical ISIN and effective session. A ticker
       // in the corporate-action register is descriptive metadata only; it is
       // never sufficient to select a historical price series.
-      const candidates=isin?identityRecords.filter(record=>
+      const decisionAt=event.identityDecisionAt;
+      const candidates=isin&&typeof decisionAt==="string"&&Number.isFinite(Date.parse(decisionAt))?identityRecords.filter(record=>
+        verifiedIds.has(record?.record_id)&&
         record?.isin===isin&&record?.canonical_instrument_id===isin&&
         typeof record.reuters_code==="string"&&/^[A-Z0-9]+\.CA$/.test(record.reuters_code)&&
         typeof record.valid_from==="string"&&record.valid_from<=anchor.date&&
-        (!record.valid_to_exclusive||anchor.date<record.valid_to_exclusive)
+        (!record.valid_to_exclusive||anchor.date<record.valid_to_exclusive)&&
+        typeof record.known_from==="string"&&Date.parse(record.known_from)<=Date.parse(decisionAt)&&
+        (!record.known_to_exclusive||Date.parse(decisionAt)<Date.parse(record.known_to_exclusive))
       ):[];
       const identity=candidates.length===1?candidates[0]:null;
       const resolvedTicker=identity?identity.reuters_code.slice(0,-3):null;
       const identityStatus=!isin?"blocked_missing_canonical_isin":
+        typeof decisionAt!=="string"||!Number.isFinite(Date.parse(decisionAt))?"blocked_missing_identity_decision_time":
         candidates.length===0?"blocked_temporal_identity_not_established":
         candidates.length>1?"blocked_ambiguous_temporal_identity":"resolved_by_isin_and_effective_session";
       const doc=resolvedTicker?documents[resolvedTicker]:null;
@@ -121,7 +127,7 @@ export function buildCorporateActionPriceWindowAudit(index,documents,register,id
     schemaVersion:1,status:"corporate_action_price_windows_diagnostic_only",
     asof:index?.asof||dates.at(-1)||null,
     source:{repository:"sayedyehia1994-collab/egx-screener-site",dataset:"chart-data-index.json + chart-data/*.json"},
-    identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,policy:"ISIN plus effective-session resolution required; ticker fallback prohibited"},
+    identitySource:{dataset:"temporal-instrument-identity-ledger",records:identityRecords.length,byteVerifiedRecords:verifiedIds.size,policy:"ISIN + effective session + knowledge-time decision + retained-byte verification required; ticker fallback prohibited"},
     totals:{registeredEvents:events.length,mappedEvents:events.filter(e=>e.ticker).length,
       eventsWithPriceSeries:usable,eventsWithoutPriceSeries:events.length-usable,anchorWindows:totalAnchors},
     policy:{automaticAdjustmentEnabled:false,adjustmentReadyEvents:0,
@@ -134,17 +140,20 @@ async function main(){
   const inputDir=resolve(value("--input-dir","../egx-screener-site"));
   const registerPath=resolve(value("--register","data/reference/corporate-actions-register.json"));
   const identityPath=resolve(value("--identity-ledger","data/reference/temporal-instrument-identity-ledger.template.json"));
+  const verificationPath=resolve(value("--identity-verification","data/reference/temporal-instrument-identity-verification.json"));
   const out=resolve(value("--out","/tmp/corporate-action-price-windows.json"));
   const index=JSON.parse(await readFile(join(inputDir,"chart-data-index.json"),"utf8"));
   const register=JSON.parse(await readFile(registerPath,"utf8"));
   const identityLedger=JSON.parse(await readFile(identityPath,"utf8"));
+  let identityVerification={records:[]};
+  try{identityVerification=JSON.parse(await readFile(verificationPath,"utf8"));}catch(error){if(error.code!=="ENOENT")throw error;}
   const tickers=[...new Set((identityLedger.records||[]).map(r=>r.reuters_code).filter(code=>typeof code==="string"&&/^[A-Z0-9]+\.CA$/.test(code)).map(code=>code.slice(0,-3)))];
   const documents={};
   for(const ticker of tickers){
     try{documents[ticker]=JSON.parse(await readFile(join(inputDir,"chart-data",ticker+".json"),"utf8"));}
     catch{documents[ticker]=null;}
   }
-  const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger);
+  const report=buildCorporateActionPriceWindowAudit(index,documents,register,identityLedger,identityVerification);
   await mkdir(dirname(out),{recursive:true});
   await writeFile(out,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({out,asof:report.asof,totals:report.totals,policy:report.policy},null,2));
