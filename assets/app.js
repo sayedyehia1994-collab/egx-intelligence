@@ -48,7 +48,12 @@ function alertSnapshot(){
   return;
  }
  const s=state.data.status;
- if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
+ if(!s){
+  el.className="snapshot-alert error";
+  el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";
+  $("#dataDate").textContent="تاريخ الجلسة غير متاح";
+  return;
+ }
  const session=s.session||s.expected_session||"غير محدد";
  const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
  el.className="snapshot-alert "+(ok?"ok":"");
