@@ -7,7 +7,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { validateRegistry, decide } from "./source-permission-gate.mjs";
+import { loadRegistry, validateRegistry, decide } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 export const HISTORICAL_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data"];
@@ -36,6 +36,26 @@ export async function evaluateHistoricalResearchSourcePermissions({
     });
   }
   return { approved: errors.length === 0 && sourceResults.every(source => source.approved), errors, sources: sourceResults };
+}
+
+/**
+ * Compatibility guard used by the historical backtest runner. It must fail
+ * before reading any legacy dataset unless every required source use and
+ * retained approval-evidence byte check is satisfied.
+ */
+export async function assertHistoricalResearchProcessingAllowed({
+  permissionRegistry = null,
+  repositoryRoot = process.cwd()
+} = {}) {
+  const registry = permissionRegistry || await loadRegistry();
+  const result = await evaluateHistoricalResearchSourcePermissions({
+    permissionRegistry: registry,
+    repositoryRoot
+  });
+  if (!result.approved) {
+    throw new Error("historical_research_processing_not_permitted: " + result.errors.join("; "));
+  }
+  return result;
 }
 
 async function main() {
