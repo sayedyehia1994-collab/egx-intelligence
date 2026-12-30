@@ -244,7 +244,7 @@ export function evaluateMarketDataAdmission({
       block("temporal_identity_ledger", "invalid_bitemporal_identity_ledger:" + error.message);
     }
   }
-  if (!validCalendarDate(marketSessionDate))
+  if (!validCalendarDate(marketSessionDate)) {
     block("market_session_date", "explicit_valid_market_session_date_required");
   } else if (timestamp(snapshot?.observedThrough) && snapshot.observedThrough.slice(0, 10) !== marketSessionDate) {
     block("market_session_date", "market_session_date_must_match_snapshot_observation_date");
