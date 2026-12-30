@@ -42,6 +42,26 @@ await symlink(resolve(root, SAFE_DATA_FILES[0]), linked);
 await assert.rejects(assertDatasetCoverage({ root }), /symbolic_link_under_data_block_publication/);
 await rm(linked);
 
+// Regression: a forged approval hash must block Pages before any dataset is removed.
+await mkdir(join(root, "evidence"), { recursive: true });
+await writeFile(join(root, "evidence/permission.txt"), "synthetic permission evidence; never a real approval", "utf8");
+const forgedApproval = structuredClone(registry);
+const egx = forgedApproval.sources.find(source => source.id === "egx_official");
+egx.uses.store = "approved";
+egx.approval = {
+  evidenceUrl: "https://example.com/synthetic-approval",
+  evidenceDocumentPath: "evidence/permission.txt",
+  evidenceSha256: "0".repeat(64),
+  reviewer: "synthetic test only",
+  reviewedAt: "2026-12-30",
+  scope: "synthetic fixture only",
+  uses: ["store"]
+};
+await assert.rejects(
+  preparePagesPublication({ root, registry: forgedApproval, generatedAt: "2026-12-30T00:00:00.000Z" }),
+  /source_permission_evidence_invalid.*sha256_mismatch/
+);
+await access(resolve(root, "data/legacy-snapshot/sample.json"));
 const status = await preparePagesPublication({ root, registry, generatedAt: "2026-12-30T00:00:00.000Z" });
 assert.equal(status.status, "source_data_withheld_pending_permissions");
 assert.equal(status.withheld.length, DATASET_RULES.length);
