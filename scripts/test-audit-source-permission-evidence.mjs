@@ -46,7 +46,7 @@ try {
 
   const traversal = structuredClone(base);
   traversal.sources[0].approval.evidenceDocumentPath = "../outside.txt";
-  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("unsafe_or_invalid")));
+  assert.ok((await verifyApprovalEvidenceRegistry(traversal, { repositoryRoot: root })).errors.some(e => e.includes("safe repository-relative path")));
 
   await writeFile(path.join(outside, "escape.txt"), "outside");
   await symlink(path.join(outside, "escape.txt"), path.join(root, "evidence", "escape.txt"));
