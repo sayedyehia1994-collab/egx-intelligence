@@ -32,6 +32,15 @@ for (const outcome of outcomes) {
 assert.equal(outcomes[2].batchId, "batch-1");
 assert.equal(outcomes[3].failureReason, "adapter_threw");
 
+const nativePermissionShape = toSourceRefreshOutcomeRecords({
+  requestedSession: "2026-12-29", completedAt: "2026-12-30T21:45:00+02:00",
+  results: [{ sourceId: "native_permission_source", status: "blocked", reason: "permission_denied",
+    permissionChecks: [{ use: "collect", allowed: false, code: "DENIED" }, { use: "store", allowed: false, code: "DENIED" }, { use: "process", allowed: false, code: "DENIED" }] }]
+}, { runIdPrefix: "native-shape" })[0];
+assert.equal(nativePermissionShape.permissionChecks[0].decision, "denied");
+assert.deepEqual(validateRecord(contracts.get("source-refresh-outcome"), nativePermissionShape), []);
+
+
 const gateIds = ["source_permission:collect", "raw_provenance_hash", "market_session_date", "canonical_uniqueness", "freshness", "coverage_completeness"];
 const eligibleResearch = {
   sourceId: "provider_ok", status: "ELIGIBLE_FOR_BOUNDED_INTERNAL_RESEARCH",
