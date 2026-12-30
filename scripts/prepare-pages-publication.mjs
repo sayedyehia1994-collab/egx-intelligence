@@ -119,6 +119,7 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/MARKET_INTELLIGENCE_INGESTION_SPEC.md",
   "docs/PLATFORM_EXECUTION_PRIORITIES_2026-12-29.md",
   "docs/POINT_IN_TIME_DATA_ADMISSION.md",
+  "docs/price-sources-rights-review.md",
   "docs/PRODUCT_CAPABILITY_BLUEPRINT.md",
   "docs/PURGED_COMBINATORIAL_VALIDATION.md",
   "docs/ROADMAP.md",
