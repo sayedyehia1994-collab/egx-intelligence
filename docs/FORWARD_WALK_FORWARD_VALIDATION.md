@@ -64,7 +64,6 @@ node --check scripts/forward-walk-forward-validation.mjs
 node scripts/test-forward-walk-forward-validation.mjs
 ```
 
-
 ## Held-out ticker forward validation
 
 The separate `scripts/ticker-holdout-validation.mjs` planner answers a different question from the time-only walk-forward and CPCV splitters: can a model trained on other instruments, using only earlier observations, be evaluated on instruments excluded from that fold's entire training set?
