@@ -124,6 +124,14 @@ jobs:
           name: egx-trial-family-cpcv
           path: /tmp/egx-trial-family-cpcv.json
           if-no-files-found: error
+      # These checks use only synthetic in-memory fixtures and must run even
+      # when external-source permissions are denied. Only the data build below
+      # remains behind the source-rights gate.
+      - name: Check issuer event study
+        run: node --check scripts/issuer-event-study.mjs
+      - name: Test issuer event study admission and confounder controls
+        run: node scripts/test-issuer-event-study.mjs
+
       - name: Test historical research source-rights gate
         run: node scripts/test-research-data-rights-gate.mjs
 
@@ -132,13 +140,6 @@ jobs:
       - name: Test rights-aware manual public-source capture gate
         run: node scripts/test-validate-public-source-capture.mjs
 
-      # These checks use only synthetic in-memory fixtures and must run even
-      # when external-source permissions are denied. Only the data build below
-      # remains behind the source-rights gate.
-      - name: Check issuer event study
-        run: node --check scripts/issuer-event-study.mjs
-      - name: Test issuer event study admission and confounder controls
-        run: node scripts/test-issuer-event-study.mjs
 
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
