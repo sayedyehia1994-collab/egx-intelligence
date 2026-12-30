@@ -26,7 +26,7 @@ Each evaluated batch must provide:
 - an explicit freshness budget and complete same-session coverage for the requested instruments;
 - a directory reconciliation record with exact Reuters-code and checksum-valid Egyptian ISIN matches;
 - a bitemporal identity ledger with effective-session and knowledge-time intervals;
-- an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL.
+- an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL, and naming the repository-relative evidence path. The admission gate independently re-reads that file, recalculates its SHA-256 and byte length, and rejects traversal or symlink escapes; a caller-supplied `verified=true` flag is insufficient.
 
 A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility.
 
@@ -53,4 +53,4 @@ The validation workflow runs:
 
 ## Permission approval byte integrity
 
-The independent source-permission registry is not trusted from approval metadata alone. Before returning research or production-review eligibility, the admission gate re-reads each retained permission document from a safe repository-relative path and recalculates SHA-256. A missing document, path escape, symlink escape or digest mismatch adds a hard admission blocker. This proves byte integrity only; human review must still establish authenticity and exact legal scope.
+The independent source-permission registry is not trusted from approval metadata alone. Before returning research or production-review eligibility, the admission gate re-reads each retained permission document and each referenced identity-evidence document from safe repository-relative paths and recalculates SHA-256 and byte length. A missing document, path escape, symlink escape or digest mismatch adds a hard admission blocker. This proves byte integrity only; human review must still establish authenticity and exact legal scope.
