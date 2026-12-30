@@ -3,6 +3,7 @@ import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { decide, validateRegistry as validateSourcePermissions } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 function inside(root, candidate) {
   const rel = path.relative(root, candidate);
@@ -87,7 +88,9 @@ async function main() {
     readFile(args.registry, "utf8").then(JSON.parse),
     readFile(args.permissions || "data/reference/source-permissions.json", "utf8").then(JSON.parse)
   ]);
+  const permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot: root });
   const result = validateCaptureManifest(manifest, registry, root, permissionRegistry);
+  if (!permissionEvidence.ok) result.errors.push(...permissionEvidence.errors.map(error => "source_permission_evidence:" + error));
   for (const [i, capture] of (Array.isArray(manifest.captures) ? manifest.captures : []).entries()) {
     if (!capture.relativePath || path.isAbsolute(capture.relativePath)) continue;
     try {
@@ -102,7 +105,7 @@ async function main() {
     const close = error.indexOf("]:", open);
     if (open >= 0 && close > open) rejectedIndexes.add(error.slice(open + 1, close));
   }
-  result.rejected = result.errors.includes("invalid_manifest_schema") || result.errors.includes("invalid_source_registry_schema") || result.errors.includes("invalid_source_permissions_registry")
+  result.rejected = result.errors.includes("invalid_manifest_schema") || result.errors.includes("invalid_source_registry_schema") || result.errors.includes("invalid_source_permissions_registry") || result.errors.some(error => error.startsWith("source_permission_evidence:"))
     ? (Array.isArray(manifest.captures) ? manifest.captures.length : 0)
     : rejectedIndexes.size;
   result.admitted = (Array.isArray(manifest.captures) ? manifest.captures.length : 0) - result.rejected;
