@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { decide, validateRegistry as validateSourcePermissions } from "./source-permission-gate.mjs";
 
 function inside(root, candidate) {
   const rel = path.relative(root, candidate);
@@ -20,7 +21,7 @@ export function verifyCaptureHash(expected, bytes) {
   return /^[a-f0-9]{64}$/i.test(expected ?? "") && createHash("sha256").update(bytes).digest("hex") === expected.toLowerCase();
 }
 
-export function validateCaptureManifest(manifest, registry, root) {
+export function validateCaptureManifest(manifest, registry, root, permissionRegistry) {
   const errors = [];
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.captures)) {
     const rejected = Array.isArray(manifest?.captures) ? manifest.captures.length : 0;
@@ -29,6 +30,8 @@ export function validateCaptureManifest(manifest, registry, root) {
   if (!Array.isArray(registry?.sources)) {
     return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["invalid_source_registry_schema"] };
   }
+  try { validateSourcePermissions(permissionRegistry); }
+  catch { return { status: "blocked", admitted: 0, rejected: manifest.captures.length, errors: ["invalid_source_permissions_registry"] }; }
   const sources = new Map(registry.sources.filter((s) => s && typeof s.id === "string").map((s) => [s.id, s]));
   let admitted = 0;
   for (const [index, capture] of manifest.captures.entries()) {
@@ -39,6 +42,10 @@ export function validateCaptureManifest(manifest, registry, root) {
     }
     const source = sources.get(capture.sourceId);
     if (!source) { errors.push(`${prefix}:unknown_source`); continue; }
+    for (const use of ["store", "process"]) {
+      const permission = decide(permissionRegistry, capture.sourceId, use);
+      if (!permission.allowed) errors.push(`${prefix}:permission_${use}_${permission.code.toLowerCase()}`);
+    }
     if (!["official_primary", "official_regulatory", "official_market_infrastructure", "official_issuer_primary"].includes(source.class)) {
       errors.push(`${prefix}:source_not_primary`); continue;
     }
@@ -75,11 +82,12 @@ async function main() {
   }, []));
   if (!args.manifest || !args.registry || !args.root) throw new Error("Usage: --manifest FILE --registry FILE --root DIR");
   const root = path.resolve(args.root);
-  const [manifest, registry] = await Promise.all([
+  const [manifest, registry, permissionRegistry] = await Promise.all([
     readFile(args.manifest, "utf8").then(JSON.parse),
-    readFile(args.registry, "utf8").then(JSON.parse)
+    readFile(args.registry, "utf8").then(JSON.parse),
+    readFile(args.permissions || "data/reference/source-permissions.json", "utf8").then(JSON.parse)
   ]);
-  const result = validateCaptureManifest(manifest, registry, root);
+  const result = validateCaptureManifest(manifest, registry, root, permissionRegistry);
   for (const [i, capture] of manifest.captures.entries()) {
     if (!capture.relativePath || path.isAbsolute(capture.relativePath)) continue;
     try {
