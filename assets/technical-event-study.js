@@ -95,6 +95,7 @@
     a.event.eventDate.localeCompare(b.event.eventDate)
    );
    let overlapPairCount = 0;
+   const involvedEventIndices = new Set();
    const overlapPairExamples = [];
    for(let i=0;i<measured.length;i++){
     const left=measured[i],leftExit=left.event.confirmationIndex+horizon;
@@ -103,6 +104,8 @@
      if(right.event.confirmationIndex+1>leftExit)break;
      if(left.event.eventSource===right.event.eventSource&&left.event.eventType===right.event.eventType)continue;
      overlapPairCount++;
+     involvedEventIndices.add(i);
+     involvedEventIndices.add(j);
      if(overlapPairExamples.length<50)overlapPairExamples.push({
       first:{eventSource:left.event.eventSource,eventType:left.event.eventType,confirmedDate:left.event.confirmedDate},
       second:{eventSource:right.event.eventSource,eventType:right.event.eventType,confirmedDate:right.event.confirmedDate}
@@ -122,6 +125,7 @@
     measuredEventCount:measured.length,
     distinctEventTypeCount:new Set(measured.map(item=>JSON.stringify([item.event.eventSource,item.event.eventType]))).size,
     crossEventTypeOverlapPairCount:overlapPairCount,
+    eventsInCrossEventTypeOverlap:involvedEventIndices.size,
     overlapPairExamples,
     overlapPairExamplesTruncated:overlapPairCount>overlapPairExamples.length,
     allEventTypesCombinedNonOverlappingSampleSize:selected.length,
