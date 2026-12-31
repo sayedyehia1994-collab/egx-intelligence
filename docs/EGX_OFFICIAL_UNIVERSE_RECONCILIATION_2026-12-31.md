@@ -81,6 +81,17 @@ No newly reviewed candidate is approved for a full-universe automated public dat
 - The page content is dynamically loaded; a page-shell observation or search-engine snapshot is not proof that all historical records or attachment bytes are accessible, complete, stable, or licensed for automated reuse.
 - **Engineering decision:** treat these official EGX routes as the preferred primary-source discovery and manual verification surfaces for issuer events and financial-statement documents. A future capture workflow must retain each original EGX URL, issuer/security identifier, category, publication timestamp, attachment bytes/hash, retrieval timestamp, and evidence classification. Do not implement bulk scraping, infer undocumented endpoints, or republish source documents until EGX terms/permission for the exact automated collection, storage, processing, and display uses are established.
 
+
+### Official EGX periodical reports — monthly cross-sectional market snapshot
+
+- The EGX beta site exposes monthly reports as public PDF documents issued by the EGX Information Center. Two directly observed examples are September 2026 (reporting period 01/09/2026–30/09/2026; issued 30/09/2026) and October 2026 (01/10/2026–31/10/2026; issued 29/10/2026):
+  - September 2026: https://beta.egx.com.eg/api/periodicals/reports/55539/file/en
+  - October 2026: https://beta.egx.com.eg/api/periodicals/reports/55819/file/en
+- The reports contain market-index summaries, market capitalization, trading aggregates, daily aggregate-value charts, corporate actions, and annexes. The stock-market-data annex contains a ranked cross-section with close price, percentage change, monthly max/min, 52-week max/min, value and volume traded, number of trades, listed shares, market capitalization, paid capital, trailing P/E, sector P/E, dividend yield, net profit and its reporting date, and coupon fields.
+- The September report's stock table is split across pages/ranges (including ranks 1–213 and a separate section for main-market companies with more than one ISIN). This is useful evidence that issuer and instrument identity cannot be collapsed to one ticker per company; the report distinguishes currency/share lines for some issuers.
+- **Coverage and cadence limitation:** these are monthly reports and cross-sectional summaries, not a substitute for per-session OHLCV history or a daily all-instrument price feed. Some extracted table columns are visibly truncated at page edges, so any future parser must verify against the original PDF page images and preserve blanks/units/currency rather than trusting text extraction alone.
+- **Engineering decision:** admit these official reports to a *manual, dated research-evidence catalogue* and use them as an independent monthly reconciliation/quality-control reference when available. They may support validation of issuer-level market statistics and selected valuation snapshots, but must not be represented as a daily feed. No automated downloader or public redistribution is approved by this observation; obtain/verify the applicable EGX terms and rights before scheduled capture, long-term republication, or use in a public product.
+
 ## Engineering decisions
 
 - Keep the EGX source permission gate closed for automated collect/store/process/display until authoritative permission evidence covers each intended use.
