@@ -278,7 +278,7 @@ assert.match(appCoverageSource,/renderTickerCoverage\(state\.data\.news,ticker\)
 assert.match(appCoverageSource,/tickerCoverage\(record\.ticker\)/);
 
 assert.match(app,/filterFinancialRecords\(all,state\.query\)/,"ticker-shaped dossier searches must use shared exact normalized ticker matching, not substring");
-assert.match(app,/filterEventsByTicker\(Object\.fromEntries\(allEvents\),record\.ticker\)/,"company dossier event groups must be filtered through the shared exact ticker helper");
+assert.match(app,/filterEventsForInstrument\(Object\.fromEntries\(allEvents\),record\)/,"company dossier event groups must join on stable instrument identity, not ticker alone");
 
 assert.match(app,/filterFinancialRecords\(allRecords,state\.query\)/,"financial overview and company dossier must share the exact ticker/name filter");
 assert.match(app,/filterFinancialRecords\(all,state\.query\)/,"company dossier must derive visible records from the current query on every render");
