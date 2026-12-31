@@ -98,7 +98,7 @@ try {
   assert.equal(tampered.valid, false);
   assert.ok(tampered.errors.some(x => x.includes("SHA-256 mismatch")));
 
-  const wrongFamilyMaster = { records: [{ ...master.records[0], instrumentId: "EQUITY-MISCLASSIFIED-AS-DEBT", isin: mainIsin, marketSegment: "debt", aliases: [] }] };
+  const wrongFamilyMaster = { records: [{ ...master.records[0], instrumentId: "EQUITY-MISCLASSIFIED-AS-DEBT", isin: "EGS000000057", marketSegment: "debt", aliases: [] }] };
   const wrongFamilySegments = partialSegments.map(s => s.id === "debt" ? {
     ...s, status: "partial_verified", expectedInstrumentIds: ["EQUITY-MISCLASSIFIED-AS-DEBT"], sourceEvidence: evidence
   } : s);
