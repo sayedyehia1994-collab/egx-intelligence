@@ -189,10 +189,10 @@ function fundamentals(){
   return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' · '+auditLabel+' · '+esc(record.period.end)+'</small></div><span class="tag '+auditTone+'">'+(record.audit_status==="audited"?"مصدر مدقق":record.audit_status==="reviewed"?"مصدر مراجع":"حالة المصدر غير محددة")+'</span></div><div class="audited-financial-grid">'+metricCards+'</div>'+reconciliationPanel+'<div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
  }).join("");
  const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
- return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","تحليل القوائم المالية المدققة ومطابقة بنودها وتشخيص المخاطر؛ دون الاعتماد على لقطة أسعار السوق.","الإصدار الأول — بيانات مالية غير سعرية")+
+ return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","تحليل القوائم المالية المقبولة ومطابقة بنودها وتشخيص المخاطر؛ مع توضيح ما إذا كانت مدققة أو مراجعة، ودون الاعتماد على لقطة أسعار السوق.","الإصدار الأول — بيانات مالية غير سعرية")+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
  basisWarning+
- section("مؤشرات القوائم المالية المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · فترة التقرير وأساس العرض موضحان لكل شركة")+
+ section("مؤشرات القوائم المالية المنشورة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · فترة التقرير وأساس العرض موضحان لكل شركة")+
  section("التشخيص المالي والمخاطر الأساسية",scorecards,"يعمل فقط عند اعتماد حقوق الجمع والتخزين والمعالجة؛ لا تقييم عادل أو توصية شراء")+
  '<div class="note-box warn" style="margin-top:13px">هذه العينات لا تمثل تغطية كاملة للسوق ولا تصلح وحدها لترتيب الشركات بين قطاعات مختلفة. المؤشرات التي تحمل تحذيرات لا تُفسر كأداء تشغيلي متكرر. التدفق النقدي الحر غير متاح عند غياب إنفاق رأسمالي نقدي موثق.</div>';
 }
