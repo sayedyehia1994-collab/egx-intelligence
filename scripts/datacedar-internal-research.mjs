@@ -3,6 +3,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
+import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identity.mjs";
+import { reverifyTemporalIdentityEvidenceReport } from "./verify-temporal-identity-evidence.mjs";
 
 export const DATACEDAR_SOURCE_ID = "datacedar_free";
 export const DATACEDAR_API_BASE = "https://api.datacedar.com/v3";
@@ -37,6 +39,34 @@ function requireInstrument(instrument) {
       throw new TypeError("instrument." + key + " must be supplied by the canonical identity mapping");
     }
   }
+  if (instrument.sid.toLowerCase() !== ("egx:" + instrument.instrumentId).toLowerCase()) {
+    throw new TypeError("DataCedar EGX SID must equal egx:<canonical Egyptian ISIN>");
+  }
+}
+
+async function assertCanonicalInstrumentIdentity({ instrument, identityLedger, identityVerification, repositoryRoot, start, end, decisionAt }) {
+  if (!identityLedger || !Array.isArray(identityLedger.records) || identityLedger.records.length === 0) {
+    throw new Error("a populated official bitemporal EGX identity ledger is required");
+  }
+  const verified = await reverifyTemporalIdentityEvidenceReport({
+    ledger: identityLedger, verification: identityVerification, repositoryRoot
+  });
+  if (verified.verified !== true) {
+    throw new Error("official EGX identity source bytes are not currently SHA-256 verified");
+  }
+  const first = resolveInstrumentIdentity(identityLedger, {
+    reutersCode: instrument.ticker, sessionDate: start, decisionAt
+  });
+  const last = resolveInstrumentIdentity(identityLedger, {
+    reutersCode: instrument.ticker, sessionDate: end, decisionAt
+  });
+  if (first.identityResolved !== true || last.identityResolved !== true ||
+      first.canonical_instrument_id !== instrument.instrumentId ||
+      last.canonical_instrument_id !== instrument.instrumentId ||
+      first.identity_record_id !== last.identity_record_id) {
+    throw new Error("canonical EGX identity does not cover the full requested date window as one verified record");
+  }
+  return { identityRecordId: first.identity_record_id, identityVerifiedAt: verified.verified_at };
 }
 
 function validateRange(start, end, now) {
@@ -132,6 +162,8 @@ export async function fetchDataCedarInternalResearchBars({
   permissionRegistry,
   repositoryRoot = process.cwd(),
   instrument,
+  identityLedger,
+  identityVerification,
   start,
   end,
   apiKey = process.env.DATACEDAR_API_KEY,
@@ -141,6 +173,9 @@ export async function fetchDataCedarInternalResearchBars({
   requireInstrument(instrument);
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("now must be a valid Date");
   validateRange(start, end, now);
+  const identity = await assertCanonicalInstrumentIdentity({
+    instrument, identityLedger, identityVerification, repositoryRoot, start, end, decisionAt: now.toISOString()
+  });
   await assertInternalResearchRights(permissionRegistry, repositoryRoot);
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     const error = new Error("DATACEDAR_API_KEY is required; credentials are never requested or stored by this tool");
@@ -175,6 +210,8 @@ export async function fetchDataCedarInternalResearchBars({
     mode: "private_internal_research_only",
     instrumentId: instrument.instrumentId,
     ticker: instrument.ticker,
+    identityRecordId: identity.identityRecordId,
+    identityVerifiedAt: identity.identityVerifiedAt,
     providerSid: instrument.sid,
     sessionStart: start,
     sessionEnd: end,
@@ -202,8 +239,10 @@ async function main() {
     ticker: value("--ticker"),
     instrumentId: value("--instrument-id")
   };
+  const identityLedger = JSON.parse(await readFile(value("--identity-ledger"), "utf8"));
+  const identityVerification = JSON.parse(await readFile(value("--identity-verification"), "utf8"));
   const result = await fetchDataCedarInternalResearchBars({
-    permissionRegistry, repositoryRoot, instrument,
+    permissionRegistry, repositoryRoot, instrument, identityLedger, identityVerification,
     start: value("--start"), end: value("--end")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
