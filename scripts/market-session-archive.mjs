@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, open, readFile, rm } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
+import { decide } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const safeId = value => typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(value);
@@ -53,7 +55,8 @@ export async function appendMarketSessionArchive({
   batch,
   rawPayload,
   admission,
-  sourcePermissions,
+  permissionRegistry,
+  repositoryRoot = process.cwd(),
   marketSessionDecision,
   parserVersion,
   now = new Date()
@@ -68,16 +71,28 @@ export async function appendMarketSessionArchive({
     throw new TypeError("rawPayload must contain the exact original source bytes");
   }
   if (admission?.ok !== true) throw new Error("market_batch_admission_not_approved");
-  if (!sourcePermissions || sourcePermissions.evidenceVerified !== true ||
-      !["collect","store","process"].every(use => sourcePermissions.uses?.[use] === "approved")) {
+  let permissionEvidence;
+  try {
+    permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
+  } catch (error) {
+    throw new Error("source_permission_evidence_verification_failed: " + error.message);
+  }
+  if (!permissionEvidence.ok ||
+      !["collect","store","process"].every(use => decide(permissionRegistry, batch.sourceId, use).allowed)) {
     throw new Error("source_collect_store_process_rights_not_independently_verified");
   }
   if (marketSessionDecision?.decision !== "confirmed_trading" ||
       marketSessionDecision.confirmed !== true ||
       marketSessionDecision.sessionDate !== batch.sessionDate ||
       !validDate(marketSessionDecision.reviewedAt) ||
-      typeof marketSessionDecision.evidenceUrl !== "string" ||
-      !/^https:\/\/(?:www\.)?egx\.com\.eg\//i.test(marketSessionDecision.evidenceUrl)) {
+      typeof marketSessionDecision.evidenceUrl !== "string") {
+    throw new Error("confirmed_official_egx_session_decision_required");
+  }
+  let sessionEvidenceUrl;
+  try { sessionEvidenceUrl = new URL(marketSessionDecision.evidenceUrl); } catch { sessionEvidenceUrl = null; }
+  if (!sessionEvidenceUrl || sessionEvidenceUrl.protocol !== "https:" ||
+      !["egx.com.eg","www.egx.com.eg","beta.egx.com.eg"].includes(sessionEvidenceUrl.hostname) ||
+      sessionEvidenceUrl.username || sessionEvidenceUrl.password || sessionEvidenceUrl.port) {
     throw new Error("confirmed_official_egx_session_decision_required");
   }
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("now must be a valid Date");
