@@ -103,9 +103,19 @@ export function auditInstrumentUniverseCoverage(manifest, master, rootDir = proc
       admittedExpectedCount: comparable ? ids.length - missing.length : null,
       missingInstrumentIds: comparable ? missing : null,
       unexpectedAdmittedInstrumentIds: segment.status === "verified_complete" ? unexpected : null,
-      coveragePct: comparable ? Number(((ids.length - missing.length) / ids.length * 100).toFixed(2)) : null,
+      // A partial expected list is only a reviewed subset, never the full-segment denominator.
+      coveragePct: segment.status === "verified_complete" && ids.length > 0
+        ? Number(((ids.length - missing.length) / ids.length * 100).toFixed(2))
+        : null,
+      reviewedSubsetAdmissionPct: segment.status === "partial_verified" && ids.length > 0
+        ? Number(((ids.length - missing.length) / ids.length * 100).toFixed(2))
+        : null,
       admittedSegmentRecordCount: admitted.length,
-      coverageMeaning: comparable ? "measured_against_reviewed_expected_universe" : "unknown_universe_not_zero"
+      coverageMeaning: segment.status === "verified_complete"
+        ? "measured_against_verified_complete_universe"
+        : segment.status === "partial_verified"
+          ? "admission_rate_within_reviewed_partial_subset_not_full_segment_coverage"
+          : "unknown_universe_not_zero"
     });
     if (segment.status === "verified_complete" && unexpected.length) errors.push(id + ": admitted master contains records outside the declared complete expected universe");
   }
