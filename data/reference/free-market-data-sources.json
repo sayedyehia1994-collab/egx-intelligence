@@ -164,7 +164,7 @@
       ],
       "free_access": "free_api_key_required; Explorer plan: one_year_daily_and_seven_days_minute_where_available; three_symbols_per_request; one_request_per_second",
       "coverage": [
-        "provider_lists_261_egx_listings_but_current_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page",
+        "provider_lists_261_egx_listings_but_current_coverage_page_reports_only_5_of_261_with_enough_recent_daily_prices_for_a_full_page",
         "daily_history_start_varies_by_symbol_and_no_symbol_starts_before_2016_per_provider",
         "minute_history_begins_when_provider_recording_started_and_is_not_backfilled",
         "daily_bars_and_minute_bars_are_separate_feeds_and_may_differ",
@@ -176,7 +176,7 @@
       "storage_rights": "internal_research_only: published_terms_allow_reasonable_bounded_query_results_and_derived_analytics; no_bulk_archive_replication",
       "display_rights": "raw_or_substantially_similar_data_redistribution_prohibited; derived_results_must_not_expose_or_enable_reconstruction_of_substantial_records",
       "priority": 2,
-      "admission": "not_selected_for_full_universe_or_production_ingestion; current_public_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page; bounded_internal_queries_may_be_considered_only_after_explicit_project_scope_approval; no_archive_replication_or_raw_data_redistribution",
+      "admission": "not_selected_for_full_universe_or_production_ingestion; current_public_coverage_page_reports_only_5_of_261_with_enough_recent_daily_prices_for_a_full_page; bounded_internal_queries_may_be_considered_only_after_explicit_project_scope_approval; no_archive_replication_or_raw_data_redistribution",
       "url": "https://datacedar.com/markets/egx",
       "terms_review_url": "https://datacedar.com/terms",
       "terms_reviewed_at": "2026-12-29",
