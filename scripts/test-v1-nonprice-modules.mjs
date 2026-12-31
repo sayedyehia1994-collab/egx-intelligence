@@ -25,6 +25,8 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
 assert.ok(app.includes("function overview(){")&&app.includes("V1 NON-PRICE OVERVIEW"),"default overview must summarize non-price V1 pillars");
+assert.ok(app.includes('state.data.news.items.some(item=>item?.status==="verified")'),"overview must not label an empty or unverified news feed as active");
+assert.ok(app.includes("function newsDeskPage(){")&&app.includes("news:newsDeskPage"),"news route must fail closed if the renderer is unavailable or feed rights are withheld");
 const methodologySource=app.slice(app.indexOf("function methodology(){"),app.indexOf("function dataCenter(){"));
 assert.ok(methodologySource.includes("V1 METHODOLOGY"));
 assert.ok(!["state.data.market","state.data.screener","state.data.status"].some(token=>methodologySource.includes(token)),"methodology must not depend on legacy price snapshots");
