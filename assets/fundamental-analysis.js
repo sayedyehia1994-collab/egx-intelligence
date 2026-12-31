@@ -54,7 +54,7 @@
   if(!record||typeof record!=="object"||Array.isArray(record))throw new TypeError("financial_record_required");
   if(typeof record.ticker!=="string"||!record.ticker.trim()||typeof record.canonical_id!=="string"||!record.canonical_id.trim())throw new TypeError("verified_instrument_identity_required");
   if(record.audit_status!=="audited"&&record.audit_status!=="reviewed")throw new TypeError("reviewed_or_audited_financial_statements_required");
-  if(!record.period||typeof record.period.end!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(record.period.end))throw new TypeError("valid_financial_period_required");
+  if(!record.period||typeof record.period.end!=="string"||!/^\x5cd{4}-\x5cd{2}-\x5cd{2}$/.test(record.period.end))throw new TypeError("valid_financial_period_required");
   if(record.currency!=="EGP")throw new TypeError("EGP_reporting_currency_required_for_this_profile");
   const map=metricMap(record),flags=[...new Set([...(record.quality_flags||[]),...record.metrics.flatMap(x=>x.warnings||[])])].sort();
   const gross=metricValue(map,"gross_margin_pct"),operating=metricValue(map,"operating_margin_pct"),net=metricValue(map,"net_margin_pct");
