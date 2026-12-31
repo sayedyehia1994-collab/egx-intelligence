@@ -33,6 +33,7 @@ on:
       - "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md"
       - "docs/SOURCE_REFRESH_ORCHESTRATION.md"
       - "docs/DAILY_REFRESH_EVIDENCE_SUMMARY.md"
+      - "docs/DATACEDAR_BOUNDED_INTERNAL_RESEARCH.md"
       - ".github/workflows/daily-market-session.yml"
 
 permissions:
