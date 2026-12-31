@@ -25,6 +25,8 @@ The revalidation found useful bounded research candidates, but no source that si
 | EGX MCP (unofficial) | Free service describes delayed quotes, EOD prices, indices, active-stock directory, NAVs and corporate-action/company information. | Its terms explicitly say it is unofficial, that EGX has not authorized redistribution, and prohibit bulk copying or resale. Its underlying data comes from other public/secondary sources. | Do not use as an ingestion or redistribution feed. Discovery/manual reference only; no connector. |
 | EGXAPI | Advertises a free API with real-time quotes, trades and full-history bars. | Its public legal page labels the Terms of Service a design draft and says the body is placeholder text awaiting counsel. No completed API/data licence or verifiable upstream rights chain is established. | Blocked. Marketing claims and a working API are not rights evidence. |
 | EGID | Official EGX market-data distribution route with market-data products. | Relevant products are commercial; project policy excludes paid subscriptions and no no-cost project licence is on file. | Excluded from current free-only path. |
+| DirectFN Egypt | Advertises delayed/EOD/historical prices, market summaries, indices, symbol reference fields and announcements; delayed feed includes OHLC, bid/ask, volume, turnover and VWAP. | Its Arabic subscriber terms prohibit retransmission or reprocessing, limit organization use to internal use, require written approval when requested, and contemplate subscription fees. No free project licence or external-platform rights are evidenced. | Technically relevant but blocked for this project; not a free platform-ingestion source absent a separate written licence. |
+| MIST | Advertises 20-minute delayed market data plus financial news, corporate actions, insider trades, financial statements, announcements, audit reports, bonds and mutual funds; XML data feed is described. | Public product description does not establish price, automated collection rights, retention, processing or platform redistribution rights. | High-priority candidate for a written no-cost/limited-use rights inquiry; no connector until terms and permissions are documented. |
 | EGX0 | Public EOD CSV pages. | Published terms prohibit automated scraping and republication. | No automated collection or platform ingestion. |
 | Yahoo Finance / yfinance | Community tooling and symbol-dependent historical data. | Yahoo's terms restrict automated collection and creation of databases/archives/data feeds without express permission; the open-source wrapper licence does not license the underlying market data. | Blocked for ingestion. |
 | TradingView | Public charts and symbol-dependent history. | Published terms restrict automated extraction and non-display machine processing without express written permission. | Not an ingestion source. |
@@ -43,6 +45,9 @@ The revalidation found useful bounded research candidates, but no source that si
 - EGXAPI pricing claims: https://www.egxapi.com/pricing/
 - EGXAPI legal page; Terms of Service are explicitly marked design draft: https://www.egxapi.com/legal/
 - EGID market-data service: https://www.egidegypt.com/market-data.html
+- DirectFN Egypt delayed-data field specification: https://www.directfn.com.eg/AR/delayed.aspx
+- DirectFN Egypt Arabic subscriber terms, including no retransmission/reprocessing and internal-use limits: https://www.directfn.com.eg/ar/EUTC.aspx
+- MIST EGX Information Products and XML feed description: https://www.mist-net.com/EGX-Information-Products.aspx
 - EGX0 terms: https://www.egx0.com/terms
 
 ## Implications for the current pipeline
