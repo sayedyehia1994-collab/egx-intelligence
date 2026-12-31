@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { evaluatePointInTimeUniverseCoverage } from "./point-in-time-universe-coverage.mjs";
 
 const hash = char => char.repeat(64);
-const ids = ["EGS000000001", "EGS000000002", "EGS000000003"];
+const ids = ["EGS000000008", "EGS000000016", "EGS000000024"];
 const record = (recordId, sourceId, sessionDate = "2026-12-30") => ({
   recordId, sourceId, sessionDate, retrievedAt: "2026-12-30T15:00:00Z",
   recordedAt: "2026-12-30T15:01:00Z", rawSha256: hash("a"), normalizedSha256: hash("b")
@@ -47,7 +47,7 @@ assert.equal(complete.sourceCoverage[0].status, "complete_exact_universe_match")
 assert.equal(complete.sourceCoverage[0].coverageRatio, 1);
 
 const unexpected = evaluatePointInTimeUniverseCoverage({
-  ...input, subjectArchiveRead: archive("subject-provider", [ids[0], ids[1], "EGS000000004"])
+  ...input, subjectArchiveRead: archive("subject-provider", [ids[0], ids[1], "EGS000000040"])
 });
 assert.equal(unexpected.sourceCoverage[0].unexpectedCount, 1);
 assert.equal(unexpected.sourceCoverage[0].status, "incomplete_or_unexpected_membership");
