@@ -7,10 +7,15 @@ import { appendMarketSessionArchive } from "./market-session-archive.mjs";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+
+/** Use the orchestrator-confirmed session decision consistently through admission and archive. */
+export function resolveMarketSessionDecision(input, admissionContext) {
+  return input?.marketSessionDecision ?? admissionContext?.marketSessionDecision ?? null;
+}
 const REQUIRED_CONTEXT = [
   "reconciliationReport", "snapshot", "rightsReview",
   "temporalIdentityLedger", "identityByteVerification",
-  "marketSessionDecision", "requestedTickers"
+  "requestedTickers"
 ];
 
 /**
@@ -113,7 +118,10 @@ export function createRightsGatedMarketSessionArchiveHandoff({
       const universeValidation = validateRequestedBatchUniverse(input.batch, admissionContext.requestedTickers);
       if (!universeValidation.ok) return blocked("normalized_batch_universe_mismatch", universeValidation.errors);
 
-      const sessionDecision = input.marketSessionDecision ?? admissionContext.marketSessionDecision;
+      const sessionDecision = resolveMarketSessionDecision(input, admissionContext);
+      if (!sessionDecision || typeof sessionDecision !== "object" || Array.isArray(sessionDecision)) {
+        return blocked("confirmed_market_session_decision_required");
+      }
       if (input.sourceId !== input.batch.sourceId ||
           input.requestedSession !== input.batch.sessionDate ||
           sessionDecision.sessionDate !== input.requestedSession) {
@@ -158,7 +166,7 @@ export function createRightsGatedMarketSessionArchiveHandoff({
         admission,
         permissionRegistry,
         repositoryRoot,
-        marketSessionDecision: admissionContext.marketSessionDecision,
+        marketSessionDecision: sessionDecision,
         parserVersion,
         now: clock
       });

@@ -2,8 +2,21 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRightsGatedMarketSessionArchiveHandoff, validateRequestedBatchUniverse } from "./rights-gated-market-session-handoff.mjs";
+import { createRightsGatedMarketSessionArchiveHandoff, resolveMarketSessionDecision, validateRequestedBatchUniverse } from "./rights-gated-market-session-handoff.mjs";
 
+
+const orchestratorDecision = { decision: "confirmed_trading", confirmed: true, sessionDate: "2026-12-30", evidenceUrl: "https://www.egx.com.eg/en/TradingCalendar", reviewer: "orchestrator", reviewedAt: "2026-12-30" };
+const staleContextDecision = { ...orchestratorDecision, sessionDate: "2026-12-29", reviewer: "stale archive context" };
+assert.equal(
+  resolveMarketSessionDecision({ marketSessionDecision: orchestratorDecision }, { marketSessionDecision: staleContextDecision }),
+  orchestratorDecision,
+  "the orchestrator-confirmed decision must take precedence over stale admission-context metadata"
+);
+assert.equal(
+  resolveMarketSessionDecision({}, { marketSessionDecision: staleContextDecision }),
+  staleContextDecision,
+  "the admission-context decision remains a fallback when no orchestrator decision is supplied"
+);
 
 const requestedUniverse = ["ABUK.CA", "COMI.CA", "FWRY.CA"];
 assert.deepEqual(
@@ -61,7 +74,6 @@ try {
       rightsReview: {},
       temporalIdentityLedger: {},
       identityByteVerification: {},
-      marketSessionDecision: {},
       requestedTickers: ["TEST.CA"],
       maxStalenessDays: 1
     }
@@ -69,6 +81,7 @@ try {
   const rejected = await missingEvidence({
     sourceId: "egx_official",
     requestedSession: "2026-12-30",
+    marketSessionDecision: orchestratorDecision,
     batch: { sourceId: "egx_official", sessionDate: "2026-12-30", retrievedAt: "2026-12-30T15:00:00Z", instruments: [] },
     rawPayload: Buffer.from("synthetic raw bytes")
   });
