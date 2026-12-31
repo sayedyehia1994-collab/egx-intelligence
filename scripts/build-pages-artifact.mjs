@@ -134,7 +134,13 @@ export async function buildPagesArtifact({
     await mkdir(output, { recursive: true });
     await copyFile(index, resolve(output, "index.html"));
     await copyTree(assets, resolve(output, "assets"));
+    const dataAllowlist = await assertPublicDataArtifactAllowlist({ dataRoot: data, publishedDatasets: publication.publishedDatasets || [] });
     await copyTree(data, resolve(output, "data"), { excludedPaths: PRIVATE_DATA_PATHS });
+    const artifactDataFiles = await listRegularFiles(resolve(output, "data"));
+    const unexpectedArtifactFiles = artifactDataFiles.filter(path => !SAFE_DATA_FILES.includes("data/" + path) &&
+      !SAFE_DATA_PREFIXES.some(prefix => ("data/" + path).startsWith(prefix)) &&
+      !(publication.publishedDatasets || []).some(dataset => "data/" + path === dataset || ("data/" + path).startsWith(dataset + "/")));
+    if (unexpectedArtifactFiles.length) throw new Error("unapproved_data_file_copied_to_pages_artifact: " + unexpectedArtifactFiles.join(","));
 
     for (const withheld of publication.withheld || []) {
       const candidate = resolve(output, withheld.path);
@@ -161,7 +167,8 @@ export async function buildPagesArtifact({
       output: outputRelative,
       includedTopLevel: expected,
       excludedRepositoryAreas: [".github", "contracts", "docs", "scripts", "README.md"],
-      excludedPrivateData: PRIVATE_DATA_PATHS.map(path => "data/" + path),\n      dataAllowlist,
+      excludedPrivateData: PRIVATE_DATA_PATHS.map(path => "data/" + path),
+      dataAllowlist,\n      dataAllowlist,
       fileCount,
       publicationStatus: publication.status,
       withheldDatasets: (publication.withheld || []).length,
