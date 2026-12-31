@@ -156,6 +156,7 @@ export async function fetchDataCedarInternalResearchBars({
   }).toString();
   const response = await fetchImpl(url, {
     method: "GET",
+    redirect: "error",
     headers: { "X-API-Key": apiKey, Accept: "application/json" }
   });
   if (!response || typeof response.json !== "function") throw new TypeError("fetch response must expose json()");
