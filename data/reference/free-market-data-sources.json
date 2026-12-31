@@ -581,7 +581,7 @@
         "directfn.com.eg",
         "www.directfn.com.eg"
       ],
-      "free_access": "not_established; paid subscription and written approval may apply",
+      "free_access": "free_personal_15_minute_delayed_quote_page_advertised; machine_readable_project_feed_and_platform_rights_not_established; other subscriptions may be paid",
       "coverage": [
         "delayed_market_snapshot",
         "best_bid_ask",
@@ -592,19 +592,21 @@
         "indices",
         "symbol_reference",
         "announcements",
-        "historical_and_EOD_products_advertised"
+        "historical_and_EOD_products_advertised",
+        "public_free_delayed_quote_page_observed_for_individual_symbol_rows; full_universe_machine_readable_coverage_not_verified"
       ],
       "access": "public product specifications and Arabic subscriber terms reviewed; no project API credentials or feed access supplied",
       "automation_status": "not_approved",
       "storage_rights": "subscriber terms prohibit retransmission and reprocessing; internal-use only for organizations",
       "display_rights": "not_granted_for_external_platform_display_or_redistribution",
       "priority": 2,
-      "admission": "technically relevant delayed feed but blocked: no free project licence; subscriber terms prohibit reprocessing/retransmission and restrict organization use to internal use; obtain written project-specific licence before any integration",
+      "admission": "Free 15-minute delayed personal quote page is a manual reference only. It does not grant automated collection, storage, processing or platform display; published subscriber terms prohibit retransmission/reprocessing and limit organization use to internal use. No project-specific feed or redistribution licence is on file.",
       "url": "https://www.directfn.com.eg/AR/delayed.aspx",
       "terms_review_url": "https://www.directfn.com.eg/ar/EUTC.aspx",
       "evidence_urls": [
         "https://www.directfn.com.eg/AR/delayed.aspx",
-        "https://www.directfn.com.eg/ar/EUTC.aspx"
+        "https://www.directfn.com.eg/ar/EUTC.aspx",
+        "https://directfn.com.eg/tradingData.aspx"
       ],
       "observed_at": "2026-12-31"
     },
