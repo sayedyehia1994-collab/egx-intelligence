@@ -3,7 +3,7 @@ import { readFile, mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
+import { runSourceRefresh, REQUIRED_REFRESH_USES, verifyFieldObservationAgainstBatch } from "./source-refresh-orchestrator.mjs";
 
 const repositoryRoot = await mkdtemp(join(tmpdir(), "egx-source-refresh-"));
 await mkdir(join(repositoryRoot, "evidence"), { recursive: true });
@@ -84,6 +84,50 @@ const syntheticBatch = {
   licenseStatus: "approved_for_display",
   instruments: [{ ticker: "TEST.CA", instrumentId: "EGS000000001", bars: [{ date: "2026-12-28", open: 10, high: 11, low: 9, close: 10, volume: 100 }] }]
 };
+const validFieldObservation = {
+  sourceId: "source_ok", ticker: "TEST.CA", instrumentId: "EGS000000001",
+  field: "close", value: 10, sessionDate: "2026-12-28",
+  observedAt: "2026-12-28T14:59:00Z",
+  metrics: { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 }
+};
+const validFieldBinding = verifyFieldObservationAgainstBatch(
+  validFieldObservation, syntheticBatch, "source_ok", "2026-12-28"
+);
+assert.equal(validFieldBinding.ok, true);
+assert.equal(validFieldBinding.observation.instrumentId, "EGS000000001");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, instrumentId: "EGS999999999" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_mismatch",
+"matching ticker must not override a contradictory canonical instrument ID");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, ticker: "OTHER.CA" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_mismatch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, ticker: undefined, instrumentId: undefined },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_required");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, value: 10.01 },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_value_does_not_match_admitted_batch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, observedAt: "2026-12-28T15:01:00Z" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_timestamp_after_batch_retrieval");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, observedAt: "2026-12-28T14:59:00" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_timestamp_must_be_timezone_aware");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, sourceId: "other_source" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_source_mismatch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, field: "vwap" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "unsupported_market_field");
 let forgedHandoffCalls = 0;
 const admittedPipeline = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"],
