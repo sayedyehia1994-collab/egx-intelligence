@@ -24,7 +24,7 @@ Evidence:
 
 ## Reconciliation findings
 
-1. The previously recorded figure of 269 for the English directory was not reproducible in the current page snapshot. The current page reports 268 and labels the directory "All Listed Securities". Treat 269 as superseded, not as a canonical equity count.
+1. The directory counter is locale/page-snapshot inconsistent: the English Listed Stocks page was observed showing 269, while the Arabic equivalent showed 268; the market-totals table independently reports 268 listed securities. Therefore neither directory counter is a canonical stock count. Retain the discrepancy as an unresolved page/UI reconciliation item; use the market-totals breakdown (227 stocks + 41 debt securities) only as a dated aggregate cross-check, not as a row-level master.
 2. The listed total of 268 is reconciled by the market-totals page into 227 stocks plus 41 debt securities.
 3. SME stocks (13) and OTC instruments (38) are shown as separate segments. A platform claiming "all EGX stocks" must define whether it includes main market only, SME, and/or OTC; do not silently combine them.
 4. The aggregate 319 is a page-level segment total, not a count of listed equities.
@@ -120,3 +120,26 @@ No newly reviewed candidate is approved for a full-universe automated public dat
 ## Explicit non-claims
 
 This audit does not claim that all 227 main-market stocks or all SME/OTC instruments have been ingested; that every public page row has been captured; that EGX or EGID authorizes automated ingestion for this platform; or that a free, production-grade daily price feed exists. No live adapter or collector is implemented by this document.
+
+
+### Same-day bilingual directory counter discrepancy — 2026-12-31 re-check
+
+A fresh same-day public-page search observation found a material inconsistency that must remain explicit:
+
+| Official EGX surface | Observed counter | Meaning / limitation |
+|---|---:|---|
+| English `/en/listed/stocks` | 269 | Page labels the directory "All Listed Securities" while the section heading says "Listed Stocks Information"; counter must not be interpreted as 269 equities. |
+| Arabic `/ar/listed/stocks` | 268 | Arabic equivalent displays 268 under the listed-stocks page. |
+| English Market Totals | 268 | Listed total, separately broken down into 227 stocks and 41 T-bonds/bills/sukuk. |
+| SME Market | 13 | Separate SME stock segment. |
+| OTC | 38 | Separate OTC segment. |
+| Market total across listed + SME + OTC | 319 | Aggregate segment total, not a listed-equity count. |
+
+Evidence observed on 2026-12-31:
+- English directory: https://beta.egx.com.eg/en/listed/stocks
+- Arabic directory: https://beta.egx.com.eg/ar/listed/stocks
+- Market totals: https://beta.egx.com.eg/en/market/market-watch/totals
+
+**Interpretation:** the earlier note treating 269 as superseded was too strong. The English/Arabic page counters differ in the current search-indexed observations, while the market-totals table consistently provides the 268 = 227 + 41 decomposition. This may reflect page rendering, locale-specific data timing, or a directory counter defect; available evidence does not establish which. Do not silently choose 268 or 269 as a row-level universe size. Reconcile the actual rows by ISIN, Reuters code, asset class, segment and listing status before admitting any expected universe.
+
+The web observations are discovery evidence only. No page rows were bulk-collected, no undocumented endpoint was called, and no automated collector or permission was created by this re-check.
