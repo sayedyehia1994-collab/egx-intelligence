@@ -25,6 +25,7 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
 assert.ok(app.includes("function overview(){")&&app.includes("V1 NON-PRICE OVERVIEW"),"default overview must summarize non-price V1 pillars");
+assert.doesNotMatch(app.slice(app.indexOf("function overview(){"),app.indexOf("function screener(){")),/getRows\\(|state\\.data\\.market|state\\.data\\.status/,"overview must not read legacy market data");
 for(const route of ["screener","technicalResearch","signals","patterns","probability","decisions","dataQuality","performance"])assert.ok(app.includes(route+":()=>priceScopeExcludedPage("),route+" must be explicitly unavailable in V1 non-price");
 assert.ok(app.includes("const PAGE_DATASETS={overview:[],screener:[]"),"excluded price routes must not declare source datasets");
 for(const legacyKey of ['status:"data/legacy-snapshot"','market:"data/legacy-snapshot"','screener:"data/legacy-snapshot"','signals:"data/legacy-snapshot"','patterns:"data/legacy-snapshot"','levels:"data/legacy-snapshot"','probability:"data/legacy-snapshot"','backtest:"data/backtest-results.json"','dataQuality:"data/reference/market-data-quality.json"','technicalResearch:"data/reference/technical-research-status.json'])assert.ok(!app.includes(legacyKey),"V1 loader must not fetch excluded dataset mapping: "+legacyKey);
