@@ -32,7 +32,14 @@ Status meanings:
 | Alerts, watchlists and user accounts | Not established as a complete production workflow in this baseline | Not production-enabled | User-state persistence, delivery, privacy/security and end-to-end tests |
 | Deployment and operations | GitHub Actions validation and Pages workflow; new allowlisted artifact builder and publication-rights gate | Publish only after CI, Pages deployment and live smoke test | Rollback evidence, deployment URL verification, artifact inspection and monitoring |
 
-## 31 December 2026 company research and interaction increment\n\n- Added a Company Research dossier page that groups each admitted issuer record with its reporting period, statement basis, units, reconciliation state, quality flags, source documents, gated diagnostics and linked published events.\n- The page consumes only the existing publication allowlist and source-permission gates; it does not infer missing statements, map unverified tickers, or introduce price data.\n- Wired existing screener/fundamental search fields and screener sort controls to application state so the visible controls perform their advertised actions.\n- Added regression assertions for the route, dataset dependencies and input/change handlers.\n\n## 31 December 2026 non-price UI increment
+## 31 December 2026 company research and interaction increment
+
+- Added a Company Research dossier page that groups each admitted issuer record with its reporting period, statement basis, units, reconciliation state, quality flags, source documents, gated diagnostics and linked published events.
+- The page consumes only the existing publication allowlist and source-permission gates; it does not infer missing statements, map unverified tickers, or introduce price data.
+- Wired existing screener/fundamental search fields and screener sort controls to application state so the visible controls perform their advertised actions.
+- Added regression assertions for the route, dataset dependencies and input/change handlers.
+
+## 31 December 2026 non-price UI increment
 
 - Added a standalone financial diagnostic engine and a scorecard UI that derives permission inputs from the issuer source registry; no metric is evaluated unless collect/store/process are explicitly approved and the financial dataset passed the publication allowlist.
 - Added Events & Disclosures and Portfolio & Risk routes. Event registers load only when each exact dataset is published; the portfolio page is an honest unavailable-state page, not a simulated live portfolio.
