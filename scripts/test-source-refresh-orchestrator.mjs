@@ -69,6 +69,8 @@ const report = await refresh({
 });
 assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
 assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
+assert.equal(report.fieldSelection.status, "not_evaluated",
+  "provider responses without a successful rights-gated archive handoff cannot participate in field selection");
 assert.deepEqual(report.dataAdmission, {
   status: "not_evaluated", admitted: false, attemptedCount: 0, admittedCount: 0, blockedCount: 0,
   reason: "no normalized batch was submitted to the admission/archive handoff"
@@ -95,7 +97,12 @@ const admittedPipeline = await refresh({
   adapters: {
     source_ok: async () => ({
       status: "succeeded", batchId: "batch-admit-1", asOf: "2026-12-28",
-      recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes")
+      recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes"),
+      fieldObservations: [{
+        sourceId: "source_ok", ticker: "TEST.CA", field: "close", value: 10,
+        sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z",
+        metrics: { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 }
+      }]
     })
   }
 });
@@ -104,6 +111,8 @@ assert.equal(admittedPipeline.results[0].dataAdmitted, false);
 assert.equal(admittedPipeline.results[0].admissionStatus, "blocked");
 assert.equal(admittedPipeline.results[0].archiveRecordId, null);
 assert.equal(admittedPipeline.dataAdmission.status, "blocked");
+assert.equal(admittedPipeline.fieldSelection.status, "not_evaluated",
+  "field observations must not enter unified selection unless the independent admission and archive handoff succeeds");
 assert.equal(JSON.stringify(admittedPipeline).includes("synthetic raw bytes"), false,
   "raw source bytes must never be copied into refresh status reports");
 
