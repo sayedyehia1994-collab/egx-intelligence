@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const context={globalThis:{},window:{}};
+for(const file of ["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","integrated-analysis.js"]){
+ vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
+}
+const metrics=[
+ ["gross_margin_pct",30],["operating_margin_pct",18],["net_margin_pct",12],
+ ["return_on_assets_pct",8],["return_on_equity_pct",15],["current_ratio",1.8],
+ ["liabilities_to_assets_pct",42],["operating_cash_to_net_profit",0.9]
+].map(([code,value])=>({code,value,status:"calculated",warnings:[]}));
+const record={ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",quality_flags:[],metrics};
+const rights={collect:true,store:true,process:true};
+const f=context.window.EGXFundamentalAnalysis.analyze(record,{rights});
+assert.equal(f.status,"research_only_explainable_fundamental_diagnostics");
+assert.ok(f.scores.quality.value>=0&&f.scores.quality.value<=100);
+assert.ok(f.scores.risk.value>=0&&f.scores.risk.value<=100);
+assert.equal(f.scores.confidence.value,100);
+assert.equal(f.scores.opportunity.value,null);
+assert.equal(context.window.EGXFundamentalAnalysis.analyze(record,{rights:{}}).scores.confidence.value,0);
+assert.equal(context.window.EGXFundamentalAnalysis.analyze(record,{rights:{}}).scores.confidence.status,"withheld_pending_documented_financial_data_rights");
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,audit_status:"unknown"},{rights}),/reviewed_or_audited/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,currency:"USD"},{rights}),/EGP_reporting_currency/);
+const warned=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["material_fair_value_revaluation_gain","capex_cash_paid_unverified"]},{rights});
+assert.ok(warned.scores.quality.value<f.scores.quality.value);
+assert.ok(warned.warnings.includes("material_fair_value_revaluation_gain"));
+const bars=Array.from({length:230},(_,i)=>{
+ const close=20+i*0.08+Math.sin(i/4)*0.45;
+ return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.5,low:close-0.5,close,volume:1000+i*3};
+});
+const integrated=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,
+ bars,marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass"}
+});
+assert.equal(integrated.status,"integrated_research_only_no_trade_decision");
+assert.equal(integrated.scores.quality.value,f.scores.quality.value);
+assert.equal(integrated.scores.confidence.value,100);
+assert.equal(integrated.scores.opportunity.value,null);
+assert.equal(integrated.decisionGate.tradeEligible,false);
+assert.equal(integrated.technical.status,"descriptive_technical_snapshot_only");
+const withheld=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketRights:{collect:false,store:false,process:false},
+ marketDataQuality:{status:"pass"}
+});
+assert.equal(withheld.scores.confidence.value,0);
+assert.equal(withheld.scores.opportunity.value,null);
+assert.equal(withheld.decisionGate.tradeEligible,false);
+const noBars=context.window.EGXIntegratedAnalysis.analyze({financialRecord:record,financialRights:rights});
+assert.equal(noBars.technical.status,"unavailable");
+assert.equal(noBars.scores.confidence.value,0);
+console.log("Fundamental and integrated research engine synthetic tests passed.");
