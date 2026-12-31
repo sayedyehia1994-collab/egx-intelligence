@@ -109,7 +109,9 @@ export function verifyFieldObservationAgainstBatch(observation, batch, sourceId,
     observation: {
       ...observation,
       ticker: instrument.reutersCode ?? instrument.ticker ?? observation.ticker ?? null,
-      instrumentId: instrument.instrumentId ?? observation.instrumentId ?? null
+      instrumentId: instrument.instrumentId ?? observation.instrumentId ?? null,
+      currency: batch.currency,
+      adjustmentBasis: batch.adjustmentBasis
     }
   };
 
