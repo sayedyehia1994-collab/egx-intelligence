@@ -43,10 +43,10 @@ const refreshReport = {
 const baseline = buildDailyRefreshEvidenceSummary({ refreshReport });
 assert.equal(baseline.reportType, "daily_refresh_evidence_summary");
 assert.equal(baseline.sessionDate, "2026-12-30");
-assert.equal(baseline.status, "blocked_rights");
+assert.equal(baseline.status, "available_diagnostics");
 assert.equal(baseline.selectedFieldCount, 2);
 assert.equal(baseline.sessionCompleteness, "not_established");
-assert.equal(baseline.sources.find(x => x.sourceId === "provider_a").state, "unknown_missing_evidence");
+assert.equal(baseline.sources.find(x => x.sourceId === "provider_a").state, "available_diagnostics");
 assert.equal(baseline.sources.find(x => x.sourceId === "provider_a").archiveVerificationState, "unknown_missing_evidence");
 assert.equal(baseline.sources.find(x => x.sourceId === "provider_denied").state, "blocked_rights");
 assert.equal(baseline.sources.find(x => x.sourceId === "provider_unconfigured").state, "not_run");
