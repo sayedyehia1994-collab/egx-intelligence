@@ -15,12 +15,13 @@ The free Explorer plan documents one year of daily bars, seven days of minute ba
 `scripts/datacedar-internal-research.mjs` provides a separate local research function with these hard limits:
 
 - one exchange-qualified `egx:<symbol-id>` per request;
-- caller must supply an independently reviewed canonical EGX ticker and instrument ID mapping;
+- requires a populated bitemporal EGX identity ledger whose retained official source bytes are re-hashed before the query; the same identity record must cover the complete requested window;
+- requires the provider SID and every response row symbol to match that verified ticker-to-ISIN mapping; it does not assume a provider SID is itself the canonical ISIN;
 - daily timeframe only;
 - raw/unadjusted bars only;
 - a maximum 365-day date difference and 260 returned rows;
 - one HTTP request per invocation; no batch requests, retries or cursor pagination;
-- exact response symbol, EGX exchange, EGP currency and `Africa/Cairo` timezone checks;
+- exact response SID and ticker, EGX exchange, EGP currency and `Africa/Cairo` timezone checks;
 - strict OHLCV, chronology, duplicate-session, requested-range and future-timestamp checks;
 - API key is read from `DATACEDAR_API_KEY` or passed at runtime, sent only in the request header, and never written to logs or files;
 - no raw payload persistence, no repository archive write, no public application display and no redistribution.
@@ -29,7 +30,7 @@ The function returns a bounded result in memory. It does not declare full sessio
 
 ## Permission gate remains closed
 
-The current `data/reference/source-permissions.json` keeps DataCedar `collect` and `process` denied, `store` denied, and `display` / `redistribute` prohibited. Therefore the adapter refuses to make a provider request with the current registry. It also verifies the retained evidence for any future approval before checking the individual permission keys.
+The current `data/reference/source-permissions.json` keeps DataCedar `collect` and `process` denied, `store` denied, and `display` / `redistribute` prohibited. Therefore the adapter refuses to make a provider request with the current registry. It also re-verifies the retained original bytes behind the official EGX identity ledger and the retained evidence for any future source-permission approval before checking the individual permission keys.
 
 No API key was requested, created or used. No provider HTTP request was made. CI uses mocked responses only. This code is preparatory and does not itself grant permission or enable ingestion.
 
