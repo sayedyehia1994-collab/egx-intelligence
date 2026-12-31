@@ -309,6 +309,33 @@
       "observed_at": "2026-12-31"
     },
     {
+      "id": "mist_xml_feed",
+      "name": "MIST Information Services XML market-data feed",
+      "class": "third_party_market_data_distributor",
+      "domains": [
+        "mist-net.com"
+      ],
+      "free_access": "not_claimed_for_feed; separate MIST Borsa app is described as free and ad-supported",
+      "coverage": [
+        "provider_describes_EGX_market_data_delayed_20_minutes",
+        "XML_feed_may_include_technical_data_news_corporate_actions_insider_activity_financial_statements_and_announcements"
+      ],
+      "access": "XML data feed offered to clients on demand; no project account, credentials, API specification or written licence",
+      "automation_status": "blocked_pending_api_key_and_rights_approval",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "Technical distribution lead only. Feed price, upstream data lineage, authentication, coverage, retention, processing, display and redistribution rights are not published or verified. A free ad-supported consumer app does not grant feed/API rights.",
+      "url": "https://www.mist-net.com/EGX-Information-Products.aspx",
+      "evidence_urls": [
+        "https://www.mist-net.com/EGX-Information-Products.aspx",
+        "https://www.mist-net.com/AboutMist.aspx",
+        "https://play.google.com/store/apps/details?id=com.mist.mistborsa",
+        "https://www.mist-net.com/contact-us.aspx"
+      ],
+      "observed_at": "2026-12-31"
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "class": "official_egx_market_data_distributor",
@@ -621,6 +648,7 @@
     "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
     "borsa_MIT_license_covers_software_not_upstream_market_data_rights",
     "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source",
-    "directfn_end_user_terms_prohibit_reprocessing_and_redistribution"
+    "directfn_end_user_terms_prohibit_reprocessing_and_redistribution",
+    "mist_free_consumer_app_does_not_grant_feed_or_redistribution_rights"
   ]
 }
