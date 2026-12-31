@@ -1,5 +1,6 @@
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
+import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -83,7 +84,7 @@ export async function runSourceRefresh({
   permissionRegistry,
   sourceIds,
   adapters = {},
-  admitAndArchive = null,
+  archiveHandoff = null,
   requestedSession = null,
   marketSessionDecision,
   now = new Date(),
@@ -91,7 +92,7 @@ export async function runSourceRefresh({
   repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
-  if (admitAndArchive !== null && typeof admitAndArchive !== "function") throw new TypeError("admitAndArchive must be a function when supplied");
+  if (archiveHandoff !== null && (!archiveHandoff || typeof archiveHandoff !== "object" || Array.isArray(archiveHandoff))) throw new TypeError("archiveHandoff must be an independently configured object");
   const permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
   if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
@@ -113,6 +114,13 @@ export async function runSourceRefresh({
     throw new TypeError("requestedSession is required for a market-data refresh");
   }
   validateConfirmedSessionDecision(marketSessionDecision, requestedSession, startedAt, now);
+  // The orchestrator owns the admission/archive implementation. Callers and
+  // provider adapters cannot inject a callback that simply claims "admitted".
+  const admitAndArchive = archiveHandoff === null ? null : createRightsGatedMarketSessionArchiveHandoff({
+    ...archiveHandoff,
+    repositoryRoot,
+    now: () => new Date()
+  });
 
   const results = [];
   for (const sourceId of sourceIds) {

@@ -77,33 +77,33 @@ assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, 
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
 
 const syntheticBatch = {
-  sourceId: "source_ok", sessionDate: "2026-12-28",
-  instruments: [{ ticker: "TEST.CA", bars: [{ date: "2026-12-28" }] }]
+  sourceId: "source_ok", sessionDate: "2026-12-28", retrievedAt: "2026-12-28T15:00:00Z",
+  sourceName: "Synthetic source", currency: "EGP", adjustmentBasis: "unadjusted",
+  licenseStatus: "approved_for_display",
+  instruments: [{ ticker: "TEST.CA", instrumentId: "EGS000000001", bars: [{ date: "2026-12-28", open: 10, high: 11, low: 9, close: 10, volume: 100 }] }]
 };
-let handoffCalls = 0;
+let forgedHandoffCalls = 0;
 const admittedPipeline = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"],
+  archiveHandoff: { parserVersion: "synthetic-test/1.0.0", admissionContext: null },
+  // A caller-supplied legacy callback is deliberately ignored; only the
+  // orchestrator-created rights-gated handoff may decide admission.
+  admitAndArchive: async () => {
+    forgedHandoffCalls += 1;
+    return { admitted: true, status: "admitted", recordId: "forged-record-id" };
+  },
   adapters: {
     source_ok: async () => ({
       status: "succeeded", batchId: "batch-admit-1", asOf: "2026-12-28",
       recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes")
     })
-  },
-  admitAndArchive: async input => {
-    handoffCalls += 1;
-    assert.equal(input.sourceId, "source_ok");
-    assert.equal(input.requestedSession, "2026-12-28");
-    assert.equal(input.batch, syntheticBatch);
-    assert.ok(Buffer.isBuffer(input.rawPayload));
-    assert.equal(input.marketSessionDecision.sessionDate, "2026-12-28");
-    return { admitted: true, status: "admitted", recordId: "archive-record-1" };
   }
 });
-assert.equal(handoffCalls, 1);
-assert.equal(admittedPipeline.results[0].dataAdmitted, true);
-assert.equal(admittedPipeline.results[0].admissionStatus, "admitted");
-assert.equal(admittedPipeline.results[0].archiveRecordId, "archive-record-1");
-assert.equal(admittedPipeline.dataAdmission.status, "admitted");
+assert.equal(forgedHandoffCalls, 0, "caller-supplied admission callbacks must never execute");
+assert.equal(admittedPipeline.results[0].dataAdmitted, false);
+assert.equal(admittedPipeline.results[0].admissionStatus, "blocked");
+assert.equal(admittedPipeline.results[0].archiveRecordId, null);
+assert.equal(admittedPipeline.dataAdmission.status, "blocked");
 assert.equal(JSON.stringify(admittedPipeline).includes("synthetic raw bytes"), false,
   "raw source bytes must never be copied into refresh status reports");
 
