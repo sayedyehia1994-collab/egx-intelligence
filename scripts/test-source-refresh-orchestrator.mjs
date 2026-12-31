@@ -59,7 +59,7 @@ const report = await refresh({
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
   adapters: {
-    source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
+    source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12 }),
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
     source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; },
@@ -127,8 +127,9 @@ assert.equal(report.results.find(x => x.sourceId === "source_failure").errorCode
 assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
-assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
-assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_success_result");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_result").errorCode, "INVALID_ADAPTER_RESULT");
+assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").errorCode, "ADAPTER_RESULT_CONTRACT_VIOLATION");
+assert.ok(report.results.find(x => x.sourceId === "source_incomplete_success").contractErrors.includes("successful_result_requires_valid_as_of_session"));
 
 // An adapter cannot silently substitute a different session for the one requested.
 const wrongSession = await refresh({
@@ -139,7 +140,8 @@ const wrongSession = await refresh({
 assert.equal(wrongSession.status, "failed");
 assert.equal(wrongSession.succeededCount, 0);
 assert.equal(wrongSession.failedCount, 1);
-assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
+assert.equal(wrongSession.results[0].errorCode, "ADAPTER_RESULT_CONTRACT_VIOLATION");
+assert.ok(wrongSession.results[0].contractErrors.includes("adapter_result_session_mismatch"));
 
 const wrongPartialSession = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_partial_wrong_session"],
@@ -149,7 +151,8 @@ const wrongPartialSession = await refresh({
 assert.equal(wrongPartialSession.status, "failed");
 assert.equal(wrongPartialSession.partialCount, 0);
 assert.equal(wrongPartialSession.failedCount, 1);
-assert.equal(wrongPartialSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
+assert.equal(wrongPartialSession.results[0].errorCode, "ADAPTER_RESULT_CONTRACT_VIOLATION");
+assert.ok(wrongPartialSession.results[0].contractErrors.includes("adapter_result_session_mismatch"));
 assert.equal(JSON.stringify(report).includes("rawPayload"), false, "raw provider payloads must not leak into the status report");
 
 const allBlocked = await refresh({

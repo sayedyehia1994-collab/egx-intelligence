@@ -1,6 +1,7 @@
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
+import { validateSourceAdapterResult } from "./source-adapter-contract.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -149,27 +150,19 @@ export async function runSourceRefresh({
 
     try {
       const output = await adapter({ sourceId, requestedSession });
-      if (!output || typeof output !== "object" || Array.isArray(output)) {
-        results.push({ sourceId, status: "failed", reason: "invalid_adapter_result", errorCode: "INVALID_ADAPTER_RESULT", permissionChecks });
+      const contract = validateSourceAdapterResult({ sourceId, requestedSession, output });
+      if (!contract.ok) {
+        results.push({
+          sourceId,
+          status: "failed",
+          reason: contract.reason,
+          errorCode: contract.code,
+          contractErrors: contract.errors,
+          permissionChecks
+        });
         continue;
       }
       const adapterStatus = output.status;
-      if (!["succeeded", "partial", "failed"].includes(adapterStatus)) {
-        results.push({ sourceId, status: "failed", reason: "invalid_adapter_status", errorCode: "INVALID_ADAPTER_STATUS", permissionChecks });
-        continue;
-      }
-      if (adapterStatus === "succeeded" &&
-          (typeof output.batchId !== "string" || !output.batchId.trim() ||
-           !validSessionDate(output.asOf) ||
-           !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
-        results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
-        continue;
-      }
-      if (adapterStatus !== "failed" && requestedSession !== null &&
-          output.asOf !== undefined && output.asOf !== null && output.asOf !== requestedSession) {
-        results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
-        continue;
-      }
       let dataAdmitted = false;
       let admissionStatus = "not_evaluated";
       let admissionReason = adapterStatus === "failed" ? "adapter_reported_failure" : null;
