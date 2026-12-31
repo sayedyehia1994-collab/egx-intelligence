@@ -2,7 +2,35 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
+import { createRightsGatedMarketSessionArchiveHandoff, validateRequestedBatchUniverse } from "./rights-gated-market-session-handoff.mjs";
+
+
+const requestedUniverse = ["ABUK.CA", "COMI.CA", "FWRY.CA"];
+assert.deepEqual(
+  validateRequestedBatchUniverse({ instruments: requestedUniverse.map(ticker => ({ ticker })) }, requestedUniverse).ok,
+  true,
+  "an exact normalized requested universe is eligible"
+);
+const missingTicker = validateRequestedBatchUniverse(
+  { instruments: [{ ticker: "ABUK.CA" }, { ticker: "COMI.CA" }] },
+  requestedUniverse
+);
+assert.equal(missingTicker.ok, false);
+assert.ok(missingTicker.errors.some(error => error.includes("batch_missing_requested_tickers:FWRY.CA")));
+const unexpectedTicker = validateRequestedBatchUniverse(
+  { instruments: [{ ticker: "ABUK.CA" }, { ticker: "COMI.CA" }, { ticker: "SWDY.CA" }] },
+  requestedUniverse
+);
+assert.equal(unexpectedTicker.ok, false);
+assert.ok(unexpectedTicker.errors.some(error => error.includes("batch_contains_unrequested_tickers:SWDY.CA")));
+assert.equal(validateRequestedBatchUniverse(
+  { instruments: [{ ticker: "ABUK.CA" }, { ticker: "ABUK.CA" }, { ticker: "FWRY.CA" }] },
+  requestedUniverse
+).ok, false, "duplicate batch tickers must be rejected");
+assert.equal(validateRequestedBatchUniverse(
+  { instruments: [{ ticker: "ABUK.CA" }] },
+  ["ABUK.CA", "ABUK.CA"]
+).ok, false, "duplicate requested tickers must be rejected");
 
 const repositoryRoot = process.cwd();
 const archiveRoot = await mkdtemp(join(tmpdir(), "egx-rights-gated-handoff-"));
