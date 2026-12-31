@@ -18,6 +18,7 @@ try {
   await writeFile(join(root, "assets/app.js"), "window.site = true;\n");
   await writeFile(join(root, "assets/styles.css"), "body { margin: 0; }\n");
   await writeFile(join(root, "data/reference/source-permissions.json"), "{\"sources\":[]}\n");
+  await writeFile(join(root, "data/reference/rights-audience-overrides.json"), "{\"overrides\":[]}\n");
   await writeFile(join(root, "data/legacy-snapshot/should-not-be-present.json"), "{}\n");
   await writeFile(join(root, "docs/research/report.md"), "derived report\n");
   await writeFile(join(root, "scripts/test-fixture.mjs"), "const confidentialFixture = true;\n");
@@ -44,6 +45,7 @@ try {
   await access(join(output, "index.html"));
   await access(join(output, "assets/app.js"));
   await access(join(output, "data/reference/source-permissions.json"));
+  await assert.rejects(access(join(output, "data/reference/rights-audience-overrides.json")), { code: "ENOENT" });
   await assert.rejects(access(join(output, "docs")));
   await assert.rejects(access(join(output, "scripts")));
   await assert.rejects(access(join(output, "contracts")));

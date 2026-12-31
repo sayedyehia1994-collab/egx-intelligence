@@ -20,6 +20,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { decide } from "./source-permission-gate.mjs";
 
 export const AUDIENCES = ["public", "private_single_user"];
 export const PERMISSIONS_PATH = "data/reference/source-permissions.json";
@@ -53,7 +54,6 @@ export function findOverride(overrides, sourceId, audience) {
  */
 export function resolveUseDecision({ permissions, overrides, sourceId, use, audience = "public", gateVerified = false }) {
   const uses = permissions.uses || [];
-  const fallback = permissions.defaultDecision || "denied";
   const denied = (reason, sourceKnown) => ({
     decision: "denied", effectiveAudience: "public", conditions: [], basis: reason, sourceKnown: sourceKnown === true
   });
@@ -62,10 +62,10 @@ export function resolveUseDecision({ permissions, overrides, sourceId, use, audi
   if (!uses.includes(use)) return denied("unknown_use", false);
 
   const source = findSource(permissions, sourceId);
-  const base = source && source.uses && source.uses[use] ? source.uses[use] : fallback;
+  const base = source?.uses ? decide(permissions, sourceId, use).decision : "denied";
   const effectiveAudience = audience === "private_single_user" && gateVerified === true ? "private_single_user" : "public";
 
-  if (effectiveAudience === "public") {
+  if (effectiveAudience === "public" || base === "prohibited") {
     if (!source) return denied("unknown_source", false);
     return { decision: base, effectiveAudience, conditions: [], basis: source.reason || null, sourceKnown: true };
   }

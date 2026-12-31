@@ -43,6 +43,32 @@ assert.equal(run("tradingview_market_data", "display", "private_single_user", tr
 assert.equal(run("tradingview_market_data", "process", "private_single_user", true).decision, "prohibited");
 cases.push("tradingview prohibited in every audience");
 
+const conflictingOverride = { overrides: [{
+  sourceId: "tradingview_market_data",
+  audience: "private_single_user",
+  uses: { process: "approved" }
+}] };
+const stillProhibited = resolveUseDecision({
+  permissions, overrides: conflictingOverride, sourceId: "tradingview_market_data",
+  use: "process", audience: "private_single_user", gateVerified: true
+});
+assert.equal(stillProhibited.decision, "prohibited");
+assert.equal(stillProhibited.effectiveAudience, "private_single_user");
+cases.push("verified private override cannot open a prohibited registry use");
+
+const missingApproval = structuredClone(permissions);
+const unapprovedSource = missingApproval.sources.find(source => source.id === "egx_official");
+unapprovedSource.uses.display = "approved";
+unapprovedSource.approval = null;
+for (const audience of AUDIENCES) {
+  const result = resolveUseDecision({
+    permissions: missingApproval, overrides: { overrides: [] }, sourceId: unapprovedSource.id,
+    use: "display", audience, gateVerified: true
+  });
+  assert.equal(result.decision, "denied", audience + " requires evidence for registry approval");
+}
+cases.push("registry approvals without evidence fail closed in public and private fallback");
+
 // EGX stays denied even privately
 for (const use of ["collect", "store", "process", "display"]) {
   assert.equal(run("egx_official", use, "private_single_user", true).decision, "denied");
