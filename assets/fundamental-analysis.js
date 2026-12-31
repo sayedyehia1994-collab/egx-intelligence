@@ -118,7 +118,8 @@
   const metricCoverageCount=METRIC_COVERAGE_CODES.filter(code=>metricValue(map,code)!==null).length;
   const metricCoverage=Number((metricCoverageCount/METRIC_COVERAGE_CODES.length).toFixed(3));
   const auditFactor=record.audit_status==="audited"?1:0.75;
-  const confidence=rightsApproved?Number((100*metricCoverage*metadataCoverage*auditFactor).toFixed(2)):0;
+  const confidence=rightsApproved&&unclassifiedWarningFlags.length===0
+   ?Number((100*metricCoverage*metadataCoverage*auditFactor).toFixed(2)):0;
   return {
    schemaVersion:1,status:"research_only_explainable_fundamental_diagnostics",ticker:record.ticker,canonicalId:record.canonical_id,
    period:{...record.period},reportingBasis:record.reporting_basis,currency:record.currency,auditStatus:record.audit_status,
@@ -130,7 +131,7 @@
      {name:"cash_conversion_risk",value:finite(cash)?Number((100-cash).toFixed(2)):null}
     ]},
     opportunity:{value:null,status:"unavailable_fair_value_and_matched_price_required"},
-    confidence:{value:confidence,status:rightsApproved?"provisional":"withheld_pending_documented_financial_data_rights",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
+    confidence:{value:confidence,status:!rightsApproved?"withheld_pending_documented_financial_data_rights":unclassifiedWarningFlags.length>0?"withheld_unclassified_warning_flags":"provisional",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
    },
    warnings:flags,
    methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
