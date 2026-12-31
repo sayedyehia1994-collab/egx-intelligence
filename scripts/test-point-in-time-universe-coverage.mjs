@@ -33,7 +33,7 @@ const input = {
 const multiSessionExpected = {
   status: "archive_verified", rejected: [],
   records: [
-    record("egx-official-record", "egx_official"),
+    record("egx_official-record", "egx_official"),
     record("egx-official-prior-session", "egx_official", "2026-12-29")
   ],
   batches: [
