@@ -36,7 +36,7 @@ try {
   const second = await appendMarketSessionArchive({ ...common, rawPayload: Buffer.from("synthetic original bytes v2"), parserVersion: "synthetic-parser/1.0.1", now: new Date("2026-12-28T17:00:00Z") });
   assert.equal(second.supersedesRecordId, first.recordId);
   const loaded = await readAdmittedMarketSessionArchive({ root: common.root, permissionRegistry: registry, repositoryRoot: root });
-  assert.equal(loaded.status, "archive_verified");
+  assert.equal(loaded.status, "archive_verified", JSON.stringify(loaded));
   assert.equal(loaded.recordCount, 1);
   assert.equal(loaded.records[0].recordId, second.recordId);
   assert.equal(loaded.batches[0].batch.instruments[0].bars[0].close, 10.5);
