@@ -461,10 +461,11 @@ function datasetPanel(){
   const source=provenances[0]||{};
   const prov={...(record.provenance||{}),...source};
   const digests=[...new Set(provenances.map(item=>item.sourceFileSha256).filter(Boolean))];
-  if(!prov.sourceFileSha256&&digests.length===1)prov.sourceFileSha256=digests[0];
   const sources=Array.isArray(prov.upstreamSources)&&prov.upstreamSources.length?prov.upstreamSources:(record.declaredSources||[]);
   const sourceText=sources.length?sources.map(esc).join("، "):"غير مسجل";
-  const digestText=digests.length?digests.map(esc).join(" · "):(prov.sourceFileSha256?esc(prov.sourceFileSha256):"غير مسجل");
+  // A digest is shown only when the corresponding published dataset was loaded
+  // through the exact allowlist. Publication metadata alone is not file access.
+  const digestText=record.status==="published"&&digests.length?digests.map(esc).join(" · "):"غير مسجل";
   const blocked=record.basis==="excluded_from_v1_nonprice_scope"?esc(record.reason):blockedRightsText(record);
   const stateLabel=record.basis==="excluded_from_v1_nonprice_scope"?"مستبعد من نطاق V1":record.status==="published"?"منشور":record.status==="withheld"?"محجوب":"غير محدد";
   return '<tr><td><b>'+esc(record.path)+'</b></td><td>'+stateLabel+'</td><td>'+esc((record.uses||[]).map(use=>USE_AR[use]||use).join("، ")||"غير محدد")+'</td><td>'+sourceText+'</td><td>'+esc(prov.originRepository||"غير مسجل")+'</td><td>'+esc(prov.importedAt||"غير مسجل")+'</td><td><span dir="ltr">'+digestText+'</span></td><td>'+blocked+'</td></tr>';
