@@ -14,7 +14,7 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 - Opportunity/valuation remains unavailable. No price or fair-value calculation is introduced.
 - The financial page displays the engine output only for records that survive the existing publication allowlist and source-permission gate.
 
-## Issuer events and disclosures
+## Company research dossier\n\n- Adds a company-level research page that joins only admitted issuer financial records with reconciliation status, reporting basis, period, units, quality flags, original document links, gated financial diagnostics and published issuer events.\n- The dossier is driven by the existing publication allowlist and does not create a new data source, infer canonical identity, fill missing periods or display market prices.\n- Existing search and screener-sort controls are wired to application state and covered by regression assertions.\n\n## Issuer events and disclosures
 
 - Adds a dedicated Events & Disclosures page.
 - It can read company-event, issuer-event and corporate-action registers only when each exact dataset path is published by the existing Pages publication builder.
