@@ -49,7 +49,7 @@ export function validateLiveQuoteSnapshot(snapshot, { now = new Date() } = {}) {
     for (const field of ["instrumentId","ticker","currency","lastPrice","lastTradeAt","providerUpdatedAt"]) {
       if (q[field] === undefined || q[field] === null || q[field] === "") errors.push(label + ": missing " + field);
     }
-    if (typeof q.instrumentId !== "string" || !q.instrumentId.trim()) errors.push(label + ": invalid instrumentId");
+    if (typeof q.instrumentId !== "string" || !q.instrumentId.trim() || q.instrumentId !== q.instrumentId.trim()) errors.push(label + ": instrumentId must be a canonical non-empty string without surrounding whitespace");
     if (typeof q.ticker !== "string" || !q.ticker.trim()) errors.push(label + ": invalid ticker");
     if (typeof q.currency !== "string" || !/^[A-Z]{3}$/.test(q.currency)) errors.push(label + ": currency must be ISO-style uppercase code");
     if (typeof q.lastPrice !== "number" || !Number.isFinite(q.lastPrice) || q.lastPrice <= 0) errors.push(label + ": lastPrice must be positive and finite");
@@ -97,7 +97,7 @@ export function compareLiveQuoteSnapshots(a, b, {
   let expectedIds = null;
   if (expectedInstrumentIds !== null) {
     if (!Array.isArray(expectedInstrumentIds) || expectedInstrumentIds.length === 0 ||
-        expectedInstrumentIds.some(id => typeof id !== "string" || !id.trim()) ||
+        expectedInstrumentIds.some(id => typeof id !== "string" || !id.trim() || id !== id.trim()) ||
         new Set(expectedInstrumentIds).size !== expectedInstrumentIds.length) {
       errors.push("expectedInstrumentIds must be a non-empty array of unique non-empty strings");
     } else expectedIds = new Set(expectedInstrumentIds);
