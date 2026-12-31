@@ -25,6 +25,8 @@ const body = app.slice(fnStart, fnEnd);
 for (const forbidden of [/\b11\b/, /\b2026-/, /معتمدين/, /مصدر معتمد/]) {
   assert.doesNotMatch(body, forbidden, "the page must not carry a hardcoded count or date: " + forbidden);
 }
+assert.match(body, /GitHub Actions artifact مؤقت/, "the page must explain that scheduled ledger output is a temporary audit artifact");
+assert.match(body, /لا يجلب أسعارًا/, "the page must not imply that the scheduled ledger fetches market prices");
 
 // 4. The update status is an explicit absence, never a silent success.
 assert.equal(status.status, "not_yet_recorded", "no update run has been recorded yet");
