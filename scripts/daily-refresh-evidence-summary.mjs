@@ -113,12 +113,14 @@ export function buildDailyRefreshEvidenceSummary({
     const sourceStates = [rights, archive, benchmark, coverage];
     const state = rights === "blocked_rights"
       ? "blocked_rights"
-      : result.status === "not_configured"
-        ? "not_run"
-        : selectedFields.length || archive === "available_diagnostics" ||
-          benchmark === "available_diagnostics" || coverage === "available_diagnostics"
-          ? "available_diagnostics"
-          : summarizeState(sourceStates);
+      : rights !== "available_diagnostics"
+        ? "unknown_missing_evidence"
+        : result.status === "not_configured"
+          ? "not_run"
+          : selectedFields.length || archive === "available_diagnostics" ||
+            benchmark === "available_diagnostics" || coverage === "available_diagnostics"
+            ? "available_diagnostics"
+            : summarizeState(sourceStates);
     return {
       sourceId: result.sourceId ?? null,
       state,
