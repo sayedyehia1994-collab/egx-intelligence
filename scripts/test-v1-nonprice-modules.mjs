@@ -52,6 +52,10 @@ assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/
 assert.match(app,/events:issuerEventsPage/);
 assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
+assert.match(app,/filterEventsForInstrument\(Object\.fromEntries\(allEvents\),record\)/,"company dossier events must join on a stable instrument identity, not ticker alone");
+assert.match(app,/reconciliationCandidate\?\.canonical_id/,"financial reconciliation must not join by ticker when the canonical security identifiers differ");
+assert.doesNotMatch(app.slice(app.indexOf("function companyResearchPage()"),app.indexOf("function signals()")),/filterEventsByTicker/,"company dossier must not use ticker-only event association");
+
 assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
 assert.ok(app.includes("function overview(){")&&app.includes("V1 NON-PRICE OVERVIEW"),"default overview must summarize non-price V1 pillars");
 assert.ok(app.includes('item?.status==="verified"&&item?.source_id==="raylcharts_news"')&&app.includes("التغذية منشورة دون أخبار موثقة"),"overview must count only verified RAYL items and distinguish an empty published feed from a rights-withheld feed");
@@ -182,6 +186,30 @@ assert.equal(JSON.stringify(isolatedEvents.company.events.map(x=>x.id)),JSON.str
 assert.equal(isolatedEvents.issuer.events.length,0,"events for another issuer must not leak into the selected dossier");
 assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"AB").company.events.length,0,"partial ticker input must not match");
 assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"<ABUK>").company.events.length,0,"invalid ticker input must fail closed");
+const selectedSecurity={ticker:"ABUK",canonical_id:"EGS38191C010",issuer_id:"ISSUER-SHARED",security_id:"SECURITY-A"};
+const securityScopedEvents=modules.filterEventsForInstrument({
+ company:{events:[
+  {id:"ABUK-ISIN-MATCH",ticker:"ABUK",isin:"EGS38191C010"},
+  {id:"ABUK-OTHER-SHARE-CLASS",ticker:"ABUK",isin:"EGS38192C018",issuer_id:"ISSUER-SHARED",security_id:"SECURITY-B"},
+  {id:"ABUK-TICKER-ONLY",ticker:"ABUK",issuer_id:"ISSUER-SHARED"},
+  {id:"ABUK-SECURITY-ID-MATCH",ticker:"ABUK",security_id:"SECURITY-A"},
+  {id:"ABUK-CONFLICTING-IDS",ticker:"ABUK",isin:"EGS38192C018",security_id:"SECURITY-A"},
+  {id:"OLD-TICKER-SAME-ISIN",ticker:"OLDABUK",isin:"EGS38191C010"},
+  {id:"ABUK-HISTORICAL-ISIN",ticker:"ABUK",isin:"EGS38193C016"},
+  {id:"NO-TICKER-EXACT-ISIN",isin:"EGS38191C010"}
+ ]},
+ issuer:{events:[
+  {id:"ISSUER-ONLY",ticker:"ABUK",issuer_id:"ISSUER-SHARED"},
+  {id:"ISSUER-AND-EXACT-SECURITY",ticker:"ABUK",issuer_id:"ISSUER-SHARED",isin:"EGS38191C010"}
+ ]},
+ corporate:{events:[{id:"NESTED-ISIN-MATCH",instrument:{ticker:"abuk",isin:"egs38191c010"}}]}
+},selectedSecurity);
+assert.equal(JSON.stringify(securityScopedEvents.company.events.map(x=>x.id)),JSON.stringify(["ABUK-ISIN-MATCH","ABUK-SECURITY-ID-MATCH","NO-TICKER-EXACT-ISIN"]),"company events must require a shared stable security identity and reject mismatched share classes, historical ISINs and ticker-only joins");
+assert.equal(JSON.stringify(securityScopedEvents.issuer.events.map(x=>x.id)),JSON.stringify(["ISSUER-AND-EXACT-SECURITY"]),"issuer_id alone must not join issuer events across multiple securities");
+assert.equal(securityScopedEvents.corporate.events.length,1,"nested corporate-action instrument ISIN must match the selected security");
+assert.equal(modules.filterEventsForInstrument({company:{events:[{ticker:"ABUK",isin:"EGS38191C010"}]}},{ticker:"ABUK"}).company.events.length,0,"a ticker without a stable security identifier must fail closed");
+assert.equal(modules.filterEventsForInstrument({company:{events:[{ticker:"ABUK",isin:"EGS38191C010"}]}},{ticker:"<ABUK>",canonical_id:"EGS38191C010"}).company.events.length,0,"invalid ticker input must fail closed even when an identifier is supplied");
+
 const emptyEvents=modules.renderEvents({});
 assert.match(emptyEvents,/لا توجد سجلات أحداث منشورة/);
 const eventsHtml=modules.renderEvents({issuer:{events:[{
