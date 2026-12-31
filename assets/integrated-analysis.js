@@ -9,9 +9,16 @@
   const marketRights=input.marketRights||{};
   const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
   const marketQualityPass=input.marketDataQuality?.status==="pass";
-  const technical=marketRightsApproved&&marketQualityPass&&Array.isArray(input.bars)
+  const marketIdentity=input.marketIdentity||{};
+  const marketIdentityMatches=marketIdentity.ticker===fundamental.ticker&&marketIdentity.canonicalId===fundamental.canonicalId;
+  const technical=marketRightsApproved&&marketQualityPass&&marketIdentityMatches&&Array.isArray(input.bars)
    ?technicalEngine.analyze(input.bars,input.technicalOptions||{})
-   :{status:!marketRightsApproved?"withheld_pending_market_data_rights":!marketQualityPass?"withheld_pending_market_data_quality":"unavailable",reason:"technical_history_not_admitted_for_processing"};
+   :{
+    status:!marketRightsApproved?"withheld_pending_market_data_rights":
+     !marketQualityPass?"withheld_pending_market_data_quality":
+     !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":"unavailable",
+    reason:"technical_history_not_admitted_for_processing"
+   };
   const technicalUsable=technical.status==="descriptive_technical_snapshot_only";
   const context=technicalUsable?technical.components.context?.context:null;
   const volatility=technicalUsable?technical.components.trendVolatility?.rows?.at(-1)?.atrPercent:null;
@@ -19,7 +26,7 @@
    ...(technical.observations||[]),
    ...(context?.observations||[])
   ]:[];
-  const marketConfidence=marketRightsApproved&&marketQualityPass&&technicalUsable?100:0;
+  const marketConfidence=marketRightsApproved&&marketQualityPass&&marketIdentityMatches&&technicalUsable?100:0;
   const fundamentalQuality=fundamental.scores.quality.value;
   const fundamentalRisk=fundamental.scores.risk.value;
   const volatilityRisk=finite(volatility)?Math.max(0,Math.min(100,(volatility-1)*12)):null;
@@ -31,6 +38,7 @@
   const qualityScore=fundamentalQuality;
   const technicalEvidence={
    status:technicalUsable?"descriptive_only":"unavailable",
+   instrumentIdentityMatched:marketIdentityMatches,
    asOf:technicalUsable?technical.asOf:null,
    trendAlignment:context?.trendAlignment??"unavailable",
    marketStructure:technicalUsable?technical.components.patterns?.marketStructure??"unavailable":"unavailable",
@@ -56,7 +64,8 @@
    limitations:[
     "Quality and risk are provisional research diagnostics, not a BUY/SELL recommendation.",
     "Opportunity remains null until independently supported fair value and a matched-date, rights-approved market price are available.",
-    "Market-data rights or quality failure forces integrated confidence to zero.",
+    "Market-data rights, quality failure, or ticker/canonical-identity mismatch forces integrated confidence to zero.",
+    "Technical bars are accepted only when their supplied ticker and canonical instrument ID exactly match the financial record.",
     "Technical patterns and indicators are correlated descriptive evidence, not independent probability votes.",
     "No short selling, leverage, automated orders, stop/target or position sizing is produced."
    ]
