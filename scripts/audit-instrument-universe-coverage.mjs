@@ -65,7 +65,8 @@ export function auditInstrumentUniverseCoverage(manifest, master, rootDir = proc
     if (!SEGMENTS.has(id)) { errors.push("unknown market segment: " + String(id)); continue; }
     if (seenSegments.has(id)) errors.push("duplicate market segment: " + id);
     seenSegments.add(id);
-    if (!STATUSES.has(segment.status)) errors.push(id + ": invalid status");\n    const expectedAssetClass = ["main", "sme", "otc"].includes(id) ? "equity" : id;\n    if (segment.assetClass !== expectedAssetClass) errors.push(id + ": assetClass must be " + expectedAssetClass);
+    if (!STATUSES.has(segment.status)) errors.push(id + ": invalid status");
+    const expectedAssetClass = ["main", "sme", "otc"].includes(id) ? "equity" : id;\n    if (segment.assetClass !== expectedAssetClass) errors.push(id + ": assetClass must be " + expectedAssetClass);
     if (!Array.isArray(segment.expectedInstrumentIds)) { errors.push(id + ": expectedInstrumentIds must be an array"); continue; }
     const ids = segment.expectedInstrumentIds;
     const unique = new Set();
