@@ -42,7 +42,6 @@ try {
     throw new Error("synthetic ISIN generation failed");
   };
   // Synthetic Egyptian-prefix ISINs with valid ISO 6166 and EG-specific check digits.
-  const mainIsin = "EGS000000032";
   const master = { records: [
     { instrumentId: "EQ-MAIN-1", instrumentFamily: "equity", isin: "EGS38191C010", issuerId: "ISSUER-1", exchangeCode: "EGX", marketSegment: "main", currency: "EGP", status: "active", validFrom: "2026-01-01", knownFrom: "2026-01-01T00:00:00Z", sourceEvidence: evidence },
     { instrumentId: "DEBT-1", instrumentFamily: "government_bond", isin: isin("ZY"), issuerId: "ISSUER-2", exchangeCode: "EGX", marketSegment: "debt", currency: "EGP", status: "active", validFrom: "2026-01-01", knownFrom: "2026-01-01T00:00:00Z", sourceEvidence: evidence }
