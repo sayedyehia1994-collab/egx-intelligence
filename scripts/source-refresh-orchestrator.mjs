@@ -161,7 +161,11 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
       });
     }
   }
-  instruments.sort((a, b) => String(a.ticker ?? a.instrumentId).localeCompare(String(b.ticker ?? b.instrumentId)));
+  instruments.sort((a, b) => {
+    const left = String(a.ticker ?? a.instrumentId);
+    const right = String(b.ticker ?? b.instrumentId);
+    return left === right ? 0 : left < right ? -1 : 1;
+  });
   return {
     schemaVersion: "1.0.0",
     sessionDate,
