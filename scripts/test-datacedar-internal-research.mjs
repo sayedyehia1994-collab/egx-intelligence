@@ -130,7 +130,7 @@ await assert.rejects(
     permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start: "2025-01-01", end,
     apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
   }),
-  /exceeds_366_day_window/
+  /exceeds_365_day_window/
 );
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
