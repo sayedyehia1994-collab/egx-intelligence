@@ -3,6 +3,7 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
 import { validateSourceAdapterResult } from "./source-adapter-contract.mjs";
 import { selectBestSourcePerField } from "./field-level-source-selection.mjs";
+import { buildDailyRefreshEvidenceSummary } from "./daily-refresh-evidence-summary.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -418,12 +419,13 @@ export async function runSourceRefresh({
     reason: admissionAttempts.length === 0 ? "no normalized batch was submitted to the admission/archive handoff" : null
   };
 
-  return {
+  const completedAt = new Date().toISOString();
+  const refreshReport = {
     schemaVersion: "1.0.0",
     status,
     requestedSession,
     startedAt,
-    completedAt: new Date().toISOString(),
+    completedAt,
     sourceCount: results.length,
     attemptedCount: succeededCount + partialCount + failedCount,
     succeededCount,
@@ -436,5 +438,9 @@ export async function runSourceRefresh({
     fieldSelection,
     unifiedBatch,
     results
+  };
+  return {
+    ...refreshReport,
+    evidenceSummary: buildDailyRefreshEvidenceSummary({ refreshReport })
   };
 }
