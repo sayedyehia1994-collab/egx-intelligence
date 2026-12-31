@@ -175,6 +175,20 @@
       "note": "Unofficial and bounded research only; the provider's terms prohibit bulk copy and the exchange has not authorized redistribution."
     },
     {
+      "id": "directfn_delayed_feed",
+      "name": "DirectFN Egypt delayed market-data feed",
+      "kind": "upstream_source",
+      "status": "blocked_by_published_terms",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "الشروط المنشورة تمنع إعادة المعالجة وإعادة الإرسال؛ الاستخدام المؤسسي داخلي فقط ولا يوجد ترخيص B2B للمنصة",
+      "rights": "collect=denied,store=denied,process=prohibited,display=prohibited,redistribute=prohibited",
+      "note": "DirectFN describes a delayed EGX feed, but its end-user terms prohibit reprocessing/retransmission and restrict organizations to internal use. Subscription fees apply; no platform licence is on file."
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "kind": "upstream_source",
