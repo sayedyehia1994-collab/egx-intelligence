@@ -171,13 +171,22 @@ export function compareLiveQuoteSnapshots(a, b, {
 }
 
 async function main() {
-  const [fileA,fileB] = process.argv.slice(2);
+  const [fileA,fileB,universeFile] = process.argv.slice(2);
   if (!fileA || !fileB) {
-    console.error("Usage: node scripts/compare-live-quote-snapshots.mjs <snapshot-a.json> <snapshot-b.json>");
+    console.error("Usage: node scripts/compare-live-quote-snapshots.mjs <snapshot-a.json> <snapshot-b.json> [expected-instrument-ids.json]");
     process.exitCode = 2; return;
   }
-  const [a,b] = await Promise.all([readFile(fileA,"utf8"),readFile(fileB,"utf8")]).then(v=>v.map(JSON.parse));
-  const result = compareLiveQuoteSnapshots(a,b);
+  const [a,b,universeRaw] = await Promise.all([
+    readFile(fileA,"utf8"),readFile(fileB,"utf8"),
+    universeFile ? readFile(universeFile,"utf8") : Promise.resolve(null)
+  ]).then(values=>values.map(value=>value===null?null:JSON.parse(value)));
+  const expectedInstrumentIds = universeRaw === null ? null :
+    (Array.isArray(universeRaw) ? universeRaw : universeRaw?.instrumentIds);
+  if (universeRaw !== null && !Array.isArray(expectedInstrumentIds)) {
+    console.error("Expected universe file must be a JSON array or an object with an instrumentIds array.");
+    process.exitCode = 2; return;
+  }
+  const result = compareLiveQuoteSnapshots(a,b,{expectedInstrumentIds});
   process.stdout.write(JSON.stringify(result,null,2) + "\n");
   if (!result.ok) process.exitCode = 1;
 }
