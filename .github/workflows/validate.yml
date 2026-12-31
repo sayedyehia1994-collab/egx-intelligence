@@ -77,6 +77,10 @@ jobs:
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration
         run: node scripts/test-market-data-admission-gate.mjs
+      - name: Check verified price admission/archive handoff
+        run: node --check scripts/rights-gated-market-session-handoff.mjs
+      - name: Test verified price admission/archive handoff
+        run: node scripts/test-rights-gated-market-session-handoff.mjs
       - name: Check source refresh orchestrator
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
