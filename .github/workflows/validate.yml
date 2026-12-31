@@ -33,6 +33,10 @@ jobs:
         run: node --check scripts/market-session-archive-reader.mjs
       - name: Test rights-gated market-session archive reader
         run: node scripts/test-market-session-archive-reader.mjs
+      - name: Check source-quality evidence diagnostics
+        run: node --check scripts/source-quality-evidence.mjs
+      - name: Test source-quality evidence diagnostics
+        run: node scripts/test-source-quality-evidence.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
       - name: Test evidence-backed data centre page
