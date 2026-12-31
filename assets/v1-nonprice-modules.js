@@ -43,7 +43,7 @@
     const timestamp=item.announcementTimestamp||item.primaryPagePublishedAt||item.announcementDate||item.reportedDate||item.studyDate||"تاريخ غير متاح";
     const source=item.sourceUrl||item.primaryEvidenceUrl||item.primaryPageUrl||"";
     const verified=item.primarySourceVerified===true;
-    out.push({dataset,id:item.id||"",ticker,headline,type:item.category||item.type||"حدث مؤسسي",timestamp,firstSession:item.firstTradableSession||item.studyDate||item.effectiveDate||"",source,verified,adjustmentStatus:item.adjustmentStatus||"",notes:item.notes||""});
+    out.push({dataset,id:item.id||"",ticker,headline,type:item.category||item.type||"حدث مؤسسي",timestamp,firstSession:item.firstTradableSession||"",source,verified,adjustmentStatus:item.adjustmentStatus||"",notes:item.notes||""});
    }
   }
   return out.sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));
