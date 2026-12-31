@@ -182,6 +182,8 @@ assert.equal(admittedPipeline.results[0].archiveRecordId, null);
 assert.equal(admittedPipeline.dataAdmission.status, "blocked");
 assert.equal(admittedPipeline.fieldSelection.status, "not_evaluated",
   "field observations must not enter unified selection unless the independent admission and archive handoff succeeds");
+assert.equal(admittedPipeline.unifiedBatch, null,
+  "a blocked or unarchived source must never produce a derived unified analysis batch");
 assert.equal(JSON.stringify(admittedPipeline).includes("synthetic raw bytes"), false,
   "raw source bytes must never be copied into refresh status reports");
 
