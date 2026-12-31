@@ -168,7 +168,7 @@ export async function buildPagesArtifact({
       includedTopLevel: expected,
       excludedRepositoryAreas: [".github", "contracts", "docs", "scripts", "README.md"],
       excludedPrivateData: PRIVATE_DATA_PATHS.map(path => "data/" + path),
-      dataAllowlist,\n      dataAllowlist,
+      dataAllowlist,
       fileCount,
       publicationStatus: publication.status,
       withheldDatasets: (publication.withheld || []).length,
