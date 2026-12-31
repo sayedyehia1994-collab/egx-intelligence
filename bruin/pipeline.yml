@@ -1,0 +1,17 @@
+name: egx-intelligence-governance
+owner: sayedyehia1994-collab
+tags: ["governance", "manual-only"]
+
+# This pipeline carries governance metadata only. It never reads, derives or
+# publishes market prices, and it is not scheduled anywhere.
+#
+# A DuckDB connection is required to run an asset. The connection lives in the
+# owner's local .bruin.yml (never in this repository) and points at a path taken
+# from an environment variable; see bruin/.bruin.yml.example and
+# docs/agents-setup.md.
+default_connections:
+  duckdb: "egx-local"
+
+default:
+  owner: sayedyehia1994-collab
+  tags: ["governance"]

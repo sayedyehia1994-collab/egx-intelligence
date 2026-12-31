@@ -1,0 +1,38 @@
+name: Bruin pipeline validation
+
+# Manual only, on purpose. This workflow never runs on push, on a pull request
+# or on a schedule, it holds no secrets, and it does not touch the published
+# site, Pages, or any Worker. It checks that the pipeline definitions in bruin/
+# are valid for the Bruin CLI.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bruin-validate
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate bruin/ with the Bruin CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the Bruin CLI
+        run: |
+          curl -LsSf https://getbruin.com/install/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Show the installed Bruin version
+        run: bruin --version
+
+      # --fast checks the pipeline and asset definitions and parses the SQL
+      # locally. It skips the warehouse dry run, which needs a connection the
+      # owner keeps on their own machine, not in this repository.
+      - name: Validate the pipeline definitions
+        run: bruin validate --fast bruin/

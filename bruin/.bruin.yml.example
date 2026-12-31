@@ -1,0 +1,16 @@
+# Copy this file to .bruin.yml (repository root or bruin/) and set the path.
+# .bruin.yml is git-ignored on purpose: connections belong to the owner's
+# machine and must never be committed.
+#
+#   export BRUIN_DUCKDB_PATH="$HOME/.bruin/egx-intelligence.duckdb"
+#   cp bruin/.bruin.yml.example .bruin.yml
+#
+# The value below is a path, not a secret. Nothing here grants access to a
+# remote system.
+environments:
+  default:
+    connections:
+      duckdb:
+        - name: "egx-local"
+          path: "${BRUIN_DUCKDB_PATH}"
+          read_only: false
