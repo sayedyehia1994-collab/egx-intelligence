@@ -218,6 +218,22 @@
       }
     },
     {
+      "id": "mist_xml_feed",
+      "name": "MIST Information Services XML market-data feed",
+      "class": "third_party_market_data_distributor",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-31",
+      "reason": "MIST publicly describes an on-demand XML feed but does not publish its price, source lineage, API licence, retention, processing, display or redistribution rights. The separate free ad-supported MIST Borsa app does not authorize feed extraction or platform use. No written project permission is on file.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "class": "official_egx_market_data_distributor",
