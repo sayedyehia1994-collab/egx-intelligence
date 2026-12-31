@@ -189,6 +189,20 @@
       "note": "DirectFN describes a delayed EGX feed, but its end-user terms prohibit reprocessing/retransmission and restrict organizations to internal use. Subscription fees apply; no platform licence is on file."
     },
     {
+      "id": "mist_xml_feed",
+      "name": "MIST Information Services XML market-data feed",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا توجد موافقة مكتوبة على الجمع أو التخزين أو المعالجة أو العرض أو إعادة النشر؛ سعر التغذية وسلسلة مصدرها غير موثقين",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "MIST describes an on-demand XML feed, but price, upstream data lineage, API terms and platform reuse rights are not published or verified. A separate free ad-supported app does not grant feed rights."
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "kind": "upstream_source",
