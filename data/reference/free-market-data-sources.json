@@ -295,14 +295,17 @@
         "listed_company_information",
         "corporate_actions_reports",
         "EOD_and_intraday_reports",
-        "historical_market_indicators"
+        "historical_market_indicators",
+        "delayed_feed_15_minute_delay_excludes_orderbook",
+        "delayed_market_watch_and_historical_chart_endpoints_documented_in_public_swagger",
+        "historical_symbol_and_index_endpoints_listed_but_schema_coverage_and_history_depth_not_verified"
       ],
-      "access": "direct_market_data_department_inquiry; marketdata@egidegypt.com; no API credentials or feed access supplied",
+      "access": "EGID public market-data pages describe real-time and 15-minute delayed feeds for subscribers; public Swagger UI documents delayed market-watch and historical-data endpoints, but no credentials, API access or usage rights are assumed; market data department contact listed publicly: marketdata@egidegypt.com (no outreach initiated)",
       "automation_status": "blocked_pending_api_key_and_rights_approval",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_distribution_route_candidate; written contract must explicitly authorize platform display, storage, retention, derived analytics, user counts and delayed-data use; paid products remain excluded absent approval",
+      "admission": "official_egx_data_distribution_route_with_publicly_indexed_delayed_api_documentation; not a free-source approval. EGID describes delayed feed as a subscriber service and EOD reports as data products. No unauthenticated access, API call, token request, collection, storage, processing, display or redistribution is authorized. Require written confirmation of no-cost availability and exact collect/store/process/display/redistribute rights; paid EGID products remain excluded by project policy.",
       "url": "https://egidegypt.com/market-data.html",
       "public_api_documentation": {
         "swagger_ui": "https://indx.egidegypt.com/index.html",
@@ -323,6 +326,50 @@
         "integration_status": "documentation_discovered_not_authenticated_not_tested",
         "credential_status": "no_project_credentials_supplied_or_requested",
         "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+      },
+      "delayed_api_documentation": {
+        "swagger_ui": "https://ticker.egidegypt.com/index.html",
+        "openapi_document": "https://ticker.egidegypt.com/swagger/v1/swagger.json",
+        "specification": "OpenAPI 3 (OAS3), publicly indexed Swagger UI observation on EGID domain",
+        "documented_endpoint_groups": {
+          "delayed_market_snapshot": [
+            "GET /api/DelayedFeed/getEGXMarketWatch",
+            "GET /api/DelayedFeed/getAllMarketWatch",
+            "GET /api/DelayedFeed/getMarketSummary",
+            "GET /api/DelayedFeed/getMarketStatus",
+            "GET /api/DelayedFeed/getTodayMarketWatch"
+          ],
+          "delayed_historical": [
+            "POST /api/DelayedFeed/getSymbolHistory",
+            "GET /api/DelayedFeed/GetSymbolHistories",
+            "GET /api/DelayedFeed/getIndexHistory",
+            "GET /api/DelayedFeed/getAllSectorsIndexHist"
+          ],
+          "delayed_reference_and_indicators": [
+            "GET /api/DelayedFeed/getTickerInfo",
+            "GET /api/DelayedFeed/GetCATEGORYSYMBOLS",
+            "GET /api/DelayedFeed/GetSymbolStatistics",
+            "GET /api/DelayedFeed/GetIndexStatistics",
+            "GET /api/DelayedFeed/GetSectorStatistics",
+            "GET /api/DelayedFeed/GetMARKETCAPVALUEBYSECTOR",
+            "GET /api/DelayedFeed/GetEGXINDICESDETAILS"
+          ]
+        },
+        "api_schema_status": "individual request/response schemas and historical depth not independently verified in this assessment",
+        "auth_status": "unknown; a separate Settings/GetToken endpoint is documented but no authentication flow was tested",
+        "access_status": "not called; no token requested; no credentials used",
+        "restrictions": "Public API documentation is not proof of public, free, anonymous or licensed access. Do not request a token or call any endpoint until EGID confirms approved access, no-cost status and exact rights in writing."
+      },
+      "terms_observation": {
+        "delayed_feed": "EGID describes a 15-minute delayed feed excluding order-book data and refers to subscribers.",
+        "eod_products": "EGID lists Daily, index, sector, newspaper, bonds/bills and intraday reports as EOD data products.",
+        "pricing": "No public price list or no-cost licence was verified in the reviewed pages.",
+        "reviewed_at": "2026-12-30",
+        "evidence_urls": [
+          "https://egidegypt.com/market-data.html",
+          "https://ticker.egidegypt.com/index.html",
+          "https://www.egidegypt.com/"
+        ]
       }
     },
     {

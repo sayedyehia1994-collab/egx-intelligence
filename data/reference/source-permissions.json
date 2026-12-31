@@ -207,8 +207,8 @@
       "class": "official_egx_market_data_distributor",
       "manualReviewOnly": false,
       "approval": null,
-      "lastReviewed": null,
-      "reason": "Blocked pending API credentials and written rights approval. Paid EGID products are excluded by project policy, so no use is open.",
+      "lastReviewed": "2026-12-30",
+      "reason": "EGID is EGX's fully owned subsidiary and describes itself as the sole authorized EGX market-data provider. Its public site describes the 15-minute delayed feed as a subscriber service (excluding order-book data), and lists EOD reports as data products. A public Swagger UI documents delayed market-watch and historical endpoints, but documentation visibility does not establish anonymous access, no-cost availability, credentials, or any collection/storage/processing/display/redistribution rights. No API endpoint or token was called or requested. All uses remain denied; paid products are excluded by project policy.",
       "uses": {
         "collect": "denied",
         "store": "denied",
