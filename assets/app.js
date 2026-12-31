@@ -37,11 +37,17 @@ function alertSnapshot(){
  const s=state.data.status, el=$("#snapshotAlert");
  if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
  const session=s.session||s.expected_session||"غير محدد";
- const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
+ const freshness=window.EGXSnapshotFreshness?.evaluate(s);
+ const ok=freshness?.fresh===true;
  el.className="snapshot-alert "+(ok?"ok":"");
+ const staleReason=freshness?.reason==="expired"
+  ?"انتهت صلاحية فحص الحداثة المسجل."
+  :freshness?.reason==="missing_expiry"
+   ?"لا يوجد وقت انتهاء موثوق لفحص الحداثة."
+   :"حالة الحداثة غير مؤكدة أو فشل التحقق منها.";
  el.innerHTML=ok
- ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت آخر تحديث: <b>ناجح</b>. هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
- : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
+ ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. فحص الحداثة ما زال داخل فترة صلاحيته. هذه ليست تغذية لحظية."
+ : "تنبيه: <b>"+staleReason+"</b> آخر جلسة مسجلة: <b>"+esc(session)+"</b>. البيانات المعروضة لقطة مرجعية قديمة ولا تؤكد أسعار الجلسة الحالية؛ لا تعتمد عليها كبيانات حديثة.";
  $("#dataDate").textContent="جلسة "+session;
 }
 function pageHead(kicker,title,desc,meta=""){
@@ -81,6 +87,12 @@ function marketPulse(rows){
 }
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
+ const statusFreshness=window.EGXSnapshotFreshness?.evaluate(status);
+ const statusLabel=statusFreshness?.fresh
+  ?"فحص سابق داخل الصلاحية"
+  :statusFreshness?.reason==="expired"
+   ?"فحص سابق منتهي الصلاحية"
+   :"الحداثة غير مؤكدة";
  const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
  const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
  const trades=market.trading?.listed_stocks_incl_sme||{};
@@ -95,7 +107,7 @@ function overview(){
  '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
  section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
- '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
+ '<div class="metric-row"><span>حالة فحص الحداثة</span><strong class="'+(statusFreshness?.fresh?"positive":"negative")+'">'+esc(statusLabel)+'</strong></div>'+
  '<div class="metric-row"><span>الأسهم المفحوصة في اللوحة</span><strong>'+fmt(status.panel_freshness?.panel_tickers,0)+'</strong></div>'+
  '<div class="metric-row"><span>أسهم قديمة وقت الفحص</span><strong>'+fmt(status.panel_freshness?.stale_tickers,0)+'</strong></div>'+
  '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div><div class="note-box warn" style="margin-top:14px">البيانات الحالية نسخة مرجعية مستوردة من المشروع السابق. لا يوجد حتى الآن تحديث تلقائي مستقل داخل المشروع الجديد.</div></div>',"فحص المصدر القديم")+
@@ -370,7 +382,7 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 function dataCenter(){
- const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
+ const perm=state.data.sourcePermissions,upd=state.data.updateStatus,snapshot=state.data.status||{};
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
  if(!perm)return head+'<div class="note-box warn">ملف الصلاحيات غير متاح في هذه النسخة، لذلك لا تُعرض حالة أي مصدر. الملف المفقود لا يعني أن المصادر معتمدة.</div>';
  const uses=Array.isArray(perm.uses)?perm.uses:[],sources=Array.isArray(perm.sources)?perm.sources:[];
@@ -381,16 +393,42 @@ function dataCenter(){
  const rows=sources.map(s=>'<div class="section-card" style="margin-bottom:10px"><div class="section-head"><h2>'+esc(s.name)+'</h2><small>'+esc(s.id)+'</small></div><div class="section-body"><div class="metric-list">'+uses.map(u=>{const d=(s.uses||{})[u]||"denied";return '<div class="metric-row"><span>'+esc(useLabels[u]||u)+'</span><b class="tag '+(tone[d]||"warn")+'">'+(label[d]||"مقفول")+'</b></div>';}).join('')+'</div></div></div>').join('');
  const updateState=upd&&upd.status?upd.status:"not_yet_recorded";
  const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":esc(updateState);
- const updateNote=upd&&upd.note?esc(upd.note):"لا يوجد سجل تحديث بعد؛ وغياب السجل ليس تحديثًا ناجحًا.";
+ const updateAt=upd?.asOf?esc(upd.asOf):"غير متاح";
+ const marketSession=upd?.marketSession?esc(upd.marketSession):"غير متاحة";
+ const publishedCount=Array.isArray(upd?.publishedDatasets)?upd.publishedDatasets.length:0;
+ const withheldCount=Array.isArray(upd?.withheldDatasets)?upd.withheldDatasets.length:0;
+ const archiveRecord=Array.isArray(upd?.sources)?upd.sources.find(source=>source.id==="owner_published_archive"):null;
+ const archiveStatus=archiveRecord?.status||"غير مسجل";
+ const archiveSession=archiveRecord?.lastSession||"غير متاحة";
+ const archiveSuccess=archiveRecord?.lastSuccessAt||"غير متاح";
+ const archiveLag=archiveRecord?.lagDays!==null&&archiveRecord?.lagDays!==undefined&&Number.isFinite(Number(archiveRecord.lagDays))?fmt(archiveRecord.lagDays,0)+" يوم":"غير متاح";
+ const freshness=window.EGXSnapshotFreshness?.evaluate(snapshot);
+ const freshnessLabel=freshness?.fresh?"فحص سابق داخل الصلاحية":freshness?.reason==="expired"?"فحص الحداثة منتهي الصلاحية":"الحداثة غير مؤكدة";
+ const snapshotSession=snapshot.session||snapshot.expected_session||"غير محددة";
+ const checkedAt=snapshot.freshness?.checked_at||"غير متاح";
+ const redAfter=snapshot.freshness?.red_after||"غير متاح";
+ const updateNote=upd
+  ?"آخر تسجيل: "+updateAt+" · جلسة السجل: "+marketSession+" · "+fmt(publishedCount,0)+" ملف منشور و"+fmt(withheldCount,0)+" محجوب. التسجيل لا يثبت وجود تغذية يومية أو لحظية."
+  :"لا يوجد سجل تحديث منشور؛ وغياب السجل لا يعني نجاح التحديث.";
  return head+
  '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
  stat("استخدامات معتمدة",fmt(countApproved,0),countApproved?"مسجّلة بدليل مكتوب":"لا شيء معتمد")+
  stat("استخدامات ممنوعة",fmt(countProhibited,0),"تمنعها شروط المصدر نفسه")+
- stat("حالة التحديث",updateText,updateNote)+'</div>'+
+ stat("حالة سجل التحديث",updateText,updateNote)+'</div>'+
+ section("حالة اللقطة المنشورة",'<div class="section-body"><div class="metric-list">'+
+ '<div class="metric-row"><span>جلسة اللقطة</span><strong>'+esc(snapshotSession)+'</strong></div>'+
+ '<div class="metric-row"><span>حالة أرشيف الأسعار</span><strong>'+esc(archiveStatus)+'</strong></div>'+
+ '<div class="metric-row"><span>آخر جلسة للأرشيف</span><strong>'+esc(archiveSession)+'</strong></div>'+
+ '<div class="metric-row"><span>آخر نجاح مسجل للأرشيف</span><strong>'+esc(archiveSuccess)+'</strong></div>'+
+ '<div class="metric-row"><span>تأخر الأرشيف عند التسجيل</span><strong>'+esc(archiveLag)+'</strong></div>'+
+ '<div class="metric-row"><span>حالة فحص الحداثة</span><strong>'+esc(freshnessLabel)+'</strong></div>'+
+ '<div class="metric-row"><span>وقت الفحص المسجل</span><strong>'+esc(checkedAt)+'</strong></div>'+
+ '<div class="metric-row"><span>انتهاء صلاحية الفحص</span><strong>'+esc(redAfter)+'</strong></div>'+
+ '<div class="metric-row"><span>ملفات منشورة / محجوبة</span><strong>'+fmt(publishedCount,0)+' / '+fmt(withheldCount,0)+'</strong></div>'+
+ '</div><div class="note-box warn">اللقطة المرجعية ليست تغذية سوق حديثة. إذا انتهت صلاحية فحص الحداثة أو لم تتوفر بياناته، فلا يجوز وصف الأسعار بأنها محدثة. ووجود ملفات منشورة لا يعني أن كل مجموعات البيانات متاحة. تشغيل الجدولة اليومية يسجل قرارات التقويم والصلاحيات فقط في GitHub Actions artifact مؤقت لمدة 30 يومًا؛ لا يجلب أسعارًا ولا يحدّث هذا السجل المحفوظ في المستودع ولا ينشر جلسة سوق.</div></div>',"تاريخ السجل: "+updateAt)+
  section("مفاتيح الصلاحيات لكل مصدر",rows||'<div class="empty">لا توجد مصادر مسجّلة.</div>',"معتمد = دليل مكتوب على الملف · مقفول = مفيش إذن · ممنوع = شروط المصدر بتمنعه")+
  '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>';
 }
-
 function render(){
  const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>window.EGXNewsDesk.render(state.data.news),performance,earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};

@@ -25,8 +25,14 @@ jobs:
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
+      - name: Check snapshot freshness evaluator
+        run: node --check assets/snapshot-freshness.js
+      - name: Test snapshot freshness expiry and fail-closed behavior
+        run: node scripts/test-snapshot-freshness.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
+      - name: Test evidence-backed data centre page
+        run: node scripts/test-data-center-page.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
       - name: Check technical indicator engine JavaScript
