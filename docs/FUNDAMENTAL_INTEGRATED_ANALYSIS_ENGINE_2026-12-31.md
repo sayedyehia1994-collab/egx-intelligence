@@ -11,12 +11,12 @@
 - Liquidity: current ratio.
 - Leverage: liabilities/assets.
 - Cash conversion: operating cash flow/net profit.
-- Earnings quality: explicit penalties for fair-value revaluation, non-recurring gains, non-controlling-interest basis, acquisitions, consolidation changes, comparability limits and unverified capex.
-- Missing metrics are excluded, never converted to zero; coverage is reported and insufficient evidence withholds a score.
+- Known-warning adjustment: recognized penalties for fair-value revaluation, non-recurring gains, non-controlling-interest basis, acquisitions, consolidation changes, comparability limits and unverified capex. This is not a complete earnings-quality assessment; an empty warning list is not scored as perfect, and unclassified warning codes withhold the adjustment.
+- Missing metrics are excluded, never converted to zero; confidence coverage is calculated from the eight underlying financial metrics, not from populated score dimensions.
 - Thresholds are provisional absolute heuristics, not sector-normalized peer rankings.
 
 ## Rights and data boundary
-The fundamental module accepts only a normalized metrics record with verified instrument identity and reviewed/audited statement status. Its confidence is zero unless collect/store/process permissions are explicitly passed as approved. The integrated confidence is zero unless market collect/store/process permissions are approved, market-data quality passes, and technical bars validate.
+The fundamental module accepts only a normalized metrics record with verified instrument identity and reviewed/audited statement status. Its confidence is zero unless collect/store/process permissions are explicitly passed as approved. The integrated module also requires an explicit market ticker and canonical instrument ID that exactly match the financial record; a cross-instrument mismatch withholds technical analysis and forces integrated confidence to zero. Integrated confidence also requires approved market collect/store/process permissions, passing market-data quality and valid technical bars.
 
 The technical engine is existing research code. New integration tests use synthetic in-memory OHLCV only. They do not process the legacy scanner/chart archive or the committed issuer metrics index. Historical research remains withheld under the source-rights gate.
 
