@@ -17,8 +17,16 @@
   weighted_average_share_count_required:4
  };
  function metricMap(record){
-  if(!Array.isArray(record?.metrics))throw new TypeError("financial_record_metrics_required");
-  return new Map(record.metrics.map(item=>[item.code,item]));
+  if(!Array.isArray(record?.metrics)||record.metrics.length===0)throw new TypeError("financial_record_metrics_required");
+  const map=new Map();
+  for(const item of record.metrics){
+   if(!item||typeof item.code!=="string"||!item.code.trim()||!["calculated","unavailable"].includes(item.status))throw new TypeError("financial_metric_contract_invalid");
+   if(map.has(item.code))throw new TypeError("duplicate_financial_metric_code:"+item.code);
+   if(item.status==="calculated"&&!finite(item.value))throw new TypeError("calculated_financial_metric_requires_finite_value:"+item.code);
+   if(item.status==="unavailable"&&item.value!==null)throw new TypeError("unavailable_financial_metric_must_be_null:"+item.code);
+   map.set(item.code,item);
+  }
+  return map;
  }
  function metricValue(map,code){
   const item=map.get(code);
@@ -54,7 +62,11 @@
   if(!record||typeof record!=="object"||Array.isArray(record))throw new TypeError("financial_record_required");
   if(typeof record.ticker!=="string"||!record.ticker.trim()||typeof record.canonical_id!=="string"||!record.canonical_id.trim())throw new TypeError("verified_instrument_identity_required");
   if(record.audit_status!=="audited"&&record.audit_status!=="reviewed")throw new TypeError("reviewed_or_audited_financial_statements_required");
-  if(!record.period||typeof record.period.end!=="string"||!/^\x5cd{4}-\x5cd{2}-\x5cd{2}$/.test(record.period.end))throw new TypeError("valid_financial_period_required");
+  const dateOk=value=>typeof value==="string"&&/^\x5cd{4}-\x5cd{2}-\x5cd{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
+  if(!record.period||!dateOk(record.period.start)||!dateOk(record.period.end)||record.period.start>record.period.end||!["annual","quarterly","half_year","nine_month"].includes(record.period.kind))throw new TypeError("valid_financial_period_required");
+  if(!["consolidated","standalone"].includes(record.reporting_basis))throw new TypeError("valid_reporting_basis_required");
+  if(!Array.isArray(record.quality_flags)||record.quality_flags.some(flag=>typeof flag!=="string"))throw new TypeError("financial_quality_flags_required");
+  if(!Array.isArray(record.source_urls)||record.source_urls.length===0||record.source_urls.some(url=>typeof url!=="string"||!/^https:\/\//.test(url)))throw new TypeError("financial_source_urls_required");
   if(record.currency!=="EGP")throw new TypeError("EGP_reporting_currency_required_for_this_profile");
   const map=metricMap(record),flags=[...new Set([...(record.quality_flags||[]),...record.metrics.flatMap(x=>x.warnings||[])])].sort();
   const gross=metricValue(map,"gross_margin_pct"),operating=metricValue(map,"operating_margin_pct"),net=metricValue(map,"net_margin_pct");
@@ -71,8 +83,9 @@
   const cash= higherBetter(metricValue(map,"operating_cash_to_net_profit"),0,1.25);
   const penalty=flags.reduce((s,flag)=>s+(PENALTIES[flag]||0),0);
   const earningsQuality=clamp(100-penalty);
+  const profitabilityScore=profitability.available>=3?profitability.score:null;
   const dimensions=[
-   {name:"profitability",score:profitability.score,weight:30},
+   {name:"profitability",score:profitabilityScore,weight:30},
    {name:"liquidity",score:liquidity,weight:15},
    {name:"leverage",score:leverage,weight:15},
    {name:"cash_conversion",score:cash,weight:20},
@@ -94,7 +107,7 @@
    schemaVersion:1,status:"research_only_explainable_fundamental_diagnostics",ticker:record.ticker,canonicalId:record.canonical_id,
    period:{...record.period},reportingBasis:record.reporting_basis,currency:record.currency,auditStatus:record.audit_status,
    scores:{
-    quality:{value:quality.available>=3?quality.score:null,status:quality.available>=3?"provisional":"insufficient_financial_coverage",coverage:quality.coverage,dimensions},
+    quality:{value:quality.available>=3?quality.score:null,status:quality.available>=3?"provisional":"insufficient_financial_coverage",coverage:quality.coverage,dimensions,profitabilityMetricCoverage:profitability.coverage},
     risk:{value:risk.available>=2?risk.score:null,status:risk.available>=2?"provisional":"insufficient_risk_inputs",coverage:risk.coverage,dimensions:[
      {name:"liquidity_risk",value:finite(liquidity)?Number((100-liquidity).toFixed(2)):null},
      {name:"leverage_risk",value:finite(leverage)?Number((100-leverage).toFixed(2)):null},
