@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
-import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rm } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const safeId = value => typeof value === "string" && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(value);
 const validDate = value => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [y,m,d] = value.split("-").map(Number);
   const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
   return y > 0 && m >= 1 && m <= 12 && d >= 1 &&
     d <= [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
 };
 const validTimestamp = value => typeof value === "string" &&
-  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
   Number.isFinite(Date.parse(value));
 
 function inside(root, candidate) {
@@ -77,7 +77,7 @@ export async function appendMarketSessionArchive({
       marketSessionDecision.sessionDate !== batch.sessionDate ||
       !validDate(marketSessionDecision.reviewedAt) ||
       typeof marketSessionDecision.evidenceUrl !== "string" ||
-      !/^https:\\/\\/(?:www\\.)?egx\\.com\\.eg\\//i.test(marketSessionDecision.evidenceUrl)) {
+      !/^https:\/\/(?:www\.)?egx\.com\.eg\//i.test(marketSessionDecision.evidenceUrl)) {
     throw new Error("confirmed_official_egx_session_decision_required");
   }
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("now must be a valid Date");
@@ -85,7 +85,7 @@ export async function appendMarketSessionArchive({
   if (!bytes.length) throw new Error("empty_raw_source_payload");
   const rootPath = resolve(root);
   const rawSha256 = sha256(bytes);
-  const normalizedBytes = Buffer.from(JSON.stringify(batch, null, 2) + "\\n");
+  const normalizedBytes = Buffer.from(JSON.stringify(batch, null, 2) + "\n");
   const normalizedSha256 = sha256(normalizedBytes);
   const recordId = sha256([batch.sourceId,batch.sessionDate,rawSha256].join("|"));
   const rawRelative = join("raw", batch.sourceId, batch.sessionDate, rawSha256 + ".bin");
@@ -101,7 +101,7 @@ export async function appendMarketSessionArchive({
     let records = [];
     try {
       const text = await readFile(manifestPath, "utf8");
-      records = text.split("\\n").filter(Boolean).map(line => JSON.parse(line));
+      records = text.split("\n").filter(Boolean).map(line => JSON.parse(line));
     } catch (error) { if (error.code !== "ENOENT") throw error; }
     const prior = records.find(record => record.recordId === recordId);
     if (prior) {
@@ -138,7 +138,7 @@ export async function appendMarketSessionArchive({
       admissionStatus: "admitted"
     };
     const handle = await open(manifestPath, "a");
-    try { await handle.writeFile(JSON.stringify(record) + "\\n"); await handle.sync(); }
+    try { await handle.writeFile(JSON.stringify(record) + "\n"); await handle.sync(); }
     finally { await handle.close(); }
     return { status: "admitted", ...record };
   } finally {
