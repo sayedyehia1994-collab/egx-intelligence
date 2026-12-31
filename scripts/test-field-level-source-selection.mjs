@@ -33,6 +33,20 @@ const tie = selectBestSourcePerField({
 });
 assert.equal(tie.selections.open.sourceId, "a_provider", "tie-break must not depend on input order");
 assert.equal(Object.values(SOURCE_SCORE_WEIGHTS).reduce((a,b)=>a+b,0), 1);
+const perInstrument = selectBestSourcePerField({
+  observations: [
+    obs("provider_a", "close", 10, { ticker: "COMI.CA" }),
+    obs("provider_b", "close", 20, { ticker: "FWRY.CA" }),
+    obs("provider_c", "close", 11, { ticker: "COMI.CA", metrics: metrics({ reliability: 1, freshness: 1 }) })
+  ],
+  sessionDate: "2026-12-31", now
+});
+assert.equal(perInstrument.selectedFieldCount, 2);
+assert.equal(perInstrument.selectedInstrumentCount, 2);
+assert.equal(perInstrument.instruments["COMI.CA"].selections.close.sourceId, "provider_c");
+assert.equal(perInstrument.instruments["FWRY.CA"].selections.close.value, 20,
+  "observations for different tickers must never compete with each other");
+
 assert.throws(() => selectBestSourcePerField({ observations: {}, sessionDate: "2026-12-31", now }));
 assert.throws(() => selectBestSourcePerField({ observations: [], sessionDate: "not-a-date", now }));
 console.log("Field-level source selection PASS: independent fields, weighted evidence, stale/session rejection, conflict provenance and deterministic ties.");
