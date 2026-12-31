@@ -34,7 +34,7 @@ const permissionRegistry = {
 const policy = {
   schemaVersion: "1.0.0", policyId: "synthetic-policy-v1",
   benchmarkSourceId: "benchmark-provider",
-  frozenAt: "2026-12-10", calibrationEndDate: "2026-12-20",
+  frozenAt: "2026-12-10", calibrationEndDate: "2026-12-09",
   evaluationStartDate: "2026-12-21", evaluationEndDate: "2026-12-31",
   minimumMatchedObservations: 5,
   independence: {
