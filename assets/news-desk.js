@@ -22,5 +22,11 @@ return '<main class="egx-newsroom"><header class="egx-news-head"><div><small>EGX
 '</section><aside class="egx-news-rail"><section><small>THE SOURCE</small><h3>مصدر واحد.<br>نسبة واضحة.</h3><p>كل خبر يحتفظ برابطه الأصلي إلى RAYL، ولا تُستبدل التغذية بمصدر آخر.</p><a href="https://raylcharts.com/" target="_blank" rel="noopener noreferrer">زيارة RAYL Charts ↗</a></section><section class="egx-news-video-panel"><small>EGX ORIGINALS / STUDIO</small><h3>استوديو الفيديو</h3><p>تقارير مرئية أصلية بهوية EGX Intelligence، مبنية على معلومات موثقة وليست إعادة نشر لفيديوهات الغير.</p><div class="egx-news-video-placeholder"><b>▶</b><span>الإنتاج الأصلي<small>يظهر بعد اكتمال المراجعة</small></span></div></section><section><small>EDITORIAL DESK</small><h3>من الخبر إلى السهم</h3><ol class="egx-news-steps"><li><b>01</b> استقبال مادة RAYL</li><li><b>02</b> التحقق من المصدر والوقائع</li><li><b>03</b> مطابقة الشركة وكود السهم</li><li><b>04</b> تحرير وتحليل مستقل</li><li><b>05</b> إنتاج مرئي ونشر موثق</li></ol></section><section><small>REVIEW QUEUE · '+queue.length+'</small><h3>مراجعة المحتوى</h3>'+(queueHtml||'<p>لا توجد مواد في قائمة المراجعة.</p>')+'</section></aside></div>'+
 '<footer class="egx-news-foot"><b>EGX INTELLIGENCE NEWSROOM</b><span>الأخبار: RAYL Charts فقط · الوسائط: إنتاج EGX الأصلي</span></footer></main>';
 }
-root.EGXNewsDesk={render};
+function renderTickerCoverage(feed,ticker){
+const key=String(ticker||"").trim();
+if(!/^[A-Z0-9._-]{1,24}$/i.test(key))return '<div class="egx-news-company-coverage egx-news-company-empty">كود السهم غير صالح للبحث في التغطية.</div>';
+const f=feed||{},items=(Array.isArray(f.items)?f.items:[]).filter(x=>x&&x.status==="verified"&&x.source_id==="raylcharts_news"&&Array.isArray(x.tickers)&&x.tickers.some(t=>typeof t==="string"&&t.toUpperCase()===key.toUpperCase()));
+return '<section class="egx-news-company-coverage"><div class="egx-news-company-head"><div><small>RAYL VERIFIED COVERAGE</small><h3>تغطية السهم <b dir="ltr">'+esc(key)+'</b></h3></div><span>'+items.length+' مادة موثقة</span></div>'+(items.length?'<div class="egx-news-cards">'+items.map(card).join("")+'</div>':'<div class="egx-news-company-empty">لا توجد أخبار موثقة منشورة لهذا السهم ضمن التغذية المتاحة. لا يعني ذلك عدم وجود أخبار عن الشركة.</div>')+'</section>';
+}
+root.EGXNewsDesk={render,renderTickerCoverage};
 })(typeof window!=="undefined"?window:globalThis);

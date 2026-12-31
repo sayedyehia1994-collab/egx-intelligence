@@ -70,3 +70,8 @@ The Pages publication builder now withholds the legacy market snapshot, backtest
 - Only verified `raylcharts_news` records render. RAYL source links remain on the RAYL domain. Images and video are eligible only when the item is marked `egx_original`; third-party media is never embedded.
 - Ticker tags are derived only from verified item metadata; the UI does not guess company identity or create unverified ticker links.
 - This is a UI/renderer increment only. It does not grant RAYL rights, fetch or scrape content, change source permissions, or enable publication of RAYL-derived media.
+
+
+## Ticker-level newsroom integration
+
+The News Desk now exposes a ticker-scoped renderer for use inside company dossiers. Company-level news requires the RAYL source's explicit collect/store/process/display permissions plus the exact published feed path. With current denied permissions, the company dossier shows a rights-gated state rather than copied or fabricated content. Ticker association is exact and sourced from verified feed metadata; no company identity is inferred from a ticker string.

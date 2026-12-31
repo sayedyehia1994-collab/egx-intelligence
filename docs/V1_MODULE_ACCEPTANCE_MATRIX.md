@@ -80,3 +80,11 @@ The candidate is a **rights-safe application and governance release candidate**,
 - The publication rule now binds the news dataset exclusively to `raylcharts_news`, and regression tests assert that no other source can satisfy that dataset rule.
 - RAYL is registered with every use (`collect`, `store`, `process`, `display`, `redistribute`) denied. Public accessibility is not a reuse licence; no written permission covering these uses was found in the reviewed evidence. Therefore the feed remains withheld and the native News Desk shows an honest empty/rights-gated state.
 - No RAYL article text, images or videos are copied, scraped, stored, embedded or republished. Once written rights are evidenced, the feed can be connected under the exact approved uses; until then only a source link may be offered as a manual outbound reference, not a copied feed.
+
+
+## 31 December 2026 — Ticker-level News Desk integration
+
+- Verified RAYL news items can now render inside the matching company dossier, scoped by the exact ticker supplied in the verified feed metadata.
+- The dossier's news coverage remains independently gated by the RAYL source's `collect`, `store`, `process`, and `display` approvals and by the exact published-dataset allowlist. The current registry denies these uses, so no RAYL-derived item or media is displayed today.
+- When a company has no admitted financial statement record but a valid ticker is selected, the dossier can still show a clearly labelled ticker-only coverage state; it does not invent an issuer name or financial data.
+- Unverified records, non-RAYL sources, and stories tagged for other tickers are excluded. Existing media policy remains: only `egx_original` media can be embedded.

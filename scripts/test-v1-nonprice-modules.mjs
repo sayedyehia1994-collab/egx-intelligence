@@ -180,3 +180,22 @@ const applicationSource=await readFile(new URL("../assets/app.js",import.meta.ur
 assert.match(applicationSource,/data-news-ticker/,"news ticker chips must open a Company Research dossier");
 assert.match(applicationSource,/state\.query=ticker/,"the selected ticker must carry into the company dossier filter");
 assert.match(applicationSource,/if\(state\.page!=="companyResearch"\)state\.query=""/,"hash navigation must preserve the selected ticker on Company Research");
+
+ // Company dossier coverage is ticker-scoped, verified and RAYL-only.
+assert.equal(typeof newsDesk.renderTickerCoverage,"function");
+const tickerCoverageHtml=newsDesk.renderTickerCoverage({items:[
+ {status:"verified",source_id:"raylcharts_news",title:"COMI coverage",tickers:["COMI"],production_type:"egx_original",image_url:"https://media.egx-intelligence.example/comi.jpg",source_url:"https://raylcharts.com/news/comi"},
+ {status:"verified",source_id:"raylcharts_news",title:"EFIC coverage",tickers:["EFIC"],source_url:"https://raylcharts.com/news/efic"},
+ {status:"pending",source_id:"raylcharts_news",title:"Unverified COMI",tickers:["COMI"],source_url:"https://raylcharts.com/news/pending"},
+ {status:"verified",source_id:"other_source",title:"Foreign COMI",tickers:["COMI"],source_url:"https://example.com/news"}
+]},"COMI");
+assert.match(tickerCoverageHtml,/COMI coverage/);
+assert.doesNotMatch(tickerCoverageHtml,/EFIC coverage|Unverified COMI|Foreign COMI/);
+assert.match(tickerCoverageHtml,/media\\.egx-intelligence\\.example\\/comi\\.jpg/);
+const noTickerCoverageHtml=newsDesk.renderTickerCoverage({items:[{status:"verified",source_id:"raylcharts_news",title:"EFIC only",tickers:["EFIC"]}]},"COMI");
+assert.match(noTickerCoverageHtml,/لا توجد أخبار موثقة منشورة لهذا السهم/);
+const appCoverageSource=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
+assert.match(appCoverageSource,/newsRights=\["collect","store","process","display"\]/);
+assert.match(appCoverageSource,/newsPublished=publishedDatasets\(\)\.has\("data\/news-feed\.json"\)/);
+assert.match(appCoverageSource,/renderTickerCoverage\(state\.data\.news,ticker\)/);
+assert.match(appCoverageSource,/tickerCoverage\(record\.ticker\)/);
