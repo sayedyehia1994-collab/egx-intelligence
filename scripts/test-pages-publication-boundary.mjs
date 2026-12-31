@@ -125,6 +125,18 @@ const persisted = JSON.parse(await readFile(join(root, "data/reference/publicati
 assert.equal(persisted.withheld.length, DATASET_RULES.length);
 assert.equal(persisted.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
 assert.ok(persisted.messageAr.includes("صلاحيات"));
+const withheldLedger = JSON.parse(await readFile(join(root, "data/reference/update-status.json"), "utf8"));
+const withheldArchive = withheldLedger.sources.find(source => source.id === "owner_published_archive");
+assert.equal(withheldArchive.status, "not_published");
+assert.equal(withheldArchive.lastAttemptAt, null);
+assert.equal(withheldArchive.lastSuccessAt, null);
+assert.equal(withheldArchive.lastSession, null);
+assert.equal(withheldArchive.expectedSession, null);
+assert.equal(withheldArchive.lagDays, null);
+assert.equal(withheldArchive.failureReason, null);
+assert.equal(withheldLedger.marketSession, null);
+assert.doesNotMatch(JSON.stringify(withheldLedger), /PRIVATE_WITHHELD_ARCHIVE_DETAIL|2099-12-31/,
+  "withheld archive metadata and raw failure details must not enter the public update ledger");
 
 // Withheld datasets/documents remain in the repository working tree; the
 // artifact builder applies the publication allowlist without destructive cleanup.
@@ -242,17 +254,7 @@ try {
   assert.ok(ledger.sources.filter(source => source.kind === "upstream_source")
     .every(source => typeof source.failureReason === "string" && source.failureReason.length > 3),
     "every closed upstream source must name the missing right");
-  const withheldArchive = ledger.sources.find(source => source.id === "owner_published_archive");
-  assert.equal(withheldArchive.status, "not_published");
-  assert.equal(withheldArchive.lastAttemptAt, null);
-  assert.equal(withheldArchive.lastSuccessAt, null);
-  assert.equal(withheldArchive.lastSession, null);
-  assert.equal(withheldArchive.expectedSession, null);
-  assert.equal(withheldArchive.lagDays, null);
-  assert.equal(withheldArchive.failureReason, null);
-  assert.equal(ledger.marketSession, null);
-  assert.doesNotMatch(JSON.stringify(ledger), /PRIVATE_WITHHELD_ARCHIVE_DETAIL|2099-12-31/,
-    "withheld archive metadata and raw failure details must not enter the public update ledger");
+
 } finally {
   await rm(decisionRoot, { recursive: true, force: true });
 }
