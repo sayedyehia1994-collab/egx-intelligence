@@ -160,6 +160,17 @@ const allowedHtml=modules.renderFundamentalScorecards([record],allowed);
 assert.match(allowedHtml,/جودة مالية/);
 assert.match(allowedHtml,/الفرصة \/ التقييم/);
 assert.match(allowedHtml,/غير متاح/);
+const companyRecords=[
+ {ticker:"ABUK",issuer:"Abu Qir Fertilizers"},
+ {ticker:"COMI",issuer:"Commercial International Bank"},
+ {ticker:"ABUKX",issuer:"Synthetic Similar Ticker"},
+ {issuer:"Missing Ticker Issuer"}
+];
+assert.equal(JSON.stringify(modules.filterFinancialRecords(companyRecords,"abuk").map(x=>x.ticker)),JSON.stringify(["ABUK"]),"ticker-shaped financial searches must match one exact normalized ticker only");
+assert.equal(JSON.stringify(modules.filterFinancialRecords(companyRecords,"Abu Qir").map(x=>x.ticker)),JSON.stringify(["ABUK"]),"company-name searches must match issuer names");
+assert.equal(JSON.stringify(modules.filterFinancialRecords(companyRecords,"COMI").map(x=>x.ticker)),JSON.stringify(["COMI"]),"switching the dossier query must replace the prior company result set");
+assert.equal(modules.filterFinancialRecords(companyRecords,"AB").length,0,"short valid ticker fragments must not leak partial ticker matches");
+assert.equal(modules.filterFinancialRecords(companyRecords,"<ABUK>").length,0,"invalid ticker-shaped input must not match by ticker fragment");
 const isolatedEvents=modules.filterEventsByTicker({company:{events:[
  {id:"ABUK-1",ticker:"ABUK",headline:"Abu Qir synthetic event"},
  {id:"COMI-1",ticker:"COMI",headline:"COMI synthetic event"},
@@ -238,3 +249,7 @@ assert.match(appCoverageSource,/tickerCoverage\(record\.ticker\)/);
 
 assert.match(app,/tickerSearch\?x\.ticker\.trim\(\)\.toUpperCase\(\)===tickerSearch/,"ticker-shaped dossier searches must match exact normalized ticker, not substring");
 assert.match(app,/filterEventsByTicker\(Object\.fromEntries\(allEvents\),record\.ticker\)/,"company dossier event groups must be filtered through the shared exact ticker helper");
+
+assert.match(app,/filterFinancialRecords\(allRecords,state\.query\)/,"financial overview and company dossier must share the exact ticker/name filter");
+assert.match(app,/filterFinancialRecords\(all,state\.query\)/,"company dossier must derive visible records from the current query on every render");
+assert.doesNotMatch(app,/x\.ticker\.toLowerCase\(\)\.includes\(state\.query\.toLowerCase\(\)\)/,"financial records must not use partial ticker matching");
