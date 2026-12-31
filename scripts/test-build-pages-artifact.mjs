@@ -59,7 +59,8 @@ try {
   await assert.rejects(access(join(output, "data/legacy-snapshot/should-not-be-present.json")));
   const rogueData = join(root, "data/reference/rogue-unapproved-export.json");
   await writeFile(rogueData, "unapproved fixture\\n");
-  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: [] }), /unapproved_data_file_in_pages_artifact/);\n  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: ["data/backtest-results.json"] }), /v1_nonprice_dataset_must_not_be_published/);
+  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: [] }), /unapproved_data_file_in_pages_artifact/);
+  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: ["data/backtest-results.json"] }), /v1_nonprice_dataset_must_not_be_published/);
 
   const symlinkRoot = join(root, "symlink-case");
   await mkdir(join(symlinkRoot, "assets"), { recursive: true });
