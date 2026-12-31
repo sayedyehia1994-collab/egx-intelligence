@@ -63,16 +63,6 @@ export async function assertPublicDataArtifactAllowlist({ dataRoot, publishedDat
     throw new Error("v1_nonprice_dataset_must_not_be_published: " + excludedPublished.join(","));
   }
   const files = await listRegularFiles(dataRoot);
-  const unexpected = files.filter(path => {
-    const publicPath = "data/" + path;
-    if (isPrivateDataPath(publicPath)) return false;
-    if (SAFE_DATA_FILES.includes(publicPath)) return true;
-    if (SAFE_DATA_PREFIXES.some(prefix => publicPath.startsWith(prefix)) &&
-        !isPrivateDataPath(publicPath)) return true;
-    return publishedDatasets.some(dataset =>
-      publicPath === dataset || publicPath.startsWith(dataset + "/")
-    );
-  });
   const blocked = files.filter(path => {
     const publicPath = "data/" + path;
     return !isPrivateDataPath(publicPath) &&
