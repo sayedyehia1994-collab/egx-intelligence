@@ -115,6 +115,11 @@ assert.equal(unifiedTest.fieldProvenance.close.sourceId, "source_b");
 assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
 assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c"],
   "a duplicate-observation provider excluded from selection must not appear as a winning source");
+assert.deepEqual(unified.archiveRecords, {
+  source_a: "archive-source_a",
+  source_b: "archive-source_b",
+  source_c: "archive-source_c"
+}, "each selected provider must retain its immutable archive record reference");
 assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
 const mixedBasisSelection = selectBestSourcePerField({
   sessionDate: "2026-12-28", now: selectionNow,
