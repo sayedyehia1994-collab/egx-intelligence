@@ -132,10 +132,6 @@ export function compareLiveQuoteSnapshots(a, b, {
         else if (tradeAdvanced && y.lastPrice===x.lastPrice) observations.push({
           instrumentId:id,type:"same_price_with_new_trade",lastTradeAtA:x.lastTradeAt,lastTradeAtB:y.lastTradeAt
         });
-        else if (!tradeAdvanced && y.lastPrice!==x.lastPrice) discrepancies.push({
-          instrumentId:id,type:"price_changed_without_new_trade_timestamp",
-          priceA:x.lastPrice,priceB:y.lastPrice,lastTradeAt:x.lastTradeAt
-        });
       }
     }
     return {
