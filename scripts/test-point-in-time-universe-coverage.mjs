@@ -68,6 +68,17 @@ const complete = evaluatePointInTimeUniverseCoverage({
 assert.equal(complete.sourceCoverage[0].status, "complete_exact_universe_match");
 assert.equal(complete.sourceCoverage[0].coverageRatio, 1);
 
+const listedWithoutBar = archive("subject-provider", ids.slice(0, 2));
+listedWithoutBar.batches[0].batch.instruments[0].bars = [];
+const noBarResult = evaluatePointInTimeUniverseCoverage({
+  ...input, subjectArchiveRead: listedWithoutBar
+});
+assert.equal(noBarResult.sourceCoverage[0].reportedCount, 2);
+assert.equal(noBarResult.sourceCoverage[0].observedCount, 1);
+assert.equal(noBarResult.sourceCoverage[0].noBarCount, 1);
+assert.equal(noBarResult.sourceCoverage[0].missingCount, 2);
+assert.ok(noBarResult.sourceCoverage[0].noBarInstrumentIds.includes(ids[0]));
+
 const unexpected = evaluatePointInTimeUniverseCoverage({
   ...input, subjectArchiveRead: archive("subject-provider", [ids[0], ids[1], "EGS000000040"])
 });
