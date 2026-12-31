@@ -23,6 +23,8 @@ on:
       - "scripts/test-source-permission-gate.mjs"
       - "scripts/test-market-session-scheduler.mjs"
       - "scripts/test-daily-market-update.mjs"
+      - "scripts/datacedar-internal-research.mjs"
+      - "scripts/test-datacedar-internal-research.mjs"
       - "data/reference/market-calendar-overrides.json"
       - "data/reference/source-permissions.json"
       - "contracts/v1/update-run.schema.json"
@@ -31,6 +33,7 @@ on:
       - "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md"
       - "docs/SOURCE_REFRESH_ORCHESTRATION.md"
       - "docs/DAILY_REFRESH_EVIDENCE_SUMMARY.md"
+      - "docs/DATACEDAR_BOUNDED_INTERNAL_RESEARCH.md"
       - ".github/workflows/daily-market-session.yml"
 
 permissions:
@@ -55,6 +58,7 @@ jobs:
           node --check scripts/daily-market-update.mjs
           node --check scripts/source-refresh-orchestrator.mjs
           node --check scripts/daily-refresh-evidence-summary.mjs
+          node --check scripts/datacedar-internal-research.mjs
       - name: Test Cairo session calendar decisions
         run: node scripts/test-market-session-scheduler.mjs
       - name: Test retained source permission evidence and path safety
@@ -63,6 +67,8 @@ jobs:
         run: node scripts/test-source-refresh-orchestrator.mjs
       - name: Test daily refresh evidence summary contract
         run: node scripts/test-daily-refresh-evidence-summary.mjs
+      - name: Test bounded private DataCedar research query contract (mocked only)
+        run: node scripts/test-datacedar-internal-research.mjs
       - name: Test source-gated update ledger and idempotent persistence
         run: node scripts/test-daily-market-update.mjs
       - name: Validate versioned update-run contract examples

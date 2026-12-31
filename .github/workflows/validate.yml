@@ -113,6 +113,10 @@ jobs:
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
         run: node scripts/test-source-refresh-orchestrator.mjs
+      - name: Check bounded private DataCedar research adapter
+        run: node --check scripts/datacedar-internal-research.mjs
+      - name: Test bounded private DataCedar research adapter (mocked only)
+        run: node scripts/test-datacedar-internal-research.mjs
       - name: Check unified multi-session market series adapter
         run: node --check scripts/unified-market-series.mjs
       - name: Test unified market series and technical-engine compatibility
