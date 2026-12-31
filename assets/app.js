@@ -1,27 +1,14 @@
 const DATA_FILES = {
-  status: "./data/legacy-snapshot/status.json",
   publicationStatus: "./data/reference/publication-status.json",
-  market: "./data/legacy-snapshot/market_summary.json",
-  screener: "./data/legacy-snapshot/screener.json",
-  signals: "./data/legacy-snapshot/signals.json",
-  patterns: "./data/legacy-snapshot/patterns.json",
-  fundamentals: "./data/legacy-snapshot/fundamentals.json",
-  levels: "./data/legacy-snapshot/levels.json",
-  probability: "./data/legacy-snapshot/probability.json",
-  tickerMaster: "./data/reference/ticker-master.json",
+  sourcePermissions: "./data/reference/source-permissions.json",
+  updateStatus: "./data/reference/update-status.json",
   news: "./data/news-feed.json",
   companyEvents: "./data/reference/company-event-register.json",
   issuerEvents: "./data/reference/issuer-events-register.json",
   corporateActions: "./data/reference/corporate-actions-register.json",
-  backtest: "./data/backtest-results.json",
-  dataQuality: "./data/reference/market-data-quality.json",
-  researchExclusions: "./data/reference/research-exclusion-events.json",
-  technicalResearch: "./data/reference/technical-research-status.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
-  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json",
-  sourcePermissions: "./data/reference/source-permissions.json",
-  updateStatus: "./data/reference/update-status.json"
+  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
