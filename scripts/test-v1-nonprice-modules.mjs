@@ -25,12 +25,12 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.ok(app.includes('companyResearch:["data/financial-statements"'));
 const fundamentalsStart=app.indexOf("function fundamentals(){");
-const fundamentalsEnd=app.indexOf("\\nfunction ",fundamentalsStart+10);
+const fundamentalsEnd=app.indexOf("\nfunction ",fundamentalsStart+10);
 const fundamentalsSource=app.slice(fundamentalsStart,fundamentalsEnd);
 assert.ok(fundamentalsSource.indexOf('const issuerSource=')<fundamentalsSource.indexOf('const canDisplayAuditedFinancialData='),"issuer rights source must be declared before the audited-data gate");
-assert.doesNotMatch(fundamentalsSource,/getRows\\(|getFinancial\\(|القيمة السوقية|P\\/E|العائد النقدي/,"fundamentals must not fall back to legacy market-snapshot ratios");
-assert.match(app,/fundamentals:\\["data\\/financial-statements"\\]/,"fundamentals page must depend only on the non-price financial-statements dataset");
-assert.doesNotMatch(app,/fundamentals:"data\\/legacy-snapshot"/,"legacy market snapshot must not be loaded for the fundamentals page");
+assert.doesNotMatch(fundamentalsSource,/getRows\(|getFinancial\(|القيمة السوقية|P\/E|العائد النقدي/,"fundamentals must not fall back to legacy market-snapshot ratios");
+assert.match(app,/fundamentals:\["data\/financial-statements"\]/,"fundamentals page must depend only on the non-price financial-statements dataset");
+assert.doesNotMatch(app,/fundamentals:"data\/legacy-snapshot"/,"legacy market snapshot must not be loaded for the fundamentals page");
 
 assert.match(app,/canDisplayFinancialData=\["store","process","display"\]\.every/);
 assert.match(app,/const canDisplayAuditedFinancialData=\["store","process","display"\]\.every/);
