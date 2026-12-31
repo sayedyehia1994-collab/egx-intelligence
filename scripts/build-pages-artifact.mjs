@@ -127,6 +127,8 @@ export async function buildPagesArtifact({
     const dataAllowlist = await assertPublicDataArtifactAllowlist({ dataRoot: data, publishedDatasets: publication.publishedDatasets || [] });
     await copyTree(data, resolve(output, "data"), { excludedPaths: PRIVATE_DATA_PATHS });
     const artifactDataFiles = await listRegularFiles(resolve(output, "data"));
+    const privateArtifactFiles = artifactDataFiles.filter(path => isPrivateDataPath("data/" + path));
+    if (privateArtifactFiles.length) throw new Error("private_data_copied_to_pages_artifact: " + privateArtifactFiles.join(","));
     const unexpectedArtifactFiles = artifactDataFiles.filter(path => !SAFE_DATA_FILES.includes("data/" + path) &&
       !SAFE_DATA_PREFIXES.some(prefix => ("data/" + path).startsWith(prefix)) &&
       !(publication.publishedDatasets || []).some(dataset => "data/" + path === dataset || ("data/" + path).startsWith(dataset + "/")));
