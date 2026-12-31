@@ -23,11 +23,10 @@ assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/
 assert.match(app,/events:issuerEventsPage/);
 assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
-assert.match(app,/function priceScopeExcludedPage\\(title,description\\)/);
-for(const route of ["overview","screener","technicalResearch","signals","patterns","probability","decisions","dataQuality","performance"])assert.match(app,new RegExp(route+":\\(\\)=>priceScopeExcludedPage"));
-assert.match(app,/const PAGE_DATASETS=\\{overview:\\[\\],screener:\\[\\]/);
-assert.doesNotMatch(app,/status:"data\\/legacy-snapshot"|market:"data\\/legacy-snapshot"|screener:"data\\/legacy-snapshot"|signals:"data\\/legacy-snapshot"|patterns:"data\\/legacy-snapshot"|levels:"data\\/legacy-snapshot"|probability:"data\\/legacy-snapshot"/);
-assert.doesNotMatch(app,/backtest:"data\\/backtest-results\\.json"|dataQuality:"data\\/reference\\/market-data-quality\\.json"|technicalResearch:"data\\/reference\\/technical-research-status\\.json"/);
+assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
+for(const route of ["overview","screener","technicalResearch","signals","patterns","probability","decisions","dataQuality","performance"])assert.ok(app.includes(route+":()=>priceScopeExcludedPage("),route+" must be explicitly unavailable in V1 non-price");
+assert.ok(app.includes("const PAGE_DATASETS={overview:[],screener:[]"),"excluded price routes must not declare source datasets");
+for(const legacyKey of ['status:"data/legacy-snapshot"','market:"data/legacy-snapshot"','screener:"data/legacy-snapshot"','signals:"data/legacy-snapshot"','patterns:"data/legacy-snapshot"','levels:"data/legacy-snapshot"','probability:"data/legacy-snapshot"','backtest:"data/backtest-results.json"','dataQuality:"data/reference/market-data-quality.json"','technicalResearch:"data/reference/technical-research-status.json'])assert.ok(!app.includes(legacyKey),"V1 loader must not fetch excluded dataset mapping: "+legacyKey);
 assert.ok(app.includes('companyResearch:["data/financial-statements"'));
 const fundamentalsStart=app.indexOf("function fundamentals(){");
 const fundamentalsEnd=app.indexOf("\nfunction ",fundamentalsStart+10);
