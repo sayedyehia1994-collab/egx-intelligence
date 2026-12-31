@@ -30,6 +30,26 @@ const input = {
   expectedUniverseArchiveRead: archive("egx_official", ids, "listed_equity"),
   permissionRegistry, sessionDate: "2026-12-30", decisionAt: "2026-12-31T10:00:00Z"
 };
+const multiSessionExpected = {
+  status: "archive_verified", rejected: [],
+  records: [
+    record("egx-official-record", "egx_official"),
+    record("egx-official-prior-session", "egx_official", "2026-12-29")
+  ],
+  batches: [
+    ...input.expectedUniverseArchiveRead.batches,
+    {
+      archiveRecordId: "egx-official-prior-session",
+      batch: { sourceId: "egx_official", sessionDate: "2026-12-29", retrievedAt: "2026-12-29T15:00:00Z",
+        universeKind: "listed_equity", instruments: [{ instrumentId: ids[0], bars: [] }] }
+    }
+  ]
+};
+const multiSessionResult = evaluatePointInTimeUniverseCoverage({
+  ...input, expectedUniverseArchiveRead: multiSessionExpected
+});
+assert.equal(multiSessionResult.expectedUniverse.count, 3);
+
 const result = evaluatePointInTimeUniverseCoverage(input);
 assert.equal(result.status, "coverage_diagnostics_available");
 assert.equal(result.sourceCoverage[0].expectedCount, 3);
