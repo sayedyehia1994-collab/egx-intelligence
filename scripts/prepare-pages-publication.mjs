@@ -60,7 +60,7 @@ export const SAFE_DATA_PREFIXES = ["data/reference/approvals/"];
 const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance"];
 const EVENT_RESEARCH_SOURCES = ["egx_official", "fra_official", "mcdr_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"];
 const MARKET_AND_EVENT_SOURCES = [...new Set([...MARKET_RESEARCH_SOURCES, ...EVENT_RESEARCH_SOURCES])];
-const COMBINED_RESEARCH_SOURCES = [...new Set([...MARKET_AND_EVENT_SOURCES, "egxapi_unverified", "egx_mcp_unofficial", "sikafinance_egx_index_csv"])];
+const COMBINED_RESEARCH_SOURCES = [...new Set([...MARKET_AND_EVENT_SOURCES, "egxapi_unverified", "egx_mcp_unofficial", "sikafinance_egx_index_csv", "directfn_market_data", "mist_market_data"])];
 const FINANCIAL_RESEARCH_SOURCES = ["issuer_ir"];
 const MARKET_RESEARCH_USES = ["store", "process", "display", "redistribute"];
 
