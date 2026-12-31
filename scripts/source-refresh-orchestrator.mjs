@@ -117,9 +117,9 @@ export async function runSourceRefresh({
   // The orchestrator owns the admission/archive implementation. Callers and
   // provider adapters cannot inject a callback that simply claims "admitted".
   const admitAndArchive = archiveHandoff === null ? null : createRightsGatedMarketSessionArchiveHandoff({
+    ...archiveHandoff,
     repositoryRoot,
-    now: () => new Date(),
-    ...archiveHandoff
+    now: () => new Date()
   });
 
   const results = [];
