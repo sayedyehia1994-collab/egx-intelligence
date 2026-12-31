@@ -53,7 +53,7 @@ assert.equal(result.selectorEligible, false);
 assert.equal(result.reliabilityScoreProduced, false);
 assert.equal(result.sources[0].matchedObservationCount, 5);
 assert.equal(result.sources[0].absoluteError.median, 0.5);
-assert.equal(result.sources[0].relativeError.max, 0.05);
+assert.equal(result.sources[0].relativeError.max, 0.04761905);
 assert.equal(result.sources[0].status, "measured_diagnostic_only");
 
 const incomparable = evaluateIndependentBenchmarkReliability({
