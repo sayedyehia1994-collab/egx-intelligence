@@ -62,7 +62,7 @@
   if(!record||typeof record!=="object"||Array.isArray(record))throw new TypeError("financial_record_required");
   if(typeof record.ticker!=="string"||!record.ticker.trim()||typeof record.canonical_id!=="string"||!record.canonical_id.trim())throw new TypeError("verified_instrument_identity_required");
   if(record.audit_status!=="audited"&&record.audit_status!=="reviewed")throw new TypeError("reviewed_or_audited_financial_statements_required");
-  const dateOk=value=>typeof value==="string"&&/^\x5cd{4}-\x5cd{2}-\x5cd{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
+  const dateOk=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
   if(!record.period||!dateOk(record.period.start)||!dateOk(record.period.end)||record.period.start>record.period.end||!["annual","quarterly","half_year","nine_month"].includes(record.period.kind))throw new TypeError("valid_financial_period_required");
   if(!["consolidated","standalone"].includes(record.reporting_basis))throw new TypeError("valid_reporting_basis_required");
   if(!Array.isArray(record.quality_flags)||record.quality_flags.some(flag=>typeof flag!=="string"))throw new TypeError("financial_quality_flags_required");
