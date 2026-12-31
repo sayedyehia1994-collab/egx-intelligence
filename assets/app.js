@@ -157,7 +157,8 @@ function fundamentals(){
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
  const reconciliationLabels={balance_sheet_equation:"معادلة الميزانية",cash_flow_cash_bridge:"مطابقة رصيد النقدية",operating_cash_pre_working_capital_reconciliation:"التدفق التشغيلي قبل رأس المال العامل",operating_cash_working_capital_reconciliation:"تسوية رأس المال العامل",operating_cash_post_subtotal_deductions_reconciliation:"الخصومات بعد التدفق التشغيلي",operating_cash_working_capital_and_post_deductions_reconciliation:"تسوية رأس المال العامل والخصومات"};
- const allRecords=Object.values(state.data.auditedMetrics?.records||{});
+ const canDisplayAuditedFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ const allRecords=canDisplayAuditedFinancialData?Object.values(state.data.auditedMetrics?.records||{}):[];
  const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
  const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
  const financialRights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
@@ -342,6 +343,9 @@ function dataQualityPage(){
 }
 
 function earningsQuality(){
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const canDisplayFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ if(!canDisplayFinancialData)return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","مراجعة وصفية لمؤشرات الأرباح والتدفقات النقدية من القوائم المدققة.")+'<div class="note-box warn">تقرير جودة الأرباح محجوب حتى اعتماد حقوق التخزين والمعالجة والعرض من المصدر.</div>';
  const report=state.data.earningsQuality;
  if(!report||!Array.isArray(report.issuers)){
   return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","مراجعة وصفية لمؤشرات الأرباح والتدفقات النقدية من القوائم المدققة.")+
