@@ -457,6 +457,7 @@ function render(){
  // The publication builder removes every unapproved dataset from the artifact,
  // so each page names the dataset and the exact missing right it needs.
  content.innerHTML=pages[state.page]();
+ if(state.page==="technicalResearch"&&window.EGXLocalResearch)window.EGXLocalResearch.bind(content,window.EGXTechnicalEngine);
  const notice=missingDatasetsNotice(PAGE_DATASETS[state.page]);
  if(notice)content.insertAdjacentHTML("afterbegin",notice);
 }
