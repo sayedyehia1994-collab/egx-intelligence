@@ -109,6 +109,18 @@ assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
 assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c"],
   "a duplicate-observation provider excluded from selection must not appear as a winning source");
 assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
+const mixedBasisSelection = selectBestSourcePerField({
+  sessionDate: "2026-12-28", now: selectionNow,
+  observations: [
+    { sourceId: "source_unadjusted", ticker: "MIXED.CA", instrumentId: "EGS000000003", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", currency: "EGP", adjustmentBasis: "unadjusted", metrics: scoreMetrics },
+    { sourceId: "source_adjusted", ticker: "MIXED.CA", instrumentId: "EGS000000003", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", currency: "EGP", adjustmentBasis: "split_adjusted", metrics: scoreMetrics }
+  ]
+});
+const mixedBasisBatch = buildUnifiedFieldBatch({ status: "evaluated", ...mixedBasisSelection }, "2026-12-28");
+assert.equal(mixedBasisBatch.status, "blocked");
+assert.equal(mixedBasisBatch.instruments.length, 0);
+assert.ok(mixedBasisBatch.rejectedInstruments[0].reasons.includes("adjustment_basis_mismatch_across_selected_fields"));
+
 
 const validFieldObservation = {
   sourceId: "source_ok", ticker: "TEST.CA", instrumentId: "EGS000000001",
