@@ -1,0 +1,43 @@
+# V1 non-price pillars — 31 December 2026
+
+## Scope of this increment
+
+This workstream intentionally excludes market-price ingestion, quote refresh, OHLCV history, price parity and price-dependent forecasting. It addresses the other user-facing pillars needed for a coherent first release.
+
+## Financial analysis
+
+- Adds a standalone, explainable fundamental diagnostic engine over an already normalized audited/reviewed financial record.
+- Keeps financial quality, balance-sheet/cash-conversion risk, confidence and opportunity separate.
+- Requires explicit issuer-source collect, store and process approval before any metric is evaluated.
+- Requires verified canonical instrument identity, valid EGP reporting currency, reporting period, source URLs and audited/reviewed statement status.
+- Missing metrics remain missing. Unclassified warning codes withhold quality and confidence. Recognized warnings reduce the quality score; informational flags are classified separately.
+- Opportunity/valuation remains unavailable. No price or fair-value calculation is introduced.
+- The financial page displays the engine output only for records that survive the existing publication allowlist and source-permission gate.
+
+## Issuer events and disclosures
+
+- Adds a dedicated Events & Disclosures page.
+- It can read company-event, issuer-event and corporate-action registers only when each exact dataset path is published by the existing Pages publication builder.
+- Every event retains its ticker, type, recorded announcement/study date, first relevant session when supplied, source link and evidence state.
+- A source link or a legacy verification boolean is not described as byte-verified evidence.
+- Corporate-action records are descriptive only; this page does not apply price adjustments or calculate event returns.
+
+## Portfolio and risk
+
+- Adds a dedicated Portfolio & Risk page so the V1 product inventory has a visible, honest destination.
+- The page explicitly states that production portfolio management, user-held positions, portfolio-level risk, alerts and order execution are not enabled.
+- It does not display simulated or historical performance as a live portfolio result.
+- Company-level financial risk diagnostics remain separately gated within the fundamental page.
+
+## News
+
+- The existing News Desk remains in place.
+- The empty news feed remains explicitly empty until the source rights and verification workflow are accepted.
+- No headlines, summaries, tickers or videos are fabricated.
+
+## Acceptance and limits
+
+- JavaScript syntax checks and deterministic tests cover the new modules.
+- Synthetic fixtures are used only to test calculations and rendering; they are not represented as Egyptian issuer data.
+- The current source-permission registry is default-denied. Therefore this increment does not authorize publication of issuer financial statements, event records or news.
+- This increment does not complete all V1 release gates, grant source rights, establish full-universe coverage, enable forecasting, or authorize a production deployment.
