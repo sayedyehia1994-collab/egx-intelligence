@@ -7,7 +7,7 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 export const DATACEDAR_SOURCE_ID = "datacedar_free";
 export const DATACEDAR_API_BASE = "https://api.datacedar.com/v3";
 export const MAX_DAILY_BARS = 260;
-export const MAX_QUERY_DAYS = 366;
+export const MAX_QUERY_DAYS = 365;
 const REQUIRED_USES = ["collect", "process"];
 
 function validDate(value) {
