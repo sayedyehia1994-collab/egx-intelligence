@@ -74,3 +74,15 @@
 
 :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Daily exchange bulletin: a dated, source-bound non-price briefing. */
+.egx-news-daily-bulletin{margin:18px 0 22px;padding:18px;border:1px solid #29445d;border-radius:14px;background:linear-gradient(145deg,#12243a,#0d1a2b)}
+.egx-news-bulletin-day{margin-top:14px;padding-top:12px;border-top:1px solid #29445d}
+.egx-news-bulletin-day h3{margin:0 0 9px;color:#65d6c2;font-size:12px}
+.egx-news-bulletin-day ol{margin:0;padding:0 20px 0 0;display:grid;gap:12px}
+.egx-news-bulletin-day li{padding:0 2px;color:#e4edf6}
+.egx-news-bulletin-day li b{font-size:12px;line-height:1.8}
+.egx-news-bulletin-day li p{margin:3px 0;color:#a9bacd;font-size:10px;line-height:1.9}
+.egx-news-bulletin-day li small{color:#6fd8c5;font-size:9px}
+@media(max-width:760px){.egx-news-daily-bulletin{padding:13px;margin:14px 0}.egx-news-bulletin-day ol{gap:10px}}
