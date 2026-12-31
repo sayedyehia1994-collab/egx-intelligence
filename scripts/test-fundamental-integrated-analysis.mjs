@@ -45,6 +45,8 @@ const unclassifiedWarning=context.window.EGXFundamentalAnalysis.analyze({...reco
 assert.equal(unclassifiedWarning.scores.quality.value,null,
   "unclassified warning codes must withhold the composite quality score");
 assert.equal(unclassifiedWarning.scores.quality.status,"withheld_unclassified_warning_flags");
+assert.equal(unclassifiedWarning.scores.confidence.value,0);
+assert.equal(unclassifiedWarning.scores.confidence.status,"withheld_unclassified_warning_flags");
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags.length,1);
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags[0],"future_unclassified_warning");
 const bars=Array.from({length:230},(_,i)=>{
