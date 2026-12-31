@@ -223,6 +223,10 @@ const blockedHandoff = await refresh({
 });
 assert.equal(blockedHandoff.results[0].status, "blocked");
 assert.equal(blockedHandoff.dataAdmission.status, "not_evaluated");
+assert.equal(report.evidenceSummary.reportType, "daily_refresh_evidence_summary");
+assert.equal(report.evidenceSummary.sessionDate, "2026-12-28");
+assert.equal(report.evidenceSummary.sources.find(x => x.sourceId === "source_blocked").state, "blocked_rights");
+assert.equal(report.evidenceSummary.sessionCompleteness, "not_established");
 assert.equal(report.sourceCount, 8);
 assert.equal(report.attemptedCount, 5);
 assert.equal(report.succeededCount, 1);
