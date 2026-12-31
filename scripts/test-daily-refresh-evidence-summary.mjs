@@ -85,7 +85,18 @@ const rightsBlockedCoverage = buildDailyRefreshEvidenceSummary({
 assert.equal(rightsBlockedCoverage.sources[0].coverageState, "blocked_rights");
 assert.equal(rightsBlockedCoverage.status, "available_diagnostics",
   "a blocked benchmark/coverage lane must remain separate from an independently evidenced provider refresh");
-assert.equal(rightsBlockedCoverage.sources[0].coverageState, "blocked_rights");
+
+const missingRights = buildDailyRefreshEvidenceSummary({
+  refreshReport: {
+    requestedSession: "2026-12-30",
+    fieldSelection: { instruments: { "EGXTEST00001": { selections: {
+      close: { sourceId: "provider_without_rights_evidence" }
+    } } } },
+    results: [{ sourceId: "provider_without_rights_evidence", status: "succeeded" }]
+  }
+});
+assert.equal(missingRights.sources[0].state, "unknown_missing_evidence",
+  "selected fields cannot override missing rights evidence");
 
 const noRun = buildDailyRefreshEvidenceSummary({
   refreshReport: { requestedSession: "2026-12-30", results: [] }
