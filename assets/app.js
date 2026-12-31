@@ -191,7 +191,8 @@ function companyResearchPage(){
  const rights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
  const canDisplayFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
  const all=canDisplayFinancialData?Object.values(state.data.auditedMetrics?.records||{}).filter(x=>x&&typeof x.ticker==="string"):[];
- const records=all.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||String(x.issuer||"").toLowerCase().includes(state.query.toLowerCase()));
+ const search=state.query.trim(),tickerSearch=/^[A-Z0-9._-]{1,24}$/i.test(search)?search.toUpperCase():"";
+ const records=all.filter(x=>tickerSearch?x.ticker.trim().toUpperCase()===tickerSearch:(!search||String(x.issuer||"").toLowerCase().includes(search.toLowerCase())));
  const metricLabels={revenue:"الإيرادات",gross_profit:"مجمل الربح",operating_profit:"ربح التشغيل",net_profit:"صافي الربح",total_assets:"إجمالي الأصول",total_liabilities:"إجمالي الالتزامات",equity:"حقوق الملكية",operating_cash_flow:"التدفق النقدي التشغيلي",capital_expenditure:"الإنفاق الرأسمالي",gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",return_on_assets_pct:"العائد على الأصول",return_on_equity_pct:"العائد على حقوق الملكية",current_ratio:"نسبة التداول",liabilities_to_assets_pct:"الالتزامات / الأصول",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح"};
  const allEvents=[["company",state.data.companyEvents],["issuer",state.data.issuerEvents],["corporate",state.data.corporateActions]].map(([key,data])=>[key,Array.isArray(data?.events)?data.events:[]]);
  const cards=records.map(record=>{
@@ -200,7 +201,7 @@ function companyResearchPage(){
   const links=canDisplayFinancialData?(record.source_urls||[]).filter(url=>typeof url==="string"&&/^https:\/\//.test(url)).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">المستند الأصلي '+(i+1)+' ↗</a>').join(" · "):"";
   const rec=canDisplayFinancialData?state.data.financialReconciliation?.records?.[record.ticker]:null;
   const recLabel=!canDisplayFinancialData?"محجوبة بحقوق المصدر":rec?.status==="pass"?"مطابقة ناجحة":rec?.status==="pass_with_unavailable"?"مطابقة للفحوص المتاحة":rec?.status==="review_required"?"تحتاج مراجعة":rec?.status==="invalid"?"فشل التحقق":"غير متاح";
-  const related=Object.fromEntries(allEvents.map(([key,items])=>[key,{events:items.filter(item=>(item.ticker||item.instrument?.ticker||"")===record.ticker)}]));
+  const related=window.EGXV1Modules?.filterEventsByTicker(Object.fromEntries(allEvents),record.ticker)||Object.fromEntries(allEvents.map(([key,items])=>[key,{events:items.filter(item=>String(item.ticker||item.instrument?.ticker||"").trim().toUpperCase()===record.ticker.trim().toUpperCase())}]));
   const eventCount=Object.values(related).reduce((n,x)=>n+x.events.length,0);
   const eventPanel=eventCount&&window.EGXV1Modules?window.EGXV1Modules.renderEvents(related):'<div class="note-box">لا توجد أحداث منشورة مرتبطة بهذا السهم ضمن السجلات المتاحة. لا يعني ذلك عدم وجود إفصاحات.</div>';
   const diagnostics=window.EGXV1Modules?.renderFundamentalScorecards([record],rights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح.</div>';
