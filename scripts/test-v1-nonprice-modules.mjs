@@ -167,7 +167,7 @@ const isolatedEvents=modules.filterEventsByTicker({company:{events:[
  {id:"ABUK-PARTIAL",ticker:"ABUKX",headline:"Must not match partial ticker"},
  {id:"NO-TICKER",headline:"Must not match missing ticker"}
 ]},issuer:{events:[{id:"EFIC-1",ticker:"EFIC",headline:"EFIC synthetic event"}]}},"abuk");
-assert.deepEqual(isolatedEvents.company.events.map(x=>x.id),["ABUK-1","ABUK-NESTED"],"company events must use normalized exact ticker matching, including nested instrument ticker");
+assert.equal(JSON.stringify(isolatedEvents.company.events.map(x=>x.id)),JSON.stringify(["ABUK-1","ABUK-NESTED"]),"company events must use normalized exact ticker matching, including nested instrument ticker");
 assert.equal(isolatedEvents.issuer.events.length,0,"events for another issuer must not leak into the selected dossier");
 assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"AB").company.events.length,0,"partial ticker input must not match");
 assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"<ABUK>").company.events.length,0,"invalid ticker input must fail closed");
