@@ -1,43 +1,54 @@
 # EGX official universe reconciliation — 2026-12-31
 
-**Status:** research observation only. No data adapter, automated collector, source permission, or production universe has been approved by this note.
+**Status:** dated public-page observation only. This is not a reconciled production instrument master and grants no automated-ingestion permission.
 
-## Why this audit exists
+## Observed official counts
 
-The current public EGX beta pages do not expose one internally consistent count for the listed universe. Treating a single page counter as the number of equities would risk creating an incomplete or misclassified instrument master.
+The EGX public beta pages distinguish listed securities from stock-only counts. The current snapshot must not be represented as 268 listed equities.
 
-## Observations captured on 2026-12-31
-
-| Official page | Reported count / content | Interpretation |
+| EGX page / segment | Reported count | Correct interpretation |
 |---|---:|---|
-| English Listed Stocks | 269 | Page labels the section "Listed Stocks Information"; search-indexed page shows 269 and 14 pages. This is not yet reconciled to a unique equity/ISIN set. |
-| Arabic Listed Stocks | 268 | The Arabic equivalent reports 268 companies. |
-| Market Totals | 268 listed securities, comprising 227 stocks and 41 T-bonds/bills/sukuk | The total listed-security count is not the stock-only universe. |
-| EGX home page | 227 main-market companies | A separate company count aligns with the stock count in Market Totals for that snapshot. |
+| All Listed Securities directory | 268 | Directory heading says "All Listed Securities"; it is not a stock-only count. |
+| Listed market totals | 268 | Total listed securities in the market-totals table. |
+| Listed stocks | 227 | Main-market listed equity stocks. |
+| Listed T-bonds / bills / sukuk | 41 | Debt securities included in the 268 listed total. |
+| SME market stocks | 13 | Separate SME-market equity segment, not part of the 227 main-market stock count. |
+| OTC | 38 | Separate OTC segment; not part of the listed main-market total. |
+| Market total across listed + SME + OTC | 319 | Aggregate count shown by the totals table (268 + 13 + 38). |
 
-Evidence URLs:
-- https://beta.egx.com.eg/en/listed/stocks
-- https://beta.egx.com.eg/ar/listed/stocks
-- https://beta.egx.com.eg/en/market/market-watch/totals
-- https://beta.egx.com.eg/en
+Evidence:
+- Listed securities directory: https://beta.egx.com.eg/en/listed/stocks
+- Market totals and segment breakdown: https://beta.egx.com.eg/en/market/market-watch/totals
+- Live market watch fields: https://beta.egx.com.eg/en/market?annTab=members
+- EGX home page: https://beta.egx.com.eg/en
 
-## Findings
+## Reconciliation findings
 
-1. **Do not hard-code 269 as the number of listed equities.** The English directory counter conflicts with the Arabic directory and the stock/security split in Market Totals.
-2. **Do not treat 268 listed securities as 268 stocks.** The Market Totals page separates 227 stocks from 41 debt securities for the observed snapshot.
-3. **227 is a snapshot observation, not a permanent universe size.** Listings, delistings, suspensions, multiple share classes, and classification changes require a dated identity ledger.
-4. **The English directory's 14-page pagination is not proof of 269 unique active equities.** Each row must be reconciled by ISIN, Reuters code, issuer, security type, and effective dates before admission.
-5. **Official monthly reports are publicly discoverable as PDFs**, for example https://beta.egx.com.eg/api/periodicals/reports/55819/file/en. Public discoverability does not itself establish permission for automated collection, durable storage, processing, display, or redistribution.
+1. The previously recorded figure of 269 for the English directory was not reproducible in the current page snapshot. The current page reports 268 and labels the directory "All Listed Securities". Treat 269 as superseded, not as a canonical equity count.
+2. The listed total of 268 is reconciled by the market-totals page into 227 stocks plus 41 debt securities.
+3. SME stocks (13) and OTC instruments (38) are shown as separate segments. A platform claiming "all EGX stocks" must define whether it includes main market only, SME, and/or OTC; do not silently combine them.
+4. The aggregate 319 is a page-level segment total, not a count of listed equities.
+5. A directory page's counter is not a substitute for row-level reconciliation. Each instrument must be identified by ISIN, Reuters code, issuer, security type, segment, status, and effective dates. Multiple share classes and changes in listing status must remain distinct.
+6. The market-watch page exposes fields such as Reuters code, name, ISIN, last price, percentage change, volume, value, and trades in its public page output. Public visibility does not establish permission for automated collection, storage, processing, display in another product, or redistribution.
 
-## Engineering decision
+## Data-provider route assessment
 
-- Keep the EGX source permission gate closed for automated collect/store/process/display until written or otherwise authoritative permission evidence covers the exact intended use.
-- Use the public pages only as manually reviewed discovery evidence under the existing source policy.
-- Build the canonical universe around stable security identifiers (ISIN plus effective-dated issuer/security identity), not row counts or display tickers.
-- Preserve separate counts for: all listed securities, equity stocks, debt instruments, funds, SME instruments, and OTC instruments.
-- Record the source URL, observed timestamp, locale, page label, reported count, and any conflicting count for every future directory observation.
-- Do not publish an instrument-master refresh as complete until the entire directory is reconciled and duplicate/ambiguous ISINs are resolved.
+EGID describes itself as an EGX-owned subsidiary and states that it provides EGX market-data feeds, including real-time and 15-minute delayed services, historical prices, and fundamental information. Its public market-data page describes tailored services, but does not establish a free public API or a free grant for this platform's intended use.
+
+- EGID market-data information: https://egidegypt.com/market-data.html
+- EGID company information: https://www.egidegypt.com/
+
+**Decision under the project's no-paid-data constraint:** EGID is the clearest official/licensed-provider route to investigate if the constraint ever changes, but it is not admitted as a free source on the evidence currently published. Do not build a connector or assume credentials, pricing, or rights.
+
+## Engineering decisions
+
+- Keep the EGX source permission gate closed for automated collect/store/process/display until authoritative permission evidence covers each intended use.
+- Treat the public EGX pages as manually reviewed discovery evidence only under the existing source policy.
+- Model the instrument universe with stable identifiers and effective-dated identity; do not hard-code 227, 268, or 319 as a permanent universe size.
+- Maintain separate universes for main-market equities, SME equities, OTC instruments, debt securities, and other instrument types.
+- Record observation timestamp, page URL, page label, locale, segment, reported count, and source evidence for every snapshot.
+- Do not publish a refreshed instrument master as complete until all directory rows are reconciled and duplicate/ambiguous ISINs are resolved.
 
 ## Explicit non-claims
 
-This audit does **not** claim that the full 227-stock list has been captured, that all 269 English directory rows are equities, that any hidden endpoint has been inspected, or that EGX authorizes automated ingestion. It does not implement a live data source or close the market-price data gap.
+This audit does not claim that all 227 main-market stocks or all SME/OTC instruments have been ingested; that every public page row has been captured; that EGX or EGID authorizes automated ingestion for this platform; or that a free, production-grade daily price feed exists. No live adapter or collector is implemented by this document.
