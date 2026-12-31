@@ -283,6 +283,32 @@
       "url": "https://egx-mcp.essawy.workers.dev/data"
     },
     {
+      "id": "directfn_delayed_feed",
+      "name": "DirectFN Egypt delayed market-data feed",
+      "class": "third_party_market_data_distributor",
+      "domains": [
+        "directfn.com.eg"
+      ],
+      "free_access": "not_claimed; published EUTCs provide for subscription fees",
+      "coverage": [
+        "delayed_EGX_last_trade_bid_ask_OHLC_volume_turnover_market_summary_indices_and_symbol_reference",
+        "web_service_or_iframe_delivery_described_on_request"
+      ],
+      "access": "B2B delayed-feed capability publicly described; no project subscription, credentials, or written platform licence",
+      "automation_status": "blocked_by_published_terms",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "Do not integrate under ordinary end-user terms: EUTC 4.1 prohibits reprocessing and retransmission, 4.2 limits organizations to internal use and bars redistribution, and section 5 describes subscription fees. A separate written B2B platform licence would be required.",
+      "url": "https://www.directfn.com.eg/delayed.aspx",
+      "terms_url": "https://www.directfn.com.eg/EUTC.aspx",
+      "evidence_urls": [
+        "https://www.directfn.com.eg/delayed.aspx",
+        "https://www.directfn.com.eg/EUTC.aspx"
+      ],
+      "observed_at": "2026-12-31"
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "class": "official_egx_market_data_distributor",
@@ -594,6 +620,7 @@
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
     "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
     "borsa_MIT_license_covers_software_not_upstream_market_data_rights",
-    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source"
+    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source",
+    "directfn_end_user_terms_prohibit_reprocessing_and_redistribution"
   ]
 }
