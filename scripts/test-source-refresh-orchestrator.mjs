@@ -145,7 +145,7 @@ assert.equal(verifyFieldObservationAgainstBatch(
 assert.equal(verifyFieldObservationAgainstBatch(
   { ...validFieldObservation, observedAt: "2026-12-28T14:59:00" },
   syntheticBatch, "source_ok", "2026-12-28"
-).reason, "field_observation_timestamp_must_be_timezone_aware");
+).reason, "field_observation_timestamp_must_be_valid_timezone_aware");
 assert.equal(verifyFieldObservationAgainstBatch(
   { ...validFieldObservation, sourceId: "other_source" },
   syntheticBatch, "source_ok", "2026-12-28"
