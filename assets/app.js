@@ -115,11 +115,15 @@ function overview(){
  const financialReady=published.has("data/financial-statements")&&financialRights;
  const eventPaths=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"];
  const eventCount=eventPaths.filter(path=>published.has(path)).length;
- const newsReady=published.has("data/news-feed.json")&&Array.isArray(state.data.news?.items)&&state.data.news.items.some(item=>item?.status==="verified");
+ const newsPublished=published.has("data/news-feed.json");
+ const verifiedNewsCount=Array.isArray(state.data.news?.items)?state.data.news.items.filter(item=>item?.status==="verified").length:0;
+ const newsReady=newsPublished&&verifiedNewsCount>0;
+ const newsStatus=newsReady?"أخبار موثقة متاحة":newsPublished?"التغذية منشورة دون أخبار موثقة":"غير منشورة — الحقوق غير معتمدة";
+ const newsNote=newsPublished?"عدد الأخبار الموثقة: "+verifiedNewsCount:"حقوق الجمع والتخزين والمعالجة والعرض غير معتمدة";
  const rows=[
   ["التحليل المالي وملف الشركة",financialReady?"متاح للعرض وفق الحقوق":"محجوب لحين اجتياز حقوق المصدر"],
   ["الأحداث والإفصاحات",eventCount?"مجموعات منشورة: "+eventCount:"لا توجد سجلات منشورة"],
-  ["الأخبار",newsReady?"تغذية منشورة — تخضع لحقوق المصدر":"لا توجد تغذية أخبار معتمدة"],
+  ["الأخبار",newsStatus],
   ["المخاطر والمحافظ","غير مفعّلة إنتاجيًا"],
   ["الأسعار والتحليل الفني","مستبعدة من الإصدار الأول غير السعري"]
  ];
@@ -128,7 +132,7 @@ function overview(){
  stat("مجموعات بيانات منشورة",fmt(published.size,0),"وفق قائمة النشر المعتمدة")+
  stat("مجموعات أحداث منشورة",fmt(eventCount,0),"كل مجموعة تُراجع بمسارها المستقل")+
  stat("حالة حقوق القوائم",financialReady?"اجتازت بوابة العرض":"محجوبة","لا تُعرض السجلات دون store / process / display")+
- stat("الأخبار",newsReady?"تغذية منشورة":"غير مفعّلة","حتى ثبوت حقوق الجمع والمعالجة والعرض وإعادة النشر")+
+ stat("الأخبار",newsStatus,newsNote)+
  '</div>'+
  section("حالة أركان الإصدار الأول",table(["الركن","الحالة"],rows.map(([name,status])=>'<tr><td>'+esc(name)+'</td><td>'+esc(status)+'</td></tr>')),"الحالة مشتقة من سجل النشر والصلاحيات؛ لا تعني وجود تغطية كاملة.")+
  '<div class="note-box warn" style="margin-top:14px"><b>حدود الإصدار:</b> لا توجد أسعار أو إشارات تداول أو توقعات أو أداء تاريخي في هذا الإصدار. غياب البيانات لا يعني صفرًا، ووجود شاشة في القائمة لا يعني أن مصدرها مصرح أو أن الوظيفة مفعّلة.</div>';
