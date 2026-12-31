@@ -18,7 +18,9 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 
 - Adds a company-level research page that joins only admitted issuer financial records with reconciliation status, reporting basis, period, units, quality flags, original document links, gated financial diagnostics and published issuer events.
 - The dossier is driven by the existing publication allowlist. Financial records, metrics, reconciliation details and original-document links remain masked unless issuer store/process/display permissions are explicitly approved; diagnostic scores separately require collect/store/process. It does not create a new data source, infer canonical identity, fill missing periods or display market prices.
-- Existing search and screener-sort controls are wired to application state and covered by regression assertions.
+- The financial-analysis page now depends only on the financial-statements publication group; legacy market-snapshot ratios (market capitalization, P/E, EPS and dividend yield) are excluded from this non-price V1 view.
+- The issuer source registry is resolved before the audited-data rights gate, and regression tests protect the ordering and prevent a fallback to legacy market-snapshot ratios.
+- Existing company/fundamental search and screener-sort controls are wired to application state and covered by regression assertions.
 
 ## Issuer events and disclosures
 
