@@ -23,25 +23,6 @@
   },
   "overrides": [
     {
-      "sourceId": "mubasher_market",
-      "name": "Mubasher (mubasher.info)",
-      "audience": "private_single_user",
-      "uses": {
-        "collect": "approved",
-        "store": "approved",
-        "process": "approved",
-        "display": "approved",
-        "redistribute": "denied"
-      },
-      "conditions": [
-        "attribution_required_visible_on_page",
-        "non_commercial_only",
-        "stop_on_provider_request"
-      ],
-      "basis": "شروط مبشر تسمح بالاستخدام الشخصي بشرط ذكر المصدر، وتمنع الاستخدام التجاري بدون إذن كتابي (مسجلة في todo-01MAMKS0N434S5ZA6KHV8P3RY7).",
-      "recordedAt": "2026-12-31"
-    },
-    {
       "sourceId": "egx_official",
       "name": "Egyptian Exchange",
       "audience": "private_single_user",
