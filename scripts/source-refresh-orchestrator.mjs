@@ -121,6 +121,7 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
   if (!fieldSelection || fieldSelection.status !== "evaluated" ||
       !fieldSelection.instruments || typeof fieldSelection.instruments !== "object") return null;
   const instruments = [];
+  const rejectedInstruments = [];
   const sourceIds = new Set();
   for (const [instrumentKey, group] of Object.entries(fieldSelection.instruments)) {
     const selections = group?.selections;
@@ -131,6 +132,10 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
     const fieldProvenance = {};
     let ticker = null;
     let instrumentId = null;
+    let currency = null;
+    let adjustmentBasis = null;
+    const instrumentSourceIds = new Set();
+    const basisErrors = [];
     for (const [field, selected] of fields) {
       if (!["open", "high", "low", "close", "volume"].includes(field)) continue;
       if (ticker && selected.ticker && ticker !== selected.ticker) {
@@ -139,10 +144,14 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
       if (instrumentId && selected.instrumentId && instrumentId !== selected.instrumentId) {
         throw new TypeError("selected fields disagree on canonical instrument identity");
       }
+      if (currency && currency !== selected.currency) basisErrors.push("currency_mismatch_across_selected_fields");
+      if (adjustmentBasis && adjustmentBasis !== selected.adjustmentBasis) basisErrors.push("adjustment_basis_mismatch_across_selected_fields");
       ticker ??= selected.ticker ?? null;
       instrumentId ??= selected.instrumentId ?? null;
+      currency ??= selected.currency ?? null;
+      adjustmentBasis ??= selected.adjustmentBasis ?? null;
       bar[field] = selected.value;
-      sourceIds.add(selected.sourceId);
+      instrumentSourceIds.add(selected.sourceId);
       fieldProvenance[field] = {
         sourceId: selected.sourceId,
         score: selected.score,
@@ -153,11 +162,18 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
         candidates: selected.candidates
       };
     }
+    if (basisErrors.length > 0) {
+      rejectedInstruments.push({ instrumentKey, reasons: [...new Set(basisErrors)] });
+      continue;
+    }
     if (Object.keys(fieldProvenance).length > 0) {
+      for (const sourceId of instrumentSourceIds) sourceIds.add(sourceId);
       instruments.push({
         instrumentKey,
         ticker,
         instrumentId: instrumentId ?? instrumentKey,
+        currency,
+        adjustmentBasis,
         bars: [bar],
         fieldProvenance
       });
@@ -171,7 +187,8 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
   return {
     schemaVersion: "1.0.0",
     sessionDate,
-    status: "derived_unarchived",
+    status: instruments.length > 0 ? "derived_unarchived" : "blocked",
+    rejectedInstruments,
     sourceIds: [...sourceIds].sort(),
     instruments
   };
