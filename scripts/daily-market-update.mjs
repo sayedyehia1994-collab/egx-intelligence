@@ -144,7 +144,14 @@ function validGregorianDate(value) {
 }
 
 function validatePersistableUpdateReport(report) {
-  const evidence = report?.sourceRefreshEvidenceSummary;
+  if (!report || typeof report !== "object" || Array.isArray(report) ||
+      report.schemaVersion !== "1.0.0" || !validGregorianDate(report.asOf) ||
+      typeof report.recordedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(report.recordedAt) ||
+      !Number.isFinite(Date.parse(report.recordedAt)) || !Array.isArray(report.sources) ||
+      report.pricesFetched !== false || report.sessionPublished !== false) {
+    throw new TypeError("daily update report is not a valid non-price audit report");
+  }
+  const evidence = report.sourceRefreshEvidenceSummary;
   const validEvidence = evidence && evidence.schemaVersion === "1.0.0" &&
     evidence.reportType === "daily_refresh_evidence_summary" && evidence.sessionDate === report.asOf &&
     Array.isArray(evidence.sources) && evidence.sessionCompleteness === "not_established" &&
@@ -159,13 +166,6 @@ function validatePersistableUpdateReport(report) {
         !Array.isArray(source.selectedFields)) {
       throw new TypeError("daily refresh evidence source is malformed");
     }
-  }
-  if (!report || typeof report !== "object" || Array.isArray(report) ||
-      report.schemaVersion !== "1.0.0" || !validGregorianDate(report.asOf) ||
-      typeof report.recordedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(report.recordedAt) ||
-      !Number.isFinite(Date.parse(report.recordedAt)) || !Array.isArray(report.sources) ||
-      report.pricesFetched !== false || report.sessionPublished !== false) {
-    throw new TypeError("daily update report is not a valid non-price audit report");
   }
   const allowedStatuses = new Set(["skipped_no_session", "skipped_session_unconfirmed", "skipped_no_permission", "skipped_no_data"]);
   const seen = new Set();
