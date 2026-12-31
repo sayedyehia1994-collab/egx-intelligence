@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { appendMarketSessionArchive } from "./market-session-archive.mjs";
 import { readAdmittedMarketSessionArchive } from "./market-session-archive-reader.mjs";
@@ -54,5 +54,22 @@ try {
   const tampered = await readAdmittedMarketSessionArchive({ root: common.root, permissionRegistry: registry, repositoryRoot: root });
   assert.equal(tampered.status, "blocked");
   assert.match(tampered.rejected[0].reasons[0], /hash_mismatch/);
+
+  const symlinkArchive = join(root, "archive-symlink");
+  await appendMarketSessionArchive({
+    ...common, root: symlinkArchive, rawPayload: Buffer.from("synthetic symlink boundary bytes"),
+    now: new Date("2026-12-28T18:00:00Z")
+  });
+  const symlinkManifest = (await readFile(join(symlinkArchive, "manifest.jsonl"), "utf8")).trim().split("\\n").map(JSON.parse);
+  const normalizedTarget = join(symlinkArchive, symlinkManifest[0].normalizedPath);
+  const outsideTarget = join(root, "outside-normalized.json");
+  await writeFile(outsideTarget, await readFile(normalizedTarget));
+  await rm(normalizedTarget);
+  await symlink(outsideTarget, normalizedTarget);
+  const symlinkResult = await readAdmittedMarketSessionArchive({
+    root: symlinkArchive, permissionRegistry: registry, repositoryRoot: root
+  });
+  assert.equal(symlinkResult.status, "blocked");
+  assert.match(symlinkResult.rejected[0].reasons[0], /symlink_path/);
 } finally { await rm(root, { recursive: true, force: true }); }
-console.log("Market-session archive reader tests PASS: current rights, immutable hashes, normalized bindings, supersession and explicit quality-evidence replay block.");
+console.log("Market-session archive reader tests PASS: current rights, immutable hashes, normalized bindings, supersession, symlink containment and explicit quality-evidence replay block.");

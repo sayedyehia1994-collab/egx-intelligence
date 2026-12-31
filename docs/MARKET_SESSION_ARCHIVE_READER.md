@@ -6,6 +6,7 @@
 - Revalidates the permission registry and retained approval evidence before opening normalized records.
 - Requires current `collect`, `store`, and `process` permission per source; denied sources are isolated.
 - Validates manifest structure, unique record IDs, safe relative paths, raw and normalized SHA-256 hashes, raw byte length, record-ID derivation, and normalized-batch bindings.
+- Rejects symlinked archive roots, manifests, path components and payload files; canonical real paths are checked to remain inside the archive root before reading.
 - Validates supersession references and selects only the terminal version per source/session. Ambiguous terminal versions are rejected.
 - Returns normalized batches with exact archive record IDs and a record-level audit summary.
 

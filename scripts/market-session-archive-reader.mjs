@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { lstat, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
@@ -15,12 +15,31 @@ function validDate(value) {
 function validTimestamp(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 }
-function safeArchivePath(rootPath, value) {
+async function safeArchivePath(rootPath, value) {
   if (typeof value !== "string" || !value || isAbsolute(value) || value.split("/").some(part => !part || part === "." || part === "..")) throw new Error("archive_manifest_unsafe_path");
   const absolute = resolve(rootPath, value);
   const rel = relative(rootPath, absolute);
   if (!rel || rel.startsWith(".." + sep) || rel === ".." || isAbsolute(rel)) throw new Error("archive_manifest_path_escape");
-  return absolute;
+  let current = rootPath;
+  const parts = value.split("/");
+  for (let index = 0; index < parts.length; index++) {
+    current = resolve(current, parts[index]);
+    let stat;
+    try { stat = await lstat(current); }
+    catch (error) {
+      if (error.code === "ENOENT") throw new Error("archive_manifest_file_missing");
+      throw error;
+    }
+    if (stat.isSymbolicLink()) throw new Error("archive_manifest_symlink_path");
+    if (index < parts.length - 1 && !stat.isDirectory()) throw new Error("archive_manifest_parent_not_directory");
+    if (index === parts.length - 1 && !stat.isFile()) throw new Error("archive_manifest_target_not_regular_file");
+  }
+  const canonical = await realpath(current);
+  const canonicalRelative = relative(rootPath, canonical);
+  if (!canonicalRelative || canonicalRelative.startsWith(".." + sep) || canonicalRelative === ".." || isAbsolute(canonicalRelative)) {
+    throw new Error("archive_manifest_path_escape");
+  }
+  return canonical;
 }
 const countBars = batch => batch.instruments.reduce((sum, instrument) => sum + instrument.bars.length, 0);
 
@@ -30,13 +49,27 @@ export async function readAdmittedMarketSessionArchive({ root, permissionRegistr
   validateRegistry(permissionRegistry);
   const evidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
   if (!evidence.ok) throw new Error("source_permission_evidence_invalid: " + evidence.errors.join("; "));
-  const rootPath = resolve(root);
-  let manifestText;
-  try { manifestText = await readFile(resolve(rootPath, "manifest.jsonl"), "utf8"); }
+  const requestedRoot = resolve(root);
+  let rootStat;
+  try { rootStat = await lstat(requestedRoot); }
   catch (error) {
     if (error.code === "ENOENT") return { schemaVersion: "1.0.0", status: "empty", records: [], batches: [], rejected: [], replayReady: false, replayBlockers: ["archive_manifest_missing"] };
     throw error;
   }
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error("archive_root_must_be_a_real_directory");
+  const rootPath = await realpath(requestedRoot);
+  const manifestPath = resolve(rootPath, "manifest.jsonl");
+  let manifestStat;
+  try { manifestStat = await lstat(manifestPath); }
+  catch (error) {
+    if (error.code === "ENOENT") return { schemaVersion: "1.0.0", status: "empty", records: [], batches: [], rejected: [], replayReady: false, replayBlockers: ["archive_manifest_missing"] };
+    throw error;
+  }
+  if (manifestStat.isSymbolicLink() || !manifestStat.isFile()) throw new Error("archive_manifest_must_be_a_regular_file");
+  const manifestRealPath = await realpath(manifestPath);
+  const manifestRelative = relative(rootPath, manifestRealPath);
+  if (!manifestRelative || manifestRelative.startsWith(".." + sep) || isAbsolute(manifestRelative)) throw new Error("archive_manifest_path_escape");
+  const manifestText = await readFile(manifestRealPath, "utf8");
   const rejected = [], manifest = [], seen = new Set();
   for (const [index, line] of manifestText.split("\n").entries()) {
     if (!line.trim()) continue;
@@ -84,8 +117,8 @@ export async function readAdmittedMarketSessionArchive({ root, permissionRegistr
     }
     try {
       const [rawBytes, normalizedBytes] = await Promise.all([
-        readFile(safeArchivePath(rootPath, record.rawPath)),
-        readFile(safeArchivePath(rootPath, record.normalizedPath))
+        readFile(await safeArchivePath(rootPath, record.rawPath)),
+        readFile(await safeArchivePath(rootPath, record.normalizedPath))
       ]);
       if (rawBytes.length !== record.rawByteLength || sha256(rawBytes) !== record.rawSha256 || sha256(normalizedBytes) !== record.normalizedSha256) throw new Error("archive_record_content_hash_mismatch");
       if (sha256([record.sourceId, record.sessionDate, record.rawSha256].join("|")) !== record.recordId) throw new Error("archive_record_id_mismatch");
