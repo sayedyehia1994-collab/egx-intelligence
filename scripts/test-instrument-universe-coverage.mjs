@@ -24,7 +24,7 @@ try {
   }];
   const emptySegments = ["main", "sme", "otc", "debt", "funds"].map(id => ({
     id,
-    assetClass: ["main", "sme", "otc"].includes(id) ? "equity" : id,
+    assetClass: ["main", "sme", "otc"].includes(id) ? "equity" : id === "funds" ? "fund" : id,
     status: "not_established",
     expectedInstrumentIds: [],
     sourceEvidence: [],
