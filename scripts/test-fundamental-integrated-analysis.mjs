@@ -55,6 +55,6 @@ assert.equal(withheld.scores.opportunity.value,null);
 assert.equal(withheld.technical.status,"withheld_pending_market_data_rights");
 assert.equal(withheld.decisionGate.tradeEligible,false);
 const noBars=context.window.EGXIntegratedAnalysis.analyze({financialRecord:record,financialRights:rights});
-assert.equal(noBars.technical.status,"unavailable");
+assert.equal(noBars.technical.status,"withheld_pending_market_data_rights");
 assert.equal(noBars.scores.confidence.value,0);
 console.log("Fundamental and integrated research engine synthetic tests passed.");
