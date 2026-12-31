@@ -125,6 +125,24 @@ Before an event can be admitted, it still requires primary EGX/FRA/MCDR/approved
 
 The EGX MCP provider describes a free delayed-data service with stock quotes, indices, corporate actions and stored company data. Its terms state that it is unofficial, that the EGX has not authorized redistribution, and prohibit bulk copying or resale; account and request limits also apply. It is recorded only as a bounded research/discovery candidate, not a platform feed, authoritative source or substitute for licensed exchange data. No connector or automated collection is implemented. See https://egx-mcp.essawy.workers.dev/data and https://egx-mcp.essawy.workers.dev/terms.
 
-## 11. Future implementation gates
+
+## 11. EGID-hosted API documentation discovery (31-Dec-2026)
+
+A public Swagger UI is discoverable on the EGID-owned domain at https://ticker.egidegypt.com/index.html. Its indexed OpenAPI surface advertises a `Feed API v1` with both `Feed` and `DelayedFeed` route groups. Documented operations include:
+- Market-wide and symbol-specific market-watch endpoints;
+- Market status and summary;
+- Symbol trades and today trades;
+- Symbol graph/chart data and historical symbol data, including date-range chart requests;
+- Market depth and per-price depth;
+- Investor/sector/index statistics and market announcements/news;
+- A separate `Settings/GetToken` operation.
+
+This is a materially stronger technical lead than third-party wrappers because the API documentation is hosted on an EGID subdomain and exposes market-data-specific operations. However, public Swagger visibility is **not** proof that the endpoints are publicly callable, free, intended for this project, or licensed for collection, storage, processing, display, or redistribution. The presence of `GetToken` also indicates an authentication workflow may apply; authentication requirements and entitlement scope have not been established.
+
+No API endpoint was called, no token was requested, no credentials/account were created, and no payload was collected. Treat this as an **official technical interface lead pending written EGID confirmation**, not an approved adapter or free feed. The next lawful step is to ask EGID Market Data whether this API is available to a platform operator, what the entitlement and pricing model is, whether delayed-feed access can be granted for evaluation, and which explicit rights cover server-side retention, derived analytics, public display, and redistribution. Contact details published by EGID include marketdata@egidegypt.com and commercial@egidegypt.com (https://egidegypt.com/contact-us.html).
+
+The published product page separately confirms that EGID offers Level 1, Level 2, 15-minute delayed data (excluding order book), historical prices, and EOD/intraday/fundamental reports. It does not publish a free-use grant or a complete public API licensing schedule: https://egidegypt.com/market-data.html.
+
+## 12. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
