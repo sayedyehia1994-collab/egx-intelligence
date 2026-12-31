@@ -20,7 +20,7 @@ A source failure must not terminate the refresh cycle for every other source. Ea
 
 When a caller supplies `requestedSession`, every non-failed adapter result that supplies an `asOf` value must match it exactly. A mismatched result is recorded as failed and cannot increment success/partial counts. A successful result must always include a real session date, batch ID, and non-negative safe-integer record count. The cycle's caller-supplied `startedAt` timestamp is validated for a real Gregorian date, clock range, and legal UTC offset before any adapter runs.
 
-The output is an in-memory run summary. A later persistence layer must append it to the versioned update-run contract rather than overwrite previous observations.
+The orchestrator returns an in-memory refresh-cycle summary. The scheduled daily runner invokes it only after the exact EGX session is confirmed, with an empty adapter map in this phase. The runner embeds the read-only evidence summary in its latest audit snapshot; it does not persist raw provider payloads or claim that any prices were fetched.
 
 ## Run summary versus persisted update-run records
 
@@ -33,11 +33,11 @@ That adapter must:
 - keep the cycle-level summary separate from the append-only per-source run history and derive the data-centre latest-status view from those records;
 - validate every persisted record against the versioned contract before publication.
 
-Until this adapter and its tests exist, the orchestrator output remains in memory and `update-status.json` remains `not_yet_recorded`.
+The current daily runner persists the evidence summary as a latest-status diagnostic while retaining the append-only per-source update-run ledger. A separate durable cycle-history contract is still required before claiming long-term persistence of full refresh-cycle outcomes.
 
 ## Current boundary
 
-This change adds orchestration and synthetic tests only. No source adapter is connected, no provider is queried, and no live update is claimed. The current source-permission registry has zero approved collection/storage/processing combinations, so real adapters remain blocked until written or published rights evidence is reviewed and recorded.
+The orchestrator is now wired into the scheduled audit runner for confirmed sessions, but the runner passes no provider adapters. This connects the rights and evidence contracts without querying a provider; synthetic tests only, and no live update is claimed. The current source-permission registry has zero approved collection/storage/processing combinations, so real adapters remain blocked until written or published rights evidence is reviewed and recorded.
 
 No paid feed, hidden endpoint, unauthorised scraping, or credential is used. A future provider adapter must independently satisfy its own terms, rate limits, provenance, coverage, adjustment-basis and point-in-time checks before it can be injected into the orchestrator.
 

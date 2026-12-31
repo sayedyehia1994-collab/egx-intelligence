@@ -42,6 +42,8 @@ assert.equal(report.sources.length, permissions.sources.length);
 assert.ok(report.sources.every(item => item.status === "skipped_session_unconfirmed"));
 assert.ok(report.sources.every(item => item.rowsWritten === null && item.session === null));
 assert.ok(report.sources.every(item => item.failureReason && item.permissionChecks.length === 3));
+assert.equal(report.sourceRefreshEvidenceSummary.status, "not_run", "an unconfirmed weekday must not invoke the source refresh orchestrator");
+assert.equal(report.sourceRefreshEvidenceSummary.sessionCompleteness, "not_established");
 
 const confirmedCalendarReport = await buildDailyMarketUpdate({
   now, date: "2026-12-29", permissions,
@@ -54,6 +56,9 @@ assert.equal(confirmedCalendarReport.skippedNoSessionCount, 0);
 assert.equal(confirmedCalendarReport.skippedSessionUnconfirmedCount, 0);
 assert.ok(confirmedCalendarReport.sources.every(item => item.status === "skipped_no_permission"));
 assert.ok(confirmedCalendarReport.sources.every(item => item.session === null), "calendar confirmation alone must not claim that a source published data");
+assert.equal(confirmedCalendarReport.sourceRefreshEvidenceSummary.status, "blocked_rights", "confirmed sessions must use the shared rights-gated orchestrator");
+assert.equal(confirmedCalendarReport.sourceRefreshEvidenceSummary.sourceCount, permissions.sources.length);
+assert.ok(confirmedCalendarReport.sourceRefreshEvidenceSummary.sources.every(item => item.state === "blocked_rights"));
 
 const weekendReport = await buildDailyMarketUpdate({ now, date: "2026-12-25", permissions, calendar, runId: "test-weekend" });
 assert.equal(weekendReport.calendar.decision, "weekend_no_session");
@@ -64,6 +69,7 @@ assert.equal(weekendReport.noAdapterCount, 0);
 assert.ok(weekendReport.sources.every(item => item.status === "skipped_no_session"));
 assert.ok(weekendReport.sources.every(item => item.session === null));
 assert.ok(weekendReport.sources.every(item => item.failureReason.includes("no EGX trading session")));
+assert.equal(weekendReport.sourceRefreshEvidenceSummary.status, "not_run");
 
 const holidayReport = await buildDailyMarketUpdate({
   now, date: "2026-12-27", permissions,
@@ -104,6 +110,17 @@ try {
     "reusing a run ID with different audit content must fail closed"
   );
   assert.equal(await readFile(ledgerPath, "utf8"), first, "a conflicting replay must not mutate the ledger");
+  const maliciousEvidenceReport = {
+    ...report,
+    sourceRefreshEvidenceSummary: {
+      ...report.sourceRefreshEvidenceSummary,
+      safeguards: { ...report.sourceRefreshEvidenceSummary.safeguards, fetchesMarketData: true }
+    }
+  };
+  await assert.rejects(
+    () => persistDailyMarketUpdate(maliciousEvidenceReport, { ledgerDir, statusPath: join(dir, "unsafe-evidence-status.json") }),
+    /refresh evidence summary violates the read-only persistence contract/
+  );
   const maliciousReport = {
     ...report,
     sources: report.sources.map(source => ({ ...source, prices: [{ date: "2026-12-29", close: 9999 }], bars: [{ close: 9999 }] }))
@@ -126,6 +143,8 @@ try {
   assert.equal(snapshot.sessionCompleteness, "not_established");
   assert.equal(snapshot.status, "session_unconfirmed");
   assert.equal(snapshot.sources.length, permissions.sources.length);
+  assert.equal(snapshot.sourceRefreshEvidenceSummary.status, "not_run");
+  assert.equal(snapshot.sourceRefreshEvidenceSummary.safeguards.fetchesMarketData, false);
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
