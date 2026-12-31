@@ -9,6 +9,11 @@
  * an audience override is honoured only when the caller proves the gate is
  * verified. Without that proof the evaluation falls back to "public".
  *
+ * An override may cover a source that is not in the registry yet (for example
+ * a provider added while its written terms are still being recorded); in that
+ * case the override must carry its own basis text, and the result reports
+ * sourceKnown: false so callers can surface the gap.
+ *
  * ENGINEERING READING, NOT LEGAL ADVICE. Every override in
  * data/reference/rights-audience-overrides.json carries the source text it was
  * read from. Anything commercial or public needs written permission.
@@ -49,23 +54,25 @@ export function findOverride(overrides, sourceId, audience) {
 export function resolveUseDecision({ permissions, overrides, sourceId, use, audience = "public", gateVerified = false }) {
   const uses = permissions.uses || [];
   const fallback = permissions.defaultDecision || "denied";
-  const failClosed = (reason) => ({ decision: "denied", effectiveAudience: "public", conditions: [], basis: reason, sourceKnown: false });
+  const denied = (reason, sourceKnown) => ({
+    decision: "denied", effectiveAudience: "public", conditions: [], basis: reason, sourceKnown: sourceKnown === true
+  });
 
-  if (!AUDIENCES.includes(audience)) return failClosed("unknown_audience");
-  if (!uses.includes(use)) return failClosed("unknown_use");
+  if (!AUDIENCES.includes(audience)) return denied("unknown_audience", false);
+  if (!uses.includes(use)) return denied("unknown_use", false);
 
   const source = findSource(permissions, sourceId);
-  if (!source) return failClosed("unknown_source");
-
-  const base = (source.uses && source.uses[use]) || fallback;
+  const base = source && source.uses && source.uses[use] ? source.uses[use] : fallback;
   const effectiveAudience = audience === "private_single_user" && gateVerified === true ? "private_single_user" : "public";
 
   if (effectiveAudience === "public") {
+    if (!source) return denied("unknown_source", false);
     return { decision: base, effectiveAudience, conditions: [], basis: source.reason || null, sourceKnown: true };
   }
 
   const override = findOverride(overrides, sourceId, effectiveAudience);
   if (!override || !override.uses || !override.uses[use]) {
+    if (!source) return denied("unknown_source", false);
     return { decision: base, effectiveAudience, conditions: [], basis: source.reason || null, sourceKnown: true };
   }
 
@@ -73,8 +80,8 @@ export function resolveUseDecision({ permissions, overrides, sourceId, use, audi
     decision: override.uses[use],
     effectiveAudience,
     conditions: override.conditions || [],
-    basis: override.basis || null,
-    sourceKnown: true
+    basis: override.basis || (source && source.reason) || null,
+    sourceKnown: source !== null
   };
 }
 
