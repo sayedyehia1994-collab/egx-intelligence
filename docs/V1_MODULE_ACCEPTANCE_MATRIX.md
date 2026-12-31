@@ -65,3 +65,9 @@ The candidate is a **rights-safe application and governance release candidate**,
 - The application no longer loads legacy market-snapshot, OHLCV-derived technical, price-quality or backtest datasets. Their old implementations may remain in source for a later separately accepted workstream, but are not reachable as V1 non-price product outputs.
 - The 17-route navigation shell is preserved. The non-price overview, financial statements, Company Research, Earnings Quality, Events & Disclosures, News Desk status, Portfolio & Risk status, Data Center and methodology remain in scope subject to exact publication allowlists and source permissions.
 - Regression tests assert both the unavailable route wiring and the absence of legacy price datasets from the V1 loader. No source permissions or publication allowlists are changed by this UI scope decision.
+
+## Publication artifact boundary for the non-price release
+
+- The publication builder explicitly excludes `data/legacy-snapshot`, `data/backtest-results.json`, `data/reference/ticker-master.json`, `data/reference/market-data-quality.json`, `data/reference/research-exclusion-events.json` and `data/reference/technical-research-status.json` from the V1 non-price Pages artifact.
+- This scope exclusion takes precedence over any earlier owner display decision for the legacy price archive. The source files remain in the repository for a later separately accepted workstream; the Pages build removes them from its working artifact and records the scope reason.
+- Data Center shows provenance metadata from the publication record and full SHA-256 digests only for published dataset files that the browser loaded through the exact allowlist. Withheld files do not expose content or invented digests.
