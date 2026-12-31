@@ -152,6 +152,21 @@ It does **not** establish that SIA House can sublicense raw EGID data to this pr
 
 Status: partnership/licensing discussion lead only. No account, API call, scraping, data copy, adapter, payment, or permission change. Any approach must request written confirmation of sublicense scope, permitted audiences, retention, derived analytics, display, redistribution, and pricing. Source: https://foudalens.com/en/egx-trading-flow.
 
-## 13. Future implementation gates
+## 13. Thndr real-time EGX feed: verified distribution lead, current lineage still unknown
+
+Thndr's current Help Center states that EGX prices, index levels, turnover and volume update in real time while the EGX is trading: https://support.thndr.app/en/articles/841334-understanding-the-market-overview-on-thndrx-desktop. A Thndr article also explicitly described its market data as powered by EGID: https://thndr.app/blogpost/investing-in-egypt-made-easy/. Separately, a current Feed Squad engineering job description says Thndr ingests data from different providers, sometimes multiple providers per market, and unifies them internally: https://jobs.ashbyhq.com/thndr/2d9d7296-d6cb-4699-92e0-296d3d4a50ed/.
+
+Taken together, these sources establish that Thndr publicly offers real-time EGX market information and historically attributed market data to EGID, while its current feed architecture may combine multiple providers. They do **not** establish that every current EGX field is sourced from EGID, that Thndr is authorized to sublicense data, or that it offers an external API or free platform-use rights. The older EGID attribution must not be treated as proof of current source lineage or onward licensing.
+
+Diligence questions for a possible lawful distribution route:
+- Does Thndr currently receive EGX market data directly from EGID, from another EGID-licensed vendor, or from multiple providers?
+- Which EGX datasets and fields are covered, and what are their publication delays and historical depth?
+- Does Thndr offer a B2B/data partnership or API for independent research platforms?
+- Would the agreement expressly permit server-side collection, retention, derived analytics, public display and redistribution, and what audiences/territories are covered?
+- Are non-display/internal research rights distinct from display or redistribution rights?
+
+Status: **verified commercial/technical lead only**. No Thndr account, API, endpoint, data export, scraping, credential, or permission was used or created. Do not implement an adapter or copy data from the consumer app. Contact Thndr for written source-lineage and partnership information, and separately obtain any required EGID rights.
+
+## 14. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
