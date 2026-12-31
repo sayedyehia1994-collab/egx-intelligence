@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildPagesArtifact } from "./build-pages-artifact.mjs";
+import { buildPagesArtifact, PRIVATE_DATA_PATHS } from "./build-pages-artifact.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "egx-pages-artifact-"));
@@ -10,6 +10,7 @@ try {
   await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data/reference"), { recursive: true });
   await mkdir(join(root, "data/legacy-snapshot"), { recursive: true });
+  await mkdir(join(root, "data/reference/approvals"), { recursive: true });
   await mkdir(join(root, "docs/research"), { recursive: true });
   await mkdir(join(root, "scripts"), { recursive: true });
   await mkdir(join(root, "contracts"), { recursive: true });
@@ -36,6 +37,7 @@ try {
   assert.deepEqual(report.includedTopLevel, ["assets", "data", "index.html"]);
   assert.ok(report.excludedRepositoryAreas.includes("scripts"));
   assert.ok(report.excludedRepositoryAreas.includes("docs"));
+  assert.deepEqual(report.excludedPrivateData, PRIVATE_DATA_PATHS.map(path => "data/" + path));
   assert.equal(report.withheldDatasets, 12);
   assert.equal(report.withheldDocuments, 29);
 
@@ -44,6 +46,9 @@ try {
   await access(join(output, "index.html"));
   await access(join(output, "assets/app.js"));
   await access(join(output, "data/reference/source-permissions.json"));
+  await assert.rejects(access(join(output, "data/reference/owner-publication-decisions.json")));
+  await assert.rejects(access(join(output, "data/reference/approvals")));
+  await assert.rejects(access(join(output, "data/reference/approvals/private-permission-evidence.txt")));
   await assert.rejects(access(join(output, "docs")));
   await assert.rejects(access(join(output, "scripts")));
   await assert.rejects(access(join(output, "contracts")));
@@ -63,6 +68,7 @@ try {
     status: "pass",
     allowlistedRuntime: report.includedTopLevel,
     excludedRepositoryAreas: report.excludedRepositoryAreas,
+    excludedPrivateData: report.excludedPrivateData,
     fileCount: report.fileCount,
     withheldDatasets: report.withheldDatasets,
     withheldDocuments: report.withheldDocuments,
