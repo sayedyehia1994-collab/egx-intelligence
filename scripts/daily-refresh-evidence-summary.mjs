@@ -76,6 +76,13 @@ function summarizeState(states) {
   return "unknown_missing_evidence";
 }
 
+function summarizeOverallState(states) {
+  if (states.includes("available_diagnostics")) return "available_diagnostics";
+  if (states.length && states.every(state => state === "blocked_rights")) return "blocked_rights";
+  if (states.length && states.every(state => state === "not_run")) return "not_run";
+  return "unknown_missing_evidence";
+}
+
 /**
  * Build a consumer-neutral report from a refresh result and optional later
  * diagnostics. Re-run this function with verified archive/benchmark/coverage
@@ -136,7 +143,7 @@ export function buildDailyRefreshEvidenceSummary({
   const states = sources.map(source => source.state);
   const status = refreshReport.results.length === 0
     ? "not_run"
-    : summarizeState(states);
+    : summarizeOverallState(states);
   const selectedFieldCount = sources.reduce((sum, source) => sum + source.selectedFieldCount, 0);
   return {
     schemaVersion: "1.0.0",
