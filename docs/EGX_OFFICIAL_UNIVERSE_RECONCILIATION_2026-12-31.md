@@ -143,3 +143,12 @@ Evidence observed on 2026-12-31:
 **Interpretation:** the earlier note treating 269 as superseded was too strong. The English/Arabic page counters differ in the current search-indexed observations, while the market-totals table consistently provides the 268 = 227 + 41 decomposition. This may reflect page rendering, locale-specific data timing, or a directory counter defect; available evidence does not establish which. Do not silently choose 268 or 269 as a row-level universe size. Reconcile the actual rows by ISIN, Reuters code, asset class, segment and listing status before admitting any expected universe.
 
 The web observations are discovery evidence only. No page rows were bulk-collected, no undocumented endpoint was called, and no automated collector or permission was created by this re-check.
+
+
+### Homepage session-activity counts are not universe counts — 2026-12-31
+
+The EGX homepage Market Summary currently labels segment figures as "Companies" alongside session traded values. Its observed snapshot showed 227 main-market companies, 42 T-bonds/bills/sukuk, 13 SME companies and 13 OTC companies. These figures are activity/session-summary context and must not replace the listed-universe counts from the Market Totals table. In particular, the homepage's OTC figure of 13 is not evidence that the OTC universe has only 13 instruments; the Market Totals table separately reports 38 OTC instruments.
+
+Evidence: https://beta.egx.com.eg/en
+
+**Control:** every count used by the universe audit must carry a count type (directory rows, listed securities, listed stocks, session-active companies, or traded instruments), segment, locale, observation time and source URL. Counts with different semantics must never be reconciled by arithmetic or substituted for one another.
