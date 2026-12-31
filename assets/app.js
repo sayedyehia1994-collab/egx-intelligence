@@ -497,6 +497,8 @@ function render(){
  // The publication builder removes every unapproved dataset from the artifact,
  // so each page names the dataset and the exact missing right it needs.
  content.innerHTML=pages[state.page]();
+ const sortControl=$("#sortSelect");if(sortControl)sortControl.value=state.sort;
+ const directionControl=$("#directionSelect");if(directionControl)directionControl.value=String(state.direction);
  const notice=missingDatasetsNotice(PAGE_DATASETS[state.page]);
  if(notice)content.insertAdjacentHTML("afterbegin",notice);
 }
@@ -536,7 +538,9 @@ async function init(){
  }));
  alertSnapshot();render();
 }
-$("#pageContent").addEventListener("input",event=>{if(event.target?.id!=="stockSearch")return;const position=event.target.selectionStart??event.target.value.length;state.query=event.target.value;render();const next=$("#stockSearch");if(next){next.focus();if(typeof next.setSelectionRange==="function")next.setSelectionRange(position,position);}});\n$("#pageContent").addEventListener("change",event=>{if(event.target?.id==="sortSelect"){state.sort=event.target.value;render();}if(event.target?.id==="directionSelect"){state.direction=Number(event.target.value)===1?1:-1;render();}});\nwindow.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
+$("#pageContent").addEventListener("input",event=>{if(event.target?.id!=="stockSearch")return;const position=event.target.selectionStart??event.target.value.length;state.query=event.target.value;render();const next=$("#stockSearch");if(next){next.focus();if(typeof next.setSelectionRange==="function")next.setSelectionRange(position,position);}});
+$("#pageContent").addEventListener("change",event=>{if(event.target?.id==="sortSelect"){state.sort=event.target.value;render();}if(event.target?.id==="directionSelect"){state.direction=Number(event.target.value)===1?1:-1;render();}});
+window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
 $("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
 $("#scrim").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");});
 document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");}));
