@@ -74,7 +74,6 @@ try {
       rightsReview: {},
       temporalIdentityLedger: {},
       identityByteVerification: {},
-      marketSessionDecision: {},
       requestedTickers: ["TEST.CA"],
       maxStalenessDays: 1
     }
@@ -82,6 +81,7 @@ try {
   const rejected = await missingEvidence({
     sourceId: "egx_official",
     requestedSession: "2026-12-30",
+    marketSessionDecision: orchestratorDecision,
     batch: { sourceId: "egx_official", sessionDate: "2026-12-30", retrievedAt: "2026-12-30T15:00:00Z", instruments: [] },
     rawPayload: Buffer.from("synthetic raw bytes")
   });
