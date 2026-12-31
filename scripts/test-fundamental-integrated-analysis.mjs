@@ -43,7 +43,8 @@ assert.ok(warned.warnings.includes("material_fair_value_revaluation_gain"));
 const unclassifiedWarning=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["future_unclassified_warning"]},{rights});
 assert.equal(unclassifiedWarning.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,null,
   "unclassified warning codes must not silently receive a perfect adjustment score");
-assert.deepEqual(unclassifiedWarning.methodology.unclassifiedWarningFlags,["future_unclassified_warning"]);
+assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags.length,1);
+assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags[0],"future_unclassified_warning");
 const bars=Array.from({length:230},(_,i)=>{
  const close=20+i*0.08+Math.sin(i/4)*0.45;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.5,low:close-0.5,close,volume:1000+i*3};
