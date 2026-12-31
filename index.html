@@ -10,7 +10,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
       <a class="brand" href="#overview" aria-label="EGX Intelligence">
         <span class="brand-mark">EGX</span>
         <span><strong>EGX Intelligence</strong><small>منصة ذكاء السوق المصري</small></span>
@@ -43,7 +43,7 @@
 
     <main class="main">
       <header class="topbar">
-        <button class="menu-button" id="menuButton" aria-label="فتح القائمة">☰</button>
+        <button class="menu-button" id="menuButton" type="button" aria-label="فتح القائمة" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>السوق المصري</span><b>/</b><strong id="pageTitle">نظرة عامة</strong></div>
         <div class="topbar-right"><span class="market-chip">EGX · EGP</span><span class="date-chip" id="dataDate">تحميل البيانات…</span></div>
       </header>
@@ -57,7 +57,7 @@
       </section>
     </main>
   </div>
-  <div class="scrim" id="scrim"></div>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
   <script src="./assets/news-desk.js" defer></script>
   <script src="./assets/fundamental-analysis.js" defer></script>
   <script src="./assets/v1-nonprice-modules.js" defer></script>
