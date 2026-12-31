@@ -186,3 +186,12 @@ The linked End User Terms and Conditions materially restrict use:
 Sources: https://www.directfn.com.eg/EUTC.aspx and https://www.directfn.com.eg/delayed.aspx.
 
 **Decision:** DirectFN is a confirmed technical/distribution capability, but the published end-user terms do not grant EGX Intelligence the right to reprocess and publicly display the feed to its own users. The delayed-feed page is not proof of free access or a platform redistribution licence. Do not scrape its public demo, embed its iframe as a workaround, reverse engineer its endpoints, or build an adapter under the ordinary end-user terms. Only reconsider after a separate written B2B agreement expressly covers this platform's server-side collection, retention, processing, derived analytics, display audience, redistribution and cost; no such agreement or permission is currently on file.
+
+
+## 16. MIST Information Services: XML feed lead; free app is not a feed licence
+
+MIST publicly describes an XML data-feed product delivered to clients on demand. The published product description says it can contain EGX market data delayed by 20 minutes, technical data, financial news, corporate news, insider actions/trades, financial statements, company announcements, audit reports and economic agenda items: https://www.mist-net.com/EGX-Information-Products.aspx.
+
+MIST's public company profile describes customers across banks, brokers, portfolio managers, funds and private investors, but the product page does not publish an API specification, feed price, source lineage, retention rights, public-display rights or redistribution terms. MIST's Google Play listing describes the separate MIST Borsa app as free and ad-sponsored; that is not a grant to use the XML feed or extract data from the app: https://play.google.com/store/apps/details?id=com.mist.mistborsa. MIST publishes general contact details at https://www.mist-net.com/contact-us.aspx.
+
+**Decision:** record MIST as a technical distribution lead only, not as a free or approved market-data source. Before any integration, written answers are required on upstream data lineage (including whether the feed is EGID-licensed), free or no-cost access eligibility, exact delay and instrument coverage, API authentication and rate limits, retention/storage, processing/derived analytics, private/public display and redistribution. No app scraping, feed request, account, credentials, adapter or permission change is authorized by the public product description.
