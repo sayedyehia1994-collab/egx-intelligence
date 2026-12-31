@@ -46,6 +46,8 @@ const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
 const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
 const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/legacy-snapshot","data/financial-statements"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],methodology:[],dataCenter:[]};
+
+const analysisEngineNotice = '<div class="note-box warn" style="margin-bottom:14px"><b>محرك التحليل الأساسي والفني — قيد الاعتماد.</b> تم تجهيز محرك جودة وربحية ومخاطر أساسية، وربطه بنتائج الاتجاه والزخم والنماذج الفنية. لا تُحسب الدرجات على بيانات فعلية قبل اعتماد حقوق المعالجة وجودة البيانات. درجة الفرصة تظل غير متاحة حتى وجود قيمة عادلة موثقة وسعر مرخص مطابق التاريخ؛ وعند غياب الحقوق أو فشل الجودة تكون الثقة صفرًا.</div>';
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
 function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
 function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
@@ -184,6 +186,7 @@ function fundamentals(){
  }).join("");
  const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
  return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
+ analysisEngineNotice+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
  basisWarning+
  section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
@@ -355,6 +358,7 @@ function technicalResearchPage(){
  ].map(([label,value])=>'<tr><td>'+esc(label)+'</td><td>'+fmt(value,0)+'</td></tr>');
  const limitations=(r.limitations||[]).map(x=>'<li>'+esc(x)+'</li>').join("");
  return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","محركات وصفية موحدة للمؤشرات والاتجاه والزخم والتذبذب والشموع والنماذج السعرية والاختراقات ودراسة الأحداث. لا تتحول المخرجات إلى توصيات تداول.", "آخر تدقيق تاريخي: "+esc(r.engineAudit.asof))+
+ analysisEngineNotice+
  '<div class="note-box warn" style="margin-bottom:14px"><b>حالة الاعتماد: بحثي فقط — غير معتمد إنتاجيًا.</b><br>'+esc(r.sourceNotice)+'</div>'+
  '<div class="grid stats-grid">'+
  stat("ملفات الأسهم المحملة",fmt(r.engineAudit.loaded,0),"من أصل "+fmt(r.engineAudit.expected,0)+" ملف في الأرشيف التاريخي")+
