@@ -19,8 +19,10 @@ const freeRegistry = JSON.parse(await readFile(new URL("../data/reference/free-m
 
 // 1. Shape: every free-source id has an independent key with all five uses.
 const freeIds = freeRegistry.sources.map(source => source.id).sort();
-const keyIds = registry.sources.map(source => source.id).sort();
-assert.deepEqual(keyIds, freeIds, "every source in the free-source registry needs its own permission key");
+const keyIds = registry.sources.filter(source => source.id !== "raylcharts_news").map(source => source.id).sort();
+assert.deepEqual(keyIds, freeIds, "every market-data source in the free-source registry needs its own permission key");
+const raylNewsSource = registry.sources.find(source => source.id === "raylcharts_news");
+assert.ok(raylNewsSource && Object.values(raylNewsSource.uses).every(value => value === "denied"), "the separate RAYL news source must have its own default-denied permission key");
 for (const source of registry.sources) {
   assert.deepEqual(Object.keys(source.uses).sort(), [...USES].sort(), source.id + " must state a decision for all five uses");
   assert.ok(source.reason && source.reason.length > 40, source.id + " needs a recorded reason");
