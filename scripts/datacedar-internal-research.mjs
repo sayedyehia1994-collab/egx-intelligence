@@ -11,7 +11,7 @@ export const MAX_QUERY_DAYS = 365;
 const REQUIRED_USES = ["collect", "process"];
 
 function validDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (year < 1 || month < 1 || month > 12) return false;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -44,7 +44,7 @@ function validateRange(start, end, now) {
     throw new TypeError("start and end must be valid ordered Gregorian dates");
   }
   const days = (Date.parse(end + "T00:00:00Z") - Date.parse(start + "T00:00:00Z")) / 86400000;
-  if (days > MAX_QUERY_DAYS) throw new RangeError("bounded_internal_query_exceeds_366_day_window");
+  if (days > MAX_QUERY_DAYS) throw new RangeError("bounded_internal_query_exceeds_365_day_window");
   const cairoToday = cairoSessionDate(now.getTime());
   if (end > cairoToday) throw new RangeError("query_end_cannot_be_in_the_future");
 }
