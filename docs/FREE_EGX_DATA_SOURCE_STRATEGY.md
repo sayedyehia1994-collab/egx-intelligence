@@ -170,3 +170,19 @@ Status: **verified commercial/technical lead only**. No Thndr account, API, endp
 ## 14. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
+
+
+## 15. DirectFN delayed feed: technical capability confirmed, reuse rights do not fit the platform
+
+DirectFN's EGX delayed-feed page says it can provide delayed market information through a web-service structure or an iframe solution on request, including last trade, bid/ask, OHLC, volume, turnover, market summaries, indices and symbol reference fields: https://www.directfn.com.eg/delayed.aspx.
+
+The linked End User Terms and Conditions materially restrict use:
+- Section 4.1 authorizes receipt/use only under the agreement and expressly prohibits other use, including retransmission or reprocessing, in whole or in part.
+- Section 4.2 limits an organization's use to its internal use and employees, not redistribution to another person/entity.
+- Section 3.48 describes the service right as personal to the subscriber and non-transferable.
+- Section 5 states subscription fees are payable and may be charged monthly, quarterly, half-yearly or annually.
+- The terms also contemplate additional written approval and fees where required by DirectFN or its information provider.
+
+Sources: https://www.directfn.com.eg/EUTC.aspx and https://www.directfn.com.eg/delayed.aspx.
+
+**Decision:** DirectFN is a confirmed technical/distribution capability, but the published end-user terms do not grant EGX Intelligence the right to reprocess and publicly display the feed to its own users. The delayed-feed page is not proof of free access or a platform redistribution licence. Do not scrape its public demo, embed its iframe as a workaround, reverse engineer its endpoints, or build an adapter under the ordinary end-user terms. Only reconsider after a separate written B2B agreement expressly covers this platform's server-side collection, retention, processing, derived analytics, display audience, redistribution and cost; no such agreement or permission is currently on file.
