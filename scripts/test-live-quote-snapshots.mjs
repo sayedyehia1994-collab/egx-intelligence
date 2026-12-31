@@ -84,4 +84,25 @@ assert.equal(compareLiveQuoteSnapshots(
   {now}
 ).discrepancies.some(x=>x.type==="currency_mismatch"),true);
 
+const quote2 = quote({instrumentId:"EGS60081C014",ticker:"FWRY",lastPrice:5.20});
+const quote3 = quote({instrumentId:"EGS691S1C011",ticker:"TMGH",lastPrice:86.00});
+const partialA = snapshot("official","2026-12-31T10:20:00Z",quote(),{quotes:[quote(),quote2]});
+const partialB = snapshot("vendor","2026-12-31T10:20:30Z",quote(),{quotes:[quote(),quote3]});
+const universeAudit = compareLiveQuoteSnapshots(partialA,partialB,{
+  now,expectedInstrumentIds:["EGS60121C018","EGS60081C014","EGS691S1C011"]
+});
+assert.equal(universeAudit.ok,true);
+assert.equal(universeAudit.summary.expectedUniverse.expectedInstrumentCount,3);
+assert.equal(universeAudit.summary.expectedUniverse.coveredInA,2);
+assert.equal(universeAudit.summary.expectedUniverse.coveredInB,2);
+assert.equal(universeAudit.summary.expectedUniverse.coveragePctA,66.67);
+assert.deepEqual(universeAudit.summary.expectedUniverse.missingExpectedInA,["EGS691S1C011"]);
+assert.deepEqual(universeAudit.summary.expectedUniverse.missingExpectedInB,["EGS60081C014"]);
+assert.deepEqual(universeAudit.summary.expectedUniverse.unexpectedInA,[]);
+assert.deepEqual(universeAudit.summary.expectedUniverse.unexpectedInB,[]);
+const badUniverse = compareLiveQuoteSnapshots(partialA,partialB,{
+  now,expectedInstrumentIds:["EGS60121C018","EGS60121C018"]
+});
+assert.equal(badUniverse.ok,false,"duplicate expected identities must fail closed");
+
 console.log("Live quote snapshot validation PASS: capture chronology, provider-vs-trade timestamps, source divergence and identity.");
