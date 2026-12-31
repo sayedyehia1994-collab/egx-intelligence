@@ -12,13 +12,13 @@ const modules=context.window.EGXV1Modules;
 const app=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
 const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
 assert.match(html,/data-page="events"/);
-assert.match(html,/data-page="riskPortfolio"/);
+assert.match(html,/data-page="riskPortfolio"/);\nassert.match(html,/data-page="companyResearch"/);
 assert.ok(html.indexOf("./assets/fundamental-analysis.js")<html.indexOf("./assets/v1-nonprice-modules.js"));
 assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets/app.js"));
 assert.match(app,/events:\["data\/reference\/company-event-register\.json"/);
 assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/);
 assert.match(app,/events:issuerEventsPage/);
-assert.match(app,/riskPortfolio:riskPortfolioPage/);
+assert.match(app,/riskPortfolio:riskPortfolioPage/);\nassert.match(app,/companyResearch:companyResearchPage/);\nassert.match(app,/companyResearch:\\["data\\/financial-statements"/);\nassert.match(app,/$("#pageContent").addEventListener\("input"/);\nassert.match(app,/$("#pageContent").addEventListener\("change"/);
 assert.match(app,/issuerSource\?\.uses\?\.\[use\]==="approved"/);
 
 assert.ok(engine&&modules,"V1 non-price modules must load before the application");
