@@ -96,9 +96,12 @@ export function selectBestSourcePerField({
   }
   const selections = {};
   const instruments = {};
-  for (const group of [...groups.values()].sort((a, b) =>
-    String(a.instrumentKey ?? "").localeCompare(String(b.instrumentKey ?? "")) ||
-    a.field.localeCompare(b.field))) {
+  for (const group of [...groups.values()].sort((a, b) => {
+    const leftInstrument = String(a.instrumentKey ?? "");
+    const rightInstrument = String(b.instrumentKey ?? "");
+    if (leftInstrument !== rightInstrument) return leftInstrument < rightInstrument ? -1 : 1;
+    return a.field === b.field ? 0 : a.field < b.field ? -1 : 1;
+  })) {
     const { instrumentKey, field } = group;
     const sourceCounts = new Map();
     for (const candidate of group.candidates) {
