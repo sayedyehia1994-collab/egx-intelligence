@@ -5,10 +5,13 @@ on:
     paths:
       - "data/reference/instrument-master.json"
       - "data/reference/issuer-event-ledger.json"
+      - "data/reference/expected-instrument-universe.json"
       - "scripts/*instrument-master*"
       - "scripts/reconcile-ticker-identities.mjs"
       - "scripts/*issuer-event-ledger*"
+      - "scripts/*instrument-universe-coverage*"
       - "scripts/test-instrument-event-contracts.mjs"
+      - "scripts/test-instrument-universe-coverage.mjs"
       - ".github/workflows/instrument-event-contracts.yml"
   push:
     branches:
@@ -44,6 +47,12 @@ jobs:
         run: node scripts/test-instrument-master-validator.mjs
       - name: Validate empty canonical instrument master
         run: node scripts/validate-instrument-master.mjs
+      - name: Check segmented universe coverage audit syntax
+        run: node --check scripts/audit-instrument-universe-coverage.mjs
+      - name: Test segmented expected-universe coverage audit
+        run: node scripts/test-instrument-universe-coverage.mjs
+      - name: Audit current segmented expected universe
+        run: node scripts/audit-instrument-universe-coverage.mjs
       - name: Check issuer-event validator syntax
         run: node --check scripts/validate-issuer-event-ledger.mjs
       - name: Test issuer-event admission and retained source bytes
