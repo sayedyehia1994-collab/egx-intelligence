@@ -143,7 +143,7 @@ function fundamentals(){
  const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
  const canDisplayAuditedFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
  const allRecords=canDisplayAuditedFinancialData?Object.values(state.data.auditedMetrics?.records||{}):[];
- const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
+ const records=window.EGXV1Modules?.filterFinancialRecords(allRecords,state.query)||[];
  const financialRights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
  const scorecards=window.EGXV1Modules?.renderFundamentalScorecards(records,financialRights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح في هذه النسخة.</div>';
  const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
@@ -191,8 +191,7 @@ function companyResearchPage(){
  const rights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
  const canDisplayFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
  const all=canDisplayFinancialData?Object.values(state.data.auditedMetrics?.records||{}).filter(x=>x&&typeof x.ticker==="string"):[];
- const search=state.query.trim(),tickerSearch=/^[A-Z0-9._-]{1,24}$/i.test(search)?search.toUpperCase():"";
- const records=all.filter(x=>tickerSearch?x.ticker.trim().toUpperCase()===tickerSearch:(!search||String(x.issuer||"").toLowerCase().includes(search.toLowerCase())));
+ const records=window.EGXV1Modules?.filterFinancialRecords(all,state.query)||[];
  const metricLabels={revenue:"الإيرادات",gross_profit:"مجمل الربح",operating_profit:"ربح التشغيل",net_profit:"صافي الربح",total_assets:"إجمالي الأصول",total_liabilities:"إجمالي الالتزامات",equity:"حقوق الملكية",operating_cash_flow:"التدفق النقدي التشغيلي",capital_expenditure:"الإنفاق الرأسمالي",gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",return_on_assets_pct:"العائد على الأصول",return_on_equity_pct:"العائد على حقوق الملكية",current_ratio:"نسبة التداول",liabilities_to_assets_pct:"الالتزامات / الأصول",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح"};
  const allEvents=[["company",state.data.companyEvents],["issuer",state.data.issuerEvents],["corporate",state.data.corporateActions]].map(([key,data])=>[key,Array.isArray(data?.events)?data.events:[]]);
  const cards=records.map(record=>{
