@@ -115,8 +115,10 @@ export function compareLiveQuoteSnapshots(a, b, {
       if (x.currency !== y.currency) discrepancies.push({instrumentId:id,type:"currency_mismatch",currencyA:x.currency,currencyB:y.currency});
       const delta = Math.abs(x.lastPrice-y.lastPrice);
       const relative = delta / Math.max(Math.abs(x.lastPrice),Math.abs(y.lastPrice),1e-12);
+      const sameSourceTradeTime = sameSource && x.lastTradeAt === y.lastTradeAt;
       if (delta > absoluteTolerance && relative > relativeTolerance) discrepancies.push({
-        instrumentId:id,type:"price_mismatch",priceA:x.lastPrice,priceB:y.lastPrice,
+        instrumentId:id,type:sameSourceTradeTime?"price_changed_without_new_trade_timestamp":"price_mismatch",
+        priceA:x.lastPrice,priceB:y.lastPrice, lastTradeAt:sameSourceTradeTime?x.lastTradeAt:undefined,
         absoluteDifference:delta,relativeDifference:relative
       });
       if (sameSource) {
