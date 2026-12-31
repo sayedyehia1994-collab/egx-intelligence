@@ -198,7 +198,7 @@ assert.match(tickerCoverageHtml,/media\.egx-intelligence\.example\/comi\.jpg/);
 const noTickerCoverageHtml=newsDesk.renderTickerCoverage({items:[{status:"verified",source_id:"raylcharts_news",title:"EFIC only",tickers:["EFIC"]}]},"COMI");
 assert.match(noTickerCoverageHtml,/لا توجد أخبار موثقة منشورة لهذا السهم/);
 const appCoverageSource=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
-assert.match(appCoverageSource,/newsRights=\["collect","store","process","display"\]/);
+assert.match(appCoverageSource,/newsRights=\["collect","store","process","display","redistribute"\]/);
 assert.match(appCoverageSource,/newsPublished=publishedDatasets\(\)\.has\("data\/news-feed\.json"\)/);
 assert.match(appCoverageSource,/renderTickerCoverage\(state\.data\.news,ticker\)/);
 assert.match(appCoverageSource,/tickerCoverage\(record\.ticker\)/);
