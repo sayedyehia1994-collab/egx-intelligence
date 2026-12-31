@@ -112,6 +112,63 @@ export function verifyFieldObservationAgainstBatch(observation, batch, sourceId,
       instrumentId: instrument.instrumentId ?? observation.instrumentId ?? null
     }
   };
+
+}
+
+export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
+  if (!fieldSelection || fieldSelection.status !== "evaluated" ||
+      !fieldSelection.instruments || typeof fieldSelection.instruments !== "object") return null;
+  const instruments = [];
+  const sourceIds = new Set();
+  for (const [instrumentKey, group] of Object.entries(fieldSelection.instruments)) {
+    const selections = group?.selections;
+    if (!selections || typeof selections !== "object") continue;
+    const fields = Object.entries(selections);
+    if (fields.length === 0) continue;
+    const bar = { date: sessionDate };
+    const fieldProvenance = {};
+    let ticker = null;
+    let instrumentId = null;
+    for (const [field, selected] of fields) {
+      if (!["open", "high", "low", "close", "volume"].includes(field)) continue;
+      if (ticker && selected.ticker && ticker !== selected.ticker) {
+        throw new TypeError("selected fields disagree on canonical ticker identity");
+      }
+      if (instrumentId && selected.instrumentId && instrumentId !== selected.instrumentId) {
+        throw new TypeError("selected fields disagree on canonical instrument identity");
+      }
+      ticker ??= selected.ticker ?? null;
+      instrumentId ??= selected.instrumentId ?? null;
+      bar[field] = selected.value;
+      sourceIds.add(selected.sourceId);
+      fieldProvenance[field] = {
+        sourceId: selected.sourceId,
+        score: selected.score,
+        scoreComponents: selected.scoreComponents,
+        observedAt: selected.observedAt,
+        conflict: selected.conflict,
+        conflictingSourceIds: selected.conflictingSourceIds,
+        candidates: selected.candidates
+      };
+    }
+    if (Object.keys(fieldProvenance).length > 0) {
+      instruments.push({
+        instrumentKey,
+        ticker,
+        instrumentId: instrumentId ?? instrumentKey,
+        bars: [bar],
+        fieldProvenance
+      });
+    }
+  }
+  instruments.sort((a, b) => String(a.ticker ?? a.instrumentId).localeCompare(String(b.ticker ?? b.instrumentId)));
+  return {
+    schemaVersion: "1.0.0",
+    sessionDate,
+    status: "derived_unarchived",
+    sourceIds: [...sourceIds].sort(),
+    instruments
+  };
 }
 
 
@@ -300,6 +357,7 @@ export async function runSourceRefresh({
     }
   }
 
+  const unifiedBatch = buildUnifiedFieldBatch(fieldSelection, requestedSession);
   const count = status => results.filter(result => result.status === status).length;
   const succeededCount = count("succeeded");
   const partialCount = count("partial");
@@ -344,6 +402,7 @@ export async function runSourceRefresh({
     complete: status === "success",
     dataAdmission,
     fieldSelection,
+    unifiedBatch,
     results
   };
 }
