@@ -41,7 +41,11 @@ try {
     for (let n = 0; n <= 9; n++) if (isValidIsin(base + n)) return base + n;
     throw new Error("synthetic ISIN generation failed");
   };
-  const mainIsinBase = "EGS00000000";\n  let mainIsin = null;\n  for (let digit = 0; digit <= 9; digit++) if (isValidIsin(mainIsinBase + digit)) { mainIsin = mainIsinBase + digit; break; }\n  assert.ok(mainIsin);\n  const master = { records: [
+  const mainIsinBase = "EGS00000000";
+  let mainIsin = null;
+  for (let digit = 0; digit <= 9; digit++) if (isValidIsin(mainIsinBase + digit)) { mainIsin = mainIsinBase + digit; break; }
+  assert.ok(mainIsin);
+  const master = { records: [
     { instrumentId: "EQ-MAIN-1", instrumentFamily: "equity", isin: "EGS38191C010", issuerId: "ISSUER-1", exchangeCode: "EGX", marketSegment: "main", currency: "EGP", status: "active", validFrom: "2026-01-01", knownFrom: "2026-01-01T00:00:00Z", sourceEvidence: evidence },
     { instrumentId: "DEBT-1", instrumentFamily: "government_bond", isin: isin("ZY"), issuerId: "ISSUER-2", exchangeCode: "EGX", marketSegment: "debt", currency: "EGP", status: "active", validFrom: "2026-01-01", knownFrom: "2026-01-01T00:00:00Z", sourceEvidence: evidence }
   ] };
@@ -58,7 +62,8 @@ try {
   const completeSegments = partialSegments.map(s => s.id === "main" ? {
     ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-MAIN-1"]
   } : s);
-  const masterWithUnexpected = { records: [...master.records, { ...master.records[0], instrumentId: "EQ-MAIN-UNEXPECTED", isin: mainIsin, aliases: [] }] };\n  const complete = auditInstrumentUniverseCoverage({ segments: completeSegments }, masterWithUnexpected, root);
+  const masterWithUnexpected = { records: [...master.records, { ...master.records[0], instrumentId: "EQ-MAIN-UNEXPECTED", isin: mainIsin, aliases: [] }] };
+  const complete = auditInstrumentUniverseCoverage({ segments: completeSegments }, masterWithUnexpected, root);
   assert.equal(complete.valid, false);
   assert.ok(complete.errors.some(x => x.includes("outside the declared complete expected universe")));
 
@@ -76,9 +81,9 @@ try {
   assert.equal(tampered.valid, false);
   assert.ok(tampered.errors.some(x => x.includes("SHA-256 mismatch")));
 
-  const wrongFamilyMaster = { records: [master.records[1]] };
+  const wrongFamilyMaster = { records: [{ ...master.records[0], instrumentId: "EQUITY-MISCLASSIFIED-AS-DEBT", isin: mainIsin, marketSegment: "debt", aliases: [] }] };
   const wrongFamilySegments = partialSegments.map(s => s.id === "debt" ? {
-    ...s, status: "partial_verified", expectedInstrumentIds: ["DEBT-1"], sourceEvidence: evidence
+    ...s, status: "partial_verified", expectedInstrumentIds: ["EQUITY-MISCLASSIFIED-AS-DEBT"], sourceEvidence: evidence
   } : s);
   const wrongFamily = auditInstrumentUniverseCoverage({ segments: wrongFamilySegments }, wrongFamilyMaster, root);
   assert.equal(wrongFamily.valid, false);
