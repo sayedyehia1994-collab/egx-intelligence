@@ -71,23 +71,28 @@
  }
  function securityIdentity(item={}){
   const nested=item?.instrument&&typeof item.instrument==="object"?item.instrument:{};
-  const first=keys=>{for(const key of keys){const value=item?.[key]??nested?.[key];if(typeof value==="string"&&value.trim())return value.trim().toUpperCase();}return "";};
-  return {
-   isin:first(["isin","canonical_id","canonicalInstrumentId","canonical_instrument_id"]),
-   security_id:first(["security_id","securityId"]),
-   instrument_id:first(["instrument_id","instrumentId"])
+  const resolve=keys=>{
+   const values=[...new Set([item,nested].flatMap(source=>keys.map(key=>source?.[key]).filter(value=>typeof value==="string"&&value.trim()).map(value=>value.trim().toUpperCase())))];
+   return values.length>1?null:(values[0]||"");
   };
+  const identity={
+   isin:resolve(["isin","canonical_id","canonicalInstrumentId","canonical_instrument_id"]),
+   security_id:resolve(["security_id","securityId"]),
+   instrument_id:resolve(["instrument_id","instrumentId"])
+  };
+  return Object.values(identity).some(value=>value===null)?null:identity;
  }
  function filterEventsForInstrument(inputs={},instrument={}){
   const ticker=String(instrument?.ticker||"").trim().toUpperCase();
   if(!/^[A-Z0-9._-]{1,24}$/.test(ticker))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
   const target=securityIdentity(instrument);
-  if(!Object.values(target).some(Boolean))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
+  if(!target||!Object.values(target).some(Boolean))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
   return Object.fromEntries(Object.entries(inputs||{}).map(([dataset,raw])=>[dataset,{events:(Array.isArray(raw?.events)?raw.events:[]).filter(item=>{
    if(!item||typeof item!=="object")return false;
    const eventTicker=String(item.ticker||item.instrument?.ticker||"").trim().toUpperCase();
    if(eventTicker&&eventTicker!==ticker)return false;
    const candidate=securityIdentity(item);
+   if(!candidate)return false;
    const shared=Object.keys(target).filter(key=>target[key]&&candidate[key]);
    return shared.length>0&&shared.every(key=>target[key]===candidate[key]);
   })}]));
