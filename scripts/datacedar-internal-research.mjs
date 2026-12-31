@@ -116,7 +116,7 @@ function validatePayload(payload, instrument, start, end, retrievedAt) {
     throw new RangeError("pagination is disabled for bounded internal research queries");
   }
   if (payload.data.length > MAX_DAILY_BARS) {
-    throw new RangeError("bounded_internal_query_bar_limit_exceeded");
+    throw new RangeError("DataCedar response exceeds the 260-bar limit for bounded research");
   }
 
   const bars = [];
