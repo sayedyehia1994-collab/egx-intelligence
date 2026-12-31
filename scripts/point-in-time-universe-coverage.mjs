@@ -144,7 +144,6 @@ export function evaluatePointInTimeUniverseCoverage({
       }
       observedIds.push(instrument.instrumentId);
     }
-    const reportedSet = new Set(reportedIds);
     const observedSet = new Set(observedIds);
     const matched = expectedIds.filter(id => observedSet.has(id));
     const missing = expectedIds.filter(id => !observedSet.has(id));
