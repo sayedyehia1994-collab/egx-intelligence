@@ -121,3 +121,30 @@ A public search surfaced documentation for a separately named `thndr-mcp` projec
 ### Current status
 
 No Telda MCP connection is exposed to ChatGPT in this session, so the live read-only calls above must be performed by Claude through the already configured Telda connection. ChatGPT will review the sanitized evidence and update this handoff. No production integration or ingestion change is authorized by this request.
+
+
+## New official Telda-to-ChatGPT connection discovery (2026-12-31, Africa/Cairo)
+
+### Verified public documentation
+
+- Telda's official Help page now explicitly documents connecting **Telda Invest to ChatGPT**: ChatGPT → Settings → Apps → Telda → Connect, then sign in to Telda and approve the connection in the Telda app.
+- Telda says the user can choose **read-only** access, or additionally allow preparing orders and managing watchlists/alerts. For this EGX Intelligence research, read-only is the appropriate scope; order preparation and account-management permissions are unnecessary.
+- The same Help page says the connection can answer questions about portfolios, EGX stocks/funds and market news.
+- Source: https://telda.app/help.html (section “AI apps”, lines 17–24; accessed 2026-12-31).
+
+### Important distinction and next step
+
+- This is a newly discovered official connection path for ChatGPT and supersedes the earlier assumption that Telda could only be reached through Claude in principle. It does **not** mean Telda is already connected in this ChatGPT account: no Telda tools are exposed in the current session, and the Plugin Directory search returned no Telda listing.
+- The repository owner can connect it manually in ChatGPT Settings → Apps → Telda, approving **read-only** access only. Once connected and exposed in a chat, ChatGPT can inspect the actual available tools and run the same small public-market-data validation directly, without relying solely on a Claude handoff.
+- Do not enable order preparation, order placement, watchlist/alert management, or any account-management scope for this research. Do not request or inspect personal balances, cards, transactions, or private account records.
+
+### Terms / reuse-rights review
+
+- Telda's publicly linked General Terms page is dated **31 January 2022** and describes its payment service. The reviewed public text does not establish a licence for an external research platform to collect, cache, publicly display, redistribute, or commercially reuse EGX market data.
+- The current Help page and app-store listing advertise real-time prices and same-day investing, but marketing statements do not prove API-level quote freshness, historical OHLCV coverage, project entitlement, or redistribution rights.
+- Source: https://telda.app/legal/terms/index.html (last-updated date and scope); https://telda.app/help.html.
+- Rights status for EGX Intelligence therefore remains **unverified / not approved**. No production ingestion, storage, public display, redistribution, or adapter integration is authorized on this evidence alone.
+
+### Current disposition
+
+Telda is a stronger and more practical candidate than previously established because Telda itself documents a ChatGPT connection and EGX research use. The next evidence step is to connect with read-only permission and inspect the actual exposed market-data tools and sanitized responses. Keep all data out of production until identity, timestamps, freshness, field coverage, and explicit project-use rights are independently established.
