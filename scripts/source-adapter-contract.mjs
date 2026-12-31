@@ -3,8 +3,8 @@
  * Adapters normalize observations but never make admission, rights, or archive decisions.
  * This validator is deterministic and performs no I/O.
  */
-const DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
-const TIMESTAMP = /^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/;
 function validDate(value) {
   if (typeof value !== "string" || !DATE.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
