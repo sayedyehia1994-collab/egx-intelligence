@@ -14,8 +14,20 @@ for(const source of registry.sources){
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else assert.equal(source.display_rights,"not_verified");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","directfn_delayed_feed","mist_xml_feed","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
+const directfn=registry.sources.find(s=>s.id==="directfn_delayed_feed");
+assert.equal(directfn.automation_status,"blocked_by_published_terms");
+assert.equal(directfn.storage_rights,"not_verified");
+assert.equal(directfn.display_rights,"not_verified");
+assert.match(directfn.admission,/prohibits reprocessing and retransmission/);
+assert.ok(registry.invariants.includes("directfn_end_user_terms_prohibit_reprocessing_and_redistribution";
+const mist=registry.sources.find(s=>s.id==="mist_xml_feed");
+assert.equal(mist.automation_status,"blocked_pending_api_key_and_rights_approval");
+assert.equal(mist.storage_rights,"not_verified");
+assert.equal(mist.display_rights,"not_verified");
+assert.match(mist.admission,/free ad-supported consumer app does not grant feed\/API rights/);
+assert.ok(registry.invariants.includes("mist_free_consumer_app_does_not_grant_feed_or_redistribution_rights"));));
 assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
 assert.ok(registry.invariants.includes("free_access_does_not_imply_automation_permission"));

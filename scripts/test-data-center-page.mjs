@@ -31,6 +31,10 @@ assert.equal(status.status, "recorded", "the ledger is derived from the platform
 assert.ok(typeof status.asOf === "string" && status.asOf.length >= 10, "the ledger carries its generation time");
 assert.ok(Array.isArray(status.sources) && status.sources.length > permissions.sources.length,
   "the ledger covers the published archive and every registered source");
+const ledgerSourceIds = new Set(status.sources.map(source => source.id));
+for (const source of permissions.sources) {
+  assert.ok(ledgerSourceIds.has(source.id), "the update ledger needs an explicit row for " + source.id);
+}
 for (const source of status.sources) {
   assert.ok(typeof source.status === "string" && source.status.length > 3, source.id + " needs an explicit status");
   if (source.kind === "upstream_source") {

@@ -125,6 +125,73 @@ Before an event can be admitted, it still requires primary EGX/FRA/MCDR/approved
 
 The EGX MCP provider describes a free delayed-data service with stock quotes, indices, corporate actions and stored company data. Its terms state that it is unofficial, that the EGX has not authorized redistribution, and prohibit bulk copying or resale; account and request limits also apply. It is recorded only as a bounded research/discovery candidate, not a platform feed, authoritative source or substitute for licensed exchange data. No connector or automated collection is implemented. See https://egx-mcp.essawy.workers.dev/data and https://egx-mcp.essawy.workers.dev/terms.
 
-## 11. Future implementation gates
+
+## 11. EGID-hosted API documentation discovery (31-Dec-2026)
+
+A public Swagger UI is discoverable on the EGID-owned domain at https://ticker.egidegypt.com/index.html. Its indexed OpenAPI surface advertises a `Feed API v1` with both `Feed` and `DelayedFeed` route groups. Documented operations include:
+- Market-wide and symbol-specific market-watch endpoints;
+- Market status and summary;
+- Symbol trades and today trades;
+- Symbol graph/chart data and historical symbol data, including date-range chart requests;
+- Market depth and per-price depth;
+- Investor/sector/index statistics and market announcements/news;
+- A separate `Settings/GetToken` operation.
+
+This is a materially stronger technical lead than third-party wrappers because the API documentation is hosted on an EGID subdomain and exposes market-data-specific operations. However, public Swagger visibility is **not** proof that the endpoints are publicly callable, free, intended for this project, or licensed for collection, storage, processing, display, or redistribution. The presence of `GetToken` also indicates an authentication workflow may apply; authentication requirements and entitlement scope have not been established.
+
+No API endpoint was called, no token was requested, no credentials/account were created, and no payload was collected. Treat this as an **official technical interface lead pending written EGID confirmation**, not an approved adapter or free feed. The next lawful step is to ask EGID Market Data whether this API is available to a platform operator, what the entitlement and pricing model is, whether delayed-feed access can be granted for evaluation, and which explicit rights cover server-side retention, derived analytics, public display, and redistribution. Contact details published by EGID include marketdata@egidegypt.com and commercial@egidegypt.com (https://egidegypt.com/contact-us.html).
+
+The published product page separately confirms that EGID offers Level 1, Level 2, 15-minute delayed data (excluding order book), historical prices, and EOD/intraday/fundamental reports. It does not publish a free-use grant or a complete public API licensing schedule: https://egidegypt.com/market-data.html.
+
+
+## 12. FoudaLens / SIA House EGID agreement announcement (31-Dec-2026)
+
+FoudaLens now publicly states that SIA House, the company behind the service, has signed an agreement with EGID for Egyptian Exchange market data. Its new real-liquidity/trading-pressure page describes trade-level session analysis and refresh timing by subscription tier. This is a stronger partnership lead than the earlier unsubstantiated About-page reference and should be recorded for future diligence.
+
+It does **not** establish that SIA House can sublicense raw EGID data to this project, that FoudaLens exposes a usable API, that any data can be retained or redistributed by EGX Intelligence, or that the service is free. The page's own explanation also clarifies that its "buy/sell pressure" is a derived directional-pressure measure, not literal net cash entering or leaving a stock. Do not treat this metric as actual net investor flows.
+
+Status: partnership/licensing discussion lead only. No account, API call, scraping, data copy, adapter, payment, or permission change. Any approach must request written confirmation of sublicense scope, permitted audiences, retention, derived analytics, display, redistribution, and pricing. Source: https://foudalens.com/en/egx-trading-flow.
+
+## 13. Thndr real-time EGX feed: verified distribution lead, current lineage still unknown
+
+Thndr's current Help Center states that EGX prices, index levels, turnover and volume update in real time while the EGX is trading: https://support.thndr.app/en/articles/841334-understanding-the-market-overview-on-thndrx-desktop. A Thndr article also explicitly described its market data as powered by EGID: https://thndr.app/blogpost/investing-in-egypt-made-easy/. Separately, a current Feed Squad engineering job description says Thndr ingests data from different providers, sometimes multiple providers per market, and unifies them internally: https://careers.4dxventures.com/companies/thndr/jobs/100690432-senior-backend-engineer-feed-squad.
+
+Taken together, these sources establish that Thndr publicly offers real-time EGX market information and historically attributed market data to EGID, while its current feed architecture may combine multiple providers. They do **not** establish that every current EGX field is sourced from EGID, that Thndr is authorized to sublicense data, or that it offers an external API or free platform-use rights. The older EGID attribution must not be treated as proof of current source lineage or onward licensing.
+
+Diligence questions for a possible lawful distribution route:
+- Does Thndr currently receive EGX market data directly from EGID, from another EGID-licensed vendor, or from multiple providers?
+- Which EGX datasets and fields are covered, and what are their publication delays and historical depth?
+- Does Thndr offer a B2B/data partnership or API for independent research platforms?
+- Would the agreement expressly permit server-side collection, retention, derived analytics, public display and redistribution, and what audiences/territories are covered?
+- Are non-display/internal research rights distinct from display or redistribution rights?
+
+Status: **verified commercial/technical lead only**. No Thndr account, API, endpoint, data export, scraping, credential, or permission was used or created. Do not implement an adapter or copy data from the consumer app. Contact Thndr for written source-lineage and partnership information, and separately obtain any required EGID rights.
+
+## 14. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
+
+
+## 15. DirectFN delayed feed: technical capability confirmed, reuse rights do not fit the platform
+
+DirectFN's EGX delayed-feed page says it can provide delayed market information through a web-service structure or an iframe solution on request, including last trade, bid/ask, OHLC, volume, turnover, market summaries, indices and symbol reference fields: https://www.directfn.com.eg/delayed.aspx.
+
+The linked End User Terms and Conditions materially restrict use:
+- Section 4.1 authorizes receipt/use only under the agreement and expressly prohibits other use, including retransmission or reprocessing, in whole or in part.
+- Section 4.2 limits an organization's use to its internal use and employees, not redistribution to another person/entity.
+- Section 3.48 describes the service right as personal to the subscriber and non-transferable.
+- Section 5 states subscription fees are payable and may be charged monthly, quarterly, half-yearly or annually.
+- The terms also contemplate additional written approval and fees where required by DirectFN or its information provider.
+
+Sources: https://www.directfn.com.eg/EUTC.aspx and https://www.directfn.com.eg/delayed.aspx.
+
+**Decision:** DirectFN is a confirmed technical/distribution capability, but the published end-user terms do not grant EGX Intelligence the right to reprocess and publicly display the feed to its own users. The delayed-feed page is not proof of free access or a platform redistribution licence. Do not scrape its public demo, embed its iframe as a workaround, reverse engineer its endpoints, or build an adapter under the ordinary end-user terms. Only reconsider after a separate written B2B agreement expressly covers this platform's server-side collection, retention, processing, derived analytics, display audience, redistribution and cost; no such agreement or permission is currently on file.
+
+
+## 16. MIST Information Services: XML feed lead; free app is not a feed licence
+
+MIST publicly describes an XML data-feed product delivered to clients on demand. The published product description says it can contain EGX market data delayed by 20 minutes, technical data, financial news, corporate news, insider actions/trades, financial statements, company announcements, audit reports and economic agenda items: https://www.mist-net.com/EGX-Information-Products.aspx.
+
+MIST's public company profile describes customers across banks, brokers, portfolio managers, funds and private investors, but the product page does not publish an API specification, feed price, source lineage, retention rights, public-display rights or redistribution terms. MIST's Google Play listing describes the separate MIST Borsa app as free and ad-sponsored; that is not a grant to use the XML feed or extract data from the app: https://play.google.com/store/apps/details?id=com.mist.mistborsa. MIST publishes general contact details at https://www.mist-net.com/contact-us.aspx.
+
+**Decision:** record MIST as a technical distribution lead only, not as a free or approved market-data source. Before any integration, written answers are required on upstream data lineage (including whether the feed is EGID-licensed), free or no-cost access eligibility, exact delay and instrument coverage, API authentication and rate limits, retention/storage, processing/derived analytics, private/public display and redistribution. No app scraping, feed request, account, credentials, adapter or permission change is authorized by the public product description.
