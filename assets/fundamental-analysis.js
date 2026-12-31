@@ -96,18 +96,19 @@
   const cash= higherBetter(metricValue(map,"operating_cash_to_net_profit"),0,1.25);
   const penalty=flags.reduce((s,flag)=>s+(PENALTIES[flag]||0),0);
   const unclassifiedWarningFlags=flags.filter(flag=>!Object.hasOwn(PENALTIES,flag));
-  // No warning flags are not proof of high earnings quality. Only a non-empty,
-  // fully classified warning set can produce this narrow adjustment dimension.
-  const warningAdjustmentScore=flags.length>0&&unclassifiedWarningFlags.length===0?clamp(100-penalty):null;
   const profitabilityScore=profitability.available>=3?profitability.score:null;
   const dimensions=[
    {name:"profitability",score:profitabilityScore,weight:30},
    {name:"liquidity",score:liquidity,weight:15},
    {name:"leverage",score:leverage,weight:15},
-   {name:"cash_conversion",score:cash,weight:20},
-   {name:"known_warning_adjustment",score:warningAdjustmentScore,weight:20}
+   {name:"cash_conversion",score:cash,weight:20}
   ];
   const quality=weightedAvailable(dimensions);
+  // Recognized warnings reduce the composite score directly. Missing or
+  // unclassified warning metadata never creates a positive quality dimension.
+  const appliedWarningPenaltyPoints=unclassifiedWarningFlags.length===0&&flags.length>0?penalty:0;
+  const qualityScore=quality.available>=3&&unclassifiedWarningFlags.length===0
+   ?clamp(quality.score-appliedWarningPenaltyPoints):null;
   const risk=weightedAvailable([
    {score:finite(liquidity)?100-liquidity:null,weight:30},
    {score:finite(leverage)?100-leverage:null,weight:35},
@@ -122,7 +123,7 @@
    schemaVersion:1,status:"research_only_explainable_fundamental_diagnostics",ticker:record.ticker,canonicalId:record.canonical_id,
    period:{...record.period},reportingBasis:record.reporting_basis,currency:record.currency,auditStatus:record.audit_status,
    scores:{
-    quality:{value:quality.available>=3?quality.score:null,status:quality.available>=3?"provisional":"insufficient_financial_coverage",coverage:quality.coverage,dimensions,profitabilityMetricCoverage:profitability.coverage},
+    quality:{value:qualityScore,status:qualityScore!==null?"provisional":unclassifiedWarningFlags.length>0?"withheld_unclassified_warning_flags":"insufficient_financial_coverage",coverage:quality.coverage,dimensions,profitabilityMetricCoverage:profitability.coverage,warningPenaltyPoints:appliedWarningPenaltyPoints},
     risk:{value:risk.available>=2?risk.score:null,status:risk.available>=2?"provisional":"insufficient_risk_inputs",coverage:risk.coverage,dimensions:[
      {name:"liquidity_risk",value:finite(liquidity)?Number((100-liquidity).toFixed(2)):null},
      {name:"leverage_risk",value:finite(leverage)?Number((100-leverage).toFixed(2)):null},
@@ -132,11 +133,11 @@
     confidence:{value:confidence,status:rightsApproved?"provisional":"withheld_pending_documented_financial_data_rights",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
    },
    warnings:flags,
-   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints:warningAdjustmentScore===null?0:penalty,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
+   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
     "Scores are provisional research diagnostics, not forecasts, audit opinions, or investment recommendations.",
     "Absolute thresholds are not sector-calibrated; cross-sector rankings are disabled.",
     "Reported profitability can be distorted by acquisitions, fair-value gains, non-recurring items and non-controlling interests; recognized warnings are shown separately and are not silently normalized.",
-    "An empty warning list is not treated as proof of high earnings quality; the warning-adjustment dimension is withheld when no recognized warning or any unclassified warning exists.",
+    "An empty warning list does not add a positive earnings-quality score; recognized warning penalties reduce the composite score directly, while unclassified warning flags withhold that score.",
     "Confidence metric coverage is calculated from the eight underlying financial metrics, not from the number of populated score dimensions.",
     "Missing metrics are excluded from component denominators and reduce coverage/confidence; missing values are never treated as zero.",
     "Opportunity and valuation remain unavailable until a source-backed valuation model, share-count/corporate-action basis and rights-approved price on a matched date exist.",
