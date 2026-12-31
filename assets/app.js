@@ -401,7 +401,7 @@ function dataCenter(){
  const archiveStatus=archiveRecord?.status||"غير مسجل";
  const archiveSession=archiveRecord?.lastSession||"غير متاحة";
  const archiveSuccess=archiveRecord?.lastSuccessAt||"غير متاح";
- const archiveLag=Number.isFinite(Number(archiveRecord?.lagDays))?fmt(archiveRecord.lagDays,0)+" يوم":"غير متاح";
+ const archiveLag=archiveRecord?.lagDays!==null&&archiveRecord?.lagDays!==undefined&&Number.isFinite(Number(archiveRecord.lagDays)?fmt(archiveRecord.lagDays,0)+" يوم":"غير متاح";
  const freshness=window.EGXSnapshotFreshness?.evaluate(snapshot);
  const freshnessLabel=freshness?.fresh?"فحص سابق داخل الصلاحية":freshness?.reason==="expired"?"فحص الحداثة منتهي الصلاحية":"الحداثة غير مؤكدة";
  const snapshotSession=snapshot.session||snapshot.expected_session||"غير محددة";
