@@ -31,7 +31,7 @@ const panelSource=app.slice(panelStart,panelEnd);
 const fullDigest="a".repeat(64);
 const panelHtml=vm.runInNewContext(panelSource+"\ndatasetPanel()",{
  state:{data:{
-  publicationStatus:{datasets:[{path:"data/financial-statements",status:"published",uses:["store","process","display"],declaredSources:["issuer_ir"],provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z"}}],withheld:[{path:"data/legacy-snapshot",status:"withheld",basis:"excluded_from_v1_nonprice_scope",reason:"excluded from V1",uses:["store","display"],declaredSources:["tradingview_market_data"],provenance:{upstreamSources:["tradingview_market_data"],originRepository:"legacy-repo",importedAt:"2026-12-29T00:00:00Z"}}]},
+  publicationStatus:{datasets:[{path:"data/financial-statements",status:"published",uses:["store","process","display"],declaredSources:["issuer_ir"],provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z"}}],withheld:[{path:"data/legacy-snapshot",status:"withheld",basis:"excluded_from_v1_nonprice_scope",reason:"excluded from V1",uses:["store","display"],declaredSources:["tradingview_market_data"],provenance:{upstreamSources:["tradingview_market_data"],originRepository:"legacy-repo",importedAt:"2026-12-29T00:00:00Z",sourceFileSha256:"b".repeat(64)}}]},
   auditedMetrics:{provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z",sourceFileSha256:fullDigest}}
  }},
  USE_AR:{store:"التخزين",process:"المعالجة",display:"العرض"},
@@ -45,6 +45,7 @@ assert.ok(panelHtml.includes("issuer-site")&&panelHtml.includes("2026-12-30T10:0
 assert.ok(panelHtml.includes("issuer_ir"));
 assert.ok(panelHtml.includes("مستبعد من نطاق V1"));
 assert.ok(panelHtml.includes("غير مسجل"),"withheld dataset files must not claim an available file digest");
+assert.ok(!panelHtml.includes("b".repeat(64)),"a digest in withheld publication metadata must never be exposed as a loaded-file digest");
 
 
 // 3. No source count, approval count or date is typed into the page.
