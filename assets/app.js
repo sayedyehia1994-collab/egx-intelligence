@@ -443,6 +443,34 @@ function methodology(){
  section("قواعد قبول البيانات",'<div class="section-body"><ul class="list-clean"><li><span>المصدر والملف</span><b>دليل أصلي قابل للتتبع</b></li><li><span>الفترة وأساس التقرير</span><b>يُحفظان كما وردا</b></li><li><span>المدقق والمراجع</span><b>تمييز صريح دون خلط</b></li><li><span>المفقود وغير المتاح</span><b>لا يتحول إلى صفر</b></li><li><span>الحدث والإفصاح</span><b>لا يساوي تحقق bytes</b></li><li><span>التشخيص</span><b>ليس تقييمًا أو توصية</b></li></ul></div>')+
  '</div><div class="note-box warn" style="margin-top:14px"><b>حدود الإصدار الأول:</b> لا أسعار سوق أو OHLCV أو توقعات أو إشارات تداول أو قياس أداء تاريخي. الأخبار والمحافظ وإدارة المخاطر الإنتاجية غير مفعّلة ما لم تُسجل حقوقها واختباراتها المستقلة. هذه الصفحة تصف قواعد النشر ولا تمنح أي صلاحية جديدة.</div>';
 }
+function datasetPanel(){
+ const publication=state.data.publicationStatus;
+ if(!publication)return '<div class="note-box warn">سجل النشر غير متاح؛ لا يمكن إثبات حالة أي مجموعة بيانات.</div>';
+ const records=[...(publication.datasets||[]),...(publication.withheld||[])];
+ if(!records.length)return '<div class="note-box">لا توجد مجموعات بيانات مصنفة في سجل النشر الحالي.</div>';
+ const keysByPath={
+  "data/financial-statements":["auditedMetrics","financialReconciliation","earningsQuality"],
+  "data/news-feed.json":["news"],
+  "data/reference/company-event-register.json":["companyEvents"],
+  "data/reference/issuer-events-register.json":["issuerEvents"],
+  "data/reference/corporate-actions-register.json":["corporateActions"]
+ };
+ const rows=records.map(record=>{
+  const keys=keysByPath[record.path]||[];
+  const provenances=keys.map(key=>state.data[key]?.provenance).filter(Boolean);
+  const source=provenances[0]||{};
+  const prov={...(record.provenance||{}),...source};
+  const digests=[...new Set(provenances.map(item=>item.sourceFileSha256).filter(Boolean))];
+  if(!prov.sourceFileSha256&&digests.length===1)prov.sourceFileSha256=digests[0];
+  const sources=Array.isArray(prov.upstreamSources)&&prov.upstreamSources.length?prov.upstreamSources:(record.declaredSources||[]);
+  const sourceText=sources.length?sources.map(esc).join("، "):"غير مسجل";
+  const digestText=digests.length?digests.map(esc).join(" · "):(prov.sourceFileSha256?esc(prov.sourceFileSha256):"غير مسجل");
+  const blocked=blockedRightsText(record);
+  const stateLabel=record.status==="published"?"منشور":record.status==="withheld"?"محجوب":"غير محدد";
+  return '<tr><td><b>'+esc(record.path)+'</b></td><td>'+stateLabel+'</td><td>'+esc((record.uses||[]).map(use=>USE_AR[use]||use).join("، ")||"غير محدد")+'</td><td>'+sourceText+'</td><td>'+esc(prov.originRepository||"غير مسجل")+'</td><td>'+esc(prov.importedAt||"غير مسجل")+'</td><td><span dir="ltr">'+digestText+'</span></td><td>'+blocked+'</td></tr>';
+ });
+ return section("سجل المجموعات وبيانات المصدر",table(["المجموعة","حالة النشر","الاستخدامات","المصادر الأصلية","مستودع الأصل","تاريخ الاستيراد","بصمة SHA-256 الكاملة","الحقوق الناقصة"],rows),"تُعرض البيانات الوصفية من سجل النشر، وتُعرض بصمة الملف فقط للملفات المنشورة والمحملة عبر قائمة السماح. غير المسجل يظل غير متاح.");
+}
 function dataCenter(){
  const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
