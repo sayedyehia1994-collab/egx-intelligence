@@ -10,10 +10,10 @@ Status meanings:
 
 | Product area | Current implementation evidence | V1 publication decision | Remaining acceptance |
 |---|---|---|---|
-| Application shell and navigation | Static site shell; 14 navigable pages; browser application and responsive assets | Publish | Route smoke test, accessibility and mobile/desktop checks |
+| Application shell and navigation | Static site shell; 16 navigable pages after adding Events & Disclosures and Portfolio & Risk; browser application and responsive assets | Publish UI shell | Route smoke test, accessibility and mobile/desktop checks |
 | Market overview | Overview UI consumes imported legacy market snapshot | Withhold source-derived market values until permissions are approved | Permitted source, freshness, session and full coverage |
 | Equity screener | Screener UI and imported ticker snapshot; initial 299-row ticker master has unverified identity | Publish UI only; withhold ticker-derived market dataset | Authoritative instrument identity, permitted current prices and full-universe parity |
-| Company fundamentals | Fundamental UI and financial reconciliation/metrics pipelines; currently only a small audited FY2025 sample | Publish methodology/status only; withhold source-derived statements and metrics | Rights-cleared issuer documents, multi-period and full-universe coverage, basis/unit reconciliation |
+| Company fundamentals | Fundamental UI, reconciliation/metrics pipelines, plus a gated explainable diagnostic engine for quality, balance-sheet risk and confidence | Publish methodology and gated engine UI only; withhold source-derived statements and computed scores until rights pass | Rights-cleared issuer documents, multi-period and full-universe coverage, basis/unit reconciliation, independent calibration and sector comparability |
 | Earnings quality | Descriptive report pipeline and contract tests; sample currently four issuers for FY2025 | Withhold report until rights gate passes | Broader multi-period/sector sample and permitted issuer source use |
 | Technical analysis | Indicator, context, swing-zone, pattern, breakout and unified-analysis engines with formula/prefix tests | Publish engine documentation and unavailable state; withhold source-derived outputs | Admitted OHLCV, corporate-action basis, point-in-time universe and full-history parity |
 | Signals and patterns | UI modules and technical logic exist | No actionable signal publication | Validated price basis, point-in-time signal ledger, forward evaluation and explicit counter-evidence |
@@ -22,15 +22,21 @@ Status meanings:
 | Historical backtesting | Backtest engine and runner tests; conservative stop-first and proxy-open handling | Publish methodology and test status only; withhold legacy-derived metrics | Rights-cleared history, corporate actions, delisted universe, point-in-time signals and untouched holdout |
 | Market-data quality | Quality audit builders and tests exist | Withhold source-derived archive quality report where source use is not approved | Permitted archive and complete per-session/per-instrument evidence |
 | Instrument identity | Temporal identity schema, byte-verification and admission gates; 299 imported tickers remain unverified | Publish template/governance status only | Authoritative evidence, effective-time and knowledge-time mappings |
-| Corporate actions and issuer events | Registers, chronology and evidence audits exist; automatic adjustment remains disabled | Publish governance status; no unverified adjustment or event-derived trading signal | Primary-source evidence, canonical identity, effective session and independently verified price basis |
+| Corporate actions and issuer events | Registers, chronology and evidence audits exist; a dedicated Events & Disclosures page now reads each register only through the exact publication allowlist; automatic adjustment remains disabled | Publish page/status only while datasets are withheld; no unverified event or adjustment claims | Rights-cleared publication, primary-source byte evidence, canonical identity, effective session and independently verified evidence chronology |
 | Daily session scheduler and update ledger | Session calendar, scheduler, audit-only per-source update ledger and contract tests | Publish governance metadata and explicit not-yet-recorded state | Authorized provider adapter, confirmed session, real run, completeness and freshness checks |
 | Data Center | Source permission registry, update-status record and Data Center page | Publish | Keep permission states and last refresh explicit; no source is assumed approved |
-| News desk | News UI/desk module exists | Withhold source-derived news feed until collect/store/process/display/redistribute rights are evidenced | Rights-cleared source, deduplication, claim verification, ticker mapping and attribution |
+| News desk | News UI/desk module exists; empty feed remains explicit and does not invent headlines | Publish empty/status UI only; withhold source-derived news feed until collect/store/process/display/redistribute rights are evidenced | Rights-cleared source, deduplication, claim verification, ticker mapping and attribution |
 | Platform performance | Performance page exists; no verified live decision-performance history | Publish methodology and unavailable state | Immutable decision ledger, realized outcomes and reproducible attribution |
-| Portfolio and risk | Research/simulation components exist, but not a complete validated production portfolio workflow | Not production-enabled | Long-only position sizing, concentration, drawdown, liquidity, stress and execution assumptions |
+| Portfolio and risk | Research/simulation components exist; a dedicated V1 Portfolio & Risk page now explicitly describes unavailable production capabilities | Publish status/methodology UI only; not production-enabled | Long-only position sizing, concentration, drawdown, liquidity, stress and execution assumptions, user portfolio persistence and end-to-end validation |
 | Macro, ownership and investor flows | Included in target capability blueprint; no complete accepted feed/capability in this baseline | Not production-enabled | Permitted official sources, effective-dated records and tested causal limits |
 | Alerts, watchlists and user accounts | Not established as a complete production workflow in this baseline | Not production-enabled | User-state persistence, delivery, privacy/security and end-to-end tests |
 | Deployment and operations | GitHub Actions validation and Pages workflow; new allowlisted artifact builder and publication-rights gate | Publish only after CI, Pages deployment and live smoke test | Rollback evidence, deployment URL verification, artifact inspection and monitoring |
+
+## 31 December 2026 non-price UI increment
+
+- Added a standalone financial diagnostic engine and a scorecard UI that derives permission inputs from the issuer source registry; no metric is evaluated unless collect/store/process are explicitly approved and the financial dataset passed the publication allowlist.
+- Added Events & Disclosures and Portfolio & Risk routes. Event registers load only when each exact dataset is published; the portfolio page is an honest unavailable-state page, not a simulated live portfolio.
+- Added deterministic tests using synthetic fixtures only. These changes do not change any source permission, publish issuer data, or satisfy the outstanding release-wide deployment and data-rights gates.
 
 ## Release-wide hard gates
 
