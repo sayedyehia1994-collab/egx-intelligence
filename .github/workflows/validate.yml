@@ -25,6 +25,10 @@ jobs:
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
+      - name: Check immutable market-session archive
+        run: node --check scripts/market-session-archive.mjs
+      - name: Test rights-gated immutable market-session archive
+        run: node scripts/test-market-session-archive.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
       - name: Test evidence-backed data centre page
