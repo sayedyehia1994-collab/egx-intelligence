@@ -335,10 +335,14 @@ function daysBetween(fromIso, toIso) {
  */
 export async function buildUpdateStatus({ root = process.cwd(), publication, registry, generatedAt = new Date().toISOString() } = {}) {
   const published = new Set(publication.publishedDatasets || []);
-  let legacy = null;
-  try { legacy = JSON.parse(await readFile(resolve(root, "data/legacy-snapshot/status.json"), "utf8")); }
-  catch (error) { legacy = null; }
   const archivePublished = published.has("data/legacy-snapshot");
+  // Withheld archive metadata must not leak through the public update ledger.
+  // Only read source-derived status when the archive itself is in the artifact.
+  let legacy = null;
+  if (archivePublished) {
+    try { legacy = JSON.parse(await readFile(resolve(root, "data/legacy-snapshot/status.json"), "utf8")); }
+    catch (error) { legacy = null; }
+  }
   const sources = [{
     id: "owner_published_archive",
     name: "أرشيف مالك المنصة المنشور (لقطة مستوردة)",
