@@ -59,16 +59,25 @@ try {
   assert.equal(partial.segments.find(x => x.segment === "main").reviewedSubsetAdmissionPct, 50);
   assert.equal(partial.segments.find(x => x.segment === "main").coverageMeaning,
     "admission_rate_within_reviewed_partial_subset_not_full_segment_coverage");
-  assert.equal(partial.equityCoverage.status, "partial");
+  assert.equal(partial.equityCoverage.status, "unknown",
+    "aggregate equity coverage stays unknown while SME and OTC universes are unestablished");
   assert.deepEqual(partial.segments.find(x => x.segment === "main").missingInstrumentIds, ["EQ-MAIN-2"]);
   assert.equal(partial.debtCoverage.admittedSegmentRecordCount, 1);
   assert.equal(partial.equityCoverage.segments.some(x => x.segment === "debt"), false);
 
-  const completeSegments = partialSegments.map(s => s.id === "main" ? {
-    ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-MAIN-1"]
-  } : s);
-  const masterWithUnexpected = { records: [...master.records, { ...master.records[0], instrumentId: "EQ-MAIN-UNEXPECTED", isin: mainIsin, aliases: [] }] };
-  const completeClean = auditInstrumentUniverseCoverage({ segments: completeSegments }, master, root);
+  const completeMaster = { records: [
+    ...master.records,
+    { ...master.records[0], instrumentId: "EQ-SME-1", isin: isin("AA"), marketSegment: "sme", aliases: [] },
+    { ...master.records[0], instrumentId: "EQ-OTC-1", isin: isin("AB"), marketSegment: "otc", aliases: [] }
+  ] };
+  const completeSegments = partialSegments.map(s => {
+    if (s.id === "main") return { ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-MAIN-1"] };
+    if (s.id === "sme") return { ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-SME-1"], sourceEvidence: evidence };
+    if (s.id === "otc") return { ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-OTC-1"], sourceEvidence: evidence };
+    return s;
+  });
+  const masterWithUnexpected = { records: [...completeMaster.records, { ...master.records[0], instrumentId: "EQ-MAIN-UNEXPECTED", isin: mainIsin, aliases: [] }] };
+  const completeClean = auditInstrumentUniverseCoverage({ segments: completeSegments }, completeMaster, root);
   assert.equal(completeClean.valid, true, completeClean.errors.join("; "));
   assert.equal(completeClean.equityCoverage.status, "complete");
   assert.equal(completeClean.segments.find(x => x.segment === "main").coveragePct, 100);
