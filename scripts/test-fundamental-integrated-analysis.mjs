@@ -10,7 +10,7 @@ const metrics=[
  ["return_on_assets_pct",8],["return_on_equity_pct",15],["current_ratio",1.8],
  ["liabilities_to_assets_pct",42],["operating_cash_to_net_profit",0.9]
 ].map(([code,value])=>({code,value,status:"calculated",warnings:[]}));
-const record={ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",quality_flags:[],metrics};
+const record={ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",source_urls:["https://issuer.example/annual-report.pdf"],quality_flags:[],metrics};
 const rights={collect:true,store:true,process:true};
 const f=context.window.EGXFundamentalAnalysis.analyze(record,{rights});
 assert.equal(f.status,"research_only_explainable_fundamental_diagnostics");
@@ -22,6 +22,9 @@ assert.equal(context.window.EGXFundamentalAnalysis.analyze(record,{rights:{}}).s
 assert.equal(context.window.EGXFundamentalAnalysis.analyze(record,{rights:{}}).scores.confidence.status,"withheld_pending_documented_financial_data_rights");
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,audit_status:"unknown"},{rights}),/reviewed_or_audited/);
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,currency:"USD"},{rights}),/EGP_reporting_currency/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,metrics:[...metrics,metrics[0]]},{rights}),/duplicate_financial_metric_code/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,source_urls:[]},{rights}),/financial_source_urls_required/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,period:{...record.period,end:"2025-02-30"}},{rights}),/valid_financial_period/);
 const warned=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["material_fair_value_revaluation_gain","capex_cash_paid_unverified"]},{rights});
 assert.ok(warned.scores.quality.value<f.scores.quality.value);
 assert.ok(warned.warnings.includes("material_fair_value_revaluation_gain"));
