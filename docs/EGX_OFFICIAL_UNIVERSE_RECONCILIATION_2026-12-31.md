@@ -72,6 +72,15 @@ The following candidates were checked after the initial EGX/EGID review. "Free t
 
 No newly reviewed candidate is approved for a full-universe automated public data feed under the project's no-paid-data and rights requirements. DataCedar is the only candidate worth a separate bounded private-research feasibility test, but its archive-replication and redistribution restrictions prevent treating its free tier as a general-purpose market-data backend. The existing source-permission gate remains closed; no source permissions are changed by this document.
 
+
+### Official EGX disclosures and financial statements — discovery route
+
+- The current EGX beta home page exposes separate **Disclosures**, **Listing Members**, and **Financial Statements** sections and displays dated recent company items with ISINs, issuer names, timestamps, and filing titles. Example observed entries include a stock-rights issue, board decisions, and issuer releases: https://beta.egx.com.eg/en.
+- The dedicated English media-center route identifies filter categories for **All Updates**, **Disclosures**, **Financials**, and **Listing Members**, plus search by news text or security code: https://beta.egx.com.eg/en/media-center?tab=financials.
+- The Arabic media-center route exposes corresponding categories for trading, disclosures, financial statements, listing, and members: https://beta.egx.com.eg/ar/media-center?tab=disclosures.
+- The page content is dynamically loaded; a page-shell observation or search-engine snapshot is not proof that all historical records or attachment bytes are accessible, complete, stable, or licensed for automated reuse.
+- **Engineering decision:** treat these official EGX routes as the preferred primary-source discovery and manual verification surfaces for issuer events and financial-statement documents. A future capture workflow must retain each original EGX URL, issuer/security identifier, category, publication timestamp, attachment bytes/hash, retrieval timestamp, and evidence classification. Do not implement bulk scraping, infer undocumented endpoints, or republish source documents until EGX terms/permission for the exact automated collection, storage, processing, and display uses are established.
+
 ## Engineering decisions
 
 - Keep the EGX source permission gate closed for automated collect/store/process/display until authoritative permission evidence covers each intended use.
