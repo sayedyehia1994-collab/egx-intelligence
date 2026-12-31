@@ -57,6 +57,8 @@ jobs:
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance
         run: node scripts/test-technical-engine.mjs
+      - name: Test technical research workspace and integrated module loading
+        run: node scripts/test-technical-research-workspace.mjs
       - name: Check fundamental analysis engine JavaScript
         run: node --check assets/fundamental-analysis.js
       - name: Check integrated fundamental and technical engine JavaScript
