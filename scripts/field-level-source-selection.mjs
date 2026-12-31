@@ -83,22 +83,28 @@ export function selectBestSourcePerField({
     if (!result.eligible) {
       rejected.push({
         sourceId: observation?.sourceId ?? null,
+        instrumentKey: observation?.instrumentId ?? observation?.ticker ?? null,
         field: observation?.field ?? null,
         reasons: result.reasons
       });
       continue;
     }
-    const field = observation.field;
-    if (!groups.has(field)) groups.set(field, []);
-    groups.get(field).push({ observation, ...result });
+    const instrumentKey = observation.instrumentId ?? observation.ticker ?? null;
+    const groupKey = JSON.stringify([instrumentKey, observation.field]);
+    if (!groups.has(groupKey)) groups.set(groupKey, { instrumentKey, field: observation.field, candidates: [] });
+    groups.get(groupKey).candidates.push({ observation, ...result });
   }
   const selections = {};
-  for (const [field, candidates] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  const instruments = {};
+  for (const group of [...groups.values()].sort((a, b) =>
+    String(a.instrumentKey ?? "").localeCompare(String(b.instrumentKey ?? "")) ||
+    a.field.localeCompare(b.field))) {
+    const { instrumentKey, field, candidates } = group;
     candidates.sort((a, b) => b.score - a.score ||
       a.observation.sourceId.localeCompare(b.observation.sourceId));
     const winner = candidates[0];
     const distinctValues = [...new Set(candidates.map(item => stableValue(item.observation.value)))];
-    selections[field] = {
+    const selected = {
       value: winner.observation.value,
       sourceId: winner.observation.sourceId,
       score: winner.score,
@@ -118,11 +124,18 @@ export function selectBestSourcePerField({
         value: item.observation.value
       }))
     };
+    if (instrumentKey === null) selections[field] = selected;
+    else {
+      if (!instruments[instrumentKey]) instruments[instrumentKey] = { selections: {} };
+      instruments[instrumentKey].selections[field] = selected;
+    }
   }
   return {
     sessionDate,
-    selectedFieldCount: Object.keys(selections).length,
+    selectedFieldCount: [...groups.values()].length,
+    selectedInstrumentCount: Object.keys(instruments).length,
     selections,
+    instruments,
     rejected
   };
 }
