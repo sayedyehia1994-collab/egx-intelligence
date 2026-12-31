@@ -41,10 +41,11 @@ export const DATASET_RULES = [
   { path: "data/reference/market-data-quality.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["process", "display"] },
   { path: "data/reference/research-exclusion-events.json", sources: ["egx_official", "issuer_ir", "mubasher", "arab_finance", "unregistered_secondary_event_sources"], uses: ["process", "display"] },
   { path: "data/reference/technical-research-status.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance", "egx_official", "issuer_ir", "mcdr_official"], uses: ["process", "display"] },
-  { path: "data/reference/company-event-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir", "mubasher", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/sector-classification-evidence.json", sources: ["egx_official"], uses: ["store", "process", "display"] }
+  // These JSON files are copied into the public static Pages artifact. Public file access is redistribution, not merely in-page display.
+  { path: "data/reference/company-event-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir", "mubasher", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/sector-classification-evidence.json", sources: ["egx_official"], uses: ["store", "process", "display", "redistribute"] }
 ];
 
 // Explicitly reviewed governance/metadata files that contain no market or issuer
