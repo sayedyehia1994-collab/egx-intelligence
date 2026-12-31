@@ -17,7 +17,7 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 ## Company research dossier
 
 - Adds a company-level research page that joins only admitted issuer financial records with reconciliation status, reporting basis, period, units, quality flags, original document links, gated financial diagnostics and published issuer events.
-- The dossier is driven by the existing publication allowlist and does not create a new data source, infer canonical identity, fill missing periods or display market prices.
+- The dossier is driven by the existing publication allowlist. Financial records, metrics, reconciliation details and original-document links remain masked unless issuer store/process/display permissions are explicitly approved; diagnostic scores separately require collect/store/process. It does not create a new data source, infer canonical identity, fill missing periods or display market prices.
 - Existing search and screener-sort controls are wired to application state and covered by regression assertions.
 
 ## Issuer events and disclosures
