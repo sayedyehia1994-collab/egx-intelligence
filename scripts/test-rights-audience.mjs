@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { loadPolicy, resolveUseDecision, resolveSource, AUDIENCES } from "./rights-audience.mjs";
 
 const { permissions, overrides } = await loadPolicy();
-const run = (sourceId, use, audience, gateVerified) =>
-  resolveUseDecision({ permissions, overrides, sourceId, use, audience, gateVerified });
+const run = (sourceId, use, audience, gateVerified, policy = overrides) =>
+  resolveUseDecision({ permissions, overrides: policy, sourceId, use, audience, gateVerified });
 
 const cases = [];
 
@@ -27,31 +27,38 @@ assert.equal(noGate.effectiveAudience, "public");
 assert.equal(noGate.decision, "denied");
 cases.push("private without a verified gate falls back to public");
 
-// private with a verified gate uses the override
+// A private override cannot create an approval for an unregistered source.
 const withGate = run("mubasher_market", "display", "private_single_user", true);
-assert.equal(withGate.effectiveAudience, "private_single_user");
-assert.equal(withGate.decision, "approved");
-assert.ok(withGate.conditions.includes("attribution_required_visible_on_page"));
-cases.push("mubasher display approved for one verified user, attribution required");
+assert.equal(withGate.decision, "denied");
+assert.equal(withGate.sourceKnown, false);
+cases.push("unregistered Mubasher source stays denied even behind a verified private gate");
 
-// redistribution is never approved by the audience dimension
+// A private override cannot loosen a registered denied use.
+const forgedPrivateApproval = { overrides: [{
+  sourceId: "egx_official", audience: "private_single_user",
+  uses: { collect: "approved", store: "approved", process: "approved", display: "approved" }
+}] };
+for (const use of ["collect", "store", "process", "display"]) {
+  const result = run("egx_official", use, "private_single_user", true, forgedPrivateApproval);
+  assert.equal(result.decision, "denied", "private override bypassed base registry for " + use);
+}
+cases.push("private override cannot loosen any denied EGX permission");
+
+// redistribution is never approved
 assert.equal(run("mubasher_market", "redistribute", "private_single_user", true).decision, "denied");
-cases.push("mubasher redistribution stays denied");
+cases.push("unknown-source redistribution stays denied");
 
-// TradingView stays prohibited even privately
-assert.equal(run("tradingview_market_data", "display", "private_single_user", true).decision, "prohibited");
+// TradingView follows the exact base registry verdicts; a prohibited use cannot be opened.
+assert.equal(run("tradingview_market_data", "display", "private_single_user", true).decision, "denied");
 assert.equal(run("tradingview_market_data", "process", "private_single_user", true).decision, "prohibited");
-cases.push("tradingview prohibited in every audience");
+cases.push("TradingView retains its distinct denied and prohibited registry verdicts");
 
 const conflictingOverride = { overrides: [{
   sourceId: "tradingview_market_data",
   audience: "private_single_user",
   uses: { process: "approved" }
 }] };
-const stillProhibited = resolveUseDecision({
-  permissions, overrides: conflictingOverride, sourceId: "tradingview_market_data",
-  use: "process", audience: "private_single_user", gateVerified: true
-});
+const stillProhibited = run("tradingview_market_data", "process", "private_single_user", true, conflictingOverride);
 assert.equal(stillProhibited.decision, "prohibited");
 assert.equal(stillProhibited.effectiveAudience, "private_single_user");
 cases.push("verified private override cannot open a prohibited registry use");
@@ -69,11 +76,11 @@ for (const audience of AUDIENCES) {
 }
 cases.push("registry approvals without evidence fail closed in public and private fallback");
 
-// EGX stays denied even privately
+// EGX stays denied even privately, including when a forged override tries to open it.
 for (const use of ["collect", "store", "process", "display"]) {
-  assert.equal(run("egx_official", use, "private_single_user", true).decision, "denied");
+  assert.equal(run("egx_official", use, "private_single_user", true, forgedPrivateApproval).decision, "denied");
 }
-cases.push("egx official denied in every audience");
+cases.push("EGX remains denied in every audience without base evidence");
 
 // unknown source, use or audience fail closed
 assert.equal(run("no_such_source", "display", "private_single_user", true).decision, "denied");
