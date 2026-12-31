@@ -106,7 +106,8 @@ assert.equal(unifiedTest.bars[0].close, 10.5);
 assert.equal(unifiedTest.fieldProvenance.open.sourceId, "source_a");
 assert.equal(unifiedTest.fieldProvenance.close.sourceId, "source_b");
 assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
-assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c", "source_d"]);
+assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c"],
+  "a duplicate-observation provider excluded from selection must not appear as a winning source");
 assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
 
 const validFieldObservation = {
