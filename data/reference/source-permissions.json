@@ -202,6 +202,22 @@
       }
     },
     {
+      "id": "directfn_delayed_feed",
+      "name": "DirectFN Egypt delayed market-data feed",
+      "class": "third_party_market_data_distributor",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2026-12-31",
+      "reason": "Published EUTC section 4.1 prohibits reprocessing and retransmission; section 4.2 restricts organizational use to internal use and prohibits redistribution to other persons/entities. Section 5 describes subscription fees. No separate B2B licence for EGX Intelligence is on file.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "prohibited",
+        "display": "prohibited",
+        "redistribute": "prohibited"
+      }
+    },
+    {
       "id": "egid_authorized_distributor",
       "name": "Egypt for Information Dissemination (EGID)",
       "class": "official_egx_market_data_distributor",
