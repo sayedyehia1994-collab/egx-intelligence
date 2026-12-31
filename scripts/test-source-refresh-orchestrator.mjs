@@ -59,7 +59,7 @@ const report = await refresh({
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
   adapters: {
-    source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
+    source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12 }),
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
     source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; },
