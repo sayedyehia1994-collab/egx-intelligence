@@ -116,7 +116,7 @@ function overview(){
  const eventPaths=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"];
  const eventCount=eventPaths.filter(path=>published.has(path)).length;
  const newsPublished=published.has("data/news-feed.json");
- const verifiedNewsCount=Array.isArray(state.data.news?.items)?state.data.news.items.filter(item=>item?.status==="verified").length:0;
+ const verifiedNewsCount=Array.isArray(state.data.news?.items)?state.data.news.items.filter(item=>item?.status==="verified"&&item?.source_id==="raylcharts_news").length:0;
  const newsReady=newsPublished&&verifiedNewsCount>0;
  const newsStatus=newsReady?"أخبار موثقة متاحة":newsPublished?"التغذية منشورة دون أخبار موثقة":"غير منشورة — الحقوق غير معتمدة";
  const newsNote=newsPublished?"عدد الأخبار الموثقة: "+verifiedNewsCount:"حقوق الجمع والتخزين والمعالجة والعرض غير معتمدة";
