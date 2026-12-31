@@ -1,9 +1,32 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { appendMarketSessionArchive } from "./market-session-archive.mjs";
 
 const root = await mkdtemp(join("/tmp", "egx-session-archive-"));
+const evidenceBytes = Buffer.from("synthetic written source licence evidence");
+await writeFile(join(root, "permission-evidence.txt"), evidenceBytes);
+const permissionRegistry = {
+  schemaVersion: "1.0.0",
+  uses: ["collect", "store", "process", "display", "redistribute"],
+  defaultDecision: "denied",
+  sources: [{
+    id: "synthetic-approved-source",
+    name: "Synthetic approved source",
+    class: "synthetic_test",
+    uses: { collect: "approved", store: "approved", process: "approved", display: "denied", redistribute: "denied" },
+    approval: {
+      reviewer: "synthetic-test",
+      scope: "Synthetic fixture only",
+      reviewedAt: "2026-12-28",
+      evidenceUrl: "https://example.com/licence",
+      evidenceDocumentPath: "permission-evidence.txt",
+      evidenceSha256: createHash("sha256").update(evidenceBytes).digest("hex"),
+      uses: ["collect", "store", "process"]
+    }
+  }]
+};
 const batch = {
   sourceId: "synthetic-approved-source",
   sourceName: "Synthetic test fixture",
@@ -33,7 +56,7 @@ const marketSessionDecision = {
 try {
   const first = await appendMarketSessionArchive({
     root, batch, rawPayload: Buffer.from("{\"original\":\"source bytes v1\"}"),
-    admission, sourcePermissions, marketSessionDecision, parserVersion: "test-parser/1.0.0",
+    admission, permissionRegistry, repositoryRoot: root, marketSessionDecision, parserVersion: "test-parser/1.0.0",
     now: new Date("2026-12-28T16:00:00Z")
   });
   assert.equal(first.status, "admitted");
@@ -47,7 +70,7 @@ try {
   assert.equal(repeated.recordId, first.recordId);
   const changed = await appendMarketSessionArchive({
     root, batch, rawPayload: Buffer.from("{\"original\":\"source bytes v2\"}"),
-    admission, sourcePermissions, marketSessionDecision, parserVersion: "test-parser/1.0.1",
+    admission, permissionRegistry, repositoryRoot: root, marketSessionDecision, parserVersion: "test-parser/1.0.1",
     now: new Date("2026-12-28T17:00:00Z")
   });
   assert.equal(changed.status, "admitted");
@@ -57,8 +80,14 @@ try {
   assert.equal(manifest[1].supersedesRecordId, manifest[0].recordId);
   await assert.rejects(() => appendMarketSessionArchive({
     root, batch, rawPayload: Buffer.from("denied"),
-    admission, sourcePermissions: { ...sourcePermissions, uses: { ...sourcePermissions.uses, store: "denied" } },
-    marketSessionDecision, parserVersion: "test-parser/1.0.0"
+    admission, permissionRegistry: {
+      ...permissionRegistry,
+      sources: [{ ...permissionRegistry.sources[0],
+        uses: { ...permissionRegistry.sources[0].uses, store: "denied" },
+        approval: { ...permissionRegistry.sources[0].approval, uses: ["collect", "process"] }
+      }]
+    },
+    repositoryRoot: root, marketSessionDecision, parserVersion: "test-parser/1.0.0"
   }), /source_collect_store_process_rights_not_independently_verified/);
   const unchanged = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
   assert.equal(unchanged.length, 2, "denied source rights must not mutate the archive");
