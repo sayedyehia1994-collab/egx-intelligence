@@ -18,7 +18,14 @@ function validDate(value) {
   return day >= 1 && day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
 }
 function validTime(value) {
-  return typeof value === "string" && TIME.test(value) && Number.isFinite(Date.parse(value));
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/.exec(value);
+  if (!match || !validDate(match[1])) return false;
+  const [, , hour, minute, second, zone, offsetHour = "0", offsetMinute = "0"] = match;
+  if (+hour > 23 || +minute > 59 || +second > 59) return false;
+  if (zone !== "Z" && (+offsetHour > 14 || +offsetMinute > 59 ||
+      (+offsetHour === 14 && +offsetMinute !== 0))) return false;
+  return Number.isFinite(Date.parse(value));
 }
 function inside(root, target) {
   const rel = relative(root, target);
