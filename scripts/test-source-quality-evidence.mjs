@@ -5,8 +5,8 @@ const record = (recordId, sourceId, retrievedAt = "2026-12-31T15:00:00Z") => ({
   recordId, sourceId, sessionDate: "2026-12-31", retrievedAt, recordedAt: "2026-12-31T15:01:00Z",
   parserVersion: "synthetic/1.0.0", rawSha256: "a".repeat(64), normalizedSha256: "b".repeat(64)
 });
-const batch = (sourceId, close, currency = "EGP", adjustmentBasis = "unadjusted") => ({
-  sourceId, sessionDate: "2026-12-31", retrievedAt: "2026-12-31T15:00:00Z", currency, adjustmentBasis,
+const batch = (sourceId, close, currency = "EGP", adjustmentBasis = "unadjusted", retrievedAt = "2026-12-31T15:00:00Z") => ({
+  sourceId, sessionDate: "2026-12-31", retrievedAt, currency, adjustmentBasis,
   instruments: [{ ticker: "TEST.CA", instrumentId: "EGS000000001", bars: [{
     date: "2026-12-31", open: 10, high: 12, low: 9, close, volume: 100
   }] }]
@@ -34,7 +34,7 @@ assert.ok(!Object.hasOwn(result.dimensions.reliability, "score"));
 assert.ok(!Object.hasOwn(result.dimensions.consistency, "score"));
 
 const stale = deriveSourceQualityEvidence({
-  archiveRead: { ...archiveRead, records: [record("archive-a", "provider-a", "2026-12-30T12:00:00Z")], batches: [{ archiveRecordId: "archive-a", batch: batch("provider-a", 10.5) }] },
+  archiveRead: { ...archiveRead, records: [record("archive-a", "provider-a", "2026-12-30T12:00:00Z")], batches: [{ archiveRecordId: "archive-a", batch: batch("provider-a", 10.5, "EGP", "unadjusted", "2026-12-30T12:00:00Z") }] },
   now, freshnessMaxAgeMs: 60 * 60 * 1000
 });
 assert.equal(stale.dimensions.freshness.status, "measured_review_required");
