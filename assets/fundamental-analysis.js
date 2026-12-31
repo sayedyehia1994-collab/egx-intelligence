@@ -16,6 +16,11 @@
   capex_cash_paid_unverified:8,
   weighted_average_share_count_required:4
  };
+ const METRIC_COVERAGE_CODES=[
+  "gross_margin_pct","operating_margin_pct","net_margin_pct",
+  "return_on_assets_pct","return_on_equity_pct","current_ratio",
+  "liabilities_to_assets_pct","operating_cash_to_net_profit"
+ ];
  function metricMap(record){
   if(!Array.isArray(record?.metrics)||record.metrics.length===0)throw new TypeError("financial_record_metrics_required");
   const map=new Map();
@@ -90,14 +95,17 @@
   const leverage=lowerBetter(metricValue(map,"liabilities_to_assets_pct"),20,85);
   const cash= higherBetter(metricValue(map,"operating_cash_to_net_profit"),0,1.25);
   const penalty=flags.reduce((s,flag)=>s+(PENALTIES[flag]||0),0);
-  const earningsQuality=clamp(100-penalty);
+  const unclassifiedWarningFlags=flags.filter(flag=>!Object.hasOwn(PENALTIES,flag));
+  // No warning flags are not proof of high earnings quality. Only a non-empty,
+  // fully classified warning set can produce this narrow adjustment dimension.
+  const warningAdjustmentScore=flags.length>0&&unclassifiedWarningFlags.length===0?clamp(100-penalty):null;
   const profitabilityScore=profitability.available>=3?profitability.score:null;
   const dimensions=[
    {name:"profitability",score:profitabilityScore,weight:30},
    {name:"liquidity",score:liquidity,weight:15},
    {name:"leverage",score:leverage,weight:15},
    {name:"cash_conversion",score:cash,weight:20},
-   {name:"earnings_quality",score:earningsQuality,weight:20}
+   {name:"known_warning_adjustment",score:warningAdjustmentScore,weight:20}
   ];
   const quality=weightedAvailable(dimensions);
   const risk=weightedAvailable([
@@ -106,7 +114,8 @@
    {score:finite(cash)?100-cash:null,weight:35}
   ]);
   const metadataCoverage=[record.issuer,record.canonical_id,record.period?.start,record.period?.end,record.reporting_basis,record.currency,record.audit_status].filter(x=>typeof x==="string"&&x.length>0).length/7;
-  const metricCoverage=Number((dimensions.filter(x=>finite(x.score)).length/5).toFixed(3));
+  const metricCoverageCount=METRIC_COVERAGE_CODES.filter(code=>metricValue(map,code)!==null).length;
+  const metricCoverage=Number((metricCoverageCount/METRIC_COVERAGE_CODES.length).toFixed(3));
   const auditFactor=record.audit_status==="audited"?1:0.75;
   const confidence=rightsApproved?Number((100*metricCoverage*metadataCoverage*auditFactor).toFixed(2)):0;
   return {
@@ -120,13 +129,15 @@
      {name:"cash_conversion_risk",value:finite(cash)?Number((100-cash).toFixed(2)):null}
     ]},
     opportunity:{value:null,status:"unavailable_fair_value_and_matched_price_required"},
-    confidence:{value:confidence,status:rightsApproved?"provisional":"withheld_pending_documented_financial_data_rights",metricCoverage,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
+    confidence:{value:confidence,status:rightsApproved?"provisional":"withheld_pending_documented_financial_data_rights",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
    },
    warnings:flags,
-   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",penaltyPoints:penalty,penaltySchedule:PENALTIES,limitations:[
+   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints:warningAdjustmentScore===null?0:penalty,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
     "Scores are provisional research diagnostics, not forecasts, audit opinions, or investment recommendations.",
     "Absolute thresholds are not sector-calibrated; cross-sector rankings are disabled.",
-    "Reported profitability can be distorted by acquisitions, fair-value gains, non-recurring items and non-controlling interests; warnings are preserved and penalized rather than silently normalized.",
+    "Reported profitability can be distorted by acquisitions, fair-value gains, non-recurring items and non-controlling interests; recognized warnings are shown separately and are not silently normalized.",
+    "An empty warning list is not treated as proof of high earnings quality; the warning-adjustment dimension is withheld when no recognized warning or any unclassified warning exists.",
+    "Confidence metric coverage is calculated from the eight underlying financial metrics, not from the number of populated score dimensions.",
     "Missing metrics are excluded from component denominators and reduce coverage/confidence; missing values are never treated as zero.",
     "Opportunity and valuation remain unavailable until a source-backed valuation model, share-count/corporate-action basis and rights-approved price on a matched date exist.",
     "Financial-data collection, storage and processing rights must be explicitly approved; otherwise confidence is zero."
