@@ -79,7 +79,7 @@
     return found;
   }
 
-  export function parseLocalOhlcvCsv(text,{ticker="",currency="EGP",adjustmentBasis="unknown"}={}){
+  function parseLocalOhlcvCsv(text,{ticker="",currency="EGP",adjustmentBasis="unknown"}={}){
     const rows=csvRows(text);
     if(rows.length<2)throw new Error("CSV must contain a header and at least one data row");
     if(rows.length-1>MAX_ROWS)throw new RangeError("CSV exceeds the 2,000-row local research limit");
@@ -130,7 +130,7 @@
     return {ticker:resolvedTicker,currency:resolvedCurrency,adjustmentBasis:resolvedAdjustment,bars,rowCount:bars.length,warnings};
   }
 
-  export function analyzeLocalOhlcvCsv(text,options,engine){
+  function analyzeLocalOhlcvCsv(text,options,engine){
     if(!engine||typeof engine.calculate!=="function"||typeof engine.validateBars!=="function")throw new TypeError("EGXTechnicalEngine is unavailable");
     const parsed=parseLocalOhlcvCsv(text,options);
     const validation=engine.validateBars(parsed.bars);
