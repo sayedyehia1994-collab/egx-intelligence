@@ -43,6 +43,9 @@ assert.equal(decide(registry, "egx_official", "teleport").code, "UNKNOWN_USE");
 assert.equal(decide(registry, "egx_official", "teleport").allowed, false);
 assert.equal(decide(registry, "egx0_eod", "collect").code, "PROHIBITED");
 assert.equal(decide(registry, "egx0_eod", "collect").allowed, false);
+assert.equal(decide(registry, "directfn_delayed_feed", "process").code, "PROHIBITED");
+assert.equal(decide(registry, "directfn_delayed_feed", "display").code, "PROHIBITED");
+assert.equal(decide(registry, "directfn_delayed_feed", "redistribute").code, "PROHIBITED");
 
 // 4. Independence: a prohibited or denied source never changes another source's answer.
 const isolation = evaluateAll(registry, "collect");
