@@ -55,6 +55,15 @@
    return String(b.timestamp).localeCompare(String(a.timestamp));
   });
  }
+ function filterFinancialRecords(records=[],query=""){
+  const rows=Array.isArray(records)?records:[];
+  const search=String(query||"").trim();
+  if(!search)return rows;
+  const tickerQuery=/^[A-Z0-9._-]{1,24}$/i.test(search)?search.toUpperCase():"";
+  if(tickerQuery)return rows.filter(record=>typeof record?.ticker==="string"&&/^[A-Z0-9._-]{1,24}$/i.test(record.ticker.trim())&&record.ticker.trim().toUpperCase()===tickerQuery);
+  const nameQuery=search.toLocaleLowerCase();
+  return rows.filter(record=>String(record?.issuer||"").toLocaleLowerCase().includes(nameQuery));
+ }
  function filterEventsByTicker(inputs={},ticker){
   const key=String(ticker||"").trim().toUpperCase();
   if(!/^[A-Z0-9._-]{1,24}$/.test(key))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
@@ -72,5 +81,5 @@
    '<section class="section-card"><div class="section-head"><h2>حدود الإصدار الأول</h2><span class="tag warn">بحثي فقط</span></div><div class="section-body"><ul class="list-clean"><li><span>مخاطر الشركة الأساسية</span><b>تظهر فقط مع قوائم مالية مصرح بها ومكتملة</b></li><li><span>التركيز والارتباط بين المراكز</span><b>غير متاحين دون محفظة وبيانات مؤهلة</b></li><li><span>التعرض والسيولة والانزلاق</span><b>غير معتمدين تشغيليًا</b></li><li><span>اختبارات الضغط والسيناريوهات</span><b>غير معتمدة كقرار إنتاجي</b></li><li><span>التنبيهات وإدارة المستخدمين</span><b>ليست ضمن التشغيل الحالي</b></li></ul></div></section>'+
    '<div class="note-box warn" style="margin-top:12px">لن يتم عرض عائد محفظة أو حد خسارة أو حجم مركز أو توصية تخصيص رأسمالي دون سجل مراكز واضح، ومدخلات مؤهلة، وتكاليف وافتراضات معلنة، واختبارات مستقلة قابلة لإعادة الإنتاج.</div>';
  }
- root.EGXV1Modules={renderFundamentalScorecards,filterEventsByTicker,renderEvents,renderRiskPortfolio};
+ root.EGXV1Modules={renderFundamentalScorecards,filterFinancialRecords,filterEventsByTicker,renderEvents,renderRiskPortfolio};
 })(typeof window!=="undefined"?window:globalThis);
