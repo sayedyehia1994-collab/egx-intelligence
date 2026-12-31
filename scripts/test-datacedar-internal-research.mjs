@@ -45,7 +45,47 @@ const blockedRegistry = {
     uses: { collect: "denied", store: "denied", process: "denied", display: "prohibited", redistribute: "prohibited" }
   }]
 };
-const instrument = { sid: "egx:EGS73541C012", ticker: "TEST.CA", instrumentId: "EGS73541C012" };
+const identityEvidenceBytes = Buffer.from("Synthetic official identity evidence fixture; not a real EGX document.");
+await writeFile(join(root, "evidence/egx-identity.txt"), identityEvidenceBytes);
+const identitySha256 = createHash("sha256").update(identityEvidenceBytes).digest("hex");
+const identityLedger = {
+  schema_version: "1.0.0",
+  ledger_status: "synthetic_test_fixture",
+  records: [{
+    record_id: "identity-abuk-test",
+    reuters_code: "ABUK.CA",
+    isin: "EGS38191C010",
+    canonical_instrument_id: "EGS38191C010",
+    valid_from: "2020-01-01",
+    valid_to_exclusive: null,
+    known_from: "2026-12-01T00:00:00Z",
+    known_to_exclusive: null,
+    evidence: {
+      source_url: "https://beta.egx.com.eg/en/listed/stocks",
+      captured_at: "2026-12-01T00:00:00Z",
+      capture_sha256: identitySha256
+    }
+  }]
+};
+const identityVerification = {
+  schema_version: "1.0.0",
+  verified: true,
+  verification_method: "sha256_of_retained_original_bytes",
+  verified_at: "2026-12-31T15:00:00Z",
+  record_count: 1,
+  verified_count: 1,
+  records: [{
+    record_id: "identity-abuk-test",
+    verified: true,
+    source_url: "https://beta.egx.com.eg/en/listed/stocks",
+    sha256: identitySha256,
+    byte_length: identityEvidenceBytes.length,
+    source_document_path: "evidence/egx-identity.txt",
+    verified_at: "2026-12-31T15:00:00Z",
+    errors: []
+  }]
+};
+const instrument = { sid: "egx:EGS38191C010", ticker: "ABUK.CA", instrumentId: "EGS38191C010" };
 const now = new Date("2026-12-31T16:00:00.000Z");
 const start = "2026-01-01";
 const end = "2026-12-30";
@@ -59,7 +99,7 @@ const payload = {
   meta: { sid: instrument.sid, exchange: "egx", currency: "EGP", timezone: "Africa/Cairo" }
 };
 const makeFetch = body => async (url, options) => {
-  assert.equal(url.origin + url.pathname, DATACEDAR_API_BASE + "/stocks/egx%3AEGS73541C012/bars");
+  assert.equal(url.origin + url.pathname, DATACEDAR_API_BASE + "/stocks/egx%3AEGS38191C010/bars");
   assert.equal(url.searchParams.get("timeframe"), "1d");
   assert.equal(url.searchParams.get("adjustment"), "raw");
   assert.equal(url.searchParams.get("order"), "asc");
@@ -75,7 +115,7 @@ const makeFetch = body => async (url, options) => {
 let blockedFetchCalled = false;
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: blockedRegistry, repositoryRoot: root, instrument, start, end,
+    permissionRegistry: blockedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
     apiKey: "synthetic-test-key",
     fetchImpl: async () => { blockedFetchCalled = true; throw new Error("must not fetch"); },
     now
@@ -87,7 +127,7 @@ assert.equal(blockedFetchCalled, false, "denied rights must block before any pro
 let missingKeyFetchCalled = false;
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
     apiKey: "", fetchImpl: async () => { missingKeyFetchCalled = true; }, now
   }),
   error => error.code === "DATACEDAR_CREDENTIAL_MISSING"
@@ -95,7 +135,7 @@ await assert.rejects(
 assert.equal(missingKeyFetchCalled, false, "missing credentials must block before any request");
 
 const result = await fetchDataCedarInternalResearchBars({
-  permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+  permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
   apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
 });
 assert.equal(result.sourceId, "datacedar_free");
@@ -110,7 +150,7 @@ assert.equal(result.redistributable, false);
 
 const rejected = async (body, pattern) => assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
     apiKey: "synthetic-test-key", fetchImpl: makeFetch(body), now
   }),
   pattern
@@ -128,28 +168,28 @@ await rejected({ ...payload, data: Array.from({ length: MAX_DAILY_BARS + 1 }, (_
 
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start: "2025-01-01", end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start: "2025-01-01", end,
     apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
   }),
   /exceeds_365_day_window/
 );
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument: { ...instrument, sid: "TEST" }, start, end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument: { ...instrument, sid: "TEST" }, identityLedger, identityVerification, start, end,
     apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
   }),
   /exchange-qualified/
 );
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start: "2025-12-29", end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start: "2025-12-29", end,
     apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
   }),
   /exceeds_365_day_window/
 );
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
     apiKey: "synthetic-test-key",
     fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }),
     now
@@ -159,7 +199,7 @@ await assert.rejects(
 
 const throttled = await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
-    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, identityLedger, identityVerification, start, end,
     apiKey: "synthetic-test-key",
     fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({}) }),
     now
