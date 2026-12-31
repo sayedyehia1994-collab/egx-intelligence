@@ -6,6 +6,7 @@
  */
 import { readFile, mkdir, appendFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
 import { validateRegistry, decide } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
@@ -185,7 +186,8 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
     rowsToAppend.push(JSON.stringify(expected));
   }
   if (rowsToAppend.length) await appendFile(ledgerPath, rowsToAppend.join("\n") + "\n", "utf8");
-  await mkdir(dirname(statusPath), { recursive: true });
+  const statusFilePath = statusPath instanceof URL ? fileURLToPath(statusPath) : statusPath;
+  await mkdir(dirname(statusFilePath), { recursive: true });
   const snapshot = {
     schemaVersion: "1.0.0", status: report.status, asOf: report.asOf,
     recordedAt: report.recordedAt, calendar: report.calendar,
@@ -199,7 +201,7 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
     ledger: "data/market-data/update-runs/" + month + ".jsonl",
     note: report.note
   };
-  await writeFile(statusPath, JSON.stringify(snapshot, null, 2) + "\n", "utf8");
+  await writeFile(statusFilePath, JSON.stringify(snapshot, null, 2) + "\n", "utf8");
   return { ledgerPath: String(ledgerPath), snapshot };
 }
 
