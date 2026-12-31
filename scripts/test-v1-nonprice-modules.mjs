@@ -18,7 +18,7 @@ assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets
 assert.match(app,/events:\["data\/reference\/company-event-register\.json"/);
 assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/);
 assert.match(app,/events:issuerEventsPage/);
-assert.match(app,/riskPortfolio:riskPortfolioPage/);\nassert.match(app,/companyResearch:companyResearchPage/);\nassert.match(app,/companyResearch:\\["data\\/financial-statements"/);\nassert.match(app,/$("#pageContent").addEventListener\("input"/);\nassert.match(app,/$("#pageContent").addEventListener\("change"/);
+assert.match(app,/riskPortfolio:riskPortfolioPage/);\nassert.match(app,/companyResearch:companyResearchPage/);\nassert.match(app,/companyResearch:\\["data\\/financial-statements"/);\nassert.match(app,/$("#pageContent").addEventListener\("input"/);\nassert.match(app,/$("#pageContent").addEventListener\("change"/);\nassert.match(app,/sortControl\.value=state\.sort/);\nassert.match(app,/directionControl\.value=String\(state\.direction\)/);
 assert.match(app,/issuerSource\?\.uses\?\.\[use\]==="approved"/);
 
 assert.ok(engine&&modules,"V1 non-price modules must load before the application");
