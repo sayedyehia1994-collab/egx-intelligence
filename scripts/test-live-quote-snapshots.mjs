@@ -104,5 +104,14 @@ const badUniverse = compareLiveQuoteSnapshots(partialA,partialB,{
   now,expectedInstrumentIds:["EGS60121C018","EGS60121C018"]
 });
 assert.equal(badUniverse.ok,false,"duplicate expected identities must fail closed");
+const paddedUniverse = compareLiveQuoteSnapshots(partialA,partialB,{
+  now,expectedInstrumentIds:["EGS60121C018 ","EGS60081C014"]
+});
+assert.equal(paddedUniverse.ok,false,"non-canonical expected identities must fail closed");
+const paddedQuote = snapshot("official","2026-12-31T10:20:00Z",{
+  ...quote(),instrumentId:" EGS60121C018"
+});
+assert.equal(validateLiveQuoteSnapshot(paddedQuote,{now}).ok,false,
+  "non-canonical quote identities must fail closed");
 
 console.log("Live quote snapshot validation PASS: capture chronology, provider-vs-trade timestamps, source divergence and identity.");
