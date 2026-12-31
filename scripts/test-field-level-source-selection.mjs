@@ -75,6 +75,16 @@ const incomparable = selectBestSourcePerField({
 assert.equal(incomparable.selectedFieldCount, 0,
   "values from different corporate-action bases must never compete as if directly comparable");
 assert.ok(incomparable.rejected.every(x => x.reasons.includes("adjustment_basis_mismatch_within_instrument_field")));
+const mixedCurrency = selectBestSourcePerField({
+  observations: [
+    obs("egp_source", "close", 10, { ticker: "TEST.CA", currency: "EGP" }),
+    obs("usd_source", "close", 0.3, { ticker: "TEST.CA", currency: "USD" })
+  ],
+  sessionDate: "2026-12-31", now
+});
+assert.equal(mixedCurrency.selectedFieldCount, 0);
+assert.ok(mixedCurrency.rejected.every(x => x.reasons.includes("currency_mismatch_within_instrument_field")));
+
 
 assert.throws(() => selectBestSourcePerField({ observations: {}, sessionDate: "2026-12-31", now }));
 assert.throws(() => selectBestSourcePerField({ observations: [], sessionDate: "not-a-date", now }));
