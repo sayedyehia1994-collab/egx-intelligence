@@ -191,7 +191,7 @@ const tickerCoverageHtml=newsDesk.renderTickerCoverage({items:[
 ]},"COMI");
 assert.match(tickerCoverageHtml,/COMI coverage/);
 assert.doesNotMatch(tickerCoverageHtml,/EFIC coverage|Unverified COMI|Foreign COMI/);
-assert.match(tickerCoverageHtml,/media\\.egx-intelligence\\.example\\/comi\\.jpg/);
+assert.match(tickerCoverageHtml,/media\.egx-intelligence\.example\/comi\.jpg/);
 const noTickerCoverageHtml=newsDesk.renderTickerCoverage({items:[{status:"verified",source_id:"raylcharts_news",title:"EFIC only",tickers:["EFIC"]}]},"COMI");
 assert.match(noTickerCoverageHtml,/لا توجد أخبار موثقة منشورة لهذا السهم/);
 const appCoverageSource=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
