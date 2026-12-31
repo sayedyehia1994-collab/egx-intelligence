@@ -15,7 +15,7 @@ export function resolveMarketSessionDecision(input, admissionContext) {
 const REQUIRED_CONTEXT = [
   "reconciliationReport", "snapshot", "rightsReview",
   "temporalIdentityLedger", "identityByteVerification",
-  "marketSessionDecision", "requestedTickers"
+  "requestedTickers"
 ];
 
 /**
@@ -119,6 +119,9 @@ export function createRightsGatedMarketSessionArchiveHandoff({
       if (!universeValidation.ok) return blocked("normalized_batch_universe_mismatch", universeValidation.errors);
 
       const sessionDecision = resolveMarketSessionDecision(input, admissionContext);
+      if (!sessionDecision || typeof sessionDecision !== "object" || Array.isArray(sessionDecision)) {
+        return blocked("confirmed_market_session_decision_required");
+      }
       if (input.sourceId !== input.batch.sourceId ||
           input.requestedSession !== input.batch.sessionDate ||
           sessionDecision.sessionDate !== input.requestedSession) {
