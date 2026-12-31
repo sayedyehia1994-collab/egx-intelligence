@@ -69,6 +69,29 @@
   if(!/^[A-Z0-9._-]{1,24}$/.test(key))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
   return Object.fromEntries(Object.entries(inputs||{}).map(([dataset,raw])=>[dataset,{events:(Array.isArray(raw?.events)?raw.events:[]).filter(item=>String(item?.ticker||item?.instrument?.ticker||"").trim().toUpperCase()===key)}]));
  }
+ function securityIdentity(item={}){
+  const nested=item?.instrument&&typeof item.instrument==="object"?item.instrument:{};
+  const first=keys=>{for(const key of keys){const value=item?.[key]??nested?.[key];if(typeof value==="string"&&value.trim())return value.trim().toUpperCase();}return "";};
+  return {
+   isin:first(["isin","canonical_id","canonicalInstrumentId","canonical_instrument_id"]),
+   security_id:first(["security_id","securityId"]),
+   instrument_id:first(["instrument_id","instrumentId"])
+  };
+ }
+ function filterEventsForInstrument(inputs={},instrument={}){
+  const ticker=String(instrument?.ticker||"").trim().toUpperCase();
+  if(!/^[A-Z0-9._-]{1,24}$/.test(ticker))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
+  const target=securityIdentity(instrument);
+  if(!Object.values(target).some(Boolean))return Object.fromEntries(Object.keys(inputs||{}).map(dataset=>[dataset,{events:[]}]));
+  return Object.fromEntries(Object.entries(inputs||{}).map(([dataset,raw])=>[dataset,{events:(Array.isArray(raw?.events)?raw.events:[]).filter(item=>{
+   if(!item||typeof item!=="object")return false;
+   const eventTicker=String(item.ticker||item.instrument?.ticker||"").trim().toUpperCase();
+   if(eventTicker&&eventTicker!==ticker)return false;
+   const candidate=securityIdentity(item);
+   const shared=Object.keys(target).filter(key=>target[key]&&candidate[key]);
+   return shared.length>0&&shared.every(key=>target[key]===candidate[key]);
+  })}]));
+ }
  function renderEvents(inputs={}){
   const events=normalizeEvents(inputs);
   if(!events.length)return '<div class="section-card"><div class="section-head"><h2>سجل الأحداث والإفصاحات</h2><span class="tag warn">غير متاح للنشر</span></div><div class="section-body"><div class="empty">لا توجد سجلات أحداث منشورة في هذه النسخة. لا يعني ذلك عدم وجود إفصاحات؛ مجموعات الأحداث محجوبة حتى اعتماد حقوق المصدر والعرض.</div><p class="muted">لن يتم تحويل روابط عامة أو سجلات بحثية إلى حق تلقائي في التخزين أو المعالجة أو إعادة النشر.</p></div></div>';
@@ -81,5 +104,5 @@
    '<section class="section-card"><div class="section-head"><h2>حدود الإصدار الأول</h2><span class="tag warn">بحثي فقط</span></div><div class="section-body"><ul class="list-clean"><li><span>مخاطر الشركة الأساسية</span><b>تظهر فقط مع قوائم مالية مصرح بها ومكتملة</b></li><li><span>التركيز والارتباط بين المراكز</span><b>غير متاحين دون محفظة وبيانات مؤهلة</b></li><li><span>التعرض والسيولة والانزلاق</span><b>غير معتمدين تشغيليًا</b></li><li><span>اختبارات الضغط والسيناريوهات</span><b>غير معتمدة كقرار إنتاجي</b></li><li><span>التنبيهات وإدارة المستخدمين</span><b>ليست ضمن التشغيل الحالي</b></li></ul></div></section>'+
    '<div class="note-box warn" style="margin-top:12px">لن يتم عرض عائد محفظة أو حد خسارة أو حجم مركز أو توصية تخصيص رأسمالي دون سجل مراكز واضح، ومدخلات مؤهلة، وتكاليف وافتراضات معلنة، واختبارات مستقلة قابلة لإعادة الإنتاج.</div>';
  }
- root.EGXV1Modules={renderFundamentalScorecards,filterFinancialRecords,filterEventsByTicker,renderEvents,renderRiskPortfolio};
+ root.EGXV1Modules={renderFundamentalScorecards,filterFinancialRecords,filterEventsByTicker,filterEventsForInstrument,renderEvents,renderRiskPortfolio};
 })(typeof window!=="undefined"?window:globalThis);
