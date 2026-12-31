@@ -18,11 +18,12 @@ The weighted score is deterministic. Missing or out-of-range evidence rejects th
 
 ## Selection and audit
 
-- Selection is per field, not per ticker or provider.
+- Selection is independently grouped by instrument identity (ticker or instrument ID) and field; observations for different EGX securities never compete.
+- The refresh orchestrator only forwards field observations to selection after that source's normalized batch has passed the independent rights-gated admission and archive handoff. Unadmitted or merely fetched observations cannot win.
 - Equal scores use a stable source-ID tie-break, not arrival order.
 - Different values are surfaced as conflicts; the winning value does not erase competing observations.
 - The result retains candidate scores, score components, timestamps, selected source IDs, and rejected-candidate reasons.
 
 ## Boundaries
 
-This is a ranking layer, not an authorization or admission decision. The existing independent source-permission registry and market-data admission gate remain mandatory. Scores are only as defensible as the upstream evidence used to calculate their dimensions. The current test suite uses synthetic fixtures only; no live market source was contacted.
+This is a ranking layer, not an authorization or admission decision. The existing independent source-permission registry, normalized-batch admission gate, and raw-byte archive handoff remain mandatory. Each provider's raw payload is archived under its own source identity before its field observations can participate in the unified selection. Scores are only as defensible as the upstream evidence used to calculate their dimensions. The current test suite uses synthetic fixtures only; no live market source was contacted.
