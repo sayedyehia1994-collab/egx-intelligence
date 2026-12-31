@@ -68,6 +68,14 @@
   if(!Array.isArray(record.quality_flags)||record.quality_flags.some(flag=>typeof flag!=="string"))throw new TypeError("financial_quality_flags_required");
   if(!Array.isArray(record.source_urls)||record.source_urls.length===0||record.source_urls.some(url=>typeof url!=="string"||!/^https:\/\//.test(url)))throw new TypeError("financial_source_urls_required");
   if(record.currency!=="EGP")throw new TypeError("EGP_reporting_currency_required_for_this_profile");
+  const rights=options.rights||{};
+  const rightsApproved=["collect","store","process"].every(key=>rights[key]===true);
+  if(!rightsApproved)return {
+   schemaVersion:1,status:"withheld_pending_documented_financial_data_rights",ticker:record.ticker,canonicalId:record.canonical_id,
+   period:{...record.period},reportingBasis:record.reporting_basis,currency:record.currency,auditStatus:record.audit_status,
+   scores:{quality:{value:null,status:"withheld_pending_rights"},risk:{value:null,status:"withheld_pending_rights"},opportunity:{value:null,status:"withheld_pending_rights"},confidence:{value:0,status:"withheld_pending_documented_financial_data_rights",rightsApproved:false}},
+   warnings:[],limitations:["No financial metrics were evaluated because collect, store and process permissions were not all approved."]
+  };
   const map=metricMap(record),flags=[...new Set([...(record.quality_flags||[]),...record.metrics.flatMap(x=>x.warnings||[])])].sort();
   const gross=metricValue(map,"gross_margin_pct"),operating=metricValue(map,"operating_margin_pct"),net=metricValue(map,"net_margin_pct");
   const roa=metricValue(map,"return_on_assets_pct"),roe=metricValue(map,"return_on_equity_pct");
@@ -99,8 +107,6 @@
   ]);
   const metadataCoverage=[record.issuer,record.canonical_id,record.period?.start,record.period?.end,record.reporting_basis,record.currency,record.audit_status].filter(x=>typeof x==="string"&&x.length>0).length/7;
   const metricCoverage=Number((dimensions.filter(x=>finite(x.score)).length/5).toFixed(3));
-  const rights=options.rights||{};
-  const rightsApproved=["collect","store","process"].every(key=>rights[key]===true);
   const auditFactor=record.audit_status==="audited"?1:0.75;
   const confidence=rightsApproved?Number((100*metricCoverage*metadataCoverage*auditFactor).toFixed(2)):0;
   return {
