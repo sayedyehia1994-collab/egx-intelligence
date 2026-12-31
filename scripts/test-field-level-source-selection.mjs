@@ -59,6 +59,12 @@ assert.equal(perInstrument.instruments["COMI.CA"].selections.close.sourceId, "pr
 assert.equal(perInstrument.instruments["FWRY.CA"].selections.close.value, 20,
   "observations for different tickers must never compete with each other");
 
+const unsupportedField = selectBestSourcePerField({
+  observations: [obs("provider_x", "__proto__", 1)],
+  sessionDate: "2026-12-31", now
+});
+assert.equal(unsupportedField.selectedFieldCount, 0);
+assert.ok(unsupportedField.rejected[0].reasons.includes("unsupported_market_field"));
 assert.throws(() => selectBestSourcePerField({ observations: {}, sessionDate: "2026-12-31", now }));
 assert.throws(() => selectBestSourcePerField({ observations: [], sessionDate: "not-a-date", now }));
 console.log("Field-level source selection PASS: independent fields, weighted evidence, stale/session rejection, conflict provenance and deterministic ties.");
