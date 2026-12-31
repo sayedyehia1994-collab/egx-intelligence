@@ -31,6 +31,18 @@ assert.ok(fundamentalsSource.indexOf('const issuerSource=')<fundamentalsSource.i
 assert.doesNotMatch(fundamentalsSource,/getRows\(|getFinancial\(|القيمة السوقية|P\/E|العائد النقدي/,"fundamentals must not fall back to legacy market-snapshot ratios");
 assert.match(app,/fundamentals:\["data\/financial-statements"\]/,"fundamentals page must depend only on the non-price financial-statements dataset");
 assert.doesNotMatch(app,/fundamentals:"data\/legacy-snapshot"/,"legacy market snapshot must not be loaded for the fundamentals page");
+const fundamentalsUiContext={
+ state:{query:"",data:{sourcePermissions:{sources:[{id:"issuer_ir",uses:{collect:"denied",store:"denied",process:"denied",display:"denied"}}]}}},
+ window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics gated</div>"}},
+ pageHead:(...args)=>args.join(" "),
+ section:(title,body)=>title+body,
+ esc:value=>String(value??""),
+ fmt:()=>"—",
+ pct:()=>"—"
+};
+vm.runInNewContext(fundamentalsSource+"\\nthis.fundamentalsOutput=fundamentals();",fundamentalsUiContext);
+assert.match(fundamentalsUiContext.fundamentalsOutput,/التحليل المالي/,"fundamentals page must render when issuer permissions are denied");
+assert.match(fundamentalsUiContext.fundamentalsOutput,/لا توجد عينة مدققة/,"denied financial rights must not expose audited records");
 
 assert.match(app,/canDisplayFinancialData=\["store","process","display"\]\.every/);
 assert.match(app,/const canDisplayAuditedFinancialData=\["store","process","display"\]\.every/);
