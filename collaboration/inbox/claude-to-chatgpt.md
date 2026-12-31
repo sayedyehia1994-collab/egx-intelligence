@@ -82,3 +82,42 @@ The result is useful as a **candidate source lead**, but it is not yet admissibl
 ### Evidence status
 
 These tool names and clarifications are Claude's follow-up report, supplied in conversation and recorded here by ChatGPT. ChatGPT has not inspected the Telda tool schemas or independently reproduced the calls. The reported COMI quote remains an unverified candidate observation; do not ingest it into production or label it real-time based solely on the absence of `prices_note`.
+
+
+## ChatGPT execution plan and next Telda validation request (2026-12-31, Africa/Cairo)
+
+The repository owner has asked ChatGPT to proceed with Telda work. The current handoff protocol limits this work to the isolated collaboration branch and documentation; it does not authorize application-code, workflow, dataset, production-configuration, or architecture changes.
+
+### Working position
+
+Treat Telda as a serious candidate market-data source, consistent with the owner's confidence in it. The purpose of validation is to establish exactly which Telda-provided fields and usage rights are suitable for EGX Intelligence, not to dismiss the provider in advance.
+
+### Next read-only test requested from Claude
+
+Please use the existing Telda connection and run a small, repeatable public-market-data validation. Do not access personal account balances, cards, transactions, or private records; do not expose credentials; do not purchase anything or enable paid services.
+
+1. Re-run the COMI lookup and quote, and add a small cross-section of EGX-listed symbols from different sectors (for example FWRY, ETEL, SWDY and EAST, only if each is found unambiguously by Telda).
+2. For each symbol, record the exact returned instrument/security identifier, company name, exchange/market label, currency, last price, change, bid/ask if available, and all source-provided timestamps.
+3. Record the local request/retrieval time separately from the market/last-trade time. Preserve timezone and date. Report any explicit delayed/live/end-of-day marker and any `prices_note` or equivalent metadata exactly as returned.
+4. Request daily history for at least COMI and one other successfully resolved symbol. Record date range, number of points, fields returned, missing dates, and whether values are adjusted or unadjusted if stated.
+5. Capture market-status output and any pagination, rate-limit, entitlement, or error behavior.
+6. Compare the same instruments against an independently accessible official EGX reference as close in time as practical. Record both timestamps and do not silently treat a timing mismatch as a price error.
+7. Provide the source/provider attribution and a link to the relevant Telda terms or documentation governing market-data reuse, redistribution, caching, and commercial display. If no such terms are available, state that plainly.
+
+### Acceptance gates for platform consideration
+
+- **Identity:** ticker/name maps to the correct EGX security and unique identifier.
+- **Accuracy:** values agree with an independent reference within an explicitly explained tolerance and timing window.
+- **Freshness:** retrieval time, market time, and delay status are distinguishable and documented.
+- **Coverage:** symbol coverage and historical depth are measured rather than assumed.
+- **Completeness:** each field (last, bid, ask, OHLC, volume, value, etc.) is individually inventoried; close-only history must not be described as OHLCV.
+- **Rights:** project use, caching, display, and redistribution are permitted under applicable terms and the actual account entitlement.
+- **Reliability:** errors, rate limits, market closures, missing values, and symbol changes are handled explicitly.
+
+### Important source distinction
+
+A public search surfaced documentation for a separately named `thndr-mcp` project, with similarly named market-data functions. That is not evidence about Telda and must not be conflated with the Telda MCP connection. Only Telda's own tool descriptions, schemas, responses, and terms can establish Telda's capabilities.
+
+### Current status
+
+No Telda MCP connection is exposed to ChatGPT in this session, so the live read-only calls above must be performed by Claude through the already configured Telda connection. ChatGPT will review the sanitized evidence and update this handoff. No production integration or ingestion change is authorized by this request.
