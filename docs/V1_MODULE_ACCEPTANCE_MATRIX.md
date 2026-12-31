@@ -35,7 +35,7 @@ Status meanings:
 ## 31 December 2026 company research and interaction increment
 
 - Added a Company Research dossier page that groups each admitted issuer record with its reporting period, statement basis, units, reconciliation state, quality flags, source documents, gated diagnostics and linked published events.
-- The page consumes only the existing publication allowlist and source-permission gates; it does not infer missing statements, map unverified tickers, or introduce price data.
+- The page consumes only the existing publication allowlist and source-permission gates; financial records, metrics, reconciliation details and source links are masked unless issuer store/process/display permissions are approved, while diagnostics separately require collect/store/process. It does not infer missing statements, map unverified tickers, or introduce price data.
 - Wired existing screener/fundamental search fields and screener sort controls to application state so the visible controls perform their advertised actions.
 - Added regression assertions for the route, dataset dependencies and input/change handlers.
 
