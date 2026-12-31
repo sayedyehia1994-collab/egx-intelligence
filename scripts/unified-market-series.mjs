@@ -26,12 +26,16 @@ function validTimestamp(value) {
 const finitePositive = value => typeof value === "number" && Number.isFinite(value) && value > 0;
 const finiteNonNegative = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
 
-function validateFieldProvenance(provenance, field, sourceIds, expectedValue) {
+function validateFieldProvenance(provenance, field, sourceIds, archiveRecords, expectedValue) {
   if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) {
     return "field_provenance_missing:" + field;
   }
   if (typeof provenance.sourceId !== "string" || !sourceIds.includes(provenance.sourceId)) {
     return "field_provenance_source_not_in_batch:" + field;
+  }
+  if (!archiveRecords || typeof archiveRecords[provenance.sourceId] !== "string" ||
+      !archiveRecords[provenance.sourceId].trim()) {
+    return "field_archive_record_missing:" + field;
   }
   if (typeof provenance.score !== "number" || !Number.isFinite(provenance.score) ||
       provenance.score < 0 || provenance.score > 1) {
@@ -127,11 +131,11 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
     }
     const provenance = instrument.fieldProvenance;
     for (const field of PRICE_FIELDS) {
-      const error = validateFieldProvenance(provenance?.[field], field, batch.sourceIds, bar[field]);
+      const error = validateFieldProvenance(provenance?.[field], field, batch.sourceIds, batch.archiveRecords, bar[field]);
       if (error) reasons.push(error);
     }
     if (bar.volume !== undefined && bar.volume !== null) {
-      const error = validateFieldProvenance(provenance?.volume, "volume", batch.sourceIds, bar.volume);
+      const error = validateFieldProvenance(provenance?.volume, "volume", batch.sourceIds, batch.archiveRecords, bar.volume);
       if (error) reasons.push(error);
     }
     if (reasons.length) {
@@ -146,7 +150,8 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
       adjustmentBasis: instrument.adjustmentBasis,
       bar: { ...bar },
       fieldProvenance: { ...provenance },
-      sourceIds: [...batch.sourceIds]
+      sourceIds: [...batch.sourceIds],
+      archiveRecords: { ...batch.archiveRecords }
     });
   }
 
@@ -168,6 +173,7 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
       ticker,
       bars: [],
       provenanceByDate: {},
+      archiveRecordsByDate: {},
       sourceIds: [],
       rejected,
       reasons: ["mixed_currency_or_adjustment_basis_across_sessions"]
@@ -176,6 +182,7 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
 
   const bars = uniqueCandidates.map(item => item.bar);
   const provenanceByDate = Object.fromEntries(uniqueCandidates.map(item => [item.sessionDate, item.fieldProvenance]));
+  const archiveRecordsByDate = Object.fromEntries(uniqueCandidates.map(item => [item.sessionDate, item.archiveRecords]));
   const sourceIds = [...new Set(uniqueCandidates.flatMap(item =>
     FIELDS.map(field => item.fieldProvenance[field]?.sourceId).filter(Boolean)
   ))].sort();
@@ -197,6 +204,7 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
     sessionCount: bars.length,
     bars,
     provenanceByDate,
+    archiveRecordsByDate,
     sourceIds,
     rejected
   };
