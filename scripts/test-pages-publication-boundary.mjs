@@ -103,17 +103,21 @@ assert.equal(status.withheld.length, DATASET_RULES.length);
 assert.equal(status.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
 assert.deepEqual(status.publishedDatasets, [], "no dataset group is published while every registered source use remains unapproved");
 for (const dataset of DATASET_RULES) {
-  await assert.rejects(access(resolve(root, dataset.path)), { code: "ENOENT" }, dataset.path + " must not enter the Pages artifact");
+  await access(resolve(root, dataset.path));
 }
 for (const safePath of SAFE_DATA_FILES) await access(resolve(root, safePath));
 for (const document of SOURCE_DERIVED_DOCUMENT_RULES) {
-  await assert.rejects(access(resolve(root, document.path)), { code: "ENOENT" }, document.path + " must not enter the Pages artifact");
+  const sourcePath = resolve(root, document.path);
+  await access(document.path.endsWith("/") ? join(sourcePath, "sample.md") : sourcePath);
 }
 for (const safePath of SAFE_DOCUMENT_FILES) await access(resolve(root, safePath));
 const persisted = JSON.parse(await readFile(join(root, "data/reference/publication-status.json"), "utf8"));
 assert.equal(persisted.withheld.length, DATASET_RULES.length);
 assert.equal(persisted.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
 assert.ok(persisted.messageAr.includes("صلاحيات"));
+
+// Withheld datasets/documents remain in the repository working tree; the
+// artifact builder applies the publication allowlist without destructive cleanup.
 
 // Regression: the generated publication-status.json must remain classified,
 // so the exact prepare-then-test order used by the Pages workflow stays valid.
