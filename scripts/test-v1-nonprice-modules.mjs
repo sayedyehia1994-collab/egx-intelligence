@@ -1,13 +1,26 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { URL } from "node:url";
 
-const context={window:{},globalThis:{}};
+const context={window:{},globalThis:{},URL};
 for(const file of ["fundamental-analysis.js","v1-nonprice-modules.js"]){
  vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
 }
 const engine=context.window.EGXFundamentalAnalysis;
 const modules=context.window.EGXV1Modules;
+const app=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
+const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+assert.match(html,/data-page="events"/);
+assert.match(html,/data-page="riskPortfolio"/);
+assert.ok(html.indexOf("./assets/fundamental-analysis.js")<html.indexOf("./assets/v1-nonprice-modules.js"));
+assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets/app.js"));
+assert.match(app,/events:\["data\/reference\/company-event-register\.json"/);
+assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/);
+assert.match(app,/events:issuerEventsPage/);
+assert.match(app,/riskPortfolio:riskPortfolioPage/);
+assert.match(app,/issuerSource\?\.uses\?\.\[use\]==="approved"/);
+
 assert.ok(engine&&modules,"V1 non-price modules must load before the application");
 
 const metrics=[
