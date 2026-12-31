@@ -72,6 +72,15 @@ The Pages publication builder now withholds the legacy market snapshot, backtest
 - This is a UI/renderer increment only. It does not grant RAYL rights, fetch or scrape content, change source permissions, or enable publication of RAYL-derived media.
 
 
+## Company dossier: security-identity-safe joins
+
+- Financial statement records carry a source ticker and a canonical identifier (canonical_id, represented as an Egyptian ISIN in the current sample index). The reconciliation index also carries that identifier, so the dossier now displays a reconciliation result only when both ticker lookup and exact canonical identifier agree.
+- Company-event and corporate-action records include ISIN evidence fields. The dossier now associates those events only when the event and financial record share an exact stable security identifier (ISIN/canonical ID, security ID or instrument ID); every identifier present on both sides must agree. A ticker mismatch also rejects the event.
+- Issuer-event records currently contain ticker and issuer name but no stable security identifier. They are therefore not joined into an individual security dossier by ticker or issuer name alone. A matching issuer_id by itself would still be insufficient where an issuer has multiple listed securities or share classes.
+- Events with missing identity, conflicting ISINs, a different share-class identifier, or a reused/historical ticker without matching security identity are excluded from the company dossier. The dedicated events register remains governed by its own publication gates.
+- Synthetic fixtures test exact identity matches, same-issuer/different-security cases, ticker-only events, conflicting and historical identifiers, nested instrument identifiers, and missing identity. These fixtures are test-only.
+- The official temporal instrument identity ledger remains empty, and the ticker master still marks imported source symbols as unverified. Therefore this change prevents unsafe cross-security joins but does not certify the historical identity or listing status of every ticker. The dossier must not claim full temporal identity coverage.
+
 ## Ticker-level newsroom integration
 
 The News Desk now exposes a ticker-scoped renderer for use inside company dossiers. Company-level news requires the RAYL source's explicit collect/store/process/display permissions plus the exact published feed path. With current denied permissions, the company dossier shows a rights-gated state rather than copied or fabricated content. Ticker association is exact and sourced from verified feed metadata; no company identity is inferred from a ticker string.
