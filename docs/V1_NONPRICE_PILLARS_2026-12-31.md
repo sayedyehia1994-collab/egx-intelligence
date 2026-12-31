@@ -53,3 +53,7 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 ## Explicit price-dependent page exclusions
 
 The V1 non-price application replaces the former price-led market overview with a release-status dashboard and routes the screener, technical research, signals, patterns, probability, opportunity radar, price-series quality and historical performance pages to explicit out-of-scope states. Their legacy market-snapshot, OHLCV-derived and backtest datasets are not loaded by the application. The navigation shell remains intact, while these capabilities are deferred to a separately accepted price-data workstream. This does not alter the central source-permission registry or publish any dataset.
+
+## Publication artifact boundary
+
+The Pages publication builder now withholds the legacy market snapshot, backtest results, ticker master, price-series quality report, price research exclusions and technical research status from the V1 non-price artifact. This exclusion takes precedence over an earlier owner display decision for the legacy archive. The files remain in the source repository but are removed from the Pages build workspace. The Data Center reports per-dataset source metadata and only shows full file digests for published files actually loaded under the allowlist; withheld files remain content-free.
