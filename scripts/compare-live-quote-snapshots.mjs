@@ -84,6 +84,7 @@ export function compareLiveQuoteSnapshots(a, b, {
   maxCaptureSkewSeconds = 120,
   absoluteTolerance = 0.01,
   relativeTolerance = 0.0005,
+  expectedInstrumentIds = null,
   now = new Date()
 } = {}) {
   const errors = [];
@@ -92,6 +93,14 @@ export function compareLiveQuoteSnapshots(a, b, {
   errors.push(...va.errors.map(x => "A: " + x), ...vb.errors.map(x => "B: " + x));
   for (const [name,value] of [["maxCaptureSkewSeconds",maxCaptureSkewSeconds],["absoluteTolerance",absoluteTolerance],["relativeTolerance",relativeTolerance]]) {
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0) errors.push(name + " must be finite and non-negative");
+  }
+  let expectedIds = null;
+  if (expectedInstrumentIds !== null) {
+    if (!Array.isArray(expectedInstrumentIds) || expectedInstrumentIds.length === 0 ||
+        expectedInstrumentIds.some(id => typeof id !== "string" || !id.trim()) ||
+        new Set(expectedInstrumentIds).size !== expectedInstrumentIds.length) {
+      errors.push("expectedInstrumentIds must be a non-empty array of unique non-empty strings");
+    } else expectedIds = new Set(expectedInstrumentIds);
   }
   if (va.ok && vb.ok) {
     if (a.sessionDate !== b.sessionDate) errors.push("snapshots must refer to the same sessionDate");
@@ -134,13 +143,27 @@ export function compareLiveQuoteSnapshots(a, b, {
         });
       }
     }
+    const idsA = new Set(a.quotes.map(q => q.instrumentId));
+    const idsB = new Set(b.quotes.map(q => q.instrumentId));
+    const universe = expectedIds ? {
+      expectedInstrumentCount: expectedIds.size,
+      coveredInA: [...expectedIds].filter(id => idsA.has(id)).length,
+      coveredInB: [...expectedIds].filter(id => idsB.has(id)).length,
+      coveragePctA: Number((100 * [...expectedIds].filter(id => idsA.has(id)).length / expectedIds.size).toFixed(2)),
+      coveragePctB: Number((100 * [...expectedIds].filter(id => idsB.has(id)).length / expectedIds.size).toFixed(2)),
+      missingExpectedInA: [...expectedIds].filter(id => !idsA.has(id)),
+      missingExpectedInB: [...expectedIds].filter(id => !idsB.has(id)),
+      unexpectedInA: [...idsA].filter(id => !expectedIds.has(id)),
+      unexpectedInB: [...idsB].filter(id => !expectedIds.has(id))
+    } : null;
     return {
       ok:true, errors:[],
       summary:{sourceA:a.sourceId,sourceB:b.sourceId,mode:sameSource?"consecutive_same_source":"cross_source",
         sessionDate:a.sessionDate,captureSkewSeconds:deltaSeconds,quotesA:a.quotes.length,quotesB:b.quotes.length,
         matchedInstruments:matched,missingInstruments:discrepancies.filter(x=>x.type==="missing_in_A"||x.type==="missing_in_B").length,
         priceMismatches:discrepancies.filter(x=>x.type==="price_mismatch").length,
-        identityMismatches:discrepancies.filter(x=>x.type==="ticker_identity_mismatch"||x.type==="currency_mismatch").length},
+        identityMismatches:discrepancies.filter(x=>x.type==="ticker_identity_mismatch"||x.type==="currency_mismatch").length,
+        expectedUniverse:universe},
       discrepancies, observations
     };
   }
