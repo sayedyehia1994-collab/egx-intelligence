@@ -80,7 +80,7 @@ assert.match(app,/fundamentals:\["data\/financial-statements"\]/,"fundamentals p
 assert.doesNotMatch(app,/fundamentals:"data\/legacy-snapshot"/,"legacy market snapshot must not be loaded for the fundamentals page");
 const fundamentalsUiContext={
  state:{query:"",data:{sourcePermissions:{sources:[{id:"issuer_ir",uses:{collect:"denied",store:"denied",process:"denied",display:"denied"}}]}}},
- window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics gated</div>"}},
+ window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics gated</div>",filterFinancialRecords:modules.filterFinancialRecords}},
  pageHead:(...args)=>args.join(" "),
  section:(title,body)=>title+body,
  esc:value=>String(value??""),
@@ -101,7 +101,7 @@ const reviewedUiContext={
   sourcePermissions:{sources:[{id:"issuer_ir",uses:{collect:"approved",store:"approved",process:"approved",display:"approved"}}]},
   auditedMetrics:{records:{REV:reviewedFinancialRecord}}
  }},
- window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics</div>"}},
+ window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics</div>",filterFinancialRecords:modules.filterFinancialRecords}},
  pageHead:(...args)=>args.join(" "),
  section:(title,body)=>title+body,
  esc:value=>String(value??""),
