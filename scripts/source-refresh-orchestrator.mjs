@@ -2,6 +2,7 @@ import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
 import { validateSourceAdapterResult } from "./source-adapter-contract.mjs";
+import { selectBestSourcePerField } from "./field-level-source-selection.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -72,6 +73,127 @@ function safeErrorCode(error) {
     ? error.code
     : "ADAPTER_FAILED";
 }
+export function verifyFieldObservationAgainstBatch(observation, batch, sourceId, requestedSession) {
+  const reject = reason => ({ ok: false, reason });
+  if (!observation || typeof observation !== "object" || Array.isArray(observation)) return reject("field_observation_must_be_an_object");
+  if (observation.sourceId !== sourceId) return reject("field_observation_source_mismatch");
+  if (observation.sessionDate !== requestedSession) return reject("field_observation_session_mismatch");
+  if (!["open", "high", "low", "close", "volume"].includes(observation.field)) return reject("unsupported_market_field");
+  if ((!observation.ticker || typeof observation.ticker !== "string") &&
+      (!observation.instrumentId || typeof observation.instrumentId !== "string")) {
+    return reject("field_observation_instrument_identity_required");
+  }
+  const instruments = Array.isArray(batch?.instruments) ? batch.instruments : [];
+  const instrument = instruments.find(item => {
+    const tickerMatches = !observation.ticker ||
+      item.ticker === observation.ticker || item.reutersCode === observation.ticker;
+    const idMatches = !observation.instrumentId || item.instrumentId === observation.instrumentId;
+    return tickerMatches && idMatches;
+  });
+  if (!instrument) return reject("field_observation_instrument_identity_mismatch");
+  const bar = Array.isArray(instrument.bars)
+    ? instrument.bars.find(item => item.date === requestedSession)
+    : null;
+  if (!bar || !Object.prototype.hasOwnProperty.call(bar, observation.field)) return reject("field_observation_session_bar_missing");
+  if (typeof observation.value !== "number" || !Number.isFinite(observation.value) ||
+      observation.value !== bar[observation.field]) return reject("field_observation_value_does_not_match_admitted_batch");
+  if (!validTimestamp(observation.observedAt)) {
+    return reject("field_observation_timestamp_must_be_valid_timezone_aware");
+  }
+  if (!validTimestamp(batch.retrievedAt) ||
+      Date.parse(observation.observedAt) > Date.parse(batch.retrievedAt)) {
+    return reject("field_observation_timestamp_after_batch_retrieval");
+  }
+  return {
+    ok: true,
+    observation: {
+      ...observation,
+      ticker: instrument.reutersCode ?? instrument.ticker ?? observation.ticker ?? null,
+      instrumentId: instrument.instrumentId ?? observation.instrumentId ?? null,
+      currency: batch.currency,
+      adjustmentBasis: batch.adjustmentBasis
+    }
+  };
+
+}
+
+export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
+  if (!fieldSelection || fieldSelection.status !== "evaluated" ||
+      !fieldSelection.instruments || typeof fieldSelection.instruments !== "object") return null;
+  const instruments = [];
+  const rejectedInstruments = [];
+  const sourceIds = new Set();
+  for (const [instrumentKey, group] of Object.entries(fieldSelection.instruments)) {
+    const selections = group?.selections;
+    if (!selections || typeof selections !== "object") continue;
+    const fields = Object.entries(selections);
+    if (fields.length === 0) continue;
+    const bar = { date: sessionDate };
+    const fieldProvenance = {};
+    let ticker = null;
+    let instrumentId = null;
+    let currency = null;
+    let adjustmentBasis = null;
+    const instrumentSourceIds = new Set();
+    const basisErrors = [];
+    for (const [field, selected] of fields) {
+      if (!["open", "high", "low", "close", "volume"].includes(field)) continue;
+      if (ticker && selected.ticker && ticker !== selected.ticker) {
+        throw new TypeError("selected fields disagree on canonical ticker identity");
+      }
+      if (instrumentId && selected.instrumentId && instrumentId !== selected.instrumentId) {
+        throw new TypeError("selected fields disagree on canonical instrument identity");
+      }
+      if (currency && currency !== selected.currency) basisErrors.push("currency_mismatch_across_selected_fields");
+      if (adjustmentBasis && adjustmentBasis !== selected.adjustmentBasis) basisErrors.push("adjustment_basis_mismatch_across_selected_fields");
+      ticker ??= selected.ticker ?? null;
+      instrumentId ??= selected.instrumentId ?? null;
+      currency ??= selected.currency ?? null;
+      adjustmentBasis ??= selected.adjustmentBasis ?? null;
+      bar[field] = selected.value;
+      instrumentSourceIds.add(selected.sourceId);
+      fieldProvenance[field] = {
+        sourceId: selected.sourceId,
+        score: selected.score,
+        scoreComponents: selected.scoreComponents,
+        observedAt: selected.observedAt,
+        conflict: selected.conflict,
+        conflictingSourceIds: selected.conflictingSourceIds,
+        candidates: selected.candidates
+      };
+    }
+    if (basisErrors.length > 0) {
+      rejectedInstruments.push({ instrumentKey, reasons: [...new Set(basisErrors)] });
+      continue;
+    }
+    if (Object.keys(fieldProvenance).length > 0) {
+      for (const sourceId of instrumentSourceIds) sourceIds.add(sourceId);
+      instruments.push({
+        instrumentKey,
+        ticker,
+        instrumentId: instrumentId ?? instrumentKey,
+        currency,
+        adjustmentBasis,
+        bars: [bar],
+        fieldProvenance
+      });
+    }
+  }
+  instruments.sort((a, b) => {
+    const left = String(a.ticker ?? a.instrumentId);
+    const right = String(b.ticker ?? b.instrumentId);
+    return left === right ? 0 : left < right ? -1 : 1;
+  });
+  return {
+    schemaVersion: "1.0.0",
+    sessionDate,
+    status: instruments.length > 0 ? "derived_unarchived" : "blocked",
+    rejectedInstruments,
+    sourceIds: [...sourceIds].sort(),
+    instruments
+  };
+}
+
 
 /**
  * Run each configured source independently and sequentially.
@@ -124,6 +246,8 @@ export async function runSourceRefresh({
   });
 
   const results = [];
+  const admittedFieldObservations = [];
+  const fieldObservationRejections = [];
   for (const sourceId of sourceIds) {
     if (typeof sourceId !== "string" || !sourceId.trim()) {
       results.push({ sourceId: null, status: "blocked", reason: "invalid_source_id", permissionChecks: [] });
@@ -182,6 +306,22 @@ export async function runSourceRefresh({
             dataAdmitted = true;
             admissionStatus = "admitted";
             archiveRecordId = admissionResult.recordId;
+            if (Array.isArray(output.fieldObservations)) {
+              for (const observation of output.fieldObservations) {
+                const verification = verifyFieldObservationAgainstBatch(observation, output.batch, sourceId, requestedSession);
+                if (!verification.ok) {
+                  fieldObservationRejections.push({
+                    sourceId,
+                    ticker: observation?.ticker ?? null,
+                    instrumentId: observation?.instrumentId ?? null,
+                    field: observation?.field ?? null,
+                    reasons: [verification.reason]
+                  });
+                } else {
+                  admittedFieldObservations.push(verification.observation);
+                }
+              }
+            }
           } else {
             admissionStatus = typeof admissionResult?.status === "string" ? admissionResult.status : "blocked";
             admissionReason = typeof admissionResult?.reason === "string" ? admissionResult.reason : "market_batch_not_admitted_or_archived";
@@ -218,6 +358,29 @@ export async function runSourceRefresh({
     }
   }
 
+  let fieldSelection = {
+    status: "not_evaluated",
+    reason: "no admitted source supplied eligible field observations",
+    selectedFieldCount: 0,
+    selectedInstrumentCount: 0,
+    selections: {},
+    instruments: {},
+    rejected: [...fieldObservationRejections]
+  };
+  if (admittedFieldObservations.length > 0) {
+    try {
+      const selected = selectBestSourcePerField({
+        observations: admittedFieldObservations,
+        sessionDate: requestedSession,
+        now: now.getTime()
+      });
+      fieldSelection = { status: "evaluated", ...selected, rejected: [...selected.rejected, ...fieldObservationRejections] };
+    } catch (error) {
+      fieldSelection = { ...fieldSelection, status: "failed", reason: "field_selection_failed" };
+    }
+  }
+
+  const unifiedBatch = buildUnifiedFieldBatch(fieldSelection, requestedSession);
   const count = status => results.filter(result => result.status === status).length;
   const succeededCount = count("succeeded");
   const partialCount = count("partial");
@@ -261,6 +424,8 @@ export async function runSourceRefresh({
     notConfiguredCount,
     complete: status === "success",
     dataAdmission,
+    fieldSelection,
+    unifiedBatch,
     results
   };
 }

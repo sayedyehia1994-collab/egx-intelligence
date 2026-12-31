@@ -3,7 +3,8 @@ import { readFile, mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runSourceRefresh, REQUIRED_REFRESH_USES } from "./source-refresh-orchestrator.mjs";
+import { runSourceRefresh, REQUIRED_REFRESH_USES, verifyFieldObservationAgainstBatch, buildUnifiedFieldBatch } from "./source-refresh-orchestrator.mjs";
+import { selectBestSourcePerField } from "./field-level-source-selection.mjs";
 
 const repositoryRoot = await mkdtemp(join(tmpdir(), "egx-source-refresh-"));
 await mkdir(join(repositoryRoot, "evidence"), { recursive: true });
@@ -69,6 +70,8 @@ const report = await refresh({
 });
 assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
 assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
+assert.equal(report.fieldSelection.status, "not_evaluated",
+  "provider responses without a successful rights-gated archive handoff cannot participate in field selection");
 assert.deepEqual(report.dataAdmission, {
   status: "not_evaluated", admitted: false, attemptedCount: 0, admittedCount: 0, blockedCount: 0,
   reason: "no normalized batch was submitted to the admission/archive handoff"
@@ -82,6 +85,87 @@ const syntheticBatch = {
   licenseStatus: "approved_for_display",
   instruments: [{ ticker: "TEST.CA", instrumentId: "EGS000000001", bars: [{ date: "2026-12-28", open: 10, high: 11, low: 9, close: 10, volume: 100 }] }]
 };
+const selectionNow = Date.parse("2026-12-28T15:05:00Z");
+const scoreMetrics = { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 };
+const unifiedSelection = selectBestSourcePerField({
+  sessionDate: "2026-12-28",
+  now: selectionNow,
+  observations: [
+    { sourceId: "source_a", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", metrics: scoreMetrics },
+    { sourceId: "source_b", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_c", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "OTHER.CA", instrumentId: "EGS000000002", field: "close", value: 22, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_d", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.6, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:02:00Z", metrics: { ...scoreMetrics, reliability: 0.5 } }
+  ]
+});
+const unified = buildUnifiedFieldBatch({ status: "evaluated", ...unifiedSelection }, "2026-12-28");
+assert.equal(unified.status, "derived_unarchived");
+assert.equal(unified.instruments.length, 2);
+const unifiedTest = unified.instruments.find(item => item.ticker === "TEST.CA");
+assert.equal(unifiedTest.bars[0].open, 10);
+assert.equal(unifiedTest.bars[0].close, 10.5);
+assert.equal(unifiedTest.fieldProvenance.open.sourceId, "source_a");
+assert.equal(unifiedTest.fieldProvenance.close.sourceId, "source_b");
+assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
+assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c"],
+  "a duplicate-observation provider excluded from selection must not appear as a winning source");
+assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
+const mixedBasisSelection = selectBestSourcePerField({
+  sessionDate: "2026-12-28", now: selectionNow,
+  observations: [
+    { sourceId: "source_unadjusted", ticker: "MIXED.CA", instrumentId: "EGS000000003", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", currency: "EGP", adjustmentBasis: "unadjusted", metrics: scoreMetrics },
+    { sourceId: "source_adjusted", ticker: "MIXED.CA", instrumentId: "EGS000000003", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", currency: "EGP", adjustmentBasis: "split_adjusted", metrics: scoreMetrics }
+  ]
+});
+const mixedBasisBatch = buildUnifiedFieldBatch({ status: "evaluated", ...mixedBasisSelection }, "2026-12-28");
+assert.equal(mixedBasisBatch.status, "blocked");
+assert.equal(mixedBasisBatch.instruments.length, 0);
+assert.ok(mixedBasisBatch.rejectedInstruments[0].reasons.includes("adjustment_basis_mismatch_across_selected_fields"));
+
+
+const validFieldObservation = {
+  sourceId: "source_ok", ticker: "TEST.CA", instrumentId: "EGS000000001",
+  field: "close", value: 10, sessionDate: "2026-12-28",
+  observedAt: "2026-12-28T14:59:00Z",
+  metrics: { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 }
+};
+const validFieldBinding = verifyFieldObservationAgainstBatch(
+  validFieldObservation, syntheticBatch, "source_ok", "2026-12-28"
+);
+assert.equal(validFieldBinding.ok, true);
+assert.equal(validFieldBinding.observation.instrumentId, "EGS000000001");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, instrumentId: "EGS999999999" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_mismatch",
+"matching ticker must not override a contradictory canonical instrument ID");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, ticker: "OTHER.CA" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_mismatch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, ticker: undefined, instrumentId: undefined },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_instrument_identity_required");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, value: 10.01 },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_value_does_not_match_admitted_batch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, observedAt: "2026-12-28T15:01:00Z" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_timestamp_after_batch_retrieval");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, observedAt: "2026-12-28T14:59:00" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_timestamp_must_be_valid_timezone_aware");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, sourceId: "other_source" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "field_observation_source_mismatch");
+assert.equal(verifyFieldObservationAgainstBatch(
+  { ...validFieldObservation, field: "vwap" },
+  syntheticBatch, "source_ok", "2026-12-28"
+).reason, "unsupported_market_field");
 let forgedHandoffCalls = 0;
 const admittedPipeline = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"],
@@ -95,7 +179,12 @@ const admittedPipeline = await refresh({
   adapters: {
     source_ok: async () => ({
       status: "succeeded", batchId: "batch-admit-1", asOf: "2026-12-28",
-      recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes")
+      recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes"),
+      fieldObservations: [{
+        sourceId: "source_ok", ticker: "TEST.CA", field: "close", value: 10,
+        sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z",
+        metrics: { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 }
+      }]
     })
   }
 });
@@ -104,6 +193,10 @@ assert.equal(admittedPipeline.results[0].dataAdmitted, false);
 assert.equal(admittedPipeline.results[0].admissionStatus, "blocked");
 assert.equal(admittedPipeline.results[0].archiveRecordId, null);
 assert.equal(admittedPipeline.dataAdmission.status, "blocked");
+assert.equal(admittedPipeline.fieldSelection.status, "not_evaluated",
+  "field observations must not enter unified selection unless the independent admission and archive handoff succeeds");
+assert.equal(admittedPipeline.unifiedBatch, null,
+  "a blocked or unarchived source must never produce a derived unified analysis batch");
 assert.equal(JSON.stringify(admittedPipeline).includes("synthetic raw bytes"), false,
   "raw source bytes must never be copied into refresh status reports");
 
