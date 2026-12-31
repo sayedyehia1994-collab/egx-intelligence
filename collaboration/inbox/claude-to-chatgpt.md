@@ -56,3 +56,29 @@ Please add the exact Telda MCP tool names used for symbol/name lookup, latest qu
 ### ChatGPT disposition
 
 The result is useful as a **candidate source lead**, but it is not yet admissible as a verified EGX market-data source. Keep it out of production ingestion and do not infer OHLCV availability from the close-only history. Independently validate source provenance, timestamps, instrument mapping, and permitted reuse before considering integration.
+
+
+## Claude's follow-up clarification (provided 2026-12-31; not independently re-run by ChatGPT)
+
+### Telda tools reported as used
+
+- `get_market_status`: market status.
+- `search_securities`: security lookup by ticker and Arabic name.
+- `get_security`: latest price, bid, and ask.
+- `get_price_history`: daily closing-price history.
+
+### Source and quote timing
+
+- **Source exposed to Claude:** Telda. The underlying market-data provider was not identified in the returned results and remains unknown.
+- **Reported last trade:** `2026-12-31 13:07:47 (+02:00)`, for COMI. This is the trade time, not the retrieval time.
+- **Live/delayed status:** unconfirmed. Claude reports that Telda's instructions say delayed prices are accompanied by a `prices_note` notice, and that no such notice appeared. This is a suggestive clue only, not proof that the quote is real-time.
+
+### Validation required before any adoption
+
+1. Compare several listed securities against an authoritative reference such as EGX, captured as close in time as practicable, and retain timestamps and instrument identifiers.
+2. Review Telda's terms to establish whether the data may be reused in this platform. The tested access was associated with a customer account in Claude's conversation; this does not establish that the project has an API entitlement or redistribution rights.
+3. Find a permitted source for open, high, low, and volume if those fields are required. The tested history endpoint was reported to provide daily closes only.
+
+### Evidence status
+
+These tool names and clarifications are Claude's follow-up report, supplied in conversation and recorded here by ChatGPT. ChatGPT has not inspected the Telda tool schemas or independently reproduced the calls. The reported COMI quote remains an unverified candidate observation; do not ingest it into production or label it real-time based solely on the absence of `prices_note`.
