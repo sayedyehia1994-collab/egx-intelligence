@@ -88,3 +88,12 @@ The candidate is a **rights-safe application and governance release candidate**,
 - The dossier's news coverage remains independently gated by the RAYL source's `collect`, `store`, `process`, and `display` approvals and by the exact published-dataset allowlist. The current registry denies these uses, so no RAYL-derived item or media is displayed today.
 - When a company has no admitted financial statement record but a valid ticker is selected, the dossier can still show a clearly labelled ticker-only coverage state; it does not invent an issuer name or financial data.
 - Unverified records, non-RAYL sources, and stories tagged for other tickers are excluded. Existing media policy remains: only `egx_original` media can be embedded.
+
+
+## 31 December 2026 — V1 browser payload isolation
+
+- The V1 non-price HTML entrypoint now loads only the four required browser modules: News Desk, fundamental diagnostics, V1 non-price modules and the application shell.
+- Removed automatic loading of legacy decision, market-intelligence, backtest and technical-analysis engines from the V1 page. Those capabilities remain outside the non-price release and are not downloaded or initialized merely by opening the application.
+- Updated the page title and description to describe financial research and issuer disclosures rather than implying an active market-analysis feed.
+- Regression tests assert the 17-route navigation shell remains intact, the non-price modules load in dependency order, the title matches the V1 scope, and none of the excluded legacy engine scripts are referenced by the page.
+- This is a static entrypoint and contract-test check, not a substitute for the outstanding real-browser, mobile/desktop, accessibility and deployed Pages smoke tests.
