@@ -39,9 +39,12 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 
 ## News
 
-- The existing News Desk remains in place.
-- The empty news feed remains explicitly empty until the source rights and verification workflow are accepted.
-- No headlines, summaries, tickers or videos are fabricated.
+- RAYL Charts (`https://raylcharts.com/news`) is the sole user-designated source for the V1 News Desk; no other news portal or aggregator is an allowed fallback for the news-feed dataset.
+- The News Desk keeps EGX Intelligence's own visual identity and layout. It does not embed the RAYL site design or copy its page structure.
+- The publication builder admits `raylcharts_news` as the only source for `data/news-feed.json`; the renderer rejects non-RAYL source IDs and source links outside `raylcharts.com`.
+- RAYL is registered with collect, store, process, display and redistribute all denied until written source-owner permission or a licence is retained and reviewed. Public accessibility is not a reuse licence.
+- The empty/status UI remains explicit while rights are withheld. No RAYL article text, images or third-party videos are scraped, stored, embedded or republished. Video embeds are reserved for content marked as EGX-original production.
+- The news feed remains unavailable until all exact uses needed by the proposed workflow are approved; no alternate source is substituted.
 
 ## Acceptance and limits
 
