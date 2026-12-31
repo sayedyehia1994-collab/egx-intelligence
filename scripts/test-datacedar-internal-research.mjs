@@ -67,6 +67,7 @@ const makeFetch = body => async (url, options) => {
   assert.equal(url.searchParams.get("start"), start);
   assert.equal(url.searchParams.get("end"), end);
   assert.equal(options.method, "GET");
+  assert.equal(options.redirect, "error");
   assert.equal(options.headers["X-API-Key"], "synthetic-test-key");
   return { ok: true, status: 200, json: async () => body };
 };
