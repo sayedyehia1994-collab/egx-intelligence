@@ -49,3 +49,7 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 - Synthetic fixtures are used only to test calculations and rendering; they are not represented as Egyptian issuer data.
 - The current source-permission registry is default-denied. Therefore this increment does not authorize publication of issuer financial statements, event records or news.
 - This increment does not complete all V1 release gates, grant source rights, establish full-universe coverage, enable forecasting, or authorize a production deployment.
+
+## Explicit price-dependent page exclusions
+
+The V1 non-price application now routes the market overview, screener, technical research, signals, patterns, probability, opportunity radar, price-series quality and historical performance pages to explicit out-of-scope states. Their legacy market-snapshot, OHLCV-derived and backtest datasets are not loaded by the application. The navigation shell remains intact, while these capabilities are deferred to a separately accepted price-data workstream. This does not alter the central source-permission registry or publish any dataset.
