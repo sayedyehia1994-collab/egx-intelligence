@@ -61,24 +61,17 @@ function missingDatasetsNotice(paths){
 }
 const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
- const publication=state.data.publicationStatus, el=$("#snapshotAlert");
- const publishedCount=Array.isArray(publication?.publishedDatasets)?publication.publishedDatasets.length:0;
- if(!publishedCount){
+ const publication=state.data.publicationStatus,el=$("#snapshotAlert");
+ if(!publication||!Array.isArray(publication.publishedDatasets)){
   el.className="snapshot-alert error";
-  el.textContent="المنصة متاحة للتنقل؛ لا توجد مجموعة بيانات منشورة. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
-  $("#dataDate").textContent="بيانات السوق غير منشورة";
+  el.textContent="تعذر التحقق من سجل النشر؛ لم يتم تحميل أي بيانات مصدرية.";
+  $("#dataDate").textContent="حالة النشر غير متاحة";
   return;
  }
- const s=state.data.status;
- const archiveLag=(state.data.updateStatus?.sources||[]).find(x=>x.id==="owner_published_archive")?.lagDays;
- if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
- const session=s.session||s.expected_session||"غير محدد";
- const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
- el.className="snapshot-alert "+(ok?"ok":"");
- el.innerHTML=ok
- ? "لقطة مستوردة من الأرشيف المنشور — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت الاستيراد: <b>ناجح</b>."+(hasNumber(archiveLag)?" عمر اللقطة: <b>"+fmt(archiveLag,0)+" يوم</b>.":"")+" هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
- : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
- $("#dataDate").textContent="جلسة "+session;
+ const count=publication.publishedDatasets.length;
+ el.className="snapshot-alert";
+ el.textContent="الإصدار الأول غير السعري — مجموعات البيانات المنشورة: "+count+". بيانات السوق والأسعار والتحليل الفني خارج نطاق هذا الإصدار.";
+ $("#dataDate").textContent="إصدار أول غير سعري";
 }
 function pageHead(kicker,title,desc,meta=""){
  return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(meta?'<div class="head-meta">'+meta+'</div>':"")+'</div>';
