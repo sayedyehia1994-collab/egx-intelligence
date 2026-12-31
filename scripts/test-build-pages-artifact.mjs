@@ -49,6 +49,10 @@ try {
   await access(join(output, "data/reference/source-permissions.json"));
   await assert.rejects(access(join(output, policyPath)), { code: "ENOENT" });
   assert.equal(await readFile(join(root, policyPath), "utf8"), policy, "the build must preserve the source policy");
+  assert.equal(await readFile(join(root, "data/legacy-snapshot/should-not-be-present.json"), "utf8"), "{}\\n",
+    "withheld source datasets must remain untouched in the repository");
+  assert.equal(await readFile(join(root, "docs/research/report.md"), "utf8"), "derived report\\n",
+    "withheld source documents must remain untouched in the repository");
   await assert.rejects(access(join(output, "docs")));
   await assert.rejects(access(join(output, "scripts")));
   await assert.rejects(access(join(output, "contracts")));
