@@ -465,8 +465,8 @@ function datasetPanel(){
   const sources=Array.isArray(prov.upstreamSources)&&prov.upstreamSources.length?prov.upstreamSources:(record.declaredSources||[]);
   const sourceText=sources.length?sources.map(esc).join("، "):"غير مسجل";
   const digestText=digests.length?digests.map(esc).join(" · "):(prov.sourceFileSha256?esc(prov.sourceFileSha256):"غير مسجل");
-  const blocked=blockedRightsText(record);
-  const stateLabel=record.status==="published"?"منشور":record.status==="withheld"?"محجوب":"غير محدد";
+  const blocked=record.basis==="excluded_from_v1_nonprice_scope"?esc(record.reason):blockedRightsText(record);
+  const stateLabel=record.basis==="excluded_from_v1_nonprice_scope"?"مستبعد من نطاق V1":record.status==="published"?"منشور":record.status==="withheld"?"محجوب":"غير محدد";
   return '<tr><td><b>'+esc(record.path)+'</b></td><td>'+stateLabel+'</td><td>'+esc((record.uses||[]).map(use=>USE_AR[use]||use).join("، ")||"غير محدد")+'</td><td>'+sourceText+'</td><td>'+esc(prov.originRepository||"غير مسجل")+'</td><td>'+esc(prov.importedAt||"غير مسجل")+'</td><td><span dir="ltr">'+digestText+'</span></td><td>'+blocked+'</td></tr>';
  });
  return section("سجل المجموعات وبيانات المصدر",table(["المجموعة","حالة النشر","الاستخدامات","المصادر الأصلية","مستودع الأصل","تاريخ الاستيراد","بصمة SHA-256 الكاملة","الحقوق الناقصة"],rows),"تُعرض البيانات الوصفية من سجل النشر، وتُعرض بصمة الملف فقط للملفات المنشورة والمحملة عبر قائمة السماح. غير المسجل يظل غير متاح.");
