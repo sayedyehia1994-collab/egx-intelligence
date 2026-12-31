@@ -11,7 +11,7 @@
  * denied and are reported per dataset, so one denied source never blocks a
  * dataset that does not depend on it.
  */
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -445,7 +445,6 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     } else if (blocked.length === 0) {
       datasets.push({ ...record, status: "published", basis: "source_permissions_approved", ownerDecision: null });
     } else {
-      await rm(resolve(root, dataset.path), { recursive: true, force: true });
       withheld.push({
         ...record,
         blocked,
@@ -466,7 +465,6 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
       }
     }
     if (blocked.length) {
-      await rm(resolve(root, document.path), { recursive: true, force: true });
       withheldDocuments.push({ path: document.path, blocked });
     }
   }
