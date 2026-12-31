@@ -70,11 +70,50 @@ const report = await refresh({
 assert.equal(report.status, "partial", "one successful source must survive other blocked or failed sources");
 assert.equal(report.complete, false, "partial coverage must never be reported as a complete refresh");
 assert.deepEqual(report.dataAdmission, {
-  status: "not_evaluated", admitted: false,
-  reason: "source refresh orchestration does not validate or admit market-data batches"
+  status: "not_evaluated", admitted: false, attemptedCount: 0, admittedCount: 0, blockedCount: 0,
+  reason: "no normalized batch was submitted to the admission/archive handoff"
 }, "a successful provider refresh must never imply market-data admission");
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
+
+const syntheticBatch = {
+  sourceId: "source_ok", sessionDate: "2026-12-28",
+  instruments: [{ ticker: "TEST.CA", bars: [{ date: "2026-12-28" }] }]
+};
+let handoffCalls = 0;
+const admittedPipeline = await refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_ok"],
+  adapters: {
+    source_ok: async () => ({
+      status: "succeeded", batchId: "batch-admit-1", asOf: "2026-12-28",
+      recordCount: 1, batch: syntheticBatch, rawPayload: Buffer.from("synthetic raw bytes")
+    })
+  },
+  admitAndArchive: async input => {
+    handoffCalls += 1;
+    assert.equal(input.sourceId, "source_ok");
+    assert.equal(input.requestedSession, "2026-12-28");
+    assert.equal(input.batch, syntheticBatch);
+    assert.ok(Buffer.isBuffer(input.rawPayload));
+    assert.equal(input.marketSessionDecision.sessionDate, "2026-12-28");
+    return { admitted: true, status: "admitted", recordId: "archive-record-1" };
+  }
+});
+assert.equal(handoffCalls, 1);
+assert.equal(admittedPipeline.results[0].dataAdmitted, true);
+assert.equal(admittedPipeline.results[0].admissionStatus, "admitted");
+assert.equal(admittedPipeline.results[0].archiveRecordId, "archive-record-1");
+assert.equal(admittedPipeline.dataAdmission.status, "admitted");
+assert.equal(JSON.stringify(admittedPipeline).includes("synthetic raw bytes"), false,
+  "raw source bytes must never be copied into refresh status reports");
+
+const blockedHandoff = await refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_blocked"],
+  adapters: { source_blocked: async () => ({ status: "succeeded", batchId: "must-not-run" }) },
+  admitAndArchive: async () => { throw new Error("blocked source must never reach archive"); }
+});
+assert.equal(blockedHandoff.results[0].status, "blocked");
+assert.equal(blockedHandoff.dataAdmission.status, "not_evaluated");
 assert.equal(report.sourceCount, 8);
 assert.equal(report.attemptedCount, 5);
 assert.equal(report.succeededCount, 1);
@@ -197,5 +236,5 @@ const leapDayStart = await refresh({
 });
 assert.equal(leapDayStart.status, "success");
 
-console.log("Source refresh orchestration PASS: exact requested-session binding, strict timestamp validation, byte-verified permission isolation, partial status and failure isolation.");
+console.log("Source refresh orchestration PASS: exact session binding, byte-verified permissions, failure isolation, and explicit admitted-batch archive handoff.");
 await rm(repositoryRoot, { recursive: true, force: true });
