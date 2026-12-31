@@ -143,6 +143,15 @@ No API endpoint was called, no token was requested, no credentials/account were 
 
 The published product page separately confirms that EGID offers Level 1, Level 2, 15-minute delayed data (excluding order book), historical prices, and EOD/intraday/fundamental reports. It does not publish a free-use grant or a complete public API licensing schedule: https://egidegypt.com/market-data.html.
 
-## 12. Future implementation gates
+
+## 12. FoudaLens / SIA House EGID agreement announcement (31-Dec-2026)
+
+FoudaLens now publicly states that SIA House, the company behind the service, has signed an agreement with EGID for Egyptian Exchange market data. Its new real-liquidity/trading-pressure page describes trade-level session analysis and refresh timing by subscription tier. This is a stronger partnership lead than the earlier unsubstantiated About-page reference and should be recorded for future diligence.
+
+It does **not** establish that SIA House can sublicense raw EGID data to this project, that FoudaLens exposes a usable API, that any data can be retained or redistributed by EGX Intelligence, or that the service is free. The page's own explanation also clarifies that its "buy/sell pressure" is a derived directional-pressure measure, not literal net cash entering or leaving a stock. Do not treat this metric as actual net investor flows.
+
+Status: partnership/licensing discussion lead only. No account, API call, scraping, data copy, adapter, payment, or permission change. Any approach must request written confirmation of sublicense scope, permitted audiences, retention, derived analytics, display, redistribution, and pricing. Source: https://foudalens.com/en/egx-trading-flow.
+
+## 13. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
