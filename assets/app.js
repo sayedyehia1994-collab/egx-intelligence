@@ -507,7 +507,7 @@ function render(){
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",companyResearch:"ملف الشركة",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",events:"الأحداث والإفصاحات",riskPortfolio:"المخاطر والمحافظ",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
- document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
+ document.querySelectorAll(".main-nav a").forEach(a=>{const active=a.dataset.page===state.page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  const content=$("#pageContent");
  // A withheld dataset must not disable unrelated navigation or module UI.
  // The publication builder removes every unapproved dataset from the artifact,
@@ -553,7 +553,22 @@ $("#pageContent").addEventListener("click",event=>{const target=event.target?.cl
 $("#pageContent").addEventListener("input",event=>{if(event.target?.id!=="stockSearch")return;const position=event.target.selectionStart??event.target.value.length;state.query=event.target.value;render();const next=$("#stockSearch");if(next){next.focus();if(typeof next.setSelectionRange==="function")next.setSelectionRange(position,position);}});
 $("#pageContent").addEventListener("change",event=>{if(event.target?.id==="sortSelect"){state.sort=event.target.value;render();}if(event.target?.id==="directionSelect"){state.direction=Number(event.target.value)===1?1:-1;render();}});
 window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";if(state.page!=="companyResearch")state.query="";render();});
-$("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
-$("#scrim").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");});
-document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");}));
+function closeMobileMenu(returnFocus=false){
+ $("#sidebar").classList.remove("open");
+ $("#scrim").classList.remove("show");
+ $("#menuButton").setAttribute("aria-expanded","false");
+ $("#scrim").setAttribute("aria-hidden","true");
+ if(returnFocus)$("#menuButton").focus();
+}
+function openMobileMenu(){
+ $("#sidebar").classList.add("open");
+ $("#scrim").classList.add("show");
+ $("#menuButton").setAttribute("aria-expanded","true");
+ $("#scrim").setAttribute("aria-hidden","false");
+ $("#sidebar").querySelector(".main-nav a")?.focus();
+}
+$("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.contains("open")?closeMobileMenu():openMobileMenu();});
+$("#scrim").addEventListener("click",()=>closeMobileMenu(true));
+document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>closeMobileMenu()));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#sidebar").classList.contains("open"))closeMobileMenu(true);});
 init();
