@@ -135,7 +135,8 @@
     opportunity:{value:null,status:"unavailable_fair_value_and_matched_price_required"},
     confidence:{value:confidence,status:!rightsApproved?"withheld_pending_documented_financial_data_rights":unclassifiedWarningFlags.length>0?"withheld_unclassified_warning_flags":"provisional",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
    },
-   warnings:flags,
+   warnings:flags.filter(flag=>!INFORMATIONAL_FLAGS.has(flag)),
+   informationalFlags,
    methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints,informationalFlags,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
     "Scores are provisional research diagnostics, not forecasts, audit opinions, or investment recommendations.",
     "Absolute thresholds are not sector-calibrated; cross-sector rankings are disabled.",
