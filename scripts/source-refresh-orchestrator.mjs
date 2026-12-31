@@ -2,6 +2,7 @@ import { decide, validateRegistry } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-evidence.mjs";
 import { createRightsGatedMarketSessionArchiveHandoff } from "./rights-gated-market-session-handoff.mjs";
 import { validateSourceAdapterResult } from "./source-adapter-contract.mjs";
+import { selectBestSourcePerField } from "./field-level-source-selection.mjs";
 
 export const REQUIRED_REFRESH_USES = ["collect", "store", "process"];
 
@@ -124,6 +125,7 @@ export async function runSourceRefresh({
   });
 
   const results = [];
+  const admittedFieldObservations = [];
   for (const sourceId of sourceIds) {
     if (typeof sourceId !== "string" || !sourceId.trim()) {
       results.push({ sourceId: null, status: "blocked", reason: "invalid_source_id", permissionChecks: [] });
@@ -182,6 +184,14 @@ export async function runSourceRefresh({
             dataAdmitted = true;
             admissionStatus = "admitted";
             archiveRecordId = admissionResult.recordId;
+            if (Array.isArray(output.fieldObservations)) {
+              for (const observation of output.fieldObservations) {
+                if (observation && observation.sourceId === sourceId &&
+                    observation.sessionDate === requestedSession) {
+                  admittedFieldObservations.push(observation);
+                }
+              }
+            }
           } else {
             admissionStatus = typeof admissionResult?.status === "string" ? admissionResult.status : "blocked";
             admissionReason = typeof admissionResult?.reason === "string" ? admissionResult.reason : "market_batch_not_admitted_or_archived";
@@ -215,6 +225,28 @@ export async function runSourceRefresh({
         errorCode: safeErrorCode(error),
         permissionChecks
       });
+    }
+  }
+
+  let fieldSelection = {
+    status: "not_evaluated",
+    reason: "no admitted source supplied eligible field observations",
+    selectedFieldCount: 0,
+    selectedInstrumentCount: 0,
+    selections: {},
+    instruments: {},
+    rejected: []
+  };
+  if (admittedFieldObservations.length > 0) {
+    try {
+      const selected = selectBestSourcePerField({
+        observations: admittedFieldObservations,
+        sessionDate: requestedSession,
+        now: now.getTime()
+      });
+      fieldSelection = { status: "evaluated", ...selected };
+    } catch (error) {
+      fieldSelection = { ...fieldSelection, status: "failed", reason: "field_selection_failed" };
     }
   }
 
@@ -261,6 +293,7 @@ export async function runSourceRefresh({
     notConfiguredCount,
     complete: status === "success",
     dataAdmission,
+    fieldSelection,
     results
   };
 }
