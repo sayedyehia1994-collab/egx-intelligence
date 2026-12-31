@@ -86,7 +86,7 @@ function validatePayload(payload, instrument, start, end, retrievedAt) {
     throw new TypeError("DataCedar response timezone must be Africa/Cairo");
   }
   if (payload.pagination.has_more === true || payload.pagination.next_cursor) {
-    throw new RangeError("bounded_internal_query_pagination_is_disabled");
+    throw new RangeError("pagination is disabled for bounded internal research queries");
   }
   if (payload.data.length > MAX_DAILY_BARS) {
     throw new RangeError("bounded_internal_query_bar_limit_exceeded");
