@@ -35,6 +35,7 @@ function rankObservation(observation, { now, sessionDate, maxAgeMs }) {
   }
   if (typeof observation.sourceId !== "string" || !observation.sourceId.trim()) reasons.push("source_id_missing");
   if (typeof observation.field !== "string" || !observation.field.trim()) reasons.push("field_missing");
+  else if (!["open", "high", "low", "close", "volume"].includes(observation.field)) reasons.push("unsupported_market_field");
   if (observation.sessionDate !== sessionDate) reasons.push("session_date_mismatch");
   if (stableValue(observation.value) === null) reasons.push("field_value_missing_or_invalid");
   if (!validInstant(observation.observedAt)) reasons.push("observed_at_must_be_timezone_aware");
@@ -94,8 +95,8 @@ export function selectBestSourcePerField({
     if (!groups.has(groupKey)) groups.set(groupKey, { instrumentKey, field: observation.field, candidates: [] });
     groups.get(groupKey).candidates.push({ observation, ...result });
   }
-  const selections = {};
-  const instruments = {};
+  const selections = Object.create(null);
+  const instruments = Object.create(null);
   for (const group of [...groups.values()].sort((a, b) => {
     const leftInstrument = String(a.instrumentKey ?? "");
     const rightInstrument = String(b.instrumentKey ?? "");
@@ -148,7 +149,7 @@ export function selectBestSourcePerField({
     };
     if (instrumentKey === null) selections[field] = selected;
     else {
-      if (!instruments[instrumentKey]) instruments[instrumentKey] = { selections: {} };
+      if (!instruments[instrumentKey]) instruments[instrumentKey] = { selections: Object.create(null) };
       instruments[instrumentKey].selections[field] = selected;
     }
   }
