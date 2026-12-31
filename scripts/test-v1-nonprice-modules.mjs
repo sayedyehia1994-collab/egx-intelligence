@@ -158,3 +158,15 @@ const riskHtml=modules.renderRiskPortfolio();
 assert.match(riskHtml,/غير مفعّلة/);
 assert.match(riskHtml,/لا توجد محفظة مستخدم محفوظة/);
 console.log("V1 non-price modules PASS: financial rights gate, informational flags, unknown-warning abstention, event evidence rendering, safe links and honest portfolio-risk availability.");
+
+// EGX-native newsroom design and rights-boundary regression checks.
+const emptyNewsroomHtml=newsDesk.render({updated_at:"not recorded",items:[],editorial_queue:[]});
+assert.match(emptyNewsroomHtml,/غرفة الأخبار/);
+assert.match(emptyNewsroomHtml,/لا توجد أخبار منشورة حاليًا/);
+assert.match(emptyNewsroomHtml,/RAYL Charts فقط/);
+assert.match(emptyNewsroomHtml,/استوديو الفيديو/);
+assert.doesNotMatch(emptyNewsroomHtml,/خبر تجريبي|عنوان تجريبي/);
+const originalImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Original visual",production_type:"egx_original",image_url:"https://media.egx-intelligence.example/story.jpg",source_url:"https://raylcharts.com/news/story"}]});
+assert.match(originalImageHtml,/media\\.egx-intelligence\\.example\\/story\\.jpg/);
+const thirdPartyImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Borrowed visual",production_type:"rayl_embed",image_url:"https://raylcharts.com/image.jpg",source_url:"https://raylcharts.com/news/story"}]});
+assert.doesNotMatch(thirdPartyImageHtml,/raylcharts\\.com\\/image\\.jpg/);

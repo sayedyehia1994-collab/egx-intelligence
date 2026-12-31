@@ -60,3 +60,13 @@ The V1 non-price application replaces the former price-led market overview with 
 ## Publication artifact boundary
 
 The Pages publication builder now withholds the legacy market snapshot, backtest results, ticker master, price-series quality report, price research exclusions and technical research status from the V1 non-price artifact. This exclusion takes precedence over an earlier owner display decision for the legacy archive. The files remain in the source repository but are removed from the Pages build workspace. The Data Center reports per-dataset source metadata and only shows full file digests for published files actually loaded under the allowlist; withheld files remain content-free.
+
+
+## 31 December 2026 — EGX-native Newsroom design
+
+- Replaced the generic news-card layout with a bespoke Arabic RTL editorial newsroom: branded masthead, lead briefing, evidence counters, latest-coverage column and source/editorial/video rail.
+- The visual system uses the existing EGX dark navy/teal identity and responsive layouts; it does not reproduce RAYL's page structure or embed its UI.
+- Empty-state copy distinguishes an unpopulated feed from an absence of market news. No placeholder headlines, stock images or borrowed media are fabricated.
+- Only verified `raylcharts_news` records render. RAYL source links remain on the RAYL domain. Images and video are eligible only when the item is marked `egx_original`; third-party media is never embedded.
+- Ticker tags are derived only from verified item metadata; the UI does not guess company identity or create unverified ticker links.
+- This is a UI/renderer increment only. It does not grant RAYL rights, fetch or scrape content, change source permissions, or enable publication of RAYL-derived media.
