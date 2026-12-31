@@ -190,6 +190,7 @@ const selectedSecurity={ticker:"ABUK",canonical_id:"EGS38191C010",issuer_id:"ISS
 const securityScopedEvents=modules.filterEventsForInstrument({
  company:{events:[
   {id:"ABUK-ISIN-MATCH",ticker:"ABUK",isin:"EGS38191C010"},
+  {id:"ABUK-CONFLICTING-ALIASES",ticker:"ABUK",isin:"EGS38191C010",canonical_id:"EGS38192C018"},
   {id:"ABUK-OTHER-SHARE-CLASS",ticker:"ABUK",isin:"EGS38192C018",issuer_id:"ISSUER-SHARED",security_id:"SECURITY-B"},
   {id:"ABUK-TICKER-ONLY",ticker:"ABUK",issuer_id:"ISSUER-SHARED"},
   {id:"ABUK-SECURITY-ID-MATCH",ticker:"ABUK",security_id:"SECURITY-A"},
@@ -208,6 +209,7 @@ assert.equal(JSON.stringify(securityScopedEvents.company.events.map(x=>x.id)),JS
 assert.equal(JSON.stringify(securityScopedEvents.issuer.events.map(x=>x.id)),JSON.stringify(["ISSUER-AND-EXACT-SECURITY"]),"issuer_id alone must not join issuer events across multiple securities");
 assert.equal(securityScopedEvents.corporate.events.length,1,"nested corporate-action instrument ISIN must match the selected security");
 assert.equal(modules.filterEventsForInstrument({company:{events:[{ticker:"ABUK",isin:"EGS38191C010"}]}},{ticker:"ABUK"}).company.events.length,0,"a ticker without a stable security identifier must fail closed");
+assert.equal(modules.filterEventsForInstrument({company:{events:[{ticker:"ABUK",isin:"EGS38191C010"}]}},{ticker:"ABUK",canonical_id:"EGS38191C010",isin:"EGS38192C018"}).company.events.length,0,"conflicting identity aliases on the selected instrument must fail closed");
 assert.equal(modules.filterEventsForInstrument({company:{events:[{ticker:"ABUK",isin:"EGS38191C010"}]}},{ticker:"<ABUK>",canonical_id:"EGS38191C010"}).company.events.length,0,"invalid ticker input must fail closed even when an identifier is supplied");
 
 const emptyEvents=modules.renderEvents({});
