@@ -54,7 +54,7 @@ assert.deepEqual(series.bars.map(bar => bar.date), ["2026-12-28", "2026-12-29", 
 assert.deepEqual(series.dateRange, { from: "2026-12-28", to: "2026-12-30" });
 assert.equal(series.currency, "EGP");
 assert.equal(series.adjustmentBasis, "unadjusted");
-assert.deepEqual(series.sourceIds, sources);
+assert.deepEqual(series.sourceIds, [...sources].sort());
 assert.equal(series.provenanceByDate["2026-12-29"].close.sourceId, "provider_close");
 
 const engineValidation = globalThis.EGXTechnicalEngine.validateBars(series.bars);
