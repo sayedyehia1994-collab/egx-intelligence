@@ -7,11 +7,50 @@ import { appendMarketSessionArchive } from "./market-session-archive.mjs";
 import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+
+/** Use the orchestrator-confirmed session decision consistently through admission and archive. */
+export function resolveMarketSessionDecision(input, admissionContext) {
+  return input?.marketSessionDecision ?? admissionContext?.marketSessionDecision ?? null;
+}
 const REQUIRED_CONTEXT = [
   "reconciliationReport", "snapshot", "rightsReview",
   "temporalIdentityLedger", "identityByteVerification",
-  "marketSessionDecision", "requestedTickers"
+  "requestedTickers"
 ];
+
+/**
+ * Require the actual normalized batch to contain exactly the requested universe.
+ * Snapshot coverage metadata is supporting evidence, never a substitute for
+ * checking the instruments that will be persisted.
+ */
+export function validateRequestedBatchUniverse(batch, requestedTickers) {
+  const errors = [];
+  if (!batch || !Array.isArray(batch.instruments) || batch.instruments.length === 0) {
+    return { ok: false, errors: ["batch_instruments_must_be_non_empty"] };
+  }
+  if (!Array.isArray(requestedTickers) || requestedTickers.length === 0) {
+    return { ok: false, errors: ["requested_ticker_universe_must_be_non_empty"] };
+  }
+  const normalizeSet = (values, label) => {
+    const normalized = [];
+    for (const value of values) {
+      const code = normalizeReutersCode(value);
+      if (!code) errors.push(label + "_contains_invalid_ticker");
+      else normalized.push(code);
+    }
+    if (new Set(normalized).size !== normalized.length) errors.push(label + "_contains_duplicate_tickers");
+    return new Set(normalized);
+  };
+  const requested = normalizeSet(requestedTickers, "requested_universe");
+  const actualValues = batch.instruments.map(item => item?.reutersCode ?? item?.ticker);
+  const actual = normalizeSet(actualValues, "batch_universe");
+  const missing = [...requested].filter(code => !actual.has(code));
+  const unexpected = [...actual].filter(code => !requested.has(code));
+  if (missing.length) errors.push("batch_missing_requested_tickers:" + missing.join(","));
+  if (unexpected.length) errors.push("batch_contains_unrequested_tickers:" + unexpected.join(","));
+  if (actual.size !== requested.size) errors.push("batch_and_requested_universe_size_mismatch");
+  return { ok: errors.length === 0, errors, requestedCount: requested.size, actualCount: actual.size };
+}
 
 /**
  * Create the only supported source-refresh -> admission -> immutable archive
@@ -76,9 +115,16 @@ export function createRightsGatedMarketSessionArchiveHandoff({
       });
       if (!batchValidation.ok) return blocked("normalized_market_batch_validation_failed", batchValidation.errors);
 
+      const universeValidation = validateRequestedBatchUniverse(input.batch, admissionContext.requestedTickers);
+      if (!universeValidation.ok) return blocked("normalized_batch_universe_mismatch", universeValidation.errors);
+
+      const sessionDecision = resolveMarketSessionDecision(input, admissionContext);
+      if (!sessionDecision || typeof sessionDecision !== "object" || Array.isArray(sessionDecision)) {
+        return blocked("confirmed_market_session_decision_required");
+      }
       if (input.sourceId !== input.batch.sourceId ||
           input.requestedSession !== input.batch.sessionDate ||
-          admissionContext.marketSessionDecision.sessionDate !== input.requestedSession) {
+          sessionDecision.sessionDate !== input.requestedSession) {
         return blocked("source_or_session_binding_mismatch");
       }
 
@@ -99,7 +145,7 @@ export function createRightsGatedMarketSessionArchiveHandoff({
         rightsReview: admissionContext.rightsReview,
         decisionAt,
         marketSessionDate: input.requestedSession,
-        marketSessionDecision: admissionContext.marketSessionDecision,
+        marketSessionDecision: sessionDecision,
         temporalIdentityLedger: admissionContext.temporalIdentityLedger,
         identityByteVerification: admissionContext.identityByteVerification,
         permissionRegistry,
@@ -120,7 +166,7 @@ export function createRightsGatedMarketSessionArchiveHandoff({
         admission,
         permissionRegistry,
         repositoryRoot,
-        marketSessionDecision: admissionContext.marketSessionDecision,
+        marketSessionDecision: sessionDecision,
         parserVersion,
         now: clock
       });

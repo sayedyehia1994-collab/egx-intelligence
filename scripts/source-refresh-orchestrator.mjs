@@ -119,7 +119,7 @@ export async function runSourceRefresh({
   const admitAndArchive = archiveHandoff === null ? null : createRightsGatedMarketSessionArchiveHandoff({
     ...archiveHandoff,
     repositoryRoot,
-    now: () => new Date()
+    now: () => now
   });
 
   const results = [];
