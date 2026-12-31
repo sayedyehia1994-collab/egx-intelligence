@@ -127,7 +127,11 @@ export function auditInstrumentUniverseCoverage(manifest, master, rootDir = proc
     errors,
     masterValidation: { valid: masterValidation.valid, instrumentCount: masterValidation.instrumentCount, aliasCount: masterValidation.aliasCount },
     equityCoverage: {
-      status: equitySegments.every(x => x.universeStatus !== "not_established") ? "measured" : "unknown",
+      status: equitySegments.some(x => x.universeStatus === "not_established")
+        ? "unknown"
+        : equitySegments.every(x => x.universeStatus === "verified_complete")
+          ? "complete"
+          : "partial",
       segments: equitySegments
     },
     debtCoverage: debt || null,
