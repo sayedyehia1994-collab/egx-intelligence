@@ -76,6 +76,31 @@ for (const audience of AUDIENCES) {
 }
 cases.push("registry approvals without evidence fail closed in public and private fallback");
 
+const approvedPermissions = structuredClone(missingApproval);
+const approvedSource = approvedPermissions.sources.find(source => source.id === unapprovedSource.id);
+approvedSource.approval = {
+  evidenceUrl: "https://example.com/synthetic-approval",
+  reviewer: "synthetic test only",
+  reviewedAt: "2026-12-30",
+  scope: "synthetic display approval",
+  uses: ["display"]
+};
+const resolvePrivateDisplay = uses => resolveUseDecision({
+  permissions: approvedPermissions,
+  overrides: { overrides: [{ sourceId: approvedSource.id, audience: "private_single_user", uses }] },
+  sourceId: approvedSource.id,
+  use: "display",
+  audience: "private_single_user",
+  gateVerified: true
+});
+assert.equal(resolvePrivateDisplay({}).decision, "approved", "an absent override inherits the base approval");
+for (const value of [null, false, "", "invalid"]) {
+  const result = resolvePrivateDisplay({ display: value });
+  assert.equal(result.decision, "denied", "invalid override must not inherit approval: " + JSON.stringify(value));
+  assert.equal(result.basis, "invalid_audience_override");
+}
+cases.push("only absent private overrides inherit a valid base approval");
+
 // EGX stays denied even privately, including when a forged override tries to open it.
 for (const use of ["collect", "store", "process", "display"]) {
   assert.equal(run("egx_official", use, "private_single_user", true, forgedPrivateApproval).decision, "denied");

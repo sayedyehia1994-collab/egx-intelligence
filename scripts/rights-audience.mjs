@@ -63,7 +63,7 @@ export function resolveUseDecision({ permissions, overrides, sourceId, use, audi
   }
 
   const override = findOverride(overrides, sourceId, effectiveAudience);
-  if (!override || !override.uses || !override.uses[use]) {
+  if (!override?.uses || !Object.hasOwn(override.uses, use)) {
     return { decision: base.decision, effectiveAudience, conditions: [], basis: source.reason || null, sourceKnown: true };
   }
 
