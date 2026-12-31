@@ -86,6 +86,10 @@ try {
   const ledgerDir = new URL("ledger/", "file://" + dir + "/");
   const statusPath = join(dir, "update-status.json");
   await persistDailyMarketUpdate(report, { ledgerDir, statusPath });
+  const urlStatusPath = new URL("url-status.json", "file://" + dir + "/");
+  await persistDailyMarketUpdate(report, { ledgerDir: new URL("url-ledger/", "file://" + dir + "/"), statusPath: urlStatusPath });
+  const urlSnapshot = JSON.parse(await readFile(urlStatusPath, "utf8"));
+  assert.equal(urlSnapshot.status, "session_unconfirmed", "file URL status paths must persist without path.dirname type errors");
   const ledgerPath = new URL("2026-12.jsonl", ledgerDir);
   const first = await readFile(ledgerPath, "utf8");
   assert.equal(first.trim().split("\n").length, permissions.sources.length);
