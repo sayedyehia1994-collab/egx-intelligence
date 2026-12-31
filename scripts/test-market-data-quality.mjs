@@ -23,6 +23,10 @@ assert.equal(validateMarketBatch({...good,retrievedAt:"2026-12-26T25:00:00Z"},{n
   "Out-of-range retrieval clock values must be rejected.");
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"2026-02-30"}]}]}).ok,false,
   "Impossible bar dates must be rejected.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"2026-12-24"}]}]}).ok,false,
+  "A batch cannot claim a current session when its latest instrument bar is from an earlier session.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[...good.instruments[0].bars,{date:"2026-12-26",open:11.5,high:12,low:11,close:11.8,volume:50}]}]}).ok,false,
+  "A batch cannot contain a bar later than its declared market session.");
 
 
 const noIdentity = await validateMarketBatchAdmission(good, { now: new Date("2026-12-26T12:00:00Z") });
@@ -122,4 +126,4 @@ try {
 } finally {
   await rm(identityDir, { recursive: true, force: true });
 }
-console.log("Market data quality gates PASS: provenance, licensing, identity, OHLCV, chronology and freshness.");
+console.log("Market data quality gates PASS: provenance, licensing, identity, same-session bar coverage, OHLCV, chronology and freshness.");
