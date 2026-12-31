@@ -115,3 +115,36 @@ Do not mark any permission as approved based on a verbal statement, marketing pa
 - EGID API Swagger: https://ticker.egidegypt.com/index.html
 - Thndr market overview: https://support.thndr.app/en/articles/841334-understanding-the-market-overview-on-thndrx-desktop
 - FoudaLens trading flow: https://foudalens.com/en/egx-trading-flow
+
+
+## Short inquiry to MIST Information Services
+
+**Subject:** No-cost evaluation and data-rights enquiry — MIST XML feed for EGX Intelligence
+
+Hello MIST team,
+
+I am developing EGX Intelligence, an independent research platform focused on Egyptian Exchange securities. Your public product information describes an on-demand XML data feed that may include delayed EGX market data and related financial information.
+
+Could you please confirm whether MIST offers a **no-cost evaluation or ongoing zero-cost access** to a limited delayed-data feed for a small independent research project? We are not authorizing or assuming any paid subscription, purchase, or financial commitment.
+
+Before any technical access, please clarify in writing:
+
+- Whether the XML feed is available at no cost, including any evaluation duration, user limits, symbol limits, request limits and support restrictions.
+- The upstream source and licensing lineage for EGX prices and reference data, including whether the relevant data is distributed under an EGID agreement and whether MIST may sublicense the intended uses.
+- The exact instrument coverage (main market, SME, OTC, ETFs/funds and debt), fields, delay, timestamps/time zone, session calendar and historical depth.
+- Whether the project may collect data server-side, store raw and normalized records, and process them into indicators, screening, backtests, research and alerts.
+- Whether raw prices/volumes/trades and derived analytics may be displayed to one private user and/or to public website visitors, and whether these uses require separate permissions.
+- Retention, backup, attribution, export, redistribution and deletion restrictions.
+- Whether a documented XML schema, sandbox, sample payloads and service-health/status endpoint are available under the same no-cost terms.
+
+If the feed is not available at no cost, or if public/private platform use is not permitted, please confirm that clearly. We will keep the source disabled and will not request credentials or access the feed.
+
+We would appreciate the applicable written terms, data licence or evaluation agreement before any integration work begins.
+
+Kind regards,  
+EGX Intelligence Project
+
+**Published contact route:** info@mist-net.com  
+**Public contact page:** https://www.mist-net.com/contact-us.aspx
+
+*This is an internal draft only. No email or external enquiry has been sent.*
