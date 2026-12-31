@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "asOf": "2026-12-31",
+  "product": "EGX Intelligence",
+  "policy": "segment_separated_evidence_backed_fail_closed",
+  "notice": "An unestablished universe is UNKNOWN, not empty and not 100% covered. Populate expected IDs only from a complete, retained, reviewed primary-source capture with permitted use. Equity segments never include debt instruments.",
+  "segments": [
+    {
+      "id": "main",
+      "assetClass": "equity",
+      "status": "not_established",
+      "expectedInstrumentIds": [],
+      "sourceEvidence": [],
+      "reason": "No complete row-level primary-source universe capture has been admitted."
+    },
+    {
+      "id": "sme",
+      "assetClass": "equity",
+      "status": "not_established",
+      "expectedInstrumentIds": [],
+      "sourceEvidence": [],
+      "reason": "No complete row-level primary-source universe capture has been admitted."
+    },
+    {
+      "id": "otc",
+      "assetClass": "equity",
+      "status": "not_established",
+      "expectedInstrumentIds": [],
+      "sourceEvidence": [],
+      "reason": "No complete row-level primary-source universe capture has been admitted."
+    },
+    {
+      "id": "debt",
+      "assetClass": "debt",
+      "status": "not_established",
+      "expectedInstrumentIds": [],
+      "sourceEvidence": [],
+      "reason": "Debt securities are tracked separately and are not counted as equities."
+    },
+    {
+      "id": "funds",
+      "assetClass": "fund",
+      "status": "not_established",
+      "expectedInstrumentIds": [],
+      "sourceEvidence": [],
+      "reason": "Fund and ETF instruments are tracked separately from equities and debt."
+    }
+  ]
+}
