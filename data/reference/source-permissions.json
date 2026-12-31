@@ -344,6 +344,38 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": "2026-12-29"
+    },
+    {
+      "id": "directfn_market_data",
+      "name": "DirectFN Egypt delayed and historical market data",
+      "class": "commercial_market_data_vendor",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-31",
+      "reason": "Public product pages advertise delayed/EOD/historical EGX data. Published subscriber terms prohibit retransmission and reprocessing and restrict organizational use to internal use; subscription fees and written approval may apply. No project-specific free licence or platform redistribution permission is on file.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
+      "id": "mist_market_data",
+      "name": "MIST EGX market data feed",
+      "class": "third_party_market_data_vendor",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-31",
+      "reason": "Public product pages describe a 20-minute delayed XML feed and broad financial/event coverage, but do not establish free access or rights for automated collection, retention, processing or platform redistribution. No project-specific permission or pricing confirmation is on file.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
