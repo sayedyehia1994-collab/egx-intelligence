@@ -112,6 +112,19 @@ const makeFetch = body => async (url, options) => {
   return { ok: true, status: 200, json: async () => body };
 };
 
+let identityBlockedFetchCalled = false;
+await assert.rejects(
+  () => fetchDataCedarInternalResearchBars({
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument,
+    identityLedger: { schema_version: "1.0.0", records: [] }, identityVerification,
+    start, end, apiKey: "synthetic-test-key",
+    fetchImpl: async () => { identityBlockedFetchCalled = true; throw new Error("must not fetch"); },
+    now
+  }),
+  /populated official bitemporal EGX identity ledger/
+);
+assert.equal(identityBlockedFetchCalled, false, "missing canonical identity evidence must block before any provider request");
+
 let blockedFetchCalled = false;
 await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
