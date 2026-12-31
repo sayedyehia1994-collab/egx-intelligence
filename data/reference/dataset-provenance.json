@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "بيانات مصدر كل مجموعة بيانات في هذا المستودع. تُحقن داخل كل ملف منشور وقت البناء، ولا تُستخدم لإثبات أي حق.",
+  "datasets": {
+    "data/legacy-snapshot": {
+      "label": "لقطة الأرشيف المستورد",
+      "upstreamSources": [
+        "mubasher",
+        "egx_official",
+        "tradingview_market_data"
+      ],
+      "originRepository": "https://github.com/sayedyehia1994-collab/egx-screener-site",
+      "publicArchiveUrl": "https://sayedyehia1994-collab.github.io/egx-screener-site/",
+      "importedAt": "2026-12-26",
+      "session": "2026-12-24",
+      "asOf": "2026-12-25T18:22:49+02:00",
+      "status": "imported_snapshot",
+      "rightsStatus": "upstream_rights_unconfirmed",
+      "note": "لقطة ثابتة مستوردة من الأرشيف المنشور للمالك. ليست تغذية لحظية ولا تُحدَّث تلقائيًا في هذا المستودع."
+    },
+    "data/financial-statements": {
+      "label": "القوائم المالية المدققة",
+      "upstreamSources": [
+        "issuer_ir"
+      ],
+      "originRepository": "https://github.com/sayedyehia1994-collab/egx-screener-site",
+      "importedAt": "2026-12-26",
+      "asOf": null,
+      "status": "sample_only",
+      "rightsStatus": "source_rights_denied",
+      "note": "أربع عينات مدققة فقط؛ ليست تغطية كاملة للسوق."
+    },
+    "data/news-feed.json": {
+      "label": "موجز الأخبار",
+      "upstreamSources": [
+        "arab_finance"
+      ],
+      "asOf": null,
+      "status": "empty_unconnected",
+      "rightsStatus": "source_rights_denied",
+      "note": "لا يوجد موجز أخبار موصول؛ الفراغ يعني عدم وجود عناصر متحقق منها، وليس عدم حدوث أخبار."
+    },
+    "data/backtest-results.json": {
+      "label": "نتائج الاختبار التاريخي",
+      "upstreamSources": [
+        "mubasher",
+        "tradingview_market_data"
+      ],
+      "asOf": null,
+      "status": "not_measured",
+      "rightsStatus": "source_rights_denied",
+      "note": "لا توجد قاعدة أسعار تاريخية معتمدة موصولة، لذلك لا تُعرض نسب نجاح."
+    },
+    "data/reference/ticker-master.json": {
+      "label": "سجل أكواد الأسهم",
+      "upstreamSources": [
+        "tradingview_market_data"
+      ],
+      "asOf": null,
+      "status": "not_generated_in_this_repository",
+      "rightsStatus": "source_rights_denied",
+      "note": "يُبنى من مصدر ممنوع شروطه، لذلك لا يُنشر."
+    },
+    "data/reference/market-data-quality.json": {
+      "label": "تدقيق جودة البيانات التاريخية",
+      "upstreamSources": [
+        "mubasher",
+        "tradingview_market_data",
+        "yahoo_yfinance"
+      ],
+      "asOf": null,
+      "status": "not_generated_in_this_repository",
+      "rightsStatus": "source_rights_denied",
+      "note": "يحتاج معالجة أسعار خام غير مصرح بها."
+    },
+    "data/reference/technical-research-status.json": {
+      "label": "سجل حالة التحليل الفني",
+      "upstreamSources": [
+        "mubasher",
+        "tradingview_market_data",
+        "yahoo_yfinance",
+        "egx_official",
+        "issuer_ir",
+        "mcdr_official"
+      ],
+      "asOf": null,
+      "status": "not_generated_in_this_repository",
+      "rightsStatus": "source_rights_denied",
+      "note": "لا يُنشر قبل إثبات حقوق المعالجة."
+    }
+  }
+}

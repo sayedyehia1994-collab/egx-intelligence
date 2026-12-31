@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -34,7 +35,9 @@ for (const dataset of DATASET_RULES) {
 for (const safePath of SAFE_DATA_FILES) {
   const target = resolve(root, safePath);
   await mkdir(join(target, ".."), { recursive: true });
-  await writeFile(target, "{}\n", "utf8");
+  await writeFile(target, safePath === "data/reference/owner-publication-decisions.json"
+    ? JSON.stringify({ schemaVersion: "1.0.0", decisions: [] }) + "\n"
+    : "{}\n", "utf8");
 }
 
 for (const document of SOURCE_DERIVED_DOCUMENT_RULES) {
@@ -118,6 +121,108 @@ const postPreparationCoverage = await assertDatasetCoverage({ root });
 assert.equal(postPreparationCoverage.classified, postPreparationCoverage.files);
 const postPreparationDocumentCoverage = await assertDocumentCoverage({ root });
 assert.equal(postPreparationDocumentCoverage.classified, postPreparationDocumentCoverage.files);
+
+
+// Per-dataset independence: an owner display decision publishes only the dataset
+// it names, while every denied source keeps its own datasets withheld.
+const decisionRoot = await mkdtemp(join(tmpdir(), "egx-pages-owner-decision-"));
+async function seedDatasets(target) {
+  for (const dataset of DATASET_RULES) {
+    const path = resolve(target, dataset.path);
+    if (dataset.path.endsWith(".json")) {
+      await mkdir(join(path, ".."), { recursive: true });
+      await writeFile(path, "{}\n", "utf8");
+    } else {
+      await mkdir(path, { recursive: true });
+      await writeFile(join(path, "sample.json"), "{}\n", "utf8");
+    }
+  }
+  for (const safePath of SAFE_DATA_FILES) {
+    if (safePath === "data/reference/owner-publication-decisions.json") continue;
+    const path = resolve(target, safePath);
+    await mkdir(join(path, ".."), { recursive: true });
+    await writeFile(path, "{}\n", "utf8");
+  }
+  for (const document of SOURCE_DERIVED_DOCUMENT_RULES) {
+    const path = resolve(target, document.path);
+    if (document.path.endsWith("/")) {
+      await mkdir(path, { recursive: true });
+      await writeFile(join(path, "sample.md"), "# synthetic derived research\n", "utf8");
+    } else {
+      await mkdir(join(path, ".."), { recursive: true });
+      await writeFile(path, "# synthetic derived research\n", "utf8");
+    }
+  }
+  for (const safePath of SAFE_DOCUMENT_FILES) {
+    const path = resolve(target, safePath);
+    await mkdir(join(path, ".."), { recursive: true });
+    await writeFile(path, "# safe methodology fixture\n", "utf8");
+  }
+}
+try {
+  await seedDatasets(decisionRoot);
+  await mkdir(join(decisionRoot, "data/reference/approvals"), { recursive: true });
+  const evidence = "owner display decision fixture; never a real approval\n";
+  await writeFile(join(decisionRoot, "data/reference/approvals/owner.txt"), evidence, "utf8");
+  const evidenceSha256 = createHash("sha256").update(evidence).digest("hex");
+  const writeDecisions = async decisions => writeFile(
+    join(decisionRoot, "data/reference/owner-publication-decisions.json"),
+    JSON.stringify({ schemaVersion: "1.0.0", decisions }, null, 2) + "\n",
+    "utf8"
+  );
+  const decision = uses => ({
+    id: "owner-display-legacy",
+    datasetPath: "data/legacy-snapshot",
+    decision: "display_owner_published_archive",
+    uses,
+    decidedBy: "fixture owner",
+    decidedAt: "2026-12-30",
+    channel: "test",
+    evidenceDocumentPath: "data/reference/approvals/owner.txt",
+    evidenceSha256,
+    upstreamRightsStatus: "unconfirmed"
+  });
+  const prepare = () => preparePagesPublication({ root: decisionRoot, registry, generatedAt: "2026-12-30T00:00:00.000Z" });
+
+  await writeDecisions([{ ...decision(["store", "display"]), evidenceSha256: "0".repeat(64) }]);
+  await assert.rejects(prepare(), /owner_publication_decisions_invalid.*evidence_sha256_mismatch/,
+    "an owner decision without matching evidence bytes must fail closed");
+
+  for (const forbidden of ["process", "redistribute", "collect"]) {
+    await seedDatasets(decisionRoot);
+    await writeDecisions([decision(["store", "display", forbidden])]);
+    await assert.rejects(prepare(), /owner_publication_decisions_invalid.*owner_decision_may_not_open_/,
+      "an owner decision must never open " + forbidden);
+  }
+
+  await seedDatasets(decisionRoot);
+  await writeDecisions([decision(["display"])]);
+  const partial = await prepare();
+  assert.deepEqual(partial.publishedDatasets, [], "a decision that misses a required use must not publish");
+
+  await seedDatasets(decisionRoot);
+  await writeDecisions([decision(["store", "display"])]);
+  const scoped = await prepare();
+  assert.deepEqual(scoped.publishedDatasets, ["data/legacy-snapshot"], "only the decided dataset may publish");
+  assert.equal(scoped.withheld.length, DATASET_RULES.length - 1, "every other dataset keeps its own denial");
+  assert.equal(scoped.status, "source_data_published_with_owner_decisions");
+  assert.equal(scoped.datasets[0].basis, "owner_display_decision");
+  assert.ok(scoped.datasets[0].upstreamBlocked.length > 0, "upstream denials stay visible beside the owner decision");
+  assert.ok(scoped.datasets[0].upstreamBlocked.every(item => item.code !== "APPROVED"));
+  const newsWithheld = scoped.withheld.find(item => item.path === "data/news-feed.json");
+  assert.ok(newsWithheld && newsWithheld.blocked.some(item => item.sourceId === "arab_finance" && item.use === "display"),
+    "a denied source must withhold only its own dataset and name its missing right");
+  const ledger = JSON.parse(await readFile(join(decisionRoot, "data/reference/update-status.json"), "utf8"));
+  assert.equal(ledger.status, "recorded");
+  assert.ok(ledger.sources.length > registry.sources.length, "the ledger covers the archive and every registered source");
+  assert.ok(ledger.sources.every(source => typeof source.status === "string" && source.status.length > 3),
+    "every source must carry an explicit status");
+  assert.ok(ledger.sources.filter(source => source.kind === "upstream_source")
+    .every(source => typeof source.failureReason === "string" && source.failureReason.length > 3),
+    "every closed upstream source must name the missing right");
+} finally {
+  await rm(decisionRoot, { recursive: true, force: true });
+}
 
 console.log(JSON.stringify({
   status: "pass",

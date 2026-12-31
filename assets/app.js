@@ -25,9 +25,19 @@ const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"tu
 let initialized = false;
 const $ = (s,root=document)=>root.querySelector(s);
 const hasNumber = v => v !== null && v !== undefined && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
-const fmt = (v,d=2)=>hasNumber(v)?new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v)):"—";
-const money = v=>hasNumber(v)?fmt(Number(v)/1e6,1)+" مليون":"—";
-const pct = v=>hasNumber(v)?fmt(v,2)+"%":"—";
+// Numbers are isolated in an LTR span: inside an RTL line the minus sign and
+// the percent sign otherwise move to the wrong side ("0.07-" instead of "-0.07").
+const ltr = html=>'<span dir="ltr">'+html+'</span>';
+const num = (v,d=2)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:d}).format(Number(v));
+const fmt = (v,d=2)=>hasNumber(v)?ltr(num(v,d)):"—";
+const money = v=>hasNumber(v)?ltr(num(Number(v)/1e6,1)+" مليون"):"—";
+const pct = v=>hasNumber(v)?ltr(num(v,2)+"%"):"—";
+const isoTime = v=>v?ltr(esc(v)):"—";
+// Free text that may quote signed numbers: escape first, then isolate the numbers.
+const STATUS_AR={imported_snapshot_ok_at_import_time:"لقطة مستوردة — نجحت وقت الاستيراد",imported_snapshot_state_unknown:"لقطة مستوردة — الحالة غير مؤكدة",not_published:"غير منشور",blocked_by_rights:"محجوب — حق غير مسجّل",blocked_by_published_terms:"محجوب — شروط المصدر",partially_open:"مفتوح جزئيًا"};
+const statusAr = v=>STATUS_AR[v]||v||"—";
+const arabizeUses = v=>esc(v).replace(/\b(collect|store|process|display|redistribute)\b/g,m=>USE_AR[m]||m);
+const prose = v=>esc(v).replace(/([-\u2212]?\d+(?:[.,]\d+)?)/g,'<span dir="ltr">$1</span>');
 const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rowObj = (fields,row)=>Object.fromEntries(fields.map((k,i)=>[k,row[i]]));
 const getRows = ()=>{const d=state.data.screener;return (d?.rows||[]).map(r=>rowObj(d.fields,r));};
@@ -35,15 +45,29 @@ const getFinancial = ticker=>state.data.fundamentals?.tickers?.[ticker]||{};
 const getSignals = ticker=>state.data.signals?.tickers?.[ticker]||{};
 const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
-const nameOf = r=>r.name_ar||r.name||r.ticker;
-const publishedDatasets = ()=>{
+const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
+const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
+const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/legacy-snapshot","data/financial-statements"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],methodology:[],dataCenter:[]};
+const publishedDatasets=()=>{
  const datasets=state.data.publicationStatus?.publishedDatasets;
- return Array.isArray(datasets)?datasets:null;
+ return Array.isArray(datasets)?new Set(datasets):null;
 };
+function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
+function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
+function missingDatasetsNotice(paths){
+ const published=publishedDatasets();
+ if(!paths?.length)return "";
+ if(!published)return state.page==="overview"?"":'<div class="note-box warn" role="status" style="margin-bottom:14px">تعذر التحقق من سجل صلاحيات النشر؛ لذلك لم يتم تحميل بيانات هذا القسم.</div>';
+ const missing=paths.filter(p=>!published.has(p));
+ if(!missing.length)return "";
+ const rows=missing.map(p=>{const rec=datasetRecord(p);return '<li><b>'+esc(p)+'</b> — '+blockedRightsText(rec)+'</li>';}).join("");
+ return '<div class="note-box warn" role="status" style="margin-bottom:14px"><b>هذا القسم ناقص البيانات.</b> المجموعات التالية غير منشورة وسببها مسجّل:<ul class="list-clean" style="margin-top:8px">'+rows+'</ul><small>لن نعرض أرقامًا غير مصرح بها. غياب البيانات لا يعني صفرًا.</small></div>';
+}
+const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
  const published=publishedDatasets(), el=$("#snapshotAlert");
  el.hidden=false;
- if(!published?.includes(MARKET_DATASET)){
+ if(!published?.has(MARKET_DATASET)){
   el.className="snapshot-alert error";
   el.hidden=state.page==="overview";
   el.textContent=published?"لم تُنشر لقطة بيانات السوق.":"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.";
@@ -57,11 +81,12 @@ function alertSnapshot(){
   $("#dataDate").textContent="تاريخ الجلسة غير متاح";
   return;
  }
+ const archiveLag=(state.data.updateStatus?.sources||[]).find(x=>x.id==="owner_published_archive")?.lagDays;
  const session=s.session||s.expected_session||"غير محدد";
  const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
  el.className="snapshot-alert "+(ok?"ok":"");
  el.innerHTML=ok
- ? "لقطة مستوردة من المستودع السابق — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت آخر تحديث: <b>ناجح</b>. هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
+ ? "لقطة مستوردة من الأرشيف المنشور — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت الاستيراد: <b>ناجح</b>."+(hasNumber(archiveLag)?" عمر اللقطة: <b>"+fmt(archiveLag,0)+" يوم</b>.":"")+" هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
  : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
  $("#dataDate").textContent="جلسة "+session;
 }
@@ -103,9 +128,9 @@ function marketPulse(rows){
 function overview(){
  const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
  const published=publishedDatasets();
- const publishedCount=published?fmt(published.length,0):"غير متاح";
+ const publishedCount=published?fmt(published.size,0):"غير متاح";
  const referenceSymbols=Array.isArray(state.data.tickerMaster?.instruments)?fmt(state.data.tickerMaster.instruments.length,0):"غير متاح";
- if(!published?.includes(MARKET_DATASET)){
+ if(!published?.has(MARKET_DATASET)){
   const publication=state.data.publicationStatus||{};
   const withheld=Array.isArray(publication.withheld)?fmt(publication.withheld.length,0):"غير متاح";
   const reason=published?"لم تُنشر لقطة بيانات السوق في هذه النسخة.":"تعذر التحقق من سجل صلاحيات النشر.";
@@ -158,11 +183,11 @@ function overview(){
 function screener(){
  let rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")+" "+String(r.name||"")).toLowerCase().includes(state.query.toLowerCase()));
  rows.sort((a,b)=>((Number(a[state.sort])||0)-(Number(b[state.sort])||0))*state.direction);
- const body=table(["السهم","السعر","التغير","الحجم","قيمة التداول","P/E","RSI","اتجاه فني","قطاع"],rows.slice(0,200).map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+fmt(r.volume,0)+'</td><td>'+money(r.turnover)+'</td><td>'+fmt(r.pe,2)+'</td><td>'+fmt(r.rsi,1)+'</td><td>'+esc(r.tech??"—")+'</td><td>'+esc(r.sector_ar||r.sector||"—")+'</td></tr>'));
+ const body=table(["السهم","السعر","التغير","الحجم","قيمة التداول","P/E","RSI","درجة الاتجاه","قطاع"],rows.slice(0,200).map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+fmt(r.volume,0)+'</td><td>'+money(r.turnover)+'</td><td>'+fmt(r.pe,2)+'</td><td>'+fmt(r.rsi,1)+'</td><td class="'+(hasNumber(r.tech)&&Number(r.tech)>0?"positive":hasNumber(r.tech)&&Number(r.tech)<0?"negative":"neutral")+'">'+fmt(r.tech,2)+'</td><td>'+esc(r.sector_ar||r.sector||"—")+'</td></tr>'));
  return pageHead("STOCK SCREENER","فاحص الأسهم","ابحث ورتّب الأسهم وفق بيانات السعر والسيولة والمؤشرات والنسب المتاحة.","عدد النتائج: "+fmt(rows.length,0))+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"><select class="field" id="sortSelect"><option value="turnover">قيمة التداول</option><option value="volume">حجم التداول</option><option value="change">التغير اليومي</option><option value="rsi">RSI</option><option value="mcap">القيمة السوقية</option></select><select class="field" id="directionSelect"><option value="-1">تنازلي</option><option value="1">تصاعدي</option></select></div>'+
  section("نتائج الفلترة",body,"أول 200 نتيجة")+
- '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.</div>';
+ '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.<br><b>عمود «درجة الاتجاه»:</b> قيمة معيارية من المزوّد على مقياس من -1 إلى +1: الموجب تحيّز شراء والسالب تحيّز بيع (المدى المرصود في هذه اللقطة: <span dir="ltr">-0.60</span> إلى <span dir="ltr">+0.70</span>). لا تُعاد حسابتها في المنصة، وليست توصية تداول. الشرطة «—» تعني أن المزوّد لم يوفّر قيمة.</div>';
 }
 function fundamentals(){
  const rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")).toLowerCase().includes(state.query.toLowerCase()));
@@ -233,14 +258,14 @@ function patterns(){
 }
 function probability(){
  const d=state.data.probability||{}, scores=Object.values(d.scores||{}).sort((a,b)=>(b.probability_pct||0)-(a.probability_pct||0));
- return pageHead("QUANT MODEL","الاحتمالات الكمية","مخرجات نموذج إحصائي واحتمالات تاريخية — وليست توقعات مؤكدة.","النموذج: "+esc(d.version||"—"))+
+ return pageHead("QUANT MODEL","الاحتمالات الكمية","مخرجات نموذج إحصائي واحتمالات تاريخية — وليست توقعات مؤكدة.","النموذج: "+ltr(esc(d.version||"—")))+
  '<div class="grid stats-grid">'+stat("حجم عينة التدريب",fmt(d.fit_rows,0),"صفوف تدريب")+
  stat("حجم عينة الاختبار",fmt(d.holdout_rows,0),"صفوف خارج العينة")+
  stat("المعدل الأساسي",pct(d.base_rate_pct),"قبل تفسير أي درجة")+
  stat("عدد الدرجات",fmt(scores.length,0),"صفوف مخرجات النموذج")+'</div>'+
  section("أعلى الدرجات المسجلة",table(["السهم","الإغلاق عند القياس","الاحتمال","النطاق","المعدل المرصود في النطاق","مساحة المقاومة"],scores.slice(0,30).map(s=>'<tr><td><span class="ticker">'+esc(s.ticker)+'</span></td><td>'+fmt(s.close,3)+'</td><td><b>'+pct(s.probability_pct)+'</b></td><td>'+fmt(s.band,0)+'</td><td>'+pct(s.band_observed_pct)+'</td><td>'+pct(s.room_to_resistance_pct)+'</td></tr>')),"ترتيب وصفي فقط")+
  '<div class="note-box warn" style="margin-top:13px">النموذج في المصدر يستهدف الوصول إلى +2% خلال جلسة واحدة. يجب قراءة وصف التدريب والاختبار والانحيازات والقيود قبل تفسير أي احتمال. النسبة ليست احتمال ربح مضمونًا.</div>'+
- '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+esc(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+esc(d.recipe?.target||"غير متاح")+'</p></div></div>';
+ '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+prose(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+prose(d.recipe?.target||"غير متاح")+'</p></div></div>';
 }
 function decisionRadar(){
  const allRows=getRows();
@@ -422,6 +447,25 @@ function methodology(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
 }
 
+function datasetPanel(){
+ const p=state.data.publicationStatus, upd=state.data.updateStatus;
+ const published=publishedDatasets();
+ const all=[...(p?.datasets||[]),...(p?.withheld||[])].sort((a,b)=>String(a.path).localeCompare(String(b.path)));
+ const datasetRows=all.map(d=>{
+  const isPub=published?.has(d.path)||d.status==="published";
+  const basis=isPub?(d.basis==="owner_display_decision"?"قرار مالك المنصة":"صلاحيات مصدر مسجّلة"):"لا يوجد أساس حق";
+  const owner=d.ownerDecision?esc(d.ownerDecision.id):"—";
+  const prov=d.provenance||{};
+  const blocked=(d.upstreamBlocked||d.blocked||[]);
+  const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
+  return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"—")+'</td><td style="font-size:10px">'+rights+'</td></tr>';
+ });
+ const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(statusAr(s.status))+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px;white-space:normal;min-width:190px">'+arabizeUses(s.failureReason||"—")+'</td></tr>');
+ return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="6" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"مقروء من publication-status.json")+
+ section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+isoTime(upd.asOf):"")+
+ '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
+}
+
 function dataCenter(){
  const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
@@ -433,7 +477,7 @@ function dataCenter(){
  const countProhibited=sources.reduce((n,s)=>n+uses.filter(u=>(s.uses||{})[u]==="prohibited").length,0);
  const rows=sources.map(s=>'<div class="section-card" style="margin-bottom:10px"><div class="section-head"><h2>'+esc(s.name)+'</h2><small>'+esc(s.id)+'</small></div><div class="section-body"><div class="metric-list">'+uses.map(u=>{const d=(s.uses||{})[u]||"denied";return '<div class="metric-row"><span>'+esc(useLabels[u]||u)+'</span><b class="tag '+(tone[d]||"warn")+'">'+(label[d]||"مقفول")+'</b></div>';}).join('')+'</div></div></div>').join('');
  const updateState=upd&&upd.status?upd.status:"not_yet_recorded";
- const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":esc(updateState);
+ const updateText=updateState==="not_yet_recorded"?"لم يُسجَّل بعد":updateState==="recorded"?"مسجّل من ملفات المصادر":esc(updateState);
  const updateNote=upd&&upd.note?esc(upd.note):"لا يوجد سجل تحديث بعد؛ وغياب السجل ليس تحديثًا ناجحًا.";
  return head+
  '<div class="grid stats-grid">'+stat("مصادر مسجّلة",fmt(sources.length,0),"كل مصدر بمفتاح مستقل")+
@@ -441,7 +485,7 @@ function dataCenter(){
  stat("استخدامات ممنوعة",fmt(countProhibited,0),"تمنعها شروط المصدر نفسه")+
  stat("حالة التحديث",updateText,updateNote)+'</div>'+
  section("مفاتيح الصلاحيات لكل مصدر",rows||'<div class="empty">لا توجد مصادر مسجّلة.</div>',"معتمد = دليل مكتوب على الملف · مقفول = مفيش إذن · ممنوع = شروط المصدر بتمنعه")+
- '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>';
+ '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+datasetPanel();
 }
 
 function render(){
@@ -453,18 +497,12 @@ function render(){
  if(!initialized)return;
  alertSnapshot();
  const content=$("#pageContent");
- const publication=state.data.publicationStatus;
- const publicationApproved=publication?.status==="source_data_permissions_approved";
  // A withheld dataset must not disable unrelated navigation or module UI.
- // The publication builder removes every unapproved dataset from the artifact;
- // the page renderer therefore shows the module's own honest empty state.
+ // The publication builder removes every unapproved dataset from the artifact,
+ // so each page names the dataset and the exact missing right it needs.
  content.innerHTML=pages[state.page]();
- if(!publicationApproved && state.page!=="overview" && state.page!=="methodology" && state.page!=="dataCenter"){
-  const notice='<div class="note-box warn" role="status" style="margin-bottom:14px"><b>الوحدة متاحة — بياناتها غير منشورة حاليًا.</b><br>'+
-   esc(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر؛ لذلك لم يتم تحميل بيانات السوق.")+
-   '<br>يمكنك التنقل واستخدام أجزاء الواجهة التي لا تحتاج إلى بيانات سوق. لن نعرض أرقامًا قديمة أو غير مصرح بها.</div>';
-  content.insertAdjacentHTML("afterbegin",notice);
- }
+ const notice=missingDatasetsNotice(PAGE_DATASETS[state.page]);
+ if(notice)content.insertAdjacentHTML("afterbegin",notice);
 }
 async function init(){
  try{
@@ -481,7 +519,7 @@ async function init(){
  }));
  // Load only dataset groups explicitly retained by the publication builder.
  // Older/malformed status files have no allowlist and therefore load no market data.
- const published=new Set(publishedDatasets());
+ const published=publishedDatasets();
  const datasetForKey={
   status:MARKET_DATASET,market:MARKET_DATASET,screener:MARKET_DATASET,
   signals:MARKET_DATASET,patterns:MARKET_DATASET,fundamentals:MARKET_DATASET,
@@ -493,7 +531,7 @@ async function init(){
   auditedMetrics:"data/financial-statements",financialReconciliation:"data/financial-statements",
   earningsQuality:"data/financial-statements"
  };
- await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])).map(async([key,url])=>{
+ await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published?.has(datasetForKey[key])).map(async([key,url])=>{
   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Published dataset failed to load:",key,error);}
  }));
