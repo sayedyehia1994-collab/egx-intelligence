@@ -36,6 +36,8 @@ function rankObservation(observation, { now, sessionDate, maxAgeMs }) {
   if (typeof observation.sourceId !== "string" || !observation.sourceId.trim()) reasons.push("source_id_missing");
   if (typeof observation.field !== "string" || !observation.field.trim()) reasons.push("field_missing");
   else if (!["open", "high", "low", "close", "volume"].includes(observation.field)) reasons.push("unsupported_market_field");
+  if (typeof observation.currency !== "string" || !observation.currency.trim()) reasons.push("currency_missing");
+  if (typeof observation.adjustmentBasis !== "string" || !observation.adjustmentBasis.trim()) reasons.push("adjustment_basis_missing");
   if (observation.sessionDate !== sessionDate) reasons.push("session_date_mismatch");
   if (stableValue(observation.value) === null) reasons.push("field_value_missing_or_invalid");
   if (!validInstant(observation.observedAt)) reasons.push("observed_at_must_be_timezone_aware");
@@ -104,6 +106,17 @@ export function selectBestSourcePerField({
     return a.field === b.field ? 0 : a.field < b.field ? -1 : 1;
   })) {
     const { instrumentKey, field } = group;
+    const currencies = new Set(group.candidates.map(candidate => candidate.observation.currency));
+    const adjustmentBases = new Set(group.candidates.map(candidate => candidate.observation.adjustmentBasis));
+    if (currencies.size > 1 || adjustmentBases.size > 1) {
+      for (const candidate of group.candidates) {
+        const reasons = [];
+        if (currencies.size > 1) reasons.push("currency_mismatch_within_instrument_field");
+        if (adjustmentBases.size > 1) reasons.push("adjustment_basis_mismatch_within_instrument_field");
+        rejected.push({ sourceId: candidate.observation.sourceId, instrumentKey, field, reasons });
+      }
+      continue;
+    }
     const sourceCounts = new Map();
     for (const candidate of group.candidates) {
       sourceCounts.set(candidate.observation.sourceId, (sourceCounts.get(candidate.observation.sourceId) ?? 0) + 1);
@@ -128,6 +141,8 @@ export function selectBestSourcePerField({
     const selected = {
       value: winner.observation.value,
       sourceId: winner.observation.sourceId,
+      currency: winner.observation.currency,
+      adjustmentBasis: winner.observation.adjustmentBasis,
       ticker: winner.observation.ticker ?? null,
       instrumentId: winner.observation.instrumentId ?? null,
       score: winner.score,
