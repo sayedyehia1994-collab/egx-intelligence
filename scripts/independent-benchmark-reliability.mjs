@@ -1,6 +1,5 @@
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
 
-const FIELDS = Object.freeze(["open", "high", "low", "close", "volume"]);
 const HASH = /^[a-f0-9]{64}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -24,7 +23,7 @@ function distribution(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return {
     count: sorted.length,
-    mean: Number((sorted.reduce((sum, value) => sum + value, 0) / sorted.length).toFixed(8)),
+    mean: sorted.length ? Number((sorted.reduce((sum, value) => sum + value, 0) / sorted.length).toFixed(8)) : null,
     median: quantile(sorted, 0.5),
     p95: quantile(sorted, 0.95),
     max: sorted[sorted.length - 1]
@@ -32,7 +31,7 @@ function distribution(values) {
 }
 
 function readObservations(archiveRead, expectedSourceId, label) {
-  if (!archiveRead || !["archive_verified", "partial_archive_verified"].includes(archiveRead.status) ||
+  if (!archiveRead || archiveRead.status !== "archive_verified" ||
       !Array.isArray(archiveRead.records) || !Array.isArray(archiveRead.batches) ||
       !Array.isArray(archiveRead.rejected) || archiveRead.rejected.length) {
     throw new Error(label + "_archive_not_fully_verified");
@@ -73,7 +72,7 @@ function readObservations(archiveRead, expectedSourceId, label) {
         if (!bar || !validDate(bar.date) || bar.date !== batch.sessionDate) {
           throw new Error(label + "_bar_session_binding_invalid");
         }
-        for (const field of FIELDS) {
+        for (const field of ["open", "high", "low", "close", "volume"]) {
           if (!Object.hasOwn(bar, field)) continue;
           if (!finite(bar[field])) throw new Error(label + "_non_finite_observation");
           const key = JSON.stringify([batch.sourceId, batch.sessionDate, instrument.instrumentId, bar.date, field]);
