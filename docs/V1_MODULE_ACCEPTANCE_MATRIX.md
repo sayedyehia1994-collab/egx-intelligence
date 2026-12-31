@@ -10,7 +10,7 @@ Status meanings:
 
 | Product area | Current implementation evidence | V1 publication decision | Remaining acceptance |
 |---|---|---|---|
-| Application shell and navigation | Static site shell; 16 navigable pages after adding Events & Disclosures and Portfolio & Risk; browser application and responsive assets | Publish UI shell | Route smoke test, accessibility and mobile/desktop checks |
+| Application shell and navigation | Static site shell; 17 navigable pages after adding Company Research, Events & Disclosures and Portfolio & Risk; browser application and responsive assets | Publish UI shell | Route smoke test, accessibility and mobile/desktop checks |
 | Market overview | Overview UI consumes imported legacy market snapshot | Withhold source-derived market values until permissions are approved | Permitted source, freshness, session and full coverage |
 | Equity screener | Screener UI and imported ticker snapshot; initial 299-row ticker master has unverified identity | Publish UI only; withhold ticker-derived market dataset | Authoritative instrument identity, permitted current prices and full-universe parity |
 | Company fundamentals and research profile | Fundamental UI, reconciliation/metrics pipelines, gated explainable diagnostics, and a company dossier joining admitted statements, reconciliation, source documents and published issuer events | Publish methodology and gated engine UI only; withhold source-derived statements and computed scores until rights pass | Rights-cleared issuer documents, multi-period and full-universe coverage, basis/unit reconciliation, independent calibration and sector comparability |
