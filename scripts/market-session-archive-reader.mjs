@@ -38,7 +38,7 @@ export async function readAdmittedMarketSessionArchive({ root, permissionRegistr
     throw error;
   }
   const rejected = [], manifest = [], seen = new Set();
-  for (const [index, line] of manifestText.split("\\n").entries()) {
+  for (const [index, line] of manifestText.split("\n").entries()) {
     if (!line.trim()) continue;
     let record;
     try { record = JSON.parse(line); } catch {
