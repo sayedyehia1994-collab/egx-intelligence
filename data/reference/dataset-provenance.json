@@ -33,12 +33,12 @@
     "data/news-feed.json": {
       "label": "موجز الأخبار",
       "upstreamSources": [
-        "arab_finance"
+        "raylcharts_news"
       ],
       "asOf": null,
       "status": "empty_unconnected",
       "rightsStatus": "source_rights_denied",
-      "note": "لا يوجد موجز أخبار موصول؛ الفراغ يعني عدم وجود عناصر متحقق منها، وليس عدم حدوث أخبار."
+      "note": "لا يوجد موجز أخبار موصول؛ RAYL Charts هو المصدر الوحيد المحدد للإصدار الأول، وحقوق جمعه وتخزينه ومعالجته وعرضه وإعادة نشره غير معتمدة بعد. الفراغ لا يعني عدم حدوث أخبار."
     },
     "data/backtest-results.json": {
       "label": "نتائج الاختبار التاريخي",
