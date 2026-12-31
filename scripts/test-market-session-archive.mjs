@@ -52,19 +52,16 @@ try {
   });
   assert.equal(changed.status, "admitted");
   assert.equal(changed.supersedesRecordId, first.recordId, "changed payload must create a new version linked to its predecessor");
-  const manifest = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\\n").map(JSON.parse);
+  const manifest = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
   assert.equal(manifest.length, 2, "idempotent replay must not append a duplicate manifest event");
   assert.equal(manifest[1].supersedesRecordId, manifest[0].recordId);
-  const denied = await appendMarketSessionArchive({
+  await assert.rejects(() => appendMarketSessionArchive({
     root, batch, rawPayload: Buffer.from("denied"),
     admission, sourcePermissions: { ...sourcePermissions, uses: { ...sourcePermissions.uses, store: "denied" } },
     marketSessionDecision, parserVersion: "test-parser/1.0.0"
-  });
-  assert.fail("Expected denied rights to block persistence");
-} catch (error) {
-  assert.match(error.message, /source_collect_store_process_rights_not_independently_verified/);
-  const manifest = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\\n").map(JSON.parse);
-  assert.equal(manifest.length, 2, "denied source rights must not mutate the archive");
+  }), /source_collect_store_process_rights_not_independently_verified/);
+  const unchanged = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
+  assert.equal(unchanged.length, 2, "denied source rights must not mutate the archive");
 } finally {
   await rm(root, { recursive: true, force: true });
 }
