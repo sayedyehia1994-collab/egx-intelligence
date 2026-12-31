@@ -117,12 +117,16 @@ export function verifyFieldObservationAgainstBatch(observation, batch, sourceId,
 
 }
 
-export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
+export function buildUnifiedFieldBatch(fieldSelection, sessionDate, sourceResults = []) {
   if (!fieldSelection || fieldSelection.status !== "evaluated" ||
       !fieldSelection.instruments || typeof fieldSelection.instruments !== "object") return null;
   const instruments = [];
   const rejectedInstruments = [];
   const sourceIds = new Set();
+  const archiveRecords = Object.fromEntries(sourceResults
+    .filter(result => result?.dataAdmitted === true && typeof result.sourceId === "string" &&
+      typeof result.archiveRecordId === "string" && result.archiveRecordId.trim())
+    .map(result => [result.sourceId, result.archiveRecordId]));
   for (const [instrumentKey, group] of Object.entries(fieldSelection.instruments)) {
     const selections = group?.selections;
     if (!selections || typeof selections !== "object") continue;
@@ -136,6 +140,7 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
     let adjustmentBasis = null;
     const instrumentSourceIds = new Set();
     const basisErrors = [];
+    const archiveErrors = [];
     for (const [field, selected] of fields) {
       if (!["open", "high", "low", "close", "volume"].includes(field)) continue;
       if (ticker && selected.ticker && ticker !== selected.ticker) {
@@ -152,6 +157,9 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
       adjustmentBasis ??= selected.adjustmentBasis ?? null;
       bar[field] = selected.value;
       instrumentSourceIds.add(selected.sourceId);
+      if (typeof archiveRecords[selected.sourceId] !== "string" || !archiveRecords[selected.sourceId].trim()) {
+        archiveErrors.push("archive_record_missing_for_selected_source:" + selected.sourceId);
+      }
       fieldProvenance[field] = {
         sourceId: selected.sourceId,
         score: selected.score,
@@ -162,8 +170,8 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
         candidates: selected.candidates
       };
     }
-    if (basisErrors.length > 0) {
-      rejectedInstruments.push({ instrumentKey, reasons: [...new Set(basisErrors)] });
+    if (basisErrors.length > 0 || archiveErrors.length > 0) {
+      rejectedInstruments.push({ instrumentKey, reasons: [...new Set([...basisErrors, ...archiveErrors])] });
       continue;
     }
     if (Object.keys(fieldProvenance).length > 0) {
@@ -190,6 +198,7 @@ export function buildUnifiedFieldBatch(fieldSelection, sessionDate) {
     status: instruments.length > 0 ? "derived_unarchived" : "blocked",
     rejectedInstruments,
     sourceIds: [...sourceIds].sort(),
+    archiveRecords,
     instruments
   };
 }
@@ -380,7 +389,7 @@ export async function runSourceRefresh({
     }
   }
 
-  const unifiedBatch = buildUnifiedFieldBatch(fieldSelection, requestedSession);
+  const unifiedBatch = buildUnifiedFieldBatch(fieldSelection, requestedSession, results);
   const count = status => results.filter(result => result.status === status).length;
   const succeededCount = count("succeeded");
   const partialCount = count("partial");

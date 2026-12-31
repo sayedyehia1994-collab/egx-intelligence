@@ -97,7 +97,14 @@ const unifiedSelection = selectBestSourcePerField({
     { sourceId: "source_d", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.6, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:02:00Z", metrics: { ...scoreMetrics, reliability: 0.5 } }
   ]
 });
-const unified = buildUnifiedFieldBatch({ status: "evaluated", ...unifiedSelection }, "2026-12-28");
+const archiveResultsFor = sourceIds => sourceIds.map(sourceId => ({
+  sourceId, dataAdmitted: true, archiveRecordId: "archive-" + sourceId
+}));
+const unified = buildUnifiedFieldBatch(
+  { status: "evaluated", ...unifiedSelection },
+  "2026-12-28",
+  archiveResultsFor(["source_a", "source_b", "source_c"])
+);
 assert.equal(unified.status, "derived_unarchived");
 assert.equal(unified.instruments.length, 2);
 const unifiedTest = unified.instruments.find(item => item.ticker === "TEST.CA");
@@ -108,6 +115,11 @@ assert.equal(unifiedTest.fieldProvenance.close.sourceId, "source_b");
 assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
 assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c"],
   "a duplicate-observation provider excluded from selection must not appear as a winning source");
+assert.deepEqual(unified.archiveRecords, {
+  source_a: "archive-source_a",
+  source_b: "archive-source_b",
+  source_c: "archive-source_c"
+}, "each selected provider must retain its immutable archive record reference");
 assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
 const mixedBasisSelection = selectBestSourcePerField({
   sessionDate: "2026-12-28", now: selectionNow,
@@ -116,7 +128,11 @@ const mixedBasisSelection = selectBestSourcePerField({
     { sourceId: "source_adjusted", ticker: "MIXED.CA", instrumentId: "EGS000000003", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", currency: "EGP", adjustmentBasis: "split_adjusted", metrics: scoreMetrics }
   ]
 });
-const mixedBasisBatch = buildUnifiedFieldBatch({ status: "evaluated", ...mixedBasisSelection }, "2026-12-28");
+const mixedBasisBatch = buildUnifiedFieldBatch(
+  { status: "evaluated", ...mixedBasisSelection },
+  "2026-12-28",
+  archiveResultsFor(["source_unadjusted", "source_adjusted"])
+);
 assert.equal(mixedBasisBatch.status, "blocked");
 assert.equal(mixedBasisBatch.instruments.length, 0);
 assert.ok(mixedBasisBatch.rejectedInstruments[0].reasons.includes("adjustment_basis_mismatch_across_selected_fields"));
