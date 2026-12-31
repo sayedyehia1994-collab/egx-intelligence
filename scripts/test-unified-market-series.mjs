@@ -17,7 +17,7 @@ const batchFor = (date, values = {}, options = {}) => {
       observedAt: date + "T15:00:00Z",
       conflict: false,
       conflictingSourceIds: [],
-      candidates: []
+      candidates: [{ sourceId: sources[index], score: 0.9, observedAt: date + "T15:00:00Z", value: bar[field] }]
     }])
   );
   return {
@@ -103,6 +103,12 @@ unlistedProvenance.instruments[0].fieldProvenance.close.sourceId = "unlisted_pro
 const unlistedBlocked = buildUnifiedMarketSeries({ instrumentId, sessionBatches: [unlistedProvenance] });
 assert.equal(unlistedBlocked.status, "blocked");
 assert.ok(unlistedBlocked.rejected[0].reasons.includes("field_provenance_source_not_in_batch:close"));
+
+const mismatchedWinnerValue = batchFor("2026-12-28");
+mismatchedWinnerValue.instruments[0].fieldProvenance.close.candidates[0].value = 99;
+const mismatchedWinner = buildUnifiedMarketSeries({ instrumentId, sessionBatches: [mismatchedWinnerValue] });
+assert.equal(mismatchedWinner.status, "blocked");
+assert.ok(mismatchedWinner.rejected[0].reasons.includes("field_provenance_winner_does_not_match_bar:close"));
 
 const duplicateDates = buildUnifiedMarketSeries({
   instrumentId,
