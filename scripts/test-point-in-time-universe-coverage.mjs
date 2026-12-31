@@ -40,7 +40,7 @@ const multiSessionExpected = {
     ...input.expectedUniverseArchiveRead.batches,
     {
       archiveRecordId: "egx-official-prior-session",
-      batch: { sourceId: "egx_official", sessionDate: "2026-12-29", retrievedAt: "2026-12-29T15:00:00Z",
+      batch: { sourceId: "egx_official", sessionDate: "2026-12-29", retrievedAt: "2026-12-30T15:00:00Z",
         universeKind: "listed_equity", instruments: [{ instrumentId: ids[0], bars: [] }] }
     }
   ]
