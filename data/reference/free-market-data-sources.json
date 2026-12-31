@@ -572,6 +572,75 @@
         "https://egxlytics.com/docs"
       ],
       "observed_at": "2026-12-29"
+    },
+    {
+      "id": "directfn_market_data",
+      "name": "DirectFN Egypt delayed and historical market data",
+      "class": "commercial_market_data_vendor",
+      "domains": [
+        "directfn.com.eg",
+        "www.directfn.com.eg"
+      ],
+      "free_access": "not_established; paid subscription and written approval may apply",
+      "coverage": [
+        "delayed_market_snapshot",
+        "best_bid_ask",
+        "last_trade",
+        "open_high_low_change",
+        "volume_turnover_vwap",
+        "market_summary",
+        "indices",
+        "symbol_reference",
+        "announcements",
+        "historical_and_EOD_products_advertised"
+      ],
+      "access": "public product specifications and Arabic subscriber terms reviewed; no project API credentials or feed access supplied",
+      "automation_status": "not_approved",
+      "storage_rights": "subscriber terms prohibit retransmission and reprocessing; internal-use only for organizations",
+      "display_rights": "not_granted_for_external_platform_display_or_redistribution",
+      "priority": 2,
+      "admission": "technically relevant delayed feed but blocked: no free project licence; subscriber terms prohibit reprocessing/retransmission and restrict organization use to internal use; obtain written project-specific licence before any integration",
+      "url": "https://www.directfn.com.eg/AR/delayed.aspx",
+      "terms_review_url": "https://www.directfn.com.eg/ar/EUTC.aspx",
+      "evidence_urls": [
+        "https://www.directfn.com.eg/AR/delayed.aspx",
+        "https://www.directfn.com.eg/ar/EUTC.aspx"
+      ],
+      "observed_at": "2026-12-31"
+    },
+    {
+      "id": "mist_market_data",
+      "name": "MIST EGX delayed market-data XML feed",
+      "class": "third_party_market_data_vendor",
+      "domains": [
+        "mist-net.com",
+        "www.mist-net.com",
+        "mistnews.com"
+      ],
+      "free_access": "not_established; public product description does not publish a free project entitlement",
+      "coverage": [
+        "20_minute_delayed_market_data",
+        "financial_news",
+        "corporate_news_and_actions",
+        "insider_trades",
+        "financial_statements",
+        "announcements",
+        "audit_reports",
+        "economic_agenda",
+        "bonds_and_mutual_funds",
+        "XML_data_feed"
+      ],
+      "access": "public product description reviewed; no project credentials, price quote or contract supplied",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "high-priority written rights inquiry candidate because public description covers multiple EGX data pillars and XML delivery; no connector until pricing, collection, storage, processing and platform display/redistribution rights are confirmed in writing",
+      "url": "https://www.mist-net.com/EGX-Information-Products.aspx",
+      "evidence_urls": [
+        "https://www.mist-net.com/EGX-Information-Products.aspx"
+      ],
+      "observed_at": "2026-12-31"
     }
   ],
   "explicit_exclusions": [
