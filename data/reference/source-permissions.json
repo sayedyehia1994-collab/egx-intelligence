@@ -352,7 +352,7 @@
       "manualReviewOnly": true,
       "approval": null,
       "lastReviewed": "2026-12-31",
-      "reason": "Public product pages advertise delayed/EOD/historical EGX data. Published subscriber terms prohibit retransmission and reprocessing and restrict organizational use to internal use; subscription fees and written approval may apply. No project-specific free licence or platform redistribution permission is on file.",
+      "reason": "A public page advertises free 15-minute-delayed personal quotes, but this is not a machine-feed or platform licence. Published Arabic subscriber terms prohibit retransmission and reprocessing and limit organizational use to internal use. No project-specific collection, storage, processing or external display permission is on file.",
       "uses": {
         "collect": "denied",
         "store": "denied",
