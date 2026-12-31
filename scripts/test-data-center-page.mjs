@@ -25,11 +25,11 @@ assert.match(app,/بصمة SHA-256 الكاملة/,"the dataset table must label
 assert.doesNotMatch(app,/sourceFileSha256\.slice/,"the Data Center must not truncate the source-file digest");
 
 const panelStart=app.indexOf("function datasetPanel(){");
-const panelEnd=app.indexOf("\\nfunction dataCenter(){",panelStart);
+const panelEnd=app.indexOf("\nfunction dataCenter(){",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart,"dataset provenance panel must be defined before the Data Center page");
 const panelSource=app.slice(panelStart,panelEnd);
 const fullDigest="a".repeat(64);
-const panelHtml=vm.runInNewContext(panelSource+"\\ndatasetPanel()",{
+const panelHtml=vm.runInNewContext(panelSource+"\ndatasetPanel()",{
  state:{data:{
   publicationStatus:{datasets:[{path:"data/financial-statements",status:"published",uses:["store","process","display"],declaredSources:["issuer_ir"],provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z"}}],withheld:[{path:"data/legacy-snapshot",status:"withheld",basis:"excluded_from_v1_nonprice_scope",reason:"excluded from V1",uses:["store","display"],declaredSources:["tradingview_market_data"],provenance:{upstreamSources:["tradingview_market_data"],originRepository:"legacy-repo",importedAt:"2026-12-29T00:00:00Z"}}]},
   auditedMetrics:{provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z",sourceFileSha256:fullDigest}}
