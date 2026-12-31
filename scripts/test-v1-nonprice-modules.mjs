@@ -160,6 +160,17 @@ const allowedHtml=modules.renderFundamentalScorecards([record],allowed);
 assert.match(allowedHtml,/جودة مالية/);
 assert.match(allowedHtml,/الفرصة \/ التقييم/);
 assert.match(allowedHtml,/غير متاح/);
+const isolatedEvents=modules.filterEventsByTicker({company:{events:[
+ {id:"ABUK-1",ticker:"ABUK",headline:"Abu Qir synthetic event"},
+ {id:"COMI-1",ticker:"COMI",headline:"COMI synthetic event"},
+ {id:"ABUK-NESTED",instrument:{ticker:"abuk"},headline:"Nested ABUK synthetic event"},
+ {id:"ABUK-PARTIAL",ticker:"ABUKX",headline:"Must not match partial ticker"},
+ {id:"NO-TICKER",headline:"Must not match missing ticker"}
+]},issuer:{events:[{id:"EFIC-1",ticker:"EFIC",headline:"EFIC synthetic event"}]}},"abuk");
+assert.deepEqual(isolatedEvents.company.events.map(x=>x.id),["ABUK-1","ABUK-NESTED"],"company events must use normalized exact ticker matching, including nested instrument ticker");
+assert.equal(isolatedEvents.issuer.events.length,0,"events for another issuer must not leak into the selected dossier");
+assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"AB").company.events.length,0,"partial ticker input must not match");
+assert.equal(modules.filterEventsByTicker({company:{events:[{ticker:"ABUK"}]}},"<ABUK>").company.events.length,0,"invalid ticker input must fail closed");
 const emptyEvents=modules.renderEvents({});
 assert.match(emptyEvents,/لا توجد سجلات أحداث منشورة/);
 const eventsHtml=modules.renderEvents({issuer:{events:[{
@@ -224,3 +235,6 @@ assert.match(appCoverageSource,/newsRights=\["collect","store","process","displa
 assert.match(appCoverageSource,/newsPublished=publishedDatasets\(\)\.has\("data\/news-feed\.json"\)/);
 assert.match(appCoverageSource,/renderTickerCoverage\(state\.data\.news,ticker\)/);
 assert.match(appCoverageSource,/tickerCoverage\(record\.ticker\)/);
+
+assert.match(app,/tickerSearch\?x\.ticker\.trim\(\)\.toUpperCase\(\)===tickerSearch/,"ticker-shaped dossier searches must match exact normalized ticker, not substring");
+assert.match(app,/filterEventsByTicker\(Object\.fromEntries\(allEvents\),record\.ticker\)/,"company dossier event groups must be filtered through the shared exact ticker helper");
