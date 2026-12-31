@@ -106,6 +106,7 @@ export const SOURCE_DERIVED_DOCUMENT_RULES = [
 
 export const SAFE_DOCUMENT_FILES = [
   "docs/ARCHITECTURE.md",
+  "docs/agents-setup.md",
   "docs/DAILY_SESSION_AND_UPDATE_LEDGER.md",
   "docs/DATA_CONTRACTS_V1.md",
   "docs/DATA_DICTIONARY.md",
