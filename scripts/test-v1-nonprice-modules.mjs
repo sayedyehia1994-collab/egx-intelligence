@@ -25,6 +25,7 @@ const originalVideoHtml=newsDesk.render({items:[{status:"verified",source_id:"ra
 assert.match(originalVideoHtml,/cdn\.egx-intelligence\.example\/original\.mp4/,"only separately identified EGX-original video may be embedded");
 const app=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
 const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+const styles=await readFile(new URL("../assets/styles.css",import.meta.url),"utf8");
 assert.match(html,/data-page="events"/);
 assert.match(html,/data-page="riskPortfolio"/);
 assert.match(html,/data-page="companyResearch"/);
@@ -35,6 +36,8 @@ assert.ok(app.includes("function closeMobileMenu(returnFocus=false)"),"mobile me
 assert.ok(app.includes('event.key==="Escape"&&$("#sidebar").classList.contains("open")'),"Escape must close the open mobile navigation");
 assert.ok(app.includes('setAttribute("aria-current","page")'),"active navigation route must expose aria-current");
 assert.ok(app.includes('querySelector(".main-nav a")?.focus()'),"opening the mobile menu must move focus into navigation");
+assert.match(styles,/:focus-visible\\{outline:2px solid var\\(--teal\\)/,"keyboard focus must remain visibly indicated");
+assert.match(styles,/@media\\(prefers-reduced-motion:reduce\\)/,"reduced-motion preferences must be respected");
 const dataFilesSource=app.slice(app.indexOf("const DATA_FILES = {"),app.indexOf("\n};",app.indexOf("const DATA_FILES = {")));
 const dataFileKeys=[...dataFilesSource.matchAll(/^\s*([A-Za-z][A-Za-z0-9]*):/gm)].map(match=>match[1]);
 assert.deepEqual(dataFileKeys,["publicationStatus","sourcePermissions","updateStatus","news","companyEvents","issuerEvents","corporateActions","auditedMetrics","financialReconciliation","earningsQuality"],"V1 runtime data map must contain governance and non-price datasets only");
