@@ -48,7 +48,7 @@ const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
 const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
-const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
+const PAGE_DATASETS={overview:[],screener:[],fundamentals:["data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:[],signals:[],patterns:[],probability:[],decisions:[],dataQuality:[],performance:[],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
 function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
 function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
@@ -493,8 +493,12 @@ function dataCenter(){
  '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+datasetPanel();
 }
 
+function priceScopeExcludedPage(title,description){
+ return pageHead("OUTSIDE V1 NON-PRICE SCOPE",title,description)+
+  '<div class="note-box warn" role="status"><b>غير متاح في الإصدار الأول الحالي.</b><br>تم استبعاد هذه الوظيفة عمدًا من الإصدار غير السعري. لا يتم تحميل بياناتها أو عرض لقطات قديمة، ويمكن إعادة تقييمها في إصدار لاحق بعد اجتياز حقوق المصدر والتحقق المستقل.</div>';
+}
 function render(){
- const pages={overview,screener,fundamentals,companyResearch:companyResearchPage,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',events:issuerEventsPage,riskPortfolio:riskPortfolioPage,performance,earningsQuality,methodology,dataCenter};
+ const pages={overview:()=>priceScopeExcludedPage("لوحة متابعة السوق","هذه الشاشة تعتمد على بيانات أسعار وسوق تاريخية، وهي خارج نطاق الإصدار الأول غير السعري."),screener:()=>priceScopeExcludedPage("فاحص الأسهم","الفلاتر الحالية تعتمد على السعر والسيولة ومؤشرات مشتقة من لقطة السوق؛ لن نعرضها كأداة جاهزة في هذا الإصدار."),fundamentals,companyResearch:companyResearchPage,technicalResearch:()=>priceScopeExcludedPage("مركز التحليل الفني","المخرجات الفنية تعتمد على سلاسل OHLCV وأساس تعديل الأسعار؛ لا تُعرض ضمن نطاق الإصدار الأول الحالي."),signals:()=>priceScopeExcludedPage("الإشارات الفنية","الإشارات ومستويات السعر مستبعدة من الإصدار الأول غير السعري."),patterns:()=>priceScopeExcludedPage("النماذج السعرية","قياسات النماذج تعتمد على بيانات الأسعار التاريخية، وهي خارج النطاق الحالي."),probability:()=>priceScopeExcludedPage("الاحتمالات الكمية","النموذج الحالي يعتمد على عوائد وأسعار تاريخية؛ لن تُعرض احتمالاته في الإصدار الأول غير السعري."),decisions:()=>priceScopeExcludedPage("رادار فرص الأسهم","رادار الفرص الحالي مرتبط بمدخلات سعرية؛ لا توجد توصيات أو فرص تداول منشورة في هذا الإصدار."),dataQuality:()=>priceScopeExcludedPage("جودة البيانات السعرية","تدقيق السلاسل السعرية وOHLCV مؤجل إلى نطاق مستقل بعد إثبات الحقوق وأساس الإجراءات الرأسمالية."),news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',events:issuerEventsPage,riskPortfolio:riskPortfolioPage,performance:()=>priceScopeExcludedPage("قياس أداء المنصة","قياس الأداء التاريخي مرتبط بنتائج وبيانات سعرية لم تجتز بوابات الحقوق والتحقق؛ غير متاح في هذا الإصدار."),earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",companyResearch:"ملف الشركة",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",events:"الأحداث والإفصاحات",riskPortfolio:"المخاطر والمحافظ",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
@@ -526,17 +530,12 @@ async function init(){
  // Older/malformed status files have no allowlist and therefore load no market data.
  const published=new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
  const datasetForKey={
-  status:"data/legacy-snapshot",market:"data/legacy-snapshot",screener:"data/legacy-snapshot",
-  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",
-  levels:"data/legacy-snapshot",probability:"data/legacy-snapshot",
-  tickerMaster:"data/reference/ticker-master.json",news:"data/news-feed.json",
+  news:"data/news-feed.json",
   companyEvents:"data/reference/company-event-register.json",
   issuerEvents:"data/reference/issuer-events-register.json",
   corporateActions:"data/reference/corporate-actions-register.json",
-  backtest:"data/backtest-results.json",dataQuality:"data/reference/market-data-quality.json",
-  researchExclusions:"data/reference/research-exclusion-events.json",
-  technicalResearch:"data/reference/technical-research-status.json",
-  auditedMetrics:"data/financial-statements",financialReconciliation:"data/financial-statements",
+  auditedMetrics:"data/financial-statements",
+  financialReconciliation:"data/financial-statements",
   earningsQuality:"data/financial-statements"
  };
  await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])).map(async([key,url])=>{
