@@ -70,8 +70,9 @@
   function resolveColumns(headers){
     const normalized=headers.map(normalizeHeader),found={};
     for(const [key,aliases] of Object.entries(HEADER_ALIASES)){
-      const index=normalized.findIndex(value=>aliases.includes(value));
-      if(index>=0)found[key]=index;
+      const matches=normalized.map((value,index)=>aliases.includes(value)?index:-1).filter(index=>index>=0);
+      if(matches.length>1)throw new Error("CSV contains duplicate columns for "+key);
+      if(matches.length===1)found[key]=matches[0];
     }
     for(const key of ["date","open","high","low","close"]){
       if(found[key]===undefined)throw new Error("required CSV column missing: "+key);
@@ -106,7 +107,8 @@
       if(symbol)symbols.add(symbol);
       const rowCurrency=get("currency").toUpperCase();
       if(rowCurrency)currencies.add(rowCurrency);
-      const rowAdjustment=get("adjustment").toLowerCase();
+      const rawAdjustment=get("adjustment").toLowerCase();
+      const rowAdjustment=["raw","unadjusted"].includes(rawAdjustment)?"raw":rawAdjustment;
       if(rowAdjustment)adjustments.add(rowAdjustment);
       bars.push({date,open,high,low,close,volume});
     }
@@ -122,10 +124,12 @@
     }
     const fileCurrency=[...currencies][0]||null;
     const resolvedCurrency=fileCurrency||String(currency||"unknown").trim().toUpperCase();
+    if(fileCurrency&&fileCurrency!=="EGP")throw new Error("local EGX analysis accepts EGP data only");
+    if(!["EGP","UNKNOWN"].includes(resolvedCurrency))throw new Error("selected currency must be EGP or unknown");
     const fileAdjustment=[...adjustments][0]||null;
     const resolvedAdjustment=fileAdjustment||String(adjustmentBasis||"unknown").trim().toLowerCase();
     if(!fileAdjustment&&resolvedAdjustment==="unknown")warnings.push("Adjustment basis is unknown; no price adjustment is applied.");
-    if(!fileCurrency)warnings.push("Currency is supplied by the user or remains unknown; it is not verified from the source file.");
+    if(!fileCurrency)warnings.push("Currency is assumed from the selected value and is not verified by the source file.");
     if(bars.some(bar=>bar.volume===null))warnings.push("Some rows have no volume; relative-volume values may be unavailable.");
     return {ticker:resolvedTicker,currency:resolvedCurrency,adjustmentBasis:resolvedAdjustment,bars,rowCount:bars.length,warnings};
   }
