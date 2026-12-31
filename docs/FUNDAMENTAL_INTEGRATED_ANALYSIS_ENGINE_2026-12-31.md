@@ -11,7 +11,7 @@
 - Liquidity: current ratio.
 - Leverage: liabilities/assets.
 - Cash conversion: operating cash flow/net profit.
-- Known-warning adjustment: recognized penalties for fair-value revaluation, non-recurring gains, non-controlling-interest basis, acquisitions, consolidation changes, comparability limits and unverified capex. This is not a complete earnings-quality assessment; an empty warning list is not scored as perfect, and unclassified warning codes withhold the adjustment.
+- Recognized warning penalties: fair-value revaluation, non-recurring gains, non-controlling-interest basis, acquisitions, consolidation changes, comparability limits and unverified capex subtract directly from the composite quality score. No positive earnings-quality dimension is inferred from an empty warning list; unclassified warning codes withhold the composite score.
 - Missing metrics are excluded, never converted to zero; confidence coverage is calculated from the eight underlying financial metrics, not from populated score dimensions.
 - Thresholds are provisional absolute heuristics, not sector-normalized peer rankings.
 
