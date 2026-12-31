@@ -1,9 +1,14 @@
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { decide, validateRegistry } from "./source-permission-gate.mjs";
+import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
 import { isValidEgyptianIsin } from "./reconcile-ticker-identities.mjs";
 
 const HASH = /^[a-f0-9]{64}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+const OFFICIAL_EGX_HOSTS = new Set(["egx.com.eg", "www.egx.com.eg", "beta.egx.com.eg"]);
 
 function validDate(value) {
   if (typeof value !== "string" || !DATE.test(value)) return false;
@@ -15,7 +20,67 @@ function validDate(value) {
 function validTime(value) {
   return typeof value === "string" && TIME.test(value) && Number.isFinite(Date.parse(value));
 }
-function verifiedArchive(read, label) {
+function inside(root, target) {
+  const rel = relative(root, target);
+  return Boolean(rel) && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel);
+}
+
+function verifyRetainedUniverseEvidence(expectedUniverse, { repositoryRoot, sessionDate, decisionAt, sourceId }) {
+  if (!expectedUniverse || expectedUniverse.schemaVersion !== "1.0.0" ||
+      typeof expectedUniverse.snapshotId !== "string" || !expectedUniverse.snapshotId.trim() ||
+      expectedUniverse.sourceId !== sourceId || expectedUniverse.universeKind !== "listed_equity" ||
+      expectedUniverse.sessionDate !== sessionDate || !validTime(expectedUniverse.knowledgeAt) ||
+      Date.parse(expectedUniverse.knowledgeAt) > Date.parse(decisionAt) ||
+      !Array.isArray(expectedUniverse.instrumentIds) || !expectedUniverse.instrumentIds.length) {
+    throw new Error("authoritative_point_in_time_listed_equity_universe_required");
+  }
+  const ids = expectedUniverse.instrumentIds;
+  if (ids.some(id => !isValidEgyptianIsin(id)) || new Set(ids).size !== ids.length) {
+    throw new Error("expected_universe_requires_unique_checksum_valid_egyptian_isins");
+  }
+  const evidence = expectedUniverse.evidence;
+  if (!evidence || typeof evidence !== "object" ||
+      typeof evidence.sourceUrl !== "string" ||
+      typeof evidence.documentPath !== "string" || !evidence.documentPath.trim() ||
+      isAbsolute(evidence.documentPath) || evidence.documentPath.includes("\\") ||
+      evidence.documentPath.split("/").some(part => !part || part === "." || part === "..") ||
+      !HASH.test(evidence.sha256 || "") || !Number.isSafeInteger(evidence.byteLength) || evidence.byteLength <= 0 ||
+      !validTime(evidence.capturedAt) || !validTime(evidence.reviewedAt) ||
+      typeof evidence.reviewedBy !== "string" || !evidence.reviewedBy.trim() ||
+      Date.parse(evidence.capturedAt) > Date.parse(expectedUniverse.knowledgeAt) ||
+      Date.parse(evidence.reviewedAt) > Date.parse(decisionAt)) {
+    throw new Error("expected_universe_retained_evidence_metadata_invalid");
+  }
+  let sourceUrl;
+  try { sourceUrl = new URL(evidence.sourceUrl); } catch {
+    throw new Error("expected_universe_source_url_invalid");
+  }
+  if (sourceUrl.protocol !== "https:" || !OFFICIAL_EGX_HOSTS.has(sourceUrl.hostname) ||
+      sourceUrl.username || sourceUrl.password) {
+    throw new Error("expected_universe_source_url_must_be_official_egx_https");
+  }
+
+  const root = realpathSync(repositoryRoot);
+  let current = root;
+  const parts = evidence.documentPath.split("/");
+  for (let index = 0; index < parts.length; index++) {
+    current = resolve(current, parts[index]);
+    const stat = lstatSync(current);
+    if (stat.isSymbolicLink()) throw new Error("expected_universe_evidence_symlink_blocked");
+    if (index < parts.length - 1 && !stat.isDirectory()) throw new Error("expected_universe_evidence_parent_not_directory");
+    if (index === parts.length - 1 && !stat.isFile()) throw new Error("expected_universe_evidence_not_regular_file");
+  }
+  const canonical = realpathSync(current);
+  if (!inside(root, canonical)) throw new Error("expected_universe_evidence_path_escape");
+  const bytes = readFileSync(canonical);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  if (bytes.length !== evidence.byteLength || sha256 !== evidence.sha256.toLowerCase()) {
+    throw new Error("expected_universe_evidence_byte_integrity_mismatch");
+  }
+  return { sha256, byteLength: bytes.length, evidencePath: evidence.documentPath };
+}
+
+function verifiedMarketArchive(read, label) {
   if (!read || read.status !== "archive_verified" || !Array.isArray(read.records) ||
       !Array.isArray(read.batches) || !Array.isArray(read.rejected) || read.rejected.length) {
     throw new Error(label + "_archive_not_fully_verified");
@@ -31,30 +96,32 @@ function verifiedArchive(read, label) {
     }
     records.set(record.recordId, record);
   }
-  if (!records.size || records.size !== read.batches.length) throw new Error(label + "_archive_record_batch_count_mismatch");
-  const seenBatchIds = new Set();
+  if (!records.size || records.size !== read.batches.length) {
+    throw new Error(label + "_archive_record_batch_count_mismatch");
+  }
+  const seen = new Set();
   for (const entry of read.batches) {
     const record = records.get(entry?.archiveRecordId);
     const batch = entry?.batch;
-    if (!record || seenBatchIds.has(entry.archiveRecordId) || !batch || batch.sourceId !== record.sourceId ||
-        batch.sessionDate !== record.sessionDate || batch.retrievedAt !== record.retrievedAt ||
-        !Array.isArray(batch.instruments)) {
+    if (!record || seen.has(entry.archiveRecordId) || !batch ||
+        batch.sourceId !== record.sourceId || batch.sessionDate !== record.sessionDate ||
+        batch.retrievedAt !== record.retrievedAt || !Array.isArray(batch.instruments)) {
       throw new Error(label + "_archive_batch_record_binding_invalid");
     }
-    seenBatchIds.add(entry.archiveRecordId);
+    seen.add(entry.archiveRecordId);
   }
-  if (seenBatchIds.size !== records.size) throw new Error(label + "_archive_record_batch_count_mismatch");
+  if (seen.size !== records.size) throw new Error(label + "_archive_record_batch_count_mismatch");
   return records;
 }
 
 /**
- * Measure same-session source coverage only against a separately archived,
- * explicitly rights-approved official EGX listed-equity universe snapshot.
- * Observed-provider unions are never used as an expected universe.
+ * Compare provider daily-bar presence against a separate, byte-verified,
+ * point-in-time official EGX listed-equity universe snapshot.
  */
 export function evaluatePointInTimeUniverseCoverage({
-  subjectArchiveRead, expectedUniverseArchiveRead, permissionRegistry,
-  expectedUniverseSourceId = "egx_official", sessionDate, decisionAt
+  subjectArchiveRead, expectedUniverse, permissionRegistry,
+  expectedUniverseSourceId = "egx_official", sessionDate, decisionAt,
+  repositoryRoot = process.cwd()
 } = {}) {
   validateRegistry(permissionRegistry);
   if (!validDate(sessionDate) || !validTime(decisionAt)) {
@@ -69,7 +136,15 @@ export function evaluatePointInTimeUniverseCoverage({
       schemaVersion: "1.0.0", status: "blocked_expected_universe_source_not_authoritative",
       sessionDate, expectedUniverseSourceId, sourceCoverage: [],
       blockers: ["expected_universe_must_be_registered_as_official_primary"],
-      coverageScoreProduced: false
+      coverageScoreProduced: false, selectorEligible: false
+    };
+  }
+  const permissionEvidence = verifyApprovalEvidenceRegistrySync(permissionRegistry, { repositoryRoot });
+  if (!permissionEvidence.ok) {
+    return {
+      schemaVersion: "1.0.0", status: "blocked_expected_universe_permission_evidence",
+      sessionDate, expectedUniverseSourceId, sourceCoverage: [],
+      blockers: permissionEvidence.errors, coverageScoreProduced: false, selectorEligible: false
     };
   }
   const permissionChecks = ["collect", "store", "process"].map(use => decide(permissionRegistry, expectedUniverseSourceId, use));
@@ -79,34 +154,15 @@ export function evaluatePointInTimeUniverseCoverage({
       schemaVersion: "1.0.0", status: "blocked_expected_universe_permissions",
       sessionDate, expectedUniverseSourceId, sourceCoverage: [],
       blockers: denied.map(check => ({ use: check.use, code: check.code, reason: check.reason })),
-      coverageScoreProduced: false
+      coverageScoreProduced: false, selectorEligible: false
     };
   }
 
-  const expectedRecords = verifiedArchive(expectedUniverseArchiveRead, "expected_universe");
-  const expectedEntries = expectedUniverseArchiveRead.batches.filter(entry =>
-    entry.batch.sourceId === expectedUniverseSourceId && entry.batch.sessionDate === sessionDate
-  );
-  if (expectedEntries.length !== 1 || [...expectedRecords.values()].some(record => record.sourceId !== expectedUniverseSourceId) ||
-      expectedUniverseArchiveRead.batches.some(entry => entry.batch.sourceId !== expectedUniverseSourceId)) {
-    throw new Error("expected_universe_must_be_one_official_snapshot_for_exact_session");
-  }
-  const expectedEntry = expectedEntries[0];
-  const expectedRecord = expectedRecords.get(expectedEntry.archiveRecordId);
-  if (Date.parse(expectedRecord.retrievedAt) > Date.parse(decisionAt) ||
-      Date.parse(expectedRecord.recordedAt) > Date.parse(decisionAt)) {
-    throw new Error("expected_universe_snapshot_not_known_by_decision_time");
-  }
-  const expectedBatch = expectedEntry.batch;
-  if (expectedBatch.universeKind !== "listed_equity" || !expectedBatch.instruments.length) {
-    throw new Error("authoritative_listed_equity_universe_snapshot_required");
-  }
-  const expectedIds = expectedBatch.instruments.map(item => item?.instrumentId);
-  if (expectedIds.some(id => !isValidEgyptianIsin(id)) || new Set(expectedIds).size !== expectedIds.length) {
-    throw new Error("expected_universe_requires_unique_checksum_valid_egyptian_isins");
-  }
-
-  const subjectRecords = verifiedArchive(subjectArchiveRead, "subject");
+  const expectedEvidence = verifyRetainedUniverseEvidence(expectedUniverse, {
+    repositoryRoot, sessionDate, decisionAt, sourceId: expectedUniverseSourceId
+  });
+  const expectedIds = expectedUniverse.instrumentIds;
+  const subjectRecords = verifiedMarketArchive(subjectArchiveRead, "subject");
   const observedEntries = subjectArchiveRead.batches.filter(entry =>
     entry.batch.sessionDate === sessionDate && entry.batch.sourceId !== expectedUniverseSourceId
   );
@@ -150,7 +206,7 @@ export function evaluatePointInTimeUniverseCoverage({
     const unexpected = reportedIds.filter(id => !expectedSet.has(id));
     return {
       sourceId, archiveRecordId: record.recordId,
-      expectedUniverseRecordId: expectedRecord.recordId,
+      expectedUniverseSnapshotId: expectedUniverse.snapshotId,
       expectedCount: expectedIds.length, reportedCount: reportedIds.length,
       observedCount: observedIds.length, noBarCount: noBarIds.length,
       matchedCount: matched.length, missingCount: missing.length, unexpectedCount: unexpected.length,
@@ -165,16 +221,21 @@ export function evaluatePointInTimeUniverseCoverage({
     status: sourceCoverage.length ? "coverage_diagnostics_available" : "unknown_no_same_session_subject_sources",
     sessionDate, decisionAt, expectedUniverseSourceId,
     expectedUniverse: {
-      archiveRecordId: expectedRecord.recordId,
-      sourceId: expectedUniverseSourceId,
-      sessionDate,
-      knowledgeAt: expectedRecord.recordedAt,
-      count: expectedIds.length,
-      universeKind: "listed_equity"
+      snapshotId: expectedUniverse.snapshotId, sourceId: expectedUniverseSourceId,
+      sessionDate, knowledgeAt: expectedUniverse.knowledgeAt,
+      evidence: {
+        sourceUrl: expectedUniverse.evidence.sourceUrl,
+        documentPath: expectedEvidence.evidencePath,
+        sha256: expectedEvidence.sha256,
+        byteLength: expectedEvidence.byteLength,
+        reviewedAt: expectedUniverse.evidence.reviewedAt,
+        reviewedBy: expectedUniverse.evidence.reviewedBy
+      },
+      count: expectedIds.length, universeKind: "listed_equity"
     },
     sourceCoverage,
     coverageScoreProduced: false,
     selectorEligible: false,
-    interpretation: "Coverage ratios are descriptive counts against the exact archived official universe. They are not quality scores, do not certify price accuracy, and do not promote a provider."
+    interpretation: "Coverage ratios are descriptive price-bar counts against a separately retained, byte-verified official point-in-time universe. They are not quality scores, do not certify price accuracy, and do not promote a provider."
   };
 }
