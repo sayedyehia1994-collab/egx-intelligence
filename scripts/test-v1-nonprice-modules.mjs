@@ -23,6 +23,11 @@ assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/
 assert.match(app,/events:issuerEventsPage/);
 assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
+assert.match(app,/function priceScopeExcludedPage\\(title,description\\)/);
+for(const route of ["overview","screener","technicalResearch","signals","patterns","probability","decisions","dataQuality","performance"])assert.match(app,new RegExp(route+":\\(\\)=>priceScopeExcludedPage"));
+assert.match(app,/const PAGE_DATASETS=\\{overview:\\[\\],screener:\\[\\]/);
+assert.doesNotMatch(app,/status:"data\\/legacy-snapshot"|market:"data\\/legacy-snapshot"|screener:"data\\/legacy-snapshot"|signals:"data\\/legacy-snapshot"|patterns:"data\\/legacy-snapshot"|levels:"data\\/legacy-snapshot"|probability:"data\\/legacy-snapshot"/);
+assert.doesNotMatch(app,/backtest:"data\\/backtest-results\\.json"|dataQuality:"data\\/reference\\/market-data-quality\\.json"|technicalResearch:"data\\/reference\\/technical-research-status\\.json"/);
 assert.ok(app.includes('companyResearch:["data/financial-statements"'));
 const fundamentalsStart=app.indexOf("function fundamentals(){");
 const fundamentalsEnd=app.indexOf("\nfunction ",fundamentalsStart+10);
