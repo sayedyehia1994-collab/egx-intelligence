@@ -259,5 +259,6 @@ export async function runSourceRefresh({
     blockedCount,
     notConfiguredCount,
     complete: status === "success",
-    dataAdmission,\n    results\n  };
+    dataAdmission,
+    results\n  };
 }
