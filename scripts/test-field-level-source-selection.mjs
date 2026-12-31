@@ -5,7 +5,7 @@ const metrics = (overrides = {}) => ({
   reliability: 0.8, freshness: 0.8, coverage: 0.8, consistency: 0.8, provenance: 0.8, ...overrides
 });
 const obs = (sourceId, field, value, overrides = {}) => ({
-  sourceId, field, value, sessionDate: "2026-12-31",
+  sourceId, field, value, sessionDate: "2026-12-31", currency: "EGP", adjustmentBasis: "unadjusted",
   observedAt: "2026-12-31T17:55:00Z", metrics: metrics(), ...overrides
 });
 const inputs = [
@@ -65,6 +65,17 @@ const unsupportedField = selectBestSourcePerField({
 });
 assert.equal(unsupportedField.selectedFieldCount, 0);
 assert.ok(unsupportedField.rejected[0].reasons.includes("unsupported_market_field"));
+const incomparable = selectBestSourcePerField({
+  observations: [
+    obs("unadjusted_source", "close", 10, { ticker: "TEST.CA", adjustmentBasis: "unadjusted" }),
+    obs("adjusted_source", "close", 10.5, { ticker: "TEST.CA", adjustmentBasis: "split_adjusted" })
+  ],
+  sessionDate: "2026-12-31", now
+});
+assert.equal(incomparable.selectedFieldCount, 0,
+  "values from different corporate-action bases must never compete as if directly comparable");
+assert.ok(incomparable.rejected.every(x => x.reasons.includes("adjustment_basis_mismatch_within_instrument_field")));
+
 assert.throws(() => selectBestSourcePerField({ observations: {}, sessionDate: "2026-12-31", now }));
 assert.throws(() => selectBestSourcePerField({ observations: [], sessionDate: "not-a-date", now }));
 console.log("Field-level source selection PASS: independent fields, weighted evidence, stale/session rejection, conflict provenance and deterministic ties.");
