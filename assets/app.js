@@ -397,6 +397,11 @@ function dataCenter(){
  const marketSession=upd?.marketSession?esc(upd.marketSession):"غير متاحة";
  const publishedCount=Array.isArray(upd?.publishedDatasets)?upd.publishedDatasets.length:0;
  const withheldCount=Array.isArray(upd?.withheldDatasets)?upd.withheldDatasets.length:0;
+ const archiveRecord=Array.isArray(upd?.sources)?upd.sources.find(source=>source.id==="owner_published_archive"):null;
+ const archiveStatus=archiveRecord?.status||"غير مسجل";
+ const archiveSession=archiveRecord?.lastSession||"غير متاحة";
+ const archiveSuccess=archiveRecord?.lastSuccessAt||"غير متاح";
+ const archiveLag=Number.isFinite(Number(archiveRecord?.lagDays))?fmt(archiveRecord.lagDays,0)+" يوم":"غير متاح";
  const freshness=window.EGXSnapshotFreshness?.evaluate(snapshot);
  const freshnessLabel=freshness?.fresh?"فحص سابق داخل الصلاحية":freshness?.reason==="expired"?"فحص الحداثة منتهي الصلاحية":"الحداثة غير مؤكدة";
  const snapshotSession=snapshot.session||snapshot.expected_session||"غير محددة";
@@ -412,6 +417,10 @@ function dataCenter(){
  stat("حالة سجل التحديث",updateText,updateNote)+'</div>'+
  section("حالة اللقطة المنشورة",'<div class="section-body"><div class="metric-list">'+
  '<div class="metric-row"><span>جلسة اللقطة</span><strong>'+esc(snapshotSession)+'</strong></div>'+
+ '<div class="metric-row"><span>حالة أرشيف الأسعار</span><strong>'+esc(archiveStatus)+'</strong></div>'+
+ '<div class="metric-row"><span>آخر جلسة للأرشيف</span><strong>'+esc(archiveSession)+'</strong></div>'+
+ '<div class="metric-row"><span>آخر نجاح مسجل للأرشيف</span><strong>'+esc(archiveSuccess)+'</strong></div>'+
+ '<div class="metric-row"><span>تأخر الأرشيف عند التسجيل</span><strong>'+esc(archiveLag)+'</strong></div>'+
  '<div class="metric-row"><span>حالة فحص الحداثة</span><strong>'+esc(freshnessLabel)+'</strong></div>'+
  '<div class="metric-row"><span>وقت الفحص المسجل</span><strong>'+esc(checkedAt)+'</strong></div>'+
  '<div class="metric-row"><span>انتهاء صلاحية الفحص</span><strong>'+esc(redAfter)+'</strong></div>'+
