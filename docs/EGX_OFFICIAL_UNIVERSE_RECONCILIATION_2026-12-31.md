@@ -40,6 +40,38 @@ EGID describes itself as an EGX-owned subsidiary and states that it provides EGX
 
 **Decision under the project's no-paid-data constraint:** EGID is the clearest official/licensed-provider route to investigate if the constraint ever changes, but it is not admitted as a free source on the evidence currently published. Do not build a connector or assume credentials, pricing, or rights.
 
+## Additional free-source screening — 2026-12-31
+
+The following candidates were checked after the initial EGX/EGID review. "Free to start" is not equivalent to a right to automate collection, retain a market-wide replica, or publish data to third parties.
+
+### DataCedar — bounded internal-research candidate, not a production feed approval
+
+- Its EGX directory advertises 261 symbol pages, daily history where recorded, and an Explorer/free-key window of one year of available daily bars and seven days of minute bars. Per-symbol history and minute coverage vary; the directory count does not establish complete coverage. See https://datacedar.com/markets/egx.
+- Its Terms (updated 2026-12-23) grant a limited right, subject to plan, for internal research, analysis, model development, backtesting and trading, and allow reasonable query results and derived analytics.
+- The same Terms expressly exclude bulk/offline/archive replication unless separately agreed, prohibit systematically mirroring or reconstructing a substantial portion of the archive, and prohibit publishing or redistributing raw or substantially similar data or giving third parties access. See https://datacedar.com/terms.
+- **Decision:** do not use it as a bulk daily universe downloader, permanent mirror, public static-site feed, or raw-data redistribution source. It may be evaluated separately for bounded, on-demand, single-user internal research queries only after confirming the account plan and exact workflow remain within the Terms. No adapter or credentials are added by this audit.
+
+### EGXAPI — not admitted; legal terms are explicitly placeholder text
+
+- Its pricing page claims a free REST/WebSocket API, real-time quotes/trades/bars for every EGX listing and full historical bars: https://egxapi.com/pricing/.
+- Its Legal page labels the Terms of Service a "Design draft" and says the body is placeholder text to be replaced by counsel. The page also lists an API License & Developer Agreement, but the visible legal content does not establish a completed grant of market-data rights: https://egxapi.com/legal/.
+- **Decision:** do not connect or rely on this source until a completed, enforceable API/data licence identifies the data origin and expressly permits the intended collection, storage, processing, private/public display and redistribution. Marketing claims alone are insufficient.
+
+### EGX0 — public CSV availability is personal-use only
+
+- Its download page offers free CSV files for individual stocks and an "All EGX stocks" file: https://www.egx0.com/data.
+- Its Terms (updated 2026-12-19) say the data is for personal purposes and expressly prohibit automated scraping and republication of its data files: https://www.egx0.com/terms.
+- **Decision:** manual personal viewing may be available under its terms, but automated ingestion, scheduled downloads and republishing are not admitted.
+
+### EGX MCP — explicitly excludes bulk copying and redistribution
+
+- Its Terms say the data is delayed and unofficial, that EGX has not given permission to redistribute it, and prohibit bulk copying or resale: https://egx-mcp.essawy.workers.dev/terms.
+- **Decision:** not an upstream source for this platform's ingestion or publication pipeline.
+
+### Result of this screening
+
+No newly reviewed candidate is approved for a full-universe automated public data feed under the project's no-paid-data and rights requirements. DataCedar is the only candidate worth a separate bounded private-research feasibility test, but its archive-replication and redistribution restrictions prevent treating its free tier as a general-purpose market-data backend. The existing source-permission gate remains closed; no source permissions are changed by this document.
+
 ## Engineering decisions
 
 - Keep the EGX source permission gate closed for automated collect/store/process/display until authoritative permission evidence covers each intended use.
