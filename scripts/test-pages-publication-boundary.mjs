@@ -3,11 +3,12 @@ import { createHash } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DATASET_RULES, SAFE_DATA_FILES, SOURCE_DERIVED_DOCUMENT_RULES, SAFE_DOCUMENT_FILES, assertDatasetCoverage, assertDocumentCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { DATASET_RULES, V1_NONPRICE_EXCLUDED_DATASETS, SAFE_DATA_FILES, SOURCE_DERIVED_DOCUMENT_RULES, SAFE_DOCUMENT_FILES, assertDatasetCoverage, assertDocumentCoverage, preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
 assert.ok(DATASET_RULES.some(dataset => dataset.sources.includes("tradingview_market_data")), "dataset rules must use the canonical TradingView source id");
 assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview")), "dataset rules must not use the obsolete TradingView alias");
+assert.ok(["data/legacy-snapshot","data/backtest-results.json","data/reference/ticker-master.json","data/reference/market-data-quality.json","data/reference/research-exclusion-events.json","data/reference/technical-research-status.json"].every(path=>V1_NONPRICE_EXCLUDED_DATASETS.has(path)),"price-dependent datasets must be excluded from the V1 non-price artifact");
 
 const appSource = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
 assert.match(appSource, /content\.innerHTML=pages\[state\.page\]\(\)/, "module pages must render even when unrelated datasets are withheld");
@@ -203,12 +204,11 @@ try {
   await seedDatasets(decisionRoot);
   await writeDecisions([decision(["store", "display"])]);
   const scoped = await prepare();
-  assert.deepEqual(scoped.publishedDatasets, ["data/legacy-snapshot"], "only the decided dataset may publish");
-  assert.equal(scoped.withheld.length, DATASET_RULES.length - 1, "every other dataset keeps its own denial");
-  assert.equal(scoped.status, "source_data_published_with_owner_decisions");
-  assert.equal(scoped.datasets[0].basis, "owner_display_decision");
-  assert.ok(scoped.datasets[0].upstreamBlocked.length > 0, "upstream denials stay visible beside the owner decision");
-  assert.ok(scoped.datasets[0].upstreamBlocked.every(item => item.code !== "APPROVED"));
+  assert.deepEqual(scoped.publishedDatasets, [], "a valid owner decision cannot override the V1 non-price scope exclusion");
+  assert.equal(scoped.withheld.length, DATASET_RULES.length, "all datasets remain withheld when the only owner decision targets an excluded price archive");
+  assert.equal(scoped.status, "source_data_withheld_pending_permissions");
+  const excludedArchive = scoped.withheld.find(item => item.path === "data/legacy-snapshot");
+  assert.ok(excludedArchive && excludedArchive.basis === "excluded_from_v1_nonprice_scope", "legacy price archive remains excluded even with an owner display decision");
   const newsWithheld = scoped.withheld.find(item => item.path === "data/news-feed.json");
   assert.ok(newsWithheld && newsWithheld.blocked.some(item => item.sourceId === "arab_finance" && item.use === "display"),
     "a denied source must withhold only its own dataset and name its missing right");
