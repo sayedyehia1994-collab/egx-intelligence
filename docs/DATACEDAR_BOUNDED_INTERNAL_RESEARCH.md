@@ -10,6 +10,8 @@ DataCedar's published Terms of Service (updated 23-Dec-2026) grant a limited rig
 
 The free Explorer plan documents one year of daily bars, seven days of minute bars, one request per second, and up to three symbols per request. The EGX market page lists 261 symbol pages but says the first date varies by symbol and not every listing has a complete recent daily series. A symbol listing is not proof of usable bar coverage.
 
+**Coverage recheck (31-Dec-2026):** the live EGX market page currently reports 5 of 261 listings with enough recent daily prices for a full page (the previous repository observation was 3 of 261). This is a provider-reported coverage snapshot, not a verified per-session coverage audit or an entitlement to query/archive all listings. The official EGX listed-stocks page currently renders a separate live directory count of 269; these counts have different definitions and must not be compared as if they were the same universe.
+
 ## Implemented guardrails
 
 `scripts/datacedar-internal-research.mjs` provides a separate local research function with these hard limits:
