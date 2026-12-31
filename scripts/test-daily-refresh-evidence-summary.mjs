@@ -83,8 +83,9 @@ const rightsBlockedCoverage = buildDailyRefreshEvidenceSummary({
   coverageDiagnostics: { status: "blocked_expected_universe_permissions", sourceCoverage: [] }
 });
 assert.equal(rightsBlockedCoverage.sources[0].coverageState, "blocked_rights");
-assert.equal(rightsBlockedCoverage.status, "unknown_missing_evidence",
-  "coverage rights blockers must remain visible without falsely blocking the provider's independent rights state");
+assert.equal(rightsBlockedCoverage.status, "available_diagnostics",
+  "a blocked benchmark/coverage lane must remain separate from an independently evidenced provider refresh");
+assert.equal(rightsBlockedCoverage.sources[0].coverageState, "blocked_rights");
 
 const noRun = buildDailyRefreshEvidenceSummary({
   refreshReport: { requestedSession: "2026-12-30", results: [] }
