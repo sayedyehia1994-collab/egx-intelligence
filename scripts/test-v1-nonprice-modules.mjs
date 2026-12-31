@@ -40,7 +40,7 @@ const fundamentalsUiContext={
  fmt:()=>"—",
  pct:()=>"—"
 };
-vm.runInNewContext(fundamentalsSource+"\\nthis.fundamentalsOutput=fundamentals();",fundamentalsUiContext);
+vm.runInNewContext(fundamentalsSource+"\nthis.fundamentalsOutput=fundamentals();",fundamentalsUiContext);
 assert.match(fundamentalsUiContext.fundamentalsOutput,/التحليل المالي/,"fundamentals page must render when issuer permissions are denied");
 assert.match(fundamentalsUiContext.fundamentalsOutput,/لا توجد عينة مدققة/,"denied financial rights must not expose audited records");
 
