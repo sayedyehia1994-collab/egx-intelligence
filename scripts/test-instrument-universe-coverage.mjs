@@ -54,7 +54,12 @@ try {
   } : s);
   const partial = auditInstrumentUniverseCoverage({ segments: partialSegments }, master, root);
   assert.equal(partial.valid, true, partial.errors.join("; "));
-  assert.equal(partial.segments.find(x => x.segment === "main").coveragePct, 50);
+  assert.equal(partial.segments.find(x => x.segment === "main").coveragePct, null,
+    "a partial expected subset must never be reported as full-segment coverage");
+  assert.equal(partial.segments.find(x => x.segment === "main").reviewedSubsetAdmissionPct, 50);
+  assert.equal(partial.segments.find(x => x.segment === "main").coverageMeaning,
+    "admission_rate_within_reviewed_partial_subset_not_full_segment_coverage");
+  assert.equal(partial.equityCoverage.status, "partial");
   assert.deepEqual(partial.segments.find(x => x.segment === "main").missingInstrumentIds, ["EQ-MAIN-2"]);
   assert.equal(partial.debtCoverage.admittedSegmentRecordCount, 1);
   assert.equal(partial.equityCoverage.segments.some(x => x.segment === "debt"), false);
