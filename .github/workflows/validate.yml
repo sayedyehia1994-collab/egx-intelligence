@@ -41,6 +41,10 @@ jobs:
         run: node --check scripts/independent-benchmark-reliability.mjs
       - name: Test independent benchmark reliability diagnostics
         run: node scripts/test-independent-benchmark-reliability.mjs
+      - name: Check point-in-time universe coverage diagnostics
+        run: node --check scripts/point-in-time-universe-coverage.mjs
+      - name: Test point-in-time universe coverage diagnostics
+        run: node scripts/test-point-in-time-universe-coverage.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
       - name: Test evidence-backed data centre page
