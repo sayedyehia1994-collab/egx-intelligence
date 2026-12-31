@@ -34,7 +34,7 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
   validateRegistry(permissions);
   const permissionEvidence = verifyApprovalEvidenceRegistrySync(permissions, { repositoryRoot });
   if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
-  const calendarDecision = decideMarketSession({ now, date, calendar });
+  const calendarDecision = decideMarketSession({ now, date, calendar, repositoryRoot });
   const startedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString();
   const asOf = calendarDecision.sessionDate;
   const sessionGateStatus = calendarDecision.decision === "weekend_no_session" || calendarDecision.decision === "confirmed_holiday"

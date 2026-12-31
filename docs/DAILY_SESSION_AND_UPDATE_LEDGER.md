@@ -28,3 +28,7 @@ It does **not** add a market-data provider, commit data back to the repository, 
 ## Operational boundary
 
 Scheduled workflows run from the repository default branch, so the schedule becomes operational only after this workflow is included in that default branch. The current workflow uses read-only repository permissions and uploads an audit artifact; it does not write repository contents. It remains deliberately ledger-only until a free provider with written collection, storage and processing rights, adequate EGX coverage and a reviewed adapter exists.
+
+## Retained calendar evidence integrity
+
+Every official-calendar range, closure, and special-open-day record must include a repository-relative `evidenceDocumentPath` and a 64-character SHA-256 digest. At decision time, the scheduler resolves the file, rejects paths outside the repository (including symlink escapes), reads the retained original bytes, and compares the digest before treating the record as evidence. Missing files, unsafe paths, or digest mismatches fail closed. The evidence URL must still use an exact EGX-owned HTTPS hostname; a retained file does not by itself prove that the URL or document is authentic, and a reviewer must establish that relationship before recording the evidence. The current registry remains empty (`officialCalendar: null`, no overrides), so this hardening does not confirm any session.
