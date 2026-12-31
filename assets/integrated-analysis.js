@@ -6,7 +6,12 @@
   const fundamentalEngine=root.EGXFundamentalAnalysis,technicalEngine=root.EGXTechnicalAnalysis;
   if(!fundamentalEngine||!technicalEngine)throw new Error("Fundamental and technical engines must be loaded first");
   const fundamental=fundamentalEngine.analyze(input.financialRecord,{rights:input.financialRights||{}});
-  const technical=Array.isArray(input.bars)?technicalEngine.analyze(input.bars,input.technicalOptions||{}):{status:"unavailable",reason:"rights_approved_price_bars_not_supplied"};
+  const marketRights=input.marketRights||{};
+  const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
+  const marketQualityPass=input.marketDataQuality?.status==="pass";
+  const technical=marketRightsApproved&&marketQualityPass&&Array.isArray(input.bars)
+   ?technicalEngine.analyze(input.bars,input.technicalOptions||{})
+   :{status:!marketRightsApproved?"withheld_pending_market_data_rights":!marketQualityPass?"withheld_pending_market_data_quality":"unavailable",reason:"technical_history_not_admitted_for_processing"};
   const technicalUsable=technical.status==="descriptive_technical_snapshot_only";
   const context=technicalUsable?technical.components.context?.context:null;
   const volatility=technicalUsable?technical.components.trendVolatility?.rows?.at(-1)?.atrPercent:null;
@@ -14,9 +19,6 @@
    ...(technical.observations||[]),
    ...(context?.observations||[])
   ]:[];
-  const marketRights=input.marketRights||{};
-  const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
-  const marketQualityPass=input.marketDataQuality?.status==="pass";
   const marketConfidence=marketRightsApproved&&marketQualityPass&&technicalUsable?100:0;
   const fundamentalQuality=fundamental.scores.quality.value;
   const fundamentalRisk=fundamental.scores.risk.value;
