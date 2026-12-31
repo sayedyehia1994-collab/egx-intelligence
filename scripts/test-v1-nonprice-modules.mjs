@@ -53,6 +53,9 @@ for(const route of ["screener","technicalResearch","signals","patterns","probabi
 assert.ok(app.includes("const PAGE_DATASETS={overview:[],screener:[]"),"excluded price routes must not declare source datasets");
 for(const legacyKey of ['status:"data/legacy-snapshot"','market:"data/legacy-snapshot"','screener:"data/legacy-snapshot"','signals:"data/legacy-snapshot"','patterns:"data/legacy-snapshot"','levels:"data/legacy-snapshot"','probability:"data/legacy-snapshot"','backtest:"data/backtest-results.json"','dataQuality:"data/reference/market-data-quality.json"','technicalResearch:"data/reference/technical-research-status.json'])assert.ok(!app.includes(legacyKey),"V1 loader must not fetch excluded dataset mapping: "+legacyKey);
 assert.ok(app.includes('companyResearch:["data/financial-statements"'));
+assert.match(app,/const newsRightsApproved=\(\)=>\{const source=state\.data\.sourcePermissions\?\.sources\?\.find\(item=>item\.id===\"raylcharts_news\"\);return \[\"collect\",\"store\",\"process\",\"display\",\"redistribute\"\]\.every/,"RAYL runtime gate must require every registered use");
+assert.match(app,/if\(!newsRightsApproved\(\)\)return pageHead\(\"NEWS DESK\"/,"News Desk must fail closed when any RAYL permission is absent");
+assert.match(app,/key!==\"news\"\|\|newsRightsApproved\(\)/,"news feed must not be fetched when any RAYL permission is absent");
 const fundamentalsStart=app.indexOf("function fundamentals(){");
 const fundamentalsEnd=app.indexOf("\nfunction ",fundamentalsStart+10);
 const fundamentalsSource=app.slice(fundamentalsStart,fundamentalsEnd);

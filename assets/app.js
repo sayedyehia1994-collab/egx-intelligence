@@ -50,6 +50,8 @@ const USE_AR={collect:"الجمع",store:"التخزين",process:"المعال�
 const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
 const PAGE_DATASETS={overview:[],screener:[],fundamentals:["data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:[],signals:[],patterns:[],probability:[],decisions:[],dataQuality:[],performance:[],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
+// Defense in depth: a published allowlist never substitutes for current, explicit source-use approvals.
+const newsRightsApproved=()=>{const source=state.data.sourcePermissions?.sources?.find(item=>item.id==="raylcharts_news");return ["collect","store","process","display","redistribute"].every(use=>source?.uses?.[use]==="approved");};
 function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
 function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
 function missingDatasetsNotice(paths){
@@ -117,7 +119,7 @@ function overview(){
  const eventCount=eventPaths.filter(path=>published.has(path)).length;
  const newsPublished=published.has("data/news-feed.json");
  const verifiedNewsCount=Array.isArray(state.data.news?.items)?state.data.news.items.filter(item=>item?.status==="verified"&&item?.source_id==="raylcharts_news").length:0;
- const newsReady=newsPublished&&verifiedNewsCount>0;
+ const newsReady=newsRightsApproved()&&newsPublished&&verifiedNewsCount>0;
  const newsStatus=newsReady?"أخبار موثقة متاحة":newsPublished?"التغذية منشورة دون أخبار موثقة":"غير منشورة — الحقوق غير معتمدة";
  const newsNote=newsPublished?"عدد الأخبار الموثقة: "+verifiedNewsCount:"حقوق الجمع والتخزين والمعالجة والعرض غير معتمدة";
  const rows=[
@@ -196,7 +198,7 @@ function fundamentals(){
 function companyResearchPage(){
  const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
  const newsSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="raylcharts_news");
- const newsRights=["collect","store","process","display"].every(use=>newsSource?.uses?.[use]==="approved");
+ const newsRights=["collect","store","process","display","redistribute"].every(use=>newsSource?.uses?.[use]==="approved");
  const newsPublished=publishedDatasets().has("data/news-feed.json");
  const tickerCoverage=ticker=>!newsRights||!newsPublished?"<section class=\"egx-news-company-coverage egx-news-company-empty\"><b>تغطية الأخبار غير متاحة حاليًا</b><p>تغذية RAYL محجوبة حتى اعتماد حقوق الجمع والتخزين والمعالجة والعرض ونشر البيانات الموثقة.</p></section>":window.EGXNewsDesk?.renderTickerCoverage?window.EGXNewsDesk.renderTickerCoverage(state.data.news,ticker):"<section class=\"egx-news-company-coverage egx-news-company-empty\">محرك عرض تغطية الأخبار غير متاح.</section>";
  const rights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
@@ -425,6 +427,7 @@ function technicalResearchPage(){
 }
 
 function newsDeskPage(){
+ if(!newsRightsApproved())return pageHead("NEWS DESK","الأخبار ونشرة البورصة","حالة صلاحيات مصدر الأخبار.")+'<div class="note-box warn">تغذية RAYL محجوبة؛ لم تُعتمد جميع حقوق الجمع والتخزين والمعالجة والعرض وإعادة النشر.</div>';
  const feed=state.data.news;
  if(!feed)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">لا توجد تغذية أخبار منشورة؛ حقوق الجمع والتخزين والمعالجة والعرض وإعادة النشر غير معتمدة.</div>';
  if(!window.EGXNewsDesk?.render)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","حالة تغذية الأخبار المنشورة.")+'<div class="note-box warn">محرك عرض الأخبار غير متاح؛ لم يتم عرض أي محتوى.</div>';
@@ -553,7 +556,7 @@ async function init(){
   financialReconciliation:"data/financial-statements",
   earningsQuality:"data/financial-statements"
  };
- await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])).map(async([key,url])=>{
+ await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])&&(key!=="news"||newsRightsApproved())).map(async([key,url])=>{
   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Published dataset failed to load:",key,error);}
  }));
