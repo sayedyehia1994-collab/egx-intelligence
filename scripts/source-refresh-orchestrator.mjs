@@ -73,6 +73,25 @@ function safeErrorCode(error) {
     ? error.code
     : "ADAPTER_FAILED";
 }
+function verifyFieldObservationAgainstBatch(observation, batch, sourceId, requestedSession) {
+  if (!observation || typeof observation !== "object" || Array.isArray(observation)) return "field_observation_must_be_an_object";
+  if (observation.sourceId !== sourceId) return "field_observation_source_mismatch";
+  if (observation.sessionDate !== requestedSession) return "field_observation_session_mismatch";
+  if (!["open", "high", "low", "close", "volume"].includes(observation.field)) return "unsupported_market_field";
+  const instrument = batch?.instruments?.find(item =>
+    (observation.ticker && (item.ticker === observation.ticker || item.reutersCode === observation.ticker)) ||
+    (observation.instrumentId && item.instrumentId === observation.instrumentId)
+  );
+  if (!instrument) return "field_observation_instrument_not_in_admitted_batch";
+  const bar = Array.isArray(instrument.bars)
+    ? instrument.bars.find(item => item.date === requestedSession)
+    : null;
+  if (!bar || !Object.prototype.hasOwnProperty.call(bar, observation.field)) return "field_observation_session_bar_missing";
+  if (typeof observation.value !== "number" || !Number.isFinite(observation.value) ||
+      observation.value !== bar[observation.field]) return "field_observation_value_does_not_match_admitted_batch";
+  return null;
+}
+
 
 /**
  * Run each configured source independently and sequentially.
@@ -126,6 +145,7 @@ export async function runSourceRefresh({
 
   const results = [];
   const admittedFieldObservations = [];
+  const fieldObservationRejections = [];
   for (const sourceId of sourceIds) {
     if (typeof sourceId !== "string" || !sourceId.trim()) {
       results.push({ sourceId: null, status: "blocked", reason: "invalid_source_id", permissionChecks: [] });
@@ -186,8 +206,16 @@ export async function runSourceRefresh({
             archiveRecordId = admissionResult.recordId;
             if (Array.isArray(output.fieldObservations)) {
               for (const observation of output.fieldObservations) {
-                if (observation && observation.sourceId === sourceId &&
-                    observation.sessionDate === requestedSession) {
+                const rejection = verifyFieldObservationAgainstBatch(observation, output.batch, sourceId, requestedSession);
+                if (rejection) {
+                  fieldObservationRejections.push({
+                    sourceId,
+                    ticker: observation?.ticker ?? null,
+                    instrumentId: observation?.instrumentId ?? null,
+                    field: observation?.field ?? null,
+                    reasons: [rejection]
+                  });
+                } else {
                   admittedFieldObservations.push(observation);
                 }
               }
@@ -235,7 +263,7 @@ export async function runSourceRefresh({
     selectedInstrumentCount: 0,
     selections: {},
     instruments: {},
-    rejected: []
+    rejected: [...fieldObservationRejections]
   };
   if (admittedFieldObservations.length > 0) {
     try {
@@ -244,7 +272,7 @@ export async function runSourceRefresh({
         sessionDate: requestedSession,
         now: now.getTime()
       });
-      fieldSelection = { status: "evaluated", ...selected };
+      fieldSelection = { status: "evaluated", ...selected, rejected: [...selected.rejected, ...fieldObservationRejections] };
     } catch (error) {
       fieldSelection = { ...fieldSelection, status: "failed", reason: "field_selection_failed" };
     }
