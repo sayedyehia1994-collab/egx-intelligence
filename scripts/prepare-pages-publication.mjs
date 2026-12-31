@@ -65,6 +65,9 @@ const FINANCIAL_RESEARCH_SOURCES = ["issuer_ir"];
 const MARKET_RESEARCH_USES = ["store", "process", "display", "redistribute"];
 
 export const SOURCE_DERIVED_DOCUMENT_RULES = [
+  ...[
+    "docs/DATA_SOURCE_REVIEW_2026-12-31.md"
+  ].map(path => ({ path, sources: COMBINED_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES })),
   { path: "docs/research/", sources: COMBINED_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES },
   ...[
     "docs/DECISION_ASSURANCE_GAP_REGISTER_2026-12-29.md",
