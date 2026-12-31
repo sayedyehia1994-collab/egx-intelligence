@@ -58,7 +58,7 @@ export const SAFE_DATA_FILES = [
 export const SAFE_DATA_PREFIXES = ["data/reference/approvals/"];
 
 // The override policy contains source excerpts for internal rights evaluation.
-const INTERNAL_DATA_FILES = ["data/reference/rights-audience-overrides.json"];
+export const INTERNAL_DATA_FILES = ["data/reference/rights-audience-overrides.json"];
 
 const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance"];
 const EVENT_RESEARCH_SOURCES = ["egx_official", "fra_official", "mcdr_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"];
@@ -406,7 +406,6 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
   const coverage = await assertDatasetCoverage({ root });
   const documentCoverage = await assertDocumentCoverage({ root });
   const provenance = await loadDatasetProvenance({ root });
-  for (const path of INTERNAL_DATA_FILES) await rm(resolve(root, path), { force: true });
   const datasets = [];
   const withheld = [];
   for (const dataset of DATASET_RULES) {
