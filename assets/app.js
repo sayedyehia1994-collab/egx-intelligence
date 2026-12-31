@@ -115,7 +115,7 @@ function overview(){
  const financialReady=published.has("data/financial-statements")&&financialRights;
  const eventPaths=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"];
  const eventCount=eventPaths.filter(path=>published.has(path)).length;
- const newsReady=published.has("data/news-feed.json")&&Boolean(state.data.news);
+ const newsReady=published.has("data/news-feed.json")&&Array.isArray(state.data.news?.items)&&state.data.news.items.some(item=>item?.status==="verified");
  const rows=[
   ["التحليل المالي وملف الشركة",financialReady?"متاح للعرض وفق الحقوق":"محجوب لحين اجتياز حقوق المصدر"],
   ["الأحداث والإفصاحات",eventCount?"مجموعات منشورة: "+eventCount:"لا توجد سجلات منشورة"],
@@ -416,6 +416,12 @@ function technicalResearchPage(){
  '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
 }
 
+function newsDeskPage(){
+ const feed=state.data.news;
+ if(!feed)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">لا توجد تغذية أخبار منشورة؛ حقوق الجمع والتخزين والمعالجة والعرض وإعادة النشر غير معتمدة.</div>';
+ if(!window.EGXNewsDesk?.render)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","حالة تغذية الأخبار المنشورة.")+'<div class="note-box warn">محرك عرض الأخبار غير متاح؛ لم يتم عرض أي محتوى.</div>';
+ return window.EGXNewsDesk.render(feed);
+}
 function issuerEventsPage(){
  const modules=window.EGXV1Modules;
  return pageHead("ISSUER EVENTS & DISCLOSURES","الأحداث والإفصاحات","سجل زمني لإفصاحات الشركات والتوزيعات والتغيرات المؤسسية والأحداث الجوهرية، مع إبقاء حالة الدليل والتوقيت واضحة.")+
@@ -499,7 +505,7 @@ function priceScopeExcludedPage(title,description){
   '<div class="note-box warn" role="status"><b>غير متاح في الإصدار الأول الحالي.</b><br>تم استبعاد هذه الوظيفة عمدًا من الإصدار غير السعري. لا يتم تحميل بياناتها أو عرض لقطات قديمة، ويمكن إعادة تقييمها في إصدار لاحق بعد اجتياز حقوق المصدر والتحقق المستقل.</div>';
 }
 function render(){
- const pages={overview,screener:()=>priceScopeExcludedPage("فاحص الأسهم","الفلاتر الحالية تعتمد على السعر والسيولة ومؤشرات مشتقة من لقطة السوق؛ لن نعرضها كأداة جاهزة في هذا الإصدار."),fundamentals,companyResearch:companyResearchPage,technicalResearch:()=>priceScopeExcludedPage("مركز التحليل الفني","المخرجات الفنية تعتمد على سلاسل OHLCV وأساس تعديل الأسعار؛ لا تُعرض ضمن نطاق الإصدار الأول الحالي."),signals:()=>priceScopeExcludedPage("الإشارات الفنية","الإشارات ومستويات السعر مستبعدة من الإصدار الأول غير السعري."),patterns:()=>priceScopeExcludedPage("النماذج السعرية","قياسات النماذج تعتمد على بيانات الأسعار التاريخية، وهي خارج النطاق الحالي."),probability:()=>priceScopeExcludedPage("الاحتمالات الكمية","النموذج الحالي يعتمد على عوائد وأسعار تاريخية؛ لن تُعرض احتمالاته في الإصدار الأول غير السعري."),decisions:()=>priceScopeExcludedPage("رادار فرص الأسهم","رادار الفرص الحالي مرتبط بمدخلات سعرية؛ لا توجد توصيات أو فرص تداول منشورة في هذا الإصدار."),dataQuality:()=>priceScopeExcludedPage("جودة البيانات السعرية","تدقيق السلاسل السعرية وOHLCV مؤجل إلى نطاق مستقل بعد إثبات الحقوق وأساس الإجراءات الرأسمالية."),news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',events:issuerEventsPage,riskPortfolio:riskPortfolioPage,performance:()=>priceScopeExcludedPage("قياس أداء المنصة","قياس الأداء التاريخي مرتبط بنتائج وبيانات سعرية لم تجتز بوابات الحقوق والتحقق؛ غير متاح في هذا الإصدار."),earningsQuality,methodology,dataCenter};
+ const pages={overview,screener:()=>priceScopeExcludedPage("فاحص الأسهم","الفلاتر الحالية تعتمد على السعر والسيولة ومؤشرات مشتقة من لقطة السوق؛ لن نعرضها كأداة جاهزة في هذا الإصدار."),fundamentals,companyResearch:companyResearchPage,technicalResearch:()=>priceScopeExcludedPage("مركز التحليل الفني","المخرجات الفنية تعتمد على سلاسل OHLCV وأساس تعديل الأسعار؛ لا تُعرض ضمن نطاق الإصدار الأول الحالي."),signals:()=>priceScopeExcludedPage("الإشارات الفنية","الإشارات ومستويات السعر مستبعدة من الإصدار الأول غير السعري."),patterns:()=>priceScopeExcludedPage("النماذج السعرية","قياسات النماذج تعتمد على بيانات الأسعار التاريخية، وهي خارج النطاق الحالي."),probability:()=>priceScopeExcludedPage("الاحتمالات الكمية","النموذج الحالي يعتمد على عوائد وأسعار تاريخية؛ لن تُعرض احتمالاته في الإصدار الأول غير السعري."),decisions:()=>priceScopeExcludedPage("رادار فرص الأسهم","رادار الفرص الحالي مرتبط بمدخلات سعرية؛ لا توجد توصيات أو فرص تداول منشورة في هذا الإصدار."),dataQuality:()=>priceScopeExcludedPage("جودة البيانات السعرية","تدقيق السلاسل السعرية وOHLCV مؤجل إلى نطاق مستقل بعد إثبات الحقوق وأساس الإجراءات الرأسمالية."),news:newsDeskPage,events:issuerEventsPage,riskPortfolio:riskPortfolioPage,performance:()=>priceScopeExcludedPage("قياس أداء المنصة","قياس الأداء التاريخي مرتبط بنتائج وبيانات سعرية لم تجتز بوابات الحقوق والتحقق؛ غير متاح في هذا الإصدار."),earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",companyResearch:"ملف الشركة",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",events:"الأحداث والإفصاحات",riskPortfolio:"المخاطر والمحافظ",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
