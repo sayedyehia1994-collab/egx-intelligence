@@ -3,7 +3,8 @@ import { readFile, mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runSourceRefresh, REQUIRED_REFRESH_USES, verifyFieldObservationAgainstBatch } from "./source-refresh-orchestrator.mjs";
+import { runSourceRefresh, REQUIRED_REFRESH_USES, verifyFieldObservationAgainstBatch, buildUnifiedFieldBatch } from "./source-refresh-orchestrator.mjs";
+import { selectBestSourcePerField } from "./field-level-source-selection.mjs";
 
 const repositoryRoot = await mkdtemp(join(tmpdir(), "egx-source-refresh-"));
 await mkdir(join(repositoryRoot, "evidence"), { recursive: true });
@@ -84,6 +85,30 @@ const syntheticBatch = {
   licenseStatus: "approved_for_display",
   instruments: [{ ticker: "TEST.CA", instrumentId: "EGS000000001", bars: [{ date: "2026-12-28", open: 10, high: 11, low: 9, close: 10, volume: 100 }] }]
 };
+const selectionNow = Date.parse("2026-12-28T15:05:00Z");
+const scoreMetrics = { reliability: 1, freshness: 1, coverage: 1, consistency: 1, provenance: 1 };
+const unifiedSelection = selectBestSourcePerField({
+  sessionDate: "2026-12-28",
+  now: selectionNow,
+  observations: [
+    { sourceId: "source_a", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", metrics: scoreMetrics },
+    { sourceId: "source_b", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_c", ticker: "OTHER.CA", instrumentId: "EGS000000002", field: "close", value: 22, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_d", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.6, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:02:00Z", metrics: { ...scoreMetrics, reliability: 0.5 } }
+  ]
+});
+const unified = buildUnifiedFieldBatch({ status: "evaluated", ...unifiedSelection }, "2026-12-28");
+assert.equal(unified.status, "derived_unarchived");
+assert.equal(unified.instruments.length, 2);
+const unifiedTest = unified.instruments.find(item => item.ticker === "TEST.CA");
+assert.equal(unifiedTest.bars[0].open, 10);
+assert.equal(unifiedTest.bars[0].close, 10.5);
+assert.equal(unifiedTest.fieldProvenance.open.sourceId, "source_a");
+assert.equal(unifiedTest.fieldProvenance.close.sourceId, "source_b");
+assert.equal(unifiedTest.fieldProvenance.close.conflict, true);
+assert.deepEqual(unified.sourceIds, ["source_a", "source_b", "source_c", "source_d"]);
+assert.equal(buildUnifiedFieldBatch({ status: "not_evaluated" }, "2026-12-28"), null);
+
 const validFieldObservation = {
   sourceId: "source_ok", ticker: "TEST.CA", instrumentId: "EGS000000001",
   field: "close", value: 10, sessionDate: "2026-12-28",
