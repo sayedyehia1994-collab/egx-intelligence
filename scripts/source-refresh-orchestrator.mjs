@@ -73,23 +73,46 @@ function safeErrorCode(error) {
     ? error.code
     : "ADAPTER_FAILED";
 }
-function verifyFieldObservationAgainstBatch(observation, batch, sourceId, requestedSession) {
-  if (!observation || typeof observation !== "object" || Array.isArray(observation)) return "field_observation_must_be_an_object";
-  if (observation.sourceId !== sourceId) return "field_observation_source_mismatch";
-  if (observation.sessionDate !== requestedSession) return "field_observation_session_mismatch";
-  if (!["open", "high", "low", "close", "volume"].includes(observation.field)) return "unsupported_market_field";
-  const instrument = batch?.instruments?.find(item =>
-    (observation.ticker && (item.ticker === observation.ticker || item.reutersCode === observation.ticker)) ||
-    (observation.instrumentId && item.instrumentId === observation.instrumentId)
-  );
-  if (!instrument) return "field_observation_instrument_not_in_admitted_batch";
+export function verifyFieldObservationAgainstBatch(observation, batch, sourceId, requestedSession) {
+  const reject = reason => ({ ok: false, reason });
+  if (!observation || typeof observation !== "object" || Array.isArray(observation)) return reject("field_observation_must_be_an_object");
+  if (observation.sourceId !== sourceId) return reject("field_observation_source_mismatch");
+  if (observation.sessionDate !== requestedSession) return reject("field_observation_session_mismatch");
+  if (!["open", "high", "low", "close", "volume"].includes(observation.field)) return reject("unsupported_market_field");
+  if ((!observation.ticker || typeof observation.ticker !== "string") &&
+      (!observation.instrumentId || typeof observation.instrumentId !== "string")) {
+    return reject("field_observation_instrument_identity_required");
+  }
+  const instruments = Array.isArray(batch?.instruments) ? batch.instruments : [];
+  const instrument = instruments.find(item => {
+    const tickerMatches = !observation.ticker ||
+      item.ticker === observation.ticker || item.reutersCode === observation.ticker;
+    const idMatches = !observation.instrumentId || item.instrumentId === observation.instrumentId;
+    return tickerMatches && idMatches;
+  });
+  if (!instrument) return reject("field_observation_instrument_identity_mismatch");
   const bar = Array.isArray(instrument.bars)
     ? instrument.bars.find(item => item.date === requestedSession)
     : null;
-  if (!bar || !Object.prototype.hasOwnProperty.call(bar, observation.field)) return "field_observation_session_bar_missing";
+  if (!bar || !Object.prototype.hasOwnProperty.call(bar, observation.field)) return reject("field_observation_session_bar_missing");
   if (typeof observation.value !== "number" || !Number.isFinite(observation.value) ||
-      observation.value !== bar[observation.field]) return "field_observation_value_does_not_match_admitted_batch";
-  return null;
+      observation.value !== bar[observation.field]) return reject("field_observation_value_does_not_match_admitted_batch");
+  if (typeof observation.observedAt !== "string" || !Number.isFinite(Date.parse(observation.observedAt)) ||
+      !/(Z|[+-]\\d{2}:\\d{2})$/.test(observation.observedAt)) {
+    return reject("field_observation_timestamp_must_be_timezone_aware");
+  }
+  if (typeof batch.retrievedAt !== "string" || !Number.isFinite(Date.parse(batch.retrievedAt)) ||
+      Date.parse(observation.observedAt) > Date.parse(batch.retrievedAt)) {
+    return reject("field_observation_timestamp_after_batch_retrieval");
+  }
+  return {
+    ok: true,
+    observation: {
+      ...observation,
+      ticker: instrument.reutersCode ?? instrument.ticker ?? observation.ticker ?? null,
+      instrumentId: instrument.instrumentId ?? observation.instrumentId ?? null
+    }
+  };
 }
 
 
@@ -206,17 +229,17 @@ export async function runSourceRefresh({
             archiveRecordId = admissionResult.recordId;
             if (Array.isArray(output.fieldObservations)) {
               for (const observation of output.fieldObservations) {
-                const rejection = verifyFieldObservationAgainstBatch(observation, output.batch, sourceId, requestedSession);
-                if (rejection) {
+                const verification = verifyFieldObservationAgainstBatch(observation, output.batch, sourceId, requestedSession);
+                if (!verification.ok) {
                   fieldObservationRejections.push({
                     sourceId,
                     ticker: observation?.ticker ?? null,
                     instrumentId: observation?.instrumentId ?? null,
                     field: observation?.field ?? null,
-                    reasons: [rejection]
+                    reasons: [verification.reason]
                   });
                 } else {
-                  admittedFieldObservations.push(observation);
+                  admittedFieldObservations.push(verification.observation);
                 }
               }
             }
