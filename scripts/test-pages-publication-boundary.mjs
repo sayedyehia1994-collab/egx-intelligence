@@ -8,6 +8,10 @@ import { loadRegistry } from "./source-permission-gate.mjs";
 
 assert.ok(DATASET_RULES.some(dataset => dataset.sources.includes("tradingview_market_data")), "dataset rules must use the canonical TradingView source id");
 assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview")), "dataset rules must not use the obsolete TradingView alias");
+const newsRule = DATASET_RULES.find(dataset => dataset.path === "data/news-feed.json");
+assert.deepEqual(newsRule?.sources, ["raylcharts_news"], "RAYL must be the only source admitted for the V1 news feed");
+assert.deepEqual(newsRule?.uses, ["collect", "store", "process", "display", "redistribute"], "every news-feed use must remain independently rights-gated");
+assert.ok((await loadRegistry()).sources.some(source => source.id === "raylcharts_news" && Object.values(source.uses).every(value => value === "denied")), "RAYL news rights must remain default-denied until written evidence is reviewed");
 assert.ok(["data/legacy-snapshot","data/backtest-results.json","data/reference/ticker-master.json","data/reference/market-data-quality.json","data/reference/research-exclusion-events.json","data/reference/technical-research-status.json"].every(path=>V1_NONPRICE_EXCLUDED_DATASETS.has(path)),"price-dependent datasets must be excluded from the V1 non-price artifact");
 
 const appSource = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
@@ -210,7 +214,7 @@ try {
   const excludedArchive = scoped.withheld.find(item => item.path === "data/legacy-snapshot");
   assert.ok(excludedArchive && excludedArchive.basis === "excluded_from_v1_nonprice_scope", "legacy price archive remains excluded even with an owner display decision");
   const newsWithheld = scoped.withheld.find(item => item.path === "data/news-feed.json");
-  assert.ok(newsWithheld && newsWithheld.blocked.some(item => item.sourceId === "arab_finance" && item.use === "display"),
+  assert.ok(newsWithheld && newsWithheld.blocked.some(item => item.sourceId === "raylcharts_news" && item.use === "display"),
     "a denied source must withhold only its own dataset and name its missing right");
   const ledger = JSON.parse(await readFile(join(decisionRoot, "data/reference/update-status.json"), "utf8"));
   assert.equal(ledger.status, "recorded");
