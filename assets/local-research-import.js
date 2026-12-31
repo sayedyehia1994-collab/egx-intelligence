@@ -147,12 +147,12 @@
       '<div class="section-body">'+
       '<div class="note-box">اختَر ملف CSV تملكه أو لديك حق استخدامه. تتم القراءة والحساب داخل المتصفح فقط؛ لا يُرسل الملف إلى الخادم ولا يُحفظ في المنصة. أغلق الصفحة لمسح بيانات الجلسة.</div>'+
       '<div class="grid two-col" style="margin:12px 0">'+
-      '<label>رمز السهم عند غياب عمود الرمز<input id="localResearchTicker" type="text" maxlength="32" placeholder="مثال: COMI.CA" autocomplete="off"></label>'+
-      '<label>العملة إذا لم يحددها الملف<select id="localResearchCurrency"><option value="EGP" selected>EGP — جنيه مصري</option><option value="unknown">غير محددة</option></select></label>'+
-      '<label>أساس الأسعار إذا لم يحدده الملف<select id="localResearchAdjustment"><option value="unknown" selected>غير معروف</option><option value="raw">خام / غير معدل</option><option value="adjusted">معدل</option></select></label>'+
-      '<label>ملف OHLCV<input id="localResearchFile" type="file" accept=".csv,text/csv"></label>'+
+      '<label style="display:grid;gap:6px;color:var(--muted);font-size:11px">رمز السهم عند غياب عمود الرمز<input class="field" id="localResearchTicker" type="text" maxlength="32" placeholder="مثال: COMI.CA" autocomplete="off"></label>'+
+      '<label style="display:grid;gap:6px;color:var(--muted);font-size:11px">العملة إذا لم يحددها الملف<select class="field" id="localResearchCurrency"><option value="EGP" selected>EGP — جنيه مصري</option><option value="unknown">غير محددة</option></select></label>'+
+      '<label style="display:grid;gap:6px;color:var(--muted);font-size:11px">أساس الأسعار إذا لم يحدده الملف<select class="field" id="localResearchAdjustment"><option value="unknown" selected>غير معروف</option><option value="raw">خام / غير معدل</option><option value="adjusted">معدل</option></select></label>'+
+      '<label style="display:grid;gap:6px;color:var(--muted);font-size:11px">ملف OHLCV<input class="field" id="localResearchFile" type="file" accept=".csv,text/csv"></label>'+
       '</div>'+
-      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="localResearchClear" type="button">مسح التحليل المحلي</button><span id="localResearchStatus" class="muted" aria-live="polite">لم يتم تحميل ملف.</span></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="field" style="cursor:pointer;background:#17354a;border-color:#286b63;color:#bff7eb" id="localResearchClear" type="button">مسح التحليل المحلي</button><span id="localResearchStatus" class="stat-note" aria-live="polite">لم يتم تحميل ملف.</span></div>'+
       '<div id="localResearchOutput" style="margin-top:14px"><div class="empty">ارفع ملفًا محليًا لعرض المؤشرات الفنية.</div></div>'+
       '</div></section>';
   }
@@ -169,7 +169,7 @@
     ];
     const rows=result.calculated.rows.slice(-20).reverse().map(row=>'<tr><td>'+esc(row.date)+'</td><td>'+fmt(result.bars.find(b=>b.date===row.date)?.close)+'</td><td>'+fmt(row.sma?.["20"])+'</td><td>'+fmt(row.rsi)+'</td><td>'+fmt(row.atr)+'</td><td>'+fmt(row.adx)+'</td><td>'+fmt(row.relativeVolume)+'</td></tr>').join("");
     const warnings=result.warnings.concat(result.validation.warnings.map(w=>w.message));
-    return '<div class="grid stats-grid">'+metrics.map(([label,value,note])=>'<div class="stat-card"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(note)+'</small></div>').join("")+'</div>'+
+    return '<div class="grid stats-grid">'+metrics.map(([label,value,note])=>'<div class="card"><div class="stat-label">'+esc(label)+'</div><div class="stat-value">'+esc(value)+'</div><div class="stat-note">'+esc(note)+'</div></div>').join("")+'</div>'+
       '<div class="metric-list" style="margin:12px 0"><div class="metric-row"><span>السهم / العملة</span><b>'+esc(result.ticker)+' · '+esc(result.currency)+'</b></div><div class="metric-row"><span>الفترة</span><b>'+esc(result.validation.start)+' → '+esc(result.validation.end)+'</b></div><div class="metric-row"><span>عدد الشموع</span><b>'+fmt(result.rowCount)+'</b></div><div class="metric-row"><span>أساس الأسعار</span><b>'+esc(result.adjustmentBasis)+'</b></div></div>'+
       (warnings.length?'<div class="note-box warn"><b>تنبيهات</b><ul class="list-clean">'+warnings.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul></div>':'')+
       '<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الإغلاق</th><th>SMA20</th><th>RSI14</th><th>ATR14</th><th>ADX14</th><th>RVOL20</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
