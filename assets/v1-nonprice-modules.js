@@ -46,7 +46,14 @@
     out.push({dataset,id:item.id||"",ticker,headline,type:item.category||item.type||"حدث مؤسسي",timestamp,firstSession:item.firstTradableSession||"",source,verified,adjustmentStatus:item.adjustmentStatus||"",notes:item.notes||""});
    }
   }
-  return out.sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));
+  const sortTime=value=>{const parsed=Date.parse(String(value||""));return Number.isFinite(parsed)?parsed:null;};
+  return out.sort((a,b)=>{
+   const at=sortTime(a.timestamp),bt=sortTime(b.timestamp);
+   if(at!==null&&bt!==null)return bt-at;
+   if(at!==null)return -1;
+   if(bt!==null)return 1;
+   return String(b.timestamp).localeCompare(String(a.timestamp));
+  });
  }
  function renderEvents(inputs={}){
   const events=normalizeEvents(inputs);
