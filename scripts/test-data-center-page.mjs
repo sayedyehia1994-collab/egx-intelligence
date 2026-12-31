@@ -20,7 +20,8 @@ assert.match(app, /perm\.uses/, "the use list must come from the registry");
 assert.match(app,/prov\.upstreamSources/,"the dataset ledger must expose recorded upstream provenance");
 assert.match(app,/prov\.importedAt/,"the dataset ledger must expose the recorded import timestamp");
 assert.match(app,/prov\.sourceFileSha256/,"the dataset ledger must expose the source-file digest when present");
-assert.match(app,/بصمة SHA-256/,"the dataset table must label its file digest");
+assert.match(app,/بصمة SHA-256 الكاملة/,"the dataset table must label its complete file digest");
+assert.doesNotMatch(app,/sourceFileSha256\.slice/,"the Data Center must not truncate the source-file digest");
 
 
 // 3. No source count, approval count or date is typed into the page.
