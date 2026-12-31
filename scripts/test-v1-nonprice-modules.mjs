@@ -31,7 +31,7 @@ assert.match(html,/data-page="companyResearch"/);
 assert.equal((html.match(/data-page=/g)||[]).length,17,"V1 navigation route count must match the acceptance matrix");
 assert.ok(!html.includes("\\n"),"navigation must contain real line breaks, not escaped newline text");
 assert.ok(html.indexOf("./assets/fundamental-analysis.js")<html.indexOf("./assets/v1-nonprice-modules.js"));
-assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets/app.js"));
+assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets/app.js"));\nassert.match(html,/<title>EGX Intelligence \\| البحث المالي والإفصاحات المصرية<\\/title>/);\nfor(const legacyScript of ["decision-engine.js","market-intelligence.js","backtest-engine.js","technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js"])assert.ok(!html.includes("./assets/"+legacyScript), "V1 non-price shell must not load excluded legacy engine "+legacyScript);
 assert.match(app,/events:\["data\/reference\/company-event-register\.json"/);
 assert.match(app,/companyEvents:"data\/reference\/company-event-register\.json"/);
 assert.match(app,/events:issuerEventsPage/);
