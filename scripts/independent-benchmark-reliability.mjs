@@ -117,7 +117,9 @@ export function evaluateIndependentBenchmarkReliability({
       typeof policy.independence.evidenceUrl !== "string" ||
       !/^https:\/\/[^\s]+$/.test(policy.independence.evidenceUrl) ||
       !Array.isArray(policy.independence.independentFromSourceIds) ||
-      !policy.independence.independentFromSourceIds.length) {
+      !policy.independence.independentFromSourceIds.length ||
+      policy.independence.independentFromSourceIds.some(id => typeof id !== "string" || !id.trim()) ||
+      new Set(policy.independence.independentFromSourceIds).size !== policy.independence.independentFromSourceIds.length) {
     throw new TypeError("a frozen, independently attested chronological benchmark policy is required");
   }
 
