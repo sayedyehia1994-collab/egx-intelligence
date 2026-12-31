@@ -18,8 +18,9 @@ assert.ok(f.scores.quality.value>=0&&f.scores.quality.value<=100);
 assert.ok(f.scores.risk.value>=0&&f.scores.risk.value<=100);
 assert.equal(f.scores.confidence.value,100);
 assert.equal(f.scores.opportunity.value,null);
-assert.equal(f.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,null,
-  "an empty warning list must not be treated as a perfect earnings-quality score");
+assert.equal(f.scores.quality.dimensions.length,4,
+  "the composite must not invent an earnings-quality dimension from an empty warning list");
+assert.equal(f.scores.quality.warningPenaltyPoints,0);
 const partialMetrics=metrics.filter(item=>!["gross_margin_pct","net_margin_pct"].includes(item.code));
 const partialFundamental=context.window.EGXFundamentalAnalysis.analyze({...record,metrics:partialMetrics},{rights});
 assert.equal(partialFundamental.scores.confidence.metricCoverage,0.75,
@@ -37,12 +38,13 @@ assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,sourc
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,period:{...record.period,end:"2025-02-30"}},{rights}),/valid_financial_period/);
 const warned=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["material_fair_value_revaluation_gain","capex_cash_paid_unverified"]},{rights});
 assert.ok(warned.scores.quality.value<f.scores.quality.value);
-assert.equal(warned.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,72);
+assert.equal(warned.scores.quality.warningPenaltyPoints,28);
 assert.equal(warned.methodology.appliedWarningPenaltyPoints,28);
 assert.ok(warned.warnings.includes("material_fair_value_revaluation_gain"));
 const unclassifiedWarning=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["future_unclassified_warning"]},{rights});
-assert.equal(unclassifiedWarning.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,null,
-  "unclassified warning codes must not silently receive a perfect adjustment score");
+assert.equal(unclassifiedWarning.scores.quality.value,null,
+  "unclassified warning codes must withhold the composite quality score");
+assert.equal(unclassifiedWarning.scores.quality.status,"withheld_unclassified_warning_flags");
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags.length,1);
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags[0],"future_unclassified_warning");
 const bars=Array.from({length:230},(_,i)=>{
