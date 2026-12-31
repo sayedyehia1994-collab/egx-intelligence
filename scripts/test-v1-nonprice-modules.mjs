@@ -43,6 +43,8 @@ const allowed={collect:true,store:true,process:true};
 const analyzed=engine.analyze(record,{rights:allowed});
 assert.equal(analyzed.status,"research_only_explainable_fundamental_diagnostics");
 assert.equal(analyzed.methodology.informationalFlags[0],"pro_forma_disclosure_available");
+assert.equal(analyzed.informationalFlags[0],"pro_forma_disclosure_available");
+assert.equal(analyzed.warnings.length,0,"informational flags must not be rendered as warnings");
 assert.equal(analyzed.scores.confidence.value,100);
 assert.equal(analyzed.scores.opportunity.value,null);
 const unknown=engine.analyze({...record,quality_flags:["future_unclassified_warning"]},{rights:allowed});
