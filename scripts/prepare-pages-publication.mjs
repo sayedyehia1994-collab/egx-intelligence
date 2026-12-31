@@ -20,6 +20,15 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 
 // unregistered_secondary_event_sources is deliberately absent from the registry:
 // event files citing secondary domains not yet individually reviewed remain blocked.
+export const V1_NONPRICE_EXCLUDED_DATASETS = new Set([
+  "data/legacy-snapshot",
+  "data/backtest-results.json",
+  "data/reference/ticker-master.json",
+  "data/reference/market-data-quality.json",
+  "data/reference/research-exclusion-events.json",
+  "data/reference/technical-research-status.json"
+]);
+
 export const DATASET_RULES = [
   // The imported snapshot is stored and displayed as it was published by the
   // owner. This repository does not process raw prices from it; that path stays
@@ -406,6 +415,24 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
   const datasets = [];
   const withheld = [];
   for (const dataset of DATASET_RULES) {
+    const record = {
+      path: dataset.path,
+      uses: dataset.uses,
+      declaredSources: dataset.sources,
+      provenance: provenance[dataset.path] || null
+    };
+    if (V1_NONPRICE_EXCLUDED_DATASETS.has(dataset.path)) {
+      await rm(resolve(root, dataset.path), { recursive: true, force: true });
+      withheld.push({
+        ...record,
+        upstreamBlocked: [],
+        blocked: [],
+        status: "withheld",
+        basis: "excluded_from_v1_nonprice_scope",
+        reason: "مستبعد عمدًا من الإصدار الأول غير السعري؛ لا يُنشر حتى لو وُجد قرار عرض سابق."
+      });
+      continue;
+    }
     const blocked = [];
     for (const sourceId of dataset.sources) {
       for (const use of dataset.uses) {
@@ -415,13 +442,7 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     }
     const ownerDecision = ownerDecisions.decisions.get(dataset.path) || null;
     const ownerCovers = Boolean(ownerDecision) && dataset.uses.every(use => ownerDecision.uses.includes(use));
-    const record = {
-      path: dataset.path,
-      uses: dataset.uses,
-      declaredSources: dataset.sources,
-      upstreamBlocked: blocked,
-      provenance: provenance[dataset.path] || null
-    };
+    record.upstreamBlocked = blocked;
     if (ownerCovers) {
       datasets.push({
         ...record,
