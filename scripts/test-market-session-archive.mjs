@@ -41,11 +41,7 @@ const batch = {
     bars: [{ date: "2026-12-28", open: 10, high: 11, low: 9, close: 10.5, volume: 100 }]
   }]
 };
-const admission = { ok: true };
-const sourcePermissions = {
-  evidenceVerified: true,
-  uses: { collect: "approved", store: "approved", process: "approved" }
-};
+const admission = { status: "ELIGIBLE_FOR_PRODUCTION_REVIEW", eligibleForProductionReview: true, productionApprovalGranted: false };
 const marketSessionDecision = {
   decision: "confirmed_trading",
   confirmed: true,
@@ -63,7 +59,7 @@ try {
   assert.equal(first.supersedesRecordId, null);
   const repeated = await appendMarketSessionArchive({
     root, batch, rawPayload: Buffer.from("{\"original\":\"source bytes v1\"}"),
-    admission, sourcePermissions, marketSessionDecision, parserVersion: "test-parser/1.0.0",
+    admission, permissionRegistry, repositoryRoot: root, marketSessionDecision, parserVersion: "test-parser/1.0.0",
     now: new Date("2026-12-28T16:05:00Z")
   });
   assert.equal(repeated.status, "already_admitted", "same source/session/raw bytes must be idempotent");
