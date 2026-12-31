@@ -1,0 +1,64 @@
+/* Fundamental + technical synthesis. Descriptive research only. */
+(function(root){
+ "use strict";
+ const finite=v=>typeof v==="number"&&Number.isFinite(v);
+ function analyze(input={}){
+  const fundamentalEngine=root.EGXFundamentalAnalysis,technicalEngine=root.EGXTechnicalAnalysis;
+  if(!fundamentalEngine||!technicalEngine)throw new Error("Fundamental and technical engines must be loaded first");
+  const fundamental=fundamentalEngine.analyze(input.financialRecord,{rights:input.financialRights||{}});
+  const technical=Array.isArray(input.bars)?technicalEngine.analyze(input.bars,input.technicalOptions||{}):{status:"unavailable",reason:"rights_approved_price_bars_not_supplied"};
+  const technicalUsable=technical.status==="descriptive_technical_snapshot_only";
+  const context=technicalUsable?technical.components.context?.context:null;
+  const volatility=technicalUsable?technical.components.trendVolatility?.rows?.at(-1)?.atrPercent:null;
+  const technicalObservations=technicalUsable?[
+   ...(technical.observations||[]),
+   ...(context?.observations||[])
+  ]:[];
+  const marketRights=input.marketRights||{};
+  const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
+  const marketQualityPass=input.marketDataQuality?.status==="pass";
+  const marketConfidence=marketRightsApproved&&marketQualityPass&&technicalUsable?100:0;
+  const fundamentalQuality=fundamental.scores.quality.value;
+  const fundamentalRisk=fundamental.scores.risk.value;
+  const volatilityRisk=finite(volatility)?Math.max(0,Math.min(100,(volatility-1)*12)):null;
+  const technicalRiskParts=[finite(volatilityRisk)?volatilityRisk:null,technicalObservations.includes("trend_directional_pressure_conflict")?65:null,technicalObservations.includes("moving_average_and_swing_structure_conflict")?55:null].filter(finite);
+  const technicalRisk=technicalRiskParts.length?technicalRiskParts.reduce((a,b)=>a+b,0)/technicalRiskParts.length:null;
+  const riskParts=[fundamentalRisk,technicalRisk].filter(finite);
+  const riskScore=riskParts.length?Number((riskParts.reduce((a,b)=>a+b,0)/riskParts.length).toFixed(2)):null;
+  const confidenceScore=marketConfidence===0?0:Math.min(fundamental.scores.confidence.value,marketConfidence);
+  const qualityScore=fundamentalQuality;
+  const technicalEvidence={
+   status:technicalUsable?"descriptive_only":"unavailable",
+   asOf:technicalUsable?technical.asOf:null,
+   trendAlignment:context?.trendAlignment??"unavailable",
+   marketStructure:technicalUsable?technical.components.patterns?.marketStructure??"unavailable":"unavailable",
+   momentum:context?.momentum??"unavailable",
+   directionalPressure:context?.directionalPressure??"unavailable",
+   participation:context?.participation??"unavailable",
+   atrPct:finite(volatility)?volatility:null,
+   observations:technicalObservations
+  };
+  return {
+   schemaVersion:1,status:"integrated_research_only_no_trade_decision",
+   ticker:fundamental.ticker,canonicalId:fundamental.canonicalId,
+   asOf:{financialPeriodEnd:fundamental.period.end,technicalSession:technicalUsable?technical.asOf:null},
+   scores:{
+    quality:{value:qualityScore,status:fundamental.scores.quality.status,source:"fundamental"},
+    opportunity:{value:null,status:"withheld_pending_validated_fair_value_and_matched_rights_approved_market_price"},
+    risk:{value:riskScore,status:riskScore===null?"insufficient_inputs":"provisional",components:{fundamental:fundamentalRisk,technical:technicalRisk}},
+    confidence:{value:confidenceScore,status:confidenceScore===0?"withheld_pending_market_data_rights_and_quality":"provisional",fundamental:fundamental.scores.confidence.value,market:marketConfidence}
+   },
+   fundamental,technical:technicalUsable?technical:{status:technical.status,reason:technical.reason},
+   technicalEvidence,
+   decisionGate:{tradeEligible:false,reason:"Research scores are not trade authorization; valuation, rights, same-session quality, point-in-time universe and independent validation are not all approved."},
+   limitations:[
+    "Quality and risk are provisional research diagnostics, not a BUY/SELL recommendation.",
+    "Opportunity remains null until independently supported fair value and a matched-date, rights-approved market price are available.",
+    "Market-data rights or quality failure forces integrated confidence to zero.",
+    "Technical patterns and indicators are correlated descriptive evidence, not independent probability votes.",
+    "No short selling, leverage, automated orders, stop/target or position sizing is produced."
+   ]
+  };
+ }
+ root.EGXIntegratedAnalysis={analyze};
+})(typeof window!=="undefined"?window:globalThis);
