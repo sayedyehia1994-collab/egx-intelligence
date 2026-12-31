@@ -14,6 +14,7 @@ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
 assert.match(html,/data-page="events"/);
 assert.match(html,/data-page="riskPortfolio"/);
 assert.match(html,/data-page="companyResearch"/);
+assert.equal((html.match(/data-page=/g)||[]).length,17,"V1 navigation route count must match the acceptance matrix");
 assert.ok(!html.includes("\\n"),"navigation must contain real line breaks, not escaped newline text");
 assert.ok(html.indexOf("./assets/fundamental-analysis.js")<html.indexOf("./assets/v1-nonprice-modules.js"));
 assert.ok(html.indexOf("./assets/v1-nonprice-modules.js")<html.indexOf("./assets/app.js"));
