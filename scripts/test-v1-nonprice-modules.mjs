@@ -54,6 +54,8 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.match(app,/filterEventsForInstrument\(Object\.fromEntries\(allEvents\),record\)/,"company dossier events must join on a stable instrument identity, not ticker alone");
 assert.match(app,/reconciliationCandidate\?\.canonical_id/,"financial reconciliation must not join by ticker when the canonical security identifiers differ");
+const fundamentalsForReconciliation=app.slice(app.indexOf("function fundamentals(){"),app.indexOf("\\nfunction ",app.indexOf("function fundamentals(){")+10));
+assert.match(fundamentalsForReconciliation,/reconciliationCandidate\?\.canonical_id[\s\S]*?record\.canonical_id[\s\S]*?reconciliationCandidate\.canonical_id/,"fundamentals reconciliation must require an exact canonical security identity match");
 assert.doesNotMatch(app.slice(app.indexOf("function companyResearchPage()"),app.indexOf("function signals()")),/filterEventsByTicker/,"company dossier must not use ticker-only event association");
 
 assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
