@@ -25,6 +25,8 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.ok(app.includes('companyResearch:["data/financial-statements"'));
 assert.match(app,/canDisplayFinancialData=\["store","process","display"\]\.every/);
+assert.match(app,/const canDisplayAuditedFinancialData=\["store","process","display"\]\.every/);
+assert.match(app,/function earningsQuality\(\)\{\s*const issuerSource=/);
 assert.match(app,/const all=canDisplayFinancialData\?/);
 assert.match(app,/const rec=canDisplayFinancialData\?/);
 assert.ok(app.includes('$("#pageContent").addEventListener("input"'));
