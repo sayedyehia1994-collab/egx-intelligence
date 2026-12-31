@@ -25,6 +25,10 @@ jobs:
         run: node --check scripts/validate-market-batch.mjs
       - name: Test market data quality gates
         run: node scripts/test-market-data-quality.mjs
+      - name: Check live quote snapshot comparator
+        run: node --check scripts/compare-live-quote-snapshots.mjs
+      - name: Test live quote snapshot timestamp and source comparison
+        run: node scripts/test-live-quote-snapshots.mjs
       - name: Check application JavaScript
         run: node --check assets/app.js
       - name: Test evidence-backed data centre page
