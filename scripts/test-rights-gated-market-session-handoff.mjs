@@ -33,7 +33,9 @@ try {
       rightsReview: {},
       temporalIdentityLedger: {},
       identityByteVerification: {},
-      marketSessionDecision: {}
+      marketSessionDecision: {},
+      requestedTickers: ["TEST.CA"],
+      maxStalenessDays: 1
     }
   });
   const rejected = await missingEvidence({
