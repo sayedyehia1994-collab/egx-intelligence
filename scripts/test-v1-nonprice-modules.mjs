@@ -137,6 +137,7 @@ const eventsHtml=modules.renderEvents({issuer:{events:[{
 }]}});
 assert.match(eventsHtml,/Synthetic issuer event/);
 assert.match(eventsHtml,/تحقق أولي مسجل/);
+assert.match(eventsHtml,/غير محدد/,"studyDate must not be presented as the first affected trading session");
 assert.match(eventsHtml,/issuer\.example/);
 assert.doesNotMatch(modules.renderEvents({issuer:{events:[{headline:"Unsafe",sourceUrl:"javascript:alert(1)"}]}}),/javascript:/);
 const riskHtml=modules.renderRiskPortfolio();
