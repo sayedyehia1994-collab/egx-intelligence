@@ -8,6 +8,7 @@
 - Each session contributes exactly one matching instrument and one bar for the batch session date.
 - Bars require positive finite open/high/low/close values with internally consistent OHLC ranges. Volume may be absent; such sessions are retained but the series is marked partial and volume-dependent indicators will have gaps.
 - Every present OHLC field, and volume when present, must retain field provenance: a source ID listed on the session batch, a score in [0, 1], and a timezone-aware observation timestamp. The winning candidate's value, score and timestamp must exactly match the bar field.
+- Every selected source must also resolve to its immutable archive record ID in the session batch. The series carries these source-to-archive references forward by date and field.
 - Duplicate sessions are rejected. Accepted bars are sorted chronologically regardless of input order.
 - Currency and corporate-action adjustment basis must be constant across the series. If they differ, the whole series is blocked rather than silently combining incomparable prices.
 
