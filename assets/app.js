@@ -48,7 +48,7 @@ const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
 const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
-const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/legacy-snapshot","data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
+const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
 function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
 function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
@@ -150,17 +150,14 @@ function screener(){
  '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.<br><b>عمود «درجة الاتجاه»:</b> قيمة معيارية من المزوّد على مقياس من -1 إلى +1: الموجب تحيّز شراء والسالب تحيّز بيع (المدى المرصود في هذه اللقطة: <span dir="ltr">-0.60</span> إلى <span dir="ltr">+0.70</span>). لا تُعاد حسابتها في المنصة، وليست توصية تداول. الشرطة «—» تعني أن المزوّد لم يوفّر قيمة.</div>';
 }
 function fundamentals(){
- const rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")).toLowerCase().includes(state.query.toLowerCase()));
- const body=table(["السهم","القيمة السوقية","P/E","EPS","العائد النقدي","P/B","ROE","دين/حقوق ملكية"],rows.slice(0,200).map(r=>{
- const f=getFinancial(r.ticker);return '<tr><td>'+tickerCell(r)+'</td><td>'+money(f.market_cap??r.mcap)+'</td><td>'+fmt(f.pe??r.pe,2)+'</td><td>'+fmt(f.eps??r.eps,3)+'</td><td>'+pct(f.div_yield??r.div_yield)+'</td><td>'+fmt(f.pb??r.pb,2)+'</td><td>'+pct(f.roe??r.roe)+'</td><td>'+fmt(f.debt_equity,2)+'</td></tr>';
- }));
+
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
  const reconciliationLabels={balance_sheet_equation:"معادلة الميزانية",cash_flow_cash_bridge:"مطابقة رصيد النقدية",operating_cash_pre_working_capital_reconciliation:"التدفق التشغيلي قبل رأس المال العامل",operating_cash_working_capital_reconciliation:"تسوية رأس المال العامل",operating_cash_post_subtotal_deductions_reconciliation:"الخصومات بعد التدفق التشغيلي",operating_cash_working_capital_and_post_deductions_reconciliation:"تسوية رأس المال العامل والخصومات"};
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
  const canDisplayAuditedFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
  const allRecords=canDisplayAuditedFinancialData?Object.values(state.data.auditedMetrics?.records||{}):[];
  const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
- const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
  const financialRights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
  const scorecards=window.EGXV1Modules?.renderFundamentalScorecards(records,financialRights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح في هذه النسخة.</div>';
  const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
@@ -190,11 +187,10 @@ function fundamentals(){
   return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div>'+reconciliationPanel+'<div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
  }).join("");
  const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
- return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
+ return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","تحليل القوائم المالية المدققة ومطابقة بنودها وتشخيص المخاطر؛ دون الاعتماد على لقطة أسعار السوق.","الإصدار الأول — بيانات مالية غير سعرية")+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
  basisWarning+
- section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
- section("مؤشرات القوائم المالية المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · 2025 · مؤشرات قابلة للتتبع وتحذيرات على مستوى كل مؤشر")+
+ section("مؤشرات القوائم المالية المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · فترة التقرير وأساس العرض موضحان لكل شركة")+
  section("التشخيص المالي والمخاطر الأساسية",scorecards,"يعمل فقط عند اعتماد حقوق الجمع والتخزين والمعالجة؛ لا تقييم عادل أو توصية شراء")+
  '<div class="note-box warn" style="margin-top:13px">هذه العينات لا تمثل تغطية كاملة للسوق ولا تصلح وحدها لترتيب الشركات بين قطاعات مختلفة. المؤشرات التي تحمل تحذيرات لا تُفسر كأداء تشغيلي متكرر. التدفق النقدي الحر غير متاح عند غياب إنفاق رأسمالي نقدي موثق.</div>';
 }
@@ -525,7 +521,7 @@ async function init(){
  const published=new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
  const datasetForKey={
   status:"data/legacy-snapshot",market:"data/legacy-snapshot",screener:"data/legacy-snapshot",
-  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",fundamentals:"data/legacy-snapshot",
+  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",
   levels:"data/legacy-snapshot",probability:"data/legacy-snapshot",
   tickerMaster:"data/reference/ticker-master.json",news:"data/news-feed.json",
   companyEvents:"data/reference/company-event-register.json",
