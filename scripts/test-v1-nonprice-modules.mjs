@@ -160,6 +160,13 @@ assert.doesNotMatch(modules.renderEvents({issuer:{events:[{headline:"Unsafe",sou
 const riskHtml=modules.renderRiskPortfolio();
 assert.match(riskHtml,/غير مفعّلة/);
 assert.match(riskHtml,/لا توجد محفظة مستخدم محفوظة/);
+const chronologicalEvents=modules.renderEvents({issuer:{events:[
+ {id:"EV-OFFSET",ticker:"TEST",headline:"Offset earlier",announcementTimestamp:"2026-12-31T00:30:00+02:00",primarySourceVerified:true},
+ {id:"EV-UTC",ticker:"TEST",headline:"UTC later",announcementTimestamp:"2026-12-30T23:00:00Z",primarySourceVerified:true},
+ {id:"EV-INVALID",ticker:"TEST",headline:"Invalid date",announcementTimestamp:"not-a-date",primarySourceVerified:true}
+]}});
+assert.ok(chronologicalEvents.indexOf("UTC later")<chronologicalEvents.indexOf("Offset earlier"),"events with timezone offsets must sort by absolute instant, not lexicographic date text");
+assert.ok(chronologicalEvents.indexOf("Offset earlier")<chronologicalEvents.indexOf("Invalid date"),"unparseable event timestamps must sort after valid timestamps");
 console.log("V1 non-price modules PASS: financial rights gate, informational flags, unknown-warning abstention, event evidence rendering, safe links and honest portfolio-risk availability.");
 
 // EGX-native newsroom design and rights-boundary regression checks.
