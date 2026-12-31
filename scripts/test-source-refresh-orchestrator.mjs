@@ -91,10 +91,10 @@ const unifiedSelection = selectBestSourcePerField({
   sessionDate: "2026-12-28",
   now: selectionNow,
   observations: [
-    { sourceId: "source_a", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", metrics: scoreMetrics },
-    { sourceId: "source_b", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
-    { sourceId: "source_c", ticker: "OTHER.CA", instrumentId: "EGS000000002", field: "close", value: 22, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
-    { sourceId: "source_d", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.6, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:02:00Z", metrics: { ...scoreMetrics, reliability: 0.5 } }
+    { sourceId: "source_a", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "open", value: 10, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:00:00Z", metrics: scoreMetrics },
+    { sourceId: "source_b", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.5, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_c", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "OTHER.CA", instrumentId: "EGS000000002", field: "close", value: 22, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:01:00Z", metrics: scoreMetrics },
+    { sourceId: "source_d", currency: "EGP", adjustmentBasis: "unadjusted", ticker: "TEST.CA", instrumentId: "EGS000000001", field: "close", value: 10.6, sessionDate: "2026-12-28", observedAt: "2026-12-28T15:02:00Z", metrics: { ...scoreMetrics, reliability: 0.5 } }
   ]
 });
 const unified = buildUnifiedFieldBatch({ status: "evaluated", ...unifiedSelection }, "2026-12-28");
