@@ -97,11 +97,10 @@ export function verifyFieldObservationAgainstBatch(observation, batch, sourceId,
   if (!bar || !Object.prototype.hasOwnProperty.call(bar, observation.field)) return reject("field_observation_session_bar_missing");
   if (typeof observation.value !== "number" || !Number.isFinite(observation.value) ||
       observation.value !== bar[observation.field]) return reject("field_observation_value_does_not_match_admitted_batch");
-  if (typeof observation.observedAt !== "string" || !Number.isFinite(Date.parse(observation.observedAt)) ||
-      !/(Z|[+-]\d{2}:\d{2})$/.test(observation.observedAt)) {
-    return reject("field_observation_timestamp_must_be_timezone_aware");
+  if (!validTimestamp(observation.observedAt)) {
+    return reject("field_observation_timestamp_must_be_valid_timezone_aware");
   }
-  if (typeof batch.retrievedAt !== "string" || !Number.isFinite(Date.parse(batch.retrievedAt)) ||
+  if (!validTimestamp(batch.retrievedAt) ||
       Date.parse(observation.observedAt) > Date.parse(batch.retrievedAt)) {
     return reject("field_observation_timestamp_after_batch_retrieval");
   }
