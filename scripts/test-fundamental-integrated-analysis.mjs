@@ -18,6 +18,14 @@ assert.ok(f.scores.quality.value>=0&&f.scores.quality.value<=100);
 assert.ok(f.scores.risk.value>=0&&f.scores.risk.value<=100);
 assert.equal(f.scores.confidence.value,100);
 assert.equal(f.scores.opportunity.value,null);
+assert.equal(f.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,null,
+  "an empty warning list must not be treated as a perfect earnings-quality score");
+const partialMetrics=metrics.filter(item=>!["gross_margin_pct","net_margin_pct"].includes(item.code));
+const partialFundamental=context.window.EGXFundamentalAnalysis.analyze({...record,metrics:partialMetrics},{rights});
+assert.equal(partialFundamental.scores.confidence.metricCoverage,0.75,
+  "confidence must reflect missing underlying financial metrics, not only populated score dimensions");
+assert.equal(partialFundamental.scores.confidence.value,75);
+assert.equal(partialFundamental.scores.quality.profitabilityMetricCoverage,60);
 const financialWithheld=context.window.EGXFundamentalAnalysis.analyze(record,{rights:{}});
 assert.equal(financialWithheld.scores.confidence.value,0);
 assert.equal(financialWithheld.status,"withheld_pending_documented_financial_data_rights");
@@ -29,14 +37,21 @@ assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,sourc
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,period:{...record.period,end:"2025-02-30"}},{rights}),/valid_financial_period/);
 const warned=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["material_fair_value_revaluation_gain","capex_cash_paid_unverified"]},{rights});
 assert.ok(warned.scores.quality.value<f.scores.quality.value);
+assert.equal(warned.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,72);
+assert.equal(warned.methodology.appliedWarningPenaltyPoints,28);
 assert.ok(warned.warnings.includes("material_fair_value_revaluation_gain"));
+const unclassifiedWarning=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["future_unclassified_warning"]},{rights});
+assert.equal(unclassifiedWarning.scores.quality.dimensions.find(item=>item.name==="known_warning_adjustment").score,null,
+  "unclassified warning codes must not silently receive a perfect adjustment score");
+assert.deepEqual(unclassifiedWarning.methodology.unclassifiedWarningFlags,["future_unclassified_warning"]);
 const bars=Array.from({length:230},(_,i)=>{
  const close=20+i*0.08+Math.sin(i/4)*0.45;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.5,low:close-0.5,close,volume:1000+i*3};
 });
 const integrated=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,
- bars,marketRights:{collect:true,store:true,process:true},
+ bars,marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
  marketDataQuality:{status:"pass"}
 });
 assert.equal(integrated.status,"integrated_research_only_no_trade_decision");
@@ -45,6 +60,17 @@ assert.equal(integrated.scores.confidence.value,100);
 assert.equal(integrated.scores.opportunity.value,null);
 assert.equal(integrated.decisionGate.tradeEligible,false);
 assert.equal(integrated.technical.status,"descriptive_technical_snapshot_only");
+assert.equal(integrated.technicalEvidence.instrumentIdentityMatched,true);
+const mismatchedIdentity=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{ticker:"OTHER",canonicalId:"EGS999999999"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass"}
+});
+assert.equal(mismatchedIdentity.technical.status,"withheld_pending_market_instrument_identity_match");
+assert.equal(mismatchedIdentity.scores.confidence.value,0,
+  "technical bars for another instrument must never be combined with this issuer's fundamentals");
+assert.equal(mismatchedIdentity.technicalEvidence.instrumentIdentityMatched,false);
 const withheld=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
  marketRights:{collect:false,store:false,process:false},
