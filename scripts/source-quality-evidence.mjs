@@ -163,7 +163,7 @@ export function deriveSourceQualityEvidence({
   };
   const missingDimensions = DIMENSIONS.filter(dimension =>
     dimensions[dimension].status === "unknown" ||
-    ["measured_review_required", "insufficient_independent_comparisons"].includes(dimensions[dimension].status)
+    ["measured_review_required", "insufficient_independent_comparisons", "diagnostic_only"].includes(dimensions[dimension].status)
   );
   return {
     schemaVersion: "1.0.0",
