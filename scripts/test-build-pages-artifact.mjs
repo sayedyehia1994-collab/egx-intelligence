@@ -37,7 +37,9 @@ try {
   assert.deepEqual(report.includedTopLevel, ["assets", "data", "index.html"]);
   assert.ok(report.excludedRepositoryAreas.includes("scripts"));
   assert.ok(report.excludedRepositoryAreas.includes("docs"));
-  assert.deepEqual(report.excludedPrivateData, PRIVATE_DATA_PATHS.map(path => "data/" + path));\n  assert.ok(report.dataAllowlist.classifiedFiles > 0);\n  assert.ok(report.dataAllowlist.publicFiles > 0);
+  assert.deepEqual(report.excludedPrivateData, PRIVATE_DATA_PATHS.map(path => "data/" + path));
+  assert.ok(report.dataAllowlist.classifiedFiles > 0);
+  assert.ok(report.dataAllowlist.publicFiles > 0);
   assert.equal(report.withheldDatasets, 12);
   assert.equal(report.withheldDocuments, 29);
 
@@ -54,7 +56,10 @@ try {
   await assert.rejects(access(join(output, "contracts")));
   await assert.rejects(access(join(output, ".github")));
   await assert.rejects(access(join(output, "README.md")));
-  await assert.rejects(access(join(output, "data/legacy-snapshot/should-not-be-present.json")));\n  const rogueData = join(root, "data/reference/rogue-unapproved-export.json");\n  await writeFile(rogueData, "{\\\"internal\\\":true}\\n");\n  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: [] }), /unapproved_data_file_in_pages_artifact/);
+  await assert.rejects(access(join(output, "data/legacy-snapshot/should-not-be-present.json")));
+  const rogueData = join(root, "data/reference/rogue-unapproved-export.json");
+  await writeFile(rogueData, "{\\\"internal\\\":true}\\n");
+  await assert.rejects(assertPublicDataArtifactAllowlist({ dataRoot: join(root, "data"), publishedDatasets: [] }), /unapproved_data_file_in_pages_artifact/);
 
   const symlinkRoot = join(root, "symlink-case");
   await mkdir(join(symlinkRoot, "assets"), { recursive: true });
