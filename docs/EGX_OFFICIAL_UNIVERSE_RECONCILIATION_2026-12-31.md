@@ -100,6 +100,14 @@ No newly reviewed candidate is approved for a full-universe automated public dat
 - FoudaLens' About page states that SIA House signed an agreement with EGID for EGX market data. This is a statement by the platform, not a copy of the agreement and not a sublicence to this project. Its own service description distinguishes real-time Premium prices from 15-minute delayed prices on other plans. See https://foudalens.com/en/about.
 - **Decision:** retain FoudaLens as a secondary, attributed monthly cross-check for liquid-stock summaries and as a possible partnership/contact lead for a separately negotiated data-access route. Do not scrape, bulk-download, use its website as an upstream price adapter, or treat its EGID agreement as transferable rights. Any future direct integration requires written permission/licence from the relevant rights holder covering this project's exact collection, storage, processing, display and redistribution uses.
 
+
+### EGXAPI re-check — 2026-12-31
+
+- The current EGXAPI home and pricing pages advertise a free API, real-time quotes/trades/bars for every EGX listing, full historical bars, REST and WebSocket access, and a 3,000 requests/minute rate limit. These are vendor claims, not independently verified service coverage or data rights: https://www.egxapi.com/ and https://www.egxapi.com/pricing/.
+- The linked Legal & Compliance page currently labels its Terms of Service (version 1.0, effective 2026-06-06) as a **design draft** and explicitly says the body copy is placeholder text pending counsel wording. The page lists an "API License & Developer Agreement" and "Data Processing Agreement" but the visible legal page does not provide completed operative text for those agreements: https://www.egxapi.com/legal/.
+- The developer docs describe account creation, API-key authentication, REST endpoints, SDKs and paper/live environments, but documentation for an endpoint or an API key is not a data licence: https://www.egxapi.com/docs/.
+- **Decision unchanged:** EGXAPI is the strongest apparent no-cost technical lead found in this screening, but it remains *not admitted* as a source. Do not create an account, request/use credentials, call its API, connect an adapter, or store/display its market data until an operative signed/accepted API and data licence is available and explicitly grants this project's intended collection, storage, processing, display and redistribution uses, including any public static-site use. Re-check actual universe coverage, symbol identity, session completeness, timestamps, corporate actions, historical depth and service reliability only after rights are established.
+
 ## Engineering decisions
 
 - Keep the EGX source permission gate closed for automated collect/store/process/display until authoritative permission evidence covers each intended use.
