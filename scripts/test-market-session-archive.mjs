@@ -87,6 +87,12 @@ try {
   }), /source_collect_store_process_rights_not_independently_verified/);
   const unchanged = (await readFile(join(root, "manifest.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
   assert.equal(unchanged.length, 2, "denied source rights must not mutate the archive");
+  await writeFile(join(root, manifest[0].rawPath), Buffer.from("tampered raw evidence"));
+  await assert.rejects(() => appendMarketSessionArchive({
+    root, batch, rawPayload: Buffer.from("new version"),
+    admission, permissionRegistry, repositoryRoot: root,
+    marketSessionDecision, parserVersion: "test-parser/1.0.2"
+  }), /archive_manifest_content_hash_mismatch/);
 } finally {
   await rm(root, { recursive: true, force: true });
 }
