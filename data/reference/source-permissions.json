@@ -170,6 +170,22 @@
       }
     },
     {
+      "id": "raylcharts_news",
+      "name": "RAYL Charts — sole V1 news source",
+      "class": "independent_secondary_financial_news",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-31",
+      "reason": "User-designated sole news source for EGX Intelligence. The public website is readable, but no written permission or published licence was verified for automated collection, retention, machine processing, platform display or redistribution of RAYL-authored news, images or videos. Public accessibility and attribution do not establish reuse rights. Keep every use denied until source-owner evidence covering each exact use is retained and reviewed.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
       "id": "egxapi_unverified",
       "name": "Unverified third-party EGX API",
       "class": "unverified_third_party_api",
