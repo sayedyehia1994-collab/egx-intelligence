@@ -10,7 +10,7 @@ This workstream intentionally excludes market-price ingestion, quote refresh, OH
 - Keeps financial quality, balance-sheet/cash-conversion risk, confidence and opportunity separate.
 - Requires explicit issuer-source collect, store and process approval before any metric is evaluated.
 - Requires verified canonical instrument identity, valid EGP reporting currency, reporting period, source URLs and audited/reviewed statement status.
-- Missing metrics remain missing. Unclassified warning codes withhold quality and confidence. Recognized warnings reduce the quality score; informational flags are classified separately.
+- Missing metrics remain missing. Unclassified warning codes withhold quality and confidence. Recognized warnings reduce the quality score; the known `pro_forma_disclosure_available` flag is informational, not a warning. Quality scores are higher-is-better; risk scores are higher-is-worse.
 - Opportunity/valuation remains unavailable. No price or fair-value calculation is introduced.
 - The financial page displays the engine output only for records that survive the existing publication allowlist and source-permission gate.
 
