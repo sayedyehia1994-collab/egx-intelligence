@@ -99,9 +99,26 @@ export function selectBestSourcePerField({
   for (const group of [...groups.values()].sort((a, b) =>
     String(a.instrumentKey ?? "").localeCompare(String(b.instrumentKey ?? "")) ||
     a.field.localeCompare(b.field))) {
-    const { instrumentKey, field, candidates } = group;
+    const { instrumentKey, field } = group;
+    const sourceCounts = new Map();
+    for (const candidate of group.candidates) {
+      sourceCounts.set(candidate.observation.sourceId, (sourceCounts.get(candidate.observation.sourceId) ?? 0) + 1);
+    }
+    const duplicateSources = new Set([...sourceCounts].filter(([, count]) => count > 1).map(([sourceId]) => sourceId));
+    const candidates = group.candidates.filter(candidate => {
+      if (!duplicateSources.has(candidate.observation.sourceId)) return true;
+      rejected.push({
+        sourceId: candidate.observation.sourceId,
+        instrumentKey,
+        field,
+        reasons: ["duplicate_source_field_observation"]
+      });
+      return false;
+    });
+    if (candidates.length === 0) continue;
     candidates.sort((a, b) => b.score - a.score ||
-      a.observation.sourceId.localeCompare(b.observation.sourceId));
+      (a.observation.sourceId < b.observation.sourceId ? -1 :
+        a.observation.sourceId > b.observation.sourceId ? 1 : 0));
     const winner = candidates[0];
     const distinctValues = [...new Set(candidates.map(item => stableValue(item.observation.value)))];
     const selected = {
@@ -134,7 +151,7 @@ export function selectBestSourcePerField({
   }
   return {
     sessionDate,
-    selectedFieldCount: [...groups.values()].length,
+    selectedFieldCount: Object.keys(selections).length + Object.values(instruments).reduce((sum, item) => sum + Object.keys(item.selections).length, 0),
     selectedInstrumentCount: Object.keys(instruments).length,
     selections,
     instruments,
