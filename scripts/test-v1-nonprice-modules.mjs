@@ -243,6 +243,16 @@ const emptyNewsroomHtml=newsDesk.render({updated_at:"not recorded",items:[],edit
 assert.match(emptyNewsroomHtml,/غرفة الأخبار/);
 assert.match(emptyNewsroomHtml,/لا توجد أخبار منشورة حاليًا/);
 assert.match(emptyNewsroomHtml,/RAYL Charts فقط/);
+assert.match(emptyNewsroomHtml,/نشرة البورصة اليومية/,"News Desk must include the daily exchange bulletin section");
+assert.match(emptyNewsroomHtml,/النشرة اليومية في انتظار تغذية موثقة/,"an empty daily bulletin must explain its rights/data gate");
+const dailyBulletinHtml=newsDesk.render({items:[
+ {status:"verified",source_id:"raylcharts_news",title:"Verified daily item",summary:"Verified summary",published_at:"2026-12-31T10:00:00+02:00",category:"إفصاحات",tickers:["COMI"],source_url:"https://raylcharts.com/news/verified"},
+ {status:"verified",source_id:"other_source",title:"Foreign daily item",published_at:"2026-12-31T11:00:00Z"}
+]});
+assert.match(dailyBulletinHtml,/نشرة البورصة اليومية/);
+assert.match(dailyBulletinHtml,/Verified daily item/,"the daily bulletin must be derived from verified RAYL items");
+assert.match(dailyBulletinHtml,/COMI/,"the daily bulletin must retain the verified ticker association");
+assert.doesNotMatch(dailyBulletinHtml,/Foreign daily item/,"the daily bulletin must reject non-designated sources");
 assert.match(emptyNewsroomHtml,/استوديو الفيديو/);
 assert.doesNotMatch(emptyNewsroomHtml,/خبر تجريبي|عنوان تجريبي/);
 const originalImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Original visual",production_type:"egx_original",image_url:"https://media.egx-intelligence.example/story.jpg",source_url:"https://raylcharts.com/news/story"}]});
