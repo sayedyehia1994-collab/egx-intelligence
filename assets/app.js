@@ -427,43 +427,22 @@ function riskPortfolioPage(){
 }
 
 function methodology(){
- const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
- return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
- '<div class="grid two-col">'+section("سجل البيانات المستوردة",'<div class="section-body"><div class="metric-list">'+
- '<div class="metric-row"><span>الفلتر</span><strong>'+esc(d.source||"—")+'</strong></div>'+
- '<div class="metric-row"><span>تاريخ لقطة الفلتر</span><strong>'+esc(d.asof||"—")+'</strong></div>'+
- '<div class="metric-row"><span>تاريخ القوائم المالية</span><strong>'+esc(f.asof||"—")+'</strong></div>'+
- '<div class="metric-row"><span>جلسة السوق</span><strong>'+esc(state.data.market?.session_date||"—")+'</strong></div>'+
- '<div class="metric-row"><span>حالة آخر تحديث في المصدر</span><strong>'+esc(st.last_attempt_status||"—")+'</strong></div>'+
- '</div></div>')+
- section("تدقيق جودة السجل التاريخي",'<div class="section-body"><div class="metric-list"><div class="metric-row"><span>تاريخ التدقيق</span><strong>'+esc(q.asof||"غير متاح")+'</strong></div><div class="metric-row"><span>عدد الأسهم</span><strong>'+fmt(q.totals?.tickerCount,0)+'</strong></div><div class="metric-row"><span>سلاسل موقوفة</span><strong>'+fmt(q.totals?.blocked,0)+'</strong></div><div class="metric-row"><span>تحتاج مراجعة</span><strong>'+fmt(q.totals?.review,0)+'</strong></div><div class="metric-row"><span>أساس الإجراءات الرأسمالية</span><strong>غير معتمد</strong></div></div><div class="note-box warn">التدقيق يفحص الفجوات والقفزات وجودة OHLCV. لا يثبت وحده صحة تعديلات التوزيعات أو التجزئة أو حقوق استخدام البيانات؛ لذلك تظل بوابة التداول مغلقة.</div></div>')+
- section("قواعد عدم التضليل",'<div class="section-body"><ul class="list-clean"><li><span>البيانات المفقودة</span><b>لا تتحول إلى صفر</b></li><li><span>السعر المتأخر</span><b>لا يوصف بأنه لحظي</b></li><li><span>المحرك غير المختبر</span><b>لا يدخل الإنتاج</b></li><li><span>البيانات التاريخية</span><b>لا تُستبدل بصمت</b></li><li><span>إشارة فنية</span><b>ليست توصية تداول</b></li></ul></div>')+'</div>'+
- '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
-}
-
-function datasetPanel(){
- const p=state.data.publicationStatus, upd=state.data.updateStatus;
  const published=publishedDatasets();
- const all=[...(p?.datasets||[]),...(p?.withheld||[])].sort((a,b)=>String(a.path).localeCompare(String(b.path)));
- const datasetRows=all.map(d=>{
-  const isPub=published.has(d.path)||d.status==="published";
-  const basis=isPub?(d.basis==="owner_display_decision"?"قرار مالك المنصة":"صلاحيات مصدر مسجّلة"):"لا يوجد أساس حق";
-  const owner=d.ownerDecision?esc(d.ownerDecision.id):"—";
-  const prov=d.provenance||{};
-  const blocked=(d.upstreamBlocked||d.blocked||[]);
-  const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
-  const upstream=Array.isArray(prov.upstreamSources)&&prov.upstreamSources.length?prov.upstreamSources.map(esc).join("، "):"غير مسجل";
-  const origin=prov.originRepository?esc(prov.originRepository):"مستودع المصدر غير مسجل";
-  const imported=prov.importedAt?isoTime(prov.importedAt):"تاريخ الاستيراد غير مسجل";
-  const digest=typeof prov.sourceFileSha256==="string"&&/^[a-f0-9]{64}$/i.test(prov.sourceFileSha256)?esc(prov.sourceFileSha256):"بصمة الملف غير متاحة";
-  return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"غير مسجل")+'</td><td style="font-size:10px">'+upstream+'<div class="muted">'+origin+'</div><div class="muted">'+imported+'</div></td><td style="font-size:9px;overflow-wrap:anywhere;max-width:220px" dir="ltr">'+digest+'</td><td style="font-size:10px">'+rights+'</td></tr>';
- });
- const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(statusAr(s.status))+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px;white-space:normal;min-width:190px">'+arabizeUses(s.failureReason||"—")+'</td></tr>');
- return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة / تاريخ البيانات","المصدر والاستيراد","بصمة SHA-256 الكاملة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="8" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"المصدر والاستيراد وبصمة الملف تظهر فقط عندما يسجلها ملف provenance؛ غيابها لا يعني تحقق المصدر.")+
- section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+isoTime(upd.asOf):"")+
- '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
+ const issuer=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const events=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"].filter(path=>published.has(path)).length;
+ const uses=["collect","store","process","display","redistribute"];
+ const permissionRows=uses.map(use=>'<tr><td>'+esc(USE_AR[use]||use)+'</td><td>'+esc(issuer?.uses?.[use]||"غير مسجل")+'</td></tr>');
+ return pageHead("V1 METHODOLOGY","المنهجية ومصادر البيانات","قواعد قبول البيانات المالية والإفصاحات وحقوق استخدامها وحدود الاستنتاجات.","الإصدار الأول — دون أسعار")+
+ '<div class="grid stats-grid">'+
+ stat("مجموعات منشورة",fmt(published.size,0),"وفق قائمة النشر الحالية")+
+ stat("مجموعات أحداث منشورة",fmt(events,0),"كل سجل يظل خاضعًا لفحص الدليل")+
+ stat("مجموعة القوائم المالية",published.has("data/financial-statements")?"منشورة":"غير منشورة","النشر وحده لا يتجاوز صلاحيات المصدر")+
+ stat("حالة مصدر علاقات المستثمرين",issuer?"مسجل":"غير مسجل","كل استخدام له قرار مستقل")+
+ '</div><div class="grid two-col">'+
+ section("حقوق استخدام مصدر القوائم",table(["الاستخدام","الحالة"],permissionRows),"لا نستنتج موافقة من غياب قيمة أو من موافقة استخدام آخر.")+
+ section("قواعد قبول البيانات",'<div class="section-body"><ul class="list-clean"><li><span>المصدر والملف</span><b>دليل أصلي قابل للتتبع</b></li><li><span>الفترة وأساس التقرير</span><b>يُحفظان كما وردا</b></li><li><span>المدقق والمراجع</span><b>تمييز صريح دون خلط</b></li><li><span>المفقود وغير المتاح</span><b>لا يتحول إلى صفر</b></li><li><span>الحدث والإفصاح</span><b>لا يساوي تحقق bytes</b></li><li><span>التشخيص</span><b>ليس تقييمًا أو توصية</b></li></ul></div>')+
+ '</div><div class="note-box warn" style="margin-top:14px"><b>حدود الإصدار الأول:</b> لا أسعار سوق أو OHLCV أو توقعات أو إشارات تداول أو قياس أداء تاريخي. الأخبار والمحافظ وإدارة المخاطر الإنتاجية غير مفعّلة ما لم تُسجل حقوقها واختباراتها المستقلة. هذه الصفحة تصف قواعد النشر ولا تمنح أي صلاحية جديدة.</div>';
 }
-
 function dataCenter(){
  const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
