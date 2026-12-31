@@ -555,9 +555,10 @@ async function init(){
  }));
  alertSnapshot();render();
 }
+$("#pageContent").addEventListener("click",event=>{const target=event.target?.closest?.("[data-news-ticker]");if(!target)return;const ticker=String(target.getAttribute("data-news-ticker")||"").trim();if(!/^[A-Z0-9._-]{1,24}$/i.test(ticker))return;state.query=ticker;if(state.page!=="companyResearch")location.hash="companyResearch";else render();});
 $("#pageContent").addEventListener("input",event=>{if(event.target?.id!=="stockSearch")return;const position=event.target.selectionStart??event.target.value.length;state.query=event.target.value;render();const next=$("#stockSearch");if(next){next.focus();if(typeof next.setSelectionRange==="function")next.setSelectionRange(position,position);}});
 $("#pageContent").addEventListener("change",event=>{if(event.target?.id==="sortSelect"){state.sort=event.target.value;render();}if(event.target?.id==="directionSelect"){state.direction=Number(event.target.value)===1?1:-1;render();}});
-window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
+window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";if(state.page!=="companyResearch")state.query="";render();});
 $("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
 $("#scrim").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");});
 document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");}));

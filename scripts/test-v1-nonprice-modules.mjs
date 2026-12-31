@@ -170,3 +170,13 @@ const originalImageHtml=newsDesk.render({items:[{status:"verified",source_id:"ra
 assert.match(originalImageHtml,/media\.egx-intelligence\.example\/story\.jpg/);
 const thirdPartyImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Borrowed visual",production_type:"rayl_embed",image_url:"https://raylcharts.com/image.jpg",source_url:"https://raylcharts.com/news/story"}]});
 assert.doesNotMatch(thirdPartyImageHtml,/raylcharts\.com\/image\.jpg/);
+
+// Verified news ticker chips navigate into the canonical Company Research page.
+const tickerLinkHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Ticker-linked story",tickers:["COMI","EFIC","<img src=x>"],source_url:"https://raylcharts.com/news/story"}]});
+assert.match(tickerLinkHtml,/data-news-ticker="COMI"/);
+assert.match(tickerLinkHtml,/data-news-ticker="EFIC"/);
+assert.doesNotMatch(tickerLinkHtml,/data-news-ticker="&lt;img/);
+const applicationSource=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
+assert.match(applicationSource,/data-news-ticker/,"news ticker chips must open a Company Research dossier");
+assert.match(applicationSource,/state\.query=ticker/,"the selected ticker must carry into the company dossier filter");
+assert.match(applicationSource,/if\(state\.page!=="companyResearch"\)state\.query=""/,"hash navigation must preserve the selected ticker on Company Research");
