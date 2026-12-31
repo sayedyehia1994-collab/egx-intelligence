@@ -85,21 +85,21 @@ const identityVerification = {
     errors: []
   }]
 };
-const instrument = { sid: "egx:EGS38191C010", ticker: "ABUK.CA", instrumentId: "EGS38191C010" };
+const instrument = { sid: "egx:EGS73541C012", ticker: "ABUK.CA", instrumentId: "EGS38191C010" };
 const now = new Date("2026-12-31T16:00:00.000Z");
 const start = "2026-01-01";
 const end = "2026-12-30";
 const ts = value => String(Date.parse(value));
 const payload = {
   data: [
-    { sid: instrument.sid, ts_ms: ts("2026-12-29T08:00:00.000Z"), open: 10, high: 12, low: 9, close: 11, volume: "1200", adjustment: "raw" },
-    { sid: instrument.sid, ts_ms: ts("2026-12-30T08:00:00.000Z"), open: 11, high: 13, low: 10, close: 12, volume: "1500", adjustment: "raw" }
+    { sid: instrument.sid, symbol: instrument.ticker, ts_ms: ts("2026-12-29T08:00:00.000Z"), open: 10, high: 12, low: 9, close: 11, volume: "1200", adjustment: "raw" },
+    { sid: instrument.sid, symbol: instrument.ticker, ts_ms: ts("2026-12-30T08:00:00.000Z"), open: 11, high: 13, low: 10, close: 12, volume: "1500", adjustment: "raw" }
   ],
   pagination: { count: 2, has_more: false, next_cursor: null },
   meta: { sid: instrument.sid, exchange: "egx", currency: "EGP", timezone: "Africa/Cairo" }
 };
 const makeFetch = body => async (url, options) => {
-  assert.equal(url.origin + url.pathname, DATACEDAR_API_BASE + "/stocks/egx%3AEGS38191C010/bars");
+  assert.equal(url.origin + url.pathname, DATACEDAR_API_BASE + "/stocks/egx%3AEGS73541C012/bars");
   assert.equal(url.searchParams.get("timeframe"), "1d");
   assert.equal(url.searchParams.get("adjustment"), "raw");
   assert.equal(url.searchParams.get("order"), "asc");
@@ -157,6 +157,8 @@ const rejected = async (body, pattern) => assert.rejects(
 );
 await rejected({ ...payload, meta: { ...payload.meta, currency: "USD" } }, /currency must be EGP/);
 await rejected({ ...payload, meta: { ...payload.meta, sid: "egx:OTHER" } }, /sid does not match/);
+await rejected({ ...payload, data: [{ ...payload.data[0], symbol: "OTHER.CA" }] }, /identity mapping/);
+await rejected({ ...payload, data: [{ ...payload.data[0], sid: "egx:OTHER" }] }, /identity mapping/);
 await rejected({ ...payload, pagination: { count: 2, has_more: true, next_cursor: "cursor" } }, /pagination is disabled/);
 await rejected({ ...payload, data: [{ ...payload.data[0], adjustment: "all" }] }, /raw adjustment basis/);
 await rejected({ ...payload, data: [payload.data[0], payload.data[0]] }, /duplicate EGX session date/);
