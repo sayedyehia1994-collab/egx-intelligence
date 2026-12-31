@@ -107,8 +107,9 @@ export function evaluateIndependentBenchmarkReliability({
       typeof policy.benchmarkSourceId !== "string" || !policy.benchmarkSourceId.trim() ||
       !validDate(policy.frozenAt) || !validDate(policy.calibrationEndDate) ||
       !validDate(policy.evaluationStartDate) || !validDate(policy.evaluationEndDate) ||
-      policy.calibrationEndDate >= policy.evaluationStartDate ||
+      policy.calibrationEndDate >= policy.frozenAt ||
       policy.frozenAt >= policy.evaluationStartDate ||
+      policy.independence?.reviewedAt > policy.frozenAt ||
       policy.evaluationStartDate > policy.evaluationEndDate ||
       !Number.isInteger(policy.minimumMatchedObservations) || policy.minimumMatchedObservations < 1 ||
       !policy.independence || typeof policy.independence.operator !== "string" ||
