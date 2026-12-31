@@ -260,5 +260,6 @@ export async function runSourceRefresh({
     notConfiguredCount,
     complete: status === "success",
     dataAdmission,
-    results\n  };
+    results
+  };
 }
