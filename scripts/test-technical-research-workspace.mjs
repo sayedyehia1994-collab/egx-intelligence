@@ -27,6 +27,7 @@ assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must
 const pageSource=app.slice(pageStart,pageEnd);
 const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
  state:{data:{technicalResearch:status}},
+ analysisEngineNotice:"<analysis-engine-notice>",
  pageHead:()=>"",
  esc:value=>String(value??""),
  fmt:value=>String(value??""),
