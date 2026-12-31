@@ -20,7 +20,8 @@ assert.match(app, /perm\.sources/, "the source list must come from the registry"
 assert.match(app, /perm\.uses/, "the use list must come from the registry");
 assert.match(app,/prov\.upstreamSources/,"the dataset ledger must expose recorded upstream provenance");
 assert.match(app,/prov\.importedAt/,"the dataset ledger must expose the recorded import timestamp");
-assert.match(app,/prov\.sourceFileSha256/,"the dataset ledger must expose the source-file digest when present");
+assert.match(app,/item\.sourceFileSha256/,"the dataset ledger must inspect loaded provenance for the source-file digest");
+assert.match(app,/record\.status==="published"&&digests\.length/,"the ledger must not expose digests for withheld files");
 assert.match(app,/بصمة SHA-256 الكاملة/,"the dataset table must label its complete file digest");
 assert.doesNotMatch(app,/sourceFileSha256\.slice/,"the Data Center must not truncate the source-file digest");
 
