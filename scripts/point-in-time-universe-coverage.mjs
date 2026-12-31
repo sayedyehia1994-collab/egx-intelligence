@@ -84,7 +84,8 @@ export function evaluatePointInTimeUniverseCoverage({
   const expectedEntries = expectedUniverseArchiveRead.batches.filter(entry =>
     entry.batch.sourceId === expectedUniverseSourceId && entry.batch.sessionDate === sessionDate
   );
-  if (expectedEntries.length !== 1 || expectedRecords.size !== 1) {
+  if (expectedEntries.length !== 1 || [...expectedRecords.values()].some(record => record.sourceId !== expectedUniverseSourceId) ||
+      expectedUniverseArchiveRead.batches.some(entry => entry.batch.sourceId !== expectedUniverseSourceId)) {
     throw new Error("expected_universe_must_be_one_official_snapshot_for_exact_session");
   }
   const expectedEntry = expectedEntries[0];
