@@ -68,6 +68,12 @@ try {
     ...s, status: "verified_complete", expectedInstrumentIds: ["EQ-MAIN-1"]
   } : s);
   const masterWithUnexpected = { records: [...master.records, { ...master.records[0], instrumentId: "EQ-MAIN-UNEXPECTED", isin: mainIsin, aliases: [] }] };
+  const completeClean = auditInstrumentUniverseCoverage({ segments: completeSegments }, master, root);
+  assert.equal(completeClean.valid, true, completeClean.errors.join("; "));
+  assert.equal(completeClean.equityCoverage.status, "complete");
+  assert.equal(completeClean.segments.find(x => x.segment === "main").coveragePct, 100);
+  assert.equal(completeClean.segments.find(x => x.segment === "main").reviewedSubsetAdmissionPct, null);
+
   const complete = auditInstrumentUniverseCoverage({ segments: completeSegments }, masterWithUnexpected, root);
   assert.equal(complete.valid, false);
   assert.ok(complete.errors.some(x => x.includes("outside the declared complete expected universe")));
