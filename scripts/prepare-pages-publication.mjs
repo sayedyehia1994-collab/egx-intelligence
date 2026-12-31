@@ -36,7 +36,7 @@ export const DATASET_RULES = [
   { path: "data/legacy-snapshot", sources: ["egx_official", "mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["store", "display"] },
   { path: "data/financial-statements", sources: ["issuer_ir"], uses: ["store", "process", "display", "redistribute"] },
   { path: "data/backtest-results.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["process", "display"] },
-  { path: "data/news-feed.json", sources: ["arab_finance"], uses: ["collect", "store", "process", "display", "redistribute"] },
+  { path: "data/news-feed.json", sources: ["raylcharts_news"], uses: ["collect", "store", "process", "display", "redistribute"] },
   { path: "data/reference/ticker-master.json", sources: ["tradingview_market_data"], uses: ["store", "process", "display"] },
   { path: "data/reference/market-data-quality.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["process", "display"] },
   { path: "data/reference/research-exclusion-events.json", sources: ["egx_official", "issuer_ir", "mubasher", "arab_finance", "unregistered_secondary_event_sources"], uses: ["process", "display"] },
