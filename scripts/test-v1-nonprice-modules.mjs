@@ -43,6 +43,28 @@ const fundamentalsUiContext={
 vm.runInNewContext(fundamentalsSource+"\nthis.fundamentalsOutput=fundamentals();",fundamentalsUiContext);
 assert.match(fundamentalsUiContext.fundamentalsOutput,/التحليل المالي/,"fundamentals page must render when issuer permissions are denied");
 assert.match(fundamentalsUiContext.fundamentalsOutput,/لا توجد عينة مدققة/,"denied financial rights must not expose audited records");
+const reviewedFinancialRecord={
+ ticker:"REV",issuer:"Synthetic Reviewed Issuer",reporting_basis:"consolidated",
+ audit_status:"reviewed",period:{end:"2025-12-31"},currency:"EGP",unit_scale:1,
+ source_urls:["https://issuer.example/reviewed.pdf"],
+ metrics:[{code:"net_margin_pct",value:10,warnings:[],comparability_warning:false}]
+};
+const reviewedUiContext={
+ state:{query:"",data:{
+  sourcePermissions:{sources:[{id:"issuer_ir",uses:{collect:"approved",store:"approved",process:"approved",display:"approved"}}]},
+  auditedMetrics:{records:{REV:reviewedFinancialRecord}}
+ }},
+ window:{EGXV1Modules:{renderFundamentalScorecards:()=>"<div>diagnostics</div>"}},
+ pageHead:(...args)=>args.join(" "),
+ section:(title,body)=>title+body,
+ esc:value=>String(value??""),
+ fmt:value=>String(value??"—"),
+ pct:value=>String(value??"—")
+};
+vm.runInNewContext(fundamentalsSource+"\\nthis.fundamentalsOutput=fundamentals();",reviewedUiContext);
+assert.match(reviewedUiContext.fundamentalsOutput,/قوائم مراجعة/,"reviewed statements must be labelled as reviewed, not audited");
+assert.doesNotMatch(reviewedUiContext.fundamentalsOutput,/قوائم مدققة|مصدر مدقق/,"reviewed statements must not be misrepresented as audited");
+
 
 assert.match(app,/canDisplayFinancialData=\["store","process","display"\]\.every/);
 assert.match(app,/const canDisplayAuditedFinancialData=\["store","process","display"\]\.every/);
