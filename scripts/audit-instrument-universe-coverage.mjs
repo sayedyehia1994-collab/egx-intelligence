@@ -24,7 +24,7 @@ function verifyEvidence(list, rootDir, errors, segmentId) {
     const fail = message => errors.push(segmentId + ": " + message);
     if (typeof evidence.sourceUrl !== "string" || !evidence.sourceUrl.startsWith("https://")) fail("sourceUrl must use HTTPS");
     if (typeof evidence.documentTitle !== "string" || !evidence.documentTitle.trim()) fail("documentTitle is required");
-    if (typeof evidence.publishedAt !== "string" || !DATE.test(evidence.publishedAt) || !Number.isFinite(Date.parse(evidence.publishedAt))) fail("publishedAt must be YYYY-MM-DD");
+    if (typeof evidence.publishedAt !== "string" || !isRealDate(evidence.publishedAt)) fail("publishedAt must be YYYY-MM-DD");
     if (typeof evidence.capturedAt !== "string" || !TIMESTAMP.test(evidence.capturedAt) || !Number.isFinite(Date.parse(evidence.capturedAt))) fail("capturedAt must be timezone-aware");
     if (typeof evidence.reviewedAt !== "string" || !TIMESTAMP.test(evidence.reviewedAt) || !Number.isFinite(Date.parse(evidence.reviewedAt)) || Date.parse(evidence.reviewedAt) < Date.parse(evidence.capturedAt)) fail("reviewedAt must be timezone-aware and not precede capture");
     if (typeof evidence.reviewedBy !== "string" || !evidence.reviewedBy.trim()) fail("reviewedBy is required");
@@ -65,7 +65,7 @@ export function auditInstrumentUniverseCoverage(manifest, master, rootDir = proc
     if (!SEGMENTS.has(id)) { errors.push("unknown market segment: " + String(id)); continue; }
     if (seenSegments.has(id)) errors.push("duplicate market segment: " + id);
     seenSegments.add(id);
-    if (!STATUSES.has(segment.status)) errors.push(id + ": invalid status");
+    if (!STATUSES.has(segment.status)) errors.push(id + ": invalid status");\n    const expectedAssetClass = ["main", "sme", "otc"].includes(id) ? "equity" : id;\n    if (segment.assetClass !== expectedAssetClass) errors.push(id + ": assetClass must be " + expectedAssetClass);
     if (!Array.isArray(segment.expectedInstrumentIds)) { errors.push(id + ": expectedInstrumentIds must be an array"); continue; }
     const ids = segment.expectedInstrumentIds;
     const unique = new Set();
