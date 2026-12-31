@@ -4,12 +4,13 @@ import { join, resolve } from "node:path";
 import { evaluateMarketDataAdmission } from "./market-data-admission-gate.mjs";
 import { validateMarketBatchAdmission } from "./validate-market-batch.mjs";
 import { appendMarketSessionArchive } from "./market-session-archive.mjs";
+import { normalizeReutersCode } from "./reconcile-ticker-identities.mjs";
 
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const REQUIRED_CONTEXT = [
   "reconciliationReport", "snapshot", "rightsReview",
   "temporalIdentityLedger", "identityByteVerification",
-  "marketSessionDecision"
+  "marketSessionDecision", "requestedTickers"
 ];
 
 /**
@@ -44,7 +45,8 @@ export function createRightsGatedMarketSessionArchiveHandoff({
       return blocked("normalized_batch_and_exact_raw_payload_required");
     }
     if (!admissionContext || typeof admissionContext !== "object" ||
-        REQUIRED_CONTEXT.some(key => !admissionContext[key] || typeof admissionContext[key] !== "object")) {
+        REQUIRED_CONTEXT.some(key => !admissionContext[key] || typeof admissionContext[key] !== "object") ||
+        !Number.isFinite(admissionContext.maxStalenessDays) || admissionContext.maxStalenessDays < 0) {
       return blocked("complete_independent_admission_context_required");
     }
 
@@ -92,7 +94,7 @@ export function createRightsGatedMarketSessionArchiveHandoff({
         registry: sourceRegistry,
         sourceId: input.sourceId,
         reconciliationReport: admissionContext.reconciliationReport,
-        requestedTickers: input.batch.instruments.map(item => item.ticker),
+        requestedTickers: admissionContext.requestedTickers,
         snapshot,
         rightsReview: admissionContext.rightsReview,
         decisionAt,
