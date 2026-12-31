@@ -139,6 +139,22 @@ await assert.rejects(
   }),
   /exchange-qualified/
 );
+await assert.rejects(
+  () => fetchDataCedarInternalResearchBars({
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start: "2025-12-30", end,
+    apiKey: "synthetic-test-key", fetchImpl: makeFetch(payload), now
+  }),
+  /exceeds_365_day_window/
+);
+await assert.rejects(
+  () => fetchDataCedarInternalResearchBars({
+    permissionRegistry: approvedRegistry, repositoryRoot: root, instrument, start, end,
+    apiKey: "synthetic-test-key",
+    fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }),
+    now
+  }),
+  error => error.code === "DATACEDAR_AUTH_FAILED"
+);
 
 const throttled = await assert.rejects(
   () => fetchDataCedarInternalResearchBars({
