@@ -45,6 +45,33 @@ async function acquireLock(path, attempts = 100) {
   throw new Error("archive_manifest_lock_timeout");
 }
 
+async function verifyManifestRecords(rootPath, records) {
+  const seen = new Set();
+  for (const record of records) {
+    if (!record || typeof record.recordId !== "string" || seen.has(record.recordId)) {
+      throw new Error("archive_manifest_duplicate_or_invalid_record_id");
+    }
+    seen.add(record.recordId);
+    for (const [field, hashField, lengthField] of [
+      ["rawPath", "rawSha256", "rawByteLength"],
+      ["normalizedPath", "normalizedSha256", null]
+    ]) {
+      const relative = record[field];
+      if (typeof relative !== "string" || relative.startsWith("/") ||
+          relative.split("/").some(part => !part || part === "." || part === "..")) {
+        throw new Error("archive_manifest_unsafe_path");
+      }
+      const absolute = resolve(rootPath, relative);
+      if (!inside(rootPath, absolute)) throw new Error("archive_manifest_path_escape");
+      const bytes = await readFile(absolute);
+      if (sha256(bytes) !== record[hashField] ||
+          (lengthField && bytes.length !== record[lengthField])) {
+        throw new Error("archive_manifest_content_hash_mismatch");
+      }
+    }
+  }
+}
+
 /**
  * Persist a source observation and normalized session only after independent
  * admission, session confirmation, and collect/store/process rights are supplied.
@@ -118,6 +145,7 @@ export async function appendMarketSessionArchive({
       const text = await readFile(manifestPath, "utf8");
       records = text.split("\n").filter(Boolean).map(line => JSON.parse(line));
     } catch (error) { if (error.code !== "ENOENT") throw error; }
+    await verifyManifestRecords(rootPath, records);
     const prior = records.find(record => record.recordId === recordId);
     if (prior) {
       if (prior.rawSha256 !== rawSha256 || prior.normalizedSha256 !== normalizedSha256) {
