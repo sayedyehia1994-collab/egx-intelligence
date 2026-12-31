@@ -167,6 +167,6 @@ assert.match(emptyNewsroomHtml,/RAYL Charts فقط/);
 assert.match(emptyNewsroomHtml,/استوديو الفيديو/);
 assert.doesNotMatch(emptyNewsroomHtml,/خبر تجريبي|عنوان تجريبي/);
 const originalImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Original visual",production_type:"egx_original",image_url:"https://media.egx-intelligence.example/story.jpg",source_url:"https://raylcharts.com/news/story"}]});
-assert.match(originalImageHtml,/media\\.egx-intelligence\\.example\\/story\\.jpg/);
+assert.match(originalImageHtml,/media\.egx-intelligence\.example\/story\.jpg/);
 const thirdPartyImageHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Borrowed visual",production_type:"rayl_embed",image_url:"https://raylcharts.com/image.jpg",source_url:"https://raylcharts.com/news/story"}]});
-assert.doesNotMatch(thirdPartyImageHtml,/raylcharts\\.com\\/image\\.jpg/);
+assert.doesNotMatch(thirdPartyImageHtml,/raylcharts\.com\/image\.jpg/);
