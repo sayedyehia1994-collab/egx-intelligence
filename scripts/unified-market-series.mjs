@@ -26,7 +26,7 @@ function validTimestamp(value) {
 const finitePositive = value => typeof value === "number" && Number.isFinite(value) && value > 0;
 const finiteNonNegative = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
 
-function validateFieldProvenance(provenance, field, sourceIds) {
+function validateFieldProvenance(provenance, field, sourceIds, expectedValue) {
   if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) {
     return "field_provenance_missing:" + field;
   }
@@ -38,6 +38,13 @@ function validateFieldProvenance(provenance, field, sourceIds) {
     return "field_provenance_score_invalid:" + field;
   }
   if (!validTimestamp(provenance.observedAt)) return "field_provenance_timestamp_invalid:" + field;
+  const winner = Array.isArray(provenance.candidates)
+    ? provenance.candidates.find(candidate => candidate?.sourceId === provenance.sourceId)
+    : null;
+  if (!winner || winner.value !== expectedValue || winner.score !== provenance.score ||
+      winner.observedAt !== provenance.observedAt) {
+    return "field_provenance_winner_does_not_match_bar:" + field;
+  }
   return null;
 }
 
@@ -120,11 +127,11 @@ export function buildUnifiedMarketSeries({ sessionBatches, instrumentId, ticker 
     }
     const provenance = instrument.fieldProvenance;
     for (const field of PRICE_FIELDS) {
-      const error = validateFieldProvenance(provenance?.[field], field, batch.sourceIds);
+      const error = validateFieldProvenance(provenance?.[field], field, batch.sourceIds, bar[field]);
       if (error) reasons.push(error);
     }
     if (bar.volume !== undefined && bar.volume !== null) {
-      const error = validateFieldProvenance(provenance?.volume, "volume", batch.sourceIds);
+      const error = validateFieldProvenance(provenance?.volume, "volume", batch.sourceIds, bar.volume);
       if (error) reasons.push(error);
     }
     if (reasons.length) {
