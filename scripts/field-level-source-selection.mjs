@@ -107,6 +107,8 @@ export function selectBestSourcePerField({
     const selected = {
       value: winner.observation.value,
       sourceId: winner.observation.sourceId,
+      ticker: winner.observation.ticker ?? null,
+      instrumentId: winner.observation.instrumentId ?? null,
       score: winner.score,
       scoreComponents: winner.components,
       observedAt: winner.observation.observedAt,
