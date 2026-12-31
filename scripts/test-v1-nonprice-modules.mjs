@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const context={window:{},globalThis:{}};
+for(const file of ["fundamental-analysis.js","v1-nonprice-modules.js"]){
+ vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
+}
+const engine=context.window.EGXFundamentalAnalysis;
+const modules=context.window.EGXV1Modules;
+assert.ok(engine&&modules,"V1 non-price modules must load before the application");
+
+const metrics=[
+ ["gross_margin_pct",30],["operating_margin_pct",18],["net_margin_pct",12],
+ ["return_on_assets_pct",8],["return_on_equity_pct",15],["current_ratio",1.8],
+ ["liabilities_to_assets_pct",42],["operating_cash_to_net_profit",0.9]
+].map(([code,value])=>({code,value,status:"calculated",warnings:[]}));
+const record={
+ ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",
+ period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},
+ reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",
+ source_urls:["https://issuer.example/annual-report.pdf"],
+ quality_flags:["pro_forma_disclosure_available"],metrics
+};
+const denied={collect:false,store:false,process:false};
+const blocked=engine.analyze(record,{rights:denied});
+assert.equal(blocked.status,"withheld_pending_documented_financial_data_rights");
+assert.equal(blocked.scores.confidence.value,0);
+const allowed={collect:true,store:true,process:true};
+const analyzed=engine.analyze(record,{rights:allowed});
+assert.equal(analyzed.status,"research_only_explainable_fundamental_diagnostics");
+assert.equal(analyzed.methodology.informationalFlags[0],"pro_forma_disclosure_available");
+assert.equal(analyzed.scores.confidence.value,100);
+assert.equal(analyzed.scores.opportunity.value,null);
+const unknown=engine.analyze({...record,quality_flags:["future_unclassified_warning"]},{rights:allowed});
+assert.equal(unknown.scores.quality.value,null);
+assert.equal(unknown.scores.confidence.value,0);
+const scoreHtml=modules.renderFundamentalScorecards([record],denied);
+assert.match(scoreHtml,/محجوب/);
+assert.doesNotMatch(scoreHtml,/\b\d+(?:\.\d+)?\/100/,"denied financial rights must not expose computed scores");
+const allowedHtml=modules.renderFundamentalScorecards([record],allowed);
+assert.match(allowedHtml,/جودة مالية/);
+assert.match(allowedHtml,/الفرصة \/ التقييم/);
+assert.match(allowedHtml,/غير متاح/);
+const emptyEvents=modules.renderEvents({});
+assert.match(emptyEvents,/لا توجد سجلات أحداث منشورة/);
+const eventsHtml=modules.renderEvents({issuer:{events:[{
+ id:"EV-1",ticker:"TEST",headline:"Synthetic issuer event",type:"governance",
+ announcementDate:"2026-12-01",studyDate:"2026-12-02",
+ primaryEvidenceUrl:"https://issuer.example/disclosure.pdf",primarySourceVerified:true
+}]}});
+assert.match(eventsHtml,/Synthetic issuer event/);
+assert.match(eventsHtml,/تحقق أولي مسجل/);
+assert.match(eventsHtml,/issuer\.example/);
+assert.doesNotMatch(modules.renderEvents({issuer:{events:[{headline:"Unsafe",sourceUrl:"javascript:alert(1)"}]}}),/javascript:/);
+const riskHtml=modules.renderRiskPortfolio();
+assert.match(riskHtml,/غير مفعّلة/);
+assert.match(riskHtml,/لا توجد محفظة مستخدم محفوظة/);
+console.log("V1 non-price modules PASS: financial rights gate, informational flags, unknown-warning abstention, event evidence rendering, safe links and honest portfolio-risk availability.");
