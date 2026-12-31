@@ -198,9 +198,10 @@ function companyResearchPage(){
   const metrics=canDisplayFinancialData?(record.metrics||[]).map(item=>'<div class="metric-row"><span>'+esc(metricLabels[item.code]||item.code)+'</span><strong>'+(item.status==="unavailable"||item.value===null?"غير متاح":fmt(item.value,3)+(item.unit?" "+esc(item.unit):""))+'</strong></div>').join(""):'<div class="note-box warn">المؤشرات المالية محجوبة حتى اعتماد التخزين والمعالجة والعرض من المصدر.</div>';
   const warnings=canDisplayFinancialData?(record.quality_flags||[]).map(flag=>'<span class="tag warn">'+esc(flag)+'</span>').join(" "):"";
   const links=canDisplayFinancialData?(record.source_urls||[]).filter(url=>typeof url==="string"&&/^https:\/\//.test(url)).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">المستند الأصلي '+(i+1)+' ↗</a>').join(" · "):"";
-  const rec=canDisplayFinancialData?state.data.financialReconciliation?.records?.[record.ticker]:null;
+  const reconciliationCandidate=state.data.financialReconciliation?.records?.[record.ticker];
+  const rec=canDisplayFinancialData&&record.canonical_id&&reconciliationCandidate?.canonical_id&&String(record.canonical_id).trim().toUpperCase()===String(reconciliationCandidate.canonical_id).trim().toUpperCase()?reconciliationCandidate:null;
   const recLabel=!canDisplayFinancialData?"محجوبة بحقوق المصدر":rec?.status==="pass"?"مطابقة ناجحة":rec?.status==="pass_with_unavailable"?"مطابقة للفحوص المتاحة":rec?.status==="review_required"?"تحتاج مراجعة":rec?.status==="invalid"?"فشل التحقق":"غير متاح";
-  const related=window.EGXV1Modules?.filterEventsByTicker(Object.fromEntries(allEvents),record.ticker)||Object.fromEntries(allEvents.map(([key,items])=>[key,{events:items.filter(item=>String(item.ticker||item.instrument?.ticker||"").trim().toUpperCase()===record.ticker.trim().toUpperCase())}]));
+  const related=window.EGXV1Modules?.filterEventsForInstrument(Object.fromEntries(allEvents),record)||Object.fromEntries(allEvents.map(([key])=>[key,{events:[]}]));
   const eventCount=Object.values(related).reduce((n,x)=>n+x.events.length,0);
   const eventPanel=eventCount&&window.EGXV1Modules?window.EGXV1Modules.renderEvents(related):'<div class="note-box">لا توجد أحداث منشورة مرتبطة بهذا السهم ضمن السجلات المتاحة. لا يعني ذلك عدم وجود إفصاحات.</div>';
   const diagnostics=window.EGXV1Modules?.renderFundamentalScorecards([record],rights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح.</div>';
