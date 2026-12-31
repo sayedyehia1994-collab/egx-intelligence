@@ -37,7 +37,7 @@ try {
   assert.ok(report.excludedRepositoryAreas.includes("scripts"));
   assert.ok(report.excludedRepositoryAreas.includes("docs"));
   assert.equal(report.withheldDatasets, 12);
-  assert.equal(report.withheldDocuments, 29);
+  assert.equal(report.withheldDocuments, 30);
 
   const entries = (await readdir(output)).sort();
   assert.deepEqual(entries, ["assets", "data", "index.html"]);

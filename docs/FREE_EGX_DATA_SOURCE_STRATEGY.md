@@ -128,3 +128,12 @@ The EGX MCP provider describes a free delayed-data service with stock quotes, in
 ## 11. Future implementation gates
 
 Future work is the live, rights-approved collection and retention path: complete official instrument-directory capture, source payload storage, scheduled market-session ingestion, repeatable event discovery, provider health/retry monitoring, and independent price-basis reconciliation. Any future provider adapter still requires deterministic fixtures and a separate written review of identity, credentials, terms, coverage, retention and display rights. The offline comparator and validators do not authorize a source or create a production connection. No source is production-approved by this registry alone.
+
+
+## 12. Source-rights revalidation — 31-Dec-2026
+
+A fresh review of the public terms and coverage statements for EGX, DataCedar, EGX MCP, EGXAPI and other candidate sources is recorded in [`DATA_SOURCE_REVIEW_2026-12-31.md`](./DATA_SOURCE_REVIEW_2026-12-31.md). No candidate currently meets the complete rights and coverage requirements for production ingestion and platform publication. DataCedar may be considered only for a separately approved bounded private internal-research experiment; its terms prohibit archive replication and raw/substantially similar redistribution. EGX MCP prohibits bulk copying/resale and says EGX has not authorized redistribution. EGXAPI's public terms remain explicitly marked as a design draft with placeholder legal text. No source permission was widened, no credentials were used and no live provider request was made.
+
+The 31-Dec-2026 revalidation also reviewed DirectFN and MIST. DirectFN's delayed feed has useful market fields, but its subscriber terms prohibit reprocessing/retransmission and limit organizational use to internal use; MIST advertises a broad 20-minute delayed XML feed, but public materials do not establish free access or the required collection, retention, processing and redistribution rights. Both remain blocked pending written project-specific terms; see `DATA_SOURCE_REVIEW_2026-12-31.md`.
+
+A no-cost delayed/EOD rights inquiry template for DirectFN, MIST, EGID and EGX is available in `EGX_DELAYED_DATA_RIGHTS_REQUEST.md`. It requests explicit written permission for automated collection, storage, processing, derived analytics and platform display as separate uses; it does not authorize any source or presume a provider will grant free access.

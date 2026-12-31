@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "status": "recorded",
-  "asOf": "2026-12-30T19:22:55.233Z",
+  "asOf": "2026-12-31",
   "marketSession": "2026-12-24",
   "publishedDatasets": [
     "data/legacy-snapshot"
@@ -299,7 +299,35 @@
       "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "The current public demo labels its sample data synthetic and directs users to plan-based service access. No free public data API, upstream data provenance or project reuse licence is verified."
+    },
+    {
+      "id": "directfn_market_data",
+      "name": "DirectFN Egypt delayed and historical market data",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Public product pages advertise delayed/EOD/historical EGX data. Published subscriber terms prohibit retransmission and reprocessing and restrict organizational use to internal use; subscription fees and written approval may apply. No projec"
+    },
+    {
+      "id": "mist_market_data",
+      "name": "MIST EGX market data feed",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Public product pages describe a 20-minute delayed XML feed and broad financial/event coverage, but do not establish free access or rights for automated collection, retention, processing or platform redistribution. No project-specific permis"
     }
   ],
-  "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا."
+  "note": "Snapshot reindexed on 2026-12-31 after two additional source records were added. No source was queried; unattempted sources have null attempt and success timestamps. The ledger is an audit of known permission status, not evidence of data retrieval."
 }

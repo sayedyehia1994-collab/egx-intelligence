@@ -60,11 +60,14 @@ export const SAFE_DATA_PREFIXES = ["data/reference/approvals/"];
 const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance"];
 const EVENT_RESEARCH_SOURCES = ["egx_official", "fra_official", "mcdr_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"];
 const MARKET_AND_EVENT_SOURCES = [...new Set([...MARKET_RESEARCH_SOURCES, ...EVENT_RESEARCH_SOURCES])];
-const COMBINED_RESEARCH_SOURCES = [...new Set([...MARKET_AND_EVENT_SOURCES, "egxapi_unverified", "egx_mcp_unofficial", "sikafinance_egx_index_csv"])];
+const COMBINED_RESEARCH_SOURCES = [...new Set([...MARKET_AND_EVENT_SOURCES, "egxapi_unverified", "egx_mcp_unofficial", "sikafinance_egx_index_csv", "directfn_market_data", "mist_market_data"])];
 const FINANCIAL_RESEARCH_SOURCES = ["issuer_ir"];
 const MARKET_RESEARCH_USES = ["store", "process", "display", "redistribute"];
 
 export const SOURCE_DERIVED_DOCUMENT_RULES = [
+  ...[
+    "docs/DATA_SOURCE_REVIEW_2026-12-31.md"
+  ].map(path => ({ path, sources: COMBINED_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES })),
   { path: "docs/research/", sources: COMBINED_RESEARCH_SOURCES, uses: MARKET_RESEARCH_USES },
   ...[
     "docs/DECISION_ASSURANCE_GAP_REGISTER_2026-12-29.md",
@@ -113,6 +116,7 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/DECISION_INTELLIGENCE_BLUEPRINT.md",
   "docs/EGX_OFFICIAL_DATA_ACCESS_CHECKLIST.md",
   "docs/EGX_OFFICIAL_PUBLICATION_AND_INDEX_RIGHTS_REVIEW.md",
+  "docs/EGX_DELAYED_DATA_RIGHTS_REQUEST.md",
   "docs/EXPERIMENT_TRIAL_REGISTRY.md",
   "docs/FINANCIAL_STATEMENT_DATA_CONTRACT.md",
   "docs/FREE_EGX_DATA_SOURCE_STRATEGY.md",
