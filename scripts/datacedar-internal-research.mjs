@@ -39,9 +39,6 @@ function requireInstrument(instrument) {
       throw new TypeError("instrument." + key + " must be supplied by the canonical identity mapping");
     }
   }
-  if (instrument.sid.toLowerCase() !== ("egx:" + instrument.instrumentId).toLowerCase()) {
-    throw new TypeError("DataCedar EGX SID must equal egx:<canonical Egyptian ISIN>");
-  }
 }
 
 async function assertCanonicalInstrumentIdentity({ instrument, identityLedger, identityVerification, repositoryRoot, start, end, decisionAt }) {
@@ -126,7 +123,14 @@ function validatePayload(payload, instrument, start, end, retrievedAt) {
   const seen = new Set();
   let previousDate = null;
   for (const row of payload.data) {
-    if (!row || typeof row !== "object" || row.adjustment !== "raw") {
+    if (!row || typeof row !== "object") {
+      throw new TypeError("every DataCedar bar must be an object");
+    }
+    if (String(row.sid || "").toLowerCase() !== instrument.sid.toLowerCase() ||
+        row.symbol !== instrument.ticker) {
+      throw new TypeError("DataCedar bar SID and symbol must match the verified provider-to-EGX identity mapping");
+    }
+    if (row.adjustment !== "raw") {
       throw new TypeError("every DataCedar bar must explicitly use raw adjustment basis");
     }
     const timestampMs = Number(row.ts_ms);
