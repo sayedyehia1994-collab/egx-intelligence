@@ -32,6 +32,16 @@ for (const dataset of DATASET_RULES) {
     await writeFile(join(target, "sample.json"), "{}\n", "utf8");
   }
 }
+// Synthetic withheld archive metadata must never appear in the public ledger.
+await writeFile(resolve(root, "data/legacy-snapshot/status.json"), JSON.stringify({
+  session: "2099-12-31",
+  expected_session: "2099-12-31",
+  last_attempt_at: "2099-12-31T12:00:00.000Z",
+  last_success_at: "2099-12-31T12:00:00.000Z",
+  last_attempt_status: "success",
+  last_failure: "PRIVATE_WITHHELD_ARCHIVE_DETAIL"
+}) + "\n", "utf8");
+
 for (const safePath of SAFE_DATA_FILES) {
   const target = resolve(root, safePath);
   await mkdir(join(target, ".."), { recursive: true });
@@ -141,6 +151,14 @@ async function seedDatasets(target) {
       await writeFile(join(path, "sample.json"), "{}\n", "utf8");
     }
   }
+  await writeFile(resolve(target, "data/legacy-snapshot/status.json"), JSON.stringify({
+    session: "2099-12-31",
+    expected_session: "2099-12-31",
+    last_attempt_at: "2099-12-31T12:00:00.000Z",
+    last_success_at: "2099-12-31T12:00:00.000Z",
+    last_attempt_status: "success",
+    last_failure: "PRIVATE_WITHHELD_ARCHIVE_DETAIL"
+  }) + "\n", "utf8");
   for (const safePath of SAFE_DATA_FILES) {
     if (safePath === "data/reference/owner-publication-decisions.json") continue;
     const path = resolve(target, safePath);
@@ -224,6 +242,17 @@ try {
   assert.ok(ledger.sources.filter(source => source.kind === "upstream_source")
     .every(source => typeof source.failureReason === "string" && source.failureReason.length > 3),
     "every closed upstream source must name the missing right");
+  const withheldArchive = ledger.sources.find(source => source.id === "owner_published_archive");
+  assert.equal(withheldArchive.status, "not_published");
+  assert.equal(withheldArchive.lastAttemptAt, null);
+  assert.equal(withheldArchive.lastSuccessAt, null);
+  assert.equal(withheldArchive.lastSession, null);
+  assert.equal(withheldArchive.expectedSession, null);
+  assert.equal(withheldArchive.lagDays, null);
+  assert.equal(withheldArchive.failureReason, null);
+  assert.equal(ledger.marketSession, null);
+  assert.doesNotMatch(JSON.stringify(ledger), /PRIVATE_WITHHELD_ARCHIVE_DETAIL|2099-12-31/,
+    "withheld archive metadata and raw failure details must not enter the public update ledger");
 } finally {
   await rm(decisionRoot, { recursive: true, force: true });
 }
