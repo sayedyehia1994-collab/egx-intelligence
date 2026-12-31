@@ -132,6 +132,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const master = JSON.parse(fs.readFileSync(masterPath, "utf8"));
   const report = auditInstrumentUniverseCoverage(manifest, master);
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   if (!report.valid) process.exitCode = 1;
 }
