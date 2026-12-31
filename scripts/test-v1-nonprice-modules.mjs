@@ -61,7 +61,7 @@ const reviewedUiContext={
  fmt:value=>String(value??"—"),
  pct:value=>String(value??"—")
 };
-vm.runInNewContext(fundamentalsSource+"\\nthis.fundamentalsOutput=fundamentals();",reviewedUiContext);
+vm.runInNewContext(fundamentalsSource+"\nthis.fundamentalsOutput=fundamentals();",reviewedUiContext);
 assert.match(reviewedUiContext.fundamentalsOutput,/قوائم مراجعة/,"reviewed statements must be labelled as reviewed, not audited");
 assert.doesNotMatch(reviewedUiContext.fundamentalsOutput,/قوائم مدققة|مصدر مدقق/,"reviewed statements must not be misrepresented as audited");
 
