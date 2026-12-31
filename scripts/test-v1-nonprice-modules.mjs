@@ -4,11 +4,25 @@ import vm from "node:vm";
 import { URL } from "node:url";
 
 const context={window:{},globalThis:{},URL};
-for(const file of ["fundamental-analysis.js","v1-nonprice-modules.js"]){
+for(const file of ["fundamental-analysis.js","v1-nonprice-modules.js","news-desk.js"]){
  vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
 }
 const engine=context.window.EGXFundamentalAnalysis;
 const modules=context.window.EGXV1Modules;
+const newsDesk=context.window.EGXNewsDesk;
+assert.ok(newsDesk&&typeof newsDesk.render==="function","the native EGX News Desk renderer must load");
+const foreignNewsHtml=newsDesk.render({items:[
+ {status:"verified",source_id:"other_source",title:"Foreign source must not appear",source_url:"https://example.com/news"},
+ {status:"verified",source_id:"raylcharts_news",title:"RAYL source headline",source_url:"https://raylcharts.com/news/example",summary:"RAYL item",tickers:["TEST"],video_url:"https://example.com/borrowed.mp4"}
+]});
+assert.match(foreignNewsHtml,/RAYL source headline/,"verified RAYL content may render after rights admission");
+assert.doesNotMatch(foreignNewsHtml,/Foreign source must not appear/,"the News Desk must reject every non-RAYL source");
+assert.match(foreignNewsHtml,/https:\/\/raylcharts\.com\/news\/example/,"RAYL article links must remain on the designated source domain");
+assert.doesNotMatch(foreignNewsHtml,/example\.com\/borrowed\.mp4/,"third-party videos must not be embedded as EGX originals");
+const unsafeRaylLinkHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"Unsafe link",source_url:"https://example.com/not-rayl"}]});
+assert.doesNotMatch(unsafeRaylLinkHtml,/href="https:\/\/example\.com\/not-rayl"/,"source links must be restricted to RAYL");
+const originalVideoHtml=newsDesk.render({items:[{status:"verified",source_id:"raylcharts_news",title:"EGX original",source_url:"https://raylcharts.com/news/original",production_type:"egx_original",video_url:"https://cdn.egx-intelligence.example/original.mp4"}]});
+assert.match(originalVideoHtml,/cdn\.egx-intelligence\.example\/original\.mp4/,"only separately identified EGX-original video may be embedded");
 const app=await readFile(new URL("../assets/app.js",import.meta.url),"utf8");
 const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
 assert.match(html,/data-page="events"/);
