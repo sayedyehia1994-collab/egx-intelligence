@@ -131,6 +131,9 @@ try {
     ...input, expectedUniverse: { ...expectedUniverse, sessionDate: "2026-12-29" }
   }), /authoritative_point_in_time_listed_equity_universe_required/);
   assert.throws(() => evaluatePointInTimeUniverseCoverage({
+    ...input, expectedUniverse: { ...expectedUniverse, knowledgeAt: "2026-02-31T15:00:00Z" }
+  }), /authoritative_point_in_time_listed_equity_universe_required/);
+  assert.throws(() => evaluatePointInTimeUniverseCoverage({
     ...input, expectedUniverse: { ...expectedUniverse, instrumentIds: ["NOT-AN-ISIN"] }
   }), /expected_universe_requires_unique_checksum_valid_egyptian_isins/);
   assert.throws(() => evaluatePointInTimeUniverseCoverage({
