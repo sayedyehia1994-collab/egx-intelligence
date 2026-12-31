@@ -53,8 +53,8 @@ assert.equal(result.selectorEligible, false);
 assert.equal(result.reliabilityScoreProduced, false);
 assert.equal(result.sources[0].matchedObservationCount, 5);
 assert.equal(result.sources[0].absoluteError.median, 0);
-assert.equal(result.sources[0].absoluteError.max, 2);
-assert.equal(result.sources[0].relativeError.max, 0.16666667);
+assert.equal(result.sources[0].absoluteError.max, 0.5);
+assert.equal(result.sources[0].relativeError.max, 0.04761905);
 assert.equal(result.sources[0].status, "measured_diagnostic_only");
 
 const incomparable = evaluateIndependentBenchmarkReliability({
@@ -69,7 +69,7 @@ assert.ok(incomparable.withheldComparisons.every(item => item.reason === "curren
 assert.throws(() => evaluateIndependentBenchmarkReliability({
   subjectArchiveRead: archive("subject-provider", 10.5),
   benchmarkArchiveRead: archive("benchmark-provider", 10),
-  permissionRegistry: { ...permissionRegistry, sources: [{ ...permissionRegistry.sources[0], uses: { ...uses, process: "denied" } }] },
+  permissionRegistry: { ...permissionRegistry, sources: [{ ...permissionRegistry.sources[0], uses: { ...uses, process: "denied" }, approval: { ...permissionRegistry.sources[0].approval, uses: ["collect", "store"] } }] },
   policy
 }), /benchmark_source_use_not_approved:process/);
 assert.throws(() => evaluateIndependentBenchmarkReliability({
