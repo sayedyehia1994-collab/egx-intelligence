@@ -154,7 +154,8 @@ function fundamentals(){
    const compare=item.comparability_warning?'<small class="audited-comparability">مقارنة سنوية محدودة</small>':"";
    return '<div class="audited-financial-metric"><span>'+esc(labels[item.code]||item.code)+'</span><b>'+value+'</b>'+warnings+compare+'</div>';
   }).join("");
-  const reconciliation=state.data.financialReconciliation?.records?.[record.ticker];
+  const reconciliationCandidate=state.data.financialReconciliation?.records?.[record.ticker];
+  const reconciliation=record.canonical_id&&reconciliationCandidate?.canonical_id&&String(record.canonical_id).trim().toUpperCase()===String(reconciliationCandidate.canonical_id).trim().toUpperCase()?reconciliationCandidate:null;
   const reconciliationRows=(reconciliation?.checks||[]).map(item=>{
    const statusText=item.status==="pass"?"متطابق":item.status==="review"?"يحتاج مراجعة":"غير متاح";
    const statusClass=item.status==="pass"?"positive":item.status==="review"?"negative":"neutral";
