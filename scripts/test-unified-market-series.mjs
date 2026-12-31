@@ -25,6 +25,7 @@ const batchFor = (date, values = {}, options = {}) => {
     sessionDate: date,
     status: "derived_unarchived",
     sourceIds: [...sources],
+    archiveRecords: Object.fromEntries(sources.map(sourceId => [sourceId, "archive-" + sourceId])),
     instruments: [{
       instrumentKey: instrumentId,
       ticker,
@@ -56,6 +57,13 @@ assert.equal(series.currency, "EGP");
 assert.equal(series.adjustmentBasis, "unadjusted");
 assert.deepEqual(series.sourceIds, [...sources].sort());
 assert.equal(series.provenanceByDate["2026-12-29"].close.sourceId, "provider_close");
+assert.equal(series.archiveRecordsByDate["2026-12-29"].provider_close, "archive-provider_close");
+const missingArchiveReference = batchFor("2026-12-28");
+delete missingArchiveReference.archiveRecords.provider_close;
+const missingArchive = buildUnifiedMarketSeries({ instrumentId, sessionBatches: [missingArchiveReference] });
+assert.equal(missingArchive.status, "blocked");
+assert.ok(missingArchive.rejected[0].reasons.includes("field_archive_record_missing:close"));
+
 
 const engineValidation = globalThis.EGXTechnicalEngine.validateBars(series.bars);
 assert.equal(engineValidation.valid, true, JSON.stringify(engineValidation.errors));
