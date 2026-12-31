@@ -11,39 +11,52 @@ const run = (sourceId, use, audience, gateVerified) =>
 
 const cases = [];
 
-assert.equal(run("tradingview_market_data", "display", "public", false).decision, "prohibited");
-assert.equal(run("egx_official", "store", "public", false).decision, "denied");
-cases.push("public verdicts unchanged");
+// public verdicts must match the registry exactly
+for (const source of permissions.sources) {
+  for (const use of permissions.uses) {
+    const resolved = run(source.id, use, "public", false);
+    assert.equal(resolved.decision, source.uses[use], "public verdict changed for " + source.id + "/" + use);
+    assert.equal(resolved.effectiveAudience, "public");
+  }
+}
+cases.push("public verdicts identical to the registry for all sources and uses");
 
+// private without a verified gate falls back to public
 const noGate = run("mubasher_market", "display", "private_single_user", false);
 assert.equal(noGate.effectiveAudience, "public");
 assert.equal(noGate.decision, "denied");
-cases.push("private without gate falls back to public");
+cases.push("private without a verified gate falls back to public");
 
+// private with a verified gate uses the override
 const withGate = run("mubasher_market", "display", "private_single_user", true);
 assert.equal(withGate.effectiveAudience, "private_single_user");
 assert.equal(withGate.decision, "approved");
 assert.ok(withGate.conditions.includes("attribution_required_visible_on_page"));
 cases.push("mubasher display approved for one verified user, attribution required");
 
+// redistribution is never approved by the audience dimension
 assert.equal(run("mubasher_market", "redistribute", "private_single_user", true).decision, "denied");
 cases.push("mubasher redistribution stays denied");
 
+// TradingView stays prohibited even privately
 assert.equal(run("tradingview_market_data", "display", "private_single_user", true).decision, "prohibited");
 assert.equal(run("tradingview_market_data", "process", "private_single_user", true).decision, "prohibited");
 cases.push("tradingview prohibited in every audience");
 
+// EGX stays denied even privately
 for (const use of ["collect", "store", "process", "display"]) {
   assert.equal(run("egx_official", use, "private_single_user", true).decision, "denied");
 }
 cases.push("egx official denied in every audience");
 
+// unknown source, use or audience fail closed
 assert.equal(run("no_such_source", "display", "private_single_user", true).decision, "denied");
 assert.equal(run("no_such_source", "display", "private_single_user", true).sourceKnown, false);
 assert.equal(run("mubasher_market", "sell", "public", false).decision, "denied");
 assert.equal(run("mubasher_market", "display", "somebody", true).decision, "denied");
 cases.push("unknown source/use/audience fail closed");
 
+// every source resolves for both audiences without throwing
 for (const source of permissions.sources) {
   for (const audience of AUDIENCES) {
     const resolved = resolveSource({ permissions, overrides, sourceId: source.id, audience, gateVerified: true });
