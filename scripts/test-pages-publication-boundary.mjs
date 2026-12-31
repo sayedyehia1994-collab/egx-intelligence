@@ -11,6 +11,18 @@ assert.ok(DATASET_RULES.every(dataset => !dataset.sources.includes("tradingview"
 const newsRule = DATASET_RULES.find(dataset => dataset.path === "data/news-feed.json");
 assert.deepEqual(newsRule?.sources, ["raylcharts_news"], "RAYL must be the only source admitted for the V1 news feed");
 assert.deepEqual(newsRule?.uses, ["collect", "store", "process", "display", "redistribute"], "every news-feed use must remain independently rights-gated");
+const publicEventDatasetPaths = [
+  "data/reference/company-event-register.json",
+  "data/reference/corporate-actions-register.json",
+  "data/reference/issuer-events-register.json",
+  "data/reference/sector-classification-evidence.json"
+];
+for (const path of publicEventDatasetPaths) {
+  const rule = DATASET_RULES.find(dataset => dataset.path === path);
+  assert.ok(rule, path + " must have an explicit publication rule");
+  assert.ok(rule.uses.includes("redistribute"), path + " is copied into the public static artifact and must require redistribution rights");
+}
+
 assert.ok((await loadRegistry()).sources.some(source => source.id === "raylcharts_news" && Object.values(source.uses).every(value => value === "denied")), "RAYL news rights must remain default-denied until written evidence is reviewed");
 assert.ok(["data/legacy-snapshot","data/backtest-results.json","data/reference/ticker-master.json","data/reference/market-data-quality.json","data/reference/research-exclusion-events.json","data/reference/technical-research-status.json"].every(path=>V1_NONPRICE_EXCLUDED_DATASETS.has(path)),"price-dependent datasets must be excluded from the V1 non-price artifact");
 
