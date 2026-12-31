@@ -39,7 +39,7 @@ assert.match(app,/riskPortfolio:riskPortfolioPage/);
 assert.match(app,/companyResearch:companyResearchPage/);
 assert.ok(app.includes("function priceScopeExcludedPage(title,description)"),"price-dependent routes must have an explicit non-price V1 exclusion state");
 assert.ok(app.includes("function overview(){")&&app.includes("V1 NON-PRICE OVERVIEW"),"default overview must summarize non-price V1 pillars");
-assert.ok(app.includes('item?.status==="verified"')&&app.includes("التغذية منشورة دون أخبار موثقة"),"overview must distinguish an empty published feed from a rights-withheld feed");
+assert.ok(app.includes('item?.status==="verified"&&item?.source_id==="raylcharts_news"')&&app.includes("التغذية منشورة دون أخبار موثقة"),"overview must count only verified RAYL items and distinguish an empty published feed from a rights-withheld feed");
 assert.ok(app.includes("function newsDeskPage(){")&&app.includes("news:newsDeskPage"),"news route must fail closed if the renderer is unavailable or feed rights are withheld");
 const methodologySource=app.slice(app.indexOf("function methodology(){"),app.indexOf("function dataCenter(){"));
 assert.ok(methodologySource.includes("V1 METHODOLOGY"));
