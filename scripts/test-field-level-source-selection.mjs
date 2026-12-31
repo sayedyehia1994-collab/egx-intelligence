@@ -33,6 +33,18 @@ const tie = selectBestSourcePerField({
 });
 assert.equal(tie.selections.open.sourceId, "a_provider", "tie-break must not depend on input order");
 assert.equal(Object.values(SOURCE_SCORE_WEIGHTS).reduce((a,b)=>a+b,0), 1);
+const duplicateProvider = selectBestSourcePerField({
+  observations: [
+    obs("duplicate_source", "close", 10, { ticker: "TEST.CA" }),
+    obs("duplicate_source", "close", 11, { ticker: "TEST.CA" }),
+    obs("independent_source", "close", 10.5, { ticker: "TEST.CA" })
+  ],
+  sessionDate: "2026-12-31", now
+});
+assert.equal(duplicateProvider.instruments["TEST.CA"].selections.close.sourceId, "independent_source",
+  "a provider supplying duplicate observations for the same instrument/field must be excluded from that contest");
+assert.equal(duplicateProvider.rejected.filter(x => x.reasons.includes("duplicate_source_field_observation")).length, 2);
+
 const perInstrument = selectBestSourcePerField({
   observations: [
     obs("provider_a", "close", 10, { ticker: "COMI.CA" }),
