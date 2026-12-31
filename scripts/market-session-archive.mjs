@@ -70,7 +70,7 @@ export async function appendMarketSessionArchive({
   if (!(Buffer.isBuffer(rawPayload) || rawPayload instanceof Uint8Array || typeof rawPayload === "string")) {
     throw new TypeError("rawPayload must contain the exact original source bytes");
   }
-  if (admission?.ok !== true) throw new Error("market_batch_admission_not_approved");
+  if (admission?.status !== "ELIGIBLE_FOR_PRODUCTION_REVIEW" || admission.eligibleForProductionReview !== true || admission.productionApprovalGranted !== false) throw new Error("market_batch_admission_not_approved_for_production_review");
   let permissionEvidence;
   try {
     permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
