@@ -128,7 +128,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "Published terms permit reasonable bounded query results and derived analytics for internal research, but prohibit bulk archive replication and raw or substantially similar redistribution. The project keeps collect/store/process denied pending explicit project-scope approval and a coverage evaluation because the current EGX coverage page reports only 3 of 261 listings with enough recent daily prices for a full page; display and redistribution remain prohibited.",
+      "reason": "Published terms permit reasonable bounded query results and derived analytics for internal research, but prohibit bulk archive replication and raw or substantially similar redistribution. The project keeps collect/store/process denied pending explicit project-scope approval and a coverage evaluation because the current EGX coverage page reports only 5 of 261 listings with enough recent daily prices for a full page; display and redistribution remain prohibited.",
       "uses": {
         "collect": "denied",
         "store": "denied",
