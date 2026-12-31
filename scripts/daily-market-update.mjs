@@ -9,6 +9,8 @@ import { dirname } from "node:path";
 import { decideMarketSession } from "./market-session-scheduler.mjs";
 import { validateRegistry, decide } from "./source-permission-gate.mjs";
 import { verifyApprovalEvidenceRegistrySync } from "./audit-source-permission-evidence.mjs";
+import { runSourceRefresh } from "./source-refresh-orchestrator.mjs";
+import { buildDailyRefreshEvidenceSummary } from "./daily-refresh-evidence-summary.mjs";
 
 const PERMISSIONS_PATH = new URL("../data/reference/source-permissions.json", import.meta.url);
 const CALENDAR_PATH = new URL("../data/reference/market-calendar-overrides.json", import.meta.url);
@@ -42,15 +44,47 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
     : calendarDecision.confirmed !== true
       ? "skipped_session_unconfirmed"
       : null;
+  // The scheduled runner deliberately injects no adapters. On a confirmed
+  // session the shared orchestrator records the same rights-gated outcomes used
+  // by future reviewed adapters, without making any provider call in this phase.
+  const sourceRefresh = sessionGateStatus ? null : await runSourceRefresh({
+    permissionRegistry: permissions,
+    sourceIds: permissions.sources.map(source => source.id),
+    adapters: {},
+    requestedSession: asOf,
+    marketSessionDecision: calendarDecision,
+    now,
+    startedAt,
+    repositoryRoot
+  });
+  const sourceRefreshEvidenceSummary = sourceRefresh?.evidenceSummary ??
+    buildDailyRefreshEvidenceSummary({
+      refreshReport: {
+        requestedSession: asOf,
+        startedAt,
+        completedAt: startedAt,
+        dataAdmission: { status: "not_evaluated" },
+        fieldSelection: { status: "not_evaluated", instruments: {} },
+        results: []
+      }
+    });
+  const refreshResultsBySource = new Map((sourceRefresh?.results ?? []).map(result => [result.sourceId, result]));
   const sourceRuns = permissions.sources.map(source => {
-    const checks = REQUIRED_USES.map(use => decide(permissions, source.id, use));
-    const denied = checks.filter(check => !check.allowed);
-    const status = sessionGateStatus || (denied.length ? "skipped_no_permission" : "skipped_no_data");
+    const refreshResult = refreshResultsBySource.get(source.id);
+    if (!sessionGateStatus && !refreshResult) {
+      throw new Error("source_refresh_result_missing_for_registered_source:" + source.id);
+    }
+    if (refreshResult && !["blocked", "not_configured"].includes(refreshResult.status)) {
+      throw new Error("unexpected_source_refresh_status_without_configured_adapters:" + refreshResult.status);
+    }
+    const checks = refreshResult?.permissionChecks ?? REQUIRED_USES.map(use => decide(permissions, source.id, use));
+    const denied = checks.filter(check => check.allowed !== true);
+    const status = sessionGateStatus || (refreshResult.status === "blocked" ? "skipped_no_permission" : "skipped_no_data");
     const failureReason = sessionGateStatus === "skipped_no_session"
       ? "The selected Cairo date is confirmed to have no EGX trading session; no source refresh was attempted."
       : sessionGateStatus === "skipped_session_unconfirmed"
         ? "The selected weekday is only a candidate; official EGX calendar evidence has not confirmed a trading session, so no source refresh was attempted."
-        : denied.length
+        : refreshResult.status === "blocked"
           ? "Required permissions are not approved: " + denied.map(item => item.use + "=" + item.decision).join(", ")
           : "Permissions are present but no reviewed provider adapter is configured; no market data was fetched.";
     return {
@@ -95,6 +129,7 @@ export async function buildDailyMarketUpdate({ now = new Date(), date = null, pe
     noAdapterCount,
     pricesFetched: false, sessionPublished: false,
     sources: sourceRuns,
+    sourceRefreshEvidenceSummary,
     note: "Scheduler and audit ledger only. No prices were fetched and no trading session was published."
   };
 }
@@ -109,6 +144,22 @@ function validGregorianDate(value) {
 }
 
 function validatePersistableUpdateReport(report) {
+  const evidence = report?.sourceRefreshEvidenceSummary;
+  const validEvidence = evidence && evidence.schemaVersion === "1.0.0" &&
+    evidence.reportType === "daily_refresh_evidence_summary" && evidence.sessionDate === report.asOf &&
+    Array.isArray(evidence.sources) && evidence.sessionCompleteness === "not_established" &&
+    evidence.safeguards?.readOnly === true && evidence.safeguards?.fetchesMarketData === false &&
+    evidence.safeguards?.grantsPermissions === false && evidence.safeguards?.changesSelectorEligibility === false &&
+    evidence.safeguards?.publishesPrices === false;
+  if (!validEvidence) throw new TypeError("daily refresh evidence summary violates the read-only persistence contract");
+  const evidenceStates = new Set(["blocked_rights", "unknown_missing_evidence", "available_diagnostics", "not_run"]);
+  for (const source of evidence.sources) {
+    if (!source || typeof source.sourceId !== "string" || !evidenceStates.has(source.state) ||
+        !evidenceStates.has(source.rightsState) || !Array.isArray(source.permissionChecks) ||
+        !Array.isArray(source.selectedFields)) {
+      throw new TypeError("daily refresh evidence source is malformed");
+    }
+  }
   if (!report || typeof report !== "object" || Array.isArray(report) ||
       report.schemaVersion !== "1.0.0" || !validGregorianDate(report.asOf) ||
       typeof report.recordedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(report.recordedAt) ||
@@ -196,6 +247,7 @@ export async function persistDailyMarketUpdate(report, { ledgerDir = LEDGER_DIR,
     skippedSessionUnconfirmedCount: report.skippedSessionUnconfirmedCount,
     noAdapterCount: report.noAdapterCount, pricesFetched: false, sessionPublished: false,
     sources: report.sources.map(({ sourceId, status, failureReason }) => ({ sourceId, status, failureReason })),
+    sourceRefreshEvidenceSummary: report.sourceRefreshEvidenceSummary,
     ledger: "data/market-data/update-runs/" + month + ".jsonl",
     note: report.note
   };
