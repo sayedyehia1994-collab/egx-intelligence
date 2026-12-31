@@ -83,6 +83,7 @@ export async function runSourceRefresh({
   permissionRegistry,
   sourceIds,
   adapters = {},
+  admitAndArchive = null,
   requestedSession = null,
   marketSessionDecision,
   now = new Date(),
@@ -90,6 +91,7 @@ export async function runSourceRefresh({
   repositoryRoot = process.cwd()
 }) {
   validateRegistry(permissionRegistry);
+  if (admitAndArchive !== null && typeof admitAndArchive !== "function") throw new TypeError("admitAndArchive must be a function when supplied");
   const permissionEvidence = await verifyApprovalEvidenceRegistry(permissionRegistry, { repositoryRoot });
   if (!permissionEvidence.ok) throw new Error("source_permission_evidence_invalid: " + permissionEvidence.errors.join("; "));
   if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
@@ -160,11 +162,43 @@ export async function runSourceRefresh({
         results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
         continue;
       }
+      let dataAdmitted = false;
+      let admissionStatus = "not_evaluated";
+      let admissionReason = adapterStatus === "failed" ? "adapter_reported_failure" : null;
+      let archiveRecordId = null;
+      if (adapterStatus === "succeeded" && output.batch !== undefined && output.rawPayload !== undefined && admitAndArchive) {
+        try {
+          const admissionResult = await admitAndArchive({
+            sourceId,
+            requestedSession,
+            batch: output.batch,
+            rawPayload: output.rawPayload,
+            marketSessionDecision,
+            permissionRegistry,
+            permissionChecks
+          });
+          if (admissionResult?.admitted === true && typeof admissionResult.recordId === "string" && admissionResult.recordId.trim()) {
+            dataAdmitted = true;
+            admissionStatus = "admitted";
+            archiveRecordId = admissionResult.recordId;
+          } else {
+            admissionStatus = typeof admissionResult?.status === "string" ? admissionResult.status : "blocked";
+            admissionReason = typeof admissionResult?.reason === "string" ? admissionResult.reason : "market_batch_not_admitted_or_archived";
+          }
+        } catch (error) {
+          admissionStatus = "failed";
+          admissionReason = "admission_or_archive_failed";
+        }
+      } else if (adapterStatus === "succeeded" && output.batch !== undefined && output.rawPayload !== undefined) {
+        admissionReason = "admission_archive_handoff_not_configured";
+      }
       results.push({
         sourceId,
         status: adapterStatus,
-        dataAdmitted: false,
-        admissionStatus: "not_evaluated",
+        dataAdmitted,
+        admissionStatus,
+        admissionReason,
+        archiveRecordId,
         reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
         errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
         batchId: typeof output?.batchId === "string" ? output.batchId : null,
@@ -198,6 +232,19 @@ export async function runSourceRefresh({
         ? "blocked"
         : "not_configured";
 
+  const admissionAttempts = results.filter(result => result.admissionStatus && result.admissionStatus !== "not_evaluated");
+  const admittedCount = admissionAttempts.filter(result => result.dataAdmitted === true).length;
+  const dataAdmission = {
+    status: admissionAttempts.length === 0 ? "not_evaluated" :
+      admittedCount === admissionAttempts.length ? "admitted" :
+      admittedCount > 0 ? "partial" : "blocked",
+    admitted: admissionAttempts.length > 0 && admittedCount === admissionAttempts.length,
+    attemptedCount: admissionAttempts.length,
+    admittedCount,
+    blockedCount: admissionAttempts.length - admittedCount,
+    reason: admissionAttempts.length === 0 ? "no normalized batch was submitted to the admission/archive handoff" : null
+  };
+
   return {
     schemaVersion: "1.0.0",
     status,
@@ -212,11 +259,5 @@ export async function runSourceRefresh({
     blockedCount,
     notConfiguredCount,
     complete: status === "success",
-    dataAdmission: {
-      status: "not_evaluated",
-      admitted: false,
-      reason: "source refresh orchestration does not validate or admit market-data batches"
-    },
-    results
-  };
+    dataAdmission,\n    results\n  };
 }
