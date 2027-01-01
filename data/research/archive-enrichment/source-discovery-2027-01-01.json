@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2027-01-01",
+  "status": "research_discovery_only_not_admitted",
+  "policy": "public_discovery_metadata_only_rights_fail_closed",
+  "sources": [
+    {
+      "id": "egx_listed_stocks_directory",
+      "source": "Egyptian Exchange",
+      "url": "https://beta.egx.com.eg/en/listed/stocks",
+      "source_class": "official_primary",
+      "observed_at": "2027-01-01",
+      "observation": "Search-indexed page reported 269 securities; direct page open reported Last Updated N/A and zero rows.",
+      "discovery_status": "inconsistent_incomplete",
+      "collect": "denied",
+      "store": "denied",
+      "process": "denied",
+      "display": "denied",
+      "redistribute": "denied",
+      "data_admitted": false
+    },
+    {
+      "id": "egx_media_center_financials",
+      "source": "Egyptian Exchange",
+      "url": "https://beta.egx.com.eg/en/media-center?tab=financials",
+      "source_class": "official_primary",
+      "observed_at": "2027-01-01",
+      "observation": "News Center exposes disclosure and financials filters; indexed issuer financial-result notices were visible.",
+      "discovery_status": "surface_verified_content_not_archived",
+      "collect": "denied",
+      "store": "denied",
+      "process": "denied",
+      "display": "denied",
+      "redistribute": "denied",
+      "data_admitted": false
+    },
+    {
+      "id": "fra_official",
+      "source": "Financial Regulatory Authority",
+      "url": "https://fra.gov.eg/",
+      "source_class": "official_regulatory",
+      "observed_at": "2027-01-01",
+      "observation": "Existing source registry identifies it as a candidate source for capital approvals and regulatory decisions.",
+      "discovery_status": "candidate_not_event_captured",
+      "collect": "denied",
+      "store": "denied",
+      "process": "denied",
+      "display": "denied",
+      "redistribute": "denied",
+      "data_admitted": false
+    },
+    {
+      "id": "mcdr_official",
+      "source": "Misr for Central Clearing, Depository and Registry",
+      "url": "https://www.mcdr.com.eg/",
+      "source_class": "official_market_infrastructure",
+      "observed_at": "2027-01-01",
+      "observation": "Existing source registry identifies it as a candidate for distributions and corporate-action confirmation.",
+      "discovery_status": "candidate_not_event_captured",
+      "collect": "denied",
+      "store": "denied",
+      "process": "denied",
+      "display": "denied",
+      "redistribute": "denied",
+      "data_admitted": false
+    },
+    {
+      "id": "moed_issuer_ir_example",
+      "source": "The Egyptian Modern Education Systems",
+      "url": "https://www.moed.com.eg/investors",
+      "source_class": "issuer_primary_example",
+      "observed_at": "2027-01-01",
+      "observation": "Public investor page lists financial statements and board/shareholder reports across multiple years from 2013 through 2026.",
+      "discovery_status": "issuer_example_only_not_market_wide",
+      "collect": "denied",
+      "store": "denied",
+      "process": "denied",
+      "display": "denied",
+      "redistribute": "denied",
+      "data_admitted": false
+    }
+  ],
+  "limitations": [
+    "No original response/document bytes retained.",
+    "No permission approval inferred from public accessibility.",
+    "Current directory count is inconsistent and must not be treated as a complete capture.",
+    "No historical delisted universe has been populated.",
+    "No corporate actions, disclosures, financial statement bytes or derived metrics are admitted."
+  ]
+}
