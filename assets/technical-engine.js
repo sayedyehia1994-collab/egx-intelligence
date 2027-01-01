@@ -33,7 +33,7 @@
         if(high<low||close>high||close<low)errors.push({index:i,code:"inconsistent_ohlc",message:"high/low must contain close"});
         if(open!==null&&(open<=0||open>high||open<low))errors.push({index:i,code:"inconsistent_open",message:"open must be positive and inside high/low"});
       }
-      if(bar.volume!==undefined&&bar.volume!==null){const volume=number(bar.volume);if(volume===null||volume<0)errors.push({index:i,code:"invalid_volume",message:"volume must be null or a finite non-negative number"});}
+      if(bar.volume!==undefined&&bar.volume!==null){const volume=number(bar.volume);if(volume===null||!Number.isSafeInteger(volume)||volume<0)errors.push({index:i,code:"invalid_volume",message:"volume must be null or a non-negative safe integer"});}
     }
     return {valid:errors.length===0,count:bars.length,start:bars[0]?.date??null,end:bars[bars.length-1]?.date??null,errors,warnings};
   }
