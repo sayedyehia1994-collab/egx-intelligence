@@ -249,20 +249,27 @@
         "provider_claims_all_EGX_listings_live_quotes_trades_bars_and_full_history",
         "REST_and_WebSocket_claimed"
       ],
-      "access": "developer_preview; API key signup advertised; no credentials requested or endpoint tested",
+      "access": "developer_preview; signup and API-key workflow advertised; public quickstart shows authenticated account and paper-order calls but the reviewed page does not expose a verifiable market-data response schema; no credentials requested and no endpoint tested",
       "automation_status": "blocked_pending_identity_data_provenance_and_final_contract_review",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 2,
-      "admission": "Do not integrate: public legal center labels Terms of Service a design draft and says body text is placeholder; no completed API licence, data-processing agreement, exchange authorization, data provenance or operating entity evidence verified. Free pricing claims are not a data licence.",
+      "admission": "Do not integrate: pricing claims free real-time quotes/trades/bars for every EGX listing and full historical bars, but the legal center explicitly labels the Terms of Service a design draft with placeholder body text; no completed API License & Developer Agreement or Data Processing Agreement text, exchange authorization, source provenance, data retention/display rights, or independently verifiable operator identity was established. The public docs page reviewed exposes a quickstart and endpoint-category navigation, not a usable market-data schema/coverage specification. Free pricing claims are not a data licence.",
       "url": "https://egxapi.com/",
       "pricing_url": "https://egxapi.com/pricing/",
       "legal_url": "https://egxapi.com/legal/",
       "evidence_urls": [
+        "https://egxapi.com/",
         "https://egxapi.com/pricing/",
-        "https://egxapi.com/legal/"
+        "https://egxapi.com/docs/",
+        "https://egxapi.com/legal/",
+        "https://egxapi.com/status/"
       ],
-      "observed_at": "2026-12-29"
+      "observed_at": "2027-01-01",
+      "documentation_url": "https://www.egxapi.com/docs/",
+      "status_url": "https://egxapi.com/status/",
+      "legal_review_finding": "Terms of Service page states design draft; all substantive clauses are placeholder text pending counsel wording. Legal page lists API License & Developer Agreement and Data Processing Agreement but reviewed page does not provide completed agreement text.",
+      "data_contract_review_finding": "Quickstart shows GET /v2/account and POST /v2/orders with API-key authentication; reviewed public page does not expose the market-data bars request/response schema, symbol universe, historical pagination semantics, or OHLCV field definitions."
     },
     {
       "id": "egx_mcp_unofficial",
