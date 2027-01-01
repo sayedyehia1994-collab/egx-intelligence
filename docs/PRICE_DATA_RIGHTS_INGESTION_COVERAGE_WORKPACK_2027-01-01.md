@@ -422,3 +422,20 @@ Findings:
 Decision: **NOT ADMITTED as a data source or production adapter**. Retain only as a software architecture reference for symbol normalization, attribution, provider health and failover patterns. Do not copy or enable its provider adapters for EGX Intelligence unless the upstream provider separately grants the exact collection, retention, processing and display rights and the technical contract is independently proven.
 
 No repository code was installed or executed; no API key, account, endpoint, market data or external service was accessed.
+
+
+
+### Alpha Vantage and Finnhub official coverage recheck — 2027-01-01
+
+Official documentation reviewed:
+- Alpha Vantage API docs: https://www.alphavantage.co/documentation/
+- Alpha Vantage support/quota: https://www.alphavantage.co/support/
+- Finnhub API docs: https://api.finnhub.io/docs/api
+- Finnhub market-data pricing: https://finnhub.io/pricing-stock-api-market-data and https://www.finnhub.io/pricing
+
+Findings:
+- Alpha Vantage documents `TIME_SERIES_DAILY` as global daily OHLCV and gives sample venues such as US, London, Toronto, Germany, India and China. The reviewed docs do not identify EGX or establish an Egyptian venue suffix/mapping. The free tier is 25 requests/day; compact daily history is 100 points, while full history is premium. The existence of a global API is not proof of EGX coverage or project-specific collection/retention/display rights. No EGX symbol was queried.
+- Finnhub documentation states international real-time stock quotes require Enterprise. Its stock-candle OHLCV endpoint is marked Premium. Published international OHLC pricing lists TSX, LSE, Euronext and Deutsche Börse, not EGX; the free plan is US-focused. No free EGX OHLCV entitlement is demonstrated.
+- No account, key, API request, test symbol lookup or data retrieval was performed.
+
+Decision: both remain **NOT ADMITTED** for EGX Intelligence's unattended full-universe daily OHLCV. Alpha Vantage is an unverified venue-coverage lead with a restrictive free quota and premium full history; Finnhub's published plan/market coverage excludes a demonstrated free EGX OHLCV path. Keep all five operational permissions denied until exact EGX coverage and written rights for automated retrieval, retention, internal processing, display and redistribution are established.
