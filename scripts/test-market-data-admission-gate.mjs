@@ -99,9 +99,9 @@ assert.equal(research.blockers.length, 0);
 assert.ok(research.gates.some(gate => gate.id === "raw_snapshot_bytes" && gate.passed),
   "raw snapshot provenance must be backed by retained bytes, not hash metadata alone");
 const missingRetainedSnapshot = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
   requestedTickers: ["ABUK", "COMI"],
-  snapshot: { ...snapshot, sourceDocumentPath: "evidence/missing-snapshot.bin" },
-  ...validAdmissionArgs
+  snapshot: { ...snapshot, sourceDocumentPath: "evidence/missing-snapshot.bin" }
 });
 assert.ok(missingRetainedSnapshot.blockers.some(gate => gate.gate === "raw_snapshot_bytes" &&
   gate.reason.includes("unavailable_or_unsafe")),
