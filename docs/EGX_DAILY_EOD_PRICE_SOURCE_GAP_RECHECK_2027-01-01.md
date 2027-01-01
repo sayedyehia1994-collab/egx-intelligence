@@ -198,3 +198,10 @@ Evidence:
 - EGX official Market Totals: https://beta.egx.com.eg/en/market/market-watch/totals
 - EGX mobile app on Google Play (developer: The Egyptian Exchange): https://play.google.com/store/apps/details?hl=en&id=com.egx.egxgate
 - EGX mobile app on Apple App Store: https://apps.apple.com/eg/app/the-egyptian-exchange/id6753709305
+
+
+### Community aggregator borsa — software reference, not historical EOD source — 2027-01-01
+
+Reviewed https://github.com/7ashraf/borsa. The repository is MIT-licensed software, but its own legal note says the software licence is not a market-data licence and leaves upstream terms to the operator. Inspected Alpha Vantage and Finnhub adapters are quote-only (`GLOBAL_QUOTE` and `/quote` respectively); Finnhub's mapped quote volume is null. Optional Yahoo/yfinance support is disabled by default and does not establish unattended collection or retention rights. No complete historical daily OHLCV contract or full-universe provider coverage is demonstrated.
+
+Decision: software architecture reference only; not admitted as a market-data source or production adapter. No code execution, API key, provider request or data retrieval occurred.
