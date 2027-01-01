@@ -110,3 +110,15 @@ Public evidence:
 - Swagger UI: https://ticker.egidegypt.com/index.html
 - EGID Market Data services and separately packaged EOD products: https://egidegypt.com/market-data.html
 - EGID contact details (market data department): https://www.egidegypt.com/contact-us.html
+
+
+### Additional leads: EGX.news free live tier and community downloaders
+
+The EGX.news catalogue also advertises a free developer tier for its RapidAPI live-price/depth REST API. This is a limited live quote/depth lead, not evidence of a free historical daily EOD OHLCV archive or a right to retain and process the feed. Its own Historic Daily (EOD) product remains separately priced at USD 1 per stock, while automated EOD S3 delivery is billed per day. No RapidAPI account, key, API call or download was made.
+
+Two public GitHub projects surfaced as download tools (`mmabas77/egxpy` and `essamanalyst/egx-data`). Their descriptions point to Yahoo Finance and/or a CORS proxy rather than an independently licensed EGX primary feed; the latter advertises 35+ companies, not the full exchange universe. Open-source code licensing does not grant rights to the upstream market data, and proxying a provider does not change its terms. Neither project is admitted as a source or used for collection.
+
+Sources:
+- https://egx.news/en/our-data
+- https://github.com/mmabas77/egxpy
+- https://github.com/essamanalyst/egx-data
