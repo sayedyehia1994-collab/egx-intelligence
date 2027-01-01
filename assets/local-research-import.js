@@ -60,7 +60,7 @@
    const cells=splitLine(lines[i],delimiter);if(cells.length!==headers.length)throw new Error("Column count mismatch on CSV row "+(i+1)+".");
    const get=k=>index[k]===undefined?"":cells[index[k]];
    const ticker=String(get("ticker")||meta.ticker||"").trim().toUpperCase();if(!ticker)throw new Error("Missing ticker on row "+(i+1)+".");symbols.add(ticker);
-   const currency=String(get("currency")||meta.currency||"unknown").trim().toUpperCase();currencies.add(currency);
+   const currencyRaw=String(get("currency")||meta.currency||"unknown").trim();const currency=currencyRaw.toLowerCase()==="unknown"?"unknown":currencyRaw.toUpperCase();currencies.add(currency);
    const adjustment=String(get("adjustment")||meta.adjustment||"unknown").trim().toLowerCase();adjustments.add(adjustment);
    const bar={date:parseDate(get("date")),open:parseNumber(get("open"),"open"),high:parseNumber(get("high"),"high"),low:parseNumber(get("low"),"low"),close:parseNumber(get("close"),"close"),volume:index.volume===undefined?null:parseNumber(get("volume"),"volume")};
    if(bar.open<=0||bar.high<=0||bar.low<=0||bar.close<=0||bar.low>bar.high||bar.low>bar.open||bar.open>bar.high||bar.low>bar.close||bar.close>bar.high)throw new Error("Invalid OHLC relationship on CSV row "+(i+1)+".");
