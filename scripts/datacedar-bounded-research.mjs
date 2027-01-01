@@ -39,7 +39,8 @@ function validateBars(data, symbols, startMs, endMs) {
   if (JSON.stringify(keys) !== JSON.stringify(expected)) throw new Error("response_symbol_set_mismatch");
   const summary = {};
   for (const sid of symbols) {
-    const rows = data[sid];
+    const responseKey = Object.keys(data).find(key => key.toUpperCase() === sid);
+    const rows = data[responseKey];
     if (!Array.isArray(rows) || rows.length > MAX_ROWS_PER_SYMBOL) throw new Error("invalid_or_oversized_bar_series:" + sid);
     let previous = -Infinity;
     for (const row of rows) {
