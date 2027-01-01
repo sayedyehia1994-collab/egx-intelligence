@@ -826,7 +826,7 @@
       ],
       "access": "official_Thndr_MCP_with_user_sign_in_tool_allowlist_and_mobile_approval; interactive assistant access",
       "automation_status": "prohibited_by_published_terms_pending_explicit_written_exception",
-      "storage_rights": "not_verified_for_external_private_archive; automated retrieval is restricted by published terms",
+      "storage_rights": "not_verified_for_external_private_archive_or_systematic_EOD_collection",
       "display_rights": "owner_approved_interactive_assistant use documented; copying/downloading/displaying service content and external-app display not authorized by reviewed terms",
       "priority": 2,
       "admission": "interactive owner-approved research interface only; not admitted as an EGX Intelligence source adapter or unattended EOD collector. Official MCP documentation does not override Thndr Terms & Conditions Version 1.2 (15 March 2025), which prohibit automated agents/scripts generating automated searches, requests or queries, scraping/data mining, and using the Services to build a similar or competitive service; copying/downloading/displaying content is restricted except as expressly permitted. Reconsider only on explicit written exception covering this exact external personal research platform and each intended use.",
