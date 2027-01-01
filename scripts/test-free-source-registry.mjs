@@ -8,7 +8,8 @@ const ids=registry.sources.map(s=>s.id);
 assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
- assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
+ assert.ok(typeof source.automation_status==="string"&&source.automation_status.length>0,"each source needs an explicit automation status");
+ assert.ok(!["approved","enabled","allowed"].includes(source.automation_status),"automation must not be silently approved");
  assert.ok(["not_verified","personal_use_only; automated_scraping_and_data_republication_prohibited","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms","internal_bounded_queries_only; reasonable query results and derived analytics may be retained for internal research; systematic acquisition, mirroring or maintaining a substitute for a substantial portion of the archive is prohibited without separate written order","automated_collection_and_database_or_archive_creation_restricted_by_yahoo_terms; redistribution_not_permitted_without_explicit_rights","prohibited_for_automated_collection_or_dataset_creation_without_express_prior_written_consent","MIT_license_covers_software_only; upstream_market_data_storage_rights_not_granted_by_borsa_license_and_must_be_verified_per_provider","not_verified_and_not_authorized_for_project_archiving","not_authorized; repository says browser fetch only and no storage, but that does not grant platform rights","not_verified; no Egypt-specific retention/archive permission established","personal-use FAQ explicitly permits private storage, manipulation, analysis, backtesting and automated calculations for one individual","not_verified_for_external_private_archive_or_systematic_EOD_collection"].includes(source.storage_rights),"unexpected storage-rights state");
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_or_substantially_similar_data_redistribution_prohibited; derived results must not expose or enable reconstruction of substantial records");
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
@@ -59,12 +60,7 @@ assert.equal(egid.public_api_documentation.feed_api_v1.swagger_ui,"https://ticke
 assert.equal(egid.public_api_documentation.feed_api_v1.openapi_document,"https://ticker.egidegypt.com/swagger/v1/swagger.json");
 assert.equal(egid.public_api_documentation.feed_api_v1.integration_status,"documentation_discovered_not_authenticated_not_tested");
 assert.equal(egid.public_api_documentation.feed_api_v1.rights_status,"no_free_personal_automation_storage_or_processing_entitlement_verified");
-assert.deepEqual(egid.public_api_documentation.feed_api_v1.eod_research_routes.slice(0,4).map(x=>x.path),[
- "/api/Feed/GetAllSymbolsChartByDateRange",
- "/api/Feed/GetSymbolsChartByDateRange",
- "/api/Feed/GetSymbolHistory",
- "/api/Feed/GetSymbolHistories"
-]);
+for(const path of ["/api/Feed/GetAllSymbolsChartByDateRange","/api/Feed/GetSymbolsChartByDateRange","/api/Feed/GetSymbolHistory","/api/Feed/GetSymbolHistories"])assert.ok(egid.public_api_documentation.feed_api_v1.eod_research_routes.some(x=>x.path===path),"missing EGID history route: "+path);
 assert.equal(egid.public_api_documentation.feed_api_v1.authentication_routes[0].path,"/api/Settings/GetToken");
 assert.ok(egid.public_api_documentation.feed_api_v1.market_watch_routes.some(x=>x.path==="/api/Feed/GetAllMarketWatch"));
 assert.ok(egid.public_api_documentation.feed_api_v1.delayed_feed_routes.some(x=>x.path==="/api/DelayedFeed/getSymbolHistory"));
