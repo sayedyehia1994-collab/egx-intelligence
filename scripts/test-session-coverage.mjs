@@ -28,6 +28,12 @@ assert.equal(missing.universeEvidenceVerificationClaimed,false);
 assert.equal(missing.records.find(x=>x.instrumentId==="EGS38191C010").status,"provider_missing");
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"UNKNOWN",date:sessionDate,open:1,high:1,low:1,close:1,volume:0}]}),/outside the session universe/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:0,low:1,close:1,volume:0}]}),/invalid OHLCV/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS000000002",date:sessionDate,open:1,high:1,low:1,close:1,volume:1}]}),/conflicts with non-active/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,
+ bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:10,high:11,low:9,close:10.5,volume:100}],
+ noTradeEvidence:[{instrumentId:"EGS38191C010",sessionDate,evidenceId:"contradictory-no-trade"}]}),/conflicts with an admitted price bar/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,
+ noTradeEvidence:[{instrumentId:"EGS000000002",sessionDate,evidenceId:"suspended-no-trade"}]}),/conflicts with non-active/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,noTradeEvidence:[{instrumentId:"EGS000000001",sessionDate,evidenceId:""}]}),/requires matching instrument/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[...universe.instruments,universe.instruments[0]]}}),/duplicate canonical/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[{instrumentId:"X",status:"suspended"}]}}),/statusEvidenceId/);
