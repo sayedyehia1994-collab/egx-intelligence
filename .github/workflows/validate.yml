@@ -175,6 +175,10 @@ jobs:
         run: node --check scripts/resolve-first-affected-session.mjs
       - name: Test first affected exchange session resolver
         run: node scripts/test-first-affected-session.mjs
+      - name: Check corporate event bitemporal identity bridge
+        run: node --check scripts/resolve-corporate-event-identity.mjs
+      - name: Test corporate event bitemporal identity bridge
+        run: node scripts/test-corporate-event-identity.mjs
 
       # Register integrity checks are repository-local and must run even when
       # external historical-source permissions are denied. Only report builds
