@@ -200,3 +200,15 @@ A subsequent provider-specific search found that EODHD **does list an Egyptian E
 However, it does **not** establish a free EOD entitlement. The free-plan marketing page advertises 20 calls/day and one year of history generally, but the Egyptian ticker pages route EOD access to the paid EOD package. The 277 active-ticker directory count is not a verified point-in-time EGX universe or proof that all 277 have complete daily OHLCV history. No API key or request was made.
 
 **Updated decision:** EODHD is now a technically credible *paid EGX EOD candidate*, but remains excluded under the no-purchase rule. It is not a free-source solution on the evidence currently visible. The prior personal-use terms remain relevant only to usage classification; they do not make the EOD feed free or prove upstream exchange entitlement for this exact EGX dataset. If the owner later changes the no-purchase boundary, require written confirmation of Egypt EOD entitlement, exact coverage/history, adjusted vs raw OHLCV, API quotas, source provenance, and private retention/processing rights before any subscription.
+
+
+### EODHD personal-use clarification — 2027-01-01
+
+A further review of EODHD's own Help Center resolves the owner-only display question that remained open in the earlier assessment:
+
+- The personal-use FAQ explicitly says that an individual's private research, backtesting, paper-trading system and automated calculations are covered by a personal plan, provided data and results are not provided to anyone else: https://eodhd.com/help/personal-use
+- It explicitly permits private display to the subscriber on their own computer, phone and tablet. Displaying to anyone else, sharing, retransmission and redistribution remain prohibited.
+- The plans FAQ confirms the Free plan offers 20 API calls/day and one year of EOD history, but does not identify Egypt/EGX as a guaranteed free entitlement or prove that the Egyptian ticker pages' EOD package is included: https://eodhd.com/help/plans
+- The pricing page continues to advertise the EOD Historical tier at USD 19.99/month: https://eodhd.com/pricing
+
+**Correction to the earlier blocker:** owner-only display is no longer an unresolved rights question for a qualifying personal plan; EODHD's published personal-use FAQ explicitly permits it. No separate written display permission is needed for that stated personal-use case. The remaining admission blocker is data entitlement and coverage: the free plan's generic global wording does not prove free EGX EOD availability, while Egyptian ticker pages advertise the paid EOD package. The source remains denied in the production registry until free EGX EOD entitlement, actual daily OHLCV access and sufficient universe/history coverage are established. No account, key, API call or purchase was made.
