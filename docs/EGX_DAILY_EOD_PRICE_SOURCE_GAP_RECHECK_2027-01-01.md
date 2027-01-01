@@ -225,3 +225,18 @@ Sources:
 - https://www.mansamarkets.com/pricing
 - https://mansaapi.com/docs/markets
 - https://www.mansamarkets.com/methodology
+
+
+### Mansa Markets free tier — correction and rights boundary — 2027-01-01
+
+The official developer documentation and pricing page clarify that the Standard free tier includes the EGX stock directory, latest stock quotes and quote batches of up to 50 symbols, with 100 requests/day and 1,500/month. Quote data updates every 30 minutes during market hours and responses include `updated_at`. The pricing page explicitly permits display in the user's own app or public site with visible Mansa attribution.
+
+This does **not** provide free historical daily OHLCV. The history endpoint is Professional-only (daily history for Egypt is advertised from 1995). The Terms permit internal business purposes or personal projects through the API, but prohibit bots against the web terminal, preserve underlying exchange data rights, and the pricing FAQ says financial-data/research/analytics products require a Research or Platform/AI licence. Whether this private owner-only EGX Intelligence project qualifies as a personal project is not unambiguously resolved; automated collection and durable private retention are not expressly granted.
+
+**Decision:** Mansa remains blocked for unattended ingestion and storage pending scope and underlying EGX rights clarification. Its free tier is only a potential latest-quote reference, not the free historical EOD solution. No account, key, API call, external contact or data retrieval was performed.
+
+Sources:
+- https://www.mansamarkets.com/developers
+- https://www.mansamarkets.com/pricing
+- https://www.mansamarkets.com/terms
+- https://mansaapi.com/docs
