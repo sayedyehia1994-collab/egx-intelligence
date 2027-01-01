@@ -10,7 +10,7 @@ The technical research page accepts a user-selected CSV file and passes validate
 - No network upload, provider connection, API key, server endpoint, or repository write is used.
 - By default, imported rows remain in page memory. The user must explicitly choose **حفظ مجموعة البيانات محليًا** to persist a dataset in IndexedDB for the same browser profile and site origin.
 - Saved records contain normalized bars, provenance, and import metadata in one IndexedDB record/transaction. The original CSV file is not stored.
-- Saved datasets can be listed, reloaded for recalculation, or explicitly deleted from that browser. They are not synchronized, encrypted by this feature, backed up, or shared across devices/browsers.
+- Saved datasets can be listed, reloaded for recalculation, or explicitly deleted from that browser. Re-importing the exact same file for the same ticker is rejected as a duplicate; no existing record is silently overwritten. They are not synchronized, encrypted by this feature, backed up, or shared across devices/browsers.
 - Clearing site data/browser storage may delete saved datasets.
 - The tool is not connected to scheduled refresh, source selection, shared archives, publication builder, or public datasets.
 - The user must have rights to use the selected file. Importing does not establish or grant rights.
