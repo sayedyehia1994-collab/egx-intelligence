@@ -161,3 +161,12 @@ Minimum acceptable daily bar per instrument/session: session date, canonical EGX
 ### EOD acceptance gate
 
 A candidate is not admitted until it proves (a) EOD publication timing after the session, (b) complete point-in-time EGX instrument coverage or explicit coverage limitations, (c) OHLCV semantics and raw/adjusted basis, (d) automated access and private storage/processing permission, and (e) reproducible historical backfill. A daily run should execute after the source's normal publication window with bounded retries, then reconcile every expected instrument. No real-time freshness SLA is required.
+
+
+### Additional EOD market-data leads reviewed — 2027-01-01
+
+- **EGX.news (commercial, excluded under current budget boundary):** its public dataset page advertises 276 EGX stocks and a Historic Daily (EOD) CSV dataset described as full IPO-to-present adjusted daily series, priced at USD 1 per stock. This is unusually explicit EOD coverage/format evidence, but the displayed price model is paid, the page does not establish free personal access, and the adjustment basis is described as adjusted rather than raw. Do not purchase or integrate. Retain only as a benchmark for what complete EOD coverage could look like if the owner ever changes the no-purchase rule.
+- **FoudaLens / SIA House:** its reports page states that the company signed an agreement with EGID for EGX market data and shows daily index/market breadth summaries. This confirms another downstream EGID relationship, not an open API or a public raw OHLCV feed. Its published archive currently reads as market summaries, so it is not admitted as the underlying price collector.
+- **EGX0 methodology disclosure:** the site says its close prices arrive after the session from a commercial market-data provider, but does not identify that upstream provider publicly. This supports the feasibility of a post-close file workflow in principle, not permission for us to automate EGX0 downloads or identify/license its upstream feed.
+
+References: https://www.egx.news/en/our-data ; https://foudalens.com/en/reports ; https://www.egx0.com/methodology
