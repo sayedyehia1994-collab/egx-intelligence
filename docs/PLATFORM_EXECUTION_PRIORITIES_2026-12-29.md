@@ -154,3 +154,39 @@ No new technical indicator, strategy score or chart control should be promoted a
 Production use remains blocked while any required source permission is unknown, canonical identity is unverified, source bytes are not retained/verified, session coverage is incomplete, corporate-action basis is unresolved, statistical results fail the declared inference procedure, or a holdout has been inspected during tuning.
 
 Passing a code test proves only that the tested contract behaves as specified. It does not prove that a source is licensed, an archive is complete, a factor predicts returns, or a stock should be bought.
+
+## Source coverage recheck — 2027-01-01
+
+### DataCedar: bounded research candidate, not a full-universe ingestion source
+
+The current EGX landing page lists 261 symbol pages and states that daily history availability varies by symbol; the EGX-specific API instructions say one call per symbol. The general v3 API documentation separately describes a multi-symbol bars endpoint with Explorer capped at three symbols per request. Because the EGX page explicitly says one call per symbol, batch eligibility for EGX is unresolved and must not be assumed.
+
+The general API response contract is technically useful for future adapter design: daily rows expose `ts_ms` (UTC epoch milliseconds), OHLC, volume, adjustment basis, and metadata including currency, timezone, symbol identity and request timestamp. Daily bars are fetched separately from minute bars and may differ in prices and volume; minute coverage can omit auctions and is not guaranteed to be delayed by a fixed interval.
+
+The current Terms of Service (updated 2026-12-23) allow bounded internal research queries and reasonable retained query results/derived analytics, but prohibit systematically acquiring, mirroring, reconstructing or maintaining a substitute for a substantial portion of the archive. The terms explicitly say that normal pagination over a bounded research query is allowed, but automation whose practical effect is archive replication is not. Therefore the full EGX daily universe cannot be populated from this tier under the published terms without a separate written order. Keep the project permission registry closed for full-universe collection/storage/processing; do not treat the no-card API key as a data-ingestion licence.
+
+Evidence:
+- https://datacedar.com/markets/egx
+- https://datacedar.com/docs
+- https://datacedar.com/terms
+
+### EOD Historical Data: EGX exists, but free whole-market quota is insufficient
+
+EODHD's EGX exchange directory lists 277 active tickers and identifies the venue as EGX/NILX. The published free plan is limited to 20 API calls per day and one year of EOD history. Its documentation lists a whole-exchange Bulk EOD request at 100 calls per exchange per day, which exceeds the free daily quota; per-symbol requests for 277 tickers would also exceed the quota if one request is required per symbol. EODHD's individual EGX ticker pages advertise the EOD Historical package at USD 19.99/month. That paid route remains excluded.
+
+EODHD's personal-use FAQ permits one person's private research, storage, automated calculations and owner-only display on their own devices, while prohibiting display/access to others and business/product use. This is not a licence for a shared/public EGX Intelligence platform. No account, API key, data request or purchase was made.
+
+Evidence:
+- https://eodhd.com/exchange/EGX
+- https://eodhd.com/lp/historical-eod-api
+- https://eodhd.com/pricing
+- https://eodhd.com/help/personal-use
+- https://eodhd.com/help/plans
+
+### Universe-count reconciliation warning
+
+The latest public EGX beta stock directory search result reports 269 companies; EODHD reports 277 active tickers; DataCedar lists 261 symbol pages. These are different provider-defined counts and may count securities, tickers, share classes or listing records differently. They are not a like-for-like completeness comparison. Reconcile by canonical ISIN and effective-dated listing identity, not by raw count. No provider's directory count proves complete OHLCV coverage.
+
+### Decision
+
+Neither provider is admitted for automated full-universe platform ingestion under the current no-paid-data policy and published terms. DataCedar remains a bounded internal-research candidate only; EODHD remains an owner-only personal-use option whose free quota is inadequate for the whole EGX universe. Continue prioritising official EGX/EGID routes, but keep their automated collection, storage, processing and display rights denied until verified.
