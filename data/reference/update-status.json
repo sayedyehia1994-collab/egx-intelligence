@@ -355,6 +355,20 @@
       "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute. شروط EFG Hermes ONE المنشورة تقيد تنزيل بيانات EFG ونسخها أو إعادة نشرها؛ لم يُتحقق من اتفاق خاص بـYounit يمنح المشروع هذه الحقوق.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Official SDK/docs were reviewed only. SDK Apache-2.0 licence covers software, not market data; historical daily open is previous-session close rather than first trade. No account, Trading ID, API key, token, endpoint request or data retrieval occurred."
+    },
+    {
+      "id": "mekaweey_egx_data_community_archive",
+      "name": "mekaweey/egx-data — community full-market EGX research archive",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "المستودع بلا ترخيص بيانات منشور (license=null ولا يوجد LICENSE)، ويذكر README الاعتماد على TradingView بحساب وYahoo للمقارنة؛ لا يوجد إذن بإعادة استخدام البيانات.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Public metadata/docs only. No data asset downloaded or imported. Public GitHub availability does not grant upstream data rights."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
