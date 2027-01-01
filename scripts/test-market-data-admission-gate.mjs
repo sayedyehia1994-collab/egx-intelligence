@@ -10,17 +10,20 @@ import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from ".
 const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
 const bytes = Buffer.from("official EGX directory fixture bytes");
 const sha = createHash("sha256").update(bytes).digest("hex");
+const directoryBytes = Buffer.from("synthetic retained official directory capture bytes");
+const directorySha = createHash("sha256").update(directoryBytes).digest("hex");
 const permissionEvidenceRoot = await mkdtemp(join(tmpdir(), "market-admission-permission-"));
 await mkdir(join(permissionEvidenceRoot, "evidence"), { recursive: true });
 const permissionEvidenceBytes = Buffer.from("synthetic source permission evidence; not a real approval");
 await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permissionEvidenceBytes);
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
+await writeFile(join(permissionEvidenceRoot, "evidence/official-directory.bin"), directoryBytes);
 const calendarEvidenceBytes = Buffer.from("synthetic official EGX calendar evidence; not a real exchange calendar");
 await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), calendarEvidenceBytes);
 const calendarEvidenceSha = createHash("sha256").update(calendarEvidenceBytes).digest("hex");
 const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
-  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha, capture_byte_length: bytes.length, source_document_path: "evidence/identity.pdf" },
+  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: directorySha, capture_byte_length: directoryBytes.length, source_document_path: "evidence/official-directory.bin" },
   records: [
     { reuters_code: "ABUK.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS38191C010" },
     { reuters_code: "COMI.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS60121C018" }
@@ -102,6 +105,26 @@ assert.equal(research.blockers.length, 0);
 
 assert.ok(research.gates.some(gate => gate.id === "raw_snapshot_bytes" && gate.passed),
   "raw snapshot provenance must be backed by retained bytes, not hash metadata alone");
+
+assert.ok(research.gates.some(gate => gate.id === "identity_capture_bytes" && gate.passed),
+  "official directory capture provenance must be re-read from its own retained original bytes");
+const missingDirectoryCapture = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
+  requestedTickers: ["ABUK", "COMI"],
+  reconciliationReport: { ...reconciliationReport, source: { ...reconciliationReport.source, source_document_path: "evidence/missing-directory.bin" } }
+});
+assert.ok(missingDirectoryCapture.blockers.some(gate => gate.gate === "identity_capture_bytes" &&
+  gate.reason.includes("unavailable_or_unsafe")),
+  "a directory capture hash without its retained original bytes must be blocked independently");
+const tamperedDirectoryCapture = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
+  requestedTickers: ["ABUK", "COMI"],
+  reconciliationReport: { ...reconciliationReport, source: { ...reconciliationReport.source, capture_sha256: sha } }
+});
+assert.ok(tamperedDirectoryCapture.blockers.some(gate => gate.gate === "identity_capture_bytes" &&
+  gate.reason.includes("sha256_mismatch")),
+  "directory capture bytes must be checked against the capture hash, not snapshot or identity hashes");
+
 const missingRetainedSnapshot = evaluateMarketDataAdmission({
   ...validAdmissionArgs,
   requestedTickers: ["ABUK", "COMI"],
