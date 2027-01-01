@@ -127,3 +127,12 @@ The minimum full-bar record is session date, instrument ID, open, high, low, clo
 Priority is now: (1) EGID official EOD Daily Report / historical daily prices and a permitted machine-readable delivery path; (2) official EGX EOD files or reports with published automated-use terms; (3) bounded secondary validation where source terms permit it. EGID's public EOD product listing does not by itself prove free API access or permission for unattended private retention and processing. DataCedar's daily bars are symbol-specific and its terms prohibit bulk archive replication; EGX0 CSV is manual-only because automated extraction is prohibited. ICE documents EGX daily EOD/history, but it is a commercial route and excluded under the current no-purchase boundary.
 
 Schedule the collector only after the actual session close and the provider's EOD publication window. Retry late publication safely; never substitute a previous session's close for today's bar or treat missing rows as zero/no-trade.
+
+
+## Additional EOD leads — 2027-01-01
+
+- EGX.news advertises a Historic Daily (EOD) CSV for 276 EGX stocks, described as adjusted full IPO-to-present history at USD 1 per stock. It is a paid route and therefore excluded under the current no-purchase rule; its public page is useful only as evidence that a packaged all-market EOD dataset is commercially available. It does not establish a free feed or our rights to store/process it.
+- FoudaLens states that SIA House has an EGID market-data agreement and publishes daily market summaries. This is not evidence of a public raw OHLCV endpoint or free API entitlement.
+- EGX0's methodology says its closing prices are received from an unnamed commercial provider after the session. That supports the operational timing model but does not change EGX0's prohibition on automated extraction or reveal an alternative upstream access route.
+
+References: https://www.egx.news/en/our-data ; https://foudalens.com/en/reports ; https://www.egx0.com/methodology
