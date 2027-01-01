@@ -30,6 +30,8 @@ assert.equal(nonstandardPortEvidence.universeEvidenceVerificationClaimed,false,
   "official evidence URLs must not use non-standard ports");
 assert.equal(report.sessionClassificationCoverageOfActiveUniverse,1,
   "a bar or separately evidenced no-trade/halt classification accounts for an active instrument");
+assert.ok(report.limitations.some(x=>x.includes("opaque references only")),
+  "coverage output must disclose that evidence IDs are not independently verified");
 assert.equal(report.suspendedCount,1);
 assert.equal(report.notYetListedCount,1);
 assert.equal(report.delistedCount,1);
