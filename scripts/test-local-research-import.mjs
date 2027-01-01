@@ -17,26 +17,26 @@ const aliases="Date;O;H;L;C;V\n2026-01-01;10;12;9;11;100\n2026-01-02;11;13;10;12
 assert.equal(api.parseCSV(aliases,{ticker:"TEST"}).bars.length,2);
 const quotedCsv='"date","open","high","low","close","volume"\n"2026-01-01","10","12","9","11","100"';
 assert.equal(api.parseCSV(quotedCsv,{ticker:"QUOTED"}).bars.length,1);
-assert.throws(()=>api.parseCSV('date,open,high,low,close\n2026-01-01,10,"12x,9,11',{ticker:"BADQUOTE"}),/unclosed quoted field/i);
-assert.throws(()=>api.parseCSV('date,open,high,low,close\n2026-01-01,10,1"2,9,11',{ticker:"BADQUOTE"}),/quote inside an unquoted field/i);
-assert.throws(()=>api.parseCSV('date,open,high,low,close\n2026-01-01,10,"12"x,9,11',{ticker:"BADQUOTE"}),/characters after a closing quote/i);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,10,9,8,10",{ticker:"X"}),/OHLC/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,10,12,9,11\n2026-01-01,10,12,9,11",{ticker:"X"}),/duplicate/i);
-assert.throws(()=>api.parseCSV("date,open,high,low,close,ticker\n2026-01-01,10,12,9,11,A\n2026-01-02,10,12,9,11,B"),/One ticker/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0,1",{ticker:"X"}),/OHLC/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-02-30,1,2,0.5,1",{ticker:"X"}),/calendar/);
+assert.throws(()=>api.parseCSV('date,open,high,low,close,volume\n2026-01-01,10,"12x,9,11,100',{ticker:"BADQUOTE"}),/unclosed quoted field/i);
+assert.throws(()=>api.parseCSV('date,open,high,low,close,volume\n2026-01-01,10,1"2,9,11,100',{ticker:"BADQUOTE"}),/quote inside an unquoted field/i);
+assert.throws(()=>api.parseCSV('date,open,high,low,close,volume\n2026-01-01,10,"12"x,9,11,100',{ticker:"BADQUOTE"}),/characters after a closing quote/i);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,9,8,10,100",{ticker:"X"}),/OHLC/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,100\n2026-01-01,10,12,9,11,100",{ticker:"X"}),/duplicate/i);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,ticker\n2026-01-01,10,12,9,11,100,A\n2026-01-02,10,12,9,11,100,B"),/One ticker/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,0,1,100",{ticker:"X"}),/OHLC/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-02-30,1,2,0.5,1,100",{ticker:"X"}),/calendar/);
 assert.throws(()=>api.parseCSV("date,open,high,low\n2026-01-01,1,2,0.5",{ticker:"X"}),/Missing required/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0.5,1",{ticker:"X"}),/Missing required column: volume/,
  "OHLCV import must require volume because the technical engine rejects missing volume.");
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,0.5,1,9007199254740992",{ticker:"X"}),/safe integer/,
  "Share volume outside the safe integer range must be rejected at CSV admission.");
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0.5,1,000",{ticker:"X"}),/Column count/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,0.5,1,100,000",{ticker:"X"}),/Column count/);
 
 const tabBom="\uFEFFdate\topen\thigh\tlow\tclose\tvolume\n2026-01-01\t10\t12\t9\t11\t100";
 assert.equal(api.parseCSV(tabBom,{ticker:"TAB"}).bars.length,1);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,1.5",{ticker:"X"}),/whole number/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-02,10,12,9,11\n2026-01-01,10,12,9,11",{ticker:"X"}),/chronological/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close,currency\n2026-01-01,10,12,9,11,EGP\n2026-01-02,10,12,9,11,USD",{ticker:"X"}),/Mixed currencies/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-02,10,12,9,11,100\n2026-01-01,10,12,9,11,100",{ticker:"X"}),/chronological/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,currency\n2026-01-01,10,12,9,11,100,EGP\n2026-01-02,10,12,9,11,100,USD",{ticker:"X"}),/Mixed currencies/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,",{ticker:"X"}),/Invalid or ambiguous numeric/);
 
 assert.equal(typeof api.saveDataset,"function");
