@@ -424,6 +424,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "investor_egx_community_pipeline",
+      "name": "labib2002/investor-egx — community EGX data pipeline",
+      "class": "community_market_data_pipeline",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Public README documents daily OHLCV collection through yfinance/Yahoo Finance and ticker/fundamental/sentiment discovery through TradingView scanner/TA. No repository LICENSE file was found at the inspected main-branch path; no explicit data licence or upstream permission for automated collection, private retention, internal processing, display or redistribution was established. README itself reports occasional Yahoo OHLC anomalies, unvalidated price rows, incomplete/duplicated ticker cohorts, rate-limit sensitivity, and no true intraday data. Software/public visibility does not grant Yahoo or TradingView data rights. No code was copied or executed and no data was retrieved.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
