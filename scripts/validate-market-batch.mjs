@@ -53,6 +53,7 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
     for(const b of inst.bars){
       bars++;
       if(!validGregorianDate(b.date)){errors.push(inst.ticker+": invalid Gregorian bar date");continue;}
+      if(validGregorianDate(batch.sessionDate)&&b.date>batch.sessionDate)errors.push(inst.ticker+": bar date cannot be later than the batch sessionDate");
       if(b.date<=prev)errors.push(inst.ticker+": bars must be strictly chronological and unique");
       prev=b.date;
       const vals=[b.open,b.high,b.low,b.close,b.volume];
