@@ -328,7 +328,67 @@
         ],
         "integration_status": "documentation_discovered_not_authenticated_not_tested",
         "credential_status": "no_project_credentials_supplied_or_requested",
-        "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+        "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing.",
+        "feed_api_v1": {
+          "swagger_ui": "https://ticker.egidegypt.com/index.html",
+          "openapi_document": "https://ticker.egidegypt.com/swagger/v1/swagger.json",
+          "specification": "OpenAPI 3 (OAS3), public Feed API v1 Swagger UI",
+          "observation": "Public Swagger UI and search-indexed endpoint inventory were visible on 2027-01-01; the OpenAPI JSON and full request/response schemas were not retrievable in this review. Route names are documentation leads only.",
+          "eod_research_routes": [
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+              "scope": "candidate multi-symbol date-range chart/history route; OHLCV fields, response semantics and universe completeness unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartByDateRange",
+              "scope": "candidate selected-symbol date-range route; OHLCV fields and response semantics unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolHistory",
+              "scope": "candidate per-symbol historical route; OHLCV fields and history depth unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolHistories",
+              "scope": "candidate historical-series route; parameters and response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetEGXMarketWatch",
+              "scope": "market-watch snapshot, not proof of finalized daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetTodayMarketWatch",
+              "scope": "same-session market-watch snapshot, not proof of finalized EOD bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetIndexHistory",
+              "scope": "index history only; not full-equity OHLCV"
+            }
+          ],
+          "delayed_route_group": "The UI separately lists DelayedFeed market-watch, symbol-history, graph and index-history routes. Delayed access is a distinct product entitlement; not assumed free and not required for EOD-only workflow.",
+          "authentication_routes": [
+            {
+              "method": "POST",
+              "path": "/api/Settings/GetToken",
+              "scope": "token issuance route listed by the Swagger UI; credential inputs, token lifecycle and entitlement unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Settings/getMyIP",
+              "scope": "IP utility route listed by the Swagger UI"
+            }
+          ],
+          "integration_status": "documentation_discovered_not_authenticated_not_tested",
+          "credential_status": "no_project_credentials_supplied_or_requested",
+          "rights_status": "no_free_personal_automation_storage_or_processing_entitlement_verified",
+          "restrictions": "Do not request tokens, call authenticated endpoints, probe protected routes, or ingest data until EGID confirms the approved access method, no-cost entitlement if any, and written permission for automated private collection, retention and processing. No display to others or redistribution is in scope."
+        }
       }
     },
     {
