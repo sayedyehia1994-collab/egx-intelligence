@@ -4,9 +4,9 @@ name: Private daily session refresh
 # the password-gated private build only. It never deploys GitHub Pages and
 # never writes to the repository.
 #
-# One session per day: the job reads the session already published in
-# data/legacy-snapshot/status.json and stops when Mubasher reports that same
-# session, so a re-run or a manual dispatch on the same day changes nothing.
+# One session per day: the last published session is kept in the Actions cache,
+# and the job stops when Mubasher already reports that same session. A re-run or
+# a manual dispatch on the same day therefore changes nothing.
 
 on:
   schedule:
@@ -32,6 +32,13 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Restore the last published session
+        uses: actions/cache/restore@v4
+        with:
+          path: .published-session
+          key: egx-published-session-${{ github.run_id }}
+          restore-keys: egx-published-session-
+
       - name: Probe the latest completed session from Mubasher
         id: probe
         run: |
@@ -40,16 +47,16 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const probe = JSON.parse(fs.readFileSync("probe.json", "utf8"));
-            const status = JSON.parse(fs.readFileSync("data/legacy-snapshot/status.json", "utf8"));
             const sessions = (probe.providerSessions || []).slice().sort();
             const latest = sessions[sessions.length - 1] || "";
-            const published = status.session || "";
-            const changed = latest && latest !== published;
-            console.log("provider session:", latest || "unknown", "| published:", published || "unknown", "| refresh:", changed);
+            let published = "";
+            try { published = fs.readFileSync(".published-session", "utf8").trim(); } catch {}
+            const changed = Boolean(latest) && latest !== published;
+            console.log("provider session:", latest || "unknown", "| last published:", published || "none", "| refresh:", changed);
             fs.appendFileSync(process.env.GITHUB_OUTPUT, "session=" + latest + "\nchanged=" + (changed ? "true" : "false") + "\n");
           '
 
-      - name: Skip when the session is already published
+      - name: Skip when that session is already published
         if: steps.probe.outputs.changed != 'true'
         run: echo "Session ${{ steps.probe.outputs.session }} is already published; nothing to do."
 
@@ -65,3 +72,11 @@ jobs:
           fi
           curl -sS -X POST -d '' "$DEPLOY_HOOK_URL" -o response.json -w "hook HTTP %{http_code}\n"
           cat response.json
+          printf '%s' "${{ steps.probe.outputs.session }}" > .published-session
+
+      - name: Remember the published session
+        if: steps.probe.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .published-session
+          key: egx-published-session-${{ github.run_id }}
