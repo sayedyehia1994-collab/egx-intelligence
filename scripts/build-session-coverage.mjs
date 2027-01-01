@@ -76,6 +76,9 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
   const count=status=>records.filter(x=>x.status===status).length;
   const eligible=count("valid_bar")+count("evidenced_no_trade_or_halt")+count("provider_missing");
   const valid=count("valid_bar");
+  const evidencedNoTrade=count("evidenced_no_trade_or_halt");
+  const missing=count("provider_missing");
+  const accounted=valid+evidencedNoTrade;
   const excluded=count("suspended")+count("not_yet_listed")+count("delisted");
   const result={
     schemaVersion:"1.0.0",sessionDate,
@@ -85,11 +88,16 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     eligibleInstrumentCount:eligible,
     excludedInstrumentCount:excluded,
     validBarCount:valid,
-    evidencedNoTradeOrHaltCount:count("evidenced_no_trade_or_halt"),
-    providerMissingCount:count("provider_missing"),
+    evidencedNoTradeOrHaltCount:evidencedNoTrade,
+    providerMissingCount:missing,
+    accountedActiveInstrumentCount:accounted,
+    unresolvedActiveInstrumentCount:missing,
+    barCoverageOfActiveUniverse:eligible ? valid/eligible : null,
+    sessionClassificationCoverageOfActiveUniverse:eligible ? accounted/eligible : null,
     suspendedCount:count("suspended"),
     notYetListedCount:count("not_yet_listed"),
     delistedCount:count("delisted"),
+    // Backward-compatible alias: this is bar coverage, not session classification coverage.
     priceCoverage:eligible ? valid/eligible : null,
     records,
     limitations:[]
