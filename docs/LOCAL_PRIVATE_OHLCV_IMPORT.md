@@ -36,4 +36,4 @@ node --check assets/local-research-import.js
 node scripts/test-local-research-import.mjs
 node scripts/test-technical-engine.mjs
 ```
-Tests use synthetic fixtures only; no live EGX data is embedded.
+Tests use synthetic fixtures only; no live EGX market data is embedded.
