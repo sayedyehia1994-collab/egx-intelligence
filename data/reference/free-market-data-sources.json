@@ -520,30 +520,36 @@
     },
     {
       "id": "eodhd_global_api",
-      "name": "EOD Historical Data global API",
+      "name": "EOD Historical Data global API (EGX directory listed; free EOD entitlement unresolved)",
       "class": "third_party_global_market_data",
       "domains": [
         "eodhd.com"
       ],
-      "free_access": "free_plan_20_calls_per_day_and_one_year_EOD_history_for_supported_symbols",
+      "free_access": "general_free_plan_claims_20_calls_per_day_and_one_year_history; Egyptian_ticker_pages_route_EOD_access_to_USD_19.99_month_EOD_package",
       "coverage": [
-        "60_plus_exchanges_claimed; Egypt_symbol_support_must_be_checked_via_exchange_list",
+        "provider_EGX_exchange_page_lists_277_active_tickers_and_MIC_NILX",
+        "individual_EGX_ticker_pages_advertise_EOD_package_at_USD_19.99_per_month",
+        "general_free_plan_advertises_20_calls_per_day_and_one_year_history_but_EGX_free_EOD_entitlement_not_confirmed",
+        "no_point_in_time_universe_reconciliation_or_complete_per_ticker_daily_OHLCV_history_verified",
         "bulk_API_not_in_free_plan"
       ],
-      "access": "free API key; 20 calls/day; one-year EOD history",
-      "automation_status": "personal_noncommercial_use_only; project_use_not_eligible",
-      "storage_rights": "private_personal_noncommercial_storage_only",
-      "display_rights": "prohibited_for_sharing_display_or_redistribution_under_personal_plan",
+      "access": "Public EGX exchange directory, individual Egyptian ticker product pages, free-plan marketing page and personal-use terms reviewed; no account, API key or request used",
+      "automation_status": "not_admitted_pending_written_confirmation_of_free_EGX_EOD_entitlement_and_personal_private_app_display_rights",
+      "storage_rights": "terms_allow_private_noncommercial_storage_manipulation_and_analysis_for_nonprofessional_users",
+      "display_rights": "terms_prohibit_displaying_or_granting_access_to_information_or_services; owner_only_private_application_display_requires_written_clarification",
       "priority": 4,
-      "admission": "Not suitable for EGX Intelligence. Provider terms limit free/personal plans to private non-commercial use and prohibit sharing, display and redistribution. Coverage of EGX tickers must be checked separately and no paid plan may be used under project policy.",
-      "url": "https://eodhd.com/lp/historical-eod-api",
+      "admission": "Do not integrate under current policy. EGX directory page lists 277 active tickers (MIC NILX), but individual EGX ticker pages advertise the EOD Historical Data package at USD 19.99/month. The generic free plan advertises 20 calls/day and one year of history, but does not establish that EGX EOD bars are included free. Personal terms permit private noncommercial storage/manipulation/analysis but prohibit display/access; owner-only display inside this app is not clearly authorized. No paid plan may be used under current project policy. Require written confirmation of free EGX EOD entitlement, exact OHLCV/history/coverage, and owner-only in-app display rights before admission.",
+      "url": "https://eodhd.com/exchange/EGX",
       "terms_url": "https://eodhd.com/financial-apis/terms-conditions",
       "evidence_urls": [
+        "https://eodhd.com/exchange/EGX",
+        "https://eodhd.com/financial-summary/IBCT.EGX",
+        "https://eodhd.com/financial-summary/AMPI.EGX",
         "https://eodhd.com/lp/historical-eod-api",
-        "https://eodhd.com/financial-apis/terms-conditions",
-        "https://eodhd.com/financial-apis/commercial-vs-personal-license-use"
+        "https://eodhd.com/pricing",
+        "https://eodhd.com/financial-apis/terms-conditions"
       ],
-      "observed_at": "2026-12-29"
+      "observed_at": "2027-01-01"
     },
     {
       "id": "egxlytics_greenedge",
