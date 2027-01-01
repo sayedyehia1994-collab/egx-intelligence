@@ -3,8 +3,8 @@
  * One-shot, bounded DataCedar Explorer query for internal research only.
  *
  * Deliberately does not enumerate symbols, paginate, retry, schedule, persist
- * responses, or publish raw data. It makes exactly one request for at most
- * three explicitly named EGX symbols over at most 365 days.
+ * responses, or publish raw data. It makes exactly one request for exactly
+ * one explicitly named EGX symbol over at most 365 days.
  */
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -54,7 +54,7 @@ function validateBars(rows, sid, startMs, endMs) {
       throw new Error("bar_ohlc_relationship_invalid:" + sid);
     }
     // Share volume is serialized as a decimal string to preserve precision.
-    if (typeof row.volume !== "string" || !/^\\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
+    if (typeof row.volume !== "string" || !/^\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
     try { if (BigInt(row.volume) < 0n) throw new Error("bar_volume_invalid:" + sid); }
     catch { throw new Error("bar_volume_invalid:" + sid); }
   }
