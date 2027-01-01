@@ -317,7 +317,7 @@
       "id": "eodhd_global_api",
       "name": "EOD Historical Data global API",
       "class": "third_party_global_market_data",
-      "reason": "EGX directory lists 277 active tickers, but individual Egyptian ticker pages advertise the EOD package at USD 19.99/month; free-plan EGX EOD entitlement is unverified. Personal terms permit private storage/analysis but prohibit display/access, and owner-only in-app display is not clarified. Keep all uses denied pending written confirmation; paid plans remain excluded.",
+      "reason": "EGX directory lists 277 active tickers, but individual Egyptian ticker pages advertise the EOD package at USD 19.99/month and the generic free plan does not establish free EGX EOD entitlement. EODHD's personal-use FAQ explicitly permits private research, automated calculations, storage and owner-only display on the user's own devices; sharing and redistribution remain prohibited. Keep all uses denied solely because free EGX EOD access and required coverage are not established. Paid plans remain excluded.",
       "uses": {
         "collect": "denied",
         "store": "denied",
