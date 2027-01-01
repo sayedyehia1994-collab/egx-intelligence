@@ -62,4 +62,21 @@ assert.throws(()=>buildSessionCoverage({sessionDate,universe,
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,noTradeEvidence:[{instrumentId:"EGS000000001",sessionDate,evidenceId:""}]}),/requires matching instrument/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[...universe.instruments,universe.instruments[0]]}}),/duplicate canonical/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[{instrumentId:"X",status:"suspended"}]}}),/statusEvidenceId/);
+
+const scaleCount=10000;
+const scaleUniverse={sessionDate,evidence:{verified:false},instruments:Array.from({length:scaleCount},(_,index)=>({
+  instrumentId:`SCALE-${String(index).padStart(5,"0")}`,status:"active"
+}))};
+const scaleBars=scaleUniverse.instruments.map(item=>({
+  instrumentId:item.instrumentId,date:sessionDate,open:10,high:11,low:9,close:10.5,volume:100
+}));
+const scaleReport=buildSessionCoverage({sessionDate,universe:scaleUniverse,bars:scaleBars});
+assert.equal(scaleReport.universeCount,scaleCount);
+assert.equal(scaleReport.validBarCount,scaleCount);
+assert.equal(scaleReport.providerMissingCount,0);
+assert.equal(scaleReport.barCoverageOfActiveUniverse,1,
+  "large synthetic full-universe reconciliation must preserve exact coverage");
+assert.equal(scaleReport.status,"PROVISIONAL_NOT_ADMITTED",
+  "synthetic scale fixtures must never be admitted as market evidence");
+
 console.log("Session coverage reconciliation tests PASS.");
