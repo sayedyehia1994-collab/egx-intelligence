@@ -64,8 +64,8 @@ const report = await refresh({
     source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
-    source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; },
-    source_empty_partial: async () => ({ status: "partial", recordCount: 0 }),
+    source_partial: async () => { partialAdapterCalled = true; return { status: "partial", batchId: "partial-batch", asOf: "2026-12-28", recordCount: 4 }; },
+    source_empty_partial: async () => ({ status: "partial", batchId: "empty-partial", asOf: "2026-12-28", recordCount: 0 }),
     source_empty_result: async () => undefined,
     source_zero_record_success: async () => ({ status: "succeeded", batchId: "empty-batch", asOf: "2026-12-28", recordCount: 0 }),
     source_incomplete_success: async () => ({ status: "succeeded", batchId: "batch-without-session-or-count" })
@@ -93,11 +93,19 @@ assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "
 assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
 assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
-assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").errorCode, "EMPTY_OR_UNQUANTIFIED_PARTIAL_RESULT");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").errorCode, "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT");
+
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_or_empty_success_result");
+const untraceablePartial = await refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_partial"],
+  adapters: { source_partial: async () => ({ status: "partial", recordCount: 4 }) }
+});
+assert.equal(untraceablePartial.status, "failed");
+assert.equal(untraceablePartial.results[0].errorCode, "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT",
+  "partial batches require a batch ID, exact session date and positive record count");
 assert.equal(report.results.find(x => x.sourceId === "source_zero_record_success").reason, "incomplete_or_empty_success_result",
   "A provider cannot report a successful refresh with zero market-data records.");
-assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").reason, "empty_or_unquantified_partial_result",
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").reason, "incomplete_or_unquantified_partial_result",
   "A partial refresh must report a positive, measurable number of received records.");
 
 // An adapter cannot silently substitute a different session for the one requested.
@@ -114,7 +122,7 @@ assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 const wrongPartialSession = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_partial_wrong_session"],
   requestedSession: "2026-12-28",
-  adapters: { source_partial_wrong_session: async () => ({ status: "partial", asOf: "2026-12-27", recordCount: 4 }) }
+  adapters: { source_partial_wrong_session: async () => ({ status: "partial", batchId: "wrong-partial", asOf: "2026-12-27", recordCount: 4 }) }
 });
 assert.equal(wrongPartialSession.status, "failed");
 assert.equal(wrongPartialSession.partialCount, 0);
