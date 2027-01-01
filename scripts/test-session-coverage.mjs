@@ -22,6 +22,12 @@ assert.equal(report.priceCoverage,0.5);
 assert.equal(report.accountedActiveInstrumentCount,2);
 assert.equal(report.unresolvedActiveInstrumentCount,0);
 assert.equal(report.barCoverageOfActiveUniverse,0.5);
+const credentialedEvidence=buildSessionCoverage({sessionDate,universe:{...universe,evidence:{...universe.evidence,sourceUrl:"https://user:pass@beta.egx.com.eg/en/listed/stocks"}},bars:[]});
+assert.equal(credentialedEvidence.universeEvidenceVerificationClaimed,false,
+  "official evidence URLs must not contain embedded credentials");
+const nonstandardPortEvidence=buildSessionCoverage({sessionDate,universe:{...universe,evidence:{...universe.evidence,sourceUrl:"https://beta.egx.com.eg:8443/en/listed/stocks"}},bars:[]});
+assert.equal(nonstandardPortEvidence.universeEvidenceVerificationClaimed,false,
+  "official evidence URLs must not use non-standard ports");
 assert.equal(report.sessionClassificationCoverageOfActiveUniverse,1,
   "a bar or separately evidenced no-trade/halt classification accounts for an active instrument");
 assert.equal(report.suspendedCount,1);
