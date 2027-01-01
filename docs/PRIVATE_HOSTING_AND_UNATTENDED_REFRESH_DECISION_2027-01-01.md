@@ -87,7 +87,7 @@ Current findings:
 - DataCedar's free plan has a small request batch/rate limit and cannot be used to replicate a bulk archive under its published terms.
 - Finnhub's free market-data scope is US-focused; international real-time data is enterprise-only.
 - Alpha Vantage advertises global equity time series, but the free plan's 25 requests/day is insufficient for a full-universe daily refresh at one request per ticker, and EGX symbol coverage is unverified.
-- EGID is the strongest official route, but the public Swagger evidence currently establishes only an indices-details endpoint and token endpoint; it does not prove a free all-stock OHLCV feed.
+- EGID is the strongest official route. A broader public Feed API v1 Swagger UI at ticker.egidegypt.com lists market-watch, symbol-history, chart/date-range and delayed-feed routes, but its OpenAPI schema, authentication/entitlement, OHLCV response contract and full-universe coverage remain unverified. No free personal-use automated collection/storage/processing entitlement has been established; see docs/EGID_TICKER_FEED_API_RESEARCH_2027-01-01.md.
 - borsa is aggregation software, not an independent upstream feed or licence.
 
 No provider should be connected until its exact personal automated collection, storage and processing scope is verified and its EGX coverage is measured.
