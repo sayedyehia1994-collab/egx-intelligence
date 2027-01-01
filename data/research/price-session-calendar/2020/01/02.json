@@ -36,7 +36,7 @@
     {
       "type": "secondary_index_history",
       "url": "https://countryeconomy.com/stock-exchange/egypt?dr=2020-01",
-      "use": "Search-indexed EGX30 and EGX100 historical tables show a 2020-01-02 row; not ingested because provenance and data-use rights are not established."
+      "use": "A secondary EGX30 index history table shows a 2020-01-02 row; not ingested because it is index-level rather than stock-level data and its provenance and data-use rights are not established."
     }
   ],
   "nextAction": "Obtain a permitted, authenticated historical source and independently validate a complete 2020-01-02 stock universe batch before creating any immutable price-session archive record."
