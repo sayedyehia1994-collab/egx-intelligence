@@ -122,3 +122,19 @@ Sources:
 - https://egx.news/en/our-data
 - https://github.com/mmabas77/egxpy
 - https://github.com/essamanalyst/egx-data
+
+## DataCedar EGX plan and request-shape recheck — 2027-01-01
+
+A fresh public-page review confirms the following current claims:
+- The EGX-specific directory lists 261 symbol pages, but explicitly says daily and minute availability varies by symbol and that a directory entry does not establish current or continuous history.
+- The EGX-specific API description says one request per symbol. It advertises a free key with up to one year of available daily bars and seven days of minute bars; paid plans extend the history window.
+- The general stock-history plan page describes Explorer as allowing three symbols per request, while the EGX-specific page still describes one call per symbol. This request-batching discrepancy is unresolved and must not be used to assume a bulk EGX entitlement or rate capacity.
+- Even under the more favorable generic three-symbol description, a hypothetical 261-symbol sweep would require at least 87 request groups; under the EGX-specific one-symbol description it would require 261 requests. These are arithmetic illustrations only, not a proposed collection plan or permission to call the API.
+- The public EGX directory does not prove that all 261 instruments have bars, that all bars are same-session finalized EOD, or that the one-year free window is complete across every symbol. The provider also states that its bars are not an official exchange feed and that daily and minute feeds can differ.
+
+Decision unchanged: do not create an account/key or run a bulk test. The free window and request-shape ambiguity do not resolve the previously identified restriction on systematic archive mirroring/reconstruction, nor establish the project's required automated collection, private-retention and internal-processing rights. DataCedar remains a bounded research lead only, not an admitted unattended full-universe source.
+
+Public evidence reviewed:
+- https://datacedar.com/markets/egx
+- https://datacedar.com/stock-historical-data
+- https://datacedar.com/press
