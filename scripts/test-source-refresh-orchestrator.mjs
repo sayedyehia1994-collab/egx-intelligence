@@ -41,6 +41,7 @@ const permissionRegistry = {
     approvedSource("source_ok"),
     approvedSource("source_failure"),
     approvedSource("source_partial"),
+    approvedSource("source_empty_partial"),
     approvedSource("source_partial_wrong_session"),
     approvedSource("source_not_configured"),
     approvedSource("source_empty_result"),
@@ -64,6 +65,7 @@ const report = await refresh({
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
     source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; },
+    source_empty_partial: async () => ({ status: "partial", recordCount: 0 }),
     source_empty_result: async () => undefined,
     source_zero_record_success: async () => ({ status: "succeeded", batchId: "empty-batch", asOf: "2026-12-28", recordCount: 0 }),
     source_incomplete_success: async () => ({ status: "succeeded", batchId: "batch-without-session-or-count" })
@@ -77,11 +79,11 @@ assert.deepEqual(report.dataAdmission, {
 }, "a successful provider refresh must never imply market-data admission");
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
-assert.equal(report.sourceCount, 9);
-assert.equal(report.attemptedCount, 6);
+assert.equal(report.sourceCount, 10);
+assert.equal(report.attemptedCount, 7);
 assert.equal(report.succeededCount, 1);
 assert.equal(report.partialCount, 1);
-assert.equal(report.failedCount, 4);
+assert.equal(report.failedCount, 5);
 assert.equal(report.blockedCount, 2);
 assert.equal(report.notConfiguredCount, 1);
 assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
@@ -94,6 +96,8 @@ assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reas
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_or_empty_success_result");
 assert.equal(report.results.find(x => x.sourceId === "source_zero_record_success").reason, "incomplete_or_empty_success_result",
   "A provider cannot report a successful refresh with zero market-data records.");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").reason, "empty_or_unquantified_partial_result",
+  "A partial refresh must report a positive, measurable number of received records.");
 
 // An adapter cannot silently substitute a different session for the one requested.
 const wrongSession = await refresh({
