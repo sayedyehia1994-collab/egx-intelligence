@@ -96,4 +96,4 @@ assert.throws(() => decideMarketSession({
 
 
 
-console.log(JSON.stringify({ status: "pass", checks: 17 }));
+console.log(JSON.stringify({ status: "pass", checks: 19 }));
