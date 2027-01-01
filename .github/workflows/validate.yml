@@ -201,6 +201,11 @@ jobs:
       - name: Test ticker identity reconciliation
         run: node scripts/test-ticker-identity-reconciliation.mjs
 
+      # Registry and permission-policy tests are repository-local and use no provider data.
+      # Keep them runnable even when external historical-source rights are denied.
+      - name: Test free-first market source registry policy
+        run: node scripts/test-free-source-registry.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
@@ -340,9 +345,6 @@ jobs:
       - name: Test market source snapshot comparison
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-market-source-comparison.mjs
-      - name: Test free-first market source registry policy
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-free-source-registry.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/issuer-event-study.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-study.json
