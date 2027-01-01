@@ -39,6 +39,8 @@ assert.equal(api.parseCSV(tabBom,{ticker:"TAB"}).bars.length,1);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,1.5",{ticker:"X"}),/safe integer/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-02,10,12,9,11,100\n2026-01-01,10,12,9,11,100",{ticker:"X"}),/chronological/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,currency\n2026-01-01,10,12,9,11,100,EGP\n2026-01-02,10,12,9,11,100,USD",{ticker:"X"}),/Mixed currencies/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,currency\n2026-01-01,10,12,9,11,100,EGPX",{ticker:"X"}),/three-letter currency/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,adjustment\n2026-01-01,10,12,9,11,100,split-adjusted",{ticker:"X"}),/adjustment basis/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,",{ticker:"X"}),/Invalid or ambiguous numeric/);
 
 assert.equal(typeof api.saveDataset,"function");
@@ -101,6 +103,10 @@ const persistable={
 const invalidPersistable={...persistable,bars:parsed.bars.map((bar,index)=>index===0?{...bar,volume:1.5}:bar)};
 await assert.rejects(api.saveDataset(invalidPersistable),/safe integer/,
  "the storage boundary must reject fractional volume even when callers bypass CSV parsing");
+await assert.rejects(api.saveDataset({...persistable,currency:"EGPX"}),/currency metadata/,
+ "the storage boundary must reject malformed currency metadata");
+await assert.rejects(api.saveDataset({...persistable,adjustment:"split-adjusted"}),/adjustment metadata/,
+ "the storage boundary must reject unknown adjustment-basis labels");
 const saved=await api.saveDataset(persistable);
 assert.equal(saved.id,"COMI:"+persistable.sha256);
 const listed=await api.listDatasets();
