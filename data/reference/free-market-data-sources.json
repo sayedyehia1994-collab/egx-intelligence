@@ -346,7 +346,7 @@
           "swagger_ui": "https://ticker.egidegypt.com/index.html",
           "openapi_document": "https://ticker.egidegypt.com/swagger/v1/swagger.json",
           "specification": "OpenAPI 3 (OAS3), public Feed API v1 Swagger UI",
-          "observation": "Current publicly indexed Feed API v1 Swagger UI labels OAS3 and lists the routes and schema names. The OpenAPI JSON body could not be retrieved through the public review route. EGID Market Data page separately markets real-time/delayed feeds and packaged EOD reports. Routes are research leads only; not evidence of EOD OHLCV, full-universe coverage, free entitlement, or retention rights.",
+          "observation": "Current publicly indexed Feed API v1 Swagger UI labels OAS3 and lists the routes and schema names. The OpenAPI JSON body was not retrievable through the public review route. EGID Market Data page separately markets real-time/delayed feeds and packaged EOD reports. Routes are research leads only; not evidence of EOD OHLCV, full-universe coverage, free entitlement, or retention rights.",
           "eod_research_routes": [
             {
               "method": "POST",
@@ -389,7 +389,7 @@
               "scope": "graph/series route; not yet proven to return normalized OHLCV"
             }
           ],
-          "delayed_route_group": "Separate DelayedFeed route group is publicly listed. EGID describes delayed data as a distinct 15-minute delayed service. Separate entitlement and terms remain unverified.",
+          "delayed_route_group": "The public Swagger UI explicitly lists a distinct DelayedFeed route group. EGID's public Market Data page describes delayed data as a 15-minute delayed service, and EOD reports as separate packaged products. No free access, automation, retention, private processing or display rights are inferred.",
           "authentication_routes": [
             {
               "method": "POST",
