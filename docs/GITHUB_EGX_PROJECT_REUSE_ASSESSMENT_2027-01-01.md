@@ -122,3 +122,77 @@ These are acceptance criteria for future work, not claims that a provider or una
 **Not accepted:** third-party price feeds, scraping techniques, Yahoo/TradingView/Investing.com/egxpy data dependencies, or any claim of historical/full-market OHLCV coverage.
 
 **Production status unchanged:** no approved source adapter, no new market-data permission, no new price rows, no merge to `main`, and no deployment.
+
+
+## Supplementary repository review — 2027-01-01
+
+This follow-up expands the search to additional EGX-focused repositories and checks their actual README, licence file where present, and implementation/dependency clues. It does not change the source-rights decision above.
+
+### 5. `7ashraf/borsa`
+Repository: https://github.com/7ashraf/borsa
+
+Verified:
+- Repository code has an MIT licence.
+- README explicitly says the software is not a market-data licence and leaves provider terms, permitted use and redistribution to the operator.
+- Providers are Alpha Vantage, Finnhub and optional unofficial Yahoo Finance/yfinance.
+- Its documented API is primarily quote/catalog/batch quote endpoints; the README does not establish a complete historical OHLCV archive feed.
+
+Decision:
+- **Code pattern accepted**, subject to MIT notice preservation.
+- **Not approved as an archive feed.** Finnhub's published free plan is personal-use only; its enterprise tier is where the pricing page expressly states commercial use and redistribution rights. Alpha Vantage's terms describe the standard grant as personal/non-commercial unless otherwise agreed in writing. Neither provider is therefore admitted for the platform archive under the current free-only/no-paid-data constraint.
+- Yahoo remains excluded. No source coverage, storage or redistribution rights are established by borsa's code licence.
+
+### 6. `mmabas77/egxpy`
+Repository: https://github.com/mmabas77/egxpy
+
+Verified:
+- The repository contains an MIT licence for its code.
+- `requirements.txt` and `setup.py` depend on `tvDatafeed` from `rongardF/tvdatafeed`; the setup metadata also points to a separate upstream repository under `omar-Abouyoussef/egxpy`.
+- The README describes a downloader for daily/weekly/monthly/intraday historical EGX data, but does not document an independent licensed data source or grant rights to store/re-distribute the resulting TradingView-derived data.
+
+Decision:
+- **Not approved as a price-data feed.** The MIT licence covers the repository code, not TradingView's upstream market data. Do not use the TradingView dependency to populate the platform archive.
+- Potentially useful only as a lightweight reference for a downloadable-data UI; no collector is adopted.
+
+### 7. `essamanalyst/egx-data`
+Repository: https://github.com/essamanalyst/egx-data
+
+Verified:
+- Repository code has an MIT licence.
+- README says historical data is fetched from Yahoo Finance on demand through a browser-side application and is not stored by that project.
+- The implementation uses Yahoo Finance and a CORS proxy.
+
+Decision:
+- **Not approved as a feed or historical dataset.** It does not provide a stored archive to import, and Yahoo data rights do not follow from the project's MIT code licence. Do not copy its Yahoo/CORS collection method into our ingestion service.
+
+### 8. `enmohsen20111975/scraper-test`
+Repository: https://github.com/enmohsen20111975/scraper-test
+
+Verified:
+- README describes scraping Investing.com pages and internal JSON endpoints, including Playwright/WebBridge browser automation and Cloudflare-bypass language.
+- README claims multi-year OHLCV CSV export and SQLite persistence.
+- A repository `LICENSE` file was not found in the inspected default-branch path; README's statement "MIT" is not a substitute for a verified licence text.
+- The project itself records failed/no-data cases and rate-limit/403 handling.
+
+Decision:
+- **Rejected for ingestion.** No verified code licence; scraping and anti-bot circumvention are not acceptable substitutes for permission; no rights to retain or redistribute Investing.com data are established. Do not run this scraper or import its generated CSV/database.
+
+### 9. `mekaweey/egx-data`
+Repository: https://github.com/mekaweey/egx-data
+
+Verified:
+- README describes a large EGX dataset assembled from a TradingView account, Yahoo cross-checks/FX fallback, FRED macro data and Mubasher material.
+- It reports extensive daily and corporate-action files, but the inspected repository path did not expose a licence file.
+- The README's data provenance does not establish that the repository owner holds rights to transfer, archive, process or redistribute the underlying EGX/TradingView/Yahoo/Mubasher records.
+
+Decision:
+- **Do not import or mirror the dataset.** A public repository or release attachment is not proof of data ownership or downstream rights. Do not treat its row counts, claimed coverage or verification notes as independently validated by EGX Intelligence.
+- Its documentation may be consulted as a list of potential quality-audit topics only; no data files are admitted.
+
+## Current data-source admission result
+
+After this supplementary review, **zero newly inspected GitHub projects qualify as an approved source of historical EGX OHLCV data for the platform archive**.
+
+The best code reuse candidate remains `borsa` for symbol normalization/provider-adapter structure, while `investor-egx` and `egx-mcp` remain useful for run-ledger, session orchestration, failure-state and corporate-action test patterns. None of these is a lawful data feed by virtue of being open source.
+
+No price data was downloaded, copied, imported or admitted. No API key was used. No third-party scraper was executed. No source permission was inferred. The archive and production state remain unchanged.
