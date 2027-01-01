@@ -317,12 +317,12 @@
       "id": "eodhd_global_api",
       "name": "EOD Historical Data global API",
       "class": "third_party_global_market_data",
-      "reason": "The personal-use FAQ explicitly permits private research, automated calculations, storage and owner-only display on the user's own devices; redistribution and display to others are prohibited. However, the Free plan is limited to 20 API calls/day while a whole-exchange Bulk API request costs 100 calls/day per exchange; EGX directory lists 277 active tickers and per-symbol retrieval would also exceed 20 calls/day. Individual EGX ticker pages advertise the paid EOD package at USD 19.99/month. Keep collection/storage/processing denied because free EGX whole-market daily access is not viable on the published quota; owner-only display is allowed only within the FAQ's stated personal-use scope. Paid plans remain excluded.",
+      "reason": "EODHD's personal-use FAQ explicitly permits private research, automated calculations, storage and owner-only display on the subscriber's own devices; redistribution and display to others are prohibited. The permission registry nevertheless keeps every operational use denied until this project's actual free EGX entitlement and usable daily coverage are established. The Free plan is limited to 20 API calls/day while a whole-exchange Bulk API request costs 100 calls/day per exchange; EGX directory lists 277 active tickers and per-symbol retrieval would also exceed 20 calls/day. Individual EGX ticker pages advertise the paid EOD package at USD 19.99/month. Paid plans remain excluded.",
       "uses": {
         "collect": "denied",
         "store": "denied",
         "process": "denied",
-        "display": "allowed",
+        "display": "denied",
         "redistribute": "prohibited"
       },
       "manualReviewOnly": false,
