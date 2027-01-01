@@ -71,6 +71,50 @@
    provenance:{label:String(meta.sourceLabel||"").trim(),url:String(meta.sourceUrl||"").trim(),notes:String(meta.sourceNotes||"").trim()},
    indicators,coverage:{rows:parsed.bars.length,start:parsed.bars[0].date,end:parsed.bars.at(-1).date,latestClose:parsed.bars.at(-1).close} };
  }
+
+ const DB_NAME="egx-private-ohlcv-research",DB_VERSION=1,STORE_NAME="datasets";
+ function openDatabase(){
+  if(!root.indexedDB)return Promise.reject(new Error("IndexedDB is not supported in this browser."));
+  return new Promise((resolve,reject)=>{
+   const request=root.indexedDB.open(DB_NAME,DB_VERSION);
+   request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:"id"});};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error("Could not open local database."));
+   request.onblocked=()=>reject(new Error("Local database upgrade is blocked by another tab."));
+  });
+ }
+ function transact(mode,operation){
+  return openDatabase().then(db=>new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE_NAME,mode),store=tx.objectStore(STORE_NAME);let request,value;
+   try{request=operation(store);}catch(error){try{tx.abort();}catch{}db.close();reject(error);return;}
+   if(request&&"result" in request)request.onsuccess=()=>{value=request.result;};
+   tx.oncomplete=()=>{db.close();resolve(value);};
+   tx.onerror=()=>{const error=tx.error||new Error("Local database transaction failed.");db.close();reject(error);};
+   tx.onabort=()=>{const error=tx.error||new Error("Local database transaction aborted.");db.close();reject(error);};
+  }));
+ }
+ function saveDataset(imported){
+  if(!imported?.sha256||!Array.isArray(imported.bars)||!imported.bars.length)return Promise.reject(new Error("No valid dataset to save."));
+  const record={id:imported.ticker+":"+imported.sha256,ticker:imported.ticker,currency:imported.currency,adjustment:imported.adjustment,
+   bars:imported.bars,provenance:imported.provenance,metadata:{schemaVersion:1,importedAt:imported.importedAt,filename:imported.filename,bytes:imported.bytes,sha256:imported.sha256,rows:imported.coverage.rows,start:imported.coverage.start,end:imported.coverage.end}};
+  return transact("readwrite",store=>store.add(record)).then(()=>record);
+ }
+ function listDatasets(){
+  return transact("readonly",store=>store.getAll()).then(records=>(records||[]).sort((a,b)=>String(b.metadata.importedAt).localeCompare(String(a.metadata.importedAt))));
+ }
+ function loadDataset(id){
+  return transact("readonly",store=>store.get(String(id))).then(record=>{
+   if(!record)throw new Error("Saved local dataset was not found.");
+   const validation=root.EGXTechnicalEngine.validateBars(record.bars);
+   if(!validation.valid)throw new Error("Saved dataset validation failed: "+validation.errors.map(e=>e.message).join("; "));
+   return {...record,validation,indicators:root.EGXTechnicalEngine.calculate(record.bars)};
+  });
+ }
+ function deleteDataset(id){
+  if(!String(id||""))return Promise.reject(new Error("Invalid dataset id."));
+  return transact("readwrite",store=>store.delete(String(id)));
+ }
+
  function panel(){
   return '<section class="section-card" id="localOhlcvImport" style="margin-top:14px"><div class="section-head"><h2>استيراد OHLCV محلي — بحث خاص</h2><span class="tag warn">جلسة المتصفح فقط</span></div><div class="section-body">'+
   '<div class="note-box warn">استورد فقط ملفًا تملك حق استخدامه. الأداة لا تمنح ترخيصًا ولا تتحقق من هوية السهم أو تعديل الإجراءات الرأسمالية. لا يوجد رفع أو حفظ أو نشر.</div>'+
