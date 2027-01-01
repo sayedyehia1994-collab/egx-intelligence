@@ -29,7 +29,7 @@ assert.equal(egxapi.observed_at,"2027-01-01");
 assert.match(egxapi.legal_review_finding,/design draft/);
 assert.match(egxapi.legal_review_finding,/placeholder text/);
 assert.match(egxapi.data_contract_review_finding,/does not expose/);
-assert.ok(egxapi.evidence_urls.includes("https://www.egxapi.com/docs/"));
+assert.ok(egxapi.evidence_urls.includes("https://egxapi.com/docs/"));
 assert.equal(egxapi.storage_rights,"not_verified");
 assert.equal(egxapi.display_rights,"not_verified");
 assert.equal(registry.sources.find(s=>s.id==="egx0_eod").automation_status,"blocked_by_published_terms");
