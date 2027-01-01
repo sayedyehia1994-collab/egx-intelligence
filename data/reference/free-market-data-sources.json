@@ -520,25 +520,26 @@
     },
     {
       "id": "eodhd_global_api",
-      "name": "EOD Historical Data global API (EGX directory listed; free EOD entitlement unresolved)",
+      "name": "EOD Historical Data global API (EGX directory listed; free daily whole-market access not viable on published quota)",
       "class": "third_party_global_market_data",
       "domains": [
         "eodhd.com"
       ],
-      "free_access": "general_free_plan_claims_20_calls_per_day_and_one_year_EOD_history; EGX_free_ticker_entitlement_not_confirmed; Egyptian_ticker_pages_advertise_USD_19.99_month_EOD_package",
+      "free_access": "Free plan: 20 API calls/day and one year of EOD history; no evidence free EGX bulk entitlement. Bulk API whole-exchange request costs 100 calls per exchange per day; EGX directory lists 277 active tickers.",
       "coverage": [
         "provider_EGX_exchange_page_lists_277_active_tickers_and_MIC_NILX",
         "individual_EGX_ticker_pages_advertise_EOD_package_at_USD_19.99_per_month",
-        "general_free_plan_advertises_20_calls_per_day_and_one_year_EOD_history_but_EGX_free_EOD_entitlement_not_confirmed",
-        "no_point_in_time_universe_reconciliation_or_complete_per_ticker_daily_OHLCV_history_verified",
-        "bulk_API_and_EGX_specific_free_entitlement_not_verified"
+        "free_plan_is_limited_to_20_API_calls_per_day_and_one_year_EOD_history",
+        "whole_exchange_Bulk_API_request_costs_100_API_calls_per_exchange_per_day_exceeding_free_daily_quota",
+        "per_ticker_daily_retrieval_for_277_listed_active_tickers_cannot_be_completed_with_20_calls_per_day_if_each_symbol_requires_a_request",
+        "no_point_in_time_universe_reconciliation_or_complete_per_ticker_daily_OHLCV_history_verified"
       ],
       "access": "Public EGX exchange directory, individual Egyptian ticker product pages, free-plan marketing page and personal-use terms reviewed; no account, API key or request used",
-      "automation_status": "not_admitted_pending_confirmation_or_reproducible_evidence_of_free_EGX_EOD_entitlement_and_full_required_coverage",
-      "storage_rights": "personal_plan_FAQ_explicitly_allows_private_research_backtesting_automated_calculations_and_private_storage_for_one_individual; no sharing or redistribution",
-      "display_rights": "personal_plan_FAQ_explicitly_allows_private_display_to_owner_on_own_devices; displaying_to_others_and_redistribution_prohibited",
+      "automation_status": "not_admitted_free_plan_daily_quota_is_insufficient_for_documented_whole_exchange_bulk_request_and_277_symbol_coverage; paid_plans_excluded",
+      "storage_rights": "personal-use FAQ explicitly permits private storage, manipulation, analysis, backtesting and automated calculations for one individual",
+      "display_rights": "personal-use FAQ explicitly permits owner-only private display on own computer, phone and tablet; no display to others",
       "priority": 4,
-      "admission": "Do not integrate under current no-purchase policy until free EGX EOD entitlement and required instrument/session coverage are demonstrated. EODHD personal-use FAQ explicitly permits a one-person private research system, automated calculations, private storage and display to the owner on their own devices; no separate written personal-use permission is stated as necessary. However, EGX directory listings and a generic free plan do not prove Egyptian EOD bars are included free. Individual EGX ticker pages advertise the paid EOD package at USD 19.99/month. Do not create an account, request a key, call APIs or purchase a plan. Reconsider only if provider documentation or a permitted verification establishes free EGX EOD access, exact OHLCV/history coverage and quotas.",
+      "admission": "Do not integrate under current no-purchase policy. The Free plan is limited to 20 API calls/day; EODHD documents a whole-exchange Bulk API request at 100 calls per exchange per day, so the documented whole-market route exceeds the free quota. The EGX directory lists 277 active tickers; per-symbol polling would also exceed 20 calls/day if each ticker needs a request. Individual Egyptian ticker pages advertise the EOD Historical package at USD 19.99/month. EODHD's personal-use FAQ explicitly permits one-person private research, automated calculations, storage and display to the owner on their own devices; redistribution and access by others remain prohibited. The legal terms contain broader wording against displaying data, while the specific FAQ expressly clarifies private owner-device display and says it reflects the terms. Treat that as permitted only for the exact personal-use case described. No account, key, API call or purchase was made.",
       "url": "https://eodhd.com/exchange/EGX",
       "terms_url": "https://eodhd.com/financial-apis/terms-conditions",
       "evidence_urls": [
@@ -549,7 +550,8 @@
         "https://eodhd.com/pricing",
         "https://eodhd.com/financial-apis/terms-conditions",
         "https://eodhd.com/help/plans",
-        "https://eodhd.com/help/personal-use"
+        "https://eodhd.com/help/personal-use",
+        "https://eodhd.com/help/limits"
       ],
       "observed_at": "2027-01-01"
     },
