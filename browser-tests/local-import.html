@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Local OHLCV browser test</title></head>
-<body><div id="result">ready</div>
+<body><div id="result">ready</div><main id="panel"></main>
 <script src="../assets/technical-engine.js"></script>
 <script src="../assets/local-research-import.js"></script>
+<script>document.getElementById("panel").innerHTML=window.EGXLocalOHLCVImport.panel();window.EGXLocalOHLCVImport.init();</script>
 </body></html>
