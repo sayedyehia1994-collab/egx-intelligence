@@ -488,6 +488,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher Info / Mubasher Trade Egypt",
+      "class": "third_party_market_data_platform",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Mubasher Info terms allow downloading only some content for personal use, prohibit reproduction/publication/distribution without source attribution, prohibit altering downloaded content, and state download does not grant IP rights. Mubasher Trade customer terms further limit information use to the customer's own trading account and prohibit software/programs/devices that automate access unless approved in writing by MFS. No written project exception, automated retrieval entitlement, durable platform retention, or full-universe historical OHLCV contract is on file. Keep all project ingestion and reuse denied pending explicit written authorization.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
