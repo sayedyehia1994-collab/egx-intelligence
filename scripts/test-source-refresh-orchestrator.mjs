@@ -57,7 +57,7 @@ let partialAdapterCalled = false;
 const report = await refresh({
   permissionRegistry,
   repositoryRoot,
-  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success", "source_zero_record_success"],
+  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_empty_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success", "source_zero_record_success"],
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
   adapters: {
@@ -80,10 +80,10 @@ assert.deepEqual(report.dataAdmission, {
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
 assert.equal(report.sourceCount, 10);
-assert.equal(report.attemptedCount, 7);
+assert.equal(report.attemptedCount, 8);
 assert.equal(report.succeededCount, 1);
 assert.equal(report.partialCount, 1);
-assert.equal(report.failedCount, 5);
+assert.equal(report.failedCount, 6);
 assert.equal(report.blockedCount, 2);
 assert.equal(report.notConfiguredCount, 1);
 assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
@@ -93,6 +93,7 @@ assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "
 assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
 assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").errorCode, "EMPTY_OR_UNQUANTIFIED_PARTIAL_RESULT");
 assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_or_empty_success_result");
 assert.equal(report.results.find(x => x.sourceId === "source_zero_record_success").reason, "incomplete_or_empty_success_result",
   "A provider cannot report a successful refresh with zero market-data records.");
