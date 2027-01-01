@@ -47,6 +47,7 @@ const permissionRegistry = {
     approvedSource("source_empty_result"),
     approvedSource("source_zero_record_success"),
     approvedSource("source_incomplete_success"),
+    approvedSource("toString"),
     { id: "source_blocked", name: "source_blocked", class: "third_party_market_data", reason: "No permission is on file for this synthetic source, so it remains closed.", approval: null, uses: { collect: "denied", store: "denied", process: "denied", display: "denied", redistribute: "denied" } }
   ]
 };
@@ -141,6 +142,14 @@ assert.equal(allBlocked.attemptedCount, 0);
 
 const noneConfigured = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_not_configured"] });
 assert.equal(noneConfigured.status, "not_configured");
+
+// Inherited object properties are not registered provider adapters.
+let inheritedAdapterCalled = false;
+const inheritedAdapters = Object.create({ toString: async () => { inheritedAdapterCalled = true; return { status: "succeeded", batchId: "implicit", asOf: "2026-12-28", recordCount: 1 }; } });
+const inheritedAdapter = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["toString"], adapters: inheritedAdapters });
+assert.equal(inheritedAdapter.status, "not_configured");
+assert.equal(inheritedAdapter.results[0].reason, "no_adapter_registered");
+assert.equal(inheritedAdapterCalled, false, "prototype methods must never be invoked as registered adapters");
 
 // The repository's real registry currently grants no refresh permission to any source.
 const forgedPermissions = structuredClone(permissionRegistry);
