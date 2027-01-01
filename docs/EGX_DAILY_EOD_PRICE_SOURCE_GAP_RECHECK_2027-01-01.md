@@ -185,3 +185,16 @@ Keep EGID Feed API and EOD products **denied / not admitted** for automated inge
 - https://egidegypt.com/market-data.html
 - https://ticker.egidegypt.com/index.html
 - https://www.egidegypt.com/
+
+### Official EGX mobile app and Market Totals page — interface/snapshot only, not an EOD source — 2027-01-01
+
+A further official-channel check found the Egyptian Exchange's own mobile application listing on Google Play and Apple's App Store. The store descriptions identify EGX as the developer and describe the app as an official market-data access interface. The App Store description states that third-party display of trade data is delayed by default under EGX rules (typically 15 minutes). This is a display-timing statement, not a licence for an external system to collect, retain, process or republish the underlying feed.
+
+The official beta Market Totals page is publicly indexed and exposes a current aggregate snapshot, including market-capitalization, traded-volume/value and listed-stock summary fields. It is not a historical per-instrument OHLCV archive. The surfaced summary also contains differing stock counts in adjacent table sections (for example, 224 in the top Listed/Stocks row versus 225 in the separate Listed stocks summary), so those headline counts must not be used as a reconciled point-in-time universe denominator without inspecting and resolving the underlying official instrument directory.
+
+**Decision:** retain both as official discovery/reference interfaces only. Do not treat the mobile app as an API, automate app access, extract its session data, or infer collection/storage/processing rights from its public availability or the third-party delay note. Do not use Market Totals aggregates as substitutes for per-security daily OHLCV or as a complete instrument master. No app login, API call, download, scraping, account access or external contact was performed.
+
+Evidence:
+- EGX official Market Totals: https://beta.egx.com.eg/en/market/market-watch/totals
+- EGX mobile app on Google Play (developer: The Egyptian Exchange): https://play.google.com/store/apps/details?hl=en&id=com.egx.egxgate
+- EGX mobile app on Apple App Store: https://apps.apple.com/eg/app/the-egyptian-exchange/id6753709305
