@@ -24,7 +24,7 @@ Each evaluated batch must provide:
 - a registered source ID and a versioned terms review;
 - source-matched snapshot metadata, timezone-aware retrieval/knowledge/observation timestamps, and a SHA-256 plus byte length for the retained raw response;
 - an explicit freshness budget and complete same-session coverage for the requested instruments;
-- a directory reconciliation record with exact Reuters-code and checksum-valid Egyptian ISIN matches;
+- a directory reconciliation record with exact Reuters-code and checksum-valid Egyptian ISIN matches, plus the retained original EGX directory capture path, SHA-256 and byte length; the admission gate re-reads and re-hashes the raw directory capture itself rather than trusting report metadata;
 - a bitemporal identity ledger with effective-session and knowledge-time intervals;
 - an independent byte-verification report proving the retained original evidence matches the ledger SHA-256 and source URL, and naming the repository-relative evidence path. The admission gate independently re-reads that file, recalculates its SHA-256 and byte length, and rejects traversal or symlink escapes; a caller-supplied `verified=true` flag is insufficient.
 
