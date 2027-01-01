@@ -17,7 +17,7 @@ for(const source of registry.sources){
  else if(source.id==="eodhd_global_api") assert.match(source.display_rights,/owner-only private display/);
  else assert.ok(typeof source.display_rights==="string"&&source.display_rights.length>0,"every source needs an explicit display-rights state");
 }
-for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
+for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor","mansa_markets_api"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 assert.ok(registry.invariants.includes("egid_is_egx_market_data_distribution_route_but_not_automatically_licensed"));
 assert.ok(registry.explicit_exclusions.includes("ICE_paid_products"));
@@ -98,3 +98,14 @@ assert.equal(egid.storage_rights,"not_verified");
 assert.equal(egid.display_rights,"not_verified");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
+
+
+assert.ok(ids.includes("mansa_markets_api"),"missing Mansa Markets API source");
+const mansa=registry.sources.find(s=>s.id==="mansa_markets_api");
+assert.equal(mansa.automation_status,"blocked_pending_scope_and_data_rights_clarification");
+assert.match(mansa.free_access,/100 requests\/day/);
+assert.match(mansa.coverage.join(" "),/daily_OHLCV_history.*Professional/);
+assert.match(mansa.admission,/boundary.*unresolved/);
+assert.equal(mansa.storage_rights,"not_verified");
+assert.equal(mansa.display_rights,"not_verified");
+assert.deepEqual(permissionById.get("mansa_markets_api").uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
