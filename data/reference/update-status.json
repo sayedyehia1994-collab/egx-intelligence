@@ -383,6 +383,20 @@
       "failureReason": "README يذكر Yahoo Finance/yfinance لبيانات OHLCV وTradingView لاكتشاف الرموز والمؤشرات؛ لم يُعثر على ترخيص بيانات أو إذن من المصادر الأصلية لجمع/تخزين/معالجة/عرض/إعادة توزيع البيانات.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Public README and repository files inspected only. No code executed, no provider request and no data downloaded or imported."
+    },
+    {
+      "id": "borsa_community_aggregator",
+      "name": "7ashraf/borsa — open-source EGX provider aggregator",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "MIT يغطي كود borsa فقط ولا يمنح حقوق بيانات المزودين. المحولات التي تمت مراجعتها تعرض snapshots عبر GLOBAL_QUOTE و/quote ولا تثبت أرشيف OHLCV تاريخي كامل؛ Yahoo/yfinance اختياري وغير رسمي.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Software architecture reference only. No provider API key, call, repository execution or market data retrieval."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
