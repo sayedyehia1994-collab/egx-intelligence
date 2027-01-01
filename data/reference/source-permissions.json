@@ -360,6 +360,38 @@
       "manualReviewOnly": true,
       "approval": null,
       "lastReviewed": "2027-01-01"
+    },
+    {
+      "id": "egx_news_historic_daily_paid",
+      "name": "EGX.news historical daily EOD CSV and S3 delivery",
+      "class": "commercial_EGX_market_data_provider",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Paid dataset excluded by the no-purchase policy. The public catalogue advertises $1 per stock and post-close S3 delivery, but exact private retention and derived-research licence terms remain unverified.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
+      "id": "apify_mansalabs_egx_stock_data",
+      "name": "Mansa Labs EGX Stock Data Apify Actor",
+      "class": "commercial_third_party_EGX_data_aggregator",
+      "manualReviewOnly": false,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Pay-per-result service from $15/1,000 rows plus per-run charge; excluded by the no-purchase policy. Actor listing does not establish upstream data provenance, rights, full-universe coverage, or consistently complete OHLCV (published sample has open=null).",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
