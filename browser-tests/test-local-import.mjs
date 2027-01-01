@@ -8,9 +8,9 @@ const root=process.cwd();
 const appSource=await readFile(resolve(root,"assets/app.js"),"utf8");
 const pageStart=appSource.indexOf("function technicalResearchPage()");
 const fallbackStart=appSource.indexOf(" if(!r)return pageHead",pageStart);
-const fallbackEnd=appSource.indexOf("\\n const modules",fallbackStart);
+const fallbackEnd=appSource.indexOf("\n const modules",fallbackStart);
 assert.ok(pageStart>=0&&fallbackStart>pageStart&&fallbackEnd>fallbackStart,"technical research page fallback must exist");
-assert.match(appSource.slice(fallbackStart,fallbackEnd),/EGXLocalOHLCVImport\\s*\\?\\s*globalThis\\.EGXLocalOHLCVImport\\.panel\\(\\)/,"local import panel must remain available when research status is withheld");
+assert.match(appSource.slice(fallbackStart,fallbackEnd),/EGXLocalOHLCVImport\s*\?\s*globalThis\.EGXLocalOHLCVImport\.panel\(\)/,"local import panel must remain available when research status is withheld");
 
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
 const server=createServer(async(req,res)=>{
