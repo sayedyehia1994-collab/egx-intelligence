@@ -144,7 +144,7 @@
  }
  function init(){
   if(root.__localOhlcvImportBound)return;root.__localOhlcvImportBound=true;let lastImported=null;
-  const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const val=id=>document.getElementById(id)?.value||"";
   async function renderSaved(){
    const saved=document.getElementById("savedOhlcvDatasets");if(!saved)return;
