@@ -1,79 +1,22 @@
 import assert from "node:assert/strict";
-import vm from "node:vm";
 import {readFile} from "node:fs/promises";
+
 const root=new URL("../",import.meta.url);
-const [index,app,status,pagesWorkflow]=await Promise.all([
+const [index,app,pagesWorkflow]=await Promise.all([
  readFile(new URL("index.html",root),"utf8"),
  readFile(new URL("assets/app.js",root),"utf8"),
- readFile(new URL("data/reference/technical-research-status.json",root),"utf8").then(JSON.parse),
  readFile(new URL(".github/workflows/pages.yml",root),"utf8")
 ]);
-const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js"];
-const positions=modules.map(name=>index.indexOf("./assets/"+name));
-assert.ok(positions.every(x=>x>=0),"all technical research modules must be loaded by the application");
-assert.ok(positions.every((x,i)=>i===0||x>positions[i-1]),"technical dependencies must load in deterministic order");
-assert.ok(index.includes('data-page="technicalResearch"'));
-assert.ok(app.includes('technicalResearch: "./data/reference/technical-research-status.json"'));
-assert.ok(app.includes("function technicalResearchPage()"));
-assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));
-assert.ok(app.includes("technicalResearch:technicalResearchPage"));
-assert.ok(app.includes("مطابقة الحسابات مع المرجع"));
-const pageStart=app.indexOf("function technicalResearchPage(){");
-const pageEnd=app.indexOf("function methodology(){",pageStart);
-assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must be present");
-const pageSource=app.slice(pageStart,pageEnd);
-const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
- state:{data:{technicalResearch:status}},
- pageHead:()=>"",
- esc:value=>String(value??""),
- fmt:value=>String(value??""),
- pct:value=>String(value)+"%",
- stat:(...values)=>"<stat>"+values.join("|")+"</stat>",
- table:(headers,rows)=>"<table><thead>"+headers.join("|")+"</thead><tbody>"+rows.join("")+"</tbody></table>",
- section:(title,body,subtitle="")=>"<section><h2>"+title+"</h2><p>"+subtitle+"</p>"+body+"</section>"
-});
-assert.ok(rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"));
-assert.ok(rendered.includes("<td>سجلات بتاريخ مطابق</td><td>0</td>"));
-assert.ok(rendered.includes("<td>سجلات قديمة</td><td>262</td>"));
-assert.ok(rendered.includes("<td>ملفات تاريخية مفقودة</td><td>36</td>"));
-assert.ok(rendered.includes("لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ."));
-assert.ok(app.includes("r.technicalParity.sameAsOf"));
-assert.ok(app.includes("fmt(r.factorValidation.fdrPass,0)"));
-assert.ok(app.includes("fmt(r.corporateActions.adjustmentReady,0)"));
-assert.equal(status.schemaVersion,1);
-assert.equal(status.engineAudit.expected,264);
-assert.equal(status.engineAudit.loaded,264);
-assert.equal(status.engineAudit.totalBars,395775);
-assert.equal(status.engineAudit.pass+status.engineAudit.review+status.engineAudit.blocked,status.engineAudit.loaded);
-assert.equal(status.factorValidation.primaryTests,66);
-assert.equal(status.factorValidation.usableTickers,246);
-assert.equal(status.factorValidation.observations,346033);
-assert.equal(status.technicalParity.screenerRows,299);
-assert.equal(status.technicalParity.sameAsOf,0);
-assert.equal(status.technicalParity.staleHistories,262);
-assert.equal(status.technicalParity.missingFiles,36);
-assert.equal(status.technicalParity.priceMatched,0);
-assert.equal(status.technicalParity.priceMismatched,0);
-assert.equal(status.auditProvenance.workflowRunId,52567590088);
-assert.equal(status.factorValidation.fdrPass,0);
-assert.equal(status.corporateActions.adjustmentReady,0);
-assert.equal(status.corporateActions.automaticAdjustmentEnabled,false);
-assert.equal(status.status,"research_only_not_production_approved");
-assert.equal(status.modules.length,7);
-assert.ok(status.sourceNotice.includes("حقوق Mubasher وTradingView"));
-assert.ok(status.sourceNotice.includes("تم إيقاف الجمع والمعالجة البحثية"));
-assert.equal(status.dataRights.status,"withheld_pending_written_permission");
-assert.equal(status.dataRights.automatedCollectionEnabled,false);
-assert.equal(status.dataRights.historicalResearchProcessingEnabled,false);
-assert.equal(status.researchProcessing.status,"withheld_pending_source_rights");
-assert.equal(status.technicalParity.sourceSessionDate,"2026-12-29");
-assert.equal(status.technicalParity.chartArchiveAsOf,"2026-12-27");
-assert.equal(status.factorValidation.primaryTwoWayBlockBootstrap.fdrPass,0);
-assert.equal(status.factorValidation.eventQuarantinedTwoWayBlockBootstrap.fdrPass,0);
-assert.equal(status.factorValidation.temporalPermutation.confirmatory,false);
-assert.equal(status.factorValidation.prospectiveTrialRegistry.pbo,null);
-assert.equal(status.factorValidation.prospectiveTrialRegistry.dsr,null);
-assert.ok(rendered.includes("حقوق Mubasher وTradingView"));
+
+// The technical research workspace remains in source for a later, separately
+// authorized price-data workstream, but it is not a V1 non-price product route.
+assert.ok(index.includes('data-page="technicalResearch"'),"navigation shell keeps the route");
+assert.ok(app.includes("function technicalResearchPage()"),"legacy implementation may remain for future re-scope");
+assert.ok(app.includes('technicalResearch:()=>priceScopeExcludedPage('),"V1 route must show an explicit out-of-scope state");
+assert.ok(app.includes('technicalResearch:[]'),"technical research route must not declare a publishable dataset dependency");
+assert.ok(!app.includes('technicalResearch:"data/reference/technical-research-status.json"'),"V1 application must not load the derived technical research report");
+assert.ok(!app.includes('status:"data/legacy-snapshot"')&&!app.includes('market:"data/legacy-snapshot"'),"legacy price snapshot must not be loaded");
+assert.ok(!app.includes('backtest:"data/backtest-results.json"'),"historical backtest dataset must not be loaded");
 assert.ok(!pagesWorkflow.includes("repository: sayedyehia1994-collab/egx-screener-site"));
 assert.ok(!pagesWorkflow.includes("build-market-data-quality.mjs"));
 assert.ok(pagesWorkflow.includes("scripts/prepare-pages-publication.mjs"));
@@ -83,5 +26,4 @@ assert.ok(pagesWorkflow.includes("scripts/test-build-pages-artifact.mjs"));
 assert.ok(pagesWorkflow.indexOf("prepare-pages-publication.mjs")<pagesWorkflow.indexOf("actions/upload-pages-artifact@v3"));
 assert.ok(pagesWorkflow.includes("path: pages-artifact"));
 assert.ok(!pagesWorkflow.includes("path: .\\n"));
-assert.ok(status.limitations.some(x=>x.includes("BUY أو SELL")));
-console.log("Technical research workspace and evidence contract passed.");
+console.log("Technical research workspace scope boundary PASS: no price-derived datasets are loaded or rendered by V1 non-price.");

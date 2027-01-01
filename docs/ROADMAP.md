@@ -36,7 +36,7 @@ Status labels: DONE = implemented and verified in this repository; IN PROGRESS =
 
 ## Stage 8 — Daily EGX news desk and original video-news studio
 
-This is an approved product-design requirement, not an implemented feature yet.
+Engineering status (31 December 2026): the EGX-native News Desk and a rights-gated daily exchange bulletin are implemented in the V1 non-price candidate. The UI and deterministic contract tests are present; live ingestion and publication remain blocked until the sole designated RAYL source grants documented rights for each required use. The bulletin is limited to verified non-price news/disclosures in this V1 scope; price/volume activity remains excluded.
 
 ### News desk
 - Provide a dedicated **News / نشرة البورصة المصرية** section with a daily market roundup, company disclosures, material corporate events, unusual price/volume activity and relevant sector developments.

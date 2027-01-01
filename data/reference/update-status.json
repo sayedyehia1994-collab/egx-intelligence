@@ -147,6 +147,20 @@
       "note": "Discovery only, never primary evidence. No rights field is verified, so no automated use is open."
     },
     {
+      "id": "raylcharts_news",
+      "name": "RAYL Charts — sole V1 news source",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مكتوب مسجّل لـ: collect, store, process, display, redistribute",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "RAYL is the sole user-designated V1 news source. Public accessibility does not establish automated collection, storage, processing, display or redistribution rights. No written permission is on file."
+    },
+    {
       "id": "egxapi_unverified",
       "name": "Unverified third-party EGX API",
       "kind": "upstream_source",

@@ -20,6 +20,15 @@ import { verifyApprovalEvidenceRegistry } from "./audit-source-permission-eviden
 
 // unregistered_secondary_event_sources is deliberately absent from the registry:
 // event files citing secondary domains not yet individually reviewed remain blocked.
+export const V1_NONPRICE_EXCLUDED_DATASETS = new Set([
+  "data/legacy-snapshot",
+  "data/backtest-results.json",
+  "data/reference/ticker-master.json",
+  "data/reference/market-data-quality.json",
+  "data/reference/research-exclusion-events.json",
+  "data/reference/technical-research-status.json"
+]);
+
 export const DATASET_RULES = [
   // The imported snapshot is stored and displayed as it was published by the
   // owner. This repository does not process raw prices from it; that path stays
@@ -27,15 +36,16 @@ export const DATASET_RULES = [
   { path: "data/legacy-snapshot", sources: ["egx_official", "mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["store", "display"] },
   { path: "data/financial-statements", sources: ["issuer_ir"], uses: ["store", "process", "display", "redistribute"] },
   { path: "data/backtest-results.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["process", "display"] },
-  { path: "data/news-feed.json", sources: ["arab_finance"], uses: ["collect", "store", "process", "display", "redistribute"] },
+  { path: "data/news-feed.json", sources: ["raylcharts_news"], uses: ["collect", "store", "process", "display", "redistribute"] },
   { path: "data/reference/ticker-master.json", sources: ["tradingview_market_data"], uses: ["store", "process", "display"] },
   { path: "data/reference/market-data-quality.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance"], uses: ["process", "display"] },
   { path: "data/reference/research-exclusion-events.json", sources: ["egx_official", "issuer_ir", "mubasher", "arab_finance", "unregistered_secondary_event_sources"], uses: ["process", "display"] },
   { path: "data/reference/technical-research-status.json", sources: ["mubasher", "tradingview_market_data", "yahoo_yfinance", "egx_official", "issuer_ir", "mcdr_official"], uses: ["process", "display"] },
-  { path: "data/reference/company-event-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir", "mubasher", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display"] },
-  { path: "data/reference/sector-classification-evidence.json", sources: ["egx_official"], uses: ["store", "process", "display"] }
+  // These JSON files are copied into the public static Pages artifact. Public file access is redistribution, not merely in-page display.
+  { path: "data/reference/company-event-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/corporate-actions-register.json", sources: ["egx_official", "mcdr_official", "issuer_ir", "mubasher", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/issuer-events-register.json", sources: ["egx_official", "fra_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"], uses: ["store", "process", "display", "redistribute"] },
+  { path: "data/reference/sector-classification-evidence.json", sources: ["egx_official"], uses: ["store", "process", "display", "redistribute"] }
 ];
 
 // Explicitly reviewed governance/metadata files that contain no market or issuer
@@ -124,6 +134,7 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/ROADMAP.md",
   "docs/V1_RELEASE_SCOPE.md",
   "docs/V1_MODULE_ACCEPTANCE_MATRIX.md",
+  "docs/V1_NONPRICE_PILLARS_2026-12-31.md",
   "docs/SOURCE_PERMISSION_KEYS.md",
   "docs/SOURCE_REFRESH_ORCHESTRATION.md",
   "docs/TECHNICAL_CONTEXT_ENGINE.md",
@@ -405,6 +416,24 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
   const datasets = [];
   const withheld = [];
   for (const dataset of DATASET_RULES) {
+    const record = {
+      path: dataset.path,
+      uses: dataset.uses,
+      declaredSources: dataset.sources,
+      provenance: provenance[dataset.path] || null
+    };
+    if (V1_NONPRICE_EXCLUDED_DATASETS.has(dataset.path)) {
+      await rm(resolve(root, dataset.path), { recursive: true, force: true });
+      withheld.push({
+        ...record,
+        upstreamBlocked: [],
+        blocked: [],
+        status: "withheld",
+        basis: "excluded_from_v1_nonprice_scope",
+        reason: "مستبعد عمدًا من الإصدار الأول غير السعري؛ لا يُنشر حتى لو وُجد قرار عرض سابق."
+      });
+      continue;
+    }
     const blocked = [];
     for (const sourceId of dataset.sources) {
       for (const use of dataset.uses) {
@@ -414,13 +443,7 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     }
     const ownerDecision = ownerDecisions.decisions.get(dataset.path) || null;
     const ownerCovers = Boolean(ownerDecision) && dataset.uses.every(use => ownerDecision.uses.includes(use));
-    const record = {
-      path: dataset.path,
-      uses: dataset.uses,
-      declaredSources: dataset.sources,
-      upstreamBlocked: blocked,
-      provenance: provenance[dataset.path] || null
-    };
+    record.upstreamBlocked = blocked;
     if (ownerCovers) {
       datasets.push({
         ...record,

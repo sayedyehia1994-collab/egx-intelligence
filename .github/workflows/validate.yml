@@ -49,6 +49,12 @@ jobs:
         run: node scripts/test-historical-research-source-permissions.mjs
       - name: Test audited financial presentation basis labels
         run: node scripts/test-audited-financial-presentation.mjs
+      - name: Check fundamental diagnostics engine
+        run: node --check assets/fundamental-analysis.js
+      - name: Check V1 non-price modules
+        run: node --check assets/v1-nonprice-modules.js
+      - name: Test V1 non-price modules and rights gates
+        run: node scripts/test-v1-nonprice-modules.mjs
       - name: Check technical indicator engine JavaScript
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance

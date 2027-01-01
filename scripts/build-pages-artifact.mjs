@@ -7,24 +7,73 @@
 import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { preparePagesPublication, SAFE_DATA_FILES, SAFE_DATA_PREFIXES, V1_NONPRICE_EXCLUDED_DATASETS } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
-async function copyTree(source, destination) {
+// Governance evidence and owner decision records are required by the build,
+ // but are not public website assets. Never copy retained approval bytes or
+ // internal publication decisions into the static Pages artifact.
+export const PRIVATE_DATA_PATHS = [
+  "reference/approvals",
+  "reference/owner-publication-decisions.json"
+];
+
+async function copyTree(source, destination, { relativePath = "", excludedPaths = [] } = {}) {
   const sourceStat = await lstat(source);
   if (sourceStat.isSymbolicLink() || !sourceStat.isDirectory()) throw new Error("pages_runtime_directory_must_be_real_directory: " + source);
   await mkdir(destination, { recursive: true });
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
+    const childPath = relativePath ? relativePath + "/" + entry.name : entry.name;
+    if (excludedPaths.some(excluded => childPath === excluded || childPath.startsWith(excluded + "/"))) continue;
     const from = resolve(source, entry.name);
     const to = resolve(destination, entry.name);
     if (entry.isSymbolicLink()) throw new Error("symbolic_link_in_pages_runtime_asset: " + from);
-    if (entry.isDirectory()) await copyTree(from, to);
+    if (entry.isDirectory()) await copyTree(from, to, { relativePath: childPath, excludedPaths });
     else if (entry.isFile()) {
       await mkdir(dirname(to), { recursive: true });
       await copyFile(from, to);
     } else throw new Error("unsupported_pages_runtime_entry: " + from);
   }
+}
+
+async function listRegularFiles(directory, root = directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = resolve(directory, entry.name);
+    if (entry.isSymbolicLink()) throw new Error("symbolic_link_in_pages_artifact: " + path);
+    if (entry.isDirectory()) files.push(...await listRegularFiles(path, root));
+    else if (entry.isFile()) files.push(relative(root, path).split(sep).join("/"));
+    else throw new Error("unsupported_pages_artifact_entry: " + path);
+  }
+  return files;
+}
+
+function isPrivateDataPath(path) {
+  const relativePath = path.startsWith("data/") ? path.slice(5) : path;
+  return PRIVATE_DATA_PATHS.some(excluded =>
+    relativePath === excluded || relativePath.startsWith(excluded + "/")
+  );
+}
+
+export async function assertPublicDataArtifactAllowlist({ dataRoot, publishedDatasets = [] } = {}) {
+  const excludedPublished = publishedDatasets.filter(path => V1_NONPRICE_EXCLUDED_DATASETS.has(path));
+  if (excludedPublished.length) {
+    throw new Error("v1_nonprice_dataset_must_not_be_published: " + excludedPublished.join(","));
+  }
+  const files = await listRegularFiles(dataRoot);
+  const blocked = files.filter(path => {
+    const publicPath = "data/" + path;
+    return !isPrivateDataPath(publicPath) &&
+      !SAFE_DATA_FILES.includes(publicPath) &&
+      !SAFE_DATA_PREFIXES.some(prefix => publicPath.startsWith(prefix)) &&
+      !publishedDatasets.some(dataset =>
+        publicPath === dataset || publicPath.startsWith(dataset + "/")
+      );
+  });
+  if (blocked.length) throw new Error("unapproved_data_file_in_pages_artifact: " + blocked.join(","));
+  return { classifiedFiles: files.length, publicFiles: files.filter(path => !isPrivateDataPath("data/" + path)).length };
 }
 
 async function countFiles(directory) {
@@ -75,7 +124,15 @@ export async function buildPagesArtifact({
     await mkdir(output, { recursive: true });
     await copyFile(index, resolve(output, "index.html"));
     await copyTree(assets, resolve(output, "assets"));
-    await copyTree(data, resolve(output, "data"));
+    const dataAllowlist = await assertPublicDataArtifactAllowlist({ dataRoot: data, publishedDatasets: publication.publishedDatasets || [] });
+    await copyTree(data, resolve(output, "data"), { excludedPaths: PRIVATE_DATA_PATHS });
+    const artifactDataFiles = await listRegularFiles(resolve(output, "data"));
+    const privateArtifactFiles = artifactDataFiles.filter(path => isPrivateDataPath("data/" + path));
+    if (privateArtifactFiles.length) throw new Error("private_data_copied_to_pages_artifact: " + privateArtifactFiles.join(","));
+    const unexpectedArtifactFiles = artifactDataFiles.filter(path => !SAFE_DATA_FILES.includes("data/" + path) &&
+      !SAFE_DATA_PREFIXES.some(prefix => ("data/" + path).startsWith(prefix)) &&
+      !(publication.publishedDatasets || []).some(dataset => "data/" + path === dataset || ("data/" + path).startsWith(dataset + "/")));
+    if (unexpectedArtifactFiles.length) throw new Error("unapproved_data_file_copied_to_pages_artifact: " + unexpectedArtifactFiles.join(","));
 
     for (const withheld of publication.withheld || []) {
       const candidate = resolve(output, withheld.path);
@@ -102,6 +159,8 @@ export async function buildPagesArtifact({
       output: outputRelative,
       includedTopLevel: expected,
       excludedRepositoryAreas: [".github", "contracts", "docs", "scripts", "README.md"],
+      excludedPrivateData: PRIVATE_DATA_PATHS.map(path => "data/" + path),
+      dataAllowlist,
       fileCount,
       publicationStatus: publication.status,
       withheldDatasets: (publication.withheld || []).length,

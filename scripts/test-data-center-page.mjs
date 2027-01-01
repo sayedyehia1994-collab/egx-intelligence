@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
@@ -17,6 +18,36 @@ assert.match(app, /sourcePermissions: "\.\/data\/reference\/source-permissions\.
 assert.match(app, /updateStatus: "\.\/data\/reference\/update-status\.json"/, "the page must load the update status file");
 assert.match(app, /perm\.sources/, "the source list must come from the registry");
 assert.match(app, /perm\.uses/, "the use list must come from the registry");
+assert.match(app,/prov\.upstreamSources/,"the dataset ledger must expose recorded upstream provenance");
+assert.match(app,/prov\.importedAt/,"the dataset ledger must expose the recorded import timestamp");
+assert.match(app,/item\.sourceFileSha256/,"the dataset ledger must inspect loaded provenance for the source-file digest");
+assert.match(app,/record\.status==="published"&&digests\.length/,"the ledger must not expose digests for withheld files");
+assert.match(app,/بصمة SHA-256 الكاملة/,"the dataset table must label its complete file digest");
+assert.doesNotMatch(app,/sourceFileSha256\.slice/,"the Data Center must not truncate the source-file digest");
+
+const panelStart=app.indexOf("function datasetPanel(){");
+const panelEnd=app.indexOf("\nfunction dataCenter(){",panelStart);
+assert.ok(panelStart>=0&&panelEnd>panelStart,"dataset provenance panel must be defined before the Data Center page");
+const panelSource=app.slice(panelStart,panelEnd);
+const fullDigest="a".repeat(64);
+const panelHtml=vm.runInNewContext(panelSource+"\ndatasetPanel()",{
+ state:{data:{
+  publicationStatus:{datasets:[{path:"data/financial-statements",status:"published",uses:["store","process","display"],declaredSources:["issuer_ir"],provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z"}}],withheld:[{path:"data/legacy-snapshot",status:"withheld",basis:"excluded_from_v1_nonprice_scope",reason:"excluded from V1",uses:["store","display"],declaredSources:["tradingview_market_data"],provenance:{upstreamSources:["tradingview_market_data"],originRepository:"legacy-repo",importedAt:"2026-12-29T00:00:00Z",sourceFileSha256:"b".repeat(64)}}]},
+  auditedMetrics:{provenance:{upstreamSources:["issuer_ir"],originRepository:"issuer-site",importedAt:"2026-12-30T10:00:00Z",sourceFileSha256:fullDigest}}
+ }},
+ USE_AR:{store:"التخزين",process:"المعالجة",display:"العرض"},
+ esc:value=>String(value??""),
+ blockedRightsText:()=> "لا يوجد حق ناقص مسجل",
+ section:(title,body)=>title+body,
+ table:(headers,rows)=>headers.join("|")+rows.join("")
+});
+assert.ok(panelHtml.includes(fullDigest),"published dataset provenance must show the complete digest");
+assert.ok(panelHtml.includes("issuer-site")&&panelHtml.includes("2026-12-30T10:00:00Z"));
+assert.ok(panelHtml.includes("issuer_ir"));
+assert.ok(panelHtml.includes("مستبعد من نطاق V1"));
+assert.ok(panelHtml.includes("غير مسجل"),"withheld dataset files must not claim an available file digest");
+assert.ok(!panelHtml.includes("b".repeat(64)),"a digest in withheld publication metadata must never be exposed as a loaded-file digest");
+
 
 // 3. No source count, approval count or date is typed into the page.
 const fnStart = app.indexOf("function dataCenter(){");

@@ -1,24 +1,14 @@
 const DATA_FILES = {
-  status: "./data/legacy-snapshot/status.json",
   publicationStatus: "./data/reference/publication-status.json",
-  market: "./data/legacy-snapshot/market_summary.json",
-  screener: "./data/legacy-snapshot/screener.json",
-  signals: "./data/legacy-snapshot/signals.json",
-  patterns: "./data/legacy-snapshot/patterns.json",
-  fundamentals: "./data/legacy-snapshot/fundamentals.json",
-  levels: "./data/legacy-snapshot/levels.json",
-  probability: "./data/legacy-snapshot/probability.json",
-  tickerMaster: "./data/reference/ticker-master.json",
+  sourcePermissions: "./data/reference/source-permissions.json",
+  updateStatus: "./data/reference/update-status.json",
   news: "./data/news-feed.json",
-  backtest: "./data/backtest-results.json",
-  dataQuality: "./data/reference/market-data-quality.json",
-  researchExclusions: "./data/reference/research-exclusion-events.json",
-  technicalResearch: "./data/reference/technical-research-status.json",
+  companyEvents: "./data/reference/company-event-register.json",
+  issuerEvents: "./data/reference/issuer-events-register.json",
+  corporateActions: "./data/reference/corporate-actions-register.json",
   auditedMetrics: "./data/financial-statements/derived/financial-metrics-index.json",
   financialReconciliation: "./data/financial-statements/derived/financial-reconciliation-index.json",
-  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json",
-  sourcePermissions: "./data/reference/source-permissions.json",
-  updateStatus: "./data/reference/update-status.json"
+  earningsQuality: "./data/financial-statements/derived/earnings-quality-review.json"
 };
 const state = {data:{},page:location.hash.slice(1)||"overview",query:"",sort:"turnover",direction:-1};
 const $ = (s,root=document)=>root.querySelector(s);
@@ -45,8 +35,10 @@ const getLevels = ticker=>state.data.levels?.tickers?.[ticker]||{};
 const fmtDate = v=>v?String(v).slice(0,10):"غير متاح";
 const USE_AR={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"العرض",redistribute:"إعادة النشر"};
 const CODE_AR={DENIED:"حق غير مسجّل",PROHIBITED:"ممنوع بشروط المصدر",UNKNOWN_SOURCE:"مصدر غير مسجّل",UNKNOWN_USE:"استخدام غير معروف",APPROVED:"معتمد"};
-const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-snapshot"],fundamentals:["data/legacy-snapshot","data/financial-statements"],earningsQuality:["data/financial-statements"],technicalResearch:["data/reference/technical-research-status.json"],signals:["data/legacy-snapshot"],patterns:["data/legacy-snapshot"],probability:["data/legacy-snapshot"],decisions:["data/legacy-snapshot","data/reference/ticker-master.json"],dataQuality:["data/reference/market-data-quality.json"],performance:["data/backtest-results.json"],news:["data/news-feed.json"],methodology:[],dataCenter:[]};
+const PAGE_DATASETS={overview:[],screener:[],fundamentals:["data/financial-statements"],companyResearch:["data/financial-statements","data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],earningsQuality:["data/financial-statements"],technicalResearch:[],signals:[],patterns:[],probability:[],decisions:[],dataQuality:[],performance:[],news:["data/news-feed.json"],events:["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"],riskPortfolio:[],methodology:[],dataCenter:[]};
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
+// Defense in depth: a published allowlist never substitutes for current, explicit source-use approvals.
+const newsRightsApproved=()=>{const source=state.data.sourcePermissions?.sources?.find(item=>item.id==="raylcharts_news");return ["collect","store","process","display","redistribute"].every(use=>source?.uses?.[use]==="approved");};
 function datasetRecord(path){const p=state.data.publicationStatus;return (p?.datasets||[]).find(d=>d.path===path)||(p?.withheld||[]).find(d=>d.path===path)||null;}
 function blockedRightsText(rec){const list=(rec&&(rec.upstreamBlocked||rec.blocked))||[];if(!list.length)return "لا يوجد حق ناقص مسجّل.";return list.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join(" · ");}
 function missingDatasetsNotice(paths){
@@ -58,24 +50,17 @@ function missingDatasetsNotice(paths){
 }
 const nameOf = r=>r.name_ar||r.name||r.ticker;
 function alertSnapshot(){
- const publication=state.data.publicationStatus, el=$("#snapshotAlert");
- const publishedCount=Array.isArray(publication?.publishedDatasets)?publication.publishedDatasets.length:0;
- if(!publishedCount){
+ const publication=state.data.publicationStatus,el=$("#snapshotAlert");
+ if(!publication||!Array.isArray(publication.publishedDatasets)){
   el.className="snapshot-alert error";
-  el.textContent="المنصة متاحة للتنقل؛ لا توجد مجموعة بيانات منشورة. "+(publication?.messageAr||"تعذر التحقق من سجل صلاحيات النشر، لذلك لم يتم تحميل بيانات السوق.");
-  $("#dataDate").textContent="بيانات السوق غير منشورة";
+  el.textContent="تعذر التحقق من سجل النشر؛ لم يتم تحميل أي بيانات مصدرية.";
+  $("#dataDate").textContent="حالة النشر غير متاحة";
   return;
  }
- const s=state.data.status;
- const archiveLag=(state.data.updateStatus?.sources||[]).find(x=>x.id==="owner_published_archive")?.lagDays;
- if(!s){el.className="snapshot-alert error";el.textContent="تعذر تحميل حالة البيانات. لن يتم عرض هذه اللقطة باعتبارها بيانات حديثة.";return;}
- const session=s.session||s.expected_session||"غير محدد";
- const ok=s.freshness?.ok===true && s.last_attempt_status==="success";
- el.className="snapshot-alert "+(ok?"ok":"");
- el.innerHTML=ok
- ? "لقطة مستوردة من الأرشيف المنشور — جلسة البيانات: <b>"+esc(session)+"</b>. حالة الفحص وقت الاستيراد: <b>ناجح</b>."+(hasNumber(archiveLag)?" عمر اللقطة: <b>"+fmt(archiveLag,0)+" يوم</b>.":"")+" هذه ليست تغذية لحظية، ويجب تحديثها قبل استخدامها لاتخاذ قرار."
- : "تنبيه: حالة البيانات لا تؤكد حداثة اللقطة. آخر جلسة مسجلة: <b>"+esc(session)+"</b>. راجع المصدر قبل الاعتماد على أي رقم.";
- $("#dataDate").textContent="جلسة "+session;
+ const count=publication.publishedDatasets.length;
+ el.className="snapshot-alert";
+ el.textContent="الإصدار الأول غير السعري — مجموعات البيانات المنشورة: "+count+". بيانات السوق والأسعار والتحليل الفني خارج نطاق هذا الإصدار.";
+ $("#dataDate").textContent="إصدار أول غير سعري";
 }
 function pageHead(kicker,title,desc,meta=""){
  return '<div class="page-head"><div><div class="eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(meta?'<div class="head-meta">'+meta+'</div>':"")+'</div>';
@@ -113,29 +98,33 @@ function marketPulse(rows){
  "اتساع السوق + دوران القطاعات · "+fmt(m.universe,0)+" سهم في اللقطة");
 }
 function overview(){
- const rows=getRows(), market=state.data.market||{}, status=state.data.status||{};
- const leaders=[...rows].sort((a,b)=>(b.turnover||0)-(a.turnover||0)).slice(0,8);
- const top=table(["السهم","السعر (جنيه)","التغير","قيمة التداول"],leaders.map(r=>'<tr><td>'+tickerCell(r)+'</td><td>'+fmt(r.price,3)+'</td><td class="'+(r.change>0?"positive":r.change<0?"negative":"neutral")+'">'+pct(r.change)+'</td><td>'+money(r.turnover)+'</td></tr>'));
- const trades=market.trading?.listed_stocks_incl_sme||{};
- const activity=market.investor_activity?.rows||{};
- const totalNet=activity.Total?.institutions?.net;
- return pageHead("MARKET INTELLIGENCE","لوحة متابعة السوق المصري","نظرة موحدة على الأسهم والسيولة والبيانات المالية والإشارات الفنية.","الكون: "+fmt(rows.length,0)+" سهم")+
+ const published=publishedDatasets();
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const financialRights=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ const financialReady=published.has("data/financial-statements")&&financialRights;
+ const eventPaths=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"];
+ const eventCount=eventPaths.filter(path=>published.has(path)).length;
+ const newsPublished=published.has("data/news-feed.json");
+ const verifiedNewsCount=Array.isArray(state.data.news?.items)?state.data.news.items.filter(item=>item?.status==="verified"&&item?.source_id==="raylcharts_news").length:0;
+ const newsReady=newsRightsApproved()&&newsPublished&&verifiedNewsCount>0;
+ const newsStatus=newsReady?"أخبار موثقة متاحة":newsPublished?"التغذية منشورة دون أخبار موثقة":"غير منشورة — الحقوق غير معتمدة";
+ const newsNote=newsPublished?"عدد الأخبار الموثقة: "+verifiedNewsCount:"حقوق الجمع والتخزين والمعالجة والعرض غير معتمدة";
+ const rows=[
+  ["التحليل المالي وملف الشركة",financialReady?"متاح للعرض وفق الحقوق":"محجوب لحين اجتياز حقوق المصدر"],
+  ["الأحداث والإفصاحات",eventCount?"مجموعات منشورة: "+eventCount:"لا توجد سجلات منشورة"],
+  ["الأخبار",newsStatus],
+  ["المخاطر والمحافظ","غير مفعّلة إنتاجيًا"],
+  ["الأسعار والتحليل الفني","مستبعدة من الإصدار الأول غير السعري"]
+ ];
+ return pageHead("V1 NON-PRICE OVERVIEW","نظرة عامة على الإصدار الأول","ملخص حالة أركان البحث غير السعرية، وحقوق البيانات وحدود ما هو متاح فعليًا.","الإصدار الأول — دون أسعار")+
  '<div class="grid stats-grid">'+
- stat("الأسهم في لقطة الفلتر",fmt(rows.length,0),"مصدرها TradingView scanner")+
- stat("قيمة تداول الأسهم",money(trades.egp_value),"وفق تقرير البورصة للجلسة "+fmtDate(market.session_date))+
- stat("حجم التداول",fmt(trades.volume,0),"سهم — يشمل الشركات الصغيرة والمتوسطة")+
- stat("صافي المؤسسات",fmt(totalNet,1)+" مليون","جنيه مصري — وفق تقرير السوق")+
- '</div><div style="margin-top:14px">'+marketPulse(rows)+'</div><div class="grid two-col">'+section("أعلى الأسهم من حيث قيمة التداول",top,"حسب اللقطة المستوردة")+
- section("حالة منظومة البيانات",'<div class="section-body"><div class="metric-list">'+
- '<div class="metric-row"><span>آخر جلسة</span><strong>'+esc(status.session||"—")+'</strong></div>'+
- '<div class="metric-row"><span>حالة التحديث المسجلة</span><strong class="'+(status.last_attempt_status==="success"?"positive":"negative")+'">'+esc(status.last_attempt_status||"—")+'</strong></div>'+
- '<div class="metric-row"><span>الأسهم المفحوصة في اللوحة</span><strong>'+fmt(status.panel_freshness?.panel_tickers,0)+'</strong></div>'+
- '<div class="metric-row"><span>أسهم قديمة وقت الفحص</span><strong>'+fmt(status.panel_freshness?.stale_tickers,0)+'</strong></div>'+
- '<div class="metric-row"><span>التحقق من تقرير السوق</span><strong>'+esc(market.verification?.status||"—")+'</strong></div></div><div class="note-box warn" style="margin-top:14px">البيانات الحالية نسخة مرجعية مستوردة من المشروع السابق. لا يوجد حتى الآن تحديث تلقائي مستقل داخل المشروع الجديد.</div></div>',"فحص المصدر القديم")+
- '</div><div style="margin-top:14px">'+section("مكونات المنصة",'<div class="section-body"><div class="grid three-col">'+
- '<div class="note-box"><b>الفحص المالي والفني</b><br>فلترة متعددة العوامل مع عرض القيم ومصدرها.</div>'+
- '<div class="note-box"><b>التحليل الأساسي</b><br>القوائم والنسب المالية مع تمييز البيانات المفقودة.</div>'+
- '<div class="note-box"><b>الإشارات والنماذج</b><br>إشارات قابلة للتفسير وقياسات تاريخية لا توصيات آلية.</div></div></div>')+'</div>';
+ stat("مجموعات بيانات منشورة",fmt(published.size,0),"وفق قائمة النشر المعتمدة")+
+ stat("مجموعات أحداث منشورة",fmt(eventCount,0),"كل مجموعة تُراجع بمسارها المستقل")+
+ stat("حالة حقوق القوائم",financialReady?"اجتازت بوابة العرض":"محجوبة","لا تُعرض السجلات دون store / process / display")+
+ stat("الأخبار",newsStatus,newsNote)+
+ '</div>'+
+ section("حالة أركان الإصدار الأول",table(["الركن","الحالة"],rows.map(([name,status])=>'<tr><td>'+esc(name)+'</td><td>'+esc(status)+'</td></tr>')),"الحالة مشتقة من سجل النشر والصلاحيات؛ لا تعني وجود تغطية كاملة.")+
+ '<div class="note-box warn" style="margin-top:14px"><b>حدود الإصدار:</b> لا توجد أسعار أو إشارات تداول أو توقعات أو أداء تاريخي في هذا الإصدار. غياب البيانات لا يعني صفرًا، ووجود شاشة في القائمة لا يعني أن مصدرها مصرح أو أن الوظيفة مفعّلة.</div>';
 }
 function screener(){
  let rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")+" "+String(r.name||"")).toLowerCase().includes(state.query.toLowerCase()));
@@ -147,15 +136,16 @@ function screener(){
  '<div class="note-box" style="margin-top:13px">تنبيه المصدر: الأسعار وبيانات الفلتر من لقطة TradingView scanner مؤرخة في المستودع السابق. بعض الحقول قد تكون متأخرة أو غير متاحة؛ لا تُعامل كبيانات لحظية.<br><b>عمود «درجة الاتجاه»:</b> قيمة معيارية من المزوّد على مقياس من -1 إلى +1: الموجب تحيّز شراء والسالب تحيّز بيع (المدى المرصود في هذه اللقطة: <span dir="ltr">-0.60</span> إلى <span dir="ltr">+0.70</span>). لا تُعاد حسابتها في المنصة، وليست توصية تداول. الشرطة «—» تعني أن المزوّد لم يوفّر قيمة.</div>';
 }
 function fundamentals(){
- const rows=getRows().filter(r=>(String(r.ticker)+" "+String(r.name_ar||"")).toLowerCase().includes(state.query.toLowerCase()));
- const body=table(["السهم","القيمة السوقية","P/E","EPS","العائد النقدي","P/B","ROE","دين/حقوق ملكية"],rows.slice(0,200).map(r=>{
- const f=getFinancial(r.ticker);return '<tr><td>'+tickerCell(r)+'</td><td>'+money(f.market_cap??r.mcap)+'</td><td>'+fmt(f.pe??r.pe,2)+'</td><td>'+fmt(f.eps??r.eps,3)+'</td><td>'+pct(f.div_yield??r.div_yield)+'</td><td>'+fmt(f.pb??r.pb,2)+'</td><td>'+pct(f.roe??r.roe)+'</td><td>'+fmt(f.debt_equity,2)+'</td></tr>';
- }));
+
  const labels={gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",current_ratio:"نسبة التداول",liabilities_to_equity:"الالتزامات / حقوق الملكية",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح",free_cash_flow:"التدفق النقدي الحر"};
  const warningLabels={material_fair_value_revaluation_gain:"يتضمن مكاسب إعادة تقييم جوهرية",non_recurring_bargain_purchase_gain:"يتضمن مكسب شراء تفاوضي غير متكرر",capex_cash_paid_unverified:"الإنفاق الرأسمالي النقدي غير متحقق منه"};
  const reconciliationLabels={balance_sheet_equation:"معادلة الميزانية",cash_flow_cash_bridge:"مطابقة رصيد النقدية",operating_cash_pre_working_capital_reconciliation:"التدفق التشغيلي قبل رأس المال العامل",operating_cash_working_capital_reconciliation:"تسوية رأس المال العامل",operating_cash_post_subtotal_deductions_reconciliation:"الخصومات بعد التدفق التشغيلي",operating_cash_working_capital_and_post_deductions_reconciliation:"تسوية رأس المال العامل والخصومات"};
- const allRecords=Object.values(state.data.auditedMetrics?.records||{});
- const records=allRecords.filter(x=>!state.query||x.ticker.toLowerCase().includes(state.query.toLowerCase())||x.issuer.toLowerCase().includes(state.query.toLowerCase()));
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const canDisplayAuditedFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ const allRecords=canDisplayAuditedFinancialData?Object.values(state.data.auditedMetrics?.records||{}):[];
+ const records=window.EGXV1Modules?.filterFinancialRecords(allRecords,state.query)||[];
+ const financialRights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
+ const scorecards=window.EGXV1Modules?.renderFundamentalScorecards(records,financialRights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح في هذه النسخة.</div>';
  const mixedReportingBases=new Set(allRecords.map(record=>record.reporting_basis)).size>1;
  const auditedCards=records.map(record=>{
   const metricCards=record.metrics.map(item=>{
@@ -164,7 +154,8 @@ function fundamentals(){
    const compare=item.comparability_warning?'<small class="audited-comparability">مقارنة سنوية محدودة</small>':"";
    return '<div class="audited-financial-metric"><span>'+esc(labels[item.code]||item.code)+'</span><b>'+value+'</b>'+warnings+compare+'</div>';
   }).join("");
-  const reconciliation=state.data.financialReconciliation?.records?.[record.ticker];
+  const reconciliationCandidate=state.data.financialReconciliation?.records?.[record.ticker];
+  const reconciliation=record.canonical_id&&reconciliationCandidate?.canonical_id&&String(record.canonical_id).trim().toUpperCase()===String(reconciliationCandidate.canonical_id).trim().toUpperCase()?reconciliationCandidate:null;
   const reconciliationRows=(reconciliation?.checks||[]).map(item=>{
    const statusText=item.status==="pass"?"متطابق":item.status==="review"?"يحتاج مراجعة":"غير متاح";
    const statusClass=item.status==="pass"?"positive":item.status==="review"?"negative":"neutral";
@@ -179,16 +170,48 @@ function fundamentals(){
    ? '<div class="note-box '+(reconciliation.status==="review_required"||reconciliation.status==="invalid"?"warn":"") +'" style="margin-top:12px"><div class="metric-row"><b>مطابقة القوائم محاسبيًا</b><span class="tag '+reconciliationTone+'">'+reconciliationStatus+'</span></div><small class="muted">ناجح: '+fmt(reconciliation.counts?.pass,0)+' · مراجعة: '+fmt(reconciliation.counts?.review,0)+' · غير متاح: '+fmt(reconciliation.counts?.unavailable,0)+' · غير متاح إلزامي: '+fmt(reconciliation.required_unavailable,0)+'</small><details style="margin-top:8px"><summary>تفاصيل اختبارات المطابقة ('+fmt(reconciliation.checks?.length,0)+')</summary><div class="metric-list" style="margin-top:8px">'+reconciliationRows+'</div></details></div>'
    : '<div class="note-box warn" style="margin-top:12px">تقرير المطابقة المحاسبية غير متاح في هذه النسخة. لا يعني ذلك أن القوائم غير متطابقة.</div>';
   const basisLabel=record.reporting_basis==="consolidated"?"قوائم مجمعة":record.reporting_basis==="standalone"?"قوائم منفردة":"أساس عرض غير محدد";
+  const auditLabel=record.audit_status==="audited"?"قوائم مدققة":record.audit_status==="reviewed"?"قوائم مراجعة":"حالة التدقيق غير محددة";
+  const auditTone=record.audit_status==="audited"?"teal":"warn";
   const unitLabel=record.unit_scale===1?"جنيه":record.unit_scale===1000?"ألف جنيه":record.unit_scale===1000000?"مليون جنيه":"وحدة × "+record.unit_scale;
-  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' مدققة · '+esc(record.period.end)+'</small></div><span class="tag teal">مصدر مدقق</span></div><div class="audited-financial-grid">'+metricCards+'</div>'+reconciliationPanel+'<div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
+  return '<article class="audited-financial-card"><div class="audited-financial-head"><div><b>'+esc(record.issuer)+'</b><small>'+esc(record.ticker)+' · '+basisLabel+' · '+auditLabel+' · '+esc(record.period.end)+'</small></div><span class="tag '+auditTone+'">'+(record.audit_status==="audited"?"مصدر مدقق":record.audit_status==="reviewed"?"مصدر مراجع":"حالة المصدر غير محددة")+'</span></div><div class="audited-financial-grid">'+metricCards+'</div>'+reconciliationPanel+'<div class="audited-financial-foot">العملة: '+esc(record.currency)+' · وحدة القياس: '+esc(unitLabel)+' · <a href="'+esc(record.source_urls[0])+'" target="_blank" rel="noopener">فتح المصدر الأصلي</a></div></article>';
  }).join("");
  const basisWarning=mixedReportingBases?'<div class="note-box warn" style="margin-bottom:13px">تنبيه المقارنة: العينات تشمل قوائم مجمعة وأخرى منفردة. لا تقارن نسب الشركات مباشرة قبل توحيد أساس العرض ونطاق التوحيد، ومراعاة اختلاف القطاعات والفترات.</div>':"";
- return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","النسب الأساسية من لقطة السوق، وبجوارها مؤشرات مستخرجة من قوائم مالية مدققة عند توافرها.","تاريخ لقطة النسب: "+esc(state.data.fundamentals?.asof||"—"))+
+ return pageHead("FUNDAMENTAL ANALYSIS","التحليل المالي","تحليل القوائم المالية المقبولة ومطابقة بنودها وتشخيص المخاطر؛ مع توضيح ما إذا كانت مدققة أو مراجعة، ودون الاعتماد على لقطة أسعار السوق.","الإصدار الأول — بيانات مالية غير سعرية")+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم أو اسمه…" value="'+esc(state.query)+'"></div>'+
  basisWarning+
- section("النسب المالية من لقطة السوق",body,"بيانات مرجعية · القيم المفقودة لا تتحول إلى صفر")+
- section("مؤشرات القوائم المالية المدققة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · 2025 · مؤشرات قابلة للتتبع وتحذيرات على مستوى كل مؤشر")+
+ section("مؤشرات القوائم المالية المنشورة",auditedCards||'<div class="note-box">لا توجد عينة مدققة مطابقة لبحثك.</div>',"مصدر أصلي · فترة التقرير وأساس العرض موضحان لكل شركة")+
+ section("التشخيص المالي والمخاطر الأساسية",scorecards,"يعمل فقط عند اعتماد حقوق الجمع والتخزين والمعالجة؛ لا تقييم عادل أو توصية شراء")+
  '<div class="note-box warn" style="margin-top:13px">هذه العينات لا تمثل تغطية كاملة للسوق ولا تصلح وحدها لترتيب الشركات بين قطاعات مختلفة. المؤشرات التي تحمل تحذيرات لا تُفسر كأداء تشغيلي متكرر. التدفق النقدي الحر غير متاح عند غياب إنفاق رأسمالي نقدي موثق.</div>';
+}
+function companyResearchPage(){
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const newsSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="raylcharts_news");
+ const newsRights=["collect","store","process","display","redistribute"].every(use=>newsSource?.uses?.[use]==="approved");
+ const newsPublished=publishedDatasets().has("data/news-feed.json");
+ const tickerCoverage=ticker=>!newsRights||!newsPublished?"<section class=\"egx-news-company-coverage egx-news-company-empty\"><b>تغطية الأخبار غير متاحة حاليًا</b><p>تغذية RAYL محجوبة حتى اعتماد حقوق الجمع والتخزين والمعالجة والعرض ونشر البيانات الموثقة.</p></section>":window.EGXNewsDesk?.renderTickerCoverage?window.EGXNewsDesk.renderTickerCoverage(state.data.news,ticker):"<section class=\"egx-news-company-coverage egx-news-company-empty\">محرك عرض تغطية الأخبار غير متاح.</section>";
+ const rights=Object.fromEntries(["collect","store","process"].map(use=>[use,issuerSource?.uses?.[use]==="approved"]));
+ const canDisplayFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ const all=canDisplayFinancialData?Object.values(state.data.auditedMetrics?.records||{}).filter(x=>x&&typeof x.ticker==="string"):[];
+ const records=window.EGXV1Modules?.filterFinancialRecords(all,state.query)||[];
+ const metricLabels={revenue:"الإيرادات",gross_profit:"مجمل الربح",operating_profit:"ربح التشغيل",net_profit:"صافي الربح",total_assets:"إجمالي الأصول",total_liabilities:"إجمالي الالتزامات",equity:"حقوق الملكية",operating_cash_flow:"التدفق النقدي التشغيلي",capital_expenditure:"الإنفاق الرأسمالي",gross_margin_pct:"هامش مجمل الربح",operating_margin_pct:"هامش التشغيل",net_margin_pct:"هامش صافي الربح",return_on_assets_pct:"العائد على الأصول",return_on_equity_pct:"العائد على حقوق الملكية",current_ratio:"نسبة التداول",liabilities_to_assets_pct:"الالتزامات / الأصول",operating_cash_to_net_profit:"التدفق التشغيلي / صافي الربح"};
+ const allEvents=[["company",state.data.companyEvents],["issuer",state.data.issuerEvents],["corporate",state.data.corporateActions]].map(([key,data])=>[key,Array.isArray(data?.events)?data.events:[]]);
+ const cards=records.map(record=>{
+  const metrics=canDisplayFinancialData?(record.metrics||[]).map(item=>'<div class="metric-row"><span>'+esc(metricLabels[item.code]||item.code)+'</span><strong>'+(item.status==="unavailable"||item.value===null?"غير متاح":fmt(item.value,3)+(item.unit?" "+esc(item.unit):""))+'</strong></div>').join(""):'<div class="note-box warn">المؤشرات المالية محجوبة حتى اعتماد التخزين والمعالجة والعرض من المصدر.</div>';
+  const warnings=canDisplayFinancialData?(record.quality_flags||[]).map(flag=>'<span class="tag warn">'+esc(flag)+'</span>').join(" "):"";
+  const links=canDisplayFinancialData?(record.source_urls||[]).filter(url=>typeof url==="string"&&/^https:\/\//.test(url)).map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">المستند الأصلي '+(i+1)+' ↗</a>').join(" · "):"";
+  const reconciliationCandidate=state.data.financialReconciliation?.records?.[record.ticker];
+  const rec=canDisplayFinancialData&&record.canonical_id&&reconciliationCandidate?.canonical_id&&String(record.canonical_id).trim().toUpperCase()===String(reconciliationCandidate.canonical_id).trim().toUpperCase()?reconciliationCandidate:null;
+  const recLabel=!canDisplayFinancialData?"محجوبة بحقوق المصدر":rec?.status==="pass"?"مطابقة ناجحة":rec?.status==="pass_with_unavailable"?"مطابقة للفحوص المتاحة":rec?.status==="review_required"?"تحتاج مراجعة":rec?.status==="invalid"?"فشل التحقق":"غير متاح";
+  const related=window.EGXV1Modules?.filterEventsForInstrument(Object.fromEntries(allEvents),record)||Object.fromEntries(allEvents.map(([key])=>[key,{events:[]}]));
+  const eventCount=Object.values(related).reduce((n,x)=>n+x.events.length,0);
+  const eventPanel=eventCount&&window.EGXV1Modules?window.EGXV1Modules.renderEvents(related):'<div class="note-box">لا توجد أحداث منشورة مرتبطة بهذا السهم ضمن السجلات المتاحة. لا يعني ذلك عدم وجود إفصاحات.</div>';
+  const diagnostics=window.EGXV1Modules?.renderFundamentalScorecards([record],rights)||'<div class="note-box warn">محرك التشخيص المالي غير متاح.</div>';
+  return '<article class="section-card" style="margin-bottom:14px"><div class="section-head"><div><h2>'+esc(record.issuer||record.ticker)+'</h2><small>'+esc(record.ticker)+' · '+esc(record.period?.start||"—")+' إلى '+esc(record.period?.end||"—")+' · '+(record.reporting_basis==="consolidated"?"قوائم مجمعة":record.reporting_basis==="standalone"?"قوائم منفردة":"أساس غير محدد")+'</small></div><span class="tag '+(record.audit_status==="audited"?"teal":"warn")+'">'+(record.audit_status==="audited"?"قوائم مدققة":"قوائم مراجعة")+'</span></div><div class="section-body"><div class="grid two-col"><div><b>مؤشرات القوائم</b><div class="metric-list">'+(metrics||'<div class="empty">لا توجد مؤشرات مالية منشورة.</div>')+'</div></div><div><b>مطابقة القوائم والدليل</b><div class="metric-list"><div class="metric-row"><span>حالة المطابقة</span><strong>'+recLabel+'</strong></div><div class="metric-row"><span>العملة</span><strong>'+esc(record.currency||"—")+'</strong></div><div class="metric-row"><span>وحدة القياس</span><strong>'+fmt(record.unit_scale,0)+'</strong></div><div class="metric-row"><span>الفترة</span><strong>'+esc(record.period?.kind||"—")+'</strong></div></div><p class="muted">'+(links||"لا يوجد رابط مستند أصلي منشور.")+'</p></div></div>'+(warnings?'<div style="margin-top:10px">'+warnings+'</div>':"")+'<details style="margin-top:12px"><summary>التشخيص المالي ومخاطر الميزانية</summary>'+diagnostics+'</details><details style="margin-top:12px"><summary>الأحداث والإفصاحات المرتبطة ('+eventCount+')</summary>'+eventPanel+'</details>'+tickerCoverage(record.ticker)+'</div></article>';
+ }).join("");
+ return pageHead("ISSUER RESEARCH","ملف الشركة","ملف بحثي يجمع القوائم المالية المدققة، مطابقة البنود، التحذيرات، المستندات الأصلية والأحداث المنشورة — دون أسعار أو توصيات.",canDisplayFinancialData?"السجلات المنشورة: "+fmt(all.length,0):"البيانات المالية محجوبة بحقوق المصدر")+
+ '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث باسم الشركة أو كود السهم…" value="'+esc(state.query)+'"></div>'+
+ (records.length?records.join(""):(/^[A-Z0-9._-]{1,24}$/i.test(state.query.trim())?'<article class="section-card" style="margin-bottom:14px"><div class="section-head"><div><h2>ملف السهم <b dir="ltr">'+esc(state.query.trim())+'</b></h2><small>عرض التغطية الإخبارية الموثقة دون اختلاق بيانات تعريف أو بيانات مالية.</small></div><span class="tag warn">البيانات المالية محجوبة</span></div><div class="section-body">'+tickerCoverage(state.query.trim())+'</div></article>':'<div class="note-box warn">لا يوجد سجل مالي منشور يطابق البحث. قد تكون بيانات الشركة محجوبة بحقوق المصدر أو غير متاحة في العينة الحالية؛ غياب السجل لا يعني عدم وجود قوائم مالية.</div>'))+
+ '<div class="note-box warn">هذا الملف يعرض السجلات المنشورة والمتحقق من عقدها فقط. لا تُستكمل الفترات أو المؤشرات المفقودة بالتخمين، ولا تُقارن الشركات بين قطاعات أو أسس عرض مختلفة تلقائيًا.</div>';
 }
 function signals(){
  const tickers=state.data.signals?.tickers||{};
@@ -310,6 +333,9 @@ function dataQualityPage(){
 }
 
 function earningsQuality(){
+ const issuerSource=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const canDisplayFinancialData=["store","process","display"].every(use=>issuerSource?.uses?.[use]==="approved");
+ if(!canDisplayFinancialData)return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","مراجعة وصفية لمؤشرات الأرباح والتدفقات النقدية من القوائم المدققة.")+'<div class="note-box warn">تقرير جودة الأرباح محجوب حتى اعتماد حقوق التخزين والمعالجة والعرض من المصدر.</div>';
  const report=state.data.earningsQuality;
  if(!report||!Array.isArray(report.issuers)){
   return pageHead("EARNINGS QUALITY","مراجعة جودة الأرباح","مراجعة وصفية لمؤشرات الأرباح والتدفقات النقدية من القوائم المدققة.")+
@@ -389,40 +415,69 @@ function technicalResearchPage(){
  '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
 }
 
+function newsDeskPage(){
+ if(!newsRightsApproved())return pageHead("NEWS DESK","الأخبار ونشرة البورصة","حالة صلاحيات مصدر الأخبار.")+'<div class="note-box warn">تغذية RAYL محجوبة؛ لم تُعتمد جميع حقوق الجمع والتخزين والمعالجة والعرض وإعادة النشر.</div>';
+ const feed=state.data.news;
+ if(!feed)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">لا توجد تغذية أخبار منشورة؛ حقوق الجمع والتخزين والمعالجة والعرض وإعادة النشر غير معتمدة.</div>';
+ if(!window.EGXNewsDesk?.render)return pageHead("NEWS DESK","الأخبار ونشرة البورصة","حالة تغذية الأخبار المنشورة.")+'<div class="note-box warn">محرك عرض الأخبار غير متاح؛ لم يتم عرض أي محتوى.</div>';
+ return window.EGXNewsDesk.render(feed);
+}
+function issuerEventsPage(){
+ const modules=window.EGXV1Modules;
+ return pageHead("ISSUER EVENTS & DISCLOSURES","الأحداث والإفصاحات","سجل زمني لإفصاحات الشركات والتوزيعات والتغيرات المؤسسية والأحداث الجوهرية، مع إبقاء حالة الدليل والتوقيت واضحة.")+
+ (modules?modules.renderEvents({company:state.data.companyEvents,issuer:state.data.issuerEvents,corporate:state.data.corporateActions}):'<div class="note-box warn">وحدة الأحداث غير محمّلة.</div>');
+}
+function riskPortfolioPage(){
+ const modules=window.EGXV1Modules;
+ return modules?modules.renderRiskPortfolio():pageHead("RISK & PORTFOLIO","المخاطر والمحافظ","حالة وحدود وحدات المخاطر والمحافظ في الإصدار الأول.")+'<div class="note-box warn">وحدة المخاطر غير محمّلة.</div>';
+}
+
 function methodology(){
- const st=state.data.status||{}, d=state.data.screener||{}, f=state.data.fundamentals||{}, q=state.data.dataQuality||{};
- return pageHead("DATA GOVERNANCE","المنهجية ومصادر البيانات","صفحة الشفافية: ما الذي تم استيراده، وما الذي لم يتم اعتماده بعد.","الإصدار الأول — هيكل مستقل")+
- '<div class="grid two-col">'+section("سجل البيانات المستوردة",'<div class="section-body"><div class="metric-list">'+
- '<div class="metric-row"><span>الفلتر</span><strong>'+esc(d.source||"—")+'</strong></div>'+
- '<div class="metric-row"><span>تاريخ لقطة الفلتر</span><strong>'+esc(d.asof||"—")+'</strong></div>'+
- '<div class="metric-row"><span>تاريخ القوائم المالية</span><strong>'+esc(f.asof||"—")+'</strong></div>'+
- '<div class="metric-row"><span>جلسة السوق</span><strong>'+esc(state.data.market?.session_date||"—")+'</strong></div>'+
- '<div class="metric-row"><span>حالة آخر تحديث في المصدر</span><strong>'+esc(st.last_attempt_status||"—")+'</strong></div>'+
- '</div></div>')+
- section("تدقيق جودة السجل التاريخي",'<div class="section-body"><div class="metric-list"><div class="metric-row"><span>تاريخ التدقيق</span><strong>'+esc(q.asof||"غير متاح")+'</strong></div><div class="metric-row"><span>عدد الأسهم</span><strong>'+fmt(q.totals?.tickerCount,0)+'</strong></div><div class="metric-row"><span>سلاسل موقوفة</span><strong>'+fmt(q.totals?.blocked,0)+'</strong></div><div class="metric-row"><span>تحتاج مراجعة</span><strong>'+fmt(q.totals?.review,0)+'</strong></div><div class="metric-row"><span>أساس الإجراءات الرأسمالية</span><strong>غير معتمد</strong></div></div><div class="note-box warn">التدقيق يفحص الفجوات والقفزات وجودة OHLCV. لا يثبت وحده صحة تعديلات التوزيعات أو التجزئة أو حقوق استخدام البيانات؛ لذلك تظل بوابة التداول مغلقة.</div></div>')+
- section("قواعد عدم التضليل",'<div class="section-body"><ul class="list-clean"><li><span>البيانات المفقودة</span><b>لا تتحول إلى صفر</b></li><li><span>السعر المتأخر</span><b>لا يوصف بأنه لحظي</b></li><li><span>المحرك غير المختبر</span><b>لا يدخل الإنتاج</b></li><li><span>البيانات التاريخية</span><b>لا تُستبدل بصمت</b></li><li><span>إشارة فنية</span><b>ليست توصية تداول</b></li></ul></div>')+'</div>'+
- '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>قيود يجب الحفاظ عليها</h2></div><div class="section-body"><div class="note-box warn">إعادة بناء الأرشيف على فرع archive-rebuild في المستودع القديم غير منشورة، وملف BUILD-NOTES يسجل وجود 61 اسماً بربط تاريخي غير موثوق و39 اسماً بلا بيانات تاريخية. لذلك لا نستخدم تلك النسخة كبيانات إنتاج ولا نعيد قياس درجات المؤشرات عليها دون مراجعة مستقلة.</div><p style="font-size:11px;color:var(--muted);line-height:2">مصادر التوثيق الأصلية: SOURCE.md وBUILD-NOTES.md وstatus.json وملفات البيانات في المستودع القديم. تم الاحتفاظ باللقطة داخل data/legacy-snapshot دون تعديل المصدر.</p></div></div>';
-}
-
-function datasetPanel(){
- const p=state.data.publicationStatus, upd=state.data.updateStatus;
  const published=publishedDatasets();
- const all=[...(p?.datasets||[]),...(p?.withheld||[])].sort((a,b)=>String(a.path).localeCompare(String(b.path)));
- const datasetRows=all.map(d=>{
-  const isPub=published.has(d.path)||d.status==="published";
-  const basis=isPub?(d.basis==="owner_display_decision"?"قرار مالك المنصة":"صلاحيات مصدر مسجّلة"):"لا يوجد أساس حق";
-  const owner=d.ownerDecision?esc(d.ownerDecision.id):"—";
-  const prov=d.provenance||{};
-  const blocked=(d.upstreamBlocked||d.blocked||[]);
-  const rights=blocked.length?blocked.map(b=>esc(b.sourceId)+" / "+(USE_AR[b.use]||b.use)+" = "+(CODE_AR[b.code]||b.code)).join("<br>"):"لا يوجد حق ناقص";
-  return '<tr><td><b>'+esc(d.path)+'</b><div class="muted" style="font-size:10px">'+esc(prov.label||"—")+'</div></td><td><span class="tag '+(isPub?"teal":"warn")+'">'+(isPub?"منشور":"محجوب")+'</span></td><td>'+esc(basis)+'</td><td style="font-size:10px">'+owner+'</td><td>'+esc(prov.session||prov.asOf||"—")+'</td><td style="font-size:10px">'+rights+'</td></tr>';
- });
- const updRows=((upd&&upd.sources)||[]).map(s=>'<tr><td><b>'+esc(s.name||s.id)+'</b><div class="muted" style="font-size:10px">'+esc(s.id)+'</div></td><td style="font-size:10px">'+esc(statusAr(s.status))+'</td><td style="font-size:10px">'+isoTime(s.lastAttemptAt||"لم تُجرَّب")+'</td><td style="font-size:10px">'+isoTime(s.lastSuccessAt||"—")+'</td><td>'+esc(s.lastSession||"—")+'</td><td>'+fmt(s.lagDays,0)+'</td><td style="font-size:10px;white-space:normal;min-width:190px">'+arabizeUses(s.failureReason||"—")+'</td></tr>');
- return section("حالة مجموعات البيانات وأساس نشرها",table(["المجموعة","الحالة","أساس النشر","قرار المالك","الجلسة","الحق الناقص"],datasetRows.length?datasetRows:['<tr><td colspan="6" class="empty">لا توجد مجموعات مسجلة.</td></tr>']),"مقروء من publication-status.json")+
- section("سجل التحديث لكل مصدر",table(["المصدر","الحالة","آخر محاولة","آخر نجاح","آخر جلسة","تأخر (أيام)","سبب التوقف"],updRows.length?updRows:['<tr><td colspan="7" class="empty">ملف سجل التحديث غير متاح.</td></tr>']),upd&&upd.asOf?"تاريخ الملف: "+isoTime(upd.asOf):"")+
- '<div class="note-box warn" style="margin-top:14px">«لم تُجرَّب» تعني أن هذا المستودع لم يحاول التحديث من هذا المصدر، وليست نجاحًا. المصدر المحجوب يوقف بياناته فقط، ولا يوقف بقية المنصة.</div>';
+ const issuer=state.data.sourcePermissions?.sources?.find(x=>x.id==="issuer_ir");
+ const events=["data/reference/company-event-register.json","data/reference/issuer-events-register.json","data/reference/corporate-actions-register.json"].filter(path=>published.has(path)).length;
+ const uses=["collect","store","process","display","redistribute"];
+ const permissionRows=uses.map(use=>'<tr><td>'+esc(USE_AR[use]||use)+'</td><td>'+esc(issuer?.uses?.[use]||"غير مسجل")+'</td></tr>');
+ return pageHead("V1 METHODOLOGY","المنهجية ومصادر البيانات","قواعد قبول البيانات المالية والإفصاحات وحقوق استخدامها وحدود الاستنتاجات.","الإصدار الأول — دون أسعار")+
+ '<div class="grid stats-grid">'+
+ stat("مجموعات منشورة",fmt(published.size,0),"وفق قائمة النشر الحالية")+
+ stat("مجموعات أحداث منشورة",fmt(events,0),"كل سجل يظل خاضعًا لفحص الدليل")+
+ stat("مجموعة القوائم المالية",published.has("data/financial-statements")?"منشورة":"غير منشورة","النشر وحده لا يتجاوز صلاحيات المصدر")+
+ stat("حالة مصدر علاقات المستثمرين",issuer?"مسجل":"غير مسجل","كل استخدام له قرار مستقل")+
+ '</div><div class="grid two-col">'+
+ section("حقوق استخدام مصدر القوائم",table(["الاستخدام","الحالة"],permissionRows),"لا نستنتج موافقة من غياب قيمة أو من موافقة استخدام آخر.")+
+ section("قواعد قبول البيانات",'<div class="section-body"><ul class="list-clean"><li><span>المصدر والملف</span><b>دليل أصلي قابل للتتبع</b></li><li><span>الفترة وأساس التقرير</span><b>يُحفظان كما وردا</b></li><li><span>المدقق والمراجع</span><b>تمييز صريح دون خلط</b></li><li><span>المفقود وغير المتاح</span><b>لا يتحول إلى صفر</b></li><li><span>الحدث والإفصاح</span><b>لا يساوي تحقق bytes</b></li><li><span>التشخيص</span><b>ليس تقييمًا أو توصية</b></li></ul></div>')+
+ '</div><div class="note-box warn" style="margin-top:14px"><b>حدود الإصدار الأول:</b> لا أسعار سوق أو OHLCV أو توقعات أو إشارات تداول أو قياس أداء تاريخي. الأخبار والمحافظ وإدارة المخاطر الإنتاجية غير مفعّلة ما لم تُسجل حقوقها واختباراتها المستقلة. هذه الصفحة تصف قواعد النشر ولا تمنح أي صلاحية جديدة.</div>';
 }
-
+function datasetPanel(){
+ const publication=state.data.publicationStatus;
+ if(!publication)return '<div class="note-box warn">سجل النشر غير متاح؛ لا يمكن إثبات حالة أي مجموعة بيانات.</div>';
+ const records=[...(publication.datasets||[]),...(publication.withheld||[])];
+ if(!records.length)return '<div class="note-box">لا توجد مجموعات بيانات مصنفة في سجل النشر الحالي.</div>';
+ const keysByPath={
+  "data/financial-statements":["auditedMetrics","financialReconciliation","earningsQuality"],
+  "data/news-feed.json":["news"],
+  "data/reference/company-event-register.json":["companyEvents"],
+  "data/reference/issuer-events-register.json":["issuerEvents"],
+  "data/reference/corporate-actions-register.json":["corporateActions"]
+ };
+ const rows=records.map(record=>{
+  const keys=keysByPath[record.path]||[];
+  const provenances=keys.map(key=>state.data[key]?.provenance).filter(Boolean);
+  const source=provenances[0]||{};
+  const prov={...(record.provenance||{}),...source};
+  const digests=[...new Set(provenances.map(item=>item.sourceFileSha256).filter(Boolean))];
+  const sources=Array.isArray(prov.upstreamSources)&&prov.upstreamSources.length?prov.upstreamSources:(record.declaredSources||[]);
+  const sourceText=sources.length?sources.map(esc).join("، "):"غير مسجل";
+  // A digest is shown only when the corresponding published dataset was loaded
+  // through the exact allowlist. Publication metadata alone is not file access.
+  const digestText=record.status==="published"&&digests.length?digests.map(esc).join(" · "):"غير مسجل";
+  const blocked=record.basis==="excluded_from_v1_nonprice_scope"?esc(record.reason):blockedRightsText(record);
+  const stateLabel=record.basis==="excluded_from_v1_nonprice_scope"?"مستبعد من نطاق V1":record.status==="published"?"منشور":record.status==="withheld"?"محجوب":"غير محدد";
+  return '<tr><td><b>'+esc(record.path)+'</b></td><td>'+stateLabel+'</td><td>'+esc((record.uses||[]).map(use=>USE_AR[use]||use).join("، ")||"غير محدد")+'</td><td>'+sourceText+'</td><td>'+esc(prov.originRepository||"غير مسجل")+'</td><td>'+esc(prov.importedAt||"غير مسجل")+'</td><td><span dir="ltr">'+digestText+'</span></td><td>'+blocked+'</td></tr>';
+ });
+ return section("سجل المجموعات وبيانات المصدر",table(["المجموعة","حالة النشر","الاستخدامات","المصادر الأصلية","مستودع الأصل","تاريخ الاستيراد","بصمة SHA-256 الكاملة","الحقوق الناقصة"],rows),"تُعرض البيانات الوصفية من سجل النشر، وتُعرض بصمة الملف فقط للملفات المنشورة والمحملة عبر قائمة السماح. غير المسجل يظل غير متاح.");
+}
 function dataCenter(){
  const perm=state.data.sourcePermissions,upd=state.data.updateStatus;
  const head=pageHead("DATA CENTER","مركز البيانات","سجل المصادر ومفاتيح حقوقها وحالة آخر تحديث. كل قيمة في الصفحة مقروءة من ملف؛ لا شيء مكتوب هنا يدويًا.","الصلاحيات: قراءة فقط");
@@ -445,17 +500,23 @@ function dataCenter(){
  '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+datasetPanel();
 }
 
+function priceScopeExcludedPage(title,description){
+ return pageHead("OUTSIDE V1 NON-PRICE SCOPE",title,description)+
+  '<div class="note-box warn" role="status"><b>غير متاح في الإصدار الأول الحالي.</b><br>تم استبعاد هذه الوظيفة عمدًا من الإصدار غير السعري. لا يتم تحميل بياناتها أو عرض لقطات قديمة، ويمكن إعادة تقييمها في إصدار لاحق بعد اجتياز حقوق المصدر والتحقق المستقل.</div>';
+}
 function render(){
- const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology,dataCenter};
- const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
+ const pages={overview,screener:()=>priceScopeExcludedPage("فاحص الأسهم","الفلاتر الحالية تعتمد على السعر والسيولة ومؤشرات مشتقة من لقطة السوق؛ لن نعرضها كأداة جاهزة في هذا الإصدار."),fundamentals,companyResearch:companyResearchPage,technicalResearch:()=>priceScopeExcludedPage("مركز التحليل الفني","المخرجات الفنية تعتمد على سلاسل OHLCV وأساس تعديل الأسعار؛ لا تُعرض ضمن نطاق الإصدار الأول الحالي."),signals:()=>priceScopeExcludedPage("الإشارات الفنية","الإشارات ومستويات السعر مستبعدة من الإصدار الأول غير السعري."),patterns:()=>priceScopeExcludedPage("النماذج السعرية","قياسات النماذج تعتمد على بيانات الأسعار التاريخية، وهي خارج النطاق الحالي."),probability:()=>priceScopeExcludedPage("الاحتمالات الكمية","النموذج الحالي يعتمد على عوائد وأسعار تاريخية؛ لن تُعرض احتمالاته في الإصدار الأول غير السعري."),decisions:()=>priceScopeExcludedPage("رادار فرص الأسهم","رادار الفرص الحالي مرتبط بمدخلات سعرية؛ لا توجد توصيات أو فرص تداول منشورة في هذا الإصدار."),dataQuality:()=>priceScopeExcludedPage("جودة البيانات السعرية","تدقيق السلاسل السعرية وOHLCV مؤجل إلى نطاق مستقل بعد إثبات الحقوق وأساس الإجراءات الرأسمالية."),news:newsDeskPage,events:issuerEventsPage,riskPortfolio:riskPortfolioPage,performance:()=>priceScopeExcludedPage("قياس أداء المنصة","قياس الأداء التاريخي مرتبط بنتائج وبيانات سعرية لم تجتز بوابات الحقوق والتحقق؛ غير متاح في هذا الإصدار."),earningsQuality,methodology,dataCenter};
+ const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",companyResearch:"ملف الشركة",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",events:"الأحداث والإفصاحات",riskPortfolio:"المخاطر والمحافظ",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
  if(!pages[state.page])state.page="overview";
  $("#pageTitle").textContent=titles[state.page];
- document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
+ document.querySelectorAll(".main-nav a").forEach(a=>{const active=a.dataset.page===state.page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  const content=$("#pageContent");
  // A withheld dataset must not disable unrelated navigation or module UI.
  // The publication builder removes every unapproved dataset from the artifact,
  // so each page names the dataset and the exact missing right it needs.
  content.innerHTML=pages[state.page]();
+ const sortControl=$("#sortSelect");if(sortControl)sortControl.value=state.sort;
+ const directionControl=$("#directionSelect");if(directionControl)directionControl.value=String(state.direction);
  const notice=missingDatasetsNotice(PAGE_DATASETS[state.page]);
  if(notice)content.insertAdjacentHTML("afterbegin",notice);
 }
@@ -476,24 +537,40 @@ async function init(){
  // Older/malformed status files have no allowlist and therefore load no market data.
  const published=new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
  const datasetForKey={
-  status:"data/legacy-snapshot",market:"data/legacy-snapshot",screener:"data/legacy-snapshot",
-  signals:"data/legacy-snapshot",patterns:"data/legacy-snapshot",fundamentals:"data/legacy-snapshot",
-  levels:"data/legacy-snapshot",probability:"data/legacy-snapshot",
-  tickerMaster:"data/reference/ticker-master.json",news:"data/news-feed.json",
-  backtest:"data/backtest-results.json",dataQuality:"data/reference/market-data-quality.json",
-  researchExclusions:"data/reference/research-exclusion-events.json",
-  technicalResearch:"data/reference/technical-research-status.json",
-  auditedMetrics:"data/financial-statements",financialReconciliation:"data/financial-statements",
+  news:"data/news-feed.json",
+  companyEvents:"data/reference/company-event-register.json",
+  issuerEvents:"data/reference/issuer-events-register.json",
+  corporateActions:"data/reference/corporate-actions-register.json",
+  auditedMetrics:"data/financial-statements",
+  financialReconciliation:"data/financial-statements",
   earningsQuality:"data/financial-statements"
  };
- await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])).map(async([key,url])=>{
+ await Promise.all(Object.entries(DATA_FILES).filter(([key])=>datasetForKey[key]&&published.has(datasetForKey[key])&&(key!=="news"||newsRightsApproved())).map(async([key,url])=>{
   try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error(response.status);state.data[key]=await response.json();}
   catch(error){console.warn("Published dataset failed to load:",key,error);}
  }));
  alertSnapshot();render();
 }
-window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";state.query="";render();});
-$("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#scrim").classList.add("show");});
-$("#scrim").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");});
-document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");}));
+$("#pageContent").addEventListener("click",event=>{const target=event.target?.closest?.("[data-news-ticker]");if(!target)return;const ticker=String(target.getAttribute("data-news-ticker")||"").trim();if(!/^[A-Z0-9._-]{1,24}$/i.test(ticker))return;state.query=ticker;if(state.page!=="companyResearch")location.hash="companyResearch";else render();});
+$("#pageContent").addEventListener("input",event=>{if(event.target?.id!=="stockSearch")return;const position=event.target.selectionStart??event.target.value.length;state.query=event.target.value;render();const next=$("#stockSearch");if(next){next.focus();if(typeof next.setSelectionRange==="function")next.setSelectionRange(position,position);}});
+$("#pageContent").addEventListener("change",event=>{if(event.target?.id==="sortSelect"){state.sort=event.target.value;render();}if(event.target?.id==="directionSelect"){state.direction=Number(event.target.value)===1?1:-1;render();}});
+window.addEventListener("hashchange",()=>{state.page=location.hash.slice(1)||"overview";if(state.page!=="companyResearch")state.query="";render();});
+function closeMobileMenu(returnFocus=false){
+ $("#sidebar").classList.remove("open");
+ $("#scrim").classList.remove("show");
+ $("#menuButton").setAttribute("aria-expanded","false");
+ $("#scrim").setAttribute("aria-hidden","true");
+ if(returnFocus)$("#menuButton").focus();
+}
+function openMobileMenu(){
+ $("#sidebar").classList.add("open");
+ $("#scrim").classList.add("show");
+ $("#menuButton").setAttribute("aria-expanded","true");
+ $("#scrim").setAttribute("aria-hidden","false");
+ $("#sidebar").querySelector(".main-nav a")?.focus();
+}
+$("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.contains("open")?closeMobileMenu():openMobileMenu();});
+$("#scrim").addEventListener("click",()=>closeMobileMenu(true));
+document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>closeMobileMenu()));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#sidebar").classList.contains("open"))closeMobileMenu(true);});
 init();
