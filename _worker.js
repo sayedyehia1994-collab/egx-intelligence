@@ -182,7 +182,7 @@ async function handle(request, env) {
 
   if (url.pathname === '/__logout') {
     const parts = cookie.split('.');
-    if (parts.length === 3 && parts[0]) await storeDelete(env, 'sess:' + parts[0], 'exp');
+    if (parts.length === 3 && parts[0]) await storeDelete(env, 'sess:' + parts[0], 'sess:' + parts[0]);
     return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': COOKIE_NAME + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0', 'cache-control': 'no-store' } });
   }
 
@@ -191,15 +191,15 @@ async function handle(request, env) {
     const submitted = String(form.get('password') || '');
     const next = String(form.get('next') || '/');
     const rlName = 'rl:' + ip;
-    const attempt = await storeIncrement(env, rlName, 'n', FAIL_WINDOW_SECONDS);
+    const attempt = await storeIncrement(env, rlName, rlName, FAIL_WINDOW_SECONDS);
     if (attempt > MAX_FAILS) return loginPage(next, 'محاولات كتير. جرّب بعد ١٥ دقيقة.');
     const a = await hmac(signingKey, 'pw|' + submitted);
     const b = await hmac(signingKey, 'pw|' + password);
     if (!sameStr(a, b)) return loginPage(next, 'كلمة السر غلط.');
-    await storeDelete(env, rlName, 'n');
+    await storeDelete(env, rlName, rlName);
     const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS;
     const sid = newSid();
-    await storePut(env, 'sess:' + sid, 'exp', exp);
+    await storePut(env, 'sess:' + sid, 'sess:' + sid, exp);
     const sig = await hmac(signingKey, 'v1|' + sid + '|' + exp);
     const cookieOut = COOKIE_NAME + '=' + sid + '.' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + TTL_SECONDS;
     const target = next.indexOf('/') === 0 ? next : '/';
@@ -216,7 +216,7 @@ async function handle(request, env) {
       if (sid && exp && exp > now) {
         const want = await hmac(signingKey, 'v1|' + sid + '|' + exp);
         if (sameStr(sig, want)) {
-          const live = await storeGet(env, 'sess:' + sid, 'exp');
+          const live = await storeGet(env, 'sess:' + sid, 'sess:' + sid);
           if (live !== null && Number(live) === exp) {
             const res = await env.ASSETS.fetch(request);
             const out = new Response(res.body, res);
