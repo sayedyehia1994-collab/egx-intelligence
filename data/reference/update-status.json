@@ -299,6 +299,20 @@
       "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "The current public demo labels its sample data synthetic and directs users to plan-based service access. No free public data API, upstream data provenance or project reuse licence is verified."
+    },
+    {
+      "id": "thndr_official_mcp",
+      "name": "Thndr official MCP market-data tools",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Official Thndr MCP documents interactive owner-approved access to EGX price history, delayed instrument data and market watch. Public documentation does not establish scheduled machine-to-machine full-universe EOD retrieval, field-level OHL"
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا."
