@@ -127,3 +127,16 @@ Official source: https://egidegypt.com/market-data.html
 ## Decision
 
 **Promote EGID ticker Feed API to priority research candidate; do not yet enable it as a source adapter.** This discovery improves the technical lead but does not resolve access rights, free entitlement, authentication, full-universe coverage or actual OHLCV schema.
+
+
+## EOD-only technical priority — 2027-01-01
+
+The owner has confirmed that the project needs daily prices after the session closes, not live/intraday quotes. Accordingly, the routes below are relevant only if they provide daily historical/EOD bars under an authorized access entitlement:
+
+- First inspect the response contract for POST /api/Feed/GetAllSymbolsChartByDateRange as a possible batch historical route.
+- Then inspect POST /api/Feed/GetSymbolsChartByDateRange, POST /api/Feed/GetSymbolHistory, and GET /api/Feed/GetSymbolHistories for per-symbol or smaller-batch daily history.
+- Treat the DelayedFeed variants as optional fallback only if they expose the same daily bar schema; their existence is not required by the EOD use case.
+
+Do not prioritize market depth, trades, real-time market watch, streaming or minute charts. The exact schemas, authentication and entitlement remain unverified because the OpenAPI document was not retrievable through the current review channel. No route has been called and no token has been requested.
+
+The target data contract is daily session date + canonical instrument ID + OHLCV + currency + adjustment basis + source timestamp/provenance. A route that returns only a latest quote or close-only snapshot is insufficient for historical technical research. The decisive next evidence is the official EOD file/API specification and the exact personal-use permission, not a successful anonymous endpoint probe.
