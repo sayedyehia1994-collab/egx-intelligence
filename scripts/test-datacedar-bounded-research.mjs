@@ -10,8 +10,8 @@ let calls = 0;
 const fakeFetch = async (url, options) => {
   calls += 1;
   assert.equal(url.hostname, "api.datacedar.com");
-  assert.equal(url.pathname, "/v3/stocks/bars");
-  assert.equal(url.searchParams.get("symbols"), "egx:comi");
+  assert.equal(url.pathname, "/v3/stocks/egx%3Acomi/bars");
+  assert.equal(url.searchParams.has("symbols"), false);
   assert.equal(url.searchParams.get("timeframe"), "1d");
   assert.equal(url.searchParams.get("start"), "2026-12-29");
   assert.equal(url.searchParams.get("end"), "2026-12-30T23:59:59.999Z");
@@ -43,7 +43,7 @@ assert.equal(result.data["egx:COMI"][1].volume, "9007199254740993");
 assert.equal(result.policy.pagination, "disabled");
 assert.equal(result.policy.display, "not_authorized");
 
-await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:HRHO", "egx:TMGH", "egx:ETEL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /1_to_3/);
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:HRHO", "egx:TMGH", "egx:ETEL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /exactly_one_explicit_egx_id_required/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["nasdaq:AAPL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /explicit_EGX/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /duplicate/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2025-12-30", end: "2026-12-31", fetchImpl: fakeFetch, now }), /365_days/);
@@ -70,4 +70,4 @@ const invalidVolumeFetch = async () => ({ ok: true, status: 200, json: async () 
 }) });
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: invalidVolumeFetch, now }), /bar_volume_invalid/);
 
-console.log(JSON.stringify({ status: "pass", assertions: 15, externalRequests: 0, maximumSymbols: 3, maximumWindowDays: 365, pagination: "disabled" }));
+console.log(JSON.stringify({ status: "pass", assertions: 15, externalRequests: 0, maximumSymbols: 1, maximumWindowDays: 365, pagination: "disabled" }));
