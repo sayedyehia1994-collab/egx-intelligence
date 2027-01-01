@@ -94,7 +94,7 @@
     const latest=imported.indicators.rows.at(-1),fmt=x=>x===null||x===undefined?"غير متاح":Number(x).toFixed(3);
     result.innerHTML='<div class="note-box"><b>'+htmlEsc(imported.ticker)+'</b> · '+imported.coverage.rows+' جلسة · '+imported.coverage.start+' إلى '+imported.coverage.end+
      '<br>آخر إغلاق: '+fmt(imported.coverage.latestClose)+' · SMA20: '+fmt(latest.sma["20"])+' · SMA50: '+fmt(latest.sma["50"])+' · RSI14: '+fmt(latest.rsi)+' · ATR14: '+fmt(latest.atr)+' · ADX14: '+fmt(latest.adx)+' · RVOL20: '+fmt(latest.relativeVolume)+
-     '<br>SHA-256: <code>'+imported.sha256+'</code><br>المصدر: '+(imported.provenance.label||"غير محدد")+' · العملة: '+imported.currency+' · الأساس: '+imported.adjustment+
+     '<br>SHA-256: <code>'+imported.sha256+'</code><br>المصدر: '+htmlEsc(imported.provenance.label||"غير محدد")+' · العملة: '+htmlEsc(imported.currency)+' · الأساس: '+htmlEsc(imported.adjustment)+
      '<br><b>ملاحظة:</b> النتائج في ذاكرة الصفحة فقط؛ لا يتم حفظ الملف أو رفعه.</div>';
    }catch(error){result.innerHTML='<div class="note-box warn">'+String(error.message||error).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>';}
    finally{button.disabled=false;}
