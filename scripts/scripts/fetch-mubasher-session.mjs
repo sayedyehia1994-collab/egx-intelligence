@@ -151,6 +151,9 @@ async function main() {
     return;
   }
 
+  panel.source = "Mubasher (session close, previousSession field)";
+  panel.source_note = "Panel closes refreshed from Mubasher for session " + (date || providerSessions[providerSessions.length - 1]) +
+    ". Market summary, technical and fundamental fields keep their own recorded session and source.";
   await writeFile(resolve(root, PANEL), JSON.stringify(panel, null, 2) + "\n");
   await writeFile(resolve(root, QUOTES), JSON.stringify({ ...report, quotes }, null, 2) + "\n");
   const status = JSON.parse(await readFile(resolve(root, STATUS), "utf8"));
