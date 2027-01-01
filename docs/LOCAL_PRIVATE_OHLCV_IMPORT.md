@@ -40,4 +40,4 @@ node --check assets/local-research-import.js
 node scripts/test-local-research-import.mjs
 node scripts/test-technical-engine.mjs
 ```
-Tests use synthetic fixtures only; no live EGX market data is embedded. IndexedDB CRUD and duplicate rejection are exercised with a deterministic in-memory test double in Node; this is not a real-browser IndexedDB test, which remains a separate manual verification step.
+Tests use synthetic fixtures only; no live EGX market data is embedded. Node tests exercise parsing, validation, and IndexedDB behavior through a deterministic in-memory test double. A separate GitHub Actions Chromium test exercises the actual browser File API, Web Crypto SHA-256, real IndexedDB save/list/integrity-check/load/recalculation/duplicate-rejection/delete lifecycle. This browser test validates technical behavior only; it does not establish EGX data coverage, source rights, exchange-calendar completeness, or production readiness.
