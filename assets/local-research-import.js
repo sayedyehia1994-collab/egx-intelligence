@@ -2,7 +2,7 @@
 (function(root){
  "use strict";
  const aliases={
-  date:["date","sessiondate","timestamp","datetime","time","ts","ts_ms"],
+  date:["date","sessiondate"],
   ticker:["ticker","symbol","code","security","instrument"],
   open:["open","o"],high:["high","h"],low:["low","l"],close:["close","c"],volume:["volume","vol","v"],
   currency:["currency","ccy"],adjustment:["adjustment","adjustmentbasis","pricebasis","basis"]
