@@ -588,6 +588,35 @@
         "https://egxlytics.com/docs"
       ],
       "observed_at": "2026-12-29"
+    },
+    {
+      "id": "thndr_official_mcp",
+      "name": "Thndr official MCP market-data tools",
+      "class": "broker_official_assistant_integration",
+      "domains": [
+        "docs.thndr.app",
+        "mcp.thndr.app",
+        "thndr.app"
+      ],
+      "free_access": "requires_Thndr_account_and_owner_approved_MCP_connection; no separate API price published in reviewed docs",
+      "coverage": [
+        "official_tools_include_EGX_instrument_search_delayed_instrument_info_price_history_market_watch_dividends_and_top_movers",
+        "field_level_OHLCV_schema_full_point_in_time_EGX_universe_and_history_depth_not_published_in_reviewed_tool_catalogue",
+        "market_data_may_be_delayed"
+      ],
+      "access": "official_Thndr_MCP_with_user_sign_in_tool_allowlist_and_mobile_approval; interactive assistant access",
+      "automation_status": "blocked_pending_explicit_machine_to_machine_automation_and_retention_scope",
+      "storage_rights": "not_verified_for_external_private_archive_or_systematic_EOD_collection",
+      "display_rights": "owner_approved_interactive_assistant_tools_documented; external_private_application_display_not_verified",
+      "priority": 2,
+      "admission": "secondary_interactive_research_lead_only; not admitted as unattended EOD collector because public documentation does not establish final daily OHLCV semantics, complete EGX coverage, historical depth, scheduled machine-to-machine access, or external private retention and processing rights",
+      "url": "https://docs.thndr.app/tools",
+      "documentation_urls": [
+        "https://docs.thndr.app/tools",
+        "https://docs.thndr.app/how-it-works",
+        "https://docs.thndr.app/"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
