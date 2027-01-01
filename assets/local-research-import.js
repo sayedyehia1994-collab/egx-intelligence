@@ -9,9 +9,24 @@
  };
  const norm=s=>String(s??"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[ _-]/g,"");
  function splitLine(line,delimiter){
-  const out=[];let value="",quoted=false;
-  for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}
-   else if(c===delimiter&&!quoted){out.push(value);value="";}else value+=c;}
+  const out=[];let value="",quoted=false,quoteClosed=false;
+  for(let i=0;i<line.length;i++){
+   const c=line[i];
+   if(quoted){
+    if(c==='"'){
+     if(line[i+1]==='"'){value+='"';i++;}
+     else{quoted=false;quoteClosed=true;}
+    }else value+=c;
+   }else if(c==='"'){
+    if(value.length||quoteClosed)throw new Error("CSV contains a quote inside an unquoted field.");
+    quoted=true;
+   }else if(c===delimiter){
+    out.push(value);value="";quoteClosed=false;
+   }else{
+    if(quoteClosed)throw new Error("CSV contains characters after a closing quote.");
+    value+=c;
+   }
+  }
   if(quoted)throw new Error("CSV contains an unclosed quoted field.");
   out.push(value);return out;
  }
