@@ -155,6 +155,11 @@ export async function runSourceRefresh({
         results.push({ sourceId, status: "failed", reason: "incomplete_or_empty_success_result", errorCode: "INCOMPLETE_OR_EMPTY_SUCCESS_RESULT", permissionChecks });
         continue;
       }
+      if (adapterStatus === "partial" &&
+          (!Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
+        results.push({ sourceId, status: "failed", reason: "empty_or_unquantified_partial_result", errorCode: "EMPTY_OR_UNQUANTIFIED_PARTIAL_RESULT", permissionChecks });
+        continue;
+      }
       if (adapterStatus !== "failed" && requestedSession !== null &&
           output.asOf !== undefined && output.asOf !== null && output.asOf !== requestedSession) {
         results.push({ sourceId, status: "failed", reason: "requested_session_mismatch", errorCode: "REQUESTED_SESSION_MISMATCH", permissionChecks });
