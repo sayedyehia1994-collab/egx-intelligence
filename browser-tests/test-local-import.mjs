@@ -57,7 +57,29 @@ try{
   assert.equal(result.indicators,65);
   assert.equal(result.duplicateRejected,true);
   assert.equal(result.remaining,0);
-  console.log("Real Chromium IndexedDB OHLCV import test passed:",JSON.stringify(result));
+  console.log("Real Chromium IndexedDB API lifecycle passed:",JSON.stringify(result));
+
+  const uiCsv=["date,open,high,low,close,volume",...Array.from({length:65},(_,i)=>{
+    const date=new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),close=200+i;
+    return [date,close,close+2,close-2,close+1,2000+i].join(",");
+  })].join("\\n");
+  await page.locator("#ohlcvFile").setInputFiles({name:"ui-synthetic.csv",mimeType:"text/csv",buffer:Buffer.from(uiCsv)});
+  await page.locator("#ohlcvTicker").fill("UIBROWSER");
+  await page.locator("#ohlcvCurrency").selectOption("EGP");
+  await page.locator("#ohlcvAdjustment").selectOption("raw");
+  await page.locator("#ohlcvSource").fill("synthetic UI fixture");
+  await page.locator("#runOhlcvImport").click();
+  await page.locator("#saveOhlcvDataset").waitFor({state:"visible"});
+  assert.match(await page.locator("#ohlcvResult").innerText(),/UIBROWSER/);
+  await page.locator("#saveOhlcvDataset").click();
+  await page.locator("#savedOhlcvDatasets [data-load-ohlcv]").waitFor({state:"visible"});
+  assert.match(await page.locator("#savedOhlcvDatasets").innerText(),/65 جلسة/);
+  await page.locator("#savedOhlcvDatasets [data-load-ohlcv]").click();
+  await page.waitForFunction(()=>document.querySelector("#ohlcvResult")?.innerText.includes("UIBROWSER"));
+  page.once("dialog",dialog=>dialog.accept());
+  await page.locator("#savedOhlcvDatasets [data-delete-ohlcv]").click();
+  await page.waitForFunction(()=>document.querySelector("#savedOhlcvDatasets")?.innerText.includes("لا توجد مجموعات محفوظة"));
+  console.log("Real Chromium local import UI workflow passed: file selection, validation, save, reload, and delete.");
 }finally{
   if(browser)await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
