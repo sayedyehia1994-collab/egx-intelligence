@@ -17,7 +17,7 @@ await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permiss
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
 const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
-  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha },
+  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha, capture_byte_length: bytes.length, source_document_path: "evidence/identity.pdf" },
   records: [
     { reuters_code: "ABUK.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS38191C010" },
     { reuters_code: "COMI.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS60121C018" }
