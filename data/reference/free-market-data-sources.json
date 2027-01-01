@@ -898,6 +898,41 @@
       ],
       "observed_at": "2027-01-01",
       "access": "Public Actor listing and API schema/sample only; pay-per-result pricing starts at USD 15 per 1,000 rows plus USD 0.005 per run; no account, token, actor run or data retrieval performed."
+    },
+    {
+      "id": "younit_efg_hermes_api",
+      "name": "Younit by EFG Hermes — official EGX/NILEX market-data API",
+      "class": "broker_official_market_data_api",
+      "domains": [
+        "younit.io",
+        "efghermesone.com",
+        "tradingapis.efghermesone.com",
+        "github.com"
+      ],
+      "free_access": "API credentials required; account must have Younit enabled; no verified free unattended external-platform data licence",
+      "coverage": [
+        "EGX_and_NILEX_symbol_universe_exposed_by_official_SDK",
+        "historical_daily_weekly_monthly_candles_per_symbol",
+        "today_intraday_trade_tape_candles",
+        "historical_daily_open_is_previous_session_close_not_first_trade",
+        "historical_daily_close_is_last_trade_not_necessarily_official_EGX_close",
+        "SDK_does_not_establish_complete_point_in_time_universe_or_data_entitlement"
+      ],
+      "access": "Public official SDK, documentation, licence and platform terms only; no account, Trading ID, API key, token, authenticated request or market data retrieval.",
+      "automation_status": "blocked_pending_younit_specific_data_terms_and_written_project_scope_authorization",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "Do not integrate or collect. Apache-2.0 applies to the SDK software only. Public EFG Hermes ONE Terms and Conditions prohibit downloading EFG Data and copying/reproducing/republishing/distributing/transmitting it. The Younit API launch supports developer use cases, but no Younit-specific data licence or written exception was found that expressly authorizes this project's unattended retrieval, private retention, internal processing, display or redistribution. Historical daily open semantics also differ from true session open. Reconsider only after a current Younit-specific agreement explicitly grants the exact required uses and confirms data provenance, coverage, corrections and field semantics.",
+      "url": "https://younit.io",
+      "evidence_urls": [
+        "https://github.com/efg-hermes-younit/younit-python",
+        "https://github.com/efg-hermes-younit/younit-python/blob/master/LICENSE",
+        "https://github.com/efg-hermes-younit/younit-python/blob/master/src/younit/guides/en/market-data.md",
+        "https://www.efghermesone.com/TermsConditions",
+        "https://efgholding.com/en/media/news/YounitLaunch"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
@@ -920,6 +955,10 @@
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
     "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
     "borsa_MIT_license_covers_software_not_upstream_market_data_rights",
-    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source"
+    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source",
+    "younit_Apache_license_covers_SDK_software_not_underlying_market_data",
+    "younit_data_ingestion_requires_Younit_specific_rights_review_and_written_project_scope_authorization",
+    "EFG_Hermes_One_public_terms_restrict_downloading_and_republishing_EFG_Data",
+    "younit_historical_daily_open_is_previous_session_close_not_true_session_open"
   ]
 }
