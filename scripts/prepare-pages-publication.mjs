@@ -133,7 +133,14 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/TECHNICAL_PERMUTATION_NULL_DESIGN.md",
   "docs/TECHNICAL_SWING_ZONES.md",
   "docs/TEMPORAL_INSTRUMENT_IDENTITY.md",
-  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md"
+  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md",
+  // Source-access and private-hosting governance documents; no market observations.
+  "docs/LOCAL_PRIVATE_OHLCV_IMPORT.md",
+  "docs/PERSONAL_EGX_PRICE_DATA_WORKFLOW.md",
+  "docs/PRICE_DATA_RIGHTS_INGESTION_COVERAGE_WORKPACK_2027-01-01.md",
+  "docs/PRIVATE_HOSTING_AND_UNATTENDED_REFRESH_DECISION_2027-01-01.md",
+  "docs/PRIVATE_PERSONAL_EGX_INTELLIGENCE_ARCHITECTURE.md",
+  "docs/EGID_TICKER_FEED_API_RESEARCH_2027-01-01.md"
 ];
 
 export const OWNER_DECISIONS_PATH = "data/reference/owner-publication-decisions.json";
