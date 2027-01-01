@@ -31,6 +31,8 @@ assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0.5,1",
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,0.5,1,9007199254740992",{ticker:"X"}),/safe integer/,
  "Share volume outside the safe integer range must be rejected at CSV admission.");
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,0.5,1,100,000",{ticker:"X"}),/Column count/);
+assert.throws(()=>api.parseCSV("timestamp,open,high,low,close,volume\n2026-01-01,1,2,0.5,1,100",{ticker:"X"}),/Missing required column: date/,
+ "timestamp-like headers must not imply support for timestamps or epoch values; the importer accepts calendar dates only.");
 
 const tabBom="\uFEFFdate\topen\thigh\tlow\tclose\tvolume\n2026-01-01\t10\t12\t9\t11\t100";
 assert.equal(api.parseCSV(tabBom,{ticker:"TAB"}).bars.length,1);
