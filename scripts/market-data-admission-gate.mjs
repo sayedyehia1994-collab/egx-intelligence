@@ -144,6 +144,15 @@ export function evaluateMarketDataAdmission({
     else pass("raw_provenance_hash", "raw snapshot hash is present");
     if (!Number.isSafeInteger(snapshot.byteLength) || snapshot.byteLength <= 0) block("raw_provenance_length", "byteLength_must_be_a_positive_safe_integer");
     else pass("raw_provenance_length", "raw snapshot byte length is present");
+    if (HASH.test(snapshot.rawSha256 ?? "") && Number.isSafeInteger(snapshot.byteLength) && snapshot.byteLength > 0) {
+      const retainedSnapshot = verifyRetainedIdentityBytes(repositoryRoot, {
+        source_document_path: snapshot.sourceDocumentPath,
+        sha256: snapshot.rawSha256,
+        byte_length: snapshot.byteLength
+      });
+      if (!retainedSnapshot.ok) block("raw_snapshot_bytes", retainedSnapshot.reason.replace("identity_source_document", "raw_snapshot"));
+      else pass("raw_snapshot_bytes", "retained original snapshot bytes were re-read and SHA-256/length verified");
+    }
     if (maxStalenessDays === null) block("freshness", "explicit_maxStalenessDays_policy_required");
     else {
       if (!Number.isFinite(maxStalenessDays) || maxStalenessDays < 0) throw new TypeError("maxStalenessDays must be a non-negative finite number");
