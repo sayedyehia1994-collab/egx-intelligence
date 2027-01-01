@@ -43,7 +43,7 @@ assert.equal(result.policy.display, "not_authorized");
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:HRHO", "egx:TMGH", "egx:ETEL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /1_to_3/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["nasdaq:AAPL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /explicit_EGX/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /duplicate/);
-await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2025-12-31", end: "2027-01-01", fetchImpl: fakeFetch, now }), /365_days/);
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2025-12-30", end: "2026-12-30", fetchImpl: fakeFetch, now }), /365_days/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2027-01-02", fetchImpl: fakeFetch, now }), /future_end/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /API_KEY_required/);
 
