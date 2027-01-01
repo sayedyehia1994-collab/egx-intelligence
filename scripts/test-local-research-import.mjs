@@ -28,4 +28,4 @@ assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-02,10,12,9,11\
 assert.throws(()=>api.parseCSV("date,open,high,low,close,currency\n2026-01-01,10,12,9,11,EGP\n2026-01-02,10,12,9,11,USD",{ticker:"X"}),/Mixed currencies/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,",{ticker:"X"}),/Invalid or ambiguous numeric/);
 
-console.log("Local OHLCV import tests passed (synthetic fixtures only).");
+assert.equal(typeof api.saveDataset,"function");\nassert.equal(typeof api.listDatasets,"function");\nassert.equal(typeof api.loadDataset,"function");\nassert.equal(typeof api.deleteDataset,"function");\nawait assert.rejects(api.listDatasets(),/IndexedDB is not supported/);\n\nconsole.log("Local OHLCV import tests passed (synthetic fixtures only).");
