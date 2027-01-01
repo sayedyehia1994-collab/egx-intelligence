@@ -103,7 +103,7 @@ await assert.rejects(api.saveDataset(invalidPersistable),/safe integer/,
 const saved=await api.saveDataset(persistable);
 assert.equal(saved.id,"COMI:"+persistable.sha256);
 const listed=await api.listDatasets();
-assert.equal(listed.length,1);assert.equal(listed[0].metadata.rows,60);
+assert.equal(listed.length,1);assert.equal(listed[0].metadata.rows,60);assert.equal(listed[0].integrity.valid,true);
 const reloaded=await api.loadDataset(saved.id);
 assert.equal(reloaded.bars.length,60);assert.equal(reloaded.validation.valid,true);
 const storedRecord=dbStores.get("egx-private-ohlcv-research").stores.get("datasets").records.get(saved.id);
@@ -111,6 +111,13 @@ storedRecord.bars[0].volume=1.5;
 await assert.rejects(api.loadDataset(saved.id),/safe integer/,
  "reload must reject corrupted or legacy records with fractional volume");
 storedRecord.bars[0].volume=parsed.bars[0].volume;
+const originalRows=storedRecord.metadata.rows;
+storedRecord.metadata.rows=originalRows-1;
+const quarantined=await api.listDatasets();
+assert.equal(quarantined[0].integrity.valid,false,"listing must flag a corrupted persisted coverage record");
+await assert.rejects(api.loadDataset(saved.id),/coverage metadata/);
+storedRecord.metadata.rows=originalRows;
+assert.equal((await api.listDatasets())[0].integrity.valid,true);
 assert.equal(reloaded.indicators.rows.length,60);
 await assert.rejects(api.saveDataset(persistable),/محفوظة بالفعل/);
 assert.equal((await api.listDatasets()).length,1,"duplicate save must not overwrite the original");
