@@ -74,8 +74,8 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
   const excluded=count("suspended")+count("not_yet_listed")+count("delisted");
   const result={
     schemaVersion:"1.0.0",sessionDate,
-    status:universeEvidenceVerified?"MEASURED_WITH_VERIFIED_UNIVERSE":"NOT_PROVEN",
-    universeEvidenceVerified,
+    status:"PROVISIONAL_NOT_ADMITTED",
+    universeEvidenceVerificationClaimed:universeEvidenceVerified,
     universeCount:records.length,
     eligibleInstrumentCount:eligible,
     excludedInstrumentCount:excluded,
@@ -89,7 +89,9 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     records,
     limitations:[]
   };
-  if (!universeEvidenceVerified) result.limitations.push("The EGX universe snapshot has not passed retained-original-byte verification; counts are provisional and cannot support a full-universe claim.");
+  result.limitations.push(universeEvidenceVerified
+    ? "The supplied verified flag is an external claim; this evaluator does not re-hash retained universe bytes. Counts remain provisional and cannot support a full-universe claim."
+    : "The EGX universe snapshot has not passed retained-original-byte verification; counts are provisional and cannot support a full-universe claim.");
   result.limitations.push("A missing price bar is provider_missing, never zero volume, no-trade, or a halt without separate session-specific evidence.");
   result.limitations.push("This report does not evaluate source permissions or market-data admission.");
   return result;
