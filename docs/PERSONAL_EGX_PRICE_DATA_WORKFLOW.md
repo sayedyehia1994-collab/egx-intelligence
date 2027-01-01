@@ -116,3 +116,14 @@ The workflow is operational only when:
 ## Current status
 
 **Not yet operational.** No production price adapter is connected, no live batch has passed data admission, and the current public GitHub Pages deployment is not verified as private. The hosting and provider-access gates must be solved before real private price data is collected or displayed. This document records the operating target; it does not create provider credentials, change source permissions, deploy infrastructure, or merge to main.
+
+
+## EOD-only operating decision — 2027-01-01
+
+The owner has explicitly confirmed that live/intraday quotes are unnecessary. Collect only daily end-of-session records after the EGX closes and the source publishes its daily batch. Do not build streaming ingestion, order-book capture, tick/trade capture or minute-bar refresh for the daily price requirement.
+
+The minimum full-bar record is session date, instrument ID, open, high, low, close and volume, plus currency, raw/adjusted basis, source as-of timestamp, retrieval timestamp and provenance. Close-only data must be labelled as such and must not be passed off as OHLCV.
+
+Priority is now: (1) EGID official EOD Daily Report / historical daily prices and a permitted machine-readable delivery path; (2) official EGX EOD files or reports with published automated-use terms; (3) bounded secondary validation where source terms permit it. EGID's public EOD product listing does not by itself prove free API access or permission for unattended private retention and processing. DataCedar's daily bars are symbol-specific and its terms prohibit bulk archive replication; EGX0 CSV is manual-only because automated extraction is prohibited. ICE documents EGX daily EOD/history, but it is a commercial route and excluded under the current no-purchase boundary.
+
+Schedule the collector only after the actual session close and the provider's EOD publication window. Retry late publication safely; never substitute a previous session's close for today's bar or treat missing rows as zero/no-trade.
