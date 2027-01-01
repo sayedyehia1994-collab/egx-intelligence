@@ -234,6 +234,40 @@ export function evaluateMarketDataAdmission({
       if (new Set(canonical).size !== canonical.length) block("canonical_uniqueness", "duplicate_canonical_instrument_ids_in_requested_universe");
       else if (canonical.length === requested.length) pass("canonical_uniqueness", "requested canonical instrument IDs are unique");
     }
+
+    // Production review must be anchored to the entire independently reconciled
+    // point-in-time EGX universe. A caller-supplied ticker subset may be useful
+    // for bounded research, but it must never be labelled full-market coverage.
+    if (mode === "production") {
+      const assessment = reconciliationReport.coverage_assessment;
+      const officialCount = assessment?.official_unique_reuters_codes;
+      const reportCodes = reconciliationReport.records.map(record => normalizeReutersCode(record.reuters_code));
+      const requestedCodes = Array.isArray(requestedTickers) && requestedTickers.length
+        ? requestedTickers.map(normalizeReutersCode)
+        : reportCodes;
+      const completeCodeSet = reportCodes.length > 0 &&
+        reportCodes.every(Boolean) &&
+        requestedCodes.length === reportCodes.length &&
+        new Set(reportCodes).size === reportCodes.length &&
+        new Set(requestedCodes).size === requestedCodes.length &&
+        reportCodes.every(code => requestedCodes.includes(code));
+      const completeAssessment = assessment?.status === "VERIFIED_FULL_UNIVERSE" &&
+        assessment.source_master_is_authoritative_egx_point_in_time_universe === true &&
+        assessment.full_universe_coverage_claim_permitted === true &&
+        Number.isSafeInteger(officialCount) && officialCount > 0 &&
+        assessment.source_master_symbols === reportCodes.length &&
+        assessment.exact_reuters_code_matches === officialCount &&
+        assessment.checksum_valid_exact_matches_provisional === officialCount &&
+        assessment.source_symbols_not_in_official_directory === 0 &&
+        assessment.source_symbols_blocked_or_ambiguous === 0 &&
+        assessment.official_codes_not_in_source_master === 0 &&
+        reportCodes.length === officialCount;
+      if (!completeAssessment || !completeCodeSet) {
+        block("full_universe_scope", "production_requires_an_authoritative_complete_point_in_time_EGX_universe_and_an_exact_request_for_every_instrument");
+      } else {
+        pass("full_universe_scope", "requested instruments exactly match the reconciled authoritative point-in-time EGX universe");
+      }
+    }
   }
 
 
