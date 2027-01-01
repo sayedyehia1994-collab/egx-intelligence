@@ -341,7 +341,8 @@ function earningsQuality(){
 function technicalResearchPage(){
  const r=state.data.technicalResearch;
  if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+
-  '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها.</div>';
+  '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها. قد يكون السجل محجوبًا بسبب حقوق المصدر، وهذا لا يمنع البحث المحلي بملف يختاره المالك.</div>'+
+  (globalThis.EGXLocalOHLCVImport ? globalThis.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
  const modules=(r.modules||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.scope)+'</td><td><span class="tag teal">منفذ بحثيًا</span></td></tr>');
  const cov=r.metricTickerCoverage||{};
  const coverageRows=Object.entries(cov).map(([name,count])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(count,0)+'</td><td>'+pct(count/Math.max(1,r.engineAudit.expected)*100)+'</td></tr>');
