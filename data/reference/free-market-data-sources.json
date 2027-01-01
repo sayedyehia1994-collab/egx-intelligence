@@ -845,25 +845,27 @@
         "egx.news",
         "www.egx.news"
       ],
-      "free_access": "free_samples_only; historic_daily_EOD_advertised_at_USD_1_per_stock; automated_S3_delivery_requires_subscription",
+      "free_access": "free_samples_and_limited_RapidAPI_developer_tier_for_live_quotes_depth; historical_daily_EOD_advertised_at_USD_1_per_stock; automated_S3_delivery_requires_subscription",
       "coverage": [
         "provider_advertises_276_EGX_stocks",
         "full_IPO_to_present_adjusted_daily_series_CSV",
         "automated_daily_after_close_delivery_to_customer_S3_bucket",
-        "full_market_scope_priced_separately"
+        "full_market_scope_priced_separately",
+        "limited_free_RapidAPI_live_quote_depth_tier_advertised",
+        "free_live_tier_not_evidence_of_historical_daily_EOD_OHLCV"
       ],
       "automation_status": "technically_advertised_but_paid_and_excluded",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 5,
-      "admission": "Do not integrate under the no-purchase policy. Public catalogue advertises 276 stocks and full IPO-to-present adjusted daily history at USD 1 per stock, plus automated post-close S3 delivery. The visible catalogue does not establish full licence scope for private retention/derived research or recurring S3 fees; these would need written confirmation even if paid access were later permitted.",
+      "admission": "Do not integrate under the no-purchase policy. Public catalogue advertises a free RapidAPI developer tier for live quotes/depth, but no historical daily EOD OHLCV entitlement is established by that tier. Historic daily EOD is advertised at USD 1 per stock plus billed automated S3 delivery. The visible catalogue does not establish private retention/derived-research licence terms; no API call, account, key, order or data retrieval was made.",
       "url": "https://www.egx.news/en/our-data",
       "evidence_urls": [
         "https://www.egx.news/en/our-data",
         "https://www.egx.news/en/about"
       ],
       "observed_at": "2027-01-01",
-      "access": "Public catalogue and free samples only; full historical EOD CSV is advertised at USD 1 per stock and automated S3 delivery is billed; no account, order or download performed."
+      "access": "Public catalogue offers free samples and a limited RapidAPI developer tier for live quote/depth REST access; historic daily EOD CSV is priced at USD 1 per stock and automated S3 delivery is billed. No account, key, API call, order or download performed."
     },
     {
       "id": "apify_mansalabs_egx_stock_data",
