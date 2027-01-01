@@ -30,9 +30,10 @@ An adapter success is not data admission. A provider directory is not price cove
 ### 2. EGID — official market-data route
 - EGID identifies itself as a wholly owned EGX subsidiary and authorized data provider: https://www.egidegypt.com/
 - Its market-data page describes real-time Level 1/Level 2, delayed data, historical prices, corporate actions and EOD reports: https://egidegypt.com/market-data.html
-- A public Swagger portal is discoverable at https://indx.egidegypt.com/index.html. The currently indexed endpoints recorded in the repository are GET /api/Feed/GetEGXINDICESDETAILS and POST /api/Settings/GetToken.
-- The OpenAPI document and full schemas were not retrievable during the prior review. Credential requirements, token lifetime, rate limits, price endpoints, history and full-universe coverage remain unknown.
-- The indices-details endpoint must not be represented as an all-equity OHLCV feed.
+- A broader public Swagger UI is now discoverable at https://ticker.egidegypt.com/index.html (Feed API v1), advertising market-watch, chart/history, symbol-history, multi-symbol date-range, trades, statistics and delayed-feed routes. It also lists POST /api/Settings/GetToken and request schemas such as HistoryReqDto and SymbolChartByDateRequest.
+- The UI's OpenAPI JSON is advertised at https://ticker.egidegypt.com/swagger/v1/swagger.json, but the document and full schemas could not be retrieved through the current review channel. Route names are research leads only: request/response fields, token lifecycle, entitlement, rate limits, OHLCV semantics and complete-universe coverage remain unverified.
+- EGID's market-data page describes delayed, historical and EOD products, but no free personal-use entitlement or permission for automated private collection/storage/processing has been established. See docs/EGID_TICKER_FEED_API_RESEARCH_2027-01-01.md for the indexed route inventory and verification gates.
+- The previously discovered https://indx.egidegypt.com/index.html remains a separate narrow Swagger surface; its index-details route is not an all-equity OHLCV feed.
 - Continue investigating whether a free personal research entitlement or published personal-use API terms exist. No inquiry has been sent and no credentials have been requested.
 
 ### 3. EGX0
