@@ -40,6 +40,7 @@ const permissionRegistry = {
   sources: [
     approvedSource("source_ok"),
     approvedSource("source_failure"),
+    approvedSource("source_reported_failure"),
     approvedSource("source_partial"),
     approvedSource("source_empty_partial"),
     approvedSource("source_partial_wrong_session"),
@@ -58,13 +59,14 @@ let partialAdapterCalled = false;
 const report = await refresh({
   permissionRegistry,
   repositoryRoot,
-  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_empty_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success", "source_zero_record_success"],
+  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_reported_failure", "source_partial", "source_empty_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success", "source_zero_record_success"],
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
   adapters: {
     source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
+    source_reported_failure: async () => ({ status: "failed", batchId: "must-not-look-successful", asOf: "2026-12-28", recordCount: 99, error: { code: "REMOTE_REJECTED" } }),
     source_partial: async () => { partialAdapterCalled = true; return { status: "partial", batchId: "partial-batch", asOf: "2026-12-28", recordCount: 4 }; },
     source_empty_partial: async () => ({ status: "partial", batchId: "empty-partial", asOf: "2026-12-28", recordCount: 0 }),
     source_empty_result: async () => undefined,
@@ -80,16 +82,22 @@ assert.deepEqual(report.dataAdmission, {
 }, "a successful provider refresh must never imply market-data admission");
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
-assert.equal(report.sourceCount, 10);
-assert.equal(report.attemptedCount, 7);
+assert.equal(report.sourceCount, 11);
+assert.equal(report.attemptedCount, 8);
 assert.equal(report.succeededCount, 1);
 assert.equal(report.partialCount, 1);
-assert.equal(report.failedCount, 5);
+assert.equal(report.failedCount, 6);
 assert.equal(report.blockedCount, 2);
 assert.equal(report.notConfiguredCount, 1);
 assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
 assert.equal(partialAdapterCalled, true, "a later source must still run after an earlier source fails");
 assert.equal(report.results.find(x => x.sourceId === "source_failure").errorCode, "NETWORK_TIMEOUT");
+const reportedFailure = report.results.find(x => x.sourceId === "source_reported_failure");
+assert.equal(reportedFailure.status, "failed");
+assert.equal(reportedFailure.errorCode, "REMOTE_REJECTED");
+assert.equal(reportedFailure.batchId, null, "failed provider results must not expose a success-shaped batch ID");
+assert.equal(reportedFailure.asOf, null, "failed provider results must not expose a success-shaped session date");
+assert.equal(reportedFailure.recordCount, null, "failed provider results must not expose a success-shaped record count");
 assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
