@@ -53,6 +53,10 @@ jobs:
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance
         run: node scripts/test-technical-engine.mjs
+      - name: Check local private OHLCV importer JavaScript
+        run: node --check assets/local-research-import.js
+      - name: Test local private OHLCV CSV validation and engine integration
+        run: node scripts/test-local-research-import.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
