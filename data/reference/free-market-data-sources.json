@@ -995,6 +995,41 @@
         "https://github.com/labib2002/investor-egx/blob/main/pyproject.toml"
       ],
       "observed_at": "2027-01-01"
+    },
+    {
+      "id": "borsa_community_aggregator",
+      "name": "7ashraf/borsa — open-source EGX provider aggregator",
+      "class": "community_software_aggregator",
+      "domains": [
+        "github.com",
+        "alphavantage.co",
+        "finnhub.io",
+        "finance.yahoo.com"
+      ],
+      "free_access": "MIT-licensed software repository; provider data access requires operator-supplied keys or optional unofficial Yahoo/yfinance access. Software licence does not grant provider data rights.",
+      "coverage": [
+        "EGX_symbol_catalog_claimed_broad",
+        "Alpha_Vantage_GLOBAL_QUOTE_only",
+        "Finnhub_quote_endpoint_only_without_volume",
+        "Yahoo_yfinance_recent_quote_history_window",
+        "no_verified_historical_full_universe_OHLCV_adapter"
+      ],
+      "access": "Inspected public GitHub README, LICENSE, pyproject.toml, .env.example, DISCLAIMER.md and provider adapter source files via GitHub connector. No repository execution, provider calls, API keys or data retrieval.",
+      "automation_status": "software_reference_only_upstream_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED as a market-data source. MIT covers repository software only. The inspected Alpha Vantage adapter uses GLOBAL_QUOTE and Finnhub adapter uses /quote; Finnhub volume is explicitly null. These are quote snapshots, not a historical daily OHLCV feed. Yahoo/yfinance is optional and disabled by default, and its upstream terms/access remain the operator's responsibility. Treat as a software architecture and provider-normalization reference only; do not import data or adapters into production.",
+      "url": "https://github.com/7ashraf/borsa",
+      "evidence_urls": [
+        "https://github.com/7ashraf/borsa",
+        "https://github.com/7ashraf/borsa/blob/main/LICENSE",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/alpha_vantage.py",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/finnhub.py",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/yahoo.py",
+        "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
@@ -1022,6 +1057,7 @@
     "younit_data_ingestion_requires_Younit_specific_rights_review_and_written_project_scope_authorization",
     "EFG_Hermes_One_public_terms_restrict_downloading_and_republishing_EFG_Data",
     "younit_historical_daily_open_is_previous_session_close_not_true_session_open",
-    "investor_egx_community_pipeline_uses_Yahoo_and_TradingView_upstream_data_without_verified_reuse_rights"
+    "investor_egx_community_pipeline_uses_Yahoo_and_TradingView_upstream_data_without_verified_reuse_rights",
+    "borsa_community_aggregator_MIT_software_license_does_not_grant_upstream_market_data_rights_or_historical_OHLCV_coverage"
   ]
 }
