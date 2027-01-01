@@ -79,4 +79,17 @@ assert.equal(scaleReport.barCoverageOfActiveUniverse,1,
 assert.equal(scaleReport.status,"PROVISIONAL_NOT_ADMITTED",
   "synthetic scale fixtures must never be admitted as market evidence");
 
+// A large partial batch must distinguish missing bars from no-trade evidence.
+const partialScaleBars=scaleBars.filter((_,index)=>index%2===0);
+const partialScaleReport=buildSessionCoverage({sessionDate,universe:scaleUniverse,bars:partialScaleBars});
+assert.equal(partialScaleReport.universeCount,scaleCount);
+assert.equal(partialScaleReport.validBarCount,scaleCount/2);
+assert.equal(partialScaleReport.providerMissingCount,scaleCount/2);
+assert.equal(partialScaleReport.accountedActiveInstrumentCount,scaleCount/2);
+assert.equal(partialScaleReport.unresolvedActiveInstrumentCount,scaleCount/2);
+assert.equal(partialScaleReport.barCoverageOfActiveUniverse,0.5);
+assert.equal(partialScaleReport.sessionClassificationCoverageOfActiveUniverse,0.5,
+  "missing bars must remain unresolved rather than being inferred as no-trade");
+assert.equal(partialScaleReport.status,"PROVISIONAL_NOT_ADMITTED");
+
 console.log("Session coverage reconciliation tests PASS.");
