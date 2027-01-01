@@ -386,7 +386,7 @@ function technicalResearchPage(){
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+
  '<div class="note-box warn" style="margin-top:14px"><b>قيود جوهرية</b><ul class="list-clean">'+limitations+'</ul></div>'+
- '<div class="note-box" style="margin-top:12px">المحركات البرمجية محملة؛ يمكن تشغيل بحث محلي بملف OHLCV يختاره المالك أدناه. لا يُرسل الملف أو يُحفظ ولا يصبح مصدرًا عامًا أو معتمدًا.</div>' + (globalThis.EGXLocalOHLCVImport ? globalThis.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
+ '<div class="note-box" style="margin-top:12px">المحركات البرمجية محملة؛ يمكن تشغيل بحث محلي بملف OHLCV يختاره المالك أدناه. لا يُرفع الملف إلى خادم؛ ويمكن حفظ نسخة بيانات اختيارية داخل IndexedDB بهذا المتصفح فقط. لا تصبح البيانات مصدرًا عامًا أو معتمدًا.</div>' + (globalThis.EGXLocalOHLCVImport ? globalThis.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
 }
 
 function methodology(){
