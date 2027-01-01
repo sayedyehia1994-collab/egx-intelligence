@@ -140,3 +140,22 @@ The owner has confirmed that the project needs daily prices after the session cl
 Do not prioritize market depth, trades, real-time market watch, streaming or minute charts. The exact schemas, authentication and entitlement remain unverified because the OpenAPI document was not retrievable through the current review channel. No route has been called and no token has been requested.
 
 The target data contract is daily session date + canonical instrument ID + OHLCV + currency + adjustment basis + source timestamp/provenance. A route that returns only a latest quote or close-only snapshot is insufficient for historical technical research. The decisive next evidence is the official EOD file/API specification and the exact personal-use permission, not a successful anonymous endpoint probe.
+
+## Public policy and escalation evidence — 2027-01-01
+
+EGID's own "Who We Are" page records two historical market-data governance milestones:
+- In 2015, EGID changed its Market Data Policies to align with FISD international market-data standards and practices.
+- In 2016, EGID applied a "prior approval Data Feed Policy".
+
+This is historical policy evidence, not a substitute for the current policy text and not proof of the exact approval required for this personal project. It does, however, reinforce that API visibility must not be treated as permission to automate collection or retain data. Obtain the current policy/terms and written scope confirmation before any provider integration.
+
+Official policy-history page: https://www.egidegypt.com/who-we-are.html
+
+EGID's public contact page identifies:
+- Market Data Department: marketdata@egidegypt.com
+- Commercial Department: commercial@egidegypt.com
+- Main telephone: (+2) 02 2614 5000
+
+Official contact page: https://www.egidegypt.com/contact-us.html
+
+No email, phone call, form submission or other contact has been made. External outreach remains gated on the owner's explicit approval. If approved later, the request should be narrowly scoped to: one-owner private research; EOD-only after session close; daily OHLCV and historical backfill; automated retrieval, private storage, internal processing and owner-only display; no redistribution, resale, customer access, live feed or order-book data; applicable fees (including whether zero-cost personal access exists); authentication/rate limits; retention and derived-data conditions.
