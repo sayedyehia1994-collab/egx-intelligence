@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const registry=JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json",import.meta.url),"utf8"));
+const permissions=JSON.parse(await readFile(new URL("../data/reference/source-permissions.json",import.meta.url),"utf8"));
 assert.equal(registry.schema_version,"1.0.0");
 assert.equal(registry.policy,"free_sources_first");
 assert.ok(Array.isArray(registry.sources)&&registry.sources.length>=9);
@@ -50,6 +51,10 @@ assert.equal(egid.url,"https://egidegypt.com/market-data.html");
 assert.equal(egid.automation_status,"blocked_pending_api_key_and_rights_approval");
 assert.equal(egid.storage_rights,"not_verified");
 assert.equal(egid.display_rights,"not_verified");
+const permissionById=new Map(permissions.sources.map(source=>[source.id,source]));
+assert.deepEqual(permissionById.get("egid_authorized_distributor").uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
+assert.deepEqual(permissionById.get("datacedar_free").uses,{collect:"denied",store:"denied",process:"denied",display:"prohibited",redistribute:"prohibited"});
+assert.deepEqual(permissionById.get("eodhd_global_api").uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"prohibited"});
 assert.match(egid.access,/marketdata@egidegypt.com/);
 assert.equal(egid.public_api_documentation.swagger_ui,"https://indx.egidegypt.com/index.html");
 assert.equal(egid.public_api_documentation.openapi_document,"https://indx.egidegypt.com/swagger/v1/swagger.json");
