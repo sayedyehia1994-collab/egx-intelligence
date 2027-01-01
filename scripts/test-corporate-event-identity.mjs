@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { resolveCorporateEventIdentity } from "./resolve-corporate-event-identity.mjs";
 const evidence = { source_url:"https://beta.egx.com.eg/en/listed/stocks", captured_at:"2026-01-02T09:00:00+02:00", capture_sha256:"a".repeat(64) };
 const oldEpoch = { record_id:"ABUK-OLD", reuters_code:"ABUK.CA", isin:"EGS38191C010", canonical_instrument_id:"EGS38191C010", valid_from:"2010-01-01", valid_to_exclusive:"2020-01-01", known_from:"2026-01-02T09:00:00+02:00", known_to_exclusive:null, evidence };
-const newEpoch = { ...oldEpoch, record_id:"ABUK-NEW", isin:"EGS38192C018", canonical_instrument_id:"EGS38192C018", valid_from:"2020-01-01" };
+const newEpoch = { ...oldEpoch, record_id:"ABUK-NEW", isin:"EGS38192C018", canonical_instrument_id:"EGS38192C018", valid_from:"2020-01-01", valid_to_exclusive:null };
 const ledger = { schema_version:"1.0.0", records:[oldEpoch,newEpoch] };
 const event = { id:"fixture-event", instrument:{ticker:"ABUK",isin:"EGS38191C010"}, reportedDate:"2019-12-31", effectiveSession:"2019-12-31", identityDecisionAt:"2026-01-03T10:00:00+02:00" };
 const linked = resolveCorporateEventIdentity(event,ledger);
