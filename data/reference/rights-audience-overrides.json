@@ -3,7 +3,7 @@
   "policy": "audience_scoped_source_rights",
   "policyVersion": "2026-12-31",
   "reading": "engineering_reading_not_legal_advice",
-  "readingNote": "هذا تقييم هندسي مبني على النصوص المنقولة من كل مصدر، مش رأي قانوني. أي إصدار أو نشر تجاري يحتاج مراجعة قانونية وإذنًا كتابيًا.",
+  "readingNote": "تقييم هندسي مبني على النصوص المنقولة من كل مصدر، مش رأي قانوني. أي نشر عام أو استخدام تجاري يحتاج إذنًا كتابيًا.",
   "audiences": {
     "public": {
       "definition": "أي زائر يقدر يوصل لأي مسار من غير حساب.",
@@ -18,10 +18,29 @@
         "no_download_or_export_endpoint"
       ],
       "fallbackWhenUnverified": "public",
-      "rule": "لو أي شرط من الشروط مش متحقق، الحكم يترجع تلقائيًا لجمهور public — القفل المكسور = نشر عام."
+      "rule": "لو أي شرط مش متحقق، الحكم يترجع تلقائيًا لجمهور public — القفل المكسور = نشر عام."
     }
   },
   "overrides": [
+    {
+      "sourceId": "mubasher_market",
+      "name": "Mubasher (mubasher.info)",
+      "audience": "private_single_user",
+      "uses": {
+        "collect": "approved",
+        "store": "approved",
+        "process": "approved",
+        "display": "approved",
+        "redistribute": "denied"
+      },
+      "conditions": [
+        "attribution_required_visible_on_page",
+        "non_commercial_only",
+        "stop_on_provider_request"
+      ],
+      "basis": "شروط مبشر تسمح بالاستخدام الشخصي بشرط ذكر المصدر، وتمنع الاستخدام التجاري بدون إذن كتابي.",
+      "recordedAt": "2026-12-31"
+    },
     {
       "sourceId": "egx_official",
       "name": "Egyptian Exchange",
@@ -34,7 +53,7 @@
         "redistribute": "denied"
       },
       "conditions": [],
-      "basis": "نص البورصة: «you are permitted to view and print one copy of the contents for your personal, noncommercial use. You cannot copy, store, either in hardcopy or in an electronic retrieval system, transmit ... display, distribute ... to any third person ... without the prior written permission of EGX.» القيد على العرض لشخص تالت، لكن التخزين في نظام استرجاع إلكتروني ممنوع صراحةً، والموقع بيخزّن ويعالج — فالحكم يفضل denied حتى للجمهور الخاص لحد إذن كتابي من info@egx.com.eg.",
+      "basis": "نص البورصة: «you are permitted to view and print one copy of the contents for your personal, noncommercial use. You cannot copy, store, either in hardcopy or in an electronic retrieval system, transmit ... display, distribute ... to any third person ... without the prior written permission of EGX.» التخزين في نظام استرجاع إلكتروني ممنوع صراحةً، والموقع بيخزّن ويعالج — فالحكم يفضل denied حتى للجمهور الخاص لحد إذن كتابي من info@egx.com.eg.",
       "recordedAt": "2026-12-31"
     },
     {
