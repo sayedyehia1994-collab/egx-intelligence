@@ -10,6 +10,10 @@ assert.equal(validateMarketBatch(good,{now:new Date("2026-12-26T12:00:00Z")}).ok
 assert.equal(validateMarketBatch({...good,licenseStatus:"unknown"}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"not-a-date"}]}]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],high:8}]}]}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],volume:100.5}]}]}).ok,false,
+  "Share volume must be an integer; fractional shares are not valid traded volume.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],volume:Number.MAX_SAFE_INTEGER+1}]}]}).ok,false,
+  "Share volume beyond JavaScript safe-integer precision must be rejected.");
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],good.instruments[0]]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],{...good.instruments[0],ticker:"ABUK.CA"}]}).ok,false,
   "Reuters ticker aliases with and without .CA must be treated as the same instrument for duplicate detection.");
