@@ -1115,6 +1115,32 @@
         "https://mubashercapital.com/end-user-agreement/"
       ],
       "observed_at": "2027-01-01"
+    },
+    {
+      "id": "sikafinance_egx_index_history",
+      "name": "SikaFinance EGX30 historical CSV download",
+      "class": "third_party_market_data_website",
+      "domains": [
+        "sikafinance.com"
+      ],
+      "free_access": "A public EGX30 index download page is visible; the page displays login/create-account controls. No subscription or entitlement was tested.",
+      "coverage": [
+        "EGX30_index_only_observed",
+        "daily_OHLCV_CSV_fields_advertised",
+        "maximum_one_month_per_download",
+        "individual_stock_full_universe_coverage_not_verified"
+      ],
+      "access": "Reviewed the public EGX30 download page only. No login, download, endpoint call, automated request or data retrieval was performed.",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "NOT ADMITTED. The observed page is for the EGX 30 index only and caps each CSV request at one month. It does not establish full-universe per-stock OHLCV coverage, point-in-time provenance, or rights for automated collection, durable retention, internal processing, display or redistribution. No applicable data licence was found on the reviewed page. Manual reference only pending explicit terms and rights.",
+      "url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "evidence_urls": [
+        "https://www.sikafinance.com/marches/download/EGXIDX.eg"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
