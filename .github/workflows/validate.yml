@@ -165,6 +165,16 @@ jobs:
         run: node --check scripts/build-corporate-action-price-windows.mjs
       - name: Test corporate action price-window diagnostic
         run: node scripts/test-corporate-action-price-windows.mjs
+      # Corporate-event lifecycle and session-date resolution use synthetic fixtures
+      # only. Keep these controls running even while historical market processing is rights-gated.
+      - name: Check corporate event lifecycle validator
+        run: node --check scripts/validate-corporate-event.mjs
+      - name: Test corporate event lifecycle admission gates
+        run: node scripts/test-corporate-event-validator.mjs
+      - name: Check first affected exchange session resolver
+        run: node --check scripts/resolve-first-affected-session.mjs
+      - name: Test first affected exchange session resolver
+        run: node scripts/test-first-affected-session.mjs
 
       # Register integrity checks are repository-local and must run even when
       # external historical-source permissions are denied. Only report builds
@@ -332,18 +342,6 @@ jobs:
           name: issuer-event-evidence-classification
           path: /tmp/issuer-event-evidence-classification.json
           if-no-files-found: error
-      - name: Check corporate event lifecycle validator
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/validate-corporate-event.mjs
-      - name: Test corporate event lifecycle admission gates
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-event-validator.mjs
-      - name: Check first affected exchange session resolver
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/resolve-first-affected-session.mjs
-      - name: Test first affected exchange session resolver
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-first-affected-session.mjs
       - name: Check market source snapshot comparator
         if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/compare-market-source-snapshots.mjs
