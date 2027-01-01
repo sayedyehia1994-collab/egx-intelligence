@@ -73,6 +73,18 @@ jobs:
         run: node --check scripts/market-data-admission-gate.mjs
       - name: Test market data admission and independent permission integration
         run: node scripts/test-market-data-admission-gate.mjs
+      - name: Check market-data readiness audit
+        run: node --check scripts/audit-market-data-readiness.mjs
+      - name: Test market-data readiness audit
+        run: node scripts/test-market-data-readiness.mjs
+      - name: Generate diagnostic market-data readiness report
+        run: node scripts/audit-market-data-readiness.mjs > /tmp/egx-market-data-readiness.json
+      - name: Upload diagnostic market-data readiness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-market-data-readiness
+          path: /tmp/egx-market-data-readiness.json
+          if-no-files-found: error
       - name: Check source refresh orchestrator
         run: node --check scripts/source-refresh-orchestrator.mjs
       - name: Test independent source refresh and failure isolation
