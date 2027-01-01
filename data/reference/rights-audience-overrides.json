@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "policy": "audience_scoped_source_rights",
+  "policyVersion": "2027-01-01",
+  "reading": "engineering_reading_not_legal_advice",
+  "readingNote": "تقييم هندسي مبني على النصوص المنقولة من كل مصدر، مش رأي قانوني. أي نشر عام أو استخدام تجاري يحتاج إذنًا كتابيًا.",
+  "audiences": {
+    "public": {
+      "definition": "أي زائر يقدر يوصل لأي مسار من غير حساب.",
+      "evaluation": "source-permissions.json يُطبَّق كما هو، من غير أي استثناء."
+    },
+    "private_single_user": {
+      "definition": "هوية واحدة مصرّح لها (المالك) خلف قفل على الحافة، وكل المسارات وروابط المعاينة مقفولة، ومفيش أي رابط بديل أو نطاق عام.",
+      "preconditions": ["gate_verified_at_edge", "single_allowed_identity", "no_public_alias_or_preview_url", "no_download_or_export_endpoint"],
+      "fallbackWhenUnverified": "public",
+      "rule": "لو أي شرط مش متحقق، الحكم يترجع تلقائيًا لجمهور public — القفل المكسور = نشر عام."
+    }
+  },
+  "overrides": [
+    {
+      "sourceId": "mubasher_market",
+      "name": "Mubasher (mubasher.info)",
+      "audience": "private_single_user",
+      "uses": { "collect": "approved", "store": "approved", "process": "approved", "display": "approved", "redistribute": "denied" },
+      "conditions": ["attribution_required_visible_on_page", "non_commercial_only", "stop_on_provider_request"],
+      "basis": "شروط مبشر تسمح بالاستخدام الشخصي بشرط ذكر المصدر، وتمنع الاستخدام التجاري بدون إذن كتابي.",
+      "recordedAt": "2027-01-01"
+    },
+    {
+      "sourceId": "egx_official",
+      "name": "Egyptian Exchange",
+      "audience": "private_single_user",
+      "uses": { "collect": "denied", "store": "denied", "process": "denied", "display": "denied", "redistribute": "denied" },
+      "conditions": [],
+      "basis": "نص البورصة يمنع «copy, store ... in an electronic retrieval system» و«display, distribute ... to any third person» بدون إذن كتابي. الموقع بيخزّن ويعالج، فالحكم يفضل denied حتى للجمهور الخاص لحد إذن من info@egx.com.eg.",
+      "recordedAt": "2027-01-01"
+    },
+    {
+      "sourceId": "tradingview_market_data",
+      "name": "TradingView",
+      "audience": "private_single_user",
+      "uses": { "collect": "prohibited", "store": "prohibited", "process": "prohibited", "display": "prohibited", "redistribute": "prohibited" },
+      "conditions": [],
+      "basis": "قرار مالك المنصة 30-12-2026: ممنوع استخدام بيانات TradingView لتغذية المحرك، والنسخة الخاصة مش إعفاء من شروط المصدر.",
+      "recordedAt": "2027-01-01"
+    }
+  ]
+}
