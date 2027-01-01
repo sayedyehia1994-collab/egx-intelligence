@@ -32,6 +32,16 @@ for (const dataset of DATASET_RULES) {
     await writeFile(join(target, "sample.json"), "{}\n", "utf8");
   }
 }
+// Synthetic withheld archive metadata must never appear in the public ledger.
+await writeFile(resolve(root, "data/legacy-snapshot/status.json"), JSON.stringify({
+  session: "2099-12-31",
+  expected_session: "2099-12-31",
+  last_attempt_at: "2099-12-31T12:00:00.000Z",
+  last_success_at: "2099-12-31T12:00:00.000Z",
+  last_attempt_status: "success",
+  last_failure: "PRIVATE_WITHHELD_ARCHIVE_DETAIL"
+}) + "\n", "utf8");
+
 for (const safePath of SAFE_DATA_FILES) {
   const target = resolve(root, safePath);
   await mkdir(join(target, ".."), { recursive: true });
@@ -103,17 +113,33 @@ assert.equal(status.withheld.length, DATASET_RULES.length);
 assert.equal(status.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
 assert.deepEqual(status.publishedDatasets, [], "no dataset group is published while every registered source use remains unapproved");
 for (const dataset of DATASET_RULES) {
-  await assert.rejects(access(resolve(root, dataset.path)), { code: "ENOENT" }, dataset.path + " must not enter the Pages artifact");
+  await access(resolve(root, dataset.path));
 }
 for (const safePath of SAFE_DATA_FILES) await access(resolve(root, safePath));
 for (const document of SOURCE_DERIVED_DOCUMENT_RULES) {
-  await assert.rejects(access(resolve(root, document.path)), { code: "ENOENT" }, document.path + " must not enter the Pages artifact");
+  const sourcePath = resolve(root, document.path);
+  await access(document.path.endsWith("/") ? join(sourcePath, "sample.md") : sourcePath);
 }
 for (const safePath of SAFE_DOCUMENT_FILES) await access(resolve(root, safePath));
 const persisted = JSON.parse(await readFile(join(root, "data/reference/publication-status.json"), "utf8"));
 assert.equal(persisted.withheld.length, DATASET_RULES.length);
 assert.equal(persisted.withheldDocuments.length, SOURCE_DERIVED_DOCUMENT_RULES.length);
 assert.ok(persisted.messageAr.includes("صلاحيات"));
+const withheldLedger = JSON.parse(await readFile(join(root, "data/reference/update-status.json"), "utf8"));
+const withheldArchive = withheldLedger.sources.find(source => source.id === "owner_published_archive");
+assert.equal(withheldArchive.status, "not_published");
+assert.equal(withheldArchive.lastAttemptAt, null);
+assert.equal(withheldArchive.lastSuccessAt, null);
+assert.equal(withheldArchive.lastSession, null);
+assert.equal(withheldArchive.expectedSession, null);
+assert.equal(withheldArchive.lagDays, null);
+assert.equal(withheldArchive.failureReason, null);
+assert.equal(withheldLedger.marketSession, null);
+assert.doesNotMatch(JSON.stringify(withheldLedger), /PRIVATE_WITHHELD_ARCHIVE_DETAIL|2099-12-31/,
+  "withheld archive metadata and raw failure details must not enter the public update ledger");
+
+// Withheld datasets/documents remain in the repository working tree; the
+// artifact builder applies the publication allowlist without destructive cleanup.
 
 // Regression: the generated publication-status.json must remain classified,
 // so the exact prepare-then-test order used by the Pages workflow stays valid.
@@ -137,6 +163,14 @@ async function seedDatasets(target) {
       await writeFile(join(path, "sample.json"), "{}\n", "utf8");
     }
   }
+  await writeFile(resolve(target, "data/legacy-snapshot/status.json"), JSON.stringify({
+    session: "2099-12-31",
+    expected_session: "2099-12-31",
+    last_attempt_at: "2099-12-31T12:00:00.000Z",
+    last_success_at: "2099-12-31T12:00:00.000Z",
+    last_attempt_status: "success",
+    last_failure: "PRIVATE_WITHHELD_ARCHIVE_DETAIL"
+  }) + "\n", "utf8");
   for (const safePath of SAFE_DATA_FILES) {
     if (safePath === "data/reference/owner-publication-decisions.json") continue;
     const path = resolve(target, safePath);
@@ -220,6 +254,7 @@ try {
   assert.ok(ledger.sources.filter(source => source.kind === "upstream_source")
     .every(source => typeof source.failureReason === "string" && source.failureReason.length > 3),
     "every closed upstream source must name the missing right");
+
 } finally {
   await rm(decisionRoot, { recursive: true, force: true });
 }

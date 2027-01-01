@@ -11,7 +11,7 @@
  * denied and are reported per dataset, so one denied source never blocks a
  * dataset that does not depend on it.
  */
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,6 +56,9 @@ export const SAFE_DATA_FILES = [
 
 // Retained permission evidence is governance metadata, never market data.
 export const SAFE_DATA_PREFIXES = ["data/reference/approvals/"];
+
+// The override policy contains source excerpts for internal rights evaluation.
+export const INTERNAL_DATA_FILES = ["data/reference/rights-audience-overrides.json"];
 
 const MARKET_RESEARCH_SOURCES = ["mubasher", "tradingview_market_data", "yahoo_yfinance"];
 const EVENT_RESEARCH_SOURCES = ["egx_official", "fra_official", "mcdr_official", "issuer_ir", "arab_finance", "unregistered_secondary_event_sources"];
@@ -199,6 +202,7 @@ export async function assertDatasetCoverage({ root = process.cwd() } = {}) {
     );
     if (ruleCovers) return false;
     if (SAFE_DATA_FILES.includes(path)) return false;
+    if (INTERNAL_DATA_FILES.includes(path)) return false;
     return !SAFE_DATA_PREFIXES.some(prefix => path.startsWith(prefix));
   });
   if (uncovered.length) {
@@ -331,10 +335,14 @@ function daysBetween(fromIso, toIso) {
  */
 export async function buildUpdateStatus({ root = process.cwd(), publication, registry, generatedAt = new Date().toISOString() } = {}) {
   const published = new Set(publication.publishedDatasets || []);
-  let legacy = null;
-  try { legacy = JSON.parse(await readFile(resolve(root, "data/legacy-snapshot/status.json"), "utf8")); }
-  catch (error) { legacy = null; }
   const archivePublished = published.has("data/legacy-snapshot");
+  // Withheld archive metadata must not leak through the public update ledger.
+  // Only read source-derived status when the archive itself is in the artifact.
+  let legacy = null;
+  if (archivePublished) {
+    try { legacy = JSON.parse(await readFile(resolve(root, "data/legacy-snapshot/status.json"), "utf8")); }
+    catch (error) { legacy = null; }
+  }
   const sources = [{
     id: "owner_published_archive",
     name: "أرشيف مالك المنصة المنشور (لقطة مستوردة)",
@@ -441,7 +449,6 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
     } else if (blocked.length === 0) {
       datasets.push({ ...record, status: "published", basis: "source_permissions_approved", ownerDecision: null });
     } else {
-      await rm(resolve(root, dataset.path), { recursive: true, force: true });
       withheld.push({
         ...record,
         blocked,
@@ -462,7 +469,6 @@ export async function preparePagesPublication({ root = process.cwd(), registry, 
       }
     }
     if (blocked.length) {
-      await rm(resolve(root, document.path), { recursive: true, force: true });
       withheldDocuments.push({ path: document.path, blocked });
     }
   }

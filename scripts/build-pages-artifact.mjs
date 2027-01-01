@@ -7,10 +7,10 @@
 import { access, copyFile, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { preparePagesPublication } from "./prepare-pages-publication.mjs";
+import { INTERNAL_DATA_FILES, preparePagesPublication } from "./prepare-pages-publication.mjs";
 import { loadRegistry } from "./source-permission-gate.mjs";
 
-async function copyTree(source, destination) {
+async function copyTree(source, destination, excludedFiles, excludedPaths = new Set()) {
   const sourceStat = await lstat(source);
   if (sourceStat.isSymbolicLink() || !sourceStat.isDirectory()) throw new Error("pages_runtime_directory_must_be_real_directory: " + source);
   await mkdir(destination, { recursive: true });
@@ -19,8 +19,11 @@ async function copyTree(source, destination) {
     const from = resolve(source, entry.name);
     const to = resolve(destination, entry.name);
     if (entry.isSymbolicLink()) throw new Error("symbolic_link_in_pages_runtime_asset: " + from);
-    if (entry.isDirectory()) await copyTree(from, to);
+    const excludedByPath = [...excludedPaths].some(path => from === path || from.startsWith(path + sep));
+    if (excludedByPath) continue;
+    if (entry.isDirectory()) await copyTree(from, to, excludedFiles, excludedPaths);
     else if (entry.isFile()) {
+      if (excludedFiles?.has(from)) continue;
       await mkdir(dirname(to), { recursive: true });
       await copyFile(from, to);
     } else throw new Error("unsupported_pages_runtime_entry: " + from);
@@ -75,7 +78,11 @@ export async function buildPagesArtifact({
     await mkdir(output, { recursive: true });
     await copyFile(index, resolve(output, "index.html"));
     await copyTree(assets, resolve(output, "assets"));
-    await copyTree(data, resolve(output, "data"));
+    const internalFiles = new Set(INTERNAL_DATA_FILES.map(path => resolve(repositoryRoot, path)));
+    // Exclude withheld paths from the artifact copy; never delete source files
+    // from the checked-out repository while preparing a publication.
+    const withheldPaths = new Set((publication.withheld || []).map(item => resolve(repositoryRoot, item.path)));
+    await copyTree(data, resolve(output, "data"), internalFiles, withheldPaths);
 
     for (const withheld of publication.withheld || []) {
       const candidate = resolve(output, withheld.path);
