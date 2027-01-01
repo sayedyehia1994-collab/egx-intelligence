@@ -64,8 +64,8 @@ assert.throws(() => decideMarketSession({
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: {
-    closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/closed", reviewer: "r", reviewedAt: "2026-12-28" }],
-    specialOpenDays: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/open", reviewer: "r", reviewedAt: "2026-12-28" }]
+    closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/closed", reviewer: "r", reviewedAt: "2026-12-28", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }],
+    specialOpenDays: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/open", reviewer: "r", reviewedAt: "2026-12-28", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }]
   }
 }), /both closed and specially open/);
 assert.throws(() => decideMarketSession({
