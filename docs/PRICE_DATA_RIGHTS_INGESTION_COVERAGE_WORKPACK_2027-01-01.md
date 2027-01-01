@@ -170,3 +170,16 @@ A candidate is not admitted until it proves (a) EOD publication timing after the
 - **EGX0 methodology disclosure:** the site says its close prices arrive after the session from a commercial market-data provider, but does not identify that upstream provider publicly. This supports the feasibility of a post-close file workflow in principle, not permission for us to automate EGX0 downloads or identify/license its upstream feed.
 
 References: https://www.egx.news/en/our-data ; https://foudalens.com/en/reports ; https://www.egx0.com/methodology
+
+## Recheck of EGXAPI public claims and legal status — 2027-01-01
+
+A fresh review of the provider's live pricing, product, documentation and legal pages was completed on 2027-01-01:
+
+- Pricing page claims EGP 0, real-time market data, full historical bars, all EGX listings, and a default limit of 3,000 requests/minute: https://egxapi.com/pricing/
+- Product page describes the service as a **Developer preview** and claims market data for every EGX listing: https://egxapi.com/
+- The public docs quickstart says a free account and API key are required, but the documentation surface currently presents a quickstart for paper trading rather than a complete independently inspectable OHLCV reference: https://egxapi.com/docs/
+- The legal center's Terms of Service page is explicitly marked **Design draft**; it states that body copy is placeholder text to be replaced with counsel-supplied wording. The page also lists API License & Developer Agreement and Data Processing Agreement, but their substantive completed terms were not exposed in the reviewed page: https://egxapi.com/legal/
+
+**Assessment:** the headline free/full-history/whole-market claims remain unverified provider claims, not production evidence. The legal page itself says its terms are draft placeholders, so it cannot establish permission for automated retrieval, private retention, internal processing or owner-only display. The developer-preview label, absence of a verified operating entity/data-provenance chain, and absence of a complete inspectable market-data contract remain disqualifying for production admission.
+
+**Decision unchanged:** do not create an account, request an API key, call market-data endpoints, route orders, or ingest EGXAPI data. Keep the source as an unverified discovery lead only. Reconsider only after independently verifying the operating/legal entity, upstream EGX data source and distribution authority, completed binding API/data licence, privacy/data-processing terms, documented EOD OHLCV schemas and full-universe coverage. No trading or order-routing capability is needed by this project.
