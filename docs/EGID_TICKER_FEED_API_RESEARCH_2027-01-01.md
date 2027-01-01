@@ -178,3 +178,29 @@ EGID's public contact page identifies:
 Official contact page: https://www.egidegypt.com/contact-us.html
 
 No email, phone call, form submission or other contact has been made. External outreach remains gated on the owner's explicit approval. If approved later, the request should be narrowly scoped to: one-owner private research; EOD-only after session close; daily OHLCV and historical backfill; automated retrieval, private storage, internal processing and owner-only display; no redistribution, resale, customer access, live feed or order-book data; applicable fees (including whether zero-cost personal access exists); authentication/rate limits; retention and derived-data conditions.
+
+## Additional public Swagger inventory verification — 2027-01-01
+
+A fresh review of the publicly indexed Feed API v1 Swagger UI confirms that the UI advertises the following schema names in addition to the route inventory:
+
+- `Period`
+- `DateInterval`
+- `HistoryReqDto`
+- `SymbolChartRequest`
+- `SymbolChartByDateRequest`
+- `ExchangeRateDto`
+- `IndexChange`
+- `BulkIndexesChangeDto`
+- `AuthenticationParameterReqDto`
+
+The route inventory was expanded in the machine-readable source registry to distinguish:
+- historical/chart candidates;
+- market-watch snapshot routes;
+- a separate `DelayedFeed` group;
+- token and IP utility routes.
+
+This is still documentation-index evidence only. The Swagger page body is not exposed as readable lines through the current browser extraction, and the advertised OpenAPI JSON body and detailed request/response definitions were not retrieved. The schema names do not prove that the historical routes return normalized daily OHLCV bars or that the batch route covers the complete listed universe.
+
+EGID's market-data page separately describes delayed data as a 15-minute delayed service and lists EOD reports as packaged products. The route groups must therefore not be conflated with entitlement: the existence of a `DelayedFeed` endpoint does not prove free API access, and an EOD report product is not automatically the same thing as a historical API endpoint.
+
+**No endpoint was called, no token was requested, and no rights gate was changed.** The source permission registry remains closed for collect, store, process, display and redistribution pending explicit written permission and verified access terms.
