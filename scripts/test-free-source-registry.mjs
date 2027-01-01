@@ -73,6 +73,7 @@ assert.equal(egid.public_api_documentation.feed_api_v1.schema_status,"schema_nam
 assert.equal(egid.public_api_documentation.feed_api_v1.full_universe_status,"not_verified; no authenticated call, response sample, symbol count, per-symbol completeness or end-of-day finalization check performed");
 assert.match(egid.public_api_documentation.feed_api_v1.delayed_route_group,/No free access/);
 assert.match(egid.public_api_documentation.feed_api_v1.observation,/not retrievable/);
-assert.deepEqual(egid.uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
+assert.equal(egid.storage_rights,"not_verified");
+assert.equal(egid.display_rights,"not_verified");
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
