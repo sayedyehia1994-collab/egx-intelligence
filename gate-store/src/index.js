@@ -79,9 +79,12 @@ export class GateStore {
     if (!Number.isInteger(windowSeconds) || windowSeconds < 60 || windowSeconds > 86400) {
       return badRequest('invalid window');
     }
-    const count = await this.state.storage.transaction(async (txn) => {
+    // SQLite-backed Durable Objects do not support storage.transaction().
+    // blockConcurrencyWhile keeps the read-modify-write of the counter atomic
+    // by holding every other event on this object until it resolves.
+    const count = await this.state.blockConcurrencyWhile(async () => {
       const now = Math.floor(Date.now() / 1000);
-      const cur = await txn.get(key);
+      const cur = await this.state.storage.get(key);
       let n = 0;
       let resetAt = now + windowSeconds;
       if (cur && typeof cur === 'object' && Number(cur.resetAt) > now) {
@@ -89,7 +92,7 @@ export class GateStore {
         resetAt = Number(cur.resetAt);
       }
       n = n + 1;
-      await txn.put(key, { count: n, resetAt: resetAt });
+      await this.state.storage.put(key, { count: n, resetAt: resetAt });
       return n;
     });
     return Response.json({ value: count });
