@@ -456,6 +456,38 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "alpha_vantage_global_equity",
+      "name": "Alpha Vantage Global Equity API",
+      "class": "third_party_market_data_api",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Official documentation describes global equity TIME_SERIES_DAILY with raw OHLCV and free-key access to compact 100 points (full history premium). However, the reviewed docs do not establish EGX symbol coverage or a supported EGX venue mapping, and free tier is 25 requests/day. No EGX symbol response was verified. Data use rights for this project's unattended collection, private retention, processing and display are not established. Not admitted.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
+      "id": "finnhub_egx_market_data",
+      "name": "Finnhub market data API",
+      "class": "third_party_market_data_api",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Official documentation states real-time international stock quotes are Enterprise-only; stock candles are Premium; its listed international OHLC coverage names TSX, LSE, Euronext and Deutsche Börse, not EGX. The free plan is US-focused. No EGX entitlement or free historical OHLCV access established. Not admitted.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
