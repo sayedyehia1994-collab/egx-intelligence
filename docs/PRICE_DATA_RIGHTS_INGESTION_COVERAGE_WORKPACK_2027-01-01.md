@@ -139,3 +139,25 @@ Do not claim a session is complete until 100% of the expected universe is classi
 ## Current status
 
 **Not yet an automated live feed.** The source-refresh orchestrator has no production provider adapter. The current source registry blocks live retrieval; no live batch has passed market-data admission. The GitHub Pages deployment is public and is not verified as private. This work pack defines the personal operating target and source evidence; it does not grant provider permission, create credentials, make external contact, deploy infrastructure or merge to main.
+
+
+## EOD-only scope refinement — 2027-01-01
+
+The owner has confirmed that intraday/live prices are not required. The operating requirement is **daily end-of-session prices, collected after the EGX session closes and the provider publishes its EOD batch**. Do not spend engineering effort or data budget on Level 1, Level 2, order-book depth, tick trades, streaming sockets or minute bars for this requirement.
+
+### Required daily record
+
+Minimum acceptable daily bar per instrument/session: session date, canonical EGX instrument identifier, open, high, low, close and volume, with currency, raw/adjusted basis, source as-of time, retrieval time and provenance. If a source only supplies close/last price, classify it as a close-only snapshot; it cannot satisfy OHLCV history or feed engines that require full bars. Corporate actions and adjusted history must remain separate from raw traded prices.
+
+### Source priority after narrowing to EOD
+
+1. **EGID official EOD products / historical daily prices:** first priority. Ask whether a daily machine-readable EOD file or API route exists for private owner-only retrieval, retention and processing; establish full active-universe coverage, fields, delivery time, history depth, price adjustment basis, access method, rate limits and terms. The product page listing an EOD Daily Report is evidence that a packaged EOD product exists, not evidence of a free API or automated entitlement.
+2. **EGID Feed API historical routes:** technical investigation only. Prioritize GetAllSymbolsChartByDateRange, GetSymbolsChartByDateRange, GetSymbolHistory and delayed equivalents only to establish whether the returned data is daily OHLCV and accessible under an authorized EOD entitlement. Do not call protected routes or infer auth/rights from Swagger route names.
+3. **Official EGX downloadable daily reports/files:** investigate whether there is a published machine-readable EOD archive with terms supporting automated private use. Public display pages alone do not authorize extraction.
+4. **DataCedar:** bounded supplementary validation only. Its current EGX page describes daily bars and an API but requires one call per symbol, has symbol-specific date coverage, and the free plan is limited to one year of available daily history. Its terms prohibit bulk archive replication; do not use it to mirror the whole EGX universe.
+5. **EGX0:** manual recovery only. Although its CSV exports include OHLCV, its terms prohibit automated extraction; exclude it from scheduled collection.
+6. **ICE EGX data:** documented daily EOD and historical coverage exists, but this is a commercial/licensed route and outside the no-purchase boundary unless the owner later explicitly approves a cost.
+
+### EOD acceptance gate
+
+A candidate is not admitted until it proves (a) EOD publication timing after the session, (b) complete point-in-time EGX instrument coverage or explicit coverage limitations, (c) OHLCV semantics and raw/adjusted basis, (d) automated access and private storage/processing permission, and (e) reproducible historical backfill. A daily run should execute after the source's normal publication window with bounded retries, then reconcile every expected instrument. No real-time freshness SLA is required.
