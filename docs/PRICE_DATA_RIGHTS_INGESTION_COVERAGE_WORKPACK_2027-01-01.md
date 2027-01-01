@@ -77,6 +77,12 @@ An adapter success is not data admission. A provider directory is not price cove
 - Finnhub's free plan is described as personal use, but its documented real-time quote endpoint is for US stocks and international real-time quotes are enterprise-only; free fundamental coverage is US.
 - Neither is currently proven as a complete EGX EOD provider. Do not connect either based on generic “global” marketing alone.
 
+## Per-session coverage reconciliation contract
+
+`scripts/build-session-coverage.mjs` and its synthetic test define a diagnostic contract for comparing one exact EGX session with a supplied point-in-time instrument universe. It separates valid OHLCV bars, provider-missing records, explicitly evidenced no-trade/halt cases, suspended instruments, not-yet-listed instruments and delisted instruments. A missing bar is never inferred to mean zero volume, no trade or a halt.
+
+The report is deliberately labelled `PROVISIONAL_NOT_ADMITTED` even when the caller supplies a verified-universe flag: this evaluator does not itself re-hash retained official directory bytes, verify effective-dated identity evidence, or admit a licensed price batch. It cannot establish full-universe coverage until those independent controls are connected and re-verified. Synthetic fixtures test the classifications only; no live EGX directory or price data is embedded.
+
 ## Private hosting is a prerequisite
 
 The GitHub repository is public and the current UI uses GitHub Pages. Neither is an owner-private data store by default. Never commit private prices, provider keys, personal watchlists or derived research outputs to the public repository, Pages artifact, Actions artifact or logs.
