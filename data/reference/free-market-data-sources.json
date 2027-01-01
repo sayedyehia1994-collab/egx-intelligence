@@ -525,20 +525,20 @@
       "domains": [
         "eodhd.com"
       ],
-      "free_access": "general_free_plan_claims_20_calls_per_day_and_one_year_history; Egyptian_ticker_pages_route_EOD_access_to_USD_19.99_month_EOD_package",
+      "free_access": "general_free_plan_claims_20_calls_per_day_and_one_year_EOD_history; EGX_free_ticker_entitlement_not_confirmed; Egyptian_ticker_pages_advertise_USD_19.99_month_EOD_package",
       "coverage": [
         "provider_EGX_exchange_page_lists_277_active_tickers_and_MIC_NILX",
         "individual_EGX_ticker_pages_advertise_EOD_package_at_USD_19.99_per_month",
-        "general_free_plan_advertises_20_calls_per_day_and_one_year_history_but_EGX_free_EOD_entitlement_not_confirmed",
+        "general_free_plan_advertises_20_calls_per_day_and_one_year_EOD_history_but_EGX_free_EOD_entitlement_not_confirmed",
         "no_point_in_time_universe_reconciliation_or_complete_per_ticker_daily_OHLCV_history_verified",
-        "bulk_API_not_in_free_plan"
+        "bulk_API_and_EGX_specific_free_entitlement_not_verified"
       ],
       "access": "Public EGX exchange directory, individual Egyptian ticker product pages, free-plan marketing page and personal-use terms reviewed; no account, API key or request used",
-      "automation_status": "not_admitted_pending_written_confirmation_of_free_EGX_EOD_entitlement_and_personal_private_app_display_rights",
-      "storage_rights": "terms_allow_private_noncommercial_storage_manipulation_and_analysis_for_nonprofessional_users",
-      "display_rights": "terms_prohibit_displaying_or_granting_access_to_information_or_services; owner_only_private_application_display_requires_written_clarification",
+      "automation_status": "not_admitted_pending_confirmation_or_reproducible_evidence_of_free_EGX_EOD_entitlement_and_full_required_coverage",
+      "storage_rights": "personal_plan_FAQ_explicitly_allows_private_research_backtesting_automated_calculations_and_private_storage_for_one_individual; no sharing or redistribution",
+      "display_rights": "personal_plan_FAQ_explicitly_allows_private_display_to_owner_on_own_devices; displaying_to_others_and_redistribution_prohibited",
       "priority": 4,
-      "admission": "Do not integrate under current policy. EGX directory page lists 277 active tickers (MIC NILX), but individual EGX ticker pages advertise the EOD Historical Data package at USD 19.99/month. The generic free plan advertises 20 calls/day and one year of history, but does not establish that EGX EOD bars are included free. Personal terms permit private noncommercial storage/manipulation/analysis but prohibit display/access; owner-only display inside this app is not clearly authorized. No paid plan may be used under current project policy. Require written confirmation of free EGX EOD entitlement, exact OHLCV/history/coverage, and owner-only in-app display rights before admission.",
+      "admission": "Do not integrate under current no-purchase policy until free EGX EOD entitlement and required instrument/session coverage are demonstrated. EODHD personal-use FAQ explicitly permits a one-person private research system, automated calculations, private storage and display to the owner on their own devices; no separate written personal-use permission is stated as necessary. However, EGX directory listings and a generic free plan do not prove Egyptian EOD bars are included free. Individual EGX ticker pages advertise the paid EOD package at USD 19.99/month. Do not create an account, request a key, call APIs or purchase a plan. Reconsider only if provider documentation or a permitted verification establishes free EGX EOD access, exact OHLCV/history coverage and quotas.",
       "url": "https://eodhd.com/exchange/EGX",
       "terms_url": "https://eodhd.com/financial-apis/terms-conditions",
       "evidence_urls": [
@@ -547,7 +547,9 @@
         "https://eodhd.com/financial-summary/AMPI.EGX",
         "https://eodhd.com/lp/historical-eod-api",
         "https://eodhd.com/pricing",
-        "https://eodhd.com/financial-apis/terms-conditions"
+        "https://eodhd.com/financial-apis/terms-conditions",
+        "https://eodhd.com/help/plans",
+        "https://eodhd.com/help/personal-use"
       ],
       "observed_at": "2027-01-01"
     },
