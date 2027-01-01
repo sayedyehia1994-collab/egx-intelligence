@@ -261,3 +261,30 @@ Evidence: https://egx.news/en/our-data
 
 **Current practical conclusion:** no newly reviewed free route meets all four conditions together: full EGX daily OHLCV coverage, automated post-close delivery, private retention/processing permission, and no payment. EGX.news appears to meet the automation/coverage shape but fails the no-payment constraint; SikaFinance provides a limited manual index CSV lead without established reuse rights.
 
+### EGX0 and EGXAPI recheck — 2027-01-01
+
+#### EGX0 public CSV downloads: personal-use boundary reconfirmed
+
+Reviewed the live download page, current Terms of Use and methodology:
+- https://www.egx0.com/data
+- https://www.egx0.com/terms
+- https://www.egx0.com/methodology
+
+The download page offers individual-symbol daily/weekly/monthly OHLCV CSVs (including open, high, low, close and volume), plus market snapshot files, and states a personal-use allowance of up to 100 downloads per hour. This is a manually initiated download interface, not evidence of a permitted automated feed.
+
+The current Terms of Use (last updated 2026-12-19) expressly say to use the service for personal purposes, not to scrape it with automated programs, and not to republish its data files. The methodology identifies the upstream source only as an unnamed commercial market-data provider. It also warns that missing bonus/right issue records may create false price moves, thinly traded stocks can show stale last prices, and published reports are not rewritten after later provider corrections.
+
+**Decision:** EGX0 remains a manual personal-reference lead only. No scheduled collector, scraping, automated download, ingestion into the platform archive, user-facing redisplay or republication. The registry was refreshed to record the current terms date, lineage gap and methodology risks; all operational permissions remain denied.
+
+#### EGXAPI free API claim: legal and data-contract gates remain open
+
+Rechecked:
+- https://egxapi.com/pricing/
+- https://egxapi.com/docs/
+- https://egxapi.com/legal/
+
+The pricing page claims a free API, real-time market data and full historical bars. However, the legal page labels its Terms of Service a design draft and states that substantive clause text is placeholder wording pending counsel. The reviewed quickstart demonstrates authenticated account and paper-order calls, but does not establish a verifiable market-data bars schema, final OHLCV semantics, point-in-time EGX universe completeness, source provenance, or a completed data licence/retention grant.
+
+**Decision:** keep EGXAPI blocked and unintegrated. Do not create an account, request credentials, call endpoints or ingest data until a final enforceable agreement and verifiable data contract/provenance are published and reviewed. A zero price claim is not permission to collect, retain or process market data.
+
+**Updated source-gap conclusion:** neither candidate closes the daily full-universe ingestion gap. EGX0 explicitly prohibits automated scraping/republication and has undisclosed upstream lineage; EGXAPI's public legal terms remain placeholder draft text and its market-data contract is not independently verifiable. No credentials, account, download, endpoint call or external contact was made.
