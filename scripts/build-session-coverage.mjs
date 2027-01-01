@@ -48,6 +48,8 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
   for (const bar of bars) {
     if (!ids.has(bar?.instrumentId)) throw new TypeError("price bar references an instrument outside the session universe");
     if (byId.has(bar.instrumentId)) throw new TypeError("duplicate price bar for instrument and session: "+bar.instrumentId);
+    const universeRow=universe.instruments.find(item=>item.instrumentId===bar.instrumentId);
+    if (universeRow.status!=="active") throw new TypeError("price bar conflicts with non-active point-in-time universe status for "+bar.instrumentId);
     if (!validBar(bar,sessionDate)) throw new TypeError("invalid OHLCV bar for "+bar.instrumentId);
     byId.set(bar.instrumentId,bar);
   }
@@ -56,6 +58,9 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     if (!ids.has(item?.instrumentId) || item.sessionDate!==sessionDate ||
         typeof item.evidenceId!=="string" || !item.evidenceId.trim())
       throw new TypeError("no-trade/halt classification requires matching instrument, session and evidenceId");
+    const universeRow=universe.instruments.find(row=>row.instrumentId===item.instrumentId);
+    if (universeRow.status!=="active") throw new TypeError("no-trade evidence conflicts with non-active point-in-time universe status for "+item.instrumentId);
+    if (byId.has(item.instrumentId)) throw new TypeError("no-trade evidence conflicts with an admitted price bar for "+item.instrumentId);
     if (noTrade.has(item.instrumentId)) throw new TypeError("duplicate no-trade evidence for "+item.instrumentId);
     noTrade.set(item.instrumentId,item);
   }
