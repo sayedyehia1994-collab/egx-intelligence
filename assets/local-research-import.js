@@ -53,7 +53,7 @@
   const delimiter=detectDelimiter(text),lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
   const headers=splitLine(lines[0],delimiter).map(norm),index={};
   for(const key of Object.keys(aliases)){const found=headers.findIndex(h=>aliases[key].includes(h));if(found>=0)index[key]=found;}
-  for(const key of ["date","open","high","low","close"])if(index[key]===undefined)throw new Error("Missing required column: "+key);
+  for(const key of ["date","open","high","low","close","volume"])if(index[key]===undefined)throw new Error("Missing required column: "+key);
   if(index.ticker===undefined&&!String(meta.ticker||"").trim())throw new Error("Enter a ticker because the file has no ticker column.");
   const bars=[],symbols=new Set(),currencies=new Set(),adjustments=new Set();
   for(let i=1;i<lines.length;i++){
@@ -64,7 +64,7 @@
    const adjustment=String(get("adjustment")||meta.adjustment||"unknown").trim().toLowerCase();adjustments.add(adjustment);
    const bar={date:parseDate(get("date")),open:parseNumber(get("open"),"open"),high:parseNumber(get("high"),"high"),low:parseNumber(get("low"),"low"),close:parseNumber(get("close"),"close"),volume:index.volume===undefined?null:parseNumber(get("volume"),"volume")};
    if(bar.open<=0||bar.high<=0||bar.low<=0||bar.close<=0||bar.low>bar.high||bar.low>bar.open||bar.open>bar.high||bar.low>bar.close||bar.close>bar.high)throw new Error("Invalid OHLC relationship on CSV row "+(i+1)+".");
-   if(bar.volume!==null&&(bar.volume<0||!Number.isInteger(bar.volume)))throw new Error("Volume must be a non-negative whole number on row "+(i+1)+".");
+   if(!Number.isSafeInteger(bar.volume)||bar.volume<0)throw new Error("Volume must be a non-negative safe integer on row "+(i+1)+".");
    bars.push(bar);
    if(bars.length>2000)throw new Error("File exceeds the 2,000-row local limit.");
   }
