@@ -152,11 +152,36 @@ const production = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
 });
 assert.equal(production.status, "BLOCKED");
+assert.ok(production.blockers.some(x => x.gate === "full_universe_scope"),
+  "production review must reject a reconciliation report that does not prove the complete authoritative EGX universe");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
 assert.equal(production.gates.find(x => x.id === "redistribution_rights")?.passed, true, "production display must not imply raw redistribution; explicitly disabled redistribution is acceptable");
 assert.ok(!production.blockers.some(x => x.gate === "source_permission:redistribute"), "a disabled redistribution path must not require redistribution permission");
 assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission requires explicit display permission");
+
+const claimedFullUniverseSubset = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free",
+  reconciliationReport: {
+    ...reconciliationReport,
+    coverage_assessment: {
+      status: "VERIFIED_FULL_UNIVERSE",
+      source_master_is_authoritative_egx_point_in_time_universe: true,
+      source_master_symbols: 2,
+      exact_reuters_code_matches: 2,
+      checksum_valid_exact_matches_provisional: 2,
+      source_symbols_not_in_official_directory: 0,
+      source_symbols_blocked_or_ambiguous: 0,
+      official_unique_reuters_codes: 2,
+      official_codes_not_in_source_master: 0,
+      full_universe_coverage_claim_permitted: true
+    }
+  },
+  requestedTickers: ["ABUK"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
+});
+assert.ok(claimedFullUniverseSubset.blockers.some(x => x.gate === "full_universe_scope"),
+  "even a positive universe attestation cannot let a caller request only a subset and claim full-market production coverage");
 
 const spoofedProductionRegistry = {
   ...registry,
