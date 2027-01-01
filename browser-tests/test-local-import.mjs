@@ -62,7 +62,7 @@ try{
   const uiCsv=["date,open,high,low,close,volume",...Array.from({length:65},(_,i)=>{
     const date=new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),close=200+i;
     return [date,close,close+2,close-2,close+1,2000+i].join(",");
-  })].join("\\n");
+  })].join("\n");
   await page.locator("#ohlcvFile").setInputFiles({name:"ui-synthetic.csv",mimeType:"text/csv",buffer:Buffer.from(uiCsv)});
   await page.locator("#ohlcvTicker").fill("UIBROWSER");
   await page.locator("#ohlcvCurrency").selectOption("EGP");
