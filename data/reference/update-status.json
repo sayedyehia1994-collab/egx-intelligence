@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "status": "recorded",
-  "asOf": "2026-12-30T19:22:55.233Z",
+  "asOf": "2027-01-01T11:30:00Z",
   "marketSession": "2026-12-24",
   "publishedDatasets": [
     "data/legacy-snapshot"
@@ -313,7 +313,35 @@
       "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Official Thndr MCP documents interactive owner-approved access to EGX price history, delayed instrument data and market watch. Public documentation does not establish scheduled machine-to-machine full-universe EOD retrieval, field-level OHL"
+    },
+    {
+      "id": "egx_news_historic_daily_paid",
+      "name": "EGX.news historical daily EOD CSV and S3 delivery",
+      "kind": "upstream_source",
+      "status": "blocked_by_project_policy",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "Paid historical EOD dataset and S3 delivery are excluded by the no-purchase policy; detailed private-retention terms also remain unverified.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Public catalogue advertises 276 stocks, adjusted daily history from IPO and post-close S3 delivery at USD 1 per stock. No account, order, S3 setup or contact was made."
+    },
+    {
+      "id": "apify_mansalabs_egx_stock_data",
+      "name": "Mansa Labs EGX Stock Data Apify Actor",
+      "kind": "upstream_source",
+      "status": "blocked_by_project_policy",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "Pay-per-result pricing starts at USD 15 per 1,000 rows plus per-run cost; paid use is excluded. Upstream provenance and rights are not established.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Actor advertises 231 securities and daily history, but a published history example has open=null. No account, token, actor run or data retrieval was made."
     }
   ],
-  "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا."
+  "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
 }
