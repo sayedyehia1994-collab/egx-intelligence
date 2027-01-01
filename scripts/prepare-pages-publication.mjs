@@ -50,6 +50,7 @@ export const SAFE_DATA_FILES = [
   "data/reference/publication-status.json",
   "data/reference/update-status.json",
   "data/reference/market-calendar-overrides.json",
+  "data/reference/rights-audience-overrides.json",
   "data/reference/temporal-instrument-identity-ledger.template.json",
   "data/research/experiment-trial-registry.json"
 ];
@@ -133,7 +134,8 @@ export const SAFE_DOCUMENT_FILES = [
   "docs/TECHNICAL_PERMUTATION_NULL_DESIGN.md",
   "docs/TECHNICAL_SWING_ZONES.md",
   "docs/TEMPORAL_INSTRUMENT_IDENTITY.md",
-  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md"
+  "docs/TWELVE_DATA_XCAI_ASSESSMENT.md",
+  "docs/LOCAL_PRIVATE_OHLCV_IMPORT.md",
 ];
 
 export const OWNER_DECISIONS_PATH = "data/reference/owner-publication-decisions.json";
