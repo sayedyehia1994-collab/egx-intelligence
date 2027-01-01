@@ -208,7 +208,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "A public Feed API v1 Swagger UI is discoverable and lists candidate market-watch and historical chart/date-range routes, but the OpenAPI schemas, authentication, entitlement, full-universe EOD OHLCV semantics and no-cost personal-use terms remain unverified. No written permission is on file for automated collection, private retention or processing. Paid EGID products are excluded by project policy. Keep every use denied until exact written scope is evidenced.",
+      "reason": "Current public Feed API v1 Swagger index lists candidate historical/chart endpoints and a separate DelayedFeed group, but the OpenAPI JSON body and request/response schemas were not retrieved. EGID's Market Data page markets real-time/delayed feeds as tailored services and EOD reports as separately packaged products. No evidence proves free EOD OHLCV, full-universe coverage, or permission for automated private collection/retention/processing. All uses remain denied pending written no-cost entitlement and scope.",
       "uses": {
         "collect": "denied",
         "store": "denied",
