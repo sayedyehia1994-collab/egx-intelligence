@@ -225,6 +225,13 @@ jobs:
       - name: Test free-first market source registry policy
         run: node scripts/test-free-source-registry.mjs
 
+      # DataCedar terms permit bounded internal research queries, not archive replication.
+      # Keep this one-shot adapter isolated from unattended ingestion and publication.
+      - name: Check bounded DataCedar research adapter
+        run: node --check scripts/datacedar-bounded-research.mjs
+      - name: Test bounded DataCedar research limits and response validation
+        run: node scripts/test-datacedar-bounded-research.mjs
+
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
         run: node scripts/evaluate-historical-research-source-permissions.mjs --registry data/reference/source-permissions.json --github-output "$GITHUB_OUTPUT"
