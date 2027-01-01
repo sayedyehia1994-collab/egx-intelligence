@@ -30,6 +30,7 @@ const snapshot = {
   observedThrough: "2026-12-28T15:00:00+02:00",
   rawSha256: sha,
   byteLength: bytes.length,
+  sourceDocumentPath: "evidence/identity.pdf",
   coverageCheck: { checkedAt: "2026-12-29T09:01:00+02:00", requestedCount: 2, returnedCount: 2, missingTickers: [], sameSession: true, asOf: "2026-12-28T15:00:00+02:00" }
 };
 
@@ -94,6 +95,17 @@ assert.equal(research.eligibleForProduction, false);
 assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
+
+assert.ok(research.gates.some(gate => gate.id === "raw_snapshot_bytes" && gate.passed),
+  "raw snapshot provenance must be backed by retained bytes, not hash metadata alone");
+const missingRetainedSnapshot = evaluateMarketDataAdmission({
+  requestedTickers: ["ABUK", "COMI"],
+  snapshot: { ...snapshot, sourceDocumentPath: "evidence/missing-snapshot.bin" },
+  ...validAdmissionArgs
+});
+assert.ok(missingRetainedSnapshot.blockers.some(gate => gate.gate === "raw_snapshot_bytes" &&
+  gate.reason.includes("unavailable_or_unsafe")),
+  "a snapshot hash without its retained original bytes must be blocked");
 
 // The admission gate re-reads retained bytes itself; a forged verification JSON
 // cannot override a missing, changed, or repository-escaping evidence file.
