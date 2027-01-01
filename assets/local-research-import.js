@@ -32,7 +32,7 @@
  }
  function detectDelimiter(text){
   const line=text.replace(/^\uFEFF/,"").split(/\r?\n/).find(x=>x.trim())||"";
-  const candidates=[",",";","\t"].map(d=>({d,n:splitLine(line,d).length})).sort((a,b)=>b.n-a.n);
+  const candidates=[",",";","\t"].map(d=>{try{return {d,n:splitLine(line,d).length};}catch{return {d,n:-1};}}).sort((a,b)=>b.n-a.n);
   if(candidates[0].n<2||candidates[0].n===candidates[1].n)throw new Error("Could not identify a clear CSV delimiter.");
   return candidates[0].d;
  }
