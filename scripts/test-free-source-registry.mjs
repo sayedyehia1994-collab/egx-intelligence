@@ -52,6 +52,18 @@ assert.equal(egid.automation_status,"blocked_pending_api_key_and_rights_approval
 assert.equal(egid.storage_rights,"not_verified");
 assert.equal(egid.display_rights,"not_verified");
 const permissionById=new Map(permissions.sources.map(source=>[source.id,source]));
+assert.deepEqual([...permissionById.keys()].sort(),[...ids].sort(),"every source must have exactly one rights record");
+for(const permission of permissions.sources){
+ assert.deepEqual(Object.keys(permission.uses).sort(),["collect","display","process","redistribute","store"],"every source must explicitly gate all five uses");
+ for(const [use,decision] of Object.entries(permission.uses)){
+  assert.ok(["denied","prohibited","allowed"].includes(decision),permission.id+" has an unknown "+use+" decision");
+  if(decision==="allowed"){
+   assert.ok(permission.approval&&permission.approval.evidenceUrl?.startsWith("https://"),permission.id+" cannot be allowed without HTTPS evidence");
+   assert.ok(permission.approval.evidenceDocumentPath&&permission.approval.evidenceSha256&&permission.approval.reviewer&&permission.approval.reviewedAt&&permission.approval.scope,permission.id+" approval evidence is incomplete");
+   assert.ok(permission.approval.uses?.includes(use),permission.id+" approval does not cover "+use);
+  }
+ }
+}
 assert.deepEqual(permissionById.get("egid_authorized_distributor").uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
 assert.deepEqual(permissionById.get("datacedar_free").uses,{collect:"denied",store:"denied",process:"denied",display:"prohibited",redistribute:"prohibited"});
 assert.deepEqual(permissionById.get("eodhd_global_api").uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"prohibited"});
