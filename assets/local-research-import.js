@@ -135,7 +135,7 @@
    const saved=document.getElementById("savedOhlcvDatasets");if(!saved)return;
    try{
     const records=await listDatasets();
-    saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>'<div class="note-box" style="margin-top:8px"><b>'+esc(r.ticker)+'</b> · '+r.metadata.rows+' جلسة · '+esc(r.metadata.start)+' إلى '+esc(r.metadata.end)+'<br><small>'+esc(r.metadata.filename)+' · SHA-256: '+esc(r.metadata.sha256.slice(0,16))+'…</small><br><button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button> <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>').join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
+    saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>'<div class="note-box" style="margin-top:8px"><b>'+esc(r.ticker)+'</b> · '+esc(r.metadata.rows)+' جلسة · '+esc(r.metadata.start)+' إلى '+esc(r.metadata.end)+'<br><small>'+esc(r.metadata.filename)+' · SHA-256: '+esc(r.metadata.sha256.slice(0,16))+'…</small><br><button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button> <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>').join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
    }catch(error){saved.innerHTML="<b>مجموعات البيانات المحلية</b><div class=\"note-box warn\">"+esc(error.message||error)+"</div>";}
   }
   root.__refreshLocalOhlcvSaved=renderSaved;
