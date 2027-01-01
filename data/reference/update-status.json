@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "status": "recorded",
-  "asOf": "2027-01-01T11:30:00Z",
+  "asOf": "2027-01-01T11:26:00Z",
   "marketSession": "2026-12-24",
   "publishedDatasets": [
     "data/legacy-snapshot"
