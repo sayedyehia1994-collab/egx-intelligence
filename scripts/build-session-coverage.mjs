@@ -11,7 +11,8 @@ function validOfficialEvidence(e) {
       !Number.isInteger(e.byteLength) || e.byteLength<=0) return false;
   try {
     const u=new URL(e.sourceUrl);
-    return u.protocol==="https:" && ["egx.com.eg","www.egx.com.eg","beta.egx.com.eg"].includes(u.hostname);
+    return u.protocol==="https:" && ["egx.com.eg","www.egx.com.eg","beta.egx.com.eg"].includes(u.hostname) &&
+      !u.username && !u.password && !u.port;
   } catch { return false; }
 }
 function validBar(bar, sessionDate) {
