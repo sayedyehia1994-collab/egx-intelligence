@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_WINDOW_DAYS = 365;
-const MAX_SYMBOLS = 3;
+const MAX_SYMBOLS = 1;
 const MAX_ROWS_PER_SYMBOL = 500;
 
 function validDate(value) {
@@ -22,7 +22,7 @@ function validDate(value) {
 
 function normalizeSymbols(symbols) {
   if (!Array.isArray(symbols) || symbols.length < 1 || symbols.length > MAX_SYMBOLS) {
-    throw new Error("symbols_must_contain_1_to_3_explicit_egx_ids");
+    throw new Error("exactly_one_explicit_egx_id_required");
   }
   const normalized = symbols.map(value => String(value).trim().toUpperCase());
   if (normalized.some(value => !/^EGX:[A-Z0-9._-]{1,20}$/.test(value))) {
@@ -88,8 +88,10 @@ export async function runDataCedarBoundedResearch({
   if (endStartMs - startMs > MAX_WINDOW_DAYS * DAY_MS) throw new Error("explorer_window_exceeds_365_days");
   if (typeof fetchImpl !== "function") throw new Error("fetch_implementation_required");
 
-  const url = new URL("https://api.datacedar.com/v3/stocks/bars");
-  url.searchParams.set("symbols", selected.join(",").toLowerCase());
+  // The general v3 reference documents a batch endpoint, but the EGX-specific
+  // page still specifies one call per symbol. Use the unambiguous single-symbol
+  // route until DataCedar confirms batch support for EGX in writing.
+  const url = new URL("https://api.datacedar.com/v3/stocks/" + encodeURIComponent(selected[0].toLowerCase()) + "/bars");
   url.searchParams.set("timeframe", "1d");
   url.searchParams.set("start", start);
   // Date-only API bounds mean midnight UTC. Send an explicit end-of-day instant
@@ -139,7 +141,7 @@ function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
-    if (!key.startsWith("--") || i + 1 >= argv.length) throw new Error("usage: --symbols egx:COMI,egx:HRHO --start YYYY-MM-DD --end YYYY-MM-DD");
+    if (!key.startsWith("--") || i + 1 >= argv.length) throw new Error("usage: --symbols egx:COMI --start YYYY-MM-DD --end YYYY-MM-DD");
     args[key.slice(2)] = argv[++i];
   }
   return args;
