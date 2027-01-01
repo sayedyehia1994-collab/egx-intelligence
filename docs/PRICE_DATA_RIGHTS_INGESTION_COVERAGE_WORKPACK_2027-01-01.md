@@ -228,3 +228,30 @@ The documented whole-exchange bulk route costs five times the entire free daily 
 **Rights-field correction:** EODHD's specific personal-use FAQ says owner-only display on the subscriber's own computer, phone and tablet is permitted, and says the FAQ reflects the terms. The terms page has broader wording prohibiting display; the FAQ provides the explicit narrow interpretation for the exact personal-use scenario. The registry now records owner-only display as allowed within that scope, while display to others and redistribution remain prohibited. This does not make the source eligible for collection: free whole-market daily access is still not viable.
 
 No account was created, no API key was requested, no endpoint was called, and no paid plan was purchased.
+
+### Additional EOD route comparison — SikaFinance and EGX.news — 2027-01-01
+
+#### SikaFinance: manual CSV cross-check only
+
+- The public SikaFinance download page for the EGX 30 index describes CSV fields containing code, date, open, high, low, close and traded volume.
+- The download interface limits each requested date range to one month.
+- The previously catalogued page is specifically the EGX 30 index page. A targeted search did not establish a corresponding Egypt-equity universe download/API or complete listed-equity coverage.
+- No automated access, data retention, internal processing or owner-only display permission was established; the site's rights notice remains a blocker.
+
+Decision: keep `sikafinance_egx_index_csv` as a manual index cross-check lead only. Do not treat it as an equity-price source or automate downloads.
+
+Evidence: https://www.sikafinance.com/marches/download/EGXIDX.eg
+
+#### EGX.news: technically closest automated EOD delivery, but paid and excluded
+
+- The current catalogue advertises historic daily EOD CSV for 276 EGX stocks, full IPO-to-present adjusted daily series, priced at USD 1 per stock.
+- It separately advertises automated daily delivery to the customer's own S3/S3-compatible bucket after market close. This is the first publicly documented candidate in this review that explicitly describes unattended EOD file delivery to customer-controlled storage.
+- The public page does not state the recurring S3 automation fee or a complete data-retention/derived-data licence in the visible catalogue. Those terms would still need written confirmation.
+- Even without those unresolved details, this is a paid dataset and the user policy prohibits purchases/subscriptions. It is therefore explicitly excluded from implementation and must not be used to justify an exception.
+
+Decision: record as a technically relevant paid alternative only; no order, account, S3 bucket, credentials or contact was created.
+
+Evidence: https://egx.news/en/our-data
+
+**Current practical conclusion:** no newly reviewed free route meets all four conditions together: full EGX daily OHLCV coverage, automated post-close delivery, private retention/processing permission, and no payment. EGX.news appears to meet the automation/coverage shape but fails the no-payment constraint; SikaFinance provides a limited manual index CSV lead without established reuse rights.
+
