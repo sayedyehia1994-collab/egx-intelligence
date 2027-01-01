@@ -86,7 +86,8 @@
   document.addEventListener("click",async event=>{
    if(event.target?.id!=="runOhlcvImport")return;
    const result=document.getElementById("ohlcvResult"),button=event.target;
-   const val=id=>document.getElementById(id)?.value||"";\n   const htmlEsc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   const val=id=>document.getElementById(id)?.value||"";
+   const htmlEsc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
    button.disabled=true;result.textContent="جارٍ فحص الملف محليًا…";
    try{
     const imported=await importFile(document.getElementById("ohlcvFile")?.files?.[0],{ticker:val("ohlcvTicker"),currency:val("ohlcvCurrency"),adjustment:val("ohlcvAdjustment"),sourceLabel:val("ohlcvSource"),sourceUrl:val("ohlcvUrl"),sourceNotes:val("ohlcvNotes")});
