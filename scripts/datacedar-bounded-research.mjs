@@ -45,6 +45,7 @@ function validateBars(data, symbols, startMs, endMs) {
     let previous = -Infinity;
     for (const row of rows) {
       if (!row || typeof row !== "object") throw new Error("invalid_bar_row:" + sid);
+      if (typeof row.sid !== "string" || row.sid.toUpperCase() !== sid) throw new Error("bar_symbol_identity_mismatch:" + sid);
       const ts = Number(row.ts_ms);
       if (!Number.isSafeInteger(ts) || ts < startMs || ts > endMs || ts <= previous) {
         throw new Error("bar_timestamp_invalid_out_of_range_or_not_strictly_ascending:" + sid);
@@ -58,8 +59,11 @@ function validateBars(data, symbols, startMs, endMs) {
       if (high < Math.max(open, low, close) || low > Math.min(open, high, close)) {
         throw new Error("bar_ohlc_relationship_invalid:" + sid);
       }
-      const volume = Number(row.volume);
-      if (!Number.isFinite(volume) || volume < 0) throw new Error("bar_volume_invalid:" + sid);
+      // DataCedar serializes share volume as a decimal string to preserve precision.
+      // Keep it as text and validate with BigInt; Number() could silently round large values.
+      if (typeof row.volume !== "string" || !/^\\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
+      try { if (BigInt(row.volume) < 0n) throw new Error("bar_volume_invalid:" + sid); }
+      catch { throw new Error("bar_volume_invalid:" + sid); }
     }
     summary[sid] = { barCount: rows.length, firstTsMs: rows[0]?.ts_ms ?? null, lastTsMs: rows.at(-1)?.ts_ms ?? null };
   }
@@ -88,7 +92,9 @@ export async function runDataCedarBoundedResearch({
   url.searchParams.set("symbols", selected.join(",").toLowerCase());
   url.searchParams.set("timeframe", "1d");
   url.searchParams.set("start", start);
-  url.searchParams.set("end", end);
+  // Date-only API bounds mean midnight UTC. Send an explicit end-of-day instant
+  // so the selected end date is included regardless of the exchange's bar-open time.
+  url.searchParams.set("end", end + "T23:59:59.999Z");
   url.searchParams.set("adjustment", "raw");
   url.searchParams.set("order", "asc");
   url.searchParams.set("limit", String(MAX_ROWS_PER_SYMBOL));
