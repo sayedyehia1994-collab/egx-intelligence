@@ -341,6 +341,20 @@
       "failureReason": "Pay-per-result pricing starts at USD 15 per 1,000 rows plus per-run cost; paid use is excluded. Upstream provenance and rights are not established.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Actor advertises 231 securities and daily history, but a published history example has open=null. No account, token, actor run or data retrieval was made."
+    },
+    {
+      "id": "younit_efg_hermes_api",
+      "name": "Younit by EFG Hermes — official market-data API/SDK",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مسجّل لـ: collect, store, process, display, redistribute. شروط EFG Hermes ONE المنشورة تقيد تنزيل بيانات EFG ونسخها أو إعادة نشرها؛ لم يُتحقق من اتفاق خاص بـYounit يمنح المشروع هذه الحقوق.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Official SDK/docs were reviewed only. SDK Apache-2.0 licence covers software, not market data; historical daily open is previous-session close rather than first trade. No account, Trading ID, API key, token, endpoint request or data retrieval occurred."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
