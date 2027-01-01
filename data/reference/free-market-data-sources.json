@@ -32,14 +32,15 @@
         "published_reports",
         "listed_instrument_directory_268_entries_observed",
         "daily_index_history_observed_for_EGX30_TR",
-        "no_full_universe_equity_OHLCV_archive_verified"
+        "no_full_universe_equity_OHLCV_archive_verified",
+        "official_monthly_report_stock_level_summary_close_high_low_volume_value_not_daily_OHLCV_bars"
       ],
       "access": "public beta website exposes market summary, index values, price ticker, active stocks, disclosures and market notices for manual review; no public production API or automated collection permission is assumed",
       "automation_status": "not_verified",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_primary_manual_evidence_candidate; beta interface visibly publishes live market summary and price ticker but this does not authorize automated collection, durable storage, processing, display or redistribution; any price batch still requires written rights evidence, original capture provenance, session completeness and instrument identity validation",
+      "admission": "official_primary_manual_evidence_candidate; beta interface visibly publishes live market summary and price ticker but this does not authorize automated collection, durable storage, processing, display or redistribution; any price batch still requires written rights evidence, original capture provenance, session completeness and instrument identity validation Official monthly reports include stock-level monthly summary fields such as close, maximum/minimum, traded value, volume and trade count, but do not provide a daily per-stock OHLCV series; use only as a monthly cross-check, not as the missing daily feed.",
       "url": "https://beta.egx.com.eg/ar",
       "observed_capabilities": [
         "market_summary",
@@ -50,7 +51,8 @@
         "listed_instrument_directory_268_entries_observed",
         "disclosures",
         "listing_decisions",
-        "market_notices"
+        "market_notices",
+        "official_monthly_report_stock_level_summary_not_daily_bars"
       ],
       "observation_url": "https://beta.egx.com.eg/en",
       "observed_at": "2026-12-29",
@@ -139,14 +141,15 @@
         "individual_stock_eod_ohlcv_csv_downloads",
         "market_snapshot_csv",
         "dividend_calendar",
-        "site_claims_all_active_stocks_but_no_verified_universe_completeness"
+        "site_claims_all_active_stocks_but_no_verified_universe_completeness",
+        "manual_user_initiated_single_symbol_daily_OHLCV_CSV_download_page_observed"
       ],
-      "access": "public_pages_and_csv_downloads",
+      "access": "Manual browser download only: page offers one-stock OHLCV CSV (open/high/low/close/volume) and ready-made market snapshots; no automated access. Terms expressly prohibit automated scraping and republishing data files.",
       "automation_status": "blocked_by_published_terms",
       "storage_rights": "personal_use_only; automated_scraping_and_data_republication_prohibited",
       "display_rights": "not_granted_for_platform_redisplay",
       "priority": 2,
-      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms",
+      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms The download page does offer a manually initiated daily OHLCV CSV for a selected symbol and states personal use up to 100 downloads/hour. This may be a user-operated local-file recovery route only after inspecting the actual downloaded CSV schema and preserving personal-use boundaries; it is not an unattended collector and must never be automated by the project.",
       "url": "https://www.egx0.com/data",
       "methodology_url": "https://www.egx0.com/methodology",
       "terms_review_url": "https://www.egx0.com/terms",
@@ -773,6 +776,62 @@
         "https://docs.thndr.app/tools",
         "https://docs.thndr.app/how-it-works",
         "https://docs.thndr.app/"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "egx_news_historic_daily_paid",
+      "name": "EGX.news historical daily EOD CSV and S3 delivery",
+      "class": "commercial_EGX_market_data_provider",
+      "domains": [
+        "egx.news",
+        "www.egx.news"
+      ],
+      "free_access": "free_samples_only; historic_daily_EOD_advertised_at_USD_1_per_stock; automated_S3_delivery_requires_subscription",
+      "coverage": [
+        "provider_advertises_276_EGX_stocks",
+        "full_IPO_to_present_adjusted_daily_series_CSV",
+        "automated_daily_after_close_delivery_to_customer_S3_bucket",
+        "full_market_scope_priced_separately"
+      ],
+      "automation_status": "technically_advertised_but_paid_and_excluded",
+      "storage_rights": "customer_S3_delivery_advertised; detailed private_retention_and_derived_data_terms_not_verified",
+      "display_rights": "not_verified",
+      "priority": 5,
+      "admission": "Do not integrate under the no-purchase policy. Public catalogue advertises 276 stocks and full IPO-to-present adjusted daily history at USD 1 per stock, plus automated post-close S3 delivery. The visible catalogue does not establish full licence scope for private retention/derived research or recurring S3 fees; these would need written confirmation even if paid access were later permitted.",
+      "url": "https://www.egx.news/en/our-data",
+      "evidence_urls": [
+        "https://www.egx.news/en/our-data",
+        "https://www.egx.news/en/about"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "apify_mansalabs_egx_stock_data",
+      "name": "Mansa Labs EGX Stock Data Apify Actor",
+      "class": "commercial_third_party_EGX_data_aggregator",
+      "domains": [
+        "apify.com",
+        "mansaapi.com"
+      ],
+      "free_access": "Try_for_free_listing_but_pay_per_result_pricing_from_USD_15_per_1000_results_plus_USD_0.005_per_run; no durable free whole-market entitlement verified",
+      "coverage": [
+        "actor_claims_231_EGX_securities",
+        "daily_OHLCV_history_claimed_back_to_1990s_for_some_symbols",
+        "history_schema_includes_date_open_high_low_close_adj_close_volume",
+        "sample_history_open_is_null",
+        "live_board_refresh_claimed_about_every_30_minutes",
+        "upstream_source_and_exchange_authorization_not_disclosed_in_reviewed_listing"
+      ],
+      "automation_status": "not_admitted_paid_usage_and_upstream_provenance_unverified",
+      "storage_rights": "not_verified_beyond_Apify_dataset_storage; no upstream market-data retention licence evidenced",
+      "display_rights": "not_verified",
+      "priority": 5,
+      "admission": "Do not integrate under the no-purchase policy. The Actor advertises daily OHLCV for 231 securities and history to the 1990s for some symbols, but prices from USD 15 per 1,000 returned rows plus USD 0.005 per run. Its example history row has open=null, so the advertised OHLCV is not consistently complete in the published sample. Upstream provenance and data rights are not established by the Actor listing; no run, account, token or data retrieval was performed.",
+      "url": "https://apify.com/mansalabs/egx-stock-data",
+      "evidence_urls": [
+        "https://apify.com/mansalabs/egx-stock-data",
+        "https://apify.com/mansalabs/egx-stock-data/api"
       ],
       "observed_at": "2027-01-01"
     }
