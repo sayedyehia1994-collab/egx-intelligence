@@ -39,4 +39,4 @@ node --check assets/local-research-import.js
 node scripts/test-local-research-import.mjs
 node scripts/test-technical-engine.mjs
 ```
-Tests use synthetic fixtures only; no live EGX market data is embedded.
+Tests use synthetic fixtures only; no live EGX market data is embedded. IndexedDB CRUD and duplicate rejection are exercised with a deterministic in-memory test double in Node; this is not a real-browser IndexedDB test, which remains a separate manual verification step.
