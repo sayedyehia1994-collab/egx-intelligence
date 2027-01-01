@@ -151,6 +151,15 @@ assert.equal(inheritedAdapter.status, "not_configured");
 assert.equal(inheritedAdapter.results[0].reason, "no_adapter_registered");
 assert.equal(inheritedAdapterCalled, false, "prototype methods must never be invoked as registered adapters");
 
+// Accessor properties are not adapter registrations; resolving one must not execute its getter.
+let adapterGetterCalled = false;
+const accessorAdapters = {};
+Object.defineProperty(accessorAdapters, "toString", { enumerable: true, get() { adapterGetterCalled = true; return async () => ({ status: "succeeded", batchId: "getter", asOf: "2026-12-28", recordCount: 1 }); } });
+const accessorAdapter = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["toString"], adapters: accessorAdapters });
+assert.equal(accessorAdapter.status, "not_configured");
+assert.equal(accessorAdapter.results[0].reason, "no_adapter_registered");
+assert.equal(adapterGetterCalled, false, "adapter lookup must not execute accessor getters");
+
 // The repository's real registry currently grants no refresh permission to any source.
 const forgedPermissions = structuredClone(permissionRegistry);
 forgedPermissions.sources[0].approval.evidenceSha256 = "0".repeat(64);
