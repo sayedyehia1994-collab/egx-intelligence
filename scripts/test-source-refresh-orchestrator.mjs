@@ -80,10 +80,10 @@ assert.deepEqual(report.dataAdmission, {
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
 assert.equal(report.sourceCount, 10);
-assert.equal(report.attemptedCount, 8);
+assert.equal(report.attemptedCount, 7);
 assert.equal(report.succeededCount, 1);
 assert.equal(report.partialCount, 1);
-assert.equal(report.failedCount, 6);
+assert.equal(report.failedCount, 5);
 assert.equal(report.blockedCount, 2);
 assert.equal(report.notConfiguredCount, 1);
 assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
