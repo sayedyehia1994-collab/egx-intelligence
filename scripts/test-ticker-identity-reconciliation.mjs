@@ -23,7 +23,7 @@ const captureSha256 = createHash("sha256").update(captureBytes).digest("hex");
 const directory = {
   source_url: "https://beta.egx.com.eg/en/listed/stocks",
   retrieved_at: "2026-12-26T10:00:00+02:00",
-  capture: { sha256: captureSha256, normalization_method: "test_fixture_json_mapping", normalizer_version: "test-1.0.0", normalized_securities_sha256: "", page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
+  capture: { sha256: captureSha256, source_document_path: "evidence/egx-directory-capture.bin", normalization_method: "test_fixture_json_mapping", normalizer_version: "test-1.0.0", normalized_securities_sha256: "", page_count: 1, pages_captured: 1, reported_total: 7, pages: [{ page_number: 1, row_count: 7 }] },
   securities: [
     { reuters_code: "ABUK.CA", isin: "EGS38191C010", company_name: "Abou Kir Fertilizers", page_number: 1 },
     { reuters_code: "MISS.CA", isin: "", company_name: "No ISIN issuer", page_number: 1 },
@@ -55,6 +55,7 @@ assert.equal(report.coverage_assessment.official_codes_not_in_source_master, 1);
 assert.equal(report.coverage_assessment.full_universe_coverage_claim_permitted, false);
 assert.equal(report.source.capture_sha256, captureSha256);
 assert.equal(report.source.capture_byte_length, captureBytes.byteLength);
+assert.equal(report.source.source_document_path, "evidence/egx-directory-capture.bin");
 assert.equal(report.source.normalization_method, "test_fixture_json_mapping");
 assert.equal(report.source.normalizer_version, "test-1.0.0");
 assert.equal(report.source.normalized_securities_sha256, directory.capture.normalized_securities_sha256);
@@ -62,6 +63,7 @@ assert.deepEqual(report.source.page_row_counts, [{ page_number: 1, row_count: 7 
 
 assert.throws(() => reconcileTickerMaster(master, { securities: [] }, captureBytes), /source_url and retrieved_at/);
 assert.throws(() => reconcileTickerMaster(master, directory), /original capture bytes are required/);
+assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, source_document_path: "" } }, captureBytes), /source_document_path must identify/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, sha256: "a".repeat(64) } }, captureBytes), /does not match retained original capture bytes/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, normalized_securities_sha256: "a".repeat(64) } }, captureBytes), /normalized securities SHA-256 does not match/);
 assert.throws(() => reconcileTickerMaster(master, { ...directory, capture: { ...directory.capture, normalization_method: "" } }, captureBytes), /normalization_method is required/);
