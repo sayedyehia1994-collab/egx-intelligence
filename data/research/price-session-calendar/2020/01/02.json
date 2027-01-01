@@ -7,7 +7,7 @@
     "status": "reported_trading_day",
     "evidenceLevel": "secondary_evidence_only",
     "officialEgxCalendarAdmitted": false,
-    "note": "Secondary reporting states that EGX trading resumed on 2020-01-02 after the 2020-01-01 New Year closure. Public historical EGX30 and EGX100 index tables also contain a 2020-01-02 row. This is not a substitute for an admitted official EGX calendar record."
+    "note": "Secondary reporting states that EGX trading resumed on 2020-01-02 after the 2020-01-01 New Year closure. A public historical EGX30 index table also contains a 2020-01-02 row. This is not a substitute for an admitted official EGX calendar record."
   },
   "marketData": {
     "status": "not_retrieved",
@@ -30,12 +30,12 @@
   "evidence": [
     {
       "type": "market_holiday_resumption_report",
-      "url": "https://www.mubasher.info/news/3578007/EGX-holiday-New-Year",
+      "url": "https://www.egypttoday.com/Article/3/79181/EGX-announces-Jan-1-as-official-holiday",
       "use": "Calendar corroboration only; not price data."
     },
     {
       "type": "secondary_index_history",
-      "url": "https://github.com/M-Abdelmegeed/Project-EGX",
+      "url": "https://countryeconomy.com/stock-exchange/egypt?dr=2020-01",
       "use": "Search-indexed EGX30 and EGX100 historical tables show a 2020-01-02 row; not ingested because provenance and data-use rights are not established."
     }
   ],
