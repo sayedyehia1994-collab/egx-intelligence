@@ -23,7 +23,7 @@ const fakeFetch = async (url, options) => {
     json: async () => ({
       data: rows,
       pagination: { count: 2, has_more: false, next_cursor: null, limit: 500 },
-      meta: { request_id: "req-test", timestamp: "2027-01-01T12:00:00Z" }
+      meta: { request_id: "req-test", timestamp: "2027-01-01T12:00:00Z", sid: "egx:COMI" }
     })
   };
 };
@@ -45,7 +45,7 @@ assert.equal(result.policy.display, "not_authorized");
 
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:HRHO", "egx:TMGH", "egx:ETEL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /exactly_one_explicit_egx_id_required/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["nasdaq:AAPL"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /explicit_EGX/);
-await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /duplicate/);
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI", "egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /exactly_one_explicit_egx_id_required/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2025-12-30", end: "2026-12-31", fetchImpl: fakeFetch, now }), /365_days/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2027-01-02", fetchImpl: fakeFetch, now }), /future_end/);
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: fakeFetch, now }), /API_KEY_required/);
@@ -70,4 +70,14 @@ const invalidVolumeFetch = async () => ({ ok: true, status: 200, json: async () 
 }) });
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: invalidVolumeFetch, now }), /bar_volume_invalid/);
 
-console.log(JSON.stringify({ status: "pass", assertions: 15, externalRequests: 0, maximumSymbols: 1, maximumWindowDays: 365, pagination: "disabled" }));
+const mismatchedMetaFetch = async () => ({ ok: true, status: 200, json: async () => ({
+  data: rows, pagination: { has_more: false, next_cursor: null }, meta: { sid: "egx:HRHO" }
+}) });
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: mismatchedMetaFetch, now }), /response_metadata_symbol_mismatch/);
+
+const incompletePaginationFetch = async () => ({ ok: true, status: 200, json: async () => ({
+  data: rows, pagination: { next_cursor: null }, meta: { sid: "egx:COMI" }
+}) });
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: incompletePaginationFetch, now }), /pagination/);
+
+console.log(JSON.stringify({ status: "pass", assertions: 17, externalRequests: 0, maximumSymbols: 1, maximumWindowDays: 365, pagination: "disabled" }));
