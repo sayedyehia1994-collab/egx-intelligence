@@ -162,26 +162,32 @@
         "datacedar.com",
         "api.datacedar.com"
       ],
-      "free_access": "free_api_key_required; Explorer plan: one_year_daily_and_seven_days_minute_where_available; three_symbols_per_request; one_request_per_second",
+      "free_access": "free_API_key_required; Explorer: one_year_daily_bars_and_seven_days_minute_bars_where_available; API reference documents batch bars up_to_three_symbols_per_request and one_request_per_second; EGX landing page still says one_call_per_symbol, so EGX batch applicability is unresolved",
       "coverage": [
-        "provider_lists_261_egx_listings_but_current_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page",
-        "daily_history_start_varies_by_symbol_and_no_symbol_starts_before_2016_per_provider",
-        "minute_history_begins_when_provider_recording_started_and_is_not_backfilled",
-        "daily_bars_and_minute_bars_are_separate_feeds_and_may_differ",
-        "intraday_coverage_may_omit_auction_executions",
-        "directory_listing_does_not_establish_bar_coverage_or_same_session_completeness"
+        "provider_lists_261_EGX_symbol_pages_but_explicitly_says_daily_availability_varies_by_symbol",
+        "daily_history_start_varies_by_symbol; free_plan_reads_one_year_of_available_daily_bars",
+        "API_reference_documents_GET_v3_stocks_bars_batch_endpoint_up_to_plan_batch_size; Explorer_limit_three_symbols_per_request",
+        "EGX_landing_page_conflicts_with_general_API_reference_by_describing_one_call_per_symbol; batch_availability_for_EGX_unconfirmed",
+        "daily_EOD_publication_time_and_same_session_completeness_not_guaranteed_in_reviewed_docs",
+        "provider_terms_prohibit_systematic_acquisition_mirroring_reconstruction_or_maintenance_of_a_substantial_portion_of_archive"
       ],
-      "access": "documented_REST_API_with_free_key",
-      "automation_status": "bounded_internal_research_only_after_terms_review",
-      "storage_rights": "internal_research_only: published_terms_allow_reasonable_bounded_query_results_and_derived_analytics; no_bulk_archive_replication",
-      "display_rights": "raw_or_substantially_similar_data_redistribution_prohibited; derived_results_must_not_expose_or_enable_reconstruction_of_substantial_records",
+      "access": "documented_REST_API_with_free_key; bounded research queries only; batch endpoint documented generally but EGX page wording conflicts",
+      "automation_status": "blocked_for_systematic_full_universe_automation_by_published_terms",
+      "storage_rights": "reasonable_bounded_query_results_and_derived_analytics_for_internal_research_permitted; systematic whole-market archive mirroring or substantial archive substitute prohibited without separate written order",
+      "display_rights": "raw_or_substantially_similar_data_redistribution_prohibited; derived results must not expose or enable reconstruction of substantial records",
       "priority": 2,
-      "admission": "not_selected_for_full_universe_or_production_ingestion; current_public_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page; bounded_internal_queries_may_be_considered_only_after_explicit_project_scope_approval; no_archive_replication_or_raw_data_redistribution",
+      "admission": "not_admitted_for_full_universe_daily_ingestion: published Terms prohibit systematic acquisition/mirroring/reconstruction of a substantial portion of the archive and deny bulk/offline/database-replication rights absent separate written order; daily coverage varies by symbol; EOD publication timing and same-session completeness unverified; EGX landing page one-call-per-symbol statement conflicts with general batch endpoint docs; bounded research queries may be considered separately but cannot become a daily whole-market mirror",
       "url": "https://datacedar.com/markets/egx",
       "terms_review_url": "https://datacedar.com/terms",
-      "terms_reviewed_at": "2026-12-29",
+      "terms_reviewed_at": "2027-01-01",
       "coverage_review_url": "https://datacedar.com/markets/egx",
-      "coverage_reviewed_at": "2026-12-29"
+      "coverage_reviewed_at": "2027-01-01",
+      "evidence_urls": [
+        "https://datacedar.com/pricing",
+        "https://datacedar.com/docs",
+        "https://datacedar.com/markets/egx",
+        "https://datacedar.com/terms"
+      ]
     },
     {
       "id": "yahoo_yfinance",
