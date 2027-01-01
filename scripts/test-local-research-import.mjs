@@ -43,4 +43,57 @@ assert.ok(htmlSource.indexOf("local-research-import.js")<htmlSource.indexOf("ass
 assert.doesNotMatch(importSource,/\bfetch\s*\(|XMLHttpRequest|WebSocket|localStorage/);
 await assert.rejects(api.listDatasets(),/IndexedDB is not supported/);
 
+// Exercise IndexedDB CRUD with a deterministic in-memory shim and synthetic bars.
+// This validates importer behavior, but is not a substitute for a real browser test.
+const dbStores=new Map();
+const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
+const fakeIndexedDB={
+ open(name){
+  const request={};
+  queueMicrotask(()=>{
+   let db=dbStores.get(name);
+   if(!db){
+    db={objectStoreNames:{contains:key=>db.stores.has(key)},stores:new Map(),
+     createObjectStore(key,options){this.stores.set(key,{records:new Map(),keyPath:options.keyPath});},
+     transaction(storeName){
+      const tx={error:null,objectStore(){
+       const store=db.stores.get(storeName);
+       const run=work=>{const req={result:undefined,error:null};queueMicrotask(()=>{try{req.result=work();req.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.());}catch(error){tx.error=error;req.error=error;tx.onerror?.();tx.onabort?.();}});return req;};
+       return {
+        add(record){return run(()=>{const key=record[store.keyPath];if(store.records.has(key)){const error=new Error("Duplicate key");error.name="ConstraintError";throw error;}store.records.set(key,clone(record));return key;});},
+        getAll(){return run(()=>Array.from(store.records.values(),clone));},
+        get(key){return run(()=>clone(store.records.get(key)));},
+        delete(key){return run(()=>store.records.delete(key));}
+       };
+      },abort(){tx.error=new Error("aborted");tx.onabort?.();}};
+      return tx;
+     },close(){}};
+    dbStores.set(name,db);
+    request.result=db;request.onupgradeneeded?.();
+   }else request.result=db;
+   request.onsuccess?.();
+  });
+  return request;
+ }
+};
+context.window.indexedDB=fakeIndexedDB;
+const persistable={
+ ticker:parsed.ticker,currency:parsed.currency,adjustment:parsed.adjustment,bars:parsed.bars,
+ sha256:"a".repeat(64),importedAt:"2027-01-01T00:00:00.000Z",filename:"synthetic.csv",bytes:123,
+ provenance:{label:"synthetic fixture",url:"",notes:""},
+ coverage:{rows:parsed.bars.length,start:parsed.bars[0].date,end:parsed.bars.at(-1).date}
+};
+const saved=await api.saveDataset(persistable);
+assert.equal(saved.id,"COMI:"+persistable.sha256);
+const listed=await api.listDatasets();
+assert.equal(listed.length,1);assert.equal(listed[0].metadata.rows,60);
+const reloaded=await api.loadDataset(saved.id);
+assert.equal(reloaded.bars.length,60);assert.equal(reloaded.validation.valid,true);
+assert.equal(reloaded.indicators.rows.length,60);
+await assert.rejects(api.saveDataset(persistable),/محفوظة بالفعل/);
+await api.deleteDataset(saved.id);
+assert.equal((await api.listDatasets()).length,0);
+await assert.rejects(api.loadDataset(saved.id),/not found/);
+
+
 console.log("Local OHLCV import tests passed (synthetic fixtures only).");
