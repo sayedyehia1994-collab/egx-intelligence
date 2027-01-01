@@ -156,8 +156,10 @@ export async function runSourceRefresh({
         continue;
       }
       if (adapterStatus === "partial" &&
-          (!Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
-        results.push({ sourceId, status: "failed", reason: "empty_or_unquantified_partial_result", errorCode: "EMPTY_OR_UNQUANTIFIED_PARTIAL_RESULT", permissionChecks });
+          (typeof output.batchId !== "string" || !output.batchId.trim() ||
+           !validSessionDate(output.asOf) ||
+           !Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_or_unquantified_partial_result", errorCode: "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT", permissionChecks });
         continue;
       }
       if (adapterStatus !== "failed" && requestedSession !== null &&
