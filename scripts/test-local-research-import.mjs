@@ -18,6 +18,6 @@ assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,10,12,9,11\
 assert.throws(()=>api.parseCSV("date,open,high,low,close,ticker\n2026-01-01,10,12,9,11,A\n2026-01-02,10,12,9,11,B"),/One ticker/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0,1",{ticker:"X"}),/OHLC/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-02-30,1,2,0.5,1",{ticker:"X"}),/calendar/);
-assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0.5,1.000,2",{ticker:"X"}),/Missing required/);
+assert.throws(()=>api.parseCSV("date,open,high,low\n2026-01-01,1,2,0.5",{ticker:"X"}),/Missing required/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,1,2,0.5,1,000",{ticker:"X"}),/Column count/);
 console.log("Local OHLCV import tests passed (synthetic fixtures only).");
