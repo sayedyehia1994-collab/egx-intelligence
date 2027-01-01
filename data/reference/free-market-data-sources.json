@@ -965,6 +965,36 @@
         "https://github.com/mekaweey/egx-data/releases/tag/delivery-2026-10-31"
       ],
       "observed_at": "2027-01-01"
+    },
+    {
+      "id": "investor_egx_community_pipeline",
+      "name": "labib2002/investor-egx — community EGX data pipeline",
+      "class": "community_market_data_pipeline",
+      "domains": [
+        "github.com"
+      ],
+      "free_access": "Public GitHub repository and source code; no explicit data licence found in inspected repository paths",
+      "coverage": [
+        "README_claims_343_ticker_rows_from_TradingView_and_Yahoo",
+        "daily_OHLCV_via_yfinance_Yahoo_Finance",
+        "fundamentals_and_analyst_sentiment_from_TradingView",
+        "no_true_intraday_data",
+        "full_scale_sweep_not_tested"
+      ],
+      "access": "Public README and repository files inspected through GitHub connector only. No repository code installed or executed; no provider request, account, data download or dataset import performed.",
+      "automation_status": "blocked_unlicensed_upstream_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. README says daily OHLCV is retrieved through yfinance/Yahoo Finance and universe/fundamental/sentiment fields use TradingView scanner/TA. No explicit data licence or permission for this project's automated collection, private retention, internal processing, display or redistribution was established. The README reports occasional Yahoo OHLC anomalies without a validation layer, rate-limit sensitivity, duplicate ticker cohorts keyed by trading symbol versus ISIN, no true intraday data, and a full 343-ticker sweep not tested. MIT/software licensing claims from other repositories or public source visibility must not be inferred here. Do not reuse as an adapter or data source.",
+      "url": "https://github.com/labib2002/investor-egx",
+      "evidence_urls": [
+        "https://github.com/labib2002/investor-egx",
+        "https://github.com/labib2002/investor-egx/blob/main/README.md",
+        "https://github.com/labib2002/investor-egx/blob/main/requirements.txt",
+        "https://github.com/labib2002/investor-egx/blob/main/pyproject.toml"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
@@ -991,6 +1021,7 @@
     "younit_Apache_license_covers_SDK_software_not_underlying_market_data",
     "younit_data_ingestion_requires_Younit_specific_rights_review_and_written_project_scope_authorization",
     "EFG_Hermes_One_public_terms_restrict_downloading_and_republishing_EFG_Data",
-    "younit_historical_daily_open_is_previous_session_close_not_true_session_open"
+    "younit_historical_daily_open_is_previous_session_close_not_true_session_open",
+    "investor_egx_community_pipeline_uses_Yahoo_and_TradingView_upstream_data_without_verified_reuse_rights"
   ]
 }
