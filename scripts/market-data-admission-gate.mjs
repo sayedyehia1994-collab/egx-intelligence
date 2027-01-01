@@ -224,6 +224,19 @@ export function evaluateMarketDataAdmission({
     else pass("identity_capture_point_in_time", "official directory capture was available by decision time");
     if (!HASH.test(reconciliationReport.source.capture_sha256 ?? "")) block("identity_capture_hash", "official_directory_capture_hash_missing");
     else pass("identity_capture_hash", "official directory capture hash present");
+    if (HASH.test(reconciliationReport.source.capture_sha256 ?? "") &&
+        Number.isSafeInteger(reconciliationReport.source.capture_byte_length) &&
+        reconciliationReport.source.capture_byte_length > 0) {
+      const retainedDirectory = verifyRetainedIdentityBytes(repositoryRoot, {
+        source_document_path: reconciliationReport.source.source_document_path,
+        sha256: reconciliationReport.source.capture_sha256,
+        byte_length: reconciliationReport.source.capture_byte_length
+      });
+      if (!retainedDirectory.ok) block("identity_capture_bytes", retainedDirectory.reason.replace("identity_source_document", "official_directory_capture"));
+      else pass("identity_capture_bytes", "retained original EGX directory capture bytes were re-read and SHA-256/length verified");
+    } else {
+      block("identity_capture_bytes", "official_directory_capture_retained_path_and_positive_byte_length_required");
+    }
     const requested = Array.isArray(requestedTickers) && requestedTickers.length
       ? requestedTickers.map(normalizeReutersCode)
       : reconciliationReport.records.map(record => normalizeReutersCode(record.reuters_code));
