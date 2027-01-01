@@ -4,7 +4,7 @@ import { runDataCedarBoundedResearch } from "./datacedar-bounded-research.mjs";
 const now = Date.parse("2027-01-01T12:00:00.000Z");
 const rows = [
   { sid: "egx:COMI", ts_ms: String(Date.parse("2026-12-29T00:00:00.000Z")), open: 10, high: 12, low: 9, close: 11, volume: "1000", adjustment: "raw" },
-  { sid: "egx:COMI", ts_ms: String(Date.parse("2026-12-30T00:00:00.000Z")), open: 11, high: 13, low: 10, close: 12, volume: "1200", adjustment: "raw" }
+  { sid: "egx:COMI", ts_ms: String(Date.parse("2026-12-30T12:00:00.000Z")), open: 11, high: 13, low: 10, close: 12, volume: "9007199254740993", adjustment: "raw" }
 ];
 let calls = 0;
 const fakeFetch = async (url, options) => {
@@ -13,6 +13,8 @@ const fakeFetch = async (url, options) => {
   assert.equal(url.pathname, "/v3/stocks/bars");
   assert.equal(url.searchParams.get("symbols"), "egx:comi");
   assert.equal(url.searchParams.get("timeframe"), "1d");
+  assert.equal(url.searchParams.get("start"), "2026-12-29");
+  assert.equal(url.searchParams.get("end"), "2026-12-30T23:59:59.999Z");
   assert.equal(url.searchParams.get("limit"), "500");
   assert.equal(options.headers.Authorization, "Bearer test-api-key");
   return {
@@ -37,6 +39,7 @@ const result = await runDataCedarBoundedResearch({
 assert.equal(calls, 1);
 assert.equal(result.status, "bounded_internal_research_result");
 assert.equal(result.summary["EGX:COMI"].barCount, 2);
+assert.equal(result.data["egx:COMI"][1].volume, "9007199254740993");
 assert.equal(result.policy.pagination, "disabled");
 assert.equal(result.policy.display, "not_authorized");
 
@@ -57,4 +60,14 @@ const invalidBarFetch = async () => ({ ok: true, status: 200, json: async () => 
 }) });
 await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: invalidBarFetch, now }), /ohlc_relationship_invalid/);
 
-console.log(JSON.stringify({ status: "pass", assertions: 11, externalRequests: 0, maximumSymbols: 3, maximumWindowDays: 365, pagination: "disabled" }));
+const mismatchedSidFetch = async () => ({ ok: true, status: 200, json: async () => ({
+  data: { "EGX:COMI": [{ ...rows[0], sid: "EGX:HRHO" }] }, pagination: { has_more: false }, meta: {}
+}) });
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: mismatchedSidFetch, now }), /bar_symbol_identity_mismatch/);
+
+const invalidVolumeFetch = async () => ({ ok: true, status: 200, json: async () => ({
+  data: { "EGX:COMI": [{ ...rows[0], volume: 1.5 }] }, pagination: { has_more: false }, meta: {}
+}) });
+await assert.rejects(runDataCedarBoundedResearch({ apiKey: "test-api-key", symbols: ["egx:COMI"], start: "2026-12-29", end: "2026-12-30", fetchImpl: invalidVolumeFetch, now }), /bar_volume_invalid/);
+
+console.log(JSON.stringify({ status: "pass", assertions: 15, externalRequests: 0, maximumSymbols: 3, maximumWindowDays: 365, pagination: "disabled" }));
