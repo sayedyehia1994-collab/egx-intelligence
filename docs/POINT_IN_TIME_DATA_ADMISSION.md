@@ -30,6 +30,12 @@ Each evaluated batch must provide:
 
 A ticker mapping is valid only when it applies to the requested market session and was known by the historical decision timestamp. A later correction cannot leak into an earlier replay. Metadata resolution alone is not eligibility. The admission gate also requires an explicit `marketSessionDecision` from the reviewed session-calendar workflow: it must be `confirmed_trading`, carry `confirmed: true`, match the requested `marketSessionDate`, and include official EGX HTTPS evidence, a reviewer, and a review date no later than the decision timestamp. A syntactically valid weekday or a caller-supplied session date alone cannot establish that trading occurred; unconfirmed weekdays, holidays, and mismatched session decisions remain blocked. This currently validates the decision's evidence metadata and official hostname; it does **not** independently retain, hash, or re-parse the calendar evidence bytes. Until that separate evidence-byte control is implemented and populated, this metadata check must not be described as proof that the cited page's contents are authentic or complete.
 
+
+
+## Market-session forward-data boundary
+
+The normalized OHLCV batch validator rejects any bar whose Gregorian session date is later than the batch's declared `sessionDate`. A batch cannot label an earlier decision session while carrying later bars, even if each individual OHLCV row is otherwise structurally valid. This is a point-in-time leakage guard; it does not establish that the declared session actually traded, that the batch is complete, or that its source is licensed. A regression fixture explicitly supplies a bar after the declared session and requires the batch to fail.
+
 ## Normalized market-batch identity admission
 
 `validateMarketBatch` is a structural/provenance preflight only. It does not establish canonical instrument identity and must not be used as an admission decision. The full `validateMarketBatchAdmission` path additionally requires:
