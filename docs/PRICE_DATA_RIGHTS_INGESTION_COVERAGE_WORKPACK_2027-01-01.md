@@ -375,3 +375,12 @@ Evidence: https://api.github.com/repos/mekaweey/egx-data ; https://github.com/me
 - This refines the earlier review: bounded internal research queries and reasonable query results/derived analytics are expressly permitted under the terms, subject to the plan and all other restrictions. It does **not** authorize the platform to collect the entire EGX universe every day, mirror the archive, maintain a substitute data feed, or expose raw/substantially similar records to users. Therefore it remains a bounded research-only candidate, not the project's full-universe unattended EOD ingestion source. No account/key was created and no endpoint was called.
 
 Evidence: https://datacedar.com/terms ; https://datacedar.com/markets/egx ; https://datacedar.com/docs
+
+
+### ICE EGX coverage confirmation — commercial route excluded — 2027-01-01
+
+- ICE's official developer catalogue confirms Egyptian Exchange equities/ETFs, bonds and indices are available as real-time, delayed, EOD and historical data, with daily history shown from February 2012. Delivery routes include ICE Data API, ICE Data Files, ICE Consolidated Feed and ICE Consolidated History: https://developer.ice.com/fixed-income-data-services/catalog/egyptian-exchange-egx
+- ICE describes normalized reference data, native exchange timestamps, instrument/market phase status and a bulk historical archive product. This confirms a mature licensed commercial distribution route exists for EGX historical market data, but does not establish free access or the project's personal-use entitlement.
+- No pricing or free licence sufficient for this project was established from the public catalogue. No sales contact, account, trial, API, subscription or purchase was initiated.
+
+Decision: keep `ICE_paid_products` explicitly excluded under the no-purchase boundary. This is a documented commercial fallback only if the owner later explicitly changes the cost constraint; it is not a current source candidate and does not close the free-source gap.
