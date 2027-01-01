@@ -69,6 +69,9 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   }
   const capture = directory.capture;
   if (!capture || !/^[a-f0-9]{64}$/i.test(capture.sha256 ?? "")) throw new Error("directory capture.sha256 must be a 64-character SHA-256 of retained original capture bytes");
+  if (typeof capture.source_document_path !== "string" || !capture.source_document_path.trim()) {
+    throw new Error("directory capture.source_document_path must identify the retained original capture bytes");
+  }
   if (!Buffer.isBuffer(captureBytes) && !(captureBytes instanceof Uint8Array)) throw new Error("original capture bytes are required to verify directory.capture.sha256");
   if (captureBytes.byteLength <= 0) throw new Error("original capture bytes must not be empty");
   const actualCaptureSha256 = createHash("sha256").update(captureBytes).digest("hex");
@@ -171,7 +174,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
-    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, normalization_method: capture.normalization_method, normalizer_version: capture.normalizer_version, normalized_securities_sha256: actualNormalizedSecuritiesSha256, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, page_row_counts: [...directory.capture.pages].sort((a, b) => a.page_number - b.page_number).map(page => ({ page_number: page.page_number, row_count: page.row_count })), reported_count: directory.securities.length },
+    source: { url: directory.source_url, retrieved_at: directory.retrieved_at, capture_sha256: actualCaptureSha256, capture_byte_length: captureBytes.byteLength, source_document_path: capture.source_document_path, normalization_method: capture.normalization_method, normalizer_version: capture.normalizer_version, normalized_securities_sha256: actualNormalizedSecuritiesSha256, page_count: directory.capture.page_count, pages_captured: directory.capture.pages_captured, page_row_counts: [...directory.capture.pages].sort((a, b) => a.page_number - b.page_number).map(page => ({ page_number: page.page_number, row_count: page.row_count })), reported_count: directory.securities.length },
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,
