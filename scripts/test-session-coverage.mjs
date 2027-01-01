@@ -19,6 +19,11 @@ assert.equal(report.validBarCount,1);
 assert.equal(report.evidencedNoTradeOrHaltCount,1);
 assert.equal(report.providerMissingCount,0);
 assert.equal(report.priceCoverage,0.5);
+assert.equal(report.accountedActiveInstrumentCount,2);
+assert.equal(report.unresolvedActiveInstrumentCount,0);
+assert.equal(report.barCoverageOfActiveUniverse,0.5);
+assert.equal(report.sessionClassificationCoverageOfActiveUniverse,1,
+  "a bar or separately evidenced no-trade/halt classification accounts for an active instrument");
 assert.equal(report.suspendedCount,1);
 assert.equal(report.notYetListedCount,1);
 assert.equal(report.delistedCount,1);
@@ -26,6 +31,10 @@ const missing=buildSessionCoverage({sessionDate,universe:{...universe,evidence:{
 assert.equal(missing.status,"PROVISIONAL_NOT_ADMITTED");
 assert.equal(missing.universeEvidenceVerificationClaimed,false);
 assert.equal(missing.records.find(x=>x.instrumentId==="EGS38191C010").status,"provider_missing");
+assert.equal(missing.accountedActiveInstrumentCount,0);
+assert.equal(missing.unresolvedActiveInstrumentCount,2);
+assert.equal(missing.barCoverageOfActiveUniverse,0);
+assert.equal(missing.sessionClassificationCoverageOfActiveUniverse,0);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"UNKNOWN",date:sessionDate,open:1,high:1,low:1,close:1,volume:0}]}),/outside the session universe/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:0,low:1,close:1,volume:0}]}),/invalid OHLCV/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS000000002",date:sessionDate,open:1,high:1,low:1,close:1,volume:1}]}),/conflicts with non-active/);
