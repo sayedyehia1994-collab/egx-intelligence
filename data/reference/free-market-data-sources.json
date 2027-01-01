@@ -1087,6 +1087,37 @@
         "https://www.finnhub.io/pricing"
       ],
       "observed_at": "2027-01-01"
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher Info / Mubasher Trade Egypt",
+      "class": "third_party_market_data_platform",
+      "domains": [
+        "english.mubasher.info",
+        "mubashertrade.com",
+        "trdgm-uat.mubashertrade.com"
+      ],
+      "free_access": "Public website; terms permit downloading some content for personal use only. Trading-service access is subject to customer agreement and market-data entitlements.",
+      "coverage": [
+        "MENA_market_news_and_equity_data_claimed",
+        "EGX_market_data_visible_on_platform",
+        "delayed_market_data_15_minutes_on_Mubasher_Info_site",
+        "full_universe_historical_OHLCV_contract_not_verified"
+      ],
+      "access": "Reviewed Mubasher Info Terms of Use and Disclaimer, Mubasher Trade customer agreement text, and public product descriptions. No account, login, app session, endpoint, data export or market-data request was used.",
+      "automation_status": "blocked_pending_written_automation_entitlement",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED for unattended EGX Intelligence ingestion. Mubasher Info terms restrict downloads to personal use for some content and reserve content rights; the Mubasher Trade agreement limits use to the customer's own trading account and prohibits automated access by software unless MFS approves it in writing. No written exception for this separate research platform, no full-universe historical OHLCV data contract, and no project retention/processing/display rights were established. Do not automate or ingest.",
+      "url": "https://english.mubasher.info/s/Terms",
+      "evidence_urls": [
+        "https://english.mubasher.info/s/Terms",
+        "https://english.mubasher.info/s/disclaimer",
+        "https://trdgm-uat.mubashertrade.com/en/forms_applications.html",
+        "https://play.google.com/store/apps/details?id=com.gfm.tadawuly"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
