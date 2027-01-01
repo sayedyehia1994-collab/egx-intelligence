@@ -49,7 +49,7 @@ These statements are not enough to conclude that all 261 EGX directory entries h
 
 ## Admission state
 
-Keep `datacedar_free` **blocked for production full-universe ingestion**. It may remain a discovery/reference lead. Do not create an adapter, automate repeated whole-market queries, or store a full-market mirror on the assumption that the free quota permits it.
+Keep `datacedar_free` **blocked for production full-universe ingestion**. It may remain a discovery/reference lead. Do not create an unattended full-universe adapter, automate repeated whole-market queries, or store a full-market mirror on the assumption that the free quota permits it. A separately bounded, owner-invoked single-symbol research utility is documented below and does not alter this decision.
 
 A future narrowly bounded research query may be assessed separately under the published terms and the existing source-permission gate; it must not be repurposed into daily whole-market replication. Reconsider a full-universe feed only if DataCedar provides a separate written agreement explicitly authorizing the exact automated EGX-wide daily collection, retention and internal processing scope, and confirms batch availability, symbol coverage, EOD publication timing and history.
 
