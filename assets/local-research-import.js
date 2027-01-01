@@ -102,11 +102,20 @@
  }
  function transact(mode,operation){
   return openDatabase().then(db=>new Promise((resolve,reject)=>{
-   const tx=db.transaction(STORE_NAME,mode),store=tx.objectStore(STORE_NAME);let request,value;
+   const tx=db.transaction(STORE_NAME,mode),store=tx.objectStore(STORE_NAME);let request,value,requestError=null;
    try{request=operation(store);}catch(error){try{tx.abort();}catch{}db.close();reject(error);return;}
-   if(request&&"result" in request)request.onsuccess=()=>{value=request.result;};
-   tx.oncomplete=()=>{db.close();resolve(value);};
-   tx.onerror=()=>{const error=tx.error||new Error("Local database transaction failed.");db.close();reject(error);};
+   if(request&&"result" in request){
+    request.onsuccess=()=>{value=request.result;};
+    request.onerror=event=>{
+     if(request.error?.name==="ConstraintError"){
+      requestError=request.error;
+      event.preventDefault();
+      event.stopPropagation();
+     }
+    };
+   }
+   tx.oncomplete=()=>{db.close();if(requestError)reject(requestError);else resolve(value);};
+   tx.onerror=()=>{const error=tx.error||requestError||new Error("Local database transaction failed.");db.close();reject(error);};
    tx.onabort=()=>{const error=tx.error||new Error("Local database transaction aborted.");db.close();reject(error);};
   }));
  }
