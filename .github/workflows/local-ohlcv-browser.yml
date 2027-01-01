@@ -1,0 +1,26 @@
+name: Local OHLCV real-browser validation
+on:
+  pull_request:
+    paths:
+      - "assets/local-research-import.js"
+      - "assets/technical-engine.js"
+      - "browser-tests/**"
+      - ".github/workflows/local-ohlcv-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium-indexeddb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright test dependency
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test real browser File API, Web Crypto and IndexedDB lifecycle
+        run: node browser-tests/test-local-import.mjs
