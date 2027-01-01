@@ -346,7 +346,7 @@
           "swagger_ui": "https://ticker.egidegypt.com/index.html",
           "openapi_document": "https://ticker.egidegypt.com/swagger/v1/swagger.json",
           "specification": "OpenAPI 3 (OAS3), public Feed API v1 Swagger UI",
-          "observation": "Public Swagger UI and search-indexed endpoint inventory were visible on 2027-01-01; the OpenAPI JSON and full request/response schemas were not retrievable in this review. Route names are documentation leads only.",
+          "observation": "Current publicly indexed Feed API v1 Swagger UI labels OAS3 and lists the routes and schema names. The OpenAPI JSON body could not be retrieved through the public review route. EGID Market Data page separately markets real-time/delayed feeds and packaged EOD reports. Routes are research leads only; not evidence of EOD OHLCV, full-universe coverage, free entitlement, or retention rights.",
           "eod_research_routes": [
             {
               "method": "POST",
@@ -389,7 +389,7 @@
               "scope": "graph/series route; not yet proven to return normalized OHLCV"
             }
           ],
-          "delayed_route_group": "The public Swagger UI explicitly lists a distinct DelayedFeed route group. EGID's public Market Data page describes delayed data as a 15-minute delayed service, and EOD reports as separate packaged products. No free access, automation, retention, private processing or display rights are inferred.",
+          "delayed_route_group": "Separate DelayedFeed route group is publicly listed. EGID describes delayed data as a distinct 15-minute delayed service. Separate entitlement and terms remain unverified.",
           "authentication_routes": [
             {
               "method": "POST",
@@ -491,7 +491,62 @@
             }
           ],
           "full_universe_status": "not_verified; no authenticated call, response sample, symbol count, per-symbol completeness or end-of-day finalization check performed",
-          "schema_status": "schema_names_visible_in_public_UI; OpenAPI JSON body and detailed request/response schemas not retrieved or validated"
+          "schema_status": "schema_names_visible_in_public_UI; OpenAPI JSON body and detailed request/response schemas not retrieved or validated",
+          "documented_endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+              "scope": "candidate multi-symbol date-range chart/history route; request/response schema not retrieved"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartByDateRange",
+              "scope": "candidate selected-symbol date-range route; request/response schema not retrieved"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChart",
+              "scope": "candidate multi-symbol chart route; date range and returned fields unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartWithValues",
+              "scope": "candidate chart route with values; field semantics unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolHistory",
+              "scope": "candidate per-symbol history route; response fields/history depth unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolHistories",
+              "scope": "candidate historical-series route; parameters/response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolChart",
+              "scope": "candidate single-symbol chart route; response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolGraphData",
+              "scope": "graph/series route; normalized OHLCV not proven"
+            }
+          ],
+          "verified_schema_names": [
+            "Period",
+            "DateInterval",
+            "HistoryReqDto",
+            "SymbolChartRequest",
+            "SymbolChartByDateRequest",
+            "ExchangeRateDto",
+            "IndexChange",
+            "BulkIndexesChangeDto",
+            "AuthenticationParameterReqDto"
+          ],
+          "eod_product_distinction": "EGID public Market Data page describes EOD reports as separately packaged data products. Public chart/history routes do not establish a free EOD feed.",
+          "acceptance_status": "not_admitted_schema_and_rights_unverified"
         }
       }
     },
