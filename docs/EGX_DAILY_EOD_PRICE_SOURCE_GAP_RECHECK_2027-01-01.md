@@ -61,3 +61,12 @@ The gap is now narrowed to two practical tracks:
 2. Preserve EGX0 as a manual user-operated local-file recovery route only, after a real sample file's format is inspected.
 
 Paid candidates (EGX.news, Apify, EODHD paid, EGID paid products, ICE) remain excluded. No rights gate is changed by this assessment.
+
+
+### EGX0 upstream lineage clarification
+
+A review of EGX0's own methodology page says closing prices, dividends, splits, symbol lists and news come from an unnamed commercial market-data provider. EGX0 says closing prices are loaded after the session when the provider's daily file arrives, and warns that corporate actions missing from that provider can create false price moves and thinly traded securities can carry stale last prices. The provider's identity, upstream licence, data corrections and private archive rights are not identified on that page.
+
+This makes EGX0 a useful manual CSV discovery/recovery lead, not a verified independent or primary source. Even for a user-initiated local file, preserve the provenance label as 'EGX0 / upstream commercial provider undisclosed', keep adjustment basis unknown unless the CSV documents it, and do not admit it to the research archive until the exact CSV semantics and project-use rights are independently reviewed.
+
+Source: https://www.egx0.com/methodology
