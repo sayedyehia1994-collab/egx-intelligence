@@ -340,3 +340,15 @@ Evidence: https://github.com/M-Abdelmegeed/Project-EGX ; https://github.com/M-Ab
 Decision: **NOT ADMITTED**. Keep all five operational permissions denied. Do not create an account, request Trading ID/API credentials, authenticate, call API endpoints, or ingest Younit data. Reconsider only after a current Younit-specific agreement or written authorization explicitly grants the exact project uses and confirms upstream provenance, coverage, correction handling and field semantics. The SDK may be studied as public software documentation, but no code was copied, installed or executed.
 
 Evidence: https://github.com/efg-hermes-younit/younit-python ; https://github.com/efg-hermes-younit/younit-python/blob/master/LICENSE ; https://github.com/efg-hermes-younit/younit-python/blob/master/src/younit/guides/en/market-data.md ; https://www.efghermesone.com/TermsConditions ; https://efgholding.com/en/media/news/YounitLaunch
+
+
+### Hugging Face CC0 Egypt stock-symbol metadata — secondary reference only — 2027-01-01
+
+- Dataset: https://huggingface.co/datasets/kjhq/Egypt-Stock-Symbols-and-Metadata
+- The dataset card declares CC0-1.0 and contains 251 rows with company name, ticker, market and sector fields. The card says it is updated weekly when changes occur.
+- This is symbol/company metadata only; it contains no daily OHLCV, price history, session volume or corporate-event evidence. It therefore cannot close the EOD price-data gap.
+- The publisher does not identify a primary source or describe an auditable point-in-time capture/provenance chain in the reviewed card. The 251-row count also differs from the 268-entry official EGX directory observation already recorded for 2026-12-29; the difference is not reconciled and may reflect timing, scope or omissions.
+
+Decision: retain as a **CC0 secondary discovery/cross-check lead only**, not as the authoritative EGX universe or an identity-ledger source. Any future comparison must be reconciled against a retained official EGX directory capture and must preserve unresolved/extra rows rather than silently accepting the dataset's count. No dataset download, import or ingestion was performed.
+
+Evidence: https://huggingface.co/datasets/kjhq/Egypt-Stock-Symbols-and-Metadata
