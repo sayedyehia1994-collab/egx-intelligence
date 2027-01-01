@@ -36,7 +36,7 @@ assert.equal(typeof api.loadDataset,"function");
 assert.equal(typeof api.deleteDataset,"function");
 assert.match(api.panel(),/savedOhlcvDatasets/);
 assert.match(api.panel(),/IndexedDB/);
-assert.match(importSource,/esc\\(r\\.metadata\\.rows\\)/);
+assert.match(importSource,/esc\(r\.metadata\.rows\)/);
 assert.match(appSource,/يمكن حفظ نسخة بيانات اختيارية داخل IndexedDB بهذا المتصفح فقط/);
 assert.doesNotMatch(appSource,/لا يُرسل الملف أو يُحفظ/);
 assert.ok(htmlSource.indexOf("technical-engine.js")<htmlSource.indexOf("local-research-import.js"));
