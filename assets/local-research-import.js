@@ -1,4 +1,4 @@
-/* Owner-selected local OHLCV research import. No network, storage, or publication. */
+/* Owner-selected local OHLCV research import. No network or publication; persistence is explicit local IndexedDB only. */
 (function(root){
  "use strict";
  const aliases={
