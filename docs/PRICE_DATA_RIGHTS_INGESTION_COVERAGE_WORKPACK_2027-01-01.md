@@ -212,3 +212,19 @@ A further review of EODHD's own Help Center resolves the owner-only display ques
 - The pricing page continues to advertise the EOD Historical tier at USD 19.99/month: https://eodhd.com/pricing
 
 **Correction to the earlier blocker:** owner-only display is no longer an unresolved rights question for a qualifying personal plan; EODHD's published personal-use FAQ explicitly permits it. No separate written display permission is needed for that stated personal-use case. The remaining admission blocker is data entitlement and coverage: the free plan's generic global wording does not prove free EGX EOD availability, while Egyptian ticker pages advertise the paid EOD package. The source remains denied in the production registry until free EGX EOD entitlement, actual daily OHLCV access and sufficient universe/history coverage are established. No account, key, API call or purchase was made.
+
+
+### EODHD free-plan whole-market quota assessment — 2027-01-01
+
+The provider's current Help Center establishes a second, independent blocker to using EODHD Free as the daily full-EGX collector:
+
+- Free plan: 20 API calls/day and one year of EOD history: https://eodhd.com/help/plans
+- Whole-exchange Bulk API request: 100 API calls per exchange per day: https://eodhd.com/help/limits
+- EODHD's EGX directory lists 277 active tickers: https://eodhd.com/exchange/EGX
+- Egyptian individual ticker pages advertise the paid EOD package at USD 19.99/month.
+
+The documented whole-exchange bulk route costs five times the entire free daily quota. A per-symbol approach would require more than 20 calls/day if each of the 277 active tickers needs its own request. Therefore, even before proving exact free EGX ticker entitlement or validating all OHLCV records, the published free quota cannot support the required daily full-market update. Do not integrate or poll this source under the current no-purchase policy.
+
+**Rights-field correction:** EODHD's specific personal-use FAQ says owner-only display on the subscriber's own computer, phone and tablet is permitted, and says the FAQ reflects the terms. The terms page has broader wording prohibiting display; the FAQ provides the explicit narrow interpretation for the exact personal-use scenario. The registry now records owner-only display as allowed within that scope, while display to others and redistribution remain prohibited. This does not make the source eligible for collection: free whole-market daily access is still not viable.
+
+No account was created, no API key was requested, no endpoint was called, and no paid plan was purchased.
