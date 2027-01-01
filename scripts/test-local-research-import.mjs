@@ -34,7 +34,7 @@ assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,1,2,
 
 const tabBom="\uFEFFdate\topen\thigh\tlow\tclose\tvolume\n2026-01-01\t10\t12\t9\t11\t100";
 assert.equal(api.parseCSV(tabBom,{ticker:"TAB"}).bars.length,1);
-assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,1.5",{ticker:"X"}),/whole number/);
+assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,1.5",{ticker:"X"}),/safe integer/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-02,10,12,9,11,100\n2026-01-01,10,12,9,11,100",{ticker:"X"}),/chronological/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume,currency\n2026-01-01,10,12,9,11,100,EGP\n2026-01-02,10,12,9,11,100,USD",{ticker:"X"}),/Mixed currencies/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,volume\n2026-01-01,10,12,9,11,",{ticker:"X"}),/Invalid or ambiguous numeric/);
