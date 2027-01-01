@@ -43,7 +43,7 @@ assert.match(api.panel(),/savedOhlcvDatasets/);
 assert.match(api.panel(),/IndexedDB/);
 assert.match(importSource,/esc\(r\.metadata\.rows\)/);
 assert.match(importSource,/&#39;/,"HTML escaping must include apostrophes used to break single-quoted attributes");
-assert.match(importSource,/data-load-ohlcv=\\"'\+esc\(r\.id\)\+'\\"/,"saved dataset IDs must be escaped before insertion into HTML attributes");
+assert.match(importSource,/data-load-ohlcv="'\+esc\(r\.id\)\+'"/,"saved dataset IDs must be escaped before insertion into HTML attributes");
 assert.match(appSource,/يمكن حفظ نسخة بيانات اختيارية داخل IndexedDB بهذا المتصفح فقط/);
 assert.doesNotMatch(appSource,/لا يُرسل الملف أو يُحفظ/);
 assert.ok(htmlSource.indexOf("technical-engine.js")<htmlSource.indexOf("local-research-import.js"));
