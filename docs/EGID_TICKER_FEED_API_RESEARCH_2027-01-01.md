@@ -114,6 +114,25 @@ This distinction matters: the existence of delayed endpoints in the Swagger UI d
 
 Official source: https://egidegypt.com/market-data.html
 
+## Official-site recheck — 2027-01-01
+
+The official EGID site was rechecked against the Swagger route inventory:
+
+- EGID's homepage describes EGID as a fully owned EGX subsidiary and says it has acted as the sole authorized provider of EGX market data. This establishes the official provider identity, not an open-data grant or free API entitlement.
+- The market-data page describes separate real-time services tailored to customer usage, including both Display and Non-Display use, plus a delayed feed and separately packaged EOD reports. It does not publish a no-cost personal API tier, an unattended self-service signup, or a blanket right to retain an external private archive.
+- The listed EOD products include Daily Report, EGX30 Index Report, Indices Report, Shariah Index Report, Sector Report, Newspaper Report, Bonds & Bills Report and Intraday Data Report. These are described as packaged EOD products; the public page does not say that these report products are downloadable through the Swagger history endpoints.
+- The public Swagger UI continues to advertise `POST /api/Feed/GetAllSymbolsChartByDateRange`, `POST /api/Feed/GetSymbolsChartByDateRange`, `POST /api/Feed/GetSymbolHistory` and `GET /api/Feed/GetSymbolHistories`. It still does not expose a retrievable response contract through the current review channel. No endpoint was called.
+- EGID's public contact page lists the Market Data Department at `marketdata@egidegypt.com`, Commercial at `commercial@egidegypt.com`, and its main phone number. The public ticket form includes a Data Feed issue category. These are possible official inquiry channels only; no message or form was submitted.
+
+Official pages rechecked:
+- https://egidegypt.com/
+- https://egidegypt.com/market-data.html
+- https://www.egidegypt.com/contact-us.html
+- https://egidegypt.com/ticket-form.html
+- https://ticker.egidegypt.com/index.html
+
+**Updated interpretation:** EGID is the strongest official provenance route, but the public materials point to a customer-entitlement model, not an openly available free EOD API. Treat no-cost personal automation as unconfirmed—not as impossible, and not as granted. The exact question to resolve is whether EGID will authorize one individual to automate daily EOD retrieval, privately retain and process OHLCV, and display it only to that same owner, with no redistribution or commercial use, and whether this scope is available at zero cost.
+
 ## Next verification gates
 
 1. Retrieve the OpenAPI document through an allowed, documented path or obtain its schema from EGID's public documentation/support channel without bypassing controls.
