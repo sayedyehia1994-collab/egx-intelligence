@@ -19,12 +19,12 @@ The technical research page accepts a user-selected CSV file and passes validate
 ## Input contract
 - CSV only; maximum 5 MB and 2,000 data rows.
 - Delimiters: comma, semicolon, or tab; quoted fields and UTF-8 BOM are supported within individual lines. Quotes must wrap a complete field; stray quotes and characters after a closing quote are rejected. Multiline quoted fields are not supported.
-- Required columns: date, open, high, low, close. Volume is optional. Header aliases include O/H/L/C/V and common date/symbol labels.
+- Required columns: date, open, high, low, close, and volume. Header aliases include O/H/L/C/V and common date/symbol labels.
 - Dates must be exact calendar dates in YYYY-MM-DD format.
 - One ticker, one currency, and one adjustment basis per file. If ticker is absent, the user must enter it. Currency and adjustment may remain unknown.
 - Numeric fields use unambiguous dot-decimal notation; thousands separators and locale-dependent numeric formats are rejected.
 - Rows must already be unique and strictly chronological; no sorting, deduplication, gap filling, or fabricated sessions.
-- Prices must be positive and OHLC relationships internally consistent. Volume, when present, must be a non-negative whole number.
+- Prices must be positive and OHLC relationships internally consistent. Volume is mandatory and must be a non-negative safe integer; missing, fractional, negative, or unsafe-integer values are rejected.
 - Mixed ticker/currency/adjustment rows are rejected.
 
 ## Calculations
