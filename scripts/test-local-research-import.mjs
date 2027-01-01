@@ -32,6 +32,8 @@ assert.equal(typeof api.saveDataset,"function");
 assert.equal(typeof api.listDatasets,"function");
 assert.equal(typeof api.loadDataset,"function");
 assert.equal(typeof api.deleteDataset,"function");
+assert.match(api.panel(),/savedOhlcvDatasets/);
+assert.match(api.panel(),/حفظ مجموعة البيانات محليًا/);
 await assert.rejects(api.listDatasets(),/IndexedDB is not supported/);
 
 console.log("Local OHLCV import tests passed (synthetic fixtures only).");
