@@ -30,11 +30,12 @@ Assess the exact private uses needed from each source: automated retrieval, rete
 Use as the authoritative reference for listed instruments, market notices, disclosures and official market information. The current project registry has not verified an approved automated retrieval method or personal retention terms. Do not build a scraper against the public web pages. Continue seeking an official machine-readable access route or published terms.
 
 ### EGID
-EGID identifies itself as the EGX-owned authorized data provider and describes live, delayed, historical and EOD services. A public Swagger portal has been discovered, but the indexed endpoints currently verified are only GET /api/Feed/GetEGXINDICESDETAILS and POST /api/Settings/GetToken; the complete schema, credential requirements, price coverage and availability of a free personal-use entitlement remain unverified. The indices-details route is not an OHLCV feed. Do not claim it can provide all share prices until the actual API contract proves that.
+EGID identifies itself as the EGX-owned authorized data provider and describes live, delayed, historical and EOD services. A broader Feed API v1 Swagger UI is indexed at https://ticker.egidegypt.com/index.html, with market-watch, symbol-history, chart/date-range, trades and delayed-feed routes. It also lists POST /api/Settings/GetToken and request schemas. The advertised OpenAPI JSON and full schemas could not be retrieved in this review, so authentication, entitlement, request/response contracts, rate limits, OHLCV meaning and complete EGX coverage remain unverified. Route names are leads, not proof of a free feed or permission. No free personal-use entitlement for automated private retrieval, retention and processing has been established. See docs/EGID_TICKER_FEED_API_RESEARCH_2027-01-01.md.
 
 Official pages:
 - https://www.egidegypt.com/
 - https://egidegypt.com/market-data.html
+- https://ticker.egidegypt.com/index.html
 - https://indx.egidegypt.com/index.html
 
 ### EGX0
