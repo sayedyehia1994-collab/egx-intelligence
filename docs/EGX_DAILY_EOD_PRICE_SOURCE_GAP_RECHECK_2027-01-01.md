@@ -158,3 +158,29 @@ The official EGX beta page for **EGX30-TR — Index Since Inception** was re-ope
 ### Decision
 
 Keep the official EGX index-history page as a **manual, date-specific session-evidence research lead only**. Do not widen the official calendar coverage, add observed dates to closure/open-day overrides, enable source refresh, or claim daily equity price coverage from it. Reconsider only after an exact original capture is legitimately retained, its source identity and publication/retrieval chronology are reviewed, and the applicable storage/processing rights are established.
+
+## EGID market-data access and EOD-rights recheck — 2027-01-01
+
+Official EGID public material was reviewed alongside the public Swagger UI documentation:
+
+- Market Data service description: https://egidegypt.com/market-data.html
+- Public Feed API v1 Swagger UI: https://ticker.egidegypt.com/index.html
+- EGID company description: https://www.egidegypt.com/
+
+### Findings
+
+- EGID describes its market-data feed as a service disseminated directly or through its **Licensed Vendors**. It distinguishes real-time display/non-display services and describes delayed data as a subscriber service (15-minute delay, excluding order book).
+- EGID separately lists EOD reports as packaged **EOD Data products**, including Daily Report, index reports, sector reports, and intraday data reports.
+- The public Swagger UI exposes a documented Feed API surface, including endpoints named `GetSymbolsChartByDateRange`, `GetAllSymbolsChartByDateRange`, `GetSymbolHistory`, and `GetSymbolHistories`. The existence of public API documentation establishes that route names and schemas are publicly discoverable; it does not establish anonymous operational access, a free entitlement, or permission for unattended bulk retrieval.
+- The Swagger JSON endpoint was not retrievable through the public review path in this pass. No authenticated endpoint, token issuance flow, hidden route, or protected service was probed. No credentials were requested or used.
+- EGID's public material does not provide an explicit grant for this project to automate collection, retain a private archive, process the data, display it to users, or redistribute it. Nor does it establish that the documented historical endpoints are free for this intended use.
+
+### Rights and ingestion decision
+
+Keep EGID Feed API and EOD products **denied / not admitted** for automated ingestion pending written confirmation of the applicable product, pricing/entitlement, and rights for each intended use (automated retrieval, retention, internal processing, user-facing display, and redistribution). Do not create credentials, call protected routes, infer permission from Swagger visibility, or enable an adapter. This is a rights/entitlement gap, not a technical integration task.
+
+### Public evidence reviewed
+
+- https://egidegypt.com/market-data.html
+- https://ticker.egidegypt.com/index.html
+- https://www.egidegypt.com/
