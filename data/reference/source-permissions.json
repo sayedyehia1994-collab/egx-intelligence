@@ -208,7 +208,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "Blocked pending API credentials and written rights approval. Paid EGID products are excluded by project policy, so no use is open.",
+      "reason": "A public Feed API v1 Swagger UI is discoverable and lists candidate market-watch and historical chart/date-range routes, but the OpenAPI schemas, authentication, entitlement, full-universe EOD OHLCV semantics and no-cost personal-use terms remain unverified. No written permission is on file for automated collection, private retention or processing. Paid EGID products are excluded by project policy. Keep every use denied until exact written scope is evidenced.",
       "uses": {
         "collect": "denied",
         "store": "denied",
