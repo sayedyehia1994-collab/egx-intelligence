@@ -56,6 +56,10 @@ const invalid=[{...bars[0],high:bars[0].close-1}];
 assert.ok(engine.validateBars(invalid).errors.some(e=>e.code==="inconsistent_ohlc"));
 const badVolume=[{...bars[0],volume:-1}];
 assert.ok(engine.validateBars(badVolume).errors.some(e=>e.code==="invalid_volume"));
+const fractionalVolume=[{...bars[0],volume:1.5}];
+assert.ok(engine.validateBars(fractionalVolume).errors.some(e=>e.code==="invalid_volume"));
+const unsafeVolume=[{...bars[0],volume:Number.MAX_SAFE_INTEGER+1}];
+assert.ok(engine.validateBars(unsafeVolume).errors.some(e=>e.code==="invalid_volume"));
 const impossibleDate=[{...bars[0],date:"2026-02-30"}];
 assert.ok(engine.validateBars(impossibleDate).errors.some(e=>e.code==="invalid_date"));
 
