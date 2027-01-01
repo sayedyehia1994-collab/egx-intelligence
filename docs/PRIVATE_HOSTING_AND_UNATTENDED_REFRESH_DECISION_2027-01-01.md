@@ -122,6 +122,8 @@ A recursive inspection of the current PR head found no Worker entrypoint, no `wr
 
 The GitHub Actions validation run on the preceding commit passed, but its independent historical-data job correctly skipped legacy data checkout and downstream historical tests because the source-rights gate was not approved. That is a successful fail-closed decision, not evidence that the full historical research suite ran.
 
+Cloudflare's own pull-request bot comment subsequently confirmed that this repository's Git integration **builds and deploys previews for pull requests**. For commit `13c7dc5881bdc921661875f54fc86a1c15e404af`, Cloudflare reported **Failed / Not deployed** and an empty preview URL. This is stronger evidence than the earlier generic assumption: successful builds can create preview deployments, so do not trigger or repair a successful Worker build from this PR until preview deployment is explicitly authorized and the privacy boundary is verified. The current build failure is a Cloudflare build-pipeline issue, not proof of an application runtime defect; the dashboard build logs remain inaccessible in this review.
+
 ## Current status
 
 **Proposed, not deployed.** This document is a design proposal based on current public Cloudflare documentation. It does not create an account, change hosting, configure Access, create a database, request credentials, enable live data, deploy or merge to main.
