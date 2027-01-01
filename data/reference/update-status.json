@@ -282,9 +282,9 @@
       "lastSession": null,
       "expectedSession": null,
       "lagDays": null,
-      "failureReason": "شروط المصدر تمنع: display, redistribute",
+      "failureReason": "شروط المصدر تمنع: redistribute",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=prohibited",
-      "note": "The free plan is limited to personal non-commercial use; provider terms prohibit sharing, display and redistribution. EGX symbol coverage is not confirmed and commercial licensing is outside project policy."
+      "note": "The provider's personal-use terms may permit private research storage and owner-only display, but a free EGX EOD entitlement and project-specific display approval are not confirmed. The source-permission registry therefore keeps collection, storage, processing and display denied pending verification; redistribution remains prohibited. EGX symbol coverage is unconfirmed and commercial licensing is outside project policy."
     },
     {
       "id": "egxlytics_greenedge",
