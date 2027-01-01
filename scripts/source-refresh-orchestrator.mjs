@@ -131,7 +131,10 @@ export async function runSourceRefresh({
       continue;
     }
 
-    const adapter = adapters[sourceId];
+    // Only own data properties explicitly containing a function are adapters.
+    // Inherited names and accessor properties must not execute during adapter lookup.
+    const descriptor = adapters && Object.getOwnPropertyDescriptor(adapters, sourceId);
+    const adapter = descriptor && Object.hasOwn(descriptor, "value") ? descriptor.value : undefined;
     if (typeof adapter !== "function") {
       results.push({ sourceId, status: "not_configured", reason: "no_adapter_registered", permissionChecks });
       continue;
@@ -151,8 +154,15 @@ export async function runSourceRefresh({
       if (adapterStatus === "succeeded" &&
           (typeof output.batchId !== "string" || !output.batchId.trim() ||
            !validSessionDate(output.asOf) ||
-           !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
-        results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
+           !Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_or_empty_success_result", errorCode: "INCOMPLETE_OR_EMPTY_SUCCESS_RESULT", permissionChecks });
+        continue;
+      }
+      if (adapterStatus === "partial" &&
+          (typeof output.batchId !== "string" || !output.batchId.trim() ||
+           !validSessionDate(output.asOf) ||
+           !Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_or_unquantified_partial_result", errorCode: "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT", permissionChecks });
         continue;
       }
       if (adapterStatus !== "failed" && requestedSession !== null &&
@@ -167,9 +177,10 @@ export async function runSourceRefresh({
         admissionStatus: "not_evaluated",
         reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
         errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
-        batchId: typeof output?.batchId === "string" ? output.batchId : null,
-        asOf: typeof output?.asOf === "string" ? output.asOf : null,
-        recordCount: Number.isSafeInteger(output?.recordCount) && output.recordCount >= 0 ? output.recordCount : null,
+        // A provider-reported failure must never carry success-shaped batch metadata.
+        batchId: adapterStatus === "failed" ? null : (typeof output?.batchId === "string" ? output.batchId : null),
+        asOf: adapterStatus === "failed" ? null : (typeof output?.asOf === "string" ? output.asOf : null),
+        recordCount: adapterStatus === "failed" ? null : (Number.isSafeInteger(output?.recordCount) && output.recordCount >= 0 ? output.recordCount : null),
         permissionChecks
       });
     } catch (error) {

@@ -53,11 +53,12 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
     for(const b of inst.bars){
       bars++;
       if(!validGregorianDate(b.date)){errors.push(inst.ticker+": invalid Gregorian bar date");continue;}
+      if(validGregorianDate(batch.sessionDate)&&b.date>batch.sessionDate)errors.push(inst.ticker+": bar date cannot be later than the batch sessionDate");
       if(b.date<=prev)errors.push(inst.ticker+": bars must be strictly chronological and unique");
       prev=b.date;
       const vals=[b.open,b.high,b.low,b.close,b.volume];
       if(!vals.every(x=>typeof x==="number"&&Number.isFinite(x)))errors.push(inst.ticker+" "+b.date+": non-numeric OHLCV");
-      else if([b.open,b.high,b.low,b.close].some(x=>x<=0)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))errors.push(inst.ticker+" "+b.date+": inconsistent OHLCV range");
+      else if([b.open,b.high,b.low,b.close].some(x=>x<=0)||!Number.isSafeInteger(b.volume)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))errors.push(inst.ticker+" "+b.date+": inconsistent OHLCV range or volume must be a non-negative safe integer");
       if(b.currency&&b.currency!==batch.currency)errors.push(inst.ticker+" "+b.date+": currency mismatch");
     }
   }

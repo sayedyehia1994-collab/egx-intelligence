@@ -10,6 +10,12 @@ assert.equal(validateCorporateEvent({...base,sourceClass:"news_discovery"}).ok,f
 
 assert.ok(pending.warnings.some(x=>x.includes("does not prove subscription has opened")));
 assert.equal(validateCorporateEvent({...base,stage:"admitted"}).ok,false);
+assert.equal(validateCorporateEvent({...base,retrievedAt:"2026-12-28T09:59:00Z"}).ok,false,
+  "retrieval cannot precede the source publication timestamp");
+const reviewedWithoutReviewer=validateCorporateEvent({...base,stage:"reviewed"});
+assert.equal(reviewedWithoutReviewer.ok,false,"reviewed stage requires reviewer identity and timestamp");
+const reviewedBeforeRetrieval=validateCorporateEvent({...base,stage:"reviewed",reviewedBy:"reviewer-fixture",reviewedAt:"2026-12-28T10:04:00Z"});
+assert.equal(reviewedBeforeRetrieval.ok,false,"review cannot predate retrieval of the evidence being reviewed");
 const evidenceBytes=Buffer.from("verified primary disclosure fixture");
 const evidenceHash=createHash("sha256").update(evidenceBytes).digest("hex");
 const admitted={...base,sourceId:"egx_official",stage:"admitted",instrumentId:"EGX:TEST",sourceDocumentHash:"sha256:"+evidenceHash,reviewedBy:"reviewer-fixture",reviewedAt:"2026-12-29T10:00:00Z"};

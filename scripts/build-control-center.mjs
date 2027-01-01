@@ -22,6 +22,7 @@ export function buildControlCenter({
   bundle = null,
   corporateActions = null,
   marketDataQuality = null,
+  sessionCoverage = null,
   priceDiscontinuity = null,
   financialMetrics = null,
   earningsQualityReview = null,
@@ -77,6 +78,37 @@ export function buildControlCenter({
       : qualityStatus === "pass" ? "No blocked or review-required instruments were reported."
       : "One or more instruments require review or are blocked; dependent calculations must honor per-instrument gates.",
     { passTickers, reviewTickers, blockedTickers, asOf: quality?.asOf ?? quality?.asof ?? null, reportedStatus: quality?.status ?? null }
+  ));
+
+  const coverageCountsValid = sessionCoverage?.status === "PROVISIONAL_NOT_ADMITTED"
+    && Number.isSafeInteger(sessionCoverage.universeCount) && sessionCoverage.universeCount > 0
+    && Number.isSafeInteger(sessionCoverage.eligibleInstrumentCount) && sessionCoverage.eligibleInstrumentCount >= 0
+    && Number.isSafeInteger(sessionCoverage.excludedInstrumentCount) && sessionCoverage.excludedInstrumentCount >= 0
+    && Number.isSafeInteger(sessionCoverage.validBarCount) && sessionCoverage.validBarCount >= 0
+    && Number.isSafeInteger(sessionCoverage.evidencedNoTradeOrHaltCount) && sessionCoverage.evidencedNoTradeOrHaltCount >= 0
+    && Number.isSafeInteger(sessionCoverage.providerMissingCount) && sessionCoverage.providerMissingCount >= 0
+    && sessionCoverage.eligibleInstrumentCount + sessionCoverage.excludedInstrumentCount === sessionCoverage.universeCount
+    && sessionCoverage.validBarCount + sessionCoverage.evidencedNoTradeOrHaltCount + sessionCoverage.providerMissingCount === sessionCoverage.eligibleInstrumentCount
+    && finite(sessionCoverage.barCoverageOfActiveUniverse) && sessionCoverage.barCoverageOfActiveUniverse >= 0 && sessionCoverage.barCoverageOfActiveUniverse <= 1
+    && finite(sessionCoverage.sessionClassificationCoverageOfActiveUniverse) && sessionCoverage.sessionClassificationCoverageOfActiveUniverse >= 0 && sessionCoverage.sessionClassificationCoverageOfActiveUniverse <= 1;
+  const sessionCoverageStatus = !sessionCoverage || !coverageCountsValid ? "unknown" : "review_required";
+  gates.push(gate(
+    "session_coverage",
+    sessionCoverageStatus,
+    !sessionCoverage ? "Per-session full-universe price coverage report is unavailable."
+      : !coverageCountsValid ? "Session coverage report is malformed or is not an explicitly provisional reconciler output."
+      : "Coverage is diagnostic only and remains PROVISIONAL_NOT_ADMITTED; synthetic or externally asserted evidence cannot authorize price-history use.",
+    {
+      status: sessionCoverage?.status ?? null,
+      sessionDate: sessionCoverage?.sessionDate ?? null,
+      universeCount: Number.isSafeInteger(sessionCoverage?.universeCount) ? sessionCoverage.universeCount : null,
+      eligibleInstrumentCount: Number.isSafeInteger(sessionCoverage?.eligibleInstrumentCount) ? sessionCoverage.eligibleInstrumentCount : null,
+      validBarCount: Number.isSafeInteger(sessionCoverage?.validBarCount) ? sessionCoverage.validBarCount : null,
+      evidencedNoTradeOrHaltCount: Number.isSafeInteger(sessionCoverage?.evidencedNoTradeOrHaltCount) ? sessionCoverage.evidencedNoTradeOrHaltCount : null,
+      providerMissingCount: Number.isSafeInteger(sessionCoverage?.providerMissingCount) ? sessionCoverage.providerMissingCount : null,
+      barCoverageOfActiveUniverse: finite(sessionCoverage?.barCoverageOfActiveUniverse) ? sessionCoverage.barCoverageOfActiveUniverse : null,
+      sessionClassificationCoverageOfActiveUniverse: finite(sessionCoverage?.sessionClassificationCoverageOfActiveUniverse) ? sessionCoverage.sessionClassificationCoverageOfActiveUniverse : null
+    }
   ));
 
   const discontinuity = priceDiscontinuity ?? bundle?.artifacts?.find(item => item.id === "priceDiscontinuity");
@@ -158,7 +190,7 @@ export function buildControlCenter({
 
   const gateById = Object.fromEntries(gates.map(item => [item.id, item]));
   const dependencyGraph = {
-    price_history: ["market_data_quality", "price_integrity", "source_freshness", "source_rights"],
+    price_history: ["market_data_quality", "session_coverage", "price_integrity", "source_freshness", "source_rights"],
     total_return: ["price_integrity", "corporate_action_basis", "source_rights"],
     technical_research: ["price_history", "corporate_action_basis"],
     earnings_quality: ["earnings_quality_review", "source_rights"],
@@ -170,7 +202,7 @@ export function buildControlCenter({
     macro_ownership: ["macro_ownership_governance", "source_rights"],
     research_decisions: ["decision_ledger", "source_freshness"],
     personal_research_workspace: ["personal_workspace"],
-    control_center: ["research_bundle", "market_data_quality", "corporate_action_basis", "price_integrity", "source_freshness", "source_rights"]
+    control_center: ["research_bundle", "market_data_quality", "session_coverage", "corporate_action_basis", "price_integrity", "source_freshness", "source_rights"]
   };
   const capabilityCache = new Map();
   function resolveCapability(id, stack = []) {
@@ -227,6 +259,7 @@ export function buildControlCenter({
       researchBundle: summarizeInput(bundle, "central research bundle"),
       corporateActions: summarizeInput(ca, "corporate-action audit"),
       marketDataQuality: summarizeInput(quality, "market-data quality audit"),
+      sessionCoverage: summarizeInput(sessionCoverage, "per-session instrument coverage report"),
       priceDiscontinuity: summarizeInput(discontinuity, "price-discontinuity ledger"),
       financialMetrics: summarizeInput(metrics, "financial metrics index"),
       earningsQualityReview: summarizeInput(earningsQualityReview, "earnings-quality review"),
@@ -273,6 +306,7 @@ async function main() {
     bundle: await readJson(args.bundle, true),
     corporateActions: await readJson(args["corporate-actions"]),
     marketDataQuality: await readJson(args["market-data-quality"]),
+    sessionCoverage: await readJson(args["session-coverage"]),
     priceDiscontinuity: await readJson(args["price-discontinuity"]),
     financialMetrics: await readJson(args["financial-metrics"]),
     earningsQualityReview: await readJson(args["earnings-quality"]),

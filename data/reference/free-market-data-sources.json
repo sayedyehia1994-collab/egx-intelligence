@@ -32,14 +32,15 @@
         "published_reports",
         "listed_instrument_directory_268_entries_observed",
         "daily_index_history_observed_for_EGX30_TR",
-        "no_full_universe_equity_OHLCV_archive_verified"
+        "no_full_universe_equity_OHLCV_archive_verified",
+        "official_monthly_report_stock_level_summary_close_high_low_volume_value_not_daily_OHLCV_bars"
       ],
       "access": "public beta website exposes market summary, index values, price ticker, active stocks, disclosures and market notices for manual review; no public production API or automated collection permission is assumed",
       "automation_status": "not_verified",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 1,
-      "admission": "official_primary_manual_evidence_candidate; beta interface visibly publishes live market summary and price ticker but this does not authorize automated collection, durable storage, processing, display or redistribution; any price batch still requires written rights evidence, original capture provenance, session completeness and instrument identity validation",
+      "admission": "official_primary_manual_evidence_candidate; beta interface visibly publishes live market summary and price ticker but this does not authorize automated collection, durable storage, processing, display or redistribution; any price batch still requires written rights evidence, original capture provenance, session completeness and instrument identity validation Official monthly reports include stock-level monthly summary fields such as close, maximum/minimum, traded value, volume and trade count, but do not provide a daily per-stock OHLCV series; use only as a monthly cross-check, not as the missing daily feed.",
       "url": "https://beta.egx.com.eg/ar",
       "observed_capabilities": [
         "market_summary",
@@ -50,7 +51,8 @@
         "listed_instrument_directory_268_entries_observed",
         "disclosures",
         "listing_decisions",
-        "market_notices"
+        "market_notices",
+        "official_monthly_report_stock_level_summary_not_daily_bars"
       ],
       "observation_url": "https://beta.egx.com.eg/en",
       "observed_at": "2026-12-29",
@@ -139,20 +141,25 @@
         "individual_stock_eod_ohlcv_csv_downloads",
         "market_snapshot_csv",
         "dividend_calendar",
-        "site_claims_all_active_stocks_but_no_verified_universe_completeness"
+        "site_claims_all_active_stocks_but_no_verified_universe_completeness",
+        "manual_user_initiated_single_symbol_daily_OHLCV_CSV_download_page_observed",
+        "upstream_commercial_market_data_provider_undisclosed",
+        "methodology_warns_missing_corporate_actions_stale_thinly_traded_prices_and_later_provider_corrections_not_reflected",
+        "terms_last_updated_2026_12_19_explicitly_limit_use_to_personal_purposes"
       ],
-      "access": "public_pages_and_csv_downloads",
+      "access": "Manual browser download only. Page offers one-stock OHLCV CSV (open/high/low/close/volume) and ready-made market snapshots, and states personal use up to 100 downloads/hour. Terms last updated 2026-12-19 expressly prohibit automated-program scraping and republishing data files. No automated access.",
       "automation_status": "blocked_by_published_terms",
       "storage_rights": "personal_use_only; automated_scraping_and_data_republication_prohibited",
       "display_rights": "not_granted_for_platform_redisplay",
       "priority": 2,
-      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms",
+      "admission": "manual_personal_reference_only; automated collection and platform redisplay prohibited. The current terms expressly restrict use to personal purposes and prohibit automated scraping and republication of data files. Methodology identifies only an unnamed commercial upstream provider and warns about missing corporate-action records, stale closes for thinly traded securities, and provider corrections not being propagated to published reports. A manually user-operated local CSV may be inspected for the user's own personal reference, but must not be imported into EGX Intelligence or its platform archive absent written permission from both relevant rights holders and an approved provenance chain.",
       "url": "https://www.egx0.com/data",
       "methodology_url": "https://www.egx0.com/methodology",
       "terms_review_url": "https://www.egx0.com/terms",
-      "terms_reviewed_at": "2026-12-29",
-      "methodology_reviewed_at": "2026-12-29",
-      "upstream_provenance": "site states that closing prices, dividends, splits and symbol lists come from an unnamed commercial market-data provider; upstream identity and rights chain not disclosed"
+      "terms_reviewed_at": "2027-01-01",
+      "methodology_reviewed_at": "2027-01-01",
+      "upstream_provenance": "2026-12-19 methodology says closing prices, dividends, splits, symbol lists and headlines come from an unnamed commercial market-data provider; upstream identity and licence chain remain undisclosed.",
+      "lineage": "2026-12-19 methodology says closing prices, dividends, splits, symbol lists and headlines come from an unnamed commercial market-data provider; upstream identity and licence chain remain undisclosed."
     },
     {
       "id": "datacedar_free",
@@ -162,26 +169,32 @@
         "datacedar.com",
         "api.datacedar.com"
       ],
-      "free_access": "free_api_key_required; Explorer plan: one_year_daily_and_seven_days_minute_where_available; three_symbols_per_request; one_request_per_second",
+      "free_access": "free_API_key_required; Explorer: one_year_daily_bars_and_seven_days_minute_bars_where_available; API reference documents batch bars up_to_three_symbols_per_request and one_request_per_second; EGX landing page still says one_call_per_symbol, so EGX batch applicability is unresolved",
       "coverage": [
-        "provider_lists_261_egx_listings_but_current_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page",
-        "daily_history_start_varies_by_symbol_and_no_symbol_starts_before_2016_per_provider",
-        "minute_history_begins_when_provider_recording_started_and_is_not_backfilled",
-        "daily_bars_and_minute_bars_are_separate_feeds_and_may_differ",
-        "intraday_coverage_may_omit_auction_executions",
-        "directory_listing_does_not_establish_bar_coverage_or_same_session_completeness"
+        "provider_lists_261_EGX_symbol_pages_but_explicitly_says_daily_availability_varies_by_symbol",
+        "daily_history_start_varies_by_symbol; free_plan_reads_one_year_of_available_daily_bars",
+        "API_reference_documents_GET_v3_stocks_bars_batch_endpoint_up_to_plan_batch_size; Explorer_limit_three_symbols_per_request",
+        "EGX_landing_page_conflicts_with_general_API_reference_by_describing_one_call_per_symbol; batch_availability_for_EGX_unconfirmed",
+        "daily_EOD_publication_time_and_same_session_completeness_not_guaranteed_in_reviewed_docs",
+        "provider_terms_prohibit_systematic_acquisition_mirroring_reconstruction_or_maintenance_of_a_substantial_portion_of_archive"
       ],
-      "access": "documented_REST_API_with_free_key",
-      "automation_status": "bounded_internal_research_only_after_terms_review",
-      "storage_rights": "internal_research_only: published_terms_allow_reasonable_bounded_query_results_and_derived_analytics; no_bulk_archive_replication",
-      "display_rights": "raw_or_substantially_similar_data_redistribution_prohibited; derived_results_must_not_expose_or_enable_reconstruction_of_substantial_records",
+      "access": "documented_REST_API_with_free_key; bounded research queries only; batch endpoint documented generally but EGX page wording conflicts",
+      "automation_status": "bounded_research_only_terms_prohibit_bulk_copy",
+      "storage_rights": "internal_bounded_queries_only; reasonable query results and derived analytics may be retained for internal research; systematic acquisition, mirroring or maintaining a substitute for a substantial portion of the archive is prohibited without separate written order",
+      "display_rights": "raw_or_substantially_similar_data_redistribution_prohibited; derived results must not expose or enable reconstruction of substantial records",
       "priority": 2,
-      "admission": "not_selected_for_full_universe_or_production_ingestion; current_public_coverage_page_reports_only_3_of_261_with_enough_recent_daily_prices_for_a_full_page; bounded_internal_queries_may_be_considered_only_after_explicit_project_scope_approval; no_archive_replication_or_raw_data_redistribution",
+      "admission": "not_admitted_for_full_universe_daily_ingestion. The terms permit bounded internal research queries and reasonable retained results, but prohibit systematic acquisition/mirroring/reconstruction of a substantial archive portion and bulk/offline/database replication absent separate written order. Only genuinely bounded research queries may be evaluated under the independent permission gate; current project source-permission registry continues to deny collect/store/process pending explicit project-scope review. Daily EGX coverage varies by symbol; EOD publication timing and same-session completeness are unverified; the EGX page describes one call per symbol despite a general batch endpoint in API docs.",
       "url": "https://datacedar.com/markets/egx",
       "terms_review_url": "https://datacedar.com/terms",
-      "terms_reviewed_at": "2026-12-29",
+      "terms_reviewed_at": "2027-01-01",
       "coverage_review_url": "https://datacedar.com/markets/egx",
-      "coverage_reviewed_at": "2026-12-29"
+      "coverage_reviewed_at": "2027-01-01",
+      "evidence_urls": [
+        "https://datacedar.com/pricing",
+        "https://datacedar.com/docs",
+        "https://datacedar.com/markets/egx",
+        "https://datacedar.com/terms"
+      ]
     },
     {
       "id": "yahoo_yfinance",
@@ -243,20 +256,27 @@
         "provider_claims_all_EGX_listings_live_quotes_trades_bars_and_full_history",
         "REST_and_WebSocket_claimed"
       ],
-      "access": "developer_preview; API key signup advertised; no credentials requested or endpoint tested",
+      "access": "developer_preview; signup and API-key workflow advertised; public quickstart shows authenticated account and paper-order calls but the reviewed page does not expose a verifiable market-data response schema; no credentials requested and no endpoint tested",
       "automation_status": "blocked_pending_identity_data_provenance_and_final_contract_review",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 2,
-      "admission": "Do not integrate: public legal center labels Terms of Service a design draft and says body text is placeholder; no completed API licence, data-processing agreement, exchange authorization, data provenance or operating entity evidence verified. Free pricing claims are not a data licence.",
+      "admission": "Do not integrate: pricing claims free real-time quotes/trades/bars for every EGX listing and full historical bars, but the legal center explicitly labels the Terms of Service a design draft with placeholder body text; no completed API License & Developer Agreement or Data Processing Agreement text, exchange authorization, source provenance, data retention/display rights, or independently verifiable operator identity was established. The public docs page reviewed exposes a quickstart and endpoint-category navigation, not a usable market-data schema/coverage specification. Free pricing claims are not a data licence.",
       "url": "https://egxapi.com/",
       "pricing_url": "https://egxapi.com/pricing/",
       "legal_url": "https://egxapi.com/legal/",
       "evidence_urls": [
+        "https://egxapi.com/",
         "https://egxapi.com/pricing/",
-        "https://egxapi.com/legal/"
+        "https://egxapi.com/docs/",
+        "https://egxapi.com/legal/",
+        "https://egxapi.com/status/"
       ],
-      "observed_at": "2026-12-29"
+      "observed_at": "2027-01-01",
+      "documentation_url": "https://www.egxapi.com/docs/",
+      "status_url": "https://egxapi.com/status/",
+      "legal_review_finding": "Terms of Service page states design draft; all substantive clauses are placeholder text pending counsel wording. Legal page lists API License & Developer Agreement and Data Processing Agreement but reviewed page does not provide completed agreement text.",
+      "data_contract_review_finding": "Quickstart shows GET /v2/account and POST /v2/orders with API-key authentication; reviewed public page does not expose the market-data bars request/response schema, symbol universe, historical pagination semantics, or OHLCV field definitions."
     },
     {
       "id": "egx_mcp_unofficial",
@@ -276,7 +296,7 @@
       ],
       "access": "public_MCP_service_requires_user_account_or_API_key_per_provider_terms",
       "automation_status": "bounded_research_only_terms_prohibit_bulk_copy",
-      "storage_rights": "no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms",
+      "storage_rights": "no_bulk_copy_or_resale; internal_bounded_queries_only",
       "display_rights": "redistribution_not_authorized_by_exchange",
       "priority": 3,
       "admission": "unofficial_discovery_and_bounded_research_only; provider_states_EGX_has_not_authorized_redistribution; never_primary",
@@ -322,7 +342,213 @@
         ],
         "integration_status": "documentation_discovered_not_authenticated_not_tested",
         "credential_status": "no_project_credentials_supplied_or_requested",
-        "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing."
+        "restrictions": "Do not request tokens, call authenticated endpoints, or ingest data until EGID confirms approved access method, credentials, terms, retention and display rights in writing.",
+        "feed_api_v1": {
+          "swagger_ui": "https://ticker.egidegypt.com/index.html",
+          "openapi_document": "https://ticker.egidegypt.com/swagger/v1/swagger.json",
+          "specification": "OpenAPI 3 (OAS3), public Feed API v1 Swagger UI",
+          "observation": "Current publicly indexed Feed API v1 Swagger UI labels OAS3 and lists the routes and schema names. The OpenAPI JSON body was not retrievable through the public review route. EGID Market Data page separately markets real-time/delayed feeds and packaged EOD reports. Routes are research leads only; not evidence of EOD OHLCV, full-universe coverage, free entitlement, or retention rights.",
+          "eod_research_routes": [
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+              "scope": "candidate multi-symbol date-range chart/history route; request and response schema not inspected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartByDateRange",
+              "scope": "candidate selected-symbol date-range route; request and response schema not inspected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChart",
+              "scope": "candidate multi-symbol chart route; date range and returned fields unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartWithValues",
+              "scope": "candidate chart route with values; field meanings and semantics unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolHistory",
+              "scope": "candidate per-symbol history route; response fields and history depth unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolHistories",
+              "scope": "candidate historical-series route; parameters and response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolChart",
+              "scope": "candidate single-symbol chart route; response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolGraphData",
+              "scope": "graph/series route; not yet proven to return normalized OHLCV"
+            }
+          ],
+          "delayed_route_group": "The public Swagger UI explicitly lists a distinct DelayedFeed route group. EGID's public Market Data page describes delayed data as a 15-minute delayed service, and EOD reports as separate packaged products. No free access, automation, retention, private processing or display rights are inferred.",
+          "authentication_routes": [
+            {
+              "method": "POST",
+              "path": "/api/Settings/GetToken",
+              "scope": "token issuance; no credential, entitlement or token-lifecycle details verified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Settings/getMyIP",
+              "scope": "IP utility; not a market-data entitlement"
+            }
+          ],
+          "integration_status": "documentation_discovered_not_authenticated_not_tested",
+          "credential_status": "no_project_credentials_supplied_or_requested",
+          "rights_status": "no_free_personal_automation_storage_or_processing_entitlement_verified",
+          "restrictions": "Do not request tokens, call authenticated endpoints, probe protected routes, or ingest data until EGID confirms the approved access method, no-cost entitlement if any, and written permission for automated private collection, retention and processing. No display to others or redistribution is in scope.",
+          "swagger_ui_observation": {
+            "checked_on": "2027-01-01",
+            "evidence": "Public Swagger UI index listing, surfaced by web search and re-opened. The page itself returned no readable lines in browser extraction; this is an endpoint/schema-name inventory only, not a downloaded OpenAPI schema.",
+            "verified_schema_names": [
+              "Period",
+              "DateInterval",
+              "HistoryReqDto",
+              "SymbolChartRequest",
+              "SymbolChartByDateRequest",
+              "ExchangeRateDto",
+              "IndexChange",
+              "BulkIndexesChangeDto",
+              "AuthenticationParameterReqDto"
+            ]
+          },
+          "market_watch_routes": [
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetAllMarketWatch",
+              "scope": "market-watch snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetEGXMarketWatch",
+              "scope": "EGX market-watch snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetTodayMarketWatch",
+              "scope": "current-session snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetMarketWatchForSymbol",
+              "scope": "single-symbol market-watch snapshot"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetMarketWatchForSymbolList",
+              "scope": "selected-symbol market-watch snapshot"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetEGXINDICESDETAILS",
+              "scope": "index details only; not equity OHLCV"
+            }
+          ],
+          "delayed_feed_routes": [
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getAllMarketWatch",
+              "scope": "delayed market-watch snapshot; separate entitlement not assumed"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getEGXMarketWatch",
+              "scope": "delayed EGX market-watch snapshot"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getTodayMarketWatch",
+              "scope": "delayed current-session market-watch snapshot"
+            },
+            {
+              "method": "POST",
+              "path": "/api/DelayedFeed/getSymbolHistory",
+              "scope": "delayed symbol history; separate entitlement and OHLCV semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/GetSymbolHistories",
+              "scope": "delayed historical series; separate entitlement and response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getSymbolGraphData",
+              "scope": "delayed graph data; field semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getIndexHistory",
+              "scope": "delayed index history only"
+            }
+          ],
+          "full_universe_status": "not_verified; no authenticated call, response sample, symbol count, per-symbol completeness or end-of-day finalization check performed",
+          "schema_status": "schema_names_visible_in_public_UI; OpenAPI JSON body and detailed request/response schemas not retrieved or validated",
+          "documented_endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetAllSymbolsChartByDateRange",
+              "scope": "candidate multi-symbol date-range chart/history route; request/response schema not retrieved"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartByDateRange",
+              "scope": "candidate selected-symbol date-range route; request/response schema not retrieved"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChart",
+              "scope": "candidate multi-symbol chart route; date range and returned fields unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartWithValues",
+              "scope": "candidate chart route with values; field semantics unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolHistory",
+              "scope": "candidate per-symbol history route; response fields/history depth unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolHistories",
+              "scope": "candidate historical-series route; parameters/response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolChart",
+              "scope": "candidate single-symbol chart route; response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetSymbolGraphData",
+              "scope": "graph/series route; normalized OHLCV not proven"
+            }
+          ],
+          "verified_schema_names": [
+            "Period",
+            "DateInterval",
+            "HistoryReqDto",
+            "SymbolChartRequest",
+            "SymbolChartByDateRequest",
+            "ExchangeRateDto",
+            "IndexChange",
+            "BulkIndexesChangeDto",
+            "AuthenticationParameterReqDto"
+          ],
+          "eod_product_distinction": "EGID public Market Data page describes EOD reports as separately packaged data products. Public chart/history routes do not establish a free EOD feed.",
+          "acceptance_status": "not_admitted_schema_and_rights_unverified"
+        }
       }
     },
     {
@@ -520,30 +746,40 @@
     },
     {
       "id": "eodhd_global_api",
-      "name": "EOD Historical Data global API",
+      "name": "EOD Historical Data global API (EGX directory listed; free daily whole-market access not viable on published quota)",
       "class": "third_party_global_market_data",
       "domains": [
         "eodhd.com"
       ],
-      "free_access": "free_plan_20_calls_per_day_and_one_year_EOD_history_for_supported_symbols",
+      "free_access": "Free plan: 20 API calls/day and one year of EOD history; no evidence free EGX bulk entitlement. Bulk API whole-exchange request costs 100 calls per exchange per day; EGX directory lists 277 active tickers.",
       "coverage": [
-        "60_plus_exchanges_claimed; Egypt_symbol_support_must_be_checked_via_exchange_list",
-        "bulk_API_not_in_free_plan"
+        "provider_EGX_exchange_page_lists_277_active_tickers_and_MIC_NILX",
+        "individual_EGX_ticker_pages_advertise_EOD_package_at_USD_19.99_per_month",
+        "free_plan_is_limited_to_20_API_calls_per_day_and_one_year_EOD_history",
+        "whole_exchange_Bulk_API_request_costs_100_API_calls_per_exchange_per_day_exceeding_free_daily_quota",
+        "per_ticker_daily_retrieval_for_277_listed_active_tickers_cannot_be_completed_with_20_calls_per_day_if_each_symbol_requires_a_request",
+        "no_point_in_time_universe_reconciliation_or_complete_per_ticker_daily_OHLCV_history_verified"
       ],
-      "access": "free API key; 20 calls/day; one-year EOD history",
-      "automation_status": "personal_noncommercial_use_only; project_use_not_eligible",
-      "storage_rights": "private_personal_noncommercial_storage_only",
-      "display_rights": "prohibited_for_sharing_display_or_redistribution_under_personal_plan",
+      "access": "Public EGX exchange directory, individual Egyptian ticker product pages, free-plan marketing page and personal-use terms reviewed; no account, API key or request used",
+      "automation_status": "not_admitted_free_plan_daily_quota_is_insufficient_for_documented_whole_exchange_bulk_request_and_277_symbol_coverage; paid_plans_excluded",
+      "storage_rights": "personal-use FAQ explicitly permits private storage, manipulation, analysis, backtesting and automated calculations for one individual",
+      "display_rights": "personal-use FAQ explicitly permits owner-only private display on own computer, phone and tablet; no display to others",
       "priority": 4,
-      "admission": "Not suitable for EGX Intelligence. Provider terms limit free/personal plans to private non-commercial use and prohibit sharing, display and redistribution. Coverage of EGX tickers must be checked separately and no paid plan may be used under project policy.",
-      "url": "https://eodhd.com/lp/historical-eod-api",
+      "admission": "Do not integrate under current no-purchase policy. The Free plan is limited to 20 API calls/day; EODHD documents a whole-exchange Bulk API request at 100 calls per exchange per day, so the documented whole-market route exceeds the free quota. The EGX directory lists 277 active tickers; per-symbol polling would also exceed 20 calls/day if each ticker needs a request. Individual Egyptian ticker pages advertise the EOD Historical package at USD 19.99/month. EODHD's personal-use FAQ explicitly permits one-person private research, automated calculations, storage and display to the owner on their own devices; redistribution and access by others remain prohibited. The legal terms contain broader wording against displaying data, while the specific FAQ expressly clarifies private owner-device display and says it reflects the terms. Treat that as permitted only for the exact personal-use case described. No account, key, API call or purchase was made.",
+      "url": "https://eodhd.com/exchange/EGX",
       "terms_url": "https://eodhd.com/financial-apis/terms-conditions",
       "evidence_urls": [
+        "https://eodhd.com/exchange/EGX",
+        "https://eodhd.com/financial-summary/IBCT.EGX",
+        "https://eodhd.com/financial-summary/AMPI.EGX",
         "https://eodhd.com/lp/historical-eod-api",
+        "https://eodhd.com/pricing",
         "https://eodhd.com/financial-apis/terms-conditions",
-        "https://eodhd.com/financial-apis/commercial-vs-personal-license-use"
+        "https://eodhd.com/help/plans",
+        "https://eodhd.com/help/personal-use",
+        "https://eodhd.com/help/limits"
       ],
-      "observed_at": "2026-12-29"
+      "observed_at": "2027-01-01"
     },
     {
       "id": "egxlytics_greenedge",
@@ -572,6 +808,375 @@
         "https://egxlytics.com/docs"
       ],
       "observed_at": "2026-12-29"
+    },
+    {
+      "id": "thndr_official_mcp",
+      "name": "Thndr official MCP market-data tools",
+      "class": "broker_official_assistant_integration",
+      "domains": [
+        "docs.thndr.app",
+        "mcp.thndr.app",
+        "thndr.app"
+      ],
+      "free_access": "requires_Thndr_account_and_owner_approved_MCP_connection; no separate API price published in reviewed docs",
+      "coverage": [
+        "official_tools_include_EGX_instrument_search_delayed_instrument_info_price_history_market_watch_dividends_and_top_movers",
+        "field_level_OHLCV_schema_full_point_in_time_EGX_universe_and_history_depth_not_published_in_reviewed_tool_catalogue",
+        "market_data_may_be_delayed",
+        "published_2025_terms_restrict_automated_agents_queries_scraping_data_mining_and_similar_competitive_service_use"
+      ],
+      "access": "official_Thndr_MCP_with_user_sign_in_tool_allowlist_and_mobile_approval; interactive assistant access",
+      "automation_status": "prohibited_by_published_terms_pending_explicit_written_exception",
+      "storage_rights": "not_verified_for_external_private_archive_or_systematic_EOD_collection",
+      "display_rights": "owner_approved_interactive_assistant use documented; copying/downloading/displaying service content and external-app display not authorized by reviewed terms",
+      "priority": 2,
+      "admission": "interactive owner-approved research interface only; not admitted as an EGX Intelligence source adapter or unattended EOD collector. Official MCP documentation does not override Thndr Terms & Conditions Version 1.2 (15 March 2025), which prohibit automated agents/scripts generating automated searches, requests or queries, scraping/data mining, and using the Services to build a similar or competitive service; copying/downloading/displaying content is restricted except as expressly permitted. Reconsider only on explicit written exception covering this exact external personal research platform and each intended use.",
+      "url": "https://docs.thndr.app/tools",
+      "documentation_urls": [
+        "https://docs.thndr.app/tools",
+        "https://docs.thndr.app/how-it-works",
+        "https://docs.thndr.app/"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "egx_news_historic_daily_paid",
+      "name": "EGX.news historical daily EOD CSV and S3 delivery",
+      "class": "commercial_EGX_market_data_provider",
+      "domains": [
+        "egx.news",
+        "www.egx.news"
+      ],
+      "free_access": "free_samples_and_limited_RapidAPI_developer_tier_for_live_quotes_depth; historical_daily_EOD_advertised_at_USD_1_per_stock; automated_S3_delivery_requires_subscription",
+      "coverage": [
+        "provider_advertises_276_EGX_stocks",
+        "full_IPO_to_present_adjusted_daily_series_CSV",
+        "automated_daily_after_close_delivery_to_customer_S3_bucket",
+        "full_market_scope_priced_separately",
+        "limited_free_RapidAPI_live_quote_depth_tier_advertised",
+        "free_live_tier_not_evidence_of_historical_daily_EOD_OHLCV"
+      ],
+      "automation_status": "technically_advertised_but_paid_and_excluded",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 5,
+      "admission": "Do not integrate under the no-purchase policy. Public catalogue advertises a free RapidAPI developer tier for live quotes/depth, but no historical daily EOD OHLCV entitlement is established by that tier. Historic daily EOD is advertised at USD 1 per stock plus billed automated S3 delivery. The visible catalogue does not establish private retention/derived-research licence terms; no API call, account, key, order or data retrieval was made.",
+      "url": "https://www.egx.news/en/our-data",
+      "evidence_urls": [
+        "https://www.egx.news/en/our-data",
+        "https://www.egx.news/en/about"
+      ],
+      "observed_at": "2027-01-01",
+      "access": "Public catalogue offers free samples and a limited RapidAPI developer tier for live quote/depth REST access; historic daily EOD CSV is priced at USD 1 per stock and automated S3 delivery is billed. No account, key, API call, order or download performed."
+    },
+    {
+      "id": "apify_mansalabs_egx_stock_data",
+      "name": "Mansa Labs EGX Stock Data Apify Actor",
+      "class": "commercial_third_party_EGX_data_aggregator",
+      "domains": [
+        "apify.com",
+        "mansaapi.com"
+      ],
+      "free_access": "Try_for_free_listing_but_pay_per_result_pricing_from_USD_15_per_1000_results_plus_USD_0.005_per_run; no durable free whole-market entitlement verified",
+      "coverage": [
+        "actor_claims_231_EGX_securities",
+        "daily_OHLCV_history_claimed_back_to_1990s_for_some_symbols",
+        "history_schema_includes_date_open_high_low_close_adj_close_volume",
+        "sample_history_open_is_null",
+        "live_board_refresh_claimed_about_every_30_minutes",
+        "upstream_source_and_exchange_authorization_not_disclosed_in_reviewed_listing"
+      ],
+      "automation_status": "not_admitted_paid_usage_and_upstream_provenance_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 5,
+      "admission": "Do not integrate under the no-purchase policy. The Actor advertises daily OHLCV for 231 securities and history to the 1990s for some symbols, but prices from USD 15 per 1,000 returned rows plus USD 0.005 per run. Its example history row has open=null, so the advertised OHLCV is not consistently complete in the published sample. Upstream provenance and data rights are not established by the Actor listing; no run, account, token or data retrieval was performed.",
+      "url": "https://apify.com/mansalabs/egx-stock-data",
+      "evidence_urls": [
+        "https://apify.com/mansalabs/egx-stock-data",
+        "https://apify.com/mansalabs/egx-stock-data/api"
+      ],
+      "observed_at": "2027-01-01",
+      "access": "Public Actor listing and API schema/sample only; pay-per-result pricing starts at USD 15 per 1,000 rows plus USD 0.005 per run; no account, token, actor run or data retrieval performed."
+    },
+    {
+      "id": "younit_efg_hermes_api",
+      "name": "Younit by EFG Hermes — official EGX/NILEX market-data API",
+      "class": "broker_official_market_data_api",
+      "domains": [
+        "younit.io",
+        "efghermesone.com",
+        "tradingapis.efghermesone.com",
+        "github.com"
+      ],
+      "free_access": "API credentials required; account must have Younit enabled; no verified free unattended external-platform data licence",
+      "coverage": [
+        "EGX_and_NILEX_symbol_universe_exposed_by_official_SDK",
+        "historical_daily_weekly_monthly_candles_per_symbol",
+        "today_intraday_trade_tape_candles",
+        "historical_daily_open_is_previous_session_close_not_first_trade",
+        "historical_daily_close_is_last_trade_not_necessarily_official_EGX_close",
+        "SDK_does_not_establish_complete_point_in_time_universe_or_data_entitlement"
+      ],
+      "access": "Public official SDK, documentation, licence and platform terms only; no account, Trading ID, API key, token, authenticated request or market data retrieval.",
+      "automation_status": "blocked_pending_younit_specific_data_terms_and_written_project_scope_authorization",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "Do not integrate or collect. Apache-2.0 applies to the SDK software only. Public EFG Hermes ONE Terms and Conditions prohibit downloading EFG Data and copying/reproducing/republishing/distributing/transmitting it. The Younit API launch supports developer use cases, but no Younit-specific data licence or written exception was found that expressly authorizes this project's unattended retrieval, private retention, internal processing, display or redistribution. Historical daily open semantics also differ from true session open. Reconsider only after a current Younit-specific agreement explicitly grants the exact required uses and confirms data provenance, coverage, corrections and field semantics.",
+      "url": "https://younit.io",
+      "evidence_urls": [
+        "https://github.com/efg-hermes-younit/younit-python",
+        "https://github.com/efg-hermes-younit/younit-python/blob/master/LICENSE",
+        "https://github.com/efg-hermes-younit/younit-python/blob/master/src/younit/guides/en/market-data.md",
+        "https://www.efghermesone.com/TermsConditions",
+        "https://efgholding.com/en/media/news/YounitLaunch"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "mekaweey_egx_data_community_archive",
+      "name": "mekaweey/egx-data — community full-market EGX research archive",
+      "class": "community_market_data_archive",
+      "domains": [
+        "github.com"
+      ],
+      "free_access": "Public repository and GitHub release asset; no data reuse licence",
+      "coverage": [
+        "README_claims_271_symbols",
+        "daily_and_intraday_multiple_timeframes",
+        "indices_fx_fundamentals_news_reference_and_research_artifacts",
+        "daily_history_claimed_1997-02-12_to_2026-10-07",
+        "271_symbol_data_fix_claimed_996010_daily_rows",
+        "official_disclosures_claimed_72056_rows_but_underlying_origin_and_reuse_rights_not_verified"
+      ],
+      "access": "Public README, metadata, documentation and release metadata inspected through GitHub only. No CSV/parquet/zip release data downloaded, imported or executed.",
+      "automation_status": "blocked_unlicensed_upstream_rights_not_granted",
+      "storage_rights": "not_verified",
+      "display_rights": "not_granted",
+      "priority": 3,
+      "admission": "NOT ADMITTED. GitHub repository metadata has license=null and no LICENSE file was found. README says it was built from a TradingView account, Yahoo cross-checks/FX fallback and FRED macro. Repository is publicly visible and has a downloadable release, but this does not grant rights to reuse the underlying data. TradingView and Yahoo upstream restrictions remain relevant. No code or data is reused.",
+      "url": "https://github.com/mekaweey/egx-data",
+      "evidence_urls": [
+        "https://api.github.com/repos/mekaweey/egx-data",
+        "https://github.com/mekaweey/egx-data/blob/main/README.md",
+        "https://github.com/mekaweey/egx-data/blob/main/DATA_FIXES_2026_10_30.md",
+        "https://github.com/mekaweey/egx-data/blob/main/docs/pack_docs/VERIFICATION.md",
+        "https://github.com/mekaweey/egx-data/releases/tag/delivery-2026-10-31"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "investor_egx_community_pipeline",
+      "name": "labib2002/investor-egx — community EGX data pipeline",
+      "class": "community_market_data_pipeline",
+      "domains": [
+        "github.com"
+      ],
+      "free_access": "Public GitHub repository and source code; no explicit data licence found in inspected repository paths",
+      "coverage": [
+        "README_claims_343_ticker_rows_from_TradingView_and_Yahoo",
+        "daily_OHLCV_via_yfinance_Yahoo_Finance",
+        "fundamentals_and_analyst_sentiment_from_TradingView",
+        "no_true_intraday_data",
+        "full_scale_sweep_not_tested"
+      ],
+      "access": "Public README and repository files inspected through GitHub connector only. No repository code installed or executed; no provider request, account, data download or dataset import performed.",
+      "automation_status": "blocked_unlicensed_upstream_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. README says daily OHLCV is retrieved through yfinance/Yahoo Finance and universe/fundamental/sentiment fields use TradingView scanner/TA. No explicit data licence or permission for this project's automated collection, private retention, internal processing, display or redistribution was established. The README reports occasional Yahoo OHLC anomalies without a validation layer, rate-limit sensitivity, duplicate ticker cohorts keyed by trading symbol versus ISIN, no true intraday data, and a full 343-ticker sweep not tested. MIT/software licensing claims from other repositories or public source visibility must not be inferred here. Do not reuse as an adapter or data source.",
+      "url": "https://github.com/labib2002/investor-egx",
+      "evidence_urls": [
+        "https://github.com/labib2002/investor-egx",
+        "https://github.com/labib2002/investor-egx/blob/main/README.md",
+        "https://github.com/labib2002/investor-egx/blob/main/requirements.txt",
+        "https://github.com/labib2002/investor-egx/blob/main/pyproject.toml"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "borsa_community_aggregator",
+      "name": "7ashraf/borsa — open-source EGX provider aggregator",
+      "class": "community_software_aggregator",
+      "domains": [
+        "github.com",
+        "alphavantage.co",
+        "finnhub.io",
+        "finance.yahoo.com"
+      ],
+      "free_access": "MIT-licensed software repository; provider data access requires operator-supplied keys or optional unofficial Yahoo/yfinance access. Software licence does not grant provider data rights.",
+      "coverage": [
+        "EGX_symbol_catalog_claimed_broad",
+        "Alpha_Vantage_GLOBAL_QUOTE_only",
+        "Finnhub_quote_endpoint_only_without_volume",
+        "Yahoo_yfinance_recent_quote_history_window",
+        "no_verified_historical_full_universe_OHLCV_adapter"
+      ],
+      "access": "Inspected public GitHub README, LICENSE, pyproject.toml, .env.example, DISCLAIMER.md and provider adapter source files via GitHub connector. No repository execution, provider calls, API keys or data retrieval.",
+      "automation_status": "software_reference_only_upstream_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED as a market-data source. MIT covers repository software only. The inspected Alpha Vantage adapter uses GLOBAL_QUOTE and Finnhub adapter uses /quote; Finnhub volume is explicitly null. These are quote snapshots, not a historical daily OHLCV feed. Yahoo/yfinance is optional and disabled by default, and its upstream terms/access remain the operator's responsibility. Treat as a software architecture and provider-normalization reference only; do not import data or adapters into production.",
+      "url": "https://github.com/7ashraf/borsa",
+      "evidence_urls": [
+        "https://github.com/7ashraf/borsa",
+        "https://github.com/7ashraf/borsa/blob/main/LICENSE",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/alpha_vantage.py",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/finnhub.py",
+        "https://github.com/7ashraf/borsa/blob/main/src/borsa/fetchers/yahoo.py",
+        "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "alpha_vantage_global_equity",
+      "name": "Alpha Vantage Global Equity API",
+      "class": "third_party_market_data_api",
+      "domains": [
+        "alphavantage.co"
+      ],
+      "free_access": "Free key: 25 requests/day; TIME_SERIES_DAILY compact (latest 100 points) is documented as free, while full history is premium. No EGX-specific support was confirmed in reviewed documentation.",
+      "coverage": [
+        "global_equity_daily_OHLCV_claimed",
+        "EGX_venue_mapping_not_verified",
+        "free_compact_100_points",
+        "full_history_premium",
+        "25_requests_per_day"
+      ],
+      "access": "Official API documentation and support page reviewed; no API key created and no symbol query or data request made.",
+      "automation_status": "blocked_egx_coverage_and_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. Official docs show a global daily OHLCV API but do not prove Egyptian Exchange symbol coverage or EGX venue mapping. Free quota is 25 requests/day and full history is premium. No explicit rights for this project's unattended retrieval, retention, processing, display or redistribution were established. Do not infer EGX support from global coverage claims.",
+      "url": "https://www.alphavantage.co/documentation/",
+      "evidence_urls": [
+        "https://www.alphavantage.co/documentation/",
+        "https://www.alphavantage.co/support/"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "finnhub_egx_market_data",
+      "name": "Finnhub market data API",
+      "class": "third_party_market_data_api",
+      "domains": [
+        "finnhub.io",
+        "api.finnhub.io"
+      ],
+      "free_access": "Free plan is US-focused; international real-time quotes are Enterprise-only; stock candles require Premium. Public pricing lists international OHLC only for TSX, LSE, Euronext and Deutsche Börse.",
+      "coverage": [
+        "free_plan_US_market_data",
+        "international_quote_enterprise_only",
+        "stock_candles_premium",
+        "listed_international_OHLC_excludes_EGX"
+      ],
+      "access": "Official API documentation and pricing pages reviewed; no account, key or API request made.",
+      "automation_status": "blocked_egx_coverage_and_entitlement",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. Finnhub's official docs state international real-time quotes require Enterprise, stock candles are Premium, and published international OHLC markets do not include EGX. The free plan is US-focused. No EGX free entitlement or rights for automated retrieval/retention/processing/display were established.",
+      "url": "https://api.finnhub.io/docs/api",
+      "evidence_urls": [
+        "https://api.finnhub.io/docs/api",
+        "https://finnhub.io/pricing-stock-api-market-data",
+        "https://www.finnhub.io/pricing"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher Info public market-data website",
+      "class": "third_party_market_data_platform",
+      "domains": [
+        "english.mubasher.info"
+      ],
+      "free_access": "Public website; terms permit downloading some content for personal use only. Trading-service access is subject to customer agreement and market-data entitlements.",
+      "coverage": [
+        "MENA_market_news_and_equity_data_claimed",
+        "EGX_market_data_visible_on_platform",
+        "delayed_market_data_15_minutes_on_Mubasher_Info_site",
+        "full_universe_historical_OHLCV_contract_not_verified"
+      ],
+      "access": "Reviewed Mubasher Info public Terms of Use and Disclaimer and public product descriptions. A separate Mubasher Capital customer agreement was reviewed only as contextual evidence and is not assumed to govern Mubasher Info. No account, login, app session, endpoint, data export or market-data request was used.",
+      "automation_status": "blocked_pending_written_automation_entitlement",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED for unattended EGX Intelligence ingestion. Mubasher Info terms permit downloading only some content for personal use, prohibit reproduction/publication/distribution without source attribution and prohibit altering downloaded content; download does not grant IP rights. The site says market data is delayed 15 minutes. The reviewed terms do not grant this project automated collection, durable retention, internal processing, display or redistribution rights, and no full-universe historical OHLCV contract was established. A separate Mubasher Capital agreement includes stricter account-use and automation terms, but is not treated as Mubasher Info's governing agreement. Do not automate or ingest without source-specific written authorization.",
+      "url": "https://english.mubasher.info/s/Terms",
+      "evidence_urls": [
+        "https://english.mubasher.info/s/Terms",
+        "https://english.mubasher.info/s/disclaimer",
+        "https://mubashercapital.com/end-user-agreement/"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "sikafinance_egx_index_history",
+      "name": "SikaFinance EGX30 historical CSV download",
+      "class": "third_party_market_data_website",
+      "domains": [
+        "sikafinance.com"
+      ],
+      "free_access": "A public EGX30 index download page is visible; the page displays login/create-account controls. No subscription or entitlement was tested.",
+      "coverage": [
+        "EGX30_index_only_observed",
+        "daily_OHLCV_CSV_fields_advertised",
+        "maximum_one_month_per_download",
+        "individual_stock_full_universe_coverage_not_verified"
+      ],
+      "access": "Reviewed the public EGX30 download page only. No login, download, endpoint call, automated request or data retrieval was performed.",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 4,
+      "admission": "NOT ADMITTED. The observed page is for the EGX 30 index only and caps each CSV request at one month. It does not establish full-universe per-stock OHLCV coverage, point-in-time provenance, or rights for automated collection, durable retention, internal processing, display or redistribution. No applicable data licence was found on the reviewed page. Manual reference only pending explicit terms and rights.",
+      "url": "https://www.sikafinance.com/marches/download/EGXIDX.eg",
+      "evidence_urls": [
+        "https://www.sikafinance.com/marches/download/EGXIDX.eg"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "mansa_markets_api",
+      "name": "Mansa Markets Developer API",
+      "class": "third_party_market_data_api",
+      "domains": [
+        "mansamarkets.com",
+        "mansaapi.com"
+      ],
+      "free_access": "Standard free key: 100 requests/day and up to 1,500/month; latest EGX stock quotes, exchange stock directory and quote batches up to 50 symbols per call; no daily historical OHLCV entitlement",
+      "coverage": [
+        "EGX_exchange_stock_directory_endpoint_claimed_on_free_plan",
+        "latest_stock_quote_endpoint_includes_price_change_volume_and_market_value",
+        "batch_latest_quotes_up_to_50_stocks_per_call_free",
+        "quote_data_updates_every_30_minutes_during_market_hours_with_updated_at_timestamp",
+        "daily_historical_OHLCV_from_1995_is_Professional_plan_only"
+      ],
+      "access": "Documented Bearer-key REST API. Public developer documentation and Terms reviewed; no account, key, API call or response retrieved.",
+      "automation_status": "blocked_pending_scope_and_data_rights_clarification",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 2,
+      "admission": "NOT ADMITTED for unattended EGX Intelligence ingestion pending scope clarification. Free tier includes latest stock quotes and exchange stock directory, with public display permitted only with visible Mansa attribution. It does not include daily historical OHLCV; that endpoint is Professional-only. Terms permit internal business purposes or personal projects but prohibit web-terminal bots and reserve underlying exchange data rights to exchanges. Public pricing FAQ says financial-data, research or analytics products require Research or Platform/AI licences. Whether this private owner-only platform is a personal project or a financial-data/research platform remains unresolved. No explicit project approval for automated refresh and durable private retention is on file. Do not call or ingest until scope and underlying EGX rights are clarified.",
+      "url": "https://www.mansamarkets.com/developers",
+      "terms_review_url": "https://www.mansamarkets.com/terms",
+      "pricing_url": "https://www.mansamarkets.com/pricing",
+      "documentation_url": "https://mansaapi.com/docs/markets",
+      "methodology_url": "https://www.mansamarkets.com/methodology",
+      "evidence_urls": [
+        "https://www.mansamarkets.com/developers",
+        "https://www.mansamarkets.com/terms",
+        "https://www.mansamarkets.com/pricing",
+        "https://mansaapi.com/docs/markets",
+        "https://www.mansamarkets.com/methodology"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
@@ -594,6 +1199,14 @@
     "egx_mcp_is_unofficial_and_exchange_has_not_authorized_redistribution",
     "egid_is_egx_market_data_distribution_route_but_not_automatically_licensed",
     "borsa_MIT_license_covers_software_not_upstream_market_data_rights",
-    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source"
+    "borsa_is_aggregation_middleware_not_an_independent_EGX_data_source",
+    "younit_Apache_license_covers_SDK_software_not_underlying_market_data",
+    "younit_data_ingestion_requires_Younit_specific_rights_review_and_written_project_scope_authorization",
+    "EFG_Hermes_One_public_terms_restrict_downloading_and_republishing_EFG_Data",
+    "younit_historical_daily_open_is_previous_session_close_not_true_session_open",
+    "investor_egx_community_pipeline_uses_Yahoo_and_TradingView_upstream_data_without_verified_reuse_rights",
+    "borsa_community_aggregator_MIT_software_license_does_not_grant_upstream_market_data_rights_or_historical_OHLCV_coverage",
+    "alpha_vantage_global_equity_docs_do_not_verify_EGX_venue_coverage_or_project_data_rights",
+    "finnhub_free_plan_is_US_focused_and_published_international_OHLC_coverage_does_not_include_EGX"
   ]
 }

@@ -10,6 +10,10 @@ assert.equal(validateMarketBatch(good,{now:new Date("2026-12-26T12:00:00Z")}).ok
 assert.equal(validateMarketBatch({...good,licenseStatus:"unknown"}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"not-a-date"}]}]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],high:8}]}]}).ok,false);
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],volume:100.5}]}]}).ok,false,
+  "Share volume must be an integer; fractional shares are not valid traded volume.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],volume:Number.MAX_SAFE_INTEGER+1}]}]}).ok,false,
+  "Share volume beyond JavaScript safe-integer precision must be rejected.");
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],good.instruments[0]]}).ok,false);
 assert.equal(validateMarketBatch({...good,instruments:[good.instruments[0],{...good.instruments[0],ticker:"ABUK.CA"}]}).ok,false,
   "Reuters ticker aliases with and without .CA must be treated as the same instrument for duplicate detection.");
@@ -23,6 +27,8 @@ assert.equal(validateMarketBatch({...good,retrievedAt:"2026-12-26T25:00:00Z"},{n
   "Out-of-range retrieval clock values must be rejected.");
 assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[{...good.instruments[0].bars[0],date:"2026-02-30"}]}]}).ok,false,
   "Impossible bar dates must be rejected.");
+assert.equal(validateMarketBatch({...good,instruments:[{...good.instruments[0],bars:[...good.instruments[0].bars,{date:"2026-12-26",open:11.5,high:12,low:11,close:11.8,volume:250}]}]},{now:new Date("2026-12-26T12:00:00Z")}).ok,false,
+  "A batch must reject bars later than its declared market session to prevent forward-data leakage.");
 
 
 const noIdentity = await validateMarketBatchAdmission(good, { now: new Date("2026-12-26T12:00:00Z") });

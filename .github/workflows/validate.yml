@@ -165,6 +165,20 @@ jobs:
         run: node --check scripts/build-corporate-action-price-windows.mjs
       - name: Test corporate action price-window diagnostic
         run: node scripts/test-corporate-action-price-windows.mjs
+      # Corporate-event lifecycle and session-date resolution use synthetic fixtures
+      # only. Keep these controls running even while historical market processing is rights-gated.
+      - name: Check corporate event lifecycle validator
+        run: node --check scripts/validate-corporate-event.mjs
+      - name: Test corporate event lifecycle admission gates
+        run: node scripts/test-corporate-event-validator.mjs
+      - name: Check first affected exchange session resolver
+        run: node --check scripts/resolve-first-affected-session.mjs
+      - name: Test first affected exchange session resolver
+        run: node scripts/test-first-affected-session.mjs
+      - name: Check corporate event bitemporal identity bridge
+        run: node --check scripts/resolve-corporate-event-identity.mjs
+      - name: Test corporate event bitemporal identity bridge
+        run: node scripts/test-corporate-event-identity.mjs
 
       # Register integrity checks are repository-local and must run even when
       # external historical-source permissions are denied. Only report builds
@@ -196,10 +210,27 @@ jobs:
 
       # This reconciliation contract uses synthetic retained bytes only; it does not
       # access market history or require external-source processing permissions.
+      - name: Check per-session instrument coverage reconciliation
+        run: node --check scripts/build-session-coverage.mjs
+      - name: Test per-session instrument coverage reconciliation
+        run: node scripts/test-session-coverage.mjs
+
       - name: Check ticker identity reconciliation
         run: node --check scripts/reconcile-ticker-identities.mjs
       - name: Test ticker identity reconciliation
         run: node scripts/test-ticker-identity-reconciliation.mjs
+
+      # Registry and permission-policy tests are repository-local and use no provider data.
+      # Keep them runnable even when external historical-source rights are denied.
+      - name: Test free-first market source registry policy
+        run: node scripts/test-free-source-registry.mjs
+
+      # DataCedar terms permit bounded internal research queries, not archive replication.
+      # Keep this one-shot adapter isolated from unattended ingestion and publication.
+      - name: Check bounded DataCedar research adapter
+        run: node --check scripts/datacedar-bounded-research.mjs
+      - name: Test bounded DataCedar research limits and response validation
+        run: node scripts/test-datacedar-bounded-research.mjs
 
       - name: Evaluate source-data rights before historical research processing
         id: source_rights
@@ -322,27 +353,12 @@ jobs:
           name: issuer-event-evidence-classification
           path: /tmp/issuer-event-evidence-classification.json
           if-no-files-found: error
-      - name: Check corporate event lifecycle validator
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/validate-corporate-event.mjs
-      - name: Test corporate event lifecycle admission gates
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-corporate-event-validator.mjs
-      - name: Check first affected exchange session resolver
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node --check scripts/resolve-first-affected-session.mjs
-      - name: Test first affected exchange session resolver
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-first-affected-session.mjs
       - name: Check market source snapshot comparator
         if: steps.source_rights.outputs.approved == 'true'
         run: node --check scripts/compare-market-source-snapshots.mjs
       - name: Test market source snapshot comparison
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/test-market-source-comparison.mjs
-      - name: Test free-first market source registry policy
-        if: steps.source_rights.outputs.approved == 'true'
-        run: node scripts/test-free-source-registry.mjs
       - name: Build market-adjusted issuer event study
         if: steps.source_rights.outputs.approved == 'true'
         run: node scripts/issuer-event-study.mjs --input-dir legacy-data --events data/reference/corporate-actions-register.json --additional-events data/reference/issuer-events-register.json --exclusions data/reference/research-exclusion-events.json --benchmark legacy-data/index_series.json --out /tmp/issuer-event-study.json

@@ -144,6 +144,15 @@ export function evaluateMarketDataAdmission({
     else pass("raw_provenance_hash", "raw snapshot hash is present");
     if (!Number.isSafeInteger(snapshot.byteLength) || snapshot.byteLength <= 0) block("raw_provenance_length", "byteLength_must_be_a_positive_safe_integer");
     else pass("raw_provenance_length", "raw snapshot byte length is present");
+    if (HASH.test(snapshot.rawSha256 ?? "") && Number.isSafeInteger(snapshot.byteLength) && snapshot.byteLength > 0) {
+      const retainedSnapshot = verifyRetainedIdentityBytes(repositoryRoot, {
+        source_document_path: snapshot.sourceDocumentPath,
+        sha256: snapshot.rawSha256,
+        byte_length: snapshot.byteLength
+      });
+      if (!retainedSnapshot.ok) block("raw_snapshot_bytes", retainedSnapshot.reason.replace("identity_source_document", "raw_snapshot"));
+      else pass("raw_snapshot_bytes", "retained original snapshot bytes were re-read and SHA-256/length verified");
+    }
     if (maxStalenessDays === null) block("freshness", "explicit_maxStalenessDays_policy_required");
     else {
       if (!Number.isFinite(maxStalenessDays) || maxStalenessDays < 0) throw new TypeError("maxStalenessDays must be a non-negative finite number");
@@ -215,6 +224,19 @@ export function evaluateMarketDataAdmission({
     else pass("identity_capture_point_in_time", "official directory capture was available by decision time");
     if (!HASH.test(reconciliationReport.source.capture_sha256 ?? "")) block("identity_capture_hash", "official_directory_capture_hash_missing");
     else pass("identity_capture_hash", "official directory capture hash present");
+    if (HASH.test(reconciliationReport.source.capture_sha256 ?? "") &&
+        Number.isSafeInteger(reconciliationReport.source.capture_byte_length) &&
+        reconciliationReport.source.capture_byte_length > 0) {
+      const retainedDirectory = verifyRetainedIdentityBytes(repositoryRoot, {
+        source_document_path: reconciliationReport.source.source_document_path,
+        sha256: reconciliationReport.source.capture_sha256,
+        byte_length: reconciliationReport.source.capture_byte_length
+      });
+      if (!retainedDirectory.ok) block("identity_capture_bytes", retainedDirectory.reason.replace("identity_source_document", "official_directory_capture"));
+      else pass("identity_capture_bytes", "retained original EGX directory capture bytes were re-read and SHA-256/length verified");
+    } else {
+      block("identity_capture_bytes", "official_directory_capture_retained_path_and_positive_byte_length_required");
+    }
     const requested = Array.isArray(requestedTickers) && requestedTickers.length
       ? requestedTickers.map(normalizeReutersCode)
       : reconciliationReport.records.map(record => normalizeReutersCode(record.reuters_code));
@@ -233,6 +255,40 @@ export function evaluateMarketDataAdmission({
       }
       if (new Set(canonical).size !== canonical.length) block("canonical_uniqueness", "duplicate_canonical_instrument_ids_in_requested_universe");
       else if (canonical.length === requested.length) pass("canonical_uniqueness", "requested canonical instrument IDs are unique");
+    }
+
+    // Production review must be anchored to the entire independently reconciled
+    // point-in-time EGX universe. A caller-supplied ticker subset may be useful
+    // for bounded research, but it must never be labelled full-market coverage.
+    if (mode === "production") {
+      const assessment = reconciliationReport.coverage_assessment;
+      const officialCount = assessment?.official_unique_reuters_codes;
+      const reportCodes = reconciliationReport.records.map(record => normalizeReutersCode(record.reuters_code));
+      const requestedCodes = Array.isArray(requestedTickers) && requestedTickers.length
+        ? requestedTickers.map(normalizeReutersCode)
+        : reportCodes;
+      const completeCodeSet = reportCodes.length > 0 &&
+        reportCodes.every(Boolean) &&
+        requestedCodes.length === reportCodes.length &&
+        new Set(reportCodes).size === reportCodes.length &&
+        new Set(requestedCodes).size === requestedCodes.length &&
+        reportCodes.every(code => requestedCodes.includes(code));
+      const completeAssessment = assessment?.status === "VERIFIED_FULL_UNIVERSE" &&
+        assessment.source_master_is_authoritative_egx_point_in_time_universe === true &&
+        assessment.full_universe_coverage_claim_permitted === true &&
+        Number.isSafeInteger(officialCount) && officialCount > 0 &&
+        assessment.source_master_symbols === reportCodes.length &&
+        assessment.exact_reuters_code_matches === officialCount &&
+        assessment.checksum_valid_exact_matches_provisional === officialCount &&
+        assessment.source_symbols_not_in_official_directory === 0 &&
+        assessment.source_symbols_blocked_or_ambiguous === 0 &&
+        assessment.official_codes_not_in_source_master === 0 &&
+        reportCodes.length === officialCount;
+      if (!completeAssessment || !completeCodeSet) {
+        block("full_universe_scope", "production_requires_an_authoritative_complete_point_in_time_EGX_universe_and_an_exact_request_for_every_instrument");
+      } else {
+        pass("full_universe_scope", "requested instruments exactly match the reconciled authoritative point-in-time EGX universe");
+      }
     }
   }
 
@@ -290,6 +346,18 @@ export function evaluateMarketDataAdmission({
       block("market_session_decision_time", "session_calendar_evidence_was_not_reviewed_by_decision_timestamp");
     } else {
       pass("market_session_decision", "confirmed EGX trading-session decision matches the requested session and has point-in-time official evidence metadata");
+    }
+    // Metadata and an official hostname are not proof of the calendar artifact.
+    // Re-open the retained original bytes and independently verify the digest and length.
+    const calendarEvidence = verifyRetainedIdentityBytes(repositoryRoot, {
+      source_document_path: marketSessionDecision.sourceDocumentPath,
+      sha256: marketSessionDecision.sourceSha256,
+      byte_length: marketSessionDecision.sourceByteLength
+    });
+    if (!calendarEvidence.ok) {
+      block("market_session_evidence_bytes", calendarEvidence.reason.replace("identity_source_document", "market_session_evidence"));
+    } else {
+      pass("market_session_evidence_bytes", "retained original EGX calendar evidence bytes were re-read and SHA-256/length verified");
     }
   }
   const byteReport = identityByteVerification && typeof identityByteVerification === "object" ? identityByteVerification : {};

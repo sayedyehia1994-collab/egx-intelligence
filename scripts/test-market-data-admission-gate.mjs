@@ -10,14 +10,20 @@ import { evaluateMarketDataAdmission as rawEvaluateMarketDataAdmission } from ".
 const registry = JSON.parse(await readFile(new URL("../data/reference/free-market-data-sources.json", import.meta.url), "utf8"));
 const bytes = Buffer.from("official EGX directory fixture bytes");
 const sha = createHash("sha256").update(bytes).digest("hex");
+const directoryBytes = Buffer.from("synthetic retained official directory capture bytes");
+const directorySha = createHash("sha256").update(directoryBytes).digest("hex");
 const permissionEvidenceRoot = await mkdtemp(join(tmpdir(), "market-admission-permission-"));
 await mkdir(join(permissionEvidenceRoot, "evidence"), { recursive: true });
 const permissionEvidenceBytes = Buffer.from("synthetic source permission evidence; not a real approval");
 await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permissionEvidenceBytes);
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
+await writeFile(join(permissionEvidenceRoot, "evidence/official-directory.bin"), directoryBytes);
+const calendarEvidenceBytes = Buffer.from("synthetic official EGX calendar evidence; not a real exchange calendar");
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), calendarEvidenceBytes);
+const calendarEvidenceSha = createHash("sha256").update(calendarEvidenceBytes).digest("hex");
 const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
-  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha },
+  source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: directorySha, capture_byte_length: directoryBytes.length, source_document_path: "evidence/official-directory.bin" },
   records: [
     { reuters_code: "ABUK.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS38191C010" },
     { reuters_code: "COMI.CA", status: "verified_exact_reuters_and_isin", canonical_instrument_id: "EGS60121C018" }
@@ -30,6 +36,7 @@ const snapshot = {
   observedThrough: "2026-12-28T15:00:00+02:00",
   rawSha256: sha,
   byteLength: bytes.length,
+  sourceDocumentPath: "evidence/identity.pdf",
   coverageCheck: { checkedAt: "2026-12-29T09:01:00+02:00", requestedCount: 2, returnedCount: 2, missingTickers: [], sameSession: true, asOf: "2026-12-28T15:00:00+02:00" }
 };
 
@@ -63,7 +70,8 @@ const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/refe
 const sessionDecisionFor = date => ({
   sessionDate: date, decision: "confirmed_trading", confirmed: true,
   evidenceUrl: "https://beta.egx.com.eg/en/market-data/trading-calendar",
-  reviewer: "synthetic test reviewer", reviewedAt: date
+  reviewer: "synthetic test reviewer", reviewedAt: date,
+  sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: calendarEvidenceSha, sourceByteLength: calendarEvidenceBytes.length
 });
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry,
@@ -95,11 +103,44 @@ assert.equal(research.eligibleForProductionReview, false);
 assert.equal(research.productionApprovalGranted, false);
 assert.equal(research.blockers.length, 0);
 
+assert.ok(research.gates.some(gate => gate.id === "raw_snapshot_bytes" && gate.passed),
+  "raw snapshot provenance must be backed by retained bytes, not hash metadata alone");
+
+assert.ok(research.gates.some(gate => gate.id === "identity_capture_bytes" && gate.passed),
+  "official directory capture provenance must be re-read from its own retained original bytes");
+const missingDirectoryCapture = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
+  requestedTickers: ["ABUK", "COMI"],
+  reconciliationReport: { ...reconciliationReport, source: { ...reconciliationReport.source, source_document_path: "evidence/missing-directory.bin" } }
+});
+assert.ok(missingDirectoryCapture.blockers.some(gate => gate.gate === "identity_capture_bytes" &&
+  gate.reason.includes("unavailable_or_unsafe")),
+  "a directory capture hash without its retained original bytes must be blocked independently");
+const tamperedDirectoryCapture = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
+  requestedTickers: ["ABUK", "COMI"],
+  reconciliationReport: { ...reconciliationReport, source: { ...reconciliationReport.source, capture_sha256: sha } }
+});
+assert.ok(tamperedDirectoryCapture.blockers.some(gate => gate.gate === "identity_capture_bytes" &&
+  gate.reason.includes("sha256_mismatch")),
+  "directory capture bytes must be checked against the capture hash, not snapshot or identity hashes");
+
+const missingRetainedSnapshot = evaluateMarketDataAdmission({
+  ...validAdmissionArgs,
+  requestedTickers: ["ABUK", "COMI"],
+  snapshot: { ...snapshot, sourceDocumentPath: "evidence/missing-snapshot.bin" }
+});
+assert.ok(missingRetainedSnapshot.blockers.some(gate => gate.gate === "raw_snapshot_bytes" &&
+  gate.reason.includes("unavailable_or_unsafe")),
+  "a snapshot hash without its retained original bytes must be blocked");
+
 // The admission gate re-reads retained bytes itself; a forged verification JSON
 // cannot override a missing, changed, or repository-escaping evidence file.
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), Buffer.from("tampered identity bytes"));
 const tamperedIdentityBytes = evaluateMarketDataAdmission({ requestedTickers: ["ABUK"], ...validAdmissionArgs });
 assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("sha256_mismatch")), JSON.stringify(tamperedIdentityBytes.blockers));
+assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "raw_snapshot_bytes" && x.reason.includes("sha256_mismatch")),
+  "changing retained snapshot bytes must independently fail raw snapshot provenance verification");
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
 
 const traversalIdentityBytes = evaluateMarketDataAdmission({
@@ -152,11 +193,36 @@ const production = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
 });
 assert.equal(production.status, "BLOCKED");
+assert.ok(production.blockers.some(x => x.gate === "full_universe_scope"),
+  "production review must reject a reconciliation report that does not prove the complete authoritative EGX universe");
 assert.ok(production.blockers.some(x => x.gate === "production_source_approval"));
 assert.ok(production.blockers.some(x => x.gate === "display_rights"));
 assert.equal(production.gates.find(x => x.id === "redistribution_rights")?.passed, true, "production display must not imply raw redistribution; explicitly disabled redistribution is acceptable");
 assert.ok(!production.blockers.some(x => x.gate === "source_permission:redistribute"), "a disabled redistribution path must not require redistribution permission");
 assert.ok(production.blockers.some(x => x.gate === "source_permission:display"), "production admission requires explicit display permission");
+
+const claimedFullUniverseSubset = evaluateMarketDataAdmission({
+  registry, sourceId: "datacedar_free",
+  reconciliationReport: {
+    ...reconciliationReport,
+    coverage_assessment: {
+      status: "VERIFIED_FULL_UNIVERSE",
+      source_master_is_authoritative_egx_point_in_time_universe: true,
+      source_master_symbols: 2,
+      exact_reuters_code_matches: 2,
+      checksum_valid_exact_matches_provisional: 2,
+      source_symbols_not_in_official_directory: 0,
+      source_symbols_blocked_or_ambiguous: 0,
+      official_unique_reuters_codes: 2,
+      official_codes_not_in_source_master: 0,
+      full_universe_coverage_claim_permitted: true
+    }
+  },
+  requestedTickers: ["ABUK"], snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "production", maxStalenessDays: 2
+});
+assert.ok(claimedFullUniverseSubset.blockers.some(x => x.gate === "full_universe_scope"),
+  "even a positive universe attestation cannot let a caller request only a subset and claim full-market production coverage");
 
 const spoofedProductionRegistry = {
   ...registry,
@@ -309,6 +375,29 @@ const untrustedCalendarEvidence = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.ok(untrustedCalendarEvidence.blockers.some(x => x.gate === "market_session_decision_evidence"));
+
+const missingCalendarBytes = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), sourceDocumentPath: "evidence/missing-calendar.pdf" },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(missingCalendarBytes.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("unavailable_or_unsafe")));
+
+const tamperedCalendarBytes = Buffer.from("tampered calendar bytes");
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), tamperedCalendarBytes);
+const tamperedCalendar = evaluateMarketDataAdmission({
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(tamperedCalendar.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("sha256_mismatch")));
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), calendarEvidenceBytes);
+
+const escapingCalendarEvidence = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), sourceDocumentPath: "../calendar.pdf" },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(escapingCalendarEvidence.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("unsafe_segments")));
 
 for (const impossibleDate of ["0000-01-01", "2026-02-31", "2026-04-31", "2026-13-01", "2026-00-10"]) {
   const invalidSession = evaluateMarketDataAdmission({

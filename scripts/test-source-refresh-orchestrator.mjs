@@ -40,11 +40,15 @@ const permissionRegistry = {
   sources: [
     approvedSource("source_ok"),
     approvedSource("source_failure"),
+    approvedSource("source_reported_failure"),
     approvedSource("source_partial"),
+    approvedSource("source_empty_partial"),
     approvedSource("source_partial_wrong_session"),
     approvedSource("source_not_configured"),
     approvedSource("source_empty_result"),
+    approvedSource("source_zero_record_success"),
     approvedSource("source_incomplete_success"),
+    approvedSource("toString"),
     { id: "source_blocked", name: "source_blocked", class: "third_party_market_data", reason: "No permission is on file for this synthetic source, so it remains closed.", approval: null, uses: { collect: "denied", store: "denied", process: "denied", display: "denied", redistribute: "denied" } }
   ]
 };
@@ -55,15 +59,18 @@ let partialAdapterCalled = false;
 const report = await refresh({
   permissionRegistry,
   repositoryRoot,
-  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success"],
+  sourceIds: ["source_ok", "source_blocked", "source_failure", "source_reported_failure", "source_partial", "source_empty_partial", "source_not_configured", "unknown_source", "source_empty_result", "source_incomplete_success", "source_zero_record_success"],
   requestedSession: "2026-12-28",
   startedAt: "2026-12-29T09:00:00+02:00",
   adapters: {
     source_ok: async () => ({ status: "succeeded", batchId: "batch-1", asOf: "2026-12-28", recordCount: 12, rawPayload: "must not be copied into the report" }),
     source_blocked: async () => { blockedAdapterCalled = true; return { status: "succeeded" }; },
     source_failure: async () => { const error = new Error("provider unavailable"); error.code = "NETWORK_TIMEOUT"; throw error; },
-    source_partial: async () => { partialAdapterCalled = true; return { status: "partial", recordCount: 4 }; },
+    source_reported_failure: async () => ({ status: "failed", batchId: "must-not-look-successful", asOf: "2026-12-28", recordCount: 99, error: { code: "REMOTE_REJECTED" } }),
+    source_partial: async () => { partialAdapterCalled = true; return { status: "partial", batchId: "partial-batch", asOf: "2026-12-28", recordCount: 4 }; },
+    source_empty_partial: async () => ({ status: "partial", batchId: "empty-partial", asOf: "2026-12-28", recordCount: 0 }),
     source_empty_result: async () => undefined,
+    source_zero_record_success: async () => ({ status: "succeeded", batchId: "empty-batch", asOf: "2026-12-28", recordCount: 0 }),
     source_incomplete_success: async () => ({ status: "succeeded", batchId: "batch-without-session-or-count" })
   }
 });
@@ -75,21 +82,40 @@ assert.deepEqual(report.dataAdmission, {
 }, "a successful provider refresh must never imply market-data admission");
 assert.equal(report.results.find(x => x.sourceId === "source_ok").dataAdmitted, false);
 assert.equal(report.results.find(x => x.sourceId === "source_ok").admissionStatus, "not_evaluated");
-assert.equal(report.sourceCount, 8);
-assert.equal(report.attemptedCount, 5);
+assert.equal(report.sourceCount, 11);
+assert.equal(report.attemptedCount, 8);
 assert.equal(report.succeededCount, 1);
 assert.equal(report.partialCount, 1);
-assert.equal(report.failedCount, 3);
+assert.equal(report.failedCount, 6);
 assert.equal(report.blockedCount, 2);
 assert.equal(report.notConfiguredCount, 1);
 assert.equal(blockedAdapterCalled, false, "a denied source must never invoke its adapter");
 assert.equal(partialAdapterCalled, true, "a later source must still run after an earlier source fails");
 assert.equal(report.results.find(x => x.sourceId === "source_failure").errorCode, "NETWORK_TIMEOUT");
+const reportedFailure = report.results.find(x => x.sourceId === "source_reported_failure");
+assert.equal(reportedFailure.status, "failed");
+assert.equal(reportedFailure.errorCode, "REMOTE_REJECTED");
+assert.equal(reportedFailure.batchId, null, "failed provider results must not expose a success-shaped batch ID");
+assert.equal(reportedFailure.asOf, null, "failed provider results must not expose a success-shaped session date");
+assert.equal(reportedFailure.recordCount, null, "failed provider results must not expose a success-shaped record count");
 assert.equal(report.results.find(x => x.sourceId === "source_blocked").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "unknown_source").status, "blocked");
 assert.equal(report.results.find(x => x.sourceId === "source_not_configured").status, "not_configured");
 assert.equal(report.results.find(x => x.sourceId === "source_empty_result").reason, "invalid_adapter_result");
-assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_success_result");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").errorCode, "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT");
+
+assert.equal(report.results.find(x => x.sourceId === "source_incomplete_success").reason, "incomplete_or_empty_success_result");
+const untraceablePartial = await refresh({
+  permissionRegistry, repositoryRoot, sourceIds: ["source_partial"],
+  adapters: { source_partial: async () => ({ status: "partial", recordCount: 4 }) }
+});
+assert.equal(untraceablePartial.status, "failed");
+assert.equal(untraceablePartial.results[0].errorCode, "INCOMPLETE_OR_UNQUANTIFIED_PARTIAL_RESULT",
+  "partial batches require a batch ID, exact session date and positive record count");
+assert.equal(report.results.find(x => x.sourceId === "source_zero_record_success").reason, "incomplete_or_empty_success_result",
+  "A provider cannot report a successful refresh with zero market-data records.");
+assert.equal(report.results.find(x => x.sourceId === "source_empty_partial").reason, "incomplete_or_unquantified_partial_result",
+  "A partial refresh must report a positive, measurable number of received records.");
 
 // An adapter cannot silently substitute a different session for the one requested.
 const wrongSession = await refresh({
@@ -105,7 +131,7 @@ assert.equal(wrongSession.results[0].errorCode, "REQUESTED_SESSION_MISMATCH");
 const wrongPartialSession = await refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_partial_wrong_session"],
   requestedSession: "2026-12-28",
-  adapters: { source_partial_wrong_session: async () => ({ status: "partial", asOf: "2026-12-27", recordCount: 4 }) }
+  adapters: { source_partial_wrong_session: async () => ({ status: "partial", batchId: "wrong-partial", asOf: "2026-12-27", recordCount: 4 }) }
 });
 assert.equal(wrongPartialSession.status, "failed");
 assert.equal(wrongPartialSession.partialCount, 0);
@@ -124,6 +150,23 @@ assert.equal(allBlocked.attemptedCount, 0);
 
 const noneConfigured = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["source_not_configured"] });
 assert.equal(noneConfigured.status, "not_configured");
+
+// Inherited object properties are not registered provider adapters.
+let inheritedAdapterCalled = false;
+const inheritedAdapters = Object.create({ toString: async () => { inheritedAdapterCalled = true; return { status: "succeeded", batchId: "implicit", asOf: "2026-12-28", recordCount: 1 }; } });
+const inheritedAdapter = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["toString"], adapters: inheritedAdapters });
+assert.equal(inheritedAdapter.status, "not_configured");
+assert.equal(inheritedAdapter.results[0].reason, "no_adapter_registered");
+assert.equal(inheritedAdapterCalled, false, "prototype methods must never be invoked as registered adapters");
+
+// Accessor properties are not adapter registrations; resolving one must not execute its getter.
+let adapterGetterCalled = false;
+const accessorAdapters = {};
+Object.defineProperty(accessorAdapters, "toString", { enumerable: true, get() { adapterGetterCalled = true; return async () => ({ status: "succeeded", batchId: "getter", asOf: "2026-12-28", recordCount: 1 }); } });
+const accessorAdapter = await refresh({ permissionRegistry, repositoryRoot, sourceIds: ["toString"], adapters: accessorAdapters });
+assert.equal(accessorAdapter.status, "not_configured");
+assert.equal(accessorAdapter.results[0].reason, "no_adapter_registered");
+assert.equal(adapterGetterCalled, false, "adapter lookup must not execute accessor getters");
 
 // The repository's real registry currently grants no refresh permission to any source.
 const forgedPermissions = structuredClone(permissionRegistry);

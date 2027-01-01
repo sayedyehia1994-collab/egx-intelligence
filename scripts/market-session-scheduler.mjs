@@ -37,6 +37,25 @@ function isOfficialEgxEvidenceUrl(value) {
   }
 }
 
+function retainedEvidenceFields(item) {
+  return {
+    sourceDocumentPath: item.sourceDocumentPath,
+    sourceSha256: item.sourceSha256,
+    sourceByteLength: item.sourceByteLength
+  };
+}
+
+function validateRetainedEvidence(item, label) {
+  const path = item.sourceDocumentPath;
+  const safeRelativePath = typeof path === "string" && path.trim() &&
+    !path.startsWith("/") && !path.includes("\\") &&
+    path.split("/").every(segment => segment && segment !== "." && segment !== "..");
+  if (!safeRelativePath || !/^[a-f0-9]{64}$/i.test(String(item.sourceSha256 ?? "")) ||
+      !Number.isSafeInteger(item.sourceByteLength) || item.sourceByteLength <= 0) {
+    throw new TypeError(label + " requires a safe repository-relative sourceDocumentPath, SHA-256 and positive sourceByteLength");
+  }
+}
+
 function validateEvidence(item, label) {
   if (!item || typeof item !== "object" || !validDate(item.date)) {
     throw new TypeError(label + " entries need a real YYYY-MM-DD date");
@@ -45,6 +64,7 @@ function validateEvidence(item, label) {
       typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
     throw new TypeError(label + " entries require HTTPS evidenceUrl, reviewer and valid reviewedAt");
   }
+  validateRetainedEvidence(item, label);
 }
 
 function validateOfficialCalendar(officialCalendar) {
@@ -55,6 +75,7 @@ function validateOfficialCalendar(officialCalendar) {
       !validDate(officialCalendar.reviewedAt)) {
     throw new TypeError("officialCalendar requires a valid date range, HTTPS evidenceUrl, reviewer and reviewedAt");
   }
+  validateRetainedEvidence(officialCalendar, "officialCalendar");
   return officialCalendar;
 }
 
@@ -85,15 +106,15 @@ export function decideMarketSession({ now = new Date(), date = null, calendar = 
   const opened = specialOpenDays.find(item => item.date === selected);
   if (closed && opened) throw new TypeError("a date cannot be both closed and specially open");
   const base = { sessionDate: selected, timeZone, weekday: day, generatedAt: instant.toISOString() };
-  if (closed) return { ...base, decision: "confirmed_holiday", confirmed: true, evidenceUrl: closed.evidenceUrl, reviewer: closed.reviewer, reviewedAt: closed.reviewedAt };
-  if (opened) return { ...base, decision: "confirmed_trading", confirmed: true, evidenceUrl: opened.evidenceUrl, reviewer: opened.reviewer, reviewedAt: opened.reviewedAt };
+  if (closed) return { ...base, decision: "confirmed_holiday", confirmed: true, evidenceUrl: closed.evidenceUrl, reviewer: closed.reviewer, reviewedAt: closed.reviewedAt, ...retainedEvidenceFields(closed) };
+  if (opened) return { ...base, decision: "confirmed_trading", confirmed: true, evidenceUrl: opened.evidenceUrl, reviewer: opened.reviewer, reviewedAt: opened.reviewedAt, ...retainedEvidenceFields(opened) };
   if (!MARKET_WEEKDAYS_UTC.includes(day)) {
     return { ...base, decision: "weekend_no_session", confirmed: true, evidenceUrl: null,
       note: "Friday/Saturday are treated as non-trading weekdays; no session record is created." };
   }
   if (officialCalendar && selected >= officialCalendar.from && selected <= officialCalendar.through) {
     return { ...base, decision: "confirmed_trading", confirmed: true,
-      evidenceUrl: officialCalendar.evidenceUrl, reviewer: officialCalendar.reviewer, reviewedAt: officialCalendar.reviewedAt };
+      evidenceUrl: officialCalendar.evidenceUrl, reviewer: officialCalendar.reviewer, reviewedAt: officialCalendar.reviewedAt, ...retainedEvidenceFields(officialCalendar) };
   }
   return { ...base, decision: "candidate_requires_official_confirmation", confirmed: false, evidenceUrl: null,
     note: "Sunday-Thursday is only a weekday candidate outside the reviewed official calendar coverage window." };
