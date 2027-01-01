@@ -439,3 +439,13 @@ Findings:
 - No account, key, API request, test symbol lookup or data retrieval was performed.
 
 Decision: both remain **NOT ADMITTED** for EGX Intelligence's unattended full-universe daily OHLCV. Alpha Vantage is an unverified venue-coverage lead with a restrictive free quota and premium full history; Finnhub's published plan/market coverage excludes a demonstrated free EGX OHLCV path. Keep all five operational permissions denied until exact EGX coverage and written rights for automated retrieval, retention, internal processing, display and redistribution are established.
+
+
+## Control Center session-coverage integration — 2027-01-01
+
+- Wired the per-session coverage reconciler output into `build-control-center.mjs` as a dedicated `session_coverage` gate and exposed a `--session-coverage` input.
+- Added it as an explicit dependency of `price_history` and the top-level `control_center` capability. The report exposes active-universe OHLCV bar coverage separately from session-classification coverage, plus valid bars, separately evidenced no-trade/halt rows and unresolved provider-missing instruments.
+- The gate accepts only structurally consistent `PROVISIONAL_NOT_ADMITTED` reconciler output and deliberately reports `review_required`, including for a 100% synthetic fixture. Missing or malformed coverage remains `unknown`; no coverage percentage can grant source rights or market-data admission.
+- Corrected the central bundle document from 15 to 19 required artifacts and added the four newer research/governance artifacts to its inventory.
+- CI on head `c0adf4e939c6304303c7e423937d00a34942423d`: Control Center syntax and fail-closed tests passed; session-coverage reconciler syntax and tests passed; all listed PR validation workflows completed successfully. The full-history research and Control Center artifact build remained skipped by the independent source-rights gate, which reports TradingView collection/storage/processing as prohibited and display denied.
+- This is a wiring and diagnostic improvement only. No source permission changed, no historical dataset was checked out or processed, and no provider access, deployment or merge occurred.
