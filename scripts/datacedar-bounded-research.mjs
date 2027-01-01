@@ -78,9 +78,10 @@ export async function runDataCedarBoundedResearch({
   const selected = normalizeSymbols(symbols);
   if (!validDate(start) || !validDate(end) || start > end) throw new Error("valid_start_and_end_YYYY_MM_DD_required");
   const startMs = Date.parse(start + "T00:00:00.000Z");
+  const endStartMs = Date.parse(end + "T00:00:00.000Z");
   const endMs = Date.parse(end + "T23:59:59.999Z");
   if (endMs > now) throw new Error("future_end_date_not_allowed");
-  if (endMs - startMs > MAX_WINDOW_DAYS * DAY_MS) throw new Error("explorer_window_exceeds_365_days");
+  if (endStartMs - startMs > MAX_WINDOW_DAYS * DAY_MS) throw new Error("explorer_window_exceeds_365_days");
   if (typeof fetchImpl !== "function") throw new Error("fetch_implementation_required");
 
   const url = new URL("https://api.datacedar.com/v3/stocks/bars");
