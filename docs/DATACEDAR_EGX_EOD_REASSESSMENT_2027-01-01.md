@@ -82,3 +82,14 @@ The provider's public API/marketing documentation also states that:
 - DataCedar describes the bars as research/screening/backtesting data, not an official exchange feed.
 
 These disclosures make the source useful only as a clearly labelled, secondary research observation. A successful one-symbol response would validate the transport and that symbol's returned data only; it would not establish authoritative prices, full historical survivorship coverage, corporate-action completeness, or full-market EOD completeness. Any later analytical use must preserve the DataCedar source label and independently reconcile material observations against permitted primary evidence.
+
+## Public symbol-page spot check — COMI only — 2027-01-01
+
+A single public symbol page was inspected manually; no directory enumeration, API request, download or data capture was performed.
+
+- DataCedar's COMI page reports 237 daily bars from 2025-12-18 through 2026-12-30.
+- Its page states the displayed daily prices are adjusted for splits and cash dividends on record; the API separately offers raw, split-only and dividend-only variants.
+- The same page says minute bars begin 2026-12-27 and identifies 2026-12-31 as the most recent minute session, while the most recent daily bar is 2026-12-30.
+- This is a one-symbol, one-page observation only. It does not establish other symbols' availability, a same-day daily EOD SLA, continuous history, or full-market coverage. The bounded adapter explicitly requests `adjustment=raw`, so its output is not numerically interchangeable with the adjusted series displayed on the public page without a deliberate basis reconciliation.
+
+Evidence: https://datacedar.com/markets/egx/comi (observed 2027-01-01).
