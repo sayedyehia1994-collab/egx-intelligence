@@ -369,6 +369,20 @@
       "failureReason": "المستودع بلا ترخيص بيانات منشور (license=null ولا يوجد LICENSE)، ويذكر README الاعتماد على TradingView بحساب وYahoo للمقارنة؛ لا يوجد إذن بإعادة استخدام البيانات.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Public metadata/docs only. No data asset downloaded or imported. Public GitHub availability does not grant upstream data rights."
+    },
+    {
+      "id": "investor_egx_community_pipeline",
+      "name": "labib2002/investor-egx — community EGX data pipeline",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "README يذكر Yahoo Finance/yfinance لبيانات OHLCV وTradingView لاكتشاف الرموز والمؤشرات؛ لم يُعثر على ترخيص بيانات أو إذن من المصادر الأصلية لجمع/تخزين/معالجة/عرض/إعادة توزيع البيانات.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Public README and repository files inspected only. No code executed, no provider request and no data downloaded or imported."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
