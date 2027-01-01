@@ -290,3 +290,49 @@ if (isMainModule()) {
     process.exitCode = 1;
   });
 }
+
+
+/**
+ * Audience-aware decisions.
+ *
+ * decide() above stays exactly as it is: the public verdict never changes.
+ * These helpers add the private audience used by the locked single-user build.
+ *
+ *  - a "prohibited" verdict is never overridden, in any audience;
+ *  - a private override is honoured only when gateVerified === true;
+ *  - an override must be "approved" in the overrides file to allow a use;
+ *  - anything unknown still fails closed.
+ */
+export function decideWithAudience(registry, sourceId, use, options = {}) {
+  const audience = options.audience || "public";
+  const gateVerified = options.gateVerified === true;
+  const overrides = options.overrides || null;
+  const base = decide(registry, sourceId, use);
+
+  if (audience !== "private_single_user" || gateVerified !== true) return base;
+  if (base.decision === "prohibited") return base;
+  if (base.allowed) return base;
+  if (!overrides || !Array.isArray(overrides.overrides)) return base;
+
+  const entry = overrides.overrides.find(item => item.sourceId === sourceId && item.audience === "private_single_user");
+  if (!entry || !entry.uses || entry.uses[use] !== "approved") return base;
+
+  return {
+    sourceId,
+    use,
+    allowed: true,
+    decision: "approved",
+    code: "APPROVED_PRIVATE_AUDIENCE",
+    reason: entry.basis || "approved for a single authenticated user",
+    conditions: entry.conditions || [],
+    audience: "private_single_user"
+  };
+}
+
+export function assertAllowedWithAudience(registry, sourceId, use, options = {}) {
+  const result = decideWithAudience(registry, sourceId, use, options);
+  if (!result.allowed) {
+    throw new PermissionError(result.code, "source " + sourceId + " may not " + use + ": " + result.reason, result);
+  }
+  return result;
+}
