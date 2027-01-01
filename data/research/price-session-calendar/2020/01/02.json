@@ -1,0 +1,43 @@
+{
+  "recordType": "research-session-calendar-entry",
+  "schemaVersion": "1.0.0",
+  "sessionDate": "2020-01-02",
+  "calendar": {
+    "weekday": "Thursday",
+    "status": "reported_trading_day",
+    "evidenceLevel": "secondary_evidence_only",
+    "officialEgxCalendarAdmitted": false,
+    "note": "Secondary reporting states that EGX trading resumed on 2020-01-02 after the 2020-01-01 New Year closure. Public historical EGX30 and EGX100 index tables also contain a 2020-01-02 row. This is not a substitute for an admitted official EGX calendar record."
+  },
+  "marketData": {
+    "status": "not_retrieved",
+    "ohlcvRows": 0,
+    "instrumentCoverage": "not_assessed",
+    "sourceId": null,
+    "rawPayloadSha256": null,
+    "normalizedPayloadSha256": null,
+    "note": "No stock-level OHLCV payload was obtained or written. No values are inferred, interpolated, copied from a secondary index table, or fabricated."
+  },
+  "archiveAdmission": {
+    "status": "not_admitted",
+    "reason": [
+      "No source has yet passed the required collect/store/process permission gate for this historical session.",
+      "No independently verified full-universe stock-level OHLCV batch is available.",
+      "The available Thndr community connector is unofficial, uses ThndrX private endpoints, requires a Thndr Trader subscription and authenticated account, and documents an approximately five-year history limit; it cannot reach 2020-01-02 as of 2027-01-01.",
+      "Younit requires EFG Hermes ONE trading credentials. Its documented historical daily open is the previous close, not the true first trade open, so the field cannot be admitted as true OHLCV without a reviewed correction/semantics rule."
+    ]
+  },
+  "evidence": [
+    {
+      "type": "market_holiday_resumption_report",
+      "url": "https://www.mubasher.info/news/3578007/EGX-holiday-New-Year",
+      "use": "Calendar corroboration only; not price data."
+    },
+    {
+      "type": "secondary_index_history",
+      "url": "https://github.com/M-Abdelmegeed/Project-EGX",
+      "use": "Search-indexed EGX30 and EGX100 historical tables show a 2020-01-02 row; not ingested because provenance and data-use rights are not established."
+    }
+  ],
+  "nextAction": "Obtain a permitted, authenticated historical source and independently validate a complete 2020-01-02 stock universe batch before creating any immutable price-session archive record."
+}
