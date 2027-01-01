@@ -52,6 +52,16 @@ An adapter success is not data admission. A provider directory is not price cove
 - Its published terms allow bounded internal research queries and derived analytics, while prohibiting substantial archive replication and raw or substantially similar redistribution.
 - Do not use it to mirror a bulk all-EGX price archive. A bounded personal research sample can be evaluated separately, with no assumption of complete coverage.
 
+### 7. OANOR EGX API marketplace listing — new candidate, not admitted
+
+- Listing: https://www.oanor.com/api/egx-api
+- Documentation examples: https://www.oanor.com/quickstart/python/stocks-middle-east-africa
+- The listing describes delayed EGX quote, screener and EGX30 index endpoints. The quote endpoint accepts ticker codes in batches of up to 20 and advertises price, open/high/low, volume, market cap, P/E and sector fields.
+- This is a gateway/marketplace listing, not the EGX or EGID official feed. The surfaced description does not document historical OHLCV bars, corporate-action-adjusted history, or a complete point-in-time instrument/session archive. It is therefore not a candidate for the required historical daily collector on current evidence.
+- The listing's free quota is internally inconsistent: its plan table advertises 12,200 calls/month and 2 requests/second, while its FAQ says 100 calls/month and 1 request/second; the same page separately advertises 10 daily playground test calls. Treat the usable production quota as **unverified** until the provider confirms it in writing.
+- The gateway requires an API key for ordinary calls. No account or key has been created, no API call has been made, and no upstream market-data rights for automated private retention/processing have been established.
+- Decision: keep as a low-priority possible secondary quote/snapshot validation lead only. Do not use for unattended ingestion, do not rely on its directory/marketing claims for full-universe coverage, and do not subscribe to a paid tier.
+
 ### 5. borsa open-source aggregator
 - Repository: https://github.com/7ashraf/borsa
 - borsa is MIT-licensed aggregation software, not an independent market-data source or data licence.
