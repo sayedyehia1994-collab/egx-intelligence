@@ -408,6 +408,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "mekaweey_egx_data_community_archive",
+      "name": "mekaweey/egx-data — community full-market EGX research archive",
+      "class": "community_market_data_archive",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Public GitHub repository mwekaweey/egx-data is unlicensed (GitHub repository metadata license=null; no LICENSE file). README says dataset built from TradingView (account), Yahoo cross-checks/FX fallback and FRED macro. It claims 271 symbols and large daily/intraday history, but source-specific data rights and permission to copy/retain/process/display/redistribute are not granted. TradingView account-derived collection and Yahoo-derived cross-checks remain subject to their upstream terms; public repository visibility and a downloadable release do not grant reuse rights. No dataset/release asset was downloaded, imported, or executed.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
