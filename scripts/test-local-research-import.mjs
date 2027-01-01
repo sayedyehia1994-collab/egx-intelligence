@@ -15,6 +15,8 @@ const parsed=api.parseCSV(csv,{ticker:"COMI",currency:"EGP",adjustment:"raw"});
 assert.equal(parsed.bars.length,60);assert.equal(parsed.ticker,"COMI");assert.equal(parsed.validation.valid,true);
 const aliases="Date;O;H;L;C;V\n2026-01-01;10;12;9;11;100\n2026-01-02;11;13;10;12;120";
 assert.equal(api.parseCSV(aliases,{ticker:"TEST"}).bars.length,2);
+const quotedCsv='"date","open","high","low","close","volume"\n"2026-01-01","10","12","9","11","100"';
+assert.equal(api.parseCSV(quotedCsv,{ticker:"QUOTED"}).bars.length,1);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,10,9,8,10",{ticker:"X"}),/OHLC/);
 assert.throws(()=>api.parseCSV("date,open,high,low,close\n2026-01-01,10,12,9,11\n2026-01-01,10,12,9,11",{ticker:"X"}),/duplicate/i);
 assert.throws(()=>api.parseCSV("date,open,high,low,close,ticker\n2026-01-01,10,12,9,11,A\n2026-01-02,10,12,9,11,B"),/One ticker/);
