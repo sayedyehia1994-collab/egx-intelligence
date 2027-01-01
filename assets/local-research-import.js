@@ -127,7 +127,16 @@
   return transact("readwrite",store=>store.add(record)).then(()=>record).catch(error=>{if(error?.name==="ConstraintError")throw new Error("هذه النسخة من الملف محفوظة بالفعل لهذا السهم؛ لم يتم استبدال أي بيانات.");throw error;});
  }
  function listDatasets(){
-  return transact("readonly",store=>store.getAll()).then(records=>(records||[]).sort((a,b)=>String(b.metadata.importedAt).localeCompare(String(a.metadata.importedAt))));
+  return transact("readonly",store=>store.getAll()).then(records=>(records||[])
+   .sort((a,b)=>String(b.metadata?.importedAt||"").localeCompare(String(a.metadata?.importedAt||"")))
+   .map(record=>{
+    try{
+     validatePersistableDataset({...record,sha256:record.metadata?.sha256,coverage:{rows:record.metadata?.rows,start:record.metadata?.start,end:record.metadata?.end}});
+     return {...record,integrity:{valid:true}};
+    }catch(error){
+     return {...record,integrity:{valid:false,message:error.message||"Saved dataset failed integrity validation."}};
+    }
+   }));
  }
  function loadDataset(id){
   return transact("readonly",store=>store.get(String(id))).then(record=>{
@@ -161,7 +170,12 @@
    const saved=document.getElementById("savedOhlcvDatasets");if(!saved)return;
    try{
     const records=await listDatasets();
-    saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>'<div class="note-box" style="margin-top:8px"><b>'+esc(r.ticker)+'</b> · '+esc(r.metadata.rows)+' جلسة · '+esc(r.metadata.start)+' إلى '+esc(r.metadata.end)+'<br><small>'+esc(r.metadata.filename)+' · SHA-256: '+esc(r.metadata.sha256.slice(0,16))+'…</small><br><button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button> <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>').join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
+    saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>{
+     const m=r.metadata||{},valid=r.integrity?.valid===true;
+     return '<div class="note-box'+(valid?'':' warn')+'" style="margin-top:8px"><b>'+esc(r.ticker||"رمز غير معروف")+'</b> · '+esc(m.rows??"—")+' جلسة · '+esc(m.start||"—")+' إلى '+esc(m.end||"—")+'<br><small>'+esc(m.filename||"اسم الملف غير متاح")+' · SHA-256: '+esc(String(m.sha256||"غير متاح").slice(0,16))+'…</small><br>'+
+      (valid?'<button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button>':'<span>محجوبة: '+esc(r.integrity?.message||"فشل فحص سلامة البيانات")+'</span>')+
+      ' <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>';
+    }).join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
    }catch(error){saved.innerHTML="<b>مجموعات البيانات المحلية</b><div class=\"note-box warn\">"+esc(error.message||error)+"</div>";}
   }
   root.__refreshLocalOhlcvSaved=renderSaved;
