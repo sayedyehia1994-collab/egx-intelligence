@@ -54,11 +54,16 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
       bars++;
       if(!validGregorianDate(b.date)){errors.push(inst.ticker+": invalid Gregorian bar date");continue;}
       if(b.date<=prev)errors.push(inst.ticker+": bars must be strictly chronological and unique");
+      if(validGregorianDate(batch.sessionDate)&&b.date>batch.sessionDate)errors.push(inst.ticker+": bar date is after the declared batch session");
       prev=b.date;
       const vals=[b.open,b.high,b.low,b.close,b.volume];
       if(!vals.every(x=>typeof x==="number"&&Number.isFinite(x)))errors.push(inst.ticker+" "+b.date+": non-numeric OHLCV");
       else if([b.open,b.high,b.low,b.close].some(x=>x<=0)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))errors.push(inst.ticker+" "+b.date+": inconsistent OHLCV range");
       if(b.currency&&b.currency!==batch.currency)errors.push(inst.ticker+" "+b.date+": currency mismatch");
+    }
+    if(validGregorianDate(batch.sessionDate)&&inst.bars.length>0){
+      const lastBarDate=inst.bars[inst.bars.length-1]?.date;
+      if(lastBarDate!==batch.sessionDate)errors.push(inst.ticker+": latest bar date must match the declared batch session");
     }
   }
   if(batch.sourceId==="egid"&&batch.licenseStatus!=="approved_for_display")errors.push("EGID feed cannot be used before written licensing approval");
