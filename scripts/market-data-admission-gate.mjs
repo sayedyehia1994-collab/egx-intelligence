@@ -347,6 +347,18 @@ export function evaluateMarketDataAdmission({
     } else {
       pass("market_session_decision", "confirmed EGX trading-session decision matches the requested session and has point-in-time official evidence metadata");
     }
+    // Metadata and an official hostname are not proof of the calendar artifact.
+    // Re-open the retained original bytes and independently verify the digest and length.
+    const calendarEvidence = verifyRetainedIdentityBytes(repositoryRoot, {
+      source_document_path: marketSessionDecision.sourceDocumentPath,
+      sha256: marketSessionDecision.sourceSha256,
+      byte_length: marketSessionDecision.sourceByteLength
+    });
+    if (!calendarEvidence.ok) {
+      block("market_session_evidence_bytes", calendarEvidence.reason.replace("identity_source_document", "market_session_evidence"));
+    } else {
+      pass("market_session_evidence_bytes", "retained original EGX calendar evidence bytes were re-read and SHA-256/length verified");
+    }
   }
   const byteReport = identityByteVerification && typeof identityByteVerification === "object" ? identityByteVerification : {};
   if (byteReport.schema_version !== "1.0.0" || byteReport.verification_method !== "sha256_of_retained_original_bytes" || byteReport.verified !== true || !timestamp(byteReport.verified_at) || !Array.isArray(byteReport.records)) {
