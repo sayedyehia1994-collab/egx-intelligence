@@ -344,6 +344,22 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": "2026-12-29"
+    },
+    {
+      "id": "thndr_official_mcp",
+      "name": "Thndr official MCP market-data tools",
+      "class": "broker_official_assistant_integration",
+      "reason": "Official Thndr MCP documents interactive owner-approved access to EGX price history, delayed instrument data and market watch. Public documentation does not establish scheduled machine-to-machine full-universe EOD retrieval, field-level OHLCV finalization, or rights for external private archival storage and processing. Keep operational uses denied until exact scope is confirmed.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      },
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01"
     }
   ]
 }
