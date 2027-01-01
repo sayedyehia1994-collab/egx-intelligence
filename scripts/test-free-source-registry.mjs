@@ -9,9 +9,10 @@ assert.equal(new Set(ids).size,ids.length,"source IDs must be unique");
 for(const source of registry.sources){
  assert.ok(source.id&&source.name&&source.class&&source.access&&source.admission,"each source needs identity, access and admission policy");
  assert.ok(["not_verified","candidate_for_sandbox_test_only","experimental_only","blocked_pending_identity_and_contract_review","blocked_by_published_terms","blocked_pending_api_key_and_rights_approval","bounded_internal_research_only_after_terms_review","bounded_research_only_terms_prohibit_bulk_copy"].includes(source.automation_status),"unknown automation status must not be silently approved");
- assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms"].includes(source.storage_rights),"unexpected storage-rights state");
- if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_data_redistribution_prohibited");
+ assert.ok(["not_verified","personal_use_only_claimed_by_site; automated_platform_storage_and_redisplay_not_verified","personal_use_terms_must_be_reviewed","no_automated_scraping_or_data_republication_per_published_terms","reasonable_bounded_query_results_for_internal_research_only; no_bulk_archive_replication","no_bulk_copy_or_resale; internal_bounded_queries_only_subject_to_provider_terms","internal_bounded_queries_only; reasonable query results and derived analytics may be retained for internal research; systematic acquisition, mirroring or maintaining a substitute for a substantial portion of the archive is prohibited without separate written order","automated_collection_and_database_or_archive_creation_restricted_by_yahoo_terms; redistribution_not_permitted_without_explicit_rights","prohibited_for_automated_collection_or_dataset_creation_without_express_prior_written_consent","MIT_license_covers_software_only; upstream_market_data_storage_rights_not_granted_by_borsa_license_and_must_be_verified_per_provider","not_verified_and_not_authorized_for_project_archiving","not_authorized; repository says browser fetch only and no storage, but that does not grant platform rights","not_verified; no Egypt-specific retention/archive permission established","personal-use FAQ explicitly permits private storage, manipulation, analysis, backtesting and automated calculations for one individual","not_verified_for_external_private_archive_or_systematic_EOD_collection"].includes(source.storage_rights),"unexpected storage-rights state");
+ if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_or_substantially_similar_data_redistribution_prohibited; derived results must not expose or enable reconstruction of substantial records");
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
+ else if(source.id==="eodhd_global_api") assert.match(source.display_rights,/owner-only private display/);
  else assert.equal(source.display_rights,"not_verified");
 }
 for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
@@ -30,6 +31,14 @@ assert.equal(dc.display_rights,"raw_data_redistribution_prohibited");
 assert.ok(registry.invariants.includes("datacedar_free_tier_is_historical_research_data_not_official_realtime_feed"));
 assert.ok(registry.invariants.includes("datacedar_terms_prohibit_bulk_archive_replication_and_raw_data_redistribution"));
 assert.ok(registry.invariants.includes("datacedar_candidate_is_not_approved_for_platform_ingestion"));
+assert.equal(dc.automation_status,"bounded_research_only_terms_prohibit_bulk_copy");
+assert.match(dc.coverage.join(" "),/261_EGX_symbol_pages/);
+assert.match(dc.admission,/not_admitted_for_full_universe_daily_ingestion/);
+const eodhd=registry.sources.find(s=>s.id==="eodhd_global_api");
+assert.equal(eodhd.automation_status,"not_admitted_free_plan_daily_quota_is_insufficient_for_documented_whole_exchange_bulk_request_and_277_symbol_coverage; paid_plans_excluded");
+assert.match(eodhd.free_access,/20 API calls\/day/);
+assert.match(eodhd.coverage.join(" "),/277_active_tickers/);
+assert.match(eodhd.admission,/Do not integrate under current no-purchase policy/);
 assert.ok(registry.invariants.includes("egx0_terms_prohibit_automated_scraping_and_data_republication"));
 const egxMcp=registry.sources.find(s=>s.id==="egx_mcp_unofficial");
 assert.equal(egxMcp.automation_status,"bounded_research_only_terms_prohibit_bulk_copy");
