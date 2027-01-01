@@ -386,7 +386,7 @@ function technicalResearchPage(){
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+
  '<div class="note-box warn" style="margin-top:14px"><b>قيود جوهرية</b><ul class="list-clean">'+limitations+'</ul></div>'+
- '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
+ '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>' + (window.EGXLocalOHLCVImport ? window.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
 }
 
 function methodology(){
