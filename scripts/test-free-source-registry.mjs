@@ -46,5 +46,18 @@ assert.equal(egid.public_api_documentation.openapi_document,"https://indx.egideg
 assert.equal(egid.public_api_documentation.integration_status,"documentation_discovered_not_authenticated_not_tested");
 assert.deepEqual(egid.public_api_documentation.documented_endpoints.map(x=>x.path),["/api/Feed/GetEGXINDICESDETAILS","/api/Settings/GetToken"]);
 assert.equal(egid.public_api_documentation.credential_status,"no_project_credentials_supplied_or_requested");
+assert.equal(egid.public_api_documentation.feed_api_v1.swagger_ui,"https://ticker.egidegypt.com/index.html");
+assert.equal(egid.public_api_documentation.feed_api_v1.openapi_document,"https://ticker.egidegypt.com/swagger/v1/swagger.json");
+assert.equal(egid.public_api_documentation.feed_api_v1.integration_status,"documentation_discovered_not_authenticated_not_tested");
+assert.equal(egid.public_api_documentation.feed_api_v1.rights_status,"no_free_personal_automation_storage_or_processing_entitlement_verified");
+assert.deepEqual(egid.public_api_documentation.feed_api_v1.eod_research_routes.slice(0,4).map(x=>x.path),[
+ "/api/Feed/GetAllSymbolsChartByDateRange",
+ "/api/Feed/GetSymbolsChartByDateRange",
+ "/api/Feed/GetSymbolHistory",
+ "/api/Feed/GetSymbolHistories"
+]);
+assert.equal(egid.public_api_documentation.feed_api_v1.authentication_routes[0].path,"/api/Settings/GetToken");
+assert.match(egid.public_api_documentation.feed_api_v1.observation,/not retrievable/);
+assert.deepEqual(egid.uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
 console.log("Free-source registry PASS: unique IDs, official/free candidates, and conservative source rights gates.");
