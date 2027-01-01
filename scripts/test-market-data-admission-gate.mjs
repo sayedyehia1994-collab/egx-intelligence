@@ -112,6 +112,8 @@ assert.ok(missingRetainedSnapshot.blockers.some(gate => gate.gate === "raw_snaps
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), Buffer.from("tampered identity bytes"));
 const tamperedIdentityBytes = evaluateMarketDataAdmission({ requestedTickers: ["ABUK"], ...validAdmissionArgs });
 assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "identity_bytes:ABUK.CA" && x.reason.includes("sha256_mismatch")), JSON.stringify(tamperedIdentityBytes.blockers));
+assert.ok(tamperedIdentityBytes.blockers.some(x => x.gate === "raw_snapshot_bytes" && x.reason.includes("sha256_mismatch")),
+  "changing retained snapshot bytes must independently fail raw snapshot provenance verification");
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
 
 const traversalIdentityBytes = evaluateMarketDataAdmission({
