@@ -316,3 +316,13 @@ Decision: DO NOT integrate or execute. MIT covers the software code, not Trading
 Evidence: https://github.com/mmabas77/egxpy ; https://github.com/mmabas77/egxpy/blob/main/README.md ; https://github.com/mmabas77/egxpy/blob/main/LICENSE ; https://github.com/mmabas77/egxpy/blob/main/egxpy/download.py
 
 Cross-project conclusion: open-source EGX downloader code found in this review is an aggregation/access client over Yahoo Finance or TradingView, not a permissively licensed independent market-data dataset. No third-party code was copied, executed, installed, or integrated. No Yahoo/TradingView endpoints or CORS proxy were called. These projects do not change the source permission registry or close the EGX EOD ingestion gap.
+
+### Public GitHub EGX30 CSV snapshot — M-Abdelmegeed/Project-EGX — 2027-01-01
+
+- A public repository contains an EGX 30 Historical Data.csv file with 5,001 lines and index-level Date, Price, Open, High, Low, Volume and Change % fields. It is an index series, not individual listed-equity OHLCV or a full market archive.
+- The repository metadata reports no detected licence. The repository README describes an LLM financial-advisor project and does not identify a verifiable primary source, data vendor, data-use grant, refresh cadence or correction policy for the CSV.
+- The visible CSV rows are historical snapshots; their presence in a public repository does not establish permission for automated extraction, retention, processing or reuse in EGX Intelligence.
+
+Decision: manual research reference only; do not ingest, mirror, automate or treat as a licensed index source. It does not close the per-security daily OHLCV gap. No file download, execution or integration was performed.
+
+Evidence: https://github.com/M-Abdelmegeed/Project-EGX ; https://github.com/M-Abdelmegeed/Project-EGX/blob/main/EGX%20Stock%20data/EGX%2030%20Historical%20Data.csv ; https://github.com/M-Abdelmegeed/Project-EGX/blob/main/Readme.md
