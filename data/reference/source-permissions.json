@@ -349,7 +349,7 @@
       "id": "thndr_official_mcp",
       "name": "Thndr official MCP market-data tools",
       "class": "broker_official_assistant_integration",
-      "reason": "Official Thndr MCP documents interactive owner-approved access to EGX price history, delayed instrument data and market watch. Public documentation does not establish scheduled machine-to-machine full-universe EOD retrieval, field-level OHLCV finalization, or rights for external private archival storage and processing. Keep operational uses denied until exact scope is confirmed.",
+      "reason": "Thndr's official MCP documents owner-approved interactive assistant access, but its published Terms & Conditions (Version 1.2, 15 March 2025) prohibit automated agents/scripts generating automated searches, requests or queries, scraping/data mining, and using the Services to build a similar or competitive service; copying/downloading/displaying Services content is also restricted except as expressly permitted. No explicit written exception covers unattended collection or external private archive use by EGX Intelligence. Keep collect, store, process, display and redistribute denied; no MCP connection or automated access is authorized.",
       "uses": {
         "collect": "denied",
         "store": "denied",
