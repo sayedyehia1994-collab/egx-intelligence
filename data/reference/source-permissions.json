@@ -317,7 +317,7 @@
       "id": "eodhd_global_api",
       "name": "EOD Historical Data global API",
       "class": "third_party_global_market_data",
-      "reason": "The free plan is limited to personal non-commercial use; provider terms prohibit sharing, display and redistribution. EGX symbol coverage is not confirmed and commercial licensing is outside project policy.",
+      "reason": "EGX directory lists 277 active tickers, but individual Egyptian ticker pages advertise the EOD package at USD 19.99/month; free-plan EGX EOD entitlement is unverified. Personal terms permit private storage/analysis but prohibit display/access, and owner-only in-app display is not clarified. Keep all uses denied pending written confirmation; paid plans remain excluded.",
       "uses": {
         "collect": "denied",
         "store": "denied",
@@ -327,7 +327,7 @@
       },
       "manualReviewOnly": false,
       "approval": null,
-      "lastReviewed": "2026-12-29"
+      "lastReviewed": "2027-01-01"
     },
     {
       "id": "egxlytics_greenedge",
