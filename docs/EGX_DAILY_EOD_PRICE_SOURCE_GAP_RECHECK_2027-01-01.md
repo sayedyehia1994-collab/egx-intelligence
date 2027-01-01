@@ -174,6 +174,7 @@ Official EGID public material was reviewed alongside the public Swagger UI docum
 - The public Swagger UI exposes a documented Feed API surface, including endpoints named `GetSymbolsChartByDateRange`, `GetAllSymbolsChartByDateRange`, `GetSymbolHistory`, and `GetSymbolHistories`. The existence of public API documentation establishes that route names and schemas are publicly discoverable; it does not establish anonymous operational access, a free entitlement, or permission for unattended bulk retrieval.
 - The Swagger JSON endpoint was not retrievable through the public review path in this pass. No authenticated endpoint, token issuance flow, hidden route, or protected service was probed. No credentials were requested or used.
 - EGID's public material does not provide an explicit grant for this project to automate collection, retain a private archive, process the data, display it to users, or redistribute it. Nor does it establish that the documented historical endpoints are free for this intended use.
+- EGID's corporate history also records that it changed its Market Data Policies in 2015 to align with FISD market standards and applied a prior-approval Data Feed Policy in 2016. This reinforces the need to obtain the applicable policy and written authorization rather than infer rights from public documentation. The public history page does not itself supply the full policy text or project-specific approval.
 
 ### Rights and ingestion decision
 
