@@ -112,7 +112,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": null,
-      "reason": "The source's published terms prohibit automated scraping and republication of its data; the registry records automation_status blocked_by_published_terms.",
+      "reason": "The download page offers user-initiated per-symbol OHLCV CSV for personal use, but current terms expressly prohibit automated scraping and republication. EGX0 methodology says the prices come from an unnamed commercial market-data provider; upstream identity/licence, private archival rights and exact CSV semantics are not established. Do not automate; manual local use remains outside platform admission pending review.",
       "uses": {
         "collect": "prohibited",
         "store": "prohibited",
