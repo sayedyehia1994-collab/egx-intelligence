@@ -397,6 +397,34 @@
       "failureReason": "MIT يغطي كود borsa فقط ولا يمنح حقوق بيانات المزودين. المحولات التي تمت مراجعتها تعرض snapshots عبر GLOBAL_QUOTE و/quote ولا تثبت أرشيف OHLCV تاريخي كامل؛ Yahoo/yfinance اختياري وغير رسمي.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Software architecture reference only. No provider API key, call, repository execution or market data retrieval."
+    },
+    {
+      "id": "alpha_vantage_global_equity",
+      "name": "Alpha Vantage Global Equity API",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights_and_coverage",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "التوثيق الرسمي يصف global daily OHLCV لكنه لا يثبت دعم EGX أو mapping لرموزها؛ 25 طلبًا يوميًا مجانًا وfull history مدفوع. حقوق الاستخدام الآلي والتخزين والمعالجة والعرض غير مثبتة.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Official docs reviewed only. No API key or request."
+    },
+    {
+      "id": "finnhub_egx_market_data",
+      "name": "Finnhub market data API",
+      "kind": "upstream_source",
+      "status": "blocked_by_entitlement_and_coverage",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "الخطة المجانية موجهة للسوق الأمريكي؛ international quotes تحتاج Enterprise وstock candles Premium، والأسواق الدولية المذكورة لا تشمل EGX.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Official docs and pricing reviewed only. No account, key or API request."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
