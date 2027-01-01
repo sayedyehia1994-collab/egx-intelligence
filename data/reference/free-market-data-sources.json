@@ -338,17 +338,27 @@
             {
               "method": "POST",
               "path": "/api/Feed/GetAllSymbolsChartByDateRange",
-              "scope": "candidate multi-symbol date-range chart/history route; OHLCV fields, response semantics and universe completeness unverified"
+              "scope": "candidate multi-symbol date-range chart/history route; request and response schema not inspected"
             },
             {
               "method": "POST",
               "path": "/api/Feed/GetSymbolsChartByDateRange",
-              "scope": "candidate selected-symbol date-range route; OHLCV fields and response semantics unverified"
+              "scope": "candidate selected-symbol date-range route; request and response schema not inspected"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChart",
+              "scope": "candidate multi-symbol chart route; date range and returned fields unverified"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetSymbolsChartWithValues",
+              "scope": "candidate chart route with values; field meanings and semantics unverified"
             },
             {
               "method": "POST",
               "path": "/api/Feed/GetSymbolHistory",
-              "scope": "candidate per-symbol historical route; OHLCV fields and history depth unverified"
+              "scope": "candidate per-symbol history route; response fields and history depth unverified"
             },
             {
               "method": "GET",
@@ -357,37 +367,118 @@
             },
             {
               "method": "GET",
-              "path": "/api/Feed/GetEGXMarketWatch",
-              "scope": "market-watch snapshot, not proof of finalized daily bars"
+              "path": "/api/Feed/GetSymbolChart",
+              "scope": "candidate single-symbol chart route; response semantics unverified"
             },
             {
               "method": "GET",
-              "path": "/api/Feed/GetTodayMarketWatch",
-              "scope": "same-session market-watch snapshot, not proof of finalized EOD bars"
-            },
-            {
-              "method": "GET",
-              "path": "/api/Feed/GetIndexHistory",
-              "scope": "index history only; not full-equity OHLCV"
+              "path": "/api/Feed/GetSymbolGraphData",
+              "scope": "graph/series route; not yet proven to return normalized OHLCV"
             }
           ],
-          "delayed_route_group": "The UI separately lists DelayedFeed market-watch, symbol-history, graph and index-history routes. Delayed access is a distinct product entitlement; not assumed free and not required for EOD-only workflow.",
+          "delayed_route_group": "The public Swagger UI explicitly lists a distinct DelayedFeed route group. EGID's public Market Data page describes delayed data as a 15-minute delayed service, and EOD reports as separate packaged products. No free access, automation, retention, private processing or display rights are inferred.",
           "authentication_routes": [
             {
               "method": "POST",
               "path": "/api/Settings/GetToken",
-              "scope": "token issuance route listed by the Swagger UI; credential inputs, token lifecycle and entitlement unverified"
+              "scope": "token issuance; no credential, entitlement or token-lifecycle details verified"
             },
             {
               "method": "GET",
               "path": "/api/Settings/getMyIP",
-              "scope": "IP utility route listed by the Swagger UI"
+              "scope": "IP utility; not a market-data entitlement"
             }
           ],
           "integration_status": "documentation_discovered_not_authenticated_not_tested",
           "credential_status": "no_project_credentials_supplied_or_requested",
           "rights_status": "no_free_personal_automation_storage_or_processing_entitlement_verified",
-          "restrictions": "Do not request tokens, call authenticated endpoints, probe protected routes, or ingest data until EGID confirms the approved access method, no-cost entitlement if any, and written permission for automated private collection, retention and processing. No display to others or redistribution is in scope."
+          "restrictions": "Do not request tokens, call authenticated endpoints, probe protected routes, or ingest data until EGID confirms the approved access method, no-cost entitlement if any, and written permission for automated private collection, retention and processing. No display to others or redistribution is in scope.",
+          "swagger_ui_observation": {
+            "checked_on": "2027-01-01",
+            "evidence": "Public Swagger UI index listing, surfaced by web search and re-opened. The page itself returned no readable lines in browser extraction; this is an endpoint/schema-name inventory only, not a downloaded OpenAPI schema.",
+            "verified_schema_names": [
+              "Period",
+              "DateInterval",
+              "HistoryReqDto",
+              "SymbolChartRequest",
+              "SymbolChartByDateRequest",
+              "ExchangeRateDto",
+              "IndexChange",
+              "BulkIndexesChangeDto",
+              "AuthenticationParameterReqDto"
+            ]
+          },
+          "market_watch_routes": [
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetAllMarketWatch",
+              "scope": "market-watch snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetEGXMarketWatch",
+              "scope": "EGX market-watch snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetTodayMarketWatch",
+              "scope": "current-session snapshot; not proof of finalized EOD daily bars"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetMarketWatchForSymbol",
+              "scope": "single-symbol market-watch snapshot"
+            },
+            {
+              "method": "POST",
+              "path": "/api/Feed/GetMarketWatchForSymbolList",
+              "scope": "selected-symbol market-watch snapshot"
+            },
+            {
+              "method": "GET",
+              "path": "/api/Feed/GetEGXINDICESDETAILS",
+              "scope": "index details only; not equity OHLCV"
+            }
+          ],
+          "delayed_feed_routes": [
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getAllMarketWatch",
+              "scope": "delayed market-watch snapshot; separate entitlement not assumed"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getEGXMarketWatch",
+              "scope": "delayed EGX market-watch snapshot"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getTodayMarketWatch",
+              "scope": "delayed current-session market-watch snapshot"
+            },
+            {
+              "method": "POST",
+              "path": "/api/DelayedFeed/getSymbolHistory",
+              "scope": "delayed symbol history; separate entitlement and OHLCV semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/GetSymbolHistories",
+              "scope": "delayed historical series; separate entitlement and response semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getSymbolGraphData",
+              "scope": "delayed graph data; field semantics unverified"
+            },
+            {
+              "method": "GET",
+              "path": "/api/DelayedFeed/getIndexHistory",
+              "scope": "delayed index history only"
+            }
+          ],
+          "full_universe_status": "not_verified; no authenticated call, response sample, symbol count, per-symbol completeness or end-of-day finalization check performed",
+          "schema_status": "schema_names_visible_in_public_UI; OpenAPI JSON body and detailed request/response schemas not retrieved or validated"
         }
       }
     },
