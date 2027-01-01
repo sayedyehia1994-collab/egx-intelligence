@@ -1150,20 +1150,20 @@
         "mansamarkets.com",
         "mansaapi.com"
       ],
-      "free_access": "Standard free key; 100 requests/day and up to 1,500/month; latest stock quotes and quote batches up to 50 symbols per call; daily OHLCV history is Professional-only",
+      "free_access": "Standard free key: 100 requests/day and up to 1,500/month; latest EGX stock quotes, exchange stock directory and quote batches up to 50 symbols per call; no daily historical OHLCV entitlement",
       "coverage": [
-        "EGX_listed_stocks_endpoint_claimed_on_free_plan",
-        "latest_quotes_endpoint_supports_up_to_50_stocks_per_call",
-        "EGX_daily_OHLCV_history_starts_1995_but_is_Professional_plan_only",
-        "API_updates_every_30_minutes_during_market_hours_and_response_includes_updated_at",
-        "no_free_historical_daily_OHLCV_entitlement_documented"
+        "EGX_exchange_stock_directory_endpoint_claimed_on_free_plan",
+        "latest_stock_quote_endpoint_includes_price_change_volume_and_market_value",
+        "batch_latest_quotes_up_to_50_stocks_per_call_free",
+        "quote_data_updates_every_30_minutes_during_market_hours_with_updated_at_timestamp",
+        "daily_historical_OHLCV_from_1995_is_Professional_plan_only"
       ],
       "access": "Documented Bearer-key REST API. Public developer documentation and Terms reviewed; no account, key, API call or response retrieved.",
       "automation_status": "blocked_pending_scope_and_data_rights_clarification",
       "storage_rights": "not_verified",
       "display_rights": "not_verified",
       "priority": 2,
-      "admission": "NOT ADMITTED for unattended EGX Intelligence ingestion. The free tier advertises latest quotes and a batch quote endpoint for up to 50 stocks per call, but daily historical OHLCV is Professional-only. The API Terms grant a limited licence for internal business purposes or personal projects, while the pricing FAQ separately says financial-data/research/analytics platforms require a Research or Platform licence; the boundary for this private one-owner research platform is unresolved. The Terms also state that underlying exchange data remains exchange intellectual property and the API licence does not grant broader underlying-data rights. Do not create an account, call the API or store/display data until the exact personal-use scope, automated refresh, private retention and derived analytics rights are confirmed.",
+      "admission": "NOT ADMITTED for unattended EGX Intelligence ingestion pending scope clarification. Free tier includes latest stock quotes and exchange stock directory, with public display permitted only with visible Mansa attribution. It does not include daily historical OHLCV; that endpoint is Professional-only. Terms permit internal business purposes or personal projects but prohibit web-terminal bots and reserve underlying exchange data rights to exchanges. Public pricing FAQ says financial-data, research or analytics products require Research or Platform/AI licences. Whether this private owner-only platform is a personal project or a financial-data/research platform remains unresolved. No explicit project approval for automated refresh and durable private retention is on file. Do not call or ingest until scope and underlying EGX rights are clarified.",
       "url": "https://www.mansamarkets.com/developers",
       "terms_review_url": "https://www.mansamarkets.com/terms",
       "pricing_url": "https://www.mansamarkets.com/pricing",
