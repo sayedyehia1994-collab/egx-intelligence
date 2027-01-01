@@ -952,7 +952,7 @@
       ],
       "access": "Public README, metadata, documentation and release metadata inspected through GitHub only. No CSV/parquet/zip release data downloaded, imported or executed.",
       "automation_status": "blocked_unlicensed_upstream_rights_not_granted",
-      "storage_rights": "not_granted",
+      "storage_rights": "not_verified",
       "display_rights": "not_granted",
       "priority": 3,
       "admission": "NOT ADMITTED. GitHub repository metadata has license=null and no LICENSE file was found. README says it was built from a TradingView account, Yahoo cross-checks/FX fallback and FRED macro. Repository is publicly visible and has a downloadable release, but this does not grant rights to reuse the underlying data. TradingView and Yahoo upstream restrictions remain relevant. No code or data is reused.",
