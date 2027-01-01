@@ -102,6 +102,18 @@ These names are leads only. They do not prove that endpoints return OHLCV bars, 
 
 EGID's market-data product page describes real-time Level 1/Level 2, delayed feeds, historical prices and EOD reports. It does not publish a free personal-use entitlement on the cited page. No entitlement or permission for automated private collection, retention and processing has been established.
 
+## EGID product-page cross-check
+
+EGID's current market-data page distinguishes:
+- **Real-time Level 1:** prices, trades, news, statistics, announcements, best bid/ask, indices and historical prices, excluding full order-book depth.
+- **Real-time Level 2:** the Level 1 set plus full market depth.
+- **Delayed feed:** described as a 15-minute delay and excluding order-book data.
+- **EOD products:** daily report, index reports, sector report, bonds/bills report and intraday data report are listed separately as packaged products.
+
+This distinction matters: the existence of delayed endpoints in the Swagger UI does not mean the delayed service is a free public API. The product page describes tailored services for customers and licensed vendors; it does not state that anonymous access or free private automation is included. Nor does the page prove that every listed EOD report is available through the Swagger routes. Treat feed tier, EOD report access and API access as separate entitlement questions.
+
+Official source: https://egidegypt.com/market-data.html
+
 ## Next verification gates
 
 1. Retrieve the OpenAPI document through an allowed, documented path or obtain its schema from EGID's public documentation/support channel without bypassing controls.
