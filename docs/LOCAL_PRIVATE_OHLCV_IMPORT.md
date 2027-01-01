@@ -18,7 +18,7 @@ The technical research page accepts a user-selected CSV file and passes validate
 
 ## Input contract
 - CSV only; maximum 5 MB and 2,000 data rows.
-- Delimiters: comma, semicolon, or tab; quoted fields and UTF-8 BOM supported.
+- Delimiters: comma, semicolon, or tab; quoted fields and UTF-8 BOM are supported within individual lines. Multiline quoted fields are not supported.
 - Required columns: date, open, high, low, close. Volume is optional. Header aliases include O/H/L/C/V and common date/symbol labels.
 - Dates must be exact calendar dates in YYYY-MM-DD format.
 - One ticker, one currency, and one adjustment basis per file. If ticker is absent, the user must enter it. Currency and adjustment may remain unknown.
