@@ -392,6 +392,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "younit_efg_hermes_api",
+      "name": "Younit by EFG Hermes — official market-data API/SDK",
+      "class": "broker_official_market_data_api",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Official EFG Hermes Younit SDK exposes EGX/NILEX quotes, historical daily/weekly/monthly candles and today's trade-tape candles. The SDK repository is Apache-2.0, which licenses software only, not underlying market data. Access requires an EFG Hermes ONE account with Younit enabled plus Trading ID/API key. SDK documentation says historical daily open is usually previous session close, not the first trade, and daily close is the last trade, not necessarily official EGX close. Public EFG Hermes ONE Terms and Conditions prohibit downloading any portion of EFG Data and copying/reproducing/republishing/distributing/transmitting it; no Younit-specific developer/data licence or written exception for this external platform's automated collection, private retention, internal processing, display or redistribution was verified. Do not request credentials, authenticate, call endpoints or ingest unless current Younit-specific terms explicitly supersede/clarify these restrictions and grant the exact required uses. No account, key, endpoint or data access used.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
