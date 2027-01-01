@@ -177,9 +177,10 @@ export async function runSourceRefresh({
         admissionStatus: "not_evaluated",
         reason: adapterStatus === "failed" ? "adapter_reported_failure" : null,
         errorCode: adapterStatus === "failed" ? safeErrorCode(output?.error) : null,
-        batchId: typeof output?.batchId === "string" ? output.batchId : null,
-        asOf: typeof output?.asOf === "string" ? output.asOf : null,
-        recordCount: Number.isSafeInteger(output?.recordCount) && output.recordCount >= 0 ? output.recordCount : null,
+        // A provider-reported failure must never carry success-shaped batch metadata.
+        batchId: adapterStatus === "failed" ? null : (typeof output?.batchId === "string" ? output.batchId : null),
+        asOf: adapterStatus === "failed" ? null : (typeof output?.asOf === "string" ? output.asOf : null),
+        recordCount: adapterStatus === "failed" ? null : (Number.isSafeInteger(output?.recordCount) && output.recordCount >= 0 ? output.recordCount : null),
         permissionChecks
       });
     } catch (error) {
