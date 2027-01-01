@@ -58,7 +58,7 @@ export function validateMarketBatch(batch,{now=new Date(),maxAgeDays=5}={}){
       prev=b.date;
       const vals=[b.open,b.high,b.low,b.close,b.volume];
       if(!vals.every(x=>typeof x==="number"&&Number.isFinite(x)))errors.push(inst.ticker+" "+b.date+": non-numeric OHLCV");
-      else if([b.open,b.high,b.low,b.close].some(x=>x<=0)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))errors.push(inst.ticker+" "+b.date+": inconsistent OHLCV range");
+      else if([b.open,b.high,b.low,b.close].some(x=>x<=0)||!Number.isSafeInteger(b.volume)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))errors.push(inst.ticker+" "+b.date+": inconsistent OHLCV range or volume must be a non-negative safe integer");
       if(b.currency&&b.currency!==batch.currency)errors.push(inst.ticker+" "+b.date+": currency mismatch");
     }
   }
