@@ -42,11 +42,12 @@ try{
     const remaining=await api.listDatasets();
     return {
       rows:imported.bars.length,hashValid:/^[a-f0-9]{64}$/.test(imported.sha256),
-      saved:!!saved.id,listed:listed.length,integrity:listed[0]?.integrity?.valid,
+      saved:!!saved.id,listed:listed.length,integrity:listed[0]?.integrity?.valid,integrityMessage:listed[0]?.integrity?.message,storedMetadata:listed[0]?.metadata,
       loaded:loaded.bars.length,indicators:loaded.indicators.rows.length,
       duplicateRejected,remaining:remaining.length
     };
   });
+  console.log("Browser diagnostic:",JSON.stringify(result));
   assert.equal(result.rows,65);
   assert.equal(result.hashValid,true);
   assert.equal(result.saved,true);
