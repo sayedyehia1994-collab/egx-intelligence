@@ -103,7 +103,8 @@ export async function runDataCedarBoundedResearch({
   }
   const body = await response.json();
   if (!body || typeof body !== "object" || !body.pagination || !body.meta) throw new Error("invalid_datacedar_response_envelope");
-  if (body.pagination.has_more === true || body.pagination.next_cursor) {
+  if (typeof body.meta.sid !== "string" || body.meta.sid.toUpperCase() !== selected[0]) throw new Error("response_metadata_symbol_mismatch");
+  if (body.pagination.has_more !== false || body.pagination.next_cursor) {
     throw new Error("bounded_query_would_require_pagination_narrow_the_date_window");
   }
   const summary = validateBars(body.data, selected[0], startMs, endMs);
