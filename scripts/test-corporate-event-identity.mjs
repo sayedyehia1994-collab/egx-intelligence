@@ -18,4 +18,10 @@ const beforeKnowledge = resolveCorporateEventIdentity({...event,identityDecision
 assert.equal(beforeKnowledge.status,"CORPORATE_EVENT_IDENTITY_UNRESOLVED","identity cannot be used before its evidence was known");
 assert.equal(resolveCorporateEventIdentity({...event,identityDecisionAt:undefined},ledger).status,"CORPORATE_EVENT_IDENTITY_EVIDENCE_INCOMPLETE");
 assert.equal(resolveCorporateEventIdentity({...event,effectiveSession:"2009-12-31"},ledger).status,"CORPORATE_EVENT_IDENTITY_UNRESOLVED");
+assert.equal(resolveCorporateEventIdentity({...event,effectiveSession:undefined,terms:{exRightDate:"2019-12-31"}},ledger).status,
+  "CORPORATE_EVENT_IDENTITY_LINKED_BYTE_VERIFICATION_REQUIRED",
+  "rights events resolve against their explicit ex-right effective date");
+assert.equal(resolveCorporateEventIdentity({...event,effectiveSession:undefined,terms:{},reportedDate:"2019-12-31"},ledger).status,
+  "CORPORATE_EVENT_IDENTITY_EVIDENCE_INCOMPLETE",
+  "publication/report date must never be substituted for an unknown effective session");
 console.log("Corporate event identity bridge PASS: ticker + ISIN + effective session + knowledge time; no admission or price eligibility implied.");
