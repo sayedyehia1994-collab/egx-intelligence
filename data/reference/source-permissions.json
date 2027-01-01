@@ -520,6 +520,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "mansa_markets_api",
+      "name": "Mansa Markets Developer API",
+      "class": "third_party_market_data_api",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Public API documentation advertises a free tier for latest quotes, including a batch quote endpoint for up to 50 stocks, but historical daily OHLCV is Professional-only. API Terms allow internal business purposes or personal projects, while the pricing FAQ says financial-data/research/analytics platforms require a Research or Platform licence; applicability to this private one-owner project is unresolved. Underlying exchange data remains exchange IP and the API licence does not grant broader underlying-data rights. No explicit project approval for automated collection, private retention, internal processing, display or redistribution is on file.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
