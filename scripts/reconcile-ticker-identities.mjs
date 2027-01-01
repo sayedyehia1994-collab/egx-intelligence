@@ -148,6 +148,26 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
   const sourceCodes = new Set(records.map(x => x.reuters_code));
   const unlinkedOfficial = [...officialCodes].filter(code => !sourceCodes.has(code)).sort();
   const counts = Object.fromEntries([...new Set(records.map(x => x.status))].sort().map(status => [status, records.filter(x => x.status === status).length]));
+  const exactCodeMatches = records.filter(record => record.status !== "not_in_current_official_directory").length;
+  const checksumValidExactMatches = counts.verified_exact_reuters_and_isin ?? 0;
+  const coverageAssessment = {
+    status: "NOT_PROVEN",
+    source_master_is_authoritative_egx_point_in_time_universe: false,
+    source_master_symbols: records.length,
+    exact_reuters_code_matches: exactCodeMatches,
+    checksum_valid_exact_matches_provisional: checksumValidExactMatches,
+    source_symbols_not_in_official_directory: counts.not_in_current_official_directory ?? 0,
+    source_symbols_blocked_or_ambiguous: records.length - checksumValidExactMatches - (counts.not_in_current_official_directory ?? 0),
+    official_unique_reuters_codes: officialCodes.size,
+    official_codes_not_in_source_master: unlinkedOfficial.length,
+    full_universe_coverage_claim_permitted: false,
+    blockers: [
+      "The source ticker master is a third-party screener snapshot, not an authoritative point-in-time EGX universe.",
+      "A current directory snapshot does not establish effective-dated identity for historical sessions.",
+      "Checksum-valid exact code matches remain provisional until share-class and temporal identity checks pass.",
+      "Price-bar coverage has not been measured by instrument and EGX session."
+    ]
+  };
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
@@ -155,6 +175,7 @@ export function reconcileTickerMaster(master, directory, captureBytes) {
     source_master_count: records.length,
     official_unique_reuters_codes: officialCodes.size,
     counts,
+    coverage_assessment: coverageAssessment,
     unlinked_official_reuters_codes: unlinkedOfficial,
     policy: "Exact Reuters-code matching only. Names are informational and never used to assign identity. ISIN syntax and ISO 6166 checksum are validated; cross-code duplicate ISINs remain blocked. A valid ISIN is provisional until share-class and historical identity checks are complete.",
     records
