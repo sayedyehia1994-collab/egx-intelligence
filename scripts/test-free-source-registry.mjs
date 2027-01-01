@@ -57,6 +57,12 @@ assert.deepEqual(egid.public_api_documentation.feed_api_v1.eod_research_routes.s
  "/api/Feed/GetSymbolHistories"
 ]);
 assert.equal(egid.public_api_documentation.feed_api_v1.authentication_routes[0].path,"/api/Settings/GetToken");
+assert.ok(egid.public_api_documentation.feed_api_v1.market_watch_routes.some(x=>x.path==="/api/Feed/GetAllMarketWatch"));
+assert.ok(egid.public_api_documentation.feed_api_v1.delayed_feed_routes.some(x=>x.path==="/api/DelayedFeed/getSymbolHistory"));
+assert.ok(egid.public_api_documentation.feed_api_v1.swagger_ui_observation.verified_schema_names.includes("SymbolChartByDateRequest"));
+assert.equal(egid.public_api_documentation.feed_api_v1.schema_status,"schema_names_visible_in_public_UI; OpenAPI JSON body and detailed request/response schemas not retrieved or validated");
+assert.equal(egid.public_api_documentation.feed_api_v1.full_universe_status,"not_verified; no authenticated call, response sample, symbol count, per-symbol completeness or end-of-day finalization check performed");
+assert.match(egid.public_api_documentation.feed_api_v1.delayed_route_group,/No free access/);
 assert.match(egid.public_api_documentation.feed_api_v1.observation,/not retrievable/);
 assert.deepEqual(egid.uses,{collect:"denied",store:"denied",process:"denied",display:"denied",redistribute:"denied"});
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
