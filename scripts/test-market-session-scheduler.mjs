@@ -56,7 +56,7 @@ assert.throws(() => decideMarketSession({
   calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28", sourceDocumentPath: "../calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] }
 }), /requires a safe repository-relative sourceDocumentPath/,
   "calendar overrides must not accept traversal paths");
-assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30" }] } }), /reviewedAt cannot be in the future/);
+assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] } }), /reviewedAt cannot be in the future/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
   calendar: { closures: [{ date: "2026-12-29", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
