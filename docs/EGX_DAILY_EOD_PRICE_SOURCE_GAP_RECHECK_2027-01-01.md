@@ -205,3 +205,23 @@ Evidence:
 Reviewed https://github.com/7ashraf/borsa. The repository is MIT-licensed software, but its own legal note says the software licence is not a market-data licence and leaves upstream terms to the operator. Inspected Alpha Vantage and Finnhub adapters are quote-only (`GLOBAL_QUOTE` and `/quote` respectively); Finnhub's mapped quote volume is null. Optional Yahoo/yfinance support is disabled by default and does not establish unattended collection or retention rights. No complete historical daily OHLCV contract or full-universe provider coverage is demonstrated.
 
 Decision: software architecture reference only; not admitted as a market-data source or production adapter. No code execution, API key, provider request or data retrieval occurred.
+
+
+## Mansa Markets API — free quote tier versus paid EOD history — 2027-01-01
+
+A fresh review identified Mansa Markets as a useful *latest-quote* lead, but not a free historical EOD OHLCV source:
+
+- Its developer page advertises a Standard free key with 100 requests/day and up to 1,500/month, latest stock quotes, and a quotes endpoint accepting up to 50 stocks in one call.
+- The API documentation places daily stock history behind the Professional plan; the Egypt history depth is advertised from 1995, but that is not a free entitlement.
+- The developer page says quote data updates every 30 minutes during market hours and includes an `updated_at` timestamp. This is not a guaranteed finalized post-close EOD batch.
+- The API Terms grant a limited licence for internal business purposes or personal projects, but the pricing FAQ separately says financial-data, research or analytics platforms require a Research or Platform licence. Whether a private, one-owner EGX research platform falls within the free personal-project allowance is not unambiguously resolved.
+- The Terms also state that underlying exchange data remains the exchange's intellectual property and that the API licence does not grant broader rights to that underlying data.
+
+**Decision:** add Mansa as a research candidate for latest quote snapshots only, not as an admitted source. Do not create an account, request a key, call the API, automate refresh, retain or display results until the provider confirms the exact private one-owner project scope, automated collection, private retention and derived-analytics rights. It does not close the daily historical OHLCV gap because history is paid.
+
+Sources:
+- https://www.mansamarkets.com/developers
+- https://www.mansamarkets.com/terms
+- https://www.mansamarkets.com/pricing
+- https://mansaapi.com/docs/markets
+- https://www.mansamarkets.com/methodology
