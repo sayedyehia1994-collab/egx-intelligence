@@ -368,7 +368,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": "2027-01-01",
-      "reason": "Paid dataset excluded by the no-purchase policy. The public catalogue advertises $1 per stock and post-close S3 delivery, but exact private retention and derived-research licence terms remain unverified.",
+      "reason": "Paid historical EOD dataset and S3 delivery are excluded by the no-purchase policy. Public catalogue advertises $1 per stock and post-close S3 delivery, but exact private retention and derived-research licence terms remain unverified.",
       "uses": {
         "collect": "denied",
         "store": "denied",
@@ -384,7 +384,7 @@
       "manualReviewOnly": false,
       "approval": null,
       "lastReviewed": "2027-01-01",
-      "reason": "Pay-per-result service from $15/1,000 rows plus per-run charge; excluded by the no-purchase policy. Actor listing does not establish upstream data provenance, rights, full-universe coverage, or consistently complete OHLCV (published sample has open=null).",
+      "reason": "Pay-per-result service from $15/1,000 rows plus per-run charge; paid use is excluded. Actor listing does not establish upstream data provenance, rights, full-universe coverage, or consistently complete OHLCV (published sample has open=null).",
       "uses": {
         "collect": "denied",
         "store": "denied",
