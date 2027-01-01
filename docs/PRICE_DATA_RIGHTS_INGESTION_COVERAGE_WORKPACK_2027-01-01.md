@@ -288,3 +288,31 @@ The pricing page claims a free API, real-time market data and full historical ba
 **Decision:** keep EGXAPI blocked and unintegrated. Do not create an account, request credentials, call endpoints or ingest data until a final enforceable agreement and verifiable data contract/provenance are published and reviewed. A zero price claim is not permission to collect, retain or process market data.
 
 **Updated source-gap conclusion:** neither candidate closes the daily full-universe ingestion gap. EGX0 explicitly prohibits automated scraping/republication and has undisclosed upstream lineage; EGXAPI's public legal terms remain placeholder draft text and its market-data contract is not independently verifiable. No credentials, account, download, endpoint call or external contact was made.
+
+### Community GitHub EGX downloaders — software licences do not license Yahoo/TradingView data — 2027-01-01
+
+Two public community projects were inspected at repository/file level rather than treated as price sources solely because their code is open-source.
+
+#### essamanalyst/egx-data
+
+- Repository metadata declares MIT for the application code. Its README describes a static browser application with a manually curated list of 35+ tickers, not the full point-in-time EGX universe.
+- The README identifies Yahoo Finance as the data provider and corsproxy.io as the CORS relay. The inspected index.html confirms requests to Yahoo's chart endpoint are sent through that third-party proxy.
+- The downloader emits OHLCV-shaped rows, but missing open/high/low values are coerced to zero (value || 0), which can turn absent fields into apparently valid numeric prices. Its timestamps are converted with UTC ISO formatting; session-date/time-zone handling needs separate validation.
+- The MIT licence applies to the repository's software, not Yahoo Finance's underlying market data, Yahoo endpoint access, proxy service, or any EGX exchange-data rights. The README's 'up to 10 years' and '35+ companies' claims are project claims, not verified full-market coverage.
+
+Decision: DO NOT reuse as a provider, adapter, or ingestion mechanism. The code may be a UI/export reference only after independent review; it does not close source provenance, rights, full-universe coverage, or robust OHLCV validation.
+
+Evidence: https://github.com/essamanalyst/egx-data ; https://github.com/essamanalyst/egx-data/blob/main/README.md ; https://github.com/essamanalyst/egx-data/blob/main/LICENSE ; https://github.com/essamanalyst/egx-data/blob/main/index.html
+
+#### mmabas77/egxpy
+
+- Repository metadata declares MIT for the package code.
+- Its README advertises historical daily/weekly/monthly and intraday EGX data, but the inspected egxpy/download.py imports tvDatafeed / TvDatafeedLive, queries TradingView using exchange EGX, and returns only the close series for daily/weekly/monthly retrieval. The intraday function also selects only close.
+- The implementation is an unofficial TradingView access wrapper, not an independently licensed EGX data feed. It does not demonstrate a complete daily OHLCV schema, full point-in-time EGX universe, historical continuity, or permission for unattended collection/retention in this project.
+- The code catches broad exceptions around stock iteration and continues, which can silently leave symbols missing; it is not a production-grade coverage proof.
+
+Decision: DO NOT integrate or execute. MIT covers the software code, not TradingView's data, access mechanisms, or upstream exchange rights. Treat it as an implementation reference only, not a data source.
+
+Evidence: https://github.com/mmabas77/egxpy ; https://github.com/mmabas77/egxpy/blob/main/README.md ; https://github.com/mmabas77/egxpy/blob/main/LICENSE ; https://github.com/mmabas77/egxpy/blob/main/egxpy/download.py
+
+Cross-project conclusion: open-source EGX downloader code found in this review is an aggregation/access client over Yahoo Finance or TradingView, not a permissively licensed independent market-data dataset. No third-party code was copied, executed, installed, or integrated. No Yahoo/TradingView endpoints or CORS proxy were called. These projects do not change the source permission registry or close the EGX EOD ingestion gap.
