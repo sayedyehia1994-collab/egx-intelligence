@@ -352,3 +352,16 @@ Evidence: https://github.com/efg-hermes-younit/younit-python ; https://github.co
 Decision: retain as a **CC0 secondary discovery/cross-check lead only**, not as the authoritative EGX universe or an identity-ledger source. Any future comparison must be reconciled against a retained official EGX directory capture and must preserve unresolved/extra rows rather than silently accepting the dataset's count. No dataset download, import or ingestion was performed.
 
 Evidence: https://huggingface.co/datasets/kjhq/Egypt-Stock-Symbols-and-Metadata
+
+
+### mekaweey/egx-data — public community full-market archive review — 2027-01-01
+
+- Repository: https://github.com/mekaweey/egx-data. GitHub repository metadata reports `license=null`; the root contains no `LICENSE` file. The README calls the dataset/research code private despite the repository being publicly visible.
+- README states the dataset was built 2026-10-06..10 from a TradingView account, with Yahoo cross-checks/FX fallback and FRED macro. It claims 271 symbols and daily/intraday data across several timeframes. The 2026-10-30 correction note claims 996,010 daily rows over 271 symbols and documents significant limitations: 423,295 rows have no true open, no opening-auction prints, no closing-auction ticks, incomplete bid/ask history, and several unresolved corporate-action and point-in-time coverage gaps.
+- The verification note describes Yahoo cross-checks and identifies gaps tied to vendor corporate-action timing and stale Yahoo weeks. These are useful QA observations, not independent provenance or a data licence.
+- A GitHub Release `delivery-2026-10-31` advertises a 197,356,452-byte ZIP with a published SHA-256 digest. It was not downloaded. Public repository/release access does not authorize copying or integrating the data.
+- No explicit data licence, source-specific permission, or written authorization for automated collection, private retention, internal processing, display or redistribution was found. The upstream TradingView-account and Yahoo-derived data remain subject to their respective terms. The README's statement that no paid sources were used does not resolve rights.
+
+Decision: **NOT ADMITTED**. Keep all five operational permissions denied. Do not download the release asset, mirror its files, run its scripts, or use it as a fallback feed. The README and correction note may inform independent QA design only; no data or code was copied, downloaded, imported or executed. Reconsider only if the publisher supplies a clear data licence and evidence of rights covering every upstream component and the exact intended uses.
+
+Evidence: https://api.github.com/repos/mekaweey/egx-data ; https://github.com/mekaweey/egx-data/blob/main/README.md ; https://github.com/mekaweey/egx-data/blob/main/DATA_FIXES_2026_10_30.md ; https://github.com/mekaweey/egx-data/blob/main/docs/pack_docs/VERIFICATION.md ; https://github.com/mekaweey/egx-data/releases/tag/delivery-2026-10-31
