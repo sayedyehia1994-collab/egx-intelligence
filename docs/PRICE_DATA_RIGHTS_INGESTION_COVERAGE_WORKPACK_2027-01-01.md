@@ -458,3 +458,11 @@ Decision: both remain **NOT ADMITTED** for EGX Intelligence's unattended full-un
 - Public Mubasher Info descriptions advertise market data and investor tools, but do not establish a complete full-universe historical OHLCV API contract, unattended retrieval entitlement, or permission for a separate EGX Intelligence research platform.
 - Added explicit `mubasher` entries to source-permissions, free-market-data-sources and update-status registries. All five project uses remain denied pending written authorization; no provider account, login, API, app session, data request, download or external contact occurred.
 - This resolves the previous `UNKNOWN_SOURCE` registry error with an explicit rights decision; it does not admit Mubasher as an ingestion source.
+
+
+## SikaFinance EGX historical CSV recheck — 2027-01-01
+
+- The inspected SikaFinance download page is specifically titled for EGX 30 EGYPT (EGXIDX.eg). It advertises a CSV with code, date, open, high, low, close and volume, but caps each download to one month.
+- The page exposes login/create-account controls and a copyright notice. No applicable terms or licence granting automated collection, durable retention, internal processing, display or redistribution were located in the reviewed page.
+- This is index-only evidence, not proof of per-stock or full-universe daily OHLCV coverage. No login, CSV download, endpoint call or data retrieval was performed.
+- Added sikafinance_egx_index_history to the three source registries with all five project uses denied pending explicit rights and a wider data contract. Decision: NOT ADMITTED; manual reference only.
