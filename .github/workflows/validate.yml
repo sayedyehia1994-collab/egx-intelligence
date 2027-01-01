@@ -196,6 +196,11 @@ jobs:
 
       # This reconciliation contract uses synthetic retained bytes only; it does not
       # access market history or require external-source processing permissions.
+      - name: Check per-session instrument coverage reconciliation
+        run: node --check scripts/build-session-coverage.mjs
+      - name: Test per-session instrument coverage reconciliation
+        run: node scripts/test-session-coverage.mjs
+
       - name: Check ticker identity reconciliation
         run: node --check scripts/reconcile-ticker-identities.mjs
       - name: Test ticker identity reconciliation
