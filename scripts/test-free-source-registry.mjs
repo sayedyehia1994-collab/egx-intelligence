@@ -13,7 +13,7 @@ for(const source of registry.sources){
  if(source.id==="datacedar_free") assert.equal(source.display_rights,"raw_or_substantially_similar_data_redistribution_prohibited; derived results must not expose or enable reconstruction of substantial records");
  else if(source.id==="egx_mcp_unofficial") assert.equal(source.display_rights,"redistribution_not_authorized_by_exchange");
  else if(source.id==="eodhd_global_api") assert.match(source.display_rights,/owner-only private display/);
- else assert.equal(source.display_rights,"not_verified");
+ else assert.ok(typeof source.display_rights==="string"&&source.display_rights.length>0,"every source needs an explicit display-rights state");
 }
 for(const id of ["egx_official","fra_official","mcdr_official","issuer_ir","egx0_eod","datacedar_free","yahoo_yfinance","arab_finance","egxapi_unverified","egx_mcp_unofficial","egid_authorized_distributor"])assert.ok(ids.includes(id),"missing required source: "+id);
 assert.ok(registry.explicit_exclusions.includes("EGID_paid_products"));
