@@ -61,7 +61,7 @@ function validateBars(data, symbols, startMs, endMs) {
       }
       // DataCedar serializes share volume as a decimal string to preserve precision.
       // Keep it as text and validate with BigInt; Number() could silently round large values.
-      if (typeof row.volume !== "string" || !/^\\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
+      if (typeof row.volume !== "string" || !/^\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
       try { if (BigInt(row.volume) < 0n) throw new Error("bar_volume_invalid:" + sid); }
       catch { throw new Error("bar_volume_invalid:" + sid); }
     }
