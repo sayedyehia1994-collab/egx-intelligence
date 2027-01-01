@@ -46,7 +46,7 @@ assert.deepEqual(report.unlinked_official_reuters_codes, ["OTHER.CA"]);
 assert.equal(report.counts.verified_exact_reuters_and_isin, 1);
 assert.equal(report.coverage_assessment.status, "NOT_PROVEN");
 assert.equal(report.coverage_assessment.source_master_is_authoritative_egx_point_in_time_universe, false);
-assert.equal(report.coverage_assessment.source_symbols, 6);
+assert.equal(report.coverage_assessment.source_master_symbols, 6);
 assert.equal(report.coverage_assessment.exact_reuters_code_matches, 5);
 assert.equal(report.coverage_assessment.checksum_valid_exact_matches_provisional, 1);
 assert.equal(report.coverage_assessment.source_symbols_not_in_official_directory, 1);
