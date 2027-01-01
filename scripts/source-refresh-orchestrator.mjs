@@ -131,7 +131,9 @@ export async function runSourceRefresh({
       continue;
     }
 
-    const adapter = adapters[sourceId];
+    // Only explicitly registered own properties are adapters. Inherited names such as
+    // toString/constructor must never be treated as provider integrations.
+    const adapter = adapters && Object.hasOwn(adapters, sourceId) ? adapters[sourceId] : undefined;
     if (typeof adapter !== "function") {
       results.push({ sourceId, status: "not_configured", reason: "no_adapter_registered", permissionChecks });
       continue;
