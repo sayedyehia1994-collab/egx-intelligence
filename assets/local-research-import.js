@@ -71,6 +71,8 @@
   if(symbols.size!==1)throw new Error("One ticker per file only; found "+symbols.size+".");
   if(currencies.size!==1)throw new Error("Mixed currencies are not accepted.");
   if(adjustments.size!==1)throw new Error("Mixed price-adjustment bases are not accepted.");
+  if(!/^(?:unknown|[A-Z]{3})$/.test([...currencies][0]))throw new Error("Currency must be unknown or a three-letter currency code.");
+  if(!["unknown","raw","adjusted"].includes([...adjustments][0]))throw new Error("Price-adjustment basis must be unknown, raw, or adjusted.");
   const validation=root.EGXTechnicalEngine.validateBars(bars);
   if(!validation.valid)throw new Error("Technical-engine validation failed: "+validation.errors.map(e=>e.message).join("; "));
   return {ticker:[...symbols][0],currency:[...currencies][0],adjustment:[...adjustments][0],bars,validation,delimiter};
@@ -111,6 +113,8 @@
  function validatePersistableDataset(dataset){
   if(!dataset||typeof dataset!=="object"||!/^\w[\w.-]{0,31}$/.test(String(dataset.ticker||""))||!Array.isArray(dataset.bars)||!dataset.bars.length)throw new Error("No valid dataset to save.");
   if(!/^[a-f0-9]{64}$/i.test(String(dataset.sha256||"")))throw new Error("Dataset SHA-256 digest is missing or invalid.");
+  if(!/^(?:unknown|[A-Z]{3})$/.test(String(dataset.currency||"")))throw new Error("Dataset currency metadata is invalid.");
+  if(!["unknown","raw","adjusted"].includes(dataset.adjustment))throw new Error("Dataset price-adjustment metadata is invalid.");
   const validation=root.EGXTechnicalEngine.validateBars(dataset.bars);
   if(!validation.valid)throw new Error("Dataset validation failed: "+validation.errors.map(e=>e.message).join("; "));
   for(let i=0;i<dataset.bars.length;i++){
