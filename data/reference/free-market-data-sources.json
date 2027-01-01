@@ -1030,6 +1030,63 @@
         "https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md"
       ],
       "observed_at": "2027-01-01"
+    },
+    {
+      "id": "alpha_vantage_global_equity",
+      "name": "Alpha Vantage Global Equity API",
+      "class": "third_party_market_data_api",
+      "domains": [
+        "alphavantage.co"
+      ],
+      "free_access": "Free key: 25 requests/day; TIME_SERIES_DAILY compact (latest 100 points) is documented as free, while full history is premium. No EGX-specific support was confirmed in reviewed documentation.",
+      "coverage": [
+        "global_equity_daily_OHLCV_claimed",
+        "EGX_venue_mapping_not_verified",
+        "free_compact_100_points",
+        "full_history_premium",
+        "25_requests_per_day"
+      ],
+      "access": "Official API documentation and support page reviewed; no API key created and no symbol query or data request made.",
+      "automation_status": "blocked_egx_coverage_and_data_rights_unverified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. Official docs show a global daily OHLCV API but do not prove Egyptian Exchange symbol coverage or EGX venue mapping. Free quota is 25 requests/day and full history is premium. No explicit rights for this project's unattended retrieval, retention, processing, display or redistribution were established. Do not infer EGX support from global coverage claims.",
+      "url": "https://www.alphavantage.co/documentation/",
+      "evidence_urls": [
+        "https://www.alphavantage.co/documentation/",
+        "https://www.alphavantage.co/support/"
+      ],
+      "observed_at": "2027-01-01"
+    },
+    {
+      "id": "finnhub_egx_market_data",
+      "name": "Finnhub market data API",
+      "class": "third_party_market_data_api",
+      "domains": [
+        "finnhub.io",
+        "api.finnhub.io"
+      ],
+      "free_access": "Free plan is US-focused; international real-time quotes are Enterprise-only; stock candles require Premium. Public pricing lists international OHLC only for TSX, LSE, Euronext and Deutsche Börse.",
+      "coverage": [
+        "free_plan_US_market_data",
+        "international_quote_enterprise_only",
+        "stock_candles_premium",
+        "listed_international_OHLC_excludes_EGX"
+      ],
+      "access": "Official API documentation and pricing pages reviewed; no account, key or API request made.",
+      "automation_status": "blocked_egx_coverage_and_entitlement",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "NOT ADMITTED. Finnhub's official docs state international real-time quotes require Enterprise, stock candles are Premium, and published international OHLC markets do not include EGX. The free plan is US-focused. No EGX free entitlement or rights for automated retrieval/retention/processing/display were established.",
+      "url": "https://api.finnhub.io/docs/api",
+      "evidence_urls": [
+        "https://api.finnhub.io/docs/api",
+        "https://finnhub.io/pricing-stock-api-market-data",
+        "https://www.finnhub.io/pricing"
+      ],
+      "observed_at": "2027-01-01"
     }
   ],
   "explicit_exclusions": [
@@ -1058,6 +1115,8 @@
     "EFG_Hermes_One_public_terms_restrict_downloading_and_republishing_EFG_Data",
     "younit_historical_daily_open_is_previous_session_close_not_true_session_open",
     "investor_egx_community_pipeline_uses_Yahoo_and_TradingView_upstream_data_without_verified_reuse_rights",
-    "borsa_community_aggregator_MIT_software_license_does_not_grant_upstream_market_data_rights_or_historical_OHLCV_coverage"
+    "borsa_community_aggregator_MIT_software_license_does_not_grant_upstream_market_data_rights_or_historical_OHLCV_coverage",
+    "alpha_vantage_global_equity_docs_do_not_verify_EGX_venue_coverage_or_project_data_rights",
+    "finnhub_free_plan_is_US_focused_and_published_international_OHLC_coverage_does_not_include_EGX"
   ]
 }
