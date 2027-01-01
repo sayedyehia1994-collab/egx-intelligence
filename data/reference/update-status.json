@@ -428,7 +428,7 @@
     },
     {
       "id": "mubasher",
-      "name": "Mubasher Info / Mubasher Trade Egypt",
+      "name": "Mubasher Info public market-data website",
       "kind": "upstream_source",
       "status": "blocked_by_rights",
       "lastAttemptAt": null,
@@ -436,9 +436,9 @@
       "lastSession": null,
       "expectedSession": null,
       "lagDays": null,
-      "failureReason": "شروط Mubasher Info تقصر تنزيل بعض المحتوى على الاستخدام الشخصي ولا تمنح حق إعادة الاستخدام؛ اتفاق Mubasher Trade يقصر الاستعمال على حساب التداول الشخصي ويمنع الوصول الآلي بالبرامج دون موافقة كتابية من MFS.",
+      "failureReason": "شروط Mubasher Info تقصر تنزيل بعض المحتوى على الاستخدام الشخصي، وتحظر إعادة إنتاجه أو نشره أو توزيعه دون إسناد المصدر، وتحظر تعديل المحتوى؛ ولا تمنح إذنًا واضحًا لجمع المنصة آليًا أو الاحتفاظ به أو معالجته أو عرضه.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
-      "note": "تمت مراجعة الشروط والصفحات العامة فقط. لا حساب أو جلسة أو API أو تنزيل بيانات أو طلب موافقة خارجي."
+      "note": "مراجعة شروط Mubasher Info العامة فقط؛ اتفاق Mubasher Capital المنفصل لم يُعامل على أنه الشروط الحاكمة لموقع Mubasher Info. لا حساب أو جلسة أو API أو تنزيل بيانات أو طلب موافقة خارجي."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
