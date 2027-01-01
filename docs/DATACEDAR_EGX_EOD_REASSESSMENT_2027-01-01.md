@@ -59,3 +59,16 @@ The earlier workpack described DataCedar as “one call per symbol” and record
 
 ---
 Reviewed: 2027-01-01. Evidence reviewed from provider public documentation and terms only. No credentials, authenticated requests, scraping, downloads or purchases.
+
+## Bounded research adapter clarification — 2027-01-01
+
+The project now has a deliberately separate, owner-invoked research adapter at `scripts/datacedar-bounded-research.mjs`. This does **not** change the decision above for unattended full-universe EOD collection.
+
+- The adapter is restricted to exactly one explicitly named EGX symbol and a maximum 365-day daily window.
+- It uses the single-symbol `/v3/stocks/{sid}/bars` route because the EGX-specific page says one call per symbol, while the general v3 API reference also documents a multi-symbol batch route. The discrepancy remains unresolved; the adapter does not assume EGX batch support.
+- It sends exactly one request, disables pagination and retries, rejects any response that indicates more pages, and validates both response metadata `sid` and every row's `sid`.
+- It requires the documented single-symbol response array, explicit `has_more: false`, ascending timestamps, OHLC consistency and lossless integer-string volume. It includes the full requested end date by using an explicit end-of-day UTC timestamp because the API docs say date-only bounds mean midnight UTC.
+- Raw response output is stdout-only for the caller's internal research; it is not committed to the repository, persisted by the adapter, displayed to platform users or redistributed.
+- Synthetic tests only are used in CI. No account or API key was created and no live DataCedar request has been made.
+
+This is a narrowly scoped research utility, not an ingestion source admission. The central `datacedar_free` permissions remain closed for unattended platform collection/storage/processing and for display/redistribution. Any future use remains subject to the provider's terms and the separate central source-rights gate.
