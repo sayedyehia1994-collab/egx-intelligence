@@ -15,7 +15,12 @@ export function validateCorporateEvent(event, sourceDocumentBytes = null){
  for(const f of ["publicationAt","retrievedAt","announcedAt","reviewedAt"])if(event[f]!==undefined&&event[f]!==null&&!isTimestamp(event[f]))errors.push(f+" must be an ISO timestamp with timezone");
  if(event.sourceUrl){try{const u=new URL(event.sourceUrl);if(u.protocol!=="https:")errors.push("sourceUrl must use HTTPS");}catch{errors.push("sourceUrl must be a valid URL");}}
  for(const f of dateFields)if(event[f]!==undefined&&event[f]!==null&&!isDate(event[f]))errors.push(f+" must be a valid YYYY-MM-DD date");
- if(event.publicationAt&&event.retrievedAt&&Date.parse(event.retrievedAt)<Date.parse(event.publicationAt))warnings.push("retrievedAt precedes publicationAt; verify source clock/timezone");
+ if(event.publicationAt&&event.retrievedAt&&Date.parse(event.retrievedAt)<Date.parse(event.publicationAt))errors.push("retrievedAt must not precede publicationAt");
+ if(["reviewed","admitted"].includes(event.stage)){
+  if(!event.reviewedBy||!isTimestamp(event.reviewedAt))errors.push("reviewed and admitted events require reviewer identity and timezone-aware reviewedAt");
+  if(event.reviewedAt&&event.retrievedAt&&Date.parse(event.reviewedAt)<Date.parse(event.retrievedAt))errors.push("reviewedAt must not precede retrievedAt");
+  if(event.reviewedAt&&event.publicationAt&&Date.parse(event.reviewedAt)<Date.parse(event.publicationAt))errors.push("reviewedAt must not precede publicationAt");
+ }
  const verifiedStages=["source_verified","extracted","instrument_mapped","reviewed","admitted"];
  if(verifiedStages.includes(event.stage)&&!isApprovedPrimarySourceUrl(event.sourceId,event.sourceUrl))errors.push("verified stages require an exact allowlisted HTTPS hostname for sourceId");
  if(event.sourceClass==="news_discovery"&&verifiedStages.includes(event.stage))errors.push("news discovery evidence cannot advance beyond discovered without a separately linked primary-source observation");
