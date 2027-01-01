@@ -45,7 +45,7 @@ assert.ok(report.sources.every(item => item.failureReason && item.permissionChec
 
 const confirmedCalendarReport = await buildDailyMarketUpdate({
   now, date: "2026-12-29", permissions,
-  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01" } },
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 } },
   runId: "test-confirmed-calendar"
 });
 assert.equal(confirmedCalendarReport.calendar.decision, "confirmed_trading");
@@ -67,7 +67,7 @@ assert.ok(weekendReport.sources.every(item => item.failureReason.includes("no EG
 
 const holidayReport = await buildDailyMarketUpdate({
   now, date: "2026-12-27", permissions,
-  calendar: { closures: [{ date: "2026-12-27", evidenceUrl: "https://egx.com.eg/en/notice", reviewer: "reviewer", reviewedAt: "2026-12-27" }] },
+  calendar: { closures: [{ date: "2026-12-27", evidenceUrl: "https://egx.com.eg/en/notice", reviewer: "reviewer", reviewedAt: "2026-12-27", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] },
   runId: "test-holiday"
 });
 assert.equal(holidayReport.calendar.decision, "confirmed_holiday");
