@@ -138,3 +138,23 @@ Public evidence reviewed:
 - https://datacedar.com/markets/egx
 - https://datacedar.com/stock-historical-data
 - https://datacedar.com/press
+
+
+## Official EGX index-history page recheck — 2027-01-01
+
+The official EGX beta page for **EGX30-TR — Index Since Inception** was re-opened during this review:
+- https://beta.egx.com.eg/en/market/indices/since-inception?index=EGX30_TR
+- The publicly rendered table contains dated OHLC/index-value rows, including 27–31 December 2026. The visible 31 December 2026 row reports Open 23,842.34, High 23,980.31, Low 23,840.12, Close 23,979.46, Change 137.12 and Change % 0.58.
+- The official EGX index overview describes EGX30-TR as a total-return index, launched on 22 August 2019 with a 1 February 2009 base date, and says its calculation uses the last price rather than VWAP closing price: https://beta.egx.com.eg/en/market/indices/overview?index=EGX30_TR.
+
+### What this establishes — and what it does not
+
+- This is direct public evidence that EGX publishes historical daily index rows for EGX30-TR. A specific retained row/page capture may be considered as positive, date-specific corroboration that the index was calculated for that date, after the exact capture has been preserved and independently reviewed.
+- It is **not** a daily equity OHLCV source for all EGX-listed securities. The index is a single derived index series and must not be mapped into individual instrument prices or used as a proxy for full-universe coverage.
+- The fact that the page currently renders a historical row does not itself create a retained original-byte artifact. The web-rendered text is not the original response bytes; no HTML/PDF/XLS capture has been added to the repository in this review.
+- Public visibility does not establish project rights to automate retrieval, retain a durable copy, process the data or display/redistribute it. The EGX source permission registry therefore remains denied for all uses.
+- The page is historical index evidence, not an annual 2027 trading calendar. No official EGX 2027 calendar artifact was located in this review. This is a search outcome, not proof that EGX has not published one elsewhere.
+
+### Decision
+
+Keep the official EGX index-history page as a **manual, date-specific session-evidence research lead only**. Do not widen the official calendar coverage, add observed dates to closure/open-day overrides, enable source refresh, or claim daily equity price coverage from it. Reconsider only after an exact original capture is legitimately retained, its source identity and publication/retrieval chronology are reviewed, and the applicable storage/processing rights are established.
