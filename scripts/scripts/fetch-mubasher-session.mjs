@@ -170,6 +170,20 @@ async function main() {
     audience: "private_single_user"
   };
   await writeFile(resolve(root, STATUS), JSON.stringify(status, null, 2) + "\n");
+
+  // Presentation only, private build only: the panel's source card and its
+  // caveat are hardcoded to the old snapshot provider in assets/app.js. Bake
+  // the panel's real source into this build so the page never credits the
+  // wrong provider. The repository file is untouched, so the public site keeps
+  // its own (correct) TradingView label.
+  const APP = "assets/app.js";
+  const app = await readFile(resolve(root, APP), "utf8");
+  const label = String(panel.source || "").trim();
+  if (label) {
+    const patched = app.split("TradingView scanner").join(label);
+    if (patched !== app) await writeFile(resolve(root, APP), patched);
+  }
+
   console.log(JSON.stringify(report, null, 2));
 }
 
