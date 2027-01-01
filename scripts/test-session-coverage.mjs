@@ -43,6 +43,14 @@ assert.equal(missing.barCoverageOfActiveUniverse,0);
 assert.equal(missing.sessionClassificationCoverageOfActiveUniverse,0);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"UNKNOWN",date:sessionDate,open:1,high:1,low:1,close:1,volume:0}]}),/outside the session universe/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:0,low:1,close:1,volume:0}]}),/invalid OHLCV/);
+for (const invalidVolume of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1, Number.POSITIVE_INFINITY, Number.NaN]) {
+  assert.throws(()=>buildSessionCoverage({sessionDate,universe,
+    bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:1,low:1,close:1,volume:invalidVolume}]}),
+    /invalid OHLCV/, `unsafe volume must be rejected: ${String(invalidVolume)}`);
+}
+assert.doesNotThrow(()=>buildSessionCoverage({sessionDate,universe,
+  bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:1,low:1,close:1,volume:Number.MAX_SAFE_INTEGER}]}),
+  "the largest safe integer volume remains valid");
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS000000002",date:sessionDate,open:1,high:1,low:1,close:1,volume:1}]}),/conflicts with non-active/);
 assert.throws(()=>buildSessionCoverage({sessionDate,universe,
  bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:10,high:11,low:9,close:10.5,volume:100}],
