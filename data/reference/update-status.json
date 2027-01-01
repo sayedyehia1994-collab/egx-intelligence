@@ -425,6 +425,20 @@
       "failureReason": "الخطة المجانية موجهة للسوق الأمريكي؛ international quotes تحتاج Enterprise وstock candles Premium، والأسواق الدولية المذكورة لا تشمل EGX.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "Official docs and pricing reviewed only. No account, key or API request."
+    },
+    {
+      "id": "mubasher",
+      "name": "Mubasher Info / Mubasher Trade Egypt",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "شروط Mubasher Info تقصر تنزيل بعض المحتوى على الاستخدام الشخصي ولا تمنح حق إعادة الاستخدام؛ اتفاق Mubasher Trade يقصر الاستعمال على حساب التداول الشخصي ويمنع الوصول الآلي بالبرامج دون موافقة كتابية من MFS.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "تمت مراجعة الشروط والصفحات العامة فقط. لا حساب أو جلسة أو API أو تنزيل بيانات أو طلب موافقة خارجي."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
