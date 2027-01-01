@@ -1,0 +1,31 @@
+# egx-gate-store — Durable Object backing the private site's password gate.
+#
+# Cloudflare Pages cannot create a Durable Object, so this Worker owns the
+# GateStore class and the Pages project binds it:
+#   Variable name : SESSIONS
+#   Type          : Durable Object
+#   Class         : GateStore
+#   Script name   : egx-gate-store
+# Add that binding under BOTH Production and Preview settings of the Pages
+# project (or disable Preview deployments entirely).
+#
+# Deploy from this folder:  npx wrangler deploy
+
+name = "egx-gate-store"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# No public traffic: this Worker serves 404 to everyone. The Durable Object is
+# reachable only through the binding stub from the Pages Function.
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "GATE_STORE"
+class_name = "GateStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GateStore"]
+
+[observability]
+enabled = true
