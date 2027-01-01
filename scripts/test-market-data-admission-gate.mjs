@@ -15,6 +15,9 @@ await mkdir(join(permissionEvidenceRoot, "evidence"), { recursive: true });
 const permissionEvidenceBytes = Buffer.from("synthetic source permission evidence; not a real approval");
 await writeFile(join(permissionEvidenceRoot, "evidence/permission.txt"), permissionEvidenceBytes);
 await writeFile(join(permissionEvidenceRoot, "evidence/identity.pdf"), bytes);
+const calendarEvidenceBytes = Buffer.from("synthetic official EGX calendar evidence; not a real exchange calendar");
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), calendarEvidenceBytes);
+const calendarEvidenceSha = createHash("sha256").update(calendarEvidenceBytes).digest("hex");
 const permissionEvidenceSha = createHash("sha256").update(permissionEvidenceBytes).digest("hex");
 const reconciliationReport = {
   source: { retrieved_at: "2026-12-28T10:00:00+02:00", capture_sha256: sha, capture_byte_length: bytes.length, source_document_path: "evidence/identity.pdf" },
@@ -64,7 +67,8 @@ const actualPermissionRegistry = JSON.parse(await readFile(new URL("../data/refe
 const sessionDecisionFor = date => ({
   sessionDate: date, decision: "confirmed_trading", confirmed: true,
   evidenceUrl: "https://beta.egx.com.eg/en/market-data/trading-calendar",
-  reviewer: "synthetic test reviewer", reviewedAt: date
+  reviewer: "synthetic test reviewer", reviewedAt: date,
+  sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: calendarEvidenceSha, sourceByteLength: calendarEvidenceBytes.length
 });
 const evaluateMarketDataAdmission = args => rawEvaluateMarketDataAdmission({
   registry, sourceId: "datacedar_free", temporalIdentityLedger, identityByteVerification, permissionRegistry,
@@ -348,6 +352,29 @@ const untrustedCalendarEvidence = evaluateMarketDataAdmission({
   decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
 });
 assert.ok(untrustedCalendarEvidence.blockers.some(x => x.gate === "market_session_decision_evidence"));
+
+const missingCalendarBytes = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), sourceDocumentPath: "evidence/missing-calendar.pdf" },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(missingCalendarBytes.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("unavailable_or_unsafe")));
+
+const tamperedCalendarBytes = Buffer.from("tampered calendar bytes");
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), tamperedCalendarBytes);
+const tamperedCalendar = evaluateMarketDataAdmission({
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(tamperedCalendar.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("sha256_mismatch")));
+await writeFile(join(permissionEvidenceRoot, "evidence/calendar.pdf"), calendarEvidenceBytes);
+
+const escapingCalendarEvidence = evaluateMarketDataAdmission({
+  marketSessionDecision: { ...sessionDecisionFor("2026-12-28"), sourceDocumentPath: "../calendar.pdf" },
+  requestedTickers: ["ABUK"], reconciliationReport, snapshot, rightsReview,
+  decisionAt: "2026-12-29T10:00:00+02:00", mode: "research", maxStalenessDays: 2
+});
+assert.ok(escapingCalendarEvidence.blockers.some(x => x.gate === "market_session_evidence_bytes" && x.reason.includes("unsafe_segments")));
 
 for (const impossibleDate of ["0000-01-01", "2026-02-31", "2026-04-31", "2026-13-01", "2026-00-10"]) {
   const invalidSession = evaluateMarketDataAdmission({
