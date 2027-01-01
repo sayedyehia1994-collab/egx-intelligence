@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "status": "recorded",
-  "asOf": "2027-01-01T11:26:00Z",
+  "asOf": "2027-01-01T15:00:00Z",
   "marketSession": "2026-12-24",
   "publishedDatasets": [
     "data/legacy-snapshot"
@@ -453,7 +453,21 @@
       "failureReason": "الصفحة التي تمت مراجعتها تخص مؤشر EGX30 فقط وتحد كل تنزيل CSV بشهر واحد؛ لا تثبت تغطية الأسهم الفردية أو السوق بالكامل ولا تمنح إذن الجمع الآلي أو التخزين أو المعالجة أو العرض.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "تمت مراجعة صفحة التنزيل العامة فقط. لا تسجيل دخول أو تنزيل أو طلب آلي أو استرجاع بيانات."
+    },
+    {
+      "id": "mansa_markets_api",
+      "name": "Mansa Markets Developer API — free latest-quote tier",
+      "kind": "upstream_source",
+      "status": "blocked_pending_scope_and_data_rights_clarification",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "الخطة المجانية تعرض أسعارًا حديثة ودليل الأسهم ودفعات حتى 50 رمزًا، مع تحديث كل 30 دقيقة أثناء التداول وعرض عام بشرط إسناد Mansa. التاريخ اليومي OHLCV من 1995 مدفوع ضمن Professional. شروط API تسمح بالمشروعات الشخصية والاستخدام الداخلي، لكن FAQ يطلب Research أو Platform/AI للمنتجات التي تكون بيانات أو أبحاثًا مالية؛ تصنيف هذه المنصة الخاصة غير محسوم، كما أن حقوق بيانات البورصة الأصلية لا تنتقل تلقائيًا. لا يوجد إذن صريح للتحديث الآلي والاحتفاظ الخاص طويل الأجل.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Official developer docs, pricing and Terms reviewed. No account, API key, API call or data retrieval. Latest quotes only on free tier; historical daily OHLCV is paid."
     }
   ],
-  "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
+  "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted. Mansa Markets added as a blocked free latest-quote candidate; no key or API request was made. Free public display is described as allowed with attribution, but unattended collection and durable retention remain unapproved; daily OHLCV history is Professional-only."
 }
