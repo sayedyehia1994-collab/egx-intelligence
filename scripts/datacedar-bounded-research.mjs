@@ -32,42 +32,33 @@ function normalizeSymbols(symbols) {
   return normalized;
 }
 
-function validateBars(data, symbols, startMs, endMs) {
-  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid_batch_data_map");
-  const keys = Object.keys(data).map(key => key.toUpperCase()).sort();
-  const expected = [...symbols].sort();
-  if (JSON.stringify(keys) !== JSON.stringify(expected)) throw new Error("response_symbol_set_mismatch");
-  const summary = {};
-  for (const sid of symbols) {
-    const responseKey = Object.keys(data).find(key => key.toUpperCase() === sid);
-    const rows = data[responseKey];
-    if (!Array.isArray(rows) || rows.length > MAX_ROWS_PER_SYMBOL) throw new Error("invalid_or_oversized_bar_series:" + sid);
-    let previous = -Infinity;
-    for (const row of rows) {
-      if (!row || typeof row !== "object") throw new Error("invalid_bar_row:" + sid);
-      if (typeof row.sid !== "string" || row.sid.toUpperCase() !== sid) throw new Error("bar_symbol_identity_mismatch:" + sid);
-      const ts = Number(row.ts_ms);
-      if (!Number.isSafeInteger(ts) || ts < startMs || ts > endMs || ts <= previous) {
-        throw new Error("bar_timestamp_invalid_out_of_range_or_not_strictly_ascending:" + sid);
-      }
-      previous = ts;
-      const values = ["open", "high", "low", "close"].map(key => row[key]);
-      if (values.some(value => typeof value !== "number" || !Number.isFinite(value) || value <= 0)) {
-        throw new Error("bar_ohlc_missing_or_invalid:" + sid);
-      }
-      const [open, high, low, close] = values;
-      if (high < Math.max(open, low, close) || low > Math.min(open, high, close)) {
-        throw new Error("bar_ohlc_relationship_invalid:" + sid);
-      }
-      // DataCedar serializes share volume as a decimal string to preserve precision.
-      // Keep it as text and validate with BigInt; Number() could silently round large values.
-      if (typeof row.volume !== "string" || !/^\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
-      try { if (BigInt(row.volume) < 0n) throw new Error("bar_volume_invalid:" + sid); }
-      catch { throw new Error("bar_volume_invalid:" + sid); }
-    }
-    summary[sid] = { barCount: rows.length, firstTsMs: rows[0]?.ts_ms ?? null, lastTsMs: rows.at(-1)?.ts_ms ?? null };
+function validateBars(rows, sid, startMs, endMs) {
+  if (!Array.isArray(rows) || rows.length > MAX_ROWS_PER_SYMBOL) {
+    throw new Error("invalid_or_oversized_bar_series:" + sid);
   }
-  return summary;
+  let previous = -Infinity;
+  for (const row of rows) {
+    if (!row || typeof row !== "object") throw new Error("invalid_bar_row:" + sid);
+    if (typeof row.sid !== "string" || row.sid.toUpperCase() !== sid) throw new Error("bar_symbol_identity_mismatch:" + sid);
+    const ts = Number(row.ts_ms);
+    if (!Number.isSafeInteger(ts) || ts < startMs || ts > endMs || ts <= previous) {
+      throw new Error("bar_timestamp_invalid_out_of_range_or_not_strictly_ascending:" + sid);
+    }
+    previous = ts;
+    const values = ["open", "high", "low", "close"].map(key => row[key]);
+    if (values.some(value => typeof value !== "number" || !Number.isFinite(value) || value <= 0)) {
+      throw new Error("bar_ohlc_missing_or_invalid:" + sid);
+    }
+    const [open, high, low, close] = values;
+    if (high < Math.max(open, low, close) || low > Math.min(open, high, close)) {
+      throw new Error("bar_ohlc_relationship_invalid:" + sid);
+    }
+    // Share volume is serialized as a decimal string to preserve precision.
+    if (typeof row.volume !== "string" || !/^\\d+$/.test(row.volume)) throw new Error("bar_volume_invalid:" + sid);
+    try { if (BigInt(row.volume) < 0n) throw new Error("bar_volume_invalid:" + sid); }
+    catch { throw new Error("bar_volume_invalid:" + sid); }
+  }
+  return { [sid]: { barCount: rows.length, firstTsMs: rows[0]?.ts_ms ?? null, lastTsMs: rows.at(-1)?.ts_ms ?? null } };
 }
 
 export async function runDataCedarBoundedResearch({
@@ -115,7 +106,7 @@ export async function runDataCedarBoundedResearch({
   if (body.pagination.has_more === true || body.pagination.next_cursor) {
     throw new Error("bounded_query_would_require_pagination_narrow_the_date_window");
   }
-  const summary = validateBars(body.data, selected, startMs, endMs);
+  const summary = validateBars(body.data, selected[0], startMs, endMs);
   return {
     status: "bounded_internal_research_result",
     source: "DataCedar Explorer",
