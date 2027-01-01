@@ -108,8 +108,20 @@
    tx.onabort=()=>{const error=tx.error||new Error("Local database transaction aborted.");db.close();reject(error);};
   }));
  }
+ function validatePersistableDataset(dataset){
+  if(!dataset||typeof dataset!=="object"||!/^\w[\w.-]{0,31}$/.test(String(dataset.ticker||""))||!Array.isArray(dataset.bars)||!dataset.bars.length)throw new Error("No valid dataset to save.");
+  if(!/^[a-f0-9]{64}$/i.test(String(dataset.sha256||"")))throw new Error("Dataset SHA-256 digest is missing or invalid.");
+  const validation=root.EGXTechnicalEngine.validateBars(dataset.bars);
+  if(!validation.valid)throw new Error("Dataset validation failed: "+validation.errors.map(e=>e.message).join("; "));
+  for(let i=0;i<dataset.bars.length;i++){
+   const volume=dataset.bars[i]?.volume;
+   if(!Number.isSafeInteger(volume)||volume<0)throw new Error("Volume must be a non-negative safe integer on row "+(i+1)+".");
+  }
+  if(!dataset.coverage||dataset.coverage.rows!==dataset.bars.length||dataset.coverage.start!==dataset.bars[0].date||dataset.coverage.end!==dataset.bars.at(-1).date)throw new Error("Dataset coverage metadata does not match its bars.");
+  return validation;
+ }
  function saveDataset(imported){
-  if(!imported?.sha256||!Array.isArray(imported.bars)||!imported.bars.length)return Promise.reject(new Error("No valid dataset to save."));
+  try{validatePersistableDataset(imported);}catch(error){return Promise.reject(error);}
   const record={id:imported.ticker+":"+imported.sha256,ticker:imported.ticker,currency:imported.currency,adjustment:imported.adjustment,
    bars:imported.bars,provenance:imported.provenance,metadata:{schemaVersion:1,importedAt:imported.importedAt,filename:imported.filename,bytes:imported.bytes,sha256:imported.sha256,rows:imported.coverage.rows,start:imported.coverage.start,end:imported.coverage.end}};
   return transact("readwrite",store=>store.add(record)).then(()=>record).catch(error=>{if(error?.name==="ConstraintError")throw new Error("هذه النسخة من الملف محفوظة بالفعل لهذا السهم؛ لم يتم استبدال أي بيانات.");throw error;});
@@ -120,8 +132,7 @@
  function loadDataset(id){
   return transact("readonly",store=>store.get(String(id))).then(record=>{
    if(!record)throw new Error("Saved local dataset was not found.");
-   const validation=root.EGXTechnicalEngine.validateBars(record.bars);
-   if(!validation.valid)throw new Error("Saved dataset validation failed: "+validation.errors.map(e=>e.message).join("; "));
+   const validation=validatePersistableDataset({...record,sha256:record.metadata?.sha256,coverage:{rows:record.metadata?.rows,start:record.metadata?.start,end:record.metadata?.end}});
    return {...record,validation,indicators:root.EGXTechnicalEngine.calculate(record.bars)};
   });
  }
