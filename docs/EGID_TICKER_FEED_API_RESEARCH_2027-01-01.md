@@ -1,0 +1,117 @@
+# EGID ticker Feed API discovery — 2027-01-01
+
+**Status:** public documentation discovery only; no API call, credential, token, live market data, or permission has been obtained.
+
+## Material discovery
+
+A public Swagger UI is indexed at:
+
+- https://ticker.egidegypt.com/index.html
+- OpenAPI document advertised by the UI: https://ticker.egidegypt.com/swagger/v1/swagger.json
+
+The Swagger page is titled **Feed API v1** and exposes both `Feed` and `DelayedFeed` route groups. This is a materially broader public API surface than the previously recorded `indx.egidegypt.com` page, which indexed only an index-details route and token route.
+
+The search-indexed Swagger page lists these routes (method and path copied from the public documentation index):
+
+### Feed routes
+
+- GET `/api/Feed/GetAllMarketWatch`
+- GET `/api/Feed/GetAllMarketWatchNames`
+- GET `/api/Feed/GetMarketWatchForSymbol`
+- GET `/api/Feed/GetMarketStatus`
+- GET `/api/Feed/GetMarketSummary`
+- GET `/api/Feed/GetSymbolChart`
+- POST `/api/Feed/GetSymbolsChart`
+- POST `/api/Feed/GetSymbolsChartByDateRange`
+- POST `/api/Feed/GetAllSymbolsChartByDateRange`
+- POST `/api/Feed/GetSymbolsChartWithValues`
+- GET `/api/Feed/GetEGXMarketWatch`
+- GET `/api/Feed/GetEGXMarketWatchByMarket`
+- GET `/api/Feed/GetEGXMarketWatchBySectorId`
+- GET `/api/Feed/GetAllSectors`
+- GET `/api/Feed/GetAllSectorsIndex`
+- GET `/api/Feed/GetAllSectorsIndexHist`
+- GET `/api/Feed/GetTodayMarketWatch`
+- GET `/api/Feed/GetMarketDepth`
+- GET `/api/Feed/GetSymbolGraphData`
+- GET `/api/Feed/GetMarketDepthPerPrice`
+- GET `/api/Feed/GetMarketWatchSplited`
+- GET `/api/Feed/GetSymbolTrades`
+- GET `/api/Feed/GetSymbolTradesByTime`
+- GET `/api/Feed/GetTodaySymbolTrades`
+- GET `/api/Feed/GetTodayTrades`
+- POST `/api/Feed/GetSymbolHistory`
+- GET `/api/Feed/GetSymbolHistories`
+- POST `/api/Feed/GetMarketWatchForSymbolList`
+- GET `/api/Feed/GetIndexHistory`
+- GET `/api/Feed/GetAllInvestors`
+- GET `/api/Feed/GetEGXStatistics`
+- GET `/api/Feed/GetSymbolStatistics`
+- GET `/api/Feed/GetIndexStatistics`
+- GET `/api/Feed/GetSectorStatistics`
+- GET `/api/Feed/GetTOP100CASEDETAIL`
+- GET `/api/Feed/GetMARKETCAPVALUEBYSECTOR`
+- GET `/api/Feed/GetEGXINDICESDETAILS`
+- GET `/api/Feed/GetCATEGORYSYMBOLS`
+- GET `/api/Feed/GetFreeFloats`
+- GET `/api/Feed/GetFreeFloat`
+- GET `/api/Feed/GetSYMBOLSTATISTICSNORM`
+- GET `/api/Feed/GetAllCASEINDEXSP`
+
+### DelayedFeed routes
+
+The UI separately lists delayed-data variants including:
+
+- GET `/api/DelayedFeed/getAllMarketWatch`
+- GET `/api/DelayedFeed/getEGXMarketWatch`
+- GET `/api/DelayedFeed/getEGXMarketWatchByMarket`
+- GET `/api/DelayedFeed/getMarketWatchForSymbol`
+- GET `/api/DelayedFeed/getSymbolGraphData`
+- GET `/api/DelayedFeed/getSymbolTrades`
+- POST `/api/DelayedFeed/getSymbolHistory`
+- GET `/api/DelayedFeed/GetSymbolHistories`
+- GET `/api/DelayedFeed/getIndexHistory`
+- GET `/api/DelayedFeed/getEGXStatistics`
+- GET `/api/DelayedFeed/GetEGXINDICESDETAILS`
+- GET `/api/DelayedFeed/GetCATEGORYSYMBOLS`
+- GET `/api/DelayedFeed/GetSYMBOLSTATISTICSNORM`
+
+Other delayed routes in the index cover market depth, market status/summary, investor types, news and top-market summaries.
+
+### Authentication and schemas advertised
+
+The UI also lists:
+
+- POST `/api/Settings/GetToken`
+- GET `/api/Settings/getMyIP`
+- Schema `AuthenticationParameterReqDto`
+- Schema `HistoryReqDto`
+- Schema `SymbolChartRequest`
+- Schema `SymbolChartByDateRequest`
+
+The public Swagger UI itself was discoverable, but its page body was not readable through the current browser retrieval and the advertised OpenAPI JSON could not be retrieved. Therefore request fields, response schemas, token flow, credential requirements, expiry, rate limits, error handling and exact route semantics remain **unverified**.
+
+## What this changes
+
+The EGID route is now a stronger official API investigation target. In particular, the presence of `GetAllMarketWatch`, `GetAllSymbolsChartByDateRange`, `GetSymbolHistory`, `GetSymbolHistories` and delayed equivalents suggests candidate paths for:
+- a market-wide current/delayed snapshot;
+- per-symbol historical series;
+- potentially batched multi-symbol chart/history retrieval.
+
+These names are leads only. They do not prove that endpoints return OHLCV bars, cover every active EGX instrument, support EOD history, or are accessible without a paid subscription.
+
+EGID's market-data product page describes real-time Level 1/Level 2, delayed feeds, historical prices and EOD reports. It does not publish a free personal-use entitlement on the cited page. No entitlement or permission for automated private collection, retention and processing has been established.
+
+## Next verification gates
+
+1. Retrieve the OpenAPI document through an allowed, documented path or obtain its schema from EGID's public documentation/support channel without bypassing controls.
+2. Confirm authentication inputs and token lifecycle from the actual schema.
+3. Establish whether the relevant routes are available to an unauthenticated user, an entitled customer, or only a licensed subscriber. Do not probe protected endpoints or obtain tokens without authorization.
+4. Map the response schema to canonical ticker identity, timestamps, currency, OHLCV, volume and adjustment basis.
+5. Determine whether a batch route covers the complete point-in-time EGX universe and whether historical responses include corporate-action adjustments.
+6. Verify the exact private-use scope: automated retrieval, private storage, processing and owner-only display, plus rate limits and retention terms.
+7. Only after those gates, test a small permitted sample and independently reconcile it. Do not connect the provider to production ingestion before admission tests pass.
+
+## Decision
+
+**Promote EGID ticker Feed API to priority research candidate; do not yet enable it as a source adapter.** This discovery improves the technical lead but does not resolve access rights, free entitlement, authentication, full-universe coverage or actual OHLCV schema.
