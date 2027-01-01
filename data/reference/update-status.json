@@ -439,6 +439,20 @@
       "failureReason": "شروط Mubasher Info تقصر تنزيل بعض المحتوى على الاستخدام الشخصي، وتحظر إعادة إنتاجه أو نشره أو توزيعه دون إسناد المصدر، وتحظر تعديل المحتوى؛ ولا تمنح إذنًا واضحًا لجمع المنصة آليًا أو الاحتفاظ به أو معالجته أو عرضه.",
       "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
       "note": "مراجعة شروط Mubasher Info العامة فقط؛ اتفاق Mubasher Capital المنفصل لم يُعامل على أنه الشروط الحاكمة لموقع Mubasher Info. لا حساب أو جلسة أو API أو تنزيل بيانات أو طلب موافقة خارجي."
+    },
+    {
+      "id": "sikafinance_egx_index_history",
+      "name": "SikaFinance EGX30 historical CSV download",
+      "kind": "upstream_source",
+      "status": "blocked_by_coverage_and_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "الصفحة التي تمت مراجعتها تخص مؤشر EGX30 فقط وتحد كل تنزيل CSV بشهر واحد؛ لا تثبت تغطية الأسهم الفردية أو السوق بالكامل ولا تمنح إذن الجمع الآلي أو التخزين أو المعالجة أو العرض.",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "تمت مراجعة صفحة التنزيل العامة فقط. لا تسجيل دخول أو تنزيل أو طلب آلي أو استرجاع بيانات."
     }
   ],
   "note": "كل صف مشتق من ملفات المنصة: تاريخ آخر محاولة ونجاح وجلسة من سجل اللقطة، وسبب القفل من سجل الصلاحيات. المصدر الذي لم يُجرَّب في هذا المستودع بلا تاريخ، وغياب المحاولة ليس نجاحًا. Added two paid EOD candidates to the ledger as blocked by the no-purchase policy; no source was attempted or admitted."
