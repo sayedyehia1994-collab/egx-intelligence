@@ -25,7 +25,7 @@ assert.equal(coveredWeekday.sourceByteLength, coveredCalendar.officialCalendar.s
 
 const coveredHoliday = decideMarketSession({
   now, date: "2026-12-29",
-  calendar: { ...coveredCalendar, closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28" }] }
+  calendar: { ...coveredCalendar, closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] }
 });
 assert.equal(coveredHoliday.decision, "confirmed_holiday");
 
@@ -38,7 +38,7 @@ assert.equal(saturday.decision, "weekend_no_session");
 
 const specialOpen = decideMarketSession({
   now, date: "2026-12-26",
-  calendar: { specialOpenDays: [{ date: "2026-12-26", evidenceUrl: "https://beta.egx.com.eg/en/session", reviewer: "reviewer", reviewedAt: "2026-12-25" }] }
+  calendar: { specialOpenDays: [{ date: "2026-12-26", evidenceUrl: "https://beta.egx.com.eg/en/session", reviewer: "reviewer", reviewedAt: "2026-12-25", sourceDocumentPath: "evidence/calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] }
 });
 assert.equal(specialOpen.decision, "confirmed_trading");
 assert.equal(specialOpen.reviewer, "reviewer");
@@ -46,6 +46,16 @@ assert.equal(specialOpen.reviewer, "reviewer");
 assert.throws(() => decideMarketSession({ now, date: "2026-02-30" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "0000-01-01" }), /real YYYY-MM-DD/);
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { officialCalendar: { ...coveredCalendar.officialCalendar, reviewedAt: "2026-12-30" } } }), /reviewedAt cannot be in the future/);
+assert.throws(() => decideMarketSession({
+  now, date: "2026-12-29",
+  calendar: { officialCalendar: { from: "2026-01-01", through: "2026-12-31", evidenceUrl: "https://beta.egx.com.eg/en/calendar", reviewer: "reviewer", reviewedAt: "2026-01-01" } }
+}), /requires a safe repository-relative sourceDocumentPath/,
+  "a calendar URL and reviewer without a retained artifact identity must not confirm trading");
+assert.throws(() => decideMarketSession({
+  now, date: "2026-12-29",
+  calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-28", sourceDocumentPath: "../calendar.pdf", sourceSha256: "a".repeat(64), sourceByteLength: 123 }] }
+}), /requires a safe repository-relative sourceDocumentPath/,
+  "calendar overrides must not accept traversal paths");
 assert.throws(() => decideMarketSession({ now, date: "2026-12-29", calendar: { closures: [{ date: "2026-12-29", evidenceUrl: "https://beta.egx.com.eg/en/holiday", reviewer: "reviewer", reviewedAt: "2026-12-30" }] } }), /reviewedAt cannot be in the future/);
 assert.throws(() => decideMarketSession({
   now, date: "2026-12-29",
