@@ -440,6 +440,22 @@
         "display": "denied",
         "redistribute": "denied"
       }
+    },
+    {
+      "id": "borsa_community_aggregator",
+      "name": "7ashraf/borsa — open-source EGX provider aggregator",
+      "class": "community_software_aggregator",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2027-01-01",
+      "reason": "Repository code is MIT-licensed, but its own README and DISCLAIMER explicitly state that software licensing is not a market-data licence and that upstream provider terms remain the operator's responsibility. Inspected Alpha Vantage and Finnhub adapters expose GLOBAL_QUOTE and /quote endpoints only, not historical OHLCV bars; Finnhub quote has no volume. Yahoo adapter uses yfinance and remains disabled by default due unofficial access. No upstream permission for automated collection, private retention, internal processing, display or redistribution was established. Not a production price source.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
     }
   ]
 }
