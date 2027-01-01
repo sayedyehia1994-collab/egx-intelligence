@@ -1,69 +1,117 @@
-# Personal EGX price-data workflow
+# Private personal EGX price-data workflow
 
 **Decision date:** 2027-01-01  
-**Scope:** private, local research by the project owner. No public price display, user downloads, data API, or redistribution is part of this workflow.
+**Owner:** one private user — the project owner  
+**Operating requirement:** unattended automatic refresh. The owner must not download, upload, or import a file during the normal daily workflow.
 
-## Operating decision
+## Product behaviour
 
-Do not block the personal research workflow on obtaining a commercial redistribution licence. Use sources that expressly provide personal access, respect their stated limits, and distinguish manual downloads from automated collection.
+After each actual EGX trading session and the relevant source publication window, the platform must refresh the latest available prices and related market information automatically. When the owner opens the platform, it must show:
+- latest successfully admitted session and timestamp;
+- current/stale status for every source and dataset;
+- per-instrument coverage and missing-data exceptions;
+- whether the refresh was complete, partial, blocked or failed;
+- source attribution and adjustment basis;
+- the last successful run and next scheduled attempt.
 
-This does not mean every source can be scraped or queried automatically. The source's own terms still govern the access method.
+Never present a prior-session close as today's price. Never turn missing observations into zero or infer a no-trade session without independent evidence.
 
-## Immediate usable route: EGX0 manual CSV export
+A manual CSV import may remain as an exceptional recovery/research path only. It is not the daily operating workflow.
 
-EGX0's download page explicitly offers free CSV downloads for personal use, including:
-- a ready-made snapshot for all active EGX stocks;
-- individual-symbol historical OHLCV CSV files;
-- individual-symbol dividend CSV files;
-- EGX 30, EGX 33 Shariah, sector, dividend-calendar and Egypt macro CSV files.
+## Personal-use scope
 
-The page states a limit of 100 downloads per hour for personal use. Its Terms of Use, last updated 2026-12-19, explicitly say:
-- personal use is allowed;
-- automated scraping/programmatic extraction is not allowed;
-- do not overload the server or bypass limits;
-- do not republish its data files.
+The platform is for the owner's private research only. No commercial redistribution licence, customer access, public data API, public price display or third-party downloads are required.
 
-Therefore the supported route for this project is:
-1. The owner manually downloads the needed CSV file(s) from the EGX0 download page.
-2. The owner imports the downloaded files into the existing local/private CSV importer in Technical Research (PR #243).
-3. The importer validates schema, symbol, dates, OHLC relations, volume, duplicates, currency and adjustment basis.
-4. Accepted rows are kept in the owner's local browser storage only, with source/provenance and file digest.
-5. The project uses the local dataset for personal charting and research; it does not send the data to a server or publish raw price files.
+Assess the exact private uses needed from each source: automated retrieval, retention in private storage, machine processing and display to the authenticated owner. A source's express ban on automated access still applies; personal use does not turn a prohibited scraper into an allowed API. Do not bypass authentication, rate limits, technical controls or published access restrictions.
 
-Links:
-- Download page: https://egx0.com/data
-- Terms: https://egx0.com/terms
-- Methodology: https://egx0.com/methodology
+## Source assessment
 
-## Data quality warnings
+### EGX official site
+Use as the authoritative reference for listed instruments, market notices, disclosures and official market information. The current project registry has not verified an approved automated retrieval method or personal retention terms. Do not build a scraper against the public web pages. Continue seeking an official machine-readable access route or published terms.
 
-EGX0 states that closing prices arrive after the session, are not live, and may be delayed, incomplete or wrong. It says the prices are sourced from a commercial market-data provider and adjusted prices account for splits and cash dividends where recorded. It also warns that missing bonus/right-issue records can create false price moves, illiquid shares may show stale last prices, and published reports may not be rewritten after provider corrections.
+### EGID
+EGID identifies itself as the EGX-owned authorized data provider and describes live, delayed, historical and EOD services. A public Swagger portal has been discovered, but the indexed endpoints currently verified are only GET /api/Feed/GetEGXINDICESDETAILS and POST /api/Settings/GetToken; the complete schema, credential requirements, price coverage and availability of a free personal-use entitlement remain unverified. The indices-details route is not an OHLCV feed. Do not claim it can provide all share prices until the actual API contract proves that.
 
-Consequently:
-- preserve whether the imported series is raw or adjusted; never mix bases;
-- preserve the source's session/as-of date;
-- mark stale prices and missing sessions; do not fill them with zero;
-- treat corporate-action gaps and suspicious returns as quarantined until independently checked;
-- do not describe the EGX0 data as official EGX data or real-time quotes.
+Official pages:
+- https://www.egidegypt.com/
+- https://egidegypt.com/market-data.html
+- https://indx.egidegypt.com/index.html
 
-## Personal data pipeline status
+### EGX0
+EGX0 provides personal-use CSV exports, but its published terms prohibit automated scraping/programmatic extraction. It is excluded from unattended collection. Its manual CSV remains an exceptional user-controlled recovery path only.
 
-- Local CSV intake: implemented in PR #243, subject to its review and merge status.
-- Manual source acquisition: available through the EGX0 download page under its personal-use terms.
-- Automated EGX0 downloader: explicitly out of scope because the source terms prohibit scraping.
-- Local persistence: IndexedDB path exists in PR #243; actual browser IndexedDB integration still needs a real-browser smoke test.
-- All-stock daily historical coverage: not proven by the all-active-stocks snapshot; historical OHLCV must be acquired per symbol and coverage reported honestly.
-- Secondary source: DataCedar's EGX directory reports 261 listings and symbol-specific daily history, but free API limits and project-use rights/coverage need separate verification. Do not infer full history or complete coverage from the directory count.
+### DataCedar
+DataCedar publishes a REST API and a free Explorer tier with one year of daily history, seven days of minute history, three symbols per request and one request per second. Its EGX directory lists 261 symbols, but the provider explicitly says symbol directory presence does not guarantee bars, continuous history or current intraday coverage. Daily history varies by symbol. Its published terms permit bounded internal research queries and derived analytics but prohibit bulk archive replication and raw/substantially similar redistribution. It is not suitable as the complete all-EGX daily archive collector. A small bounded research use may be separately evaluated; it must not be stretched into a bulk all-symbol mirror.
 
-## Acceptance for the first personal dataset
+References:
+- https://datacedar.com/markets/egx
+- https://datacedar.com/docs
+- https://datacedar.com/pricing
+- https://datacedar.com/terms
 
-For every imported symbol, record:
-- ticker and canonical identity if known;
-- source name and download date;
-- data session start/end and row count;
-- raw/adjusted basis and currency;
-- first/last session and missing-session ranges;
-- duplicate, invalid OHLCV and suspicious corporate-action flags;
-- SHA-256 of the original downloaded file.
+### borsa open-source aggregator
+The MIT-licensed borsa project is useful software for normalizing provider responses and falling back between providers. It is not an independent data source or market-data licence. Its documented providers are Alpha Vantage, Finnhub and optional Yahoo/yfinance. The project's own README says Yahoo is disabled by default and that provider terms remain the operator's responsibility. Do not integrate borsa as if its software licence granted rights to upstream prices.
 
-A dataset is usable for research only after these checks pass. It remains a local personal research dataset, not a verified complete EGX market feed.
+References:
+- https://github.com/7ashraf/borsa
+- https://github.com/7ashraf/borsa/blob/main/DISCLAIMER.md
+
+### Alpha Vantage and Finnhub
+These services are not currently proven as a full-universe EGX feed. Alpha Vantage documents global-equity daily history and symbol search, but its free limit is 25 requests/day; support for a specific EGX ticker and complete EGX coverage must be tested before considering it. Finnhub's free plan is labelled personal use, but its documented real-time quote endpoint is for US stocks and international real-time quotes are enterprise-only; its free fundamental coverage is US. Do not assume Finnhub supplies Egyptian EOD bars.
+
+References:
+- https://www.alphavantage.co/documentation/
+- https://www.alphavantage.co/support/
+- https://finnhub.io/docs/api
+- https://www.finnhub.io/pricing
+
+## Private platform and hosting requirement
+
+The repository is currently public and the existing front end is deployed through GitHub Pages. That is not an owner-private application by default. Do not write private price archives, private research results, or credentials into public repository files, GitHub Pages assets, public workflow logs or public workflow artifacts.
+
+The target architecture must provide:
+- owner-only authentication at the application edge;
+- server-side secrets for any provider credentials;
+- private durable storage for raw responses, normalized observations, update history and derived research;
+- no raw market payloads or credentials in logs;
+- scheduled server-side jobs independent of the owner's browser;
+- auditable backups, idempotent ingestion and recovery after missed runs.
+
+A candidate no-cost architecture to validate is Cloudflare Workers (scheduled backend and authenticated API), Cloudflare Access (owner-only gate), and D1 (private SQL store), with static assets hosted alongside the Worker. Cloudflare documents a free Access plan for up to 50 users, Workers Free at 100,000 requests/day, and D1 Free at 5 GB with 100,000 row writes/day and 5 million row reads/day. These limits appear ample for a single-user daily workflow at small scale, but Cron CPU, per-invocation subrequests, storage growth, data residency, account configuration and actual privacy controls must be tested before choosing it. This is a candidate, not a deployed or approved service.
+
+References:
+- https://www.cloudflare.com/id-id/products/access/
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/d1/platform/pricing/
+
+## Target unattended pipeline
+
+1. Determine the EGX session calendar and confirm whether a real trading session has closed.
+2. Start the refresh after the source's EOD publication window, using bounded retries and source-specific rate limits.
+3. Call only source adapters whose personal collection, retention and processing scope has been independently reviewed and enabled.
+4. Preserve raw response bytes, SHA-256, source ID, request ID, retrieval timestamp, source as-of date, session date and schema version in private storage.
+5. Normalize canonical instrument identity, currency, timezone, OHLCV, volume and adjustment basis.
+6. Reconcile the response against a point-in-time EGX universe. Distinguish valid bar, evidenced no-trade/halt, not-yet-listed, delisted, suspended, provider-missing, unresolved identity and invalid bar.
+7. Compare overlapping sources. Quarantine unexplained conflicts; never average or silently overwrite.
+8. Run the independent market-data admission gate. Adapter success alone is not admission.
+9. Update analysis engines only from admitted data.
+10. Refresh the private dashboard and update ledger. Show stale/partial/failed states explicitly.
+11. Retry recoverable source failures and reconcile late corrections without deleting prior observations.
+
+## Acceptance criteria
+
+The workflow is operational only when:
+- it runs unattended after every actual EGX trading session;
+- every expected instrument has a valid same-session bar or independently evidenced non-trading state;
+- identity and universe coverage are complete and point-in-time;
+- no duplicate or invalid bars are admitted;
+- missing rows are never silently zero-filled;
+- source, retrieval and session timestamps are visible;
+- raw/adjusted price bases are never mixed;
+- private storage and owner-only access are verified end-to-end;
+- the owner performs no daily manual download/upload/import;
+- missed, partial and failed runs are visible and recoverable.
+
+## Current status
+
+**Not yet operational.** No production price adapter is connected, no live batch has passed data admission, and the current public GitHub Pages deployment is not verified as private. The hosting and provider-access gates must be solved before real private price data is collected or displayed. This document records the operating target; it does not create provider credentials, change source permissions, deploy infrastructure, or merge to main.
