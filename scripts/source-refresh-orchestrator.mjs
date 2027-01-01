@@ -151,8 +151,8 @@ export async function runSourceRefresh({
       if (adapterStatus === "succeeded" &&
           (typeof output.batchId !== "string" || !output.batchId.trim() ||
            !validSessionDate(output.asOf) ||
-           !Number.isSafeInteger(output.recordCount) || output.recordCount < 0)) {
-        results.push({ sourceId, status: "failed", reason: "incomplete_success_result", errorCode: "INCOMPLETE_SUCCESS_RESULT", permissionChecks });
+           !Number.isSafeInteger(output.recordCount) || output.recordCount <= 0)) {
+        results.push({ sourceId, status: "failed", reason: "incomplete_or_empty_success_result", errorCode: "INCOMPLETE_OR_EMPTY_SUCCESS_RESULT", permissionChecks });
         continue;
       }
       if (adapterStatus !== "failed" && requestedSession !== null &&
