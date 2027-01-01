@@ -142,20 +142,23 @@
         "market_snapshot_csv",
         "dividend_calendar",
         "site_claims_all_active_stocks_but_no_verified_universe_completeness",
-        "manual_user_initiated_single_symbol_daily_OHLCV_CSV_download_page_observed"
+        "manual_user_initiated_single_symbol_daily_OHLCV_CSV_download_page_observed",
+        "upstream_commercial_market_data_provider_undisclosed",
+        "source_methodology_warns_missing_corporate_actions_and_stale_thinly_traded_prices"
       ],
       "access": "Manual browser download only: page offers one-stock OHLCV CSV (open/high/low/close/volume) and ready-made market snapshots; no automated access. Terms expressly prohibit automated scraping and republishing data files.",
       "automation_status": "blocked_by_published_terms",
       "storage_rights": "personal_use_only; automated_scraping_and_data_republication_prohibited",
       "display_rights": "not_granted_for_platform_redisplay",
       "priority": 2,
-      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms The download page does offer a manually initiated daily OHLCV CSV for a selected symbol and states personal use up to 100 downloads/hour. This may be a user-operated local-file recovery route only after inspecting the actual downloaded CSV schema and preserving personal-use boundaries; it is not an unattended collector and must never be automated by the project.",
+      "admission": "manual_personal_reference_only; automated_collection_and_redisplay_prohibited_by_current_published_terms The download page does offer a manually initiated daily OHLCV CSV for a selected symbol and states personal use up to 100 downloads/hour. This may be a user-operated local-file recovery route only after inspecting the actual downloaded CSV schema and preserving personal-use boundaries; it is not an unattended collector and must never be automated by the project. EGX0's own methodology says the upstream commercial provider is unnamed and warns that missing corporate-action records can create false price moves and thinly traded stocks can retain stale closes. Preserve lineage as unknown; do not treat EGX0 as a primary or independently verified source.",
       "url": "https://www.egx0.com/data",
       "methodology_url": "https://www.egx0.com/methodology",
       "terms_review_url": "https://www.egx0.com/terms",
       "terms_reviewed_at": "2026-12-29",
       "methodology_reviewed_at": "2026-12-29",
-      "upstream_provenance": "site states that closing prices, dividends, splits and symbol lists come from an unnamed commercial market-data provider; upstream identity and rights chain not disclosed"
+      "upstream_provenance": "site states that closing prices, dividends, splits and symbol lists come from an unnamed commercial market-data provider; upstream identity and rights chain not disclosed",
+      "lineage": "EGX0 methodology states that closing prices, dividends, splits, symbol lists and news come from an unnamed commercial market-data provider; upstream provider identity and licence are not disclosed."
     },
     {
       "id": "datacedar_free",
