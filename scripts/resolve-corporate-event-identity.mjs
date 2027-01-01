@@ -4,9 +4,11 @@ import { resolveInstrumentIdentity } from "./validate-temporal-instrument-identi
 export function resolveCorporateEventIdentity(event, identityLedger, decisionAt = event?.identityDecisionAt) {
   const ticker = event?.instrument?.ticker;
   const eventIsin = event?.instrument?.isin;
+  // Publication/reporting time is not an effective date. Never use reportedDate
+  // as a substitute: each event type must carry its actual effective-session anchor.
   const sessionDate = event?.effectiveSession ?? event?.terms?.listingAndTradingEffectiveDate ??
     event?.terms?.splitEffectiveDate ?? event?.terms?.exDividendDate ??
-    event?.terms?.priceAdjustmentDate ?? event?.reportedDate;
+    event?.terms?.exRightDate ?? event?.terms?.priceAdjustmentDate;
   if (!ticker || !eventIsin || !sessionDate || !decisionAt) {
     return { status: "CORPORATE_EVENT_IDENTITY_EVIDENCE_INCOMPLETE", eligible: false,
       reason: "ticker, event ISIN, explicit effective session, and timezone-aware identityDecisionAt are required" };
