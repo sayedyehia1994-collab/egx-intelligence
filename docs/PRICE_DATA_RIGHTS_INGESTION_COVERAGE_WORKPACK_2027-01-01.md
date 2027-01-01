@@ -384,3 +384,17 @@ Evidence: https://datacedar.com/terms ; https://datacedar.com/markets/egx ; http
 - No pricing or free licence sufficient for this project was established from the public catalogue. No sales contact, account, trial, API, subscription or purchase was initiated.
 
 Decision: keep `ICE_paid_products` explicitly excluded under the no-purchase boundary. This is a documented commercial fallback only if the owner later explicitly changes the cost constraint; it is not a current source candidate and does not close the free-source gap.
+
+
+
+### labib2002/investor-egx — community pipeline source and rights review — 2027-01-01
+
+- Repository: https://github.com/labib2002/investor-egx
+- README describes a free-data EGX pipeline using TradingView scanner/TA for ticker discovery, fundamentals and analyst sentiment, and yfinance/Yahoo Finance for daily OHLCV. It reports 343 ticker rows (289 from TradingView and 55 from Yahoo ISIN search), but the two cohorts are not merged reliably because one is keyed by trading ticker and the other by ISIN.
+- The README explicitly says Yahoo OHLC anomalies occur and no validation layer is applied; the full 343-ticker sweep is untested and rate-limit sensitive; Yahoo does not provide true intraday bars for EGX in the described workflow; and several source adapters swallow errors and return empty results.
+- Inspected README, requirements.txt and pyproject.toml through GitHub. No LICENSE file was found at the inspected main-branch path. The README's statement that the pipeline is free does not establish permission to reuse Yahoo or TradingView data, and no upstream licence chain for automated collection, private retention, internal processing, display or redistribution was identified.
+- No code was copied, installed or executed; no Yahoo/TradingView endpoint was called; no account, credentials or data were accessed.
+
+Decision: **NOT ADMITTED**. Record as a community implementation/QA discovery lead only. Do not integrate its adapters or data. Any future reconsideration requires a clear software licence plus source-specific upstream permissions covering the exact project uses, and independent technical validation of ticker identity, OHLCV fields, corrections, session alignment, completeness and failure reporting.
+
+Evidence: https://github.com/labib2002/investor-egx ; https://github.com/labib2002/investor-egx/blob/main/README.md ; https://github.com/labib2002/investor-egx/blob/main/requirements.txt ; https://github.com/labib2002/investor-egx/blob/main/pyproject.toml
