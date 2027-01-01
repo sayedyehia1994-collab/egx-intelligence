@@ -72,3 +72,13 @@ The project now has a deliberately separate, owner-invoked research adapter at `
 - Synthetic tests only are used in CI. No account or API key was created and no live DataCedar request has been made.
 
 This is a narrowly scoped research utility, not an ingestion source admission. The central `datacedar_free` permissions remain closed for unattended platform collection/storage/processing and for display/redistribution. Any future use remains subject to the provider's terms and the separate central source-rights gate.
+
+## Additional provenance and survivorship limitations — 2027-01-01
+
+The provider's public API/marketing documentation also states that:
+- Bars are collected from third-party providers, but DataCedar does not publish the supplier list.
+- Daily bars are sourced separately from minute bars and may differ in price and volume.
+- The provider warns that some companies that have left the market are missing, which can bias long-horizon averages and backtests upward.
+- DataCedar describes the bars as research/screening/backtesting data, not an official exchange feed.
+
+These disclosures make the source useful only as a clearly labelled, secondary research observation. A successful one-symbol response would validate the transport and that symbol's returned data only; it would not establish authoritative prices, full historical survivorship coverage, corporate-action completeness, or full-market EOD completeness. Any later analytical use must preserve the DataCedar source label and independently reconcile material observations against permitted primary evidence.
