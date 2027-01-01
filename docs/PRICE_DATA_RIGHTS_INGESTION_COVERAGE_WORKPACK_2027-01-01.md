@@ -326,3 +326,17 @@ Cross-project conclusion: open-source EGX downloader code found in this review i
 Decision: manual research reference only; do not ingest, mirror, automate or treat as a licensed index source. It does not close the per-security daily OHLCV gap. No file download, execution or integration was performed.
 
 Evidence: https://github.com/M-Abdelmegeed/Project-EGX ; https://github.com/M-Abdelmegeed/Project-EGX/blob/main/EGX%20Stock%20data/EGX%2030%20Historical%20Data.csv ; https://github.com/M-Abdelmegeed/Project-EGX/blob/main/Readme.md
+
+
+### Younit by EFG Hermes — official API/SDK review — 2027-01-01
+
+- Official launch announcement: https://efgholding.com/en/media/news/YounitLaunch. EFG Hermes describes Younit as opening trading APIs, SDKs and market data to retail traders, developers and students, including analytics and application-building use cases.
+- Official SDK repository: https://github.com/efg-hermes-younit/younit-python. Its repository licence is Apache 2.0; this applies to the SDK software and does not grant rights to the underlying market data.
+- Authentication documented by the SDK requires an EFG Hermes ONE account with Younit enabled, a Trading ID and API key. No account was created, credentials requested, token obtained or endpoint called.
+- The official market-data guide documents historical daily/weekly/monthly candles, current live prices and today's trade-tape candles. It explicitly says historical daily `open` is usually the previous session's close rather than the first trade; historical `close` is the last trade and is not necessarily the official EGX closing price. Today's trade-tape candles use first/last trade semantics. The reviewed docs do not establish a complete point-in-time universe export, historical continuity for every instrument, correction policy, or exact upstream data lineage.
+- Public EFG Hermes ONE Terms and Conditions: https://www.efghermesone.com/TermsConditions. The copyright section says users undertake not to download any portion of EFG Data or copy, reproduce, republish, distribute or transmit it. The terms also reserve EFG/third-party ownership and grant only a limited platform-use licence. The public Younit launch announcement's developer positioning does not itself resolve this restriction for a separate unattended EGX Intelligence archive.
+- No Younit-specific developer/data licence or written exception was found that explicitly authorizes this project's automated retrieval, private retention, internal processing, display or redistribution. The exact scope and interaction of the Younit API terms with the general EFG Hermes ONE terms therefore remain unresolved.
+
+Decision: **NOT ADMITTED**. Keep all five operational permissions denied. Do not create an account, request Trading ID/API credentials, authenticate, call API endpoints, or ingest Younit data. Reconsider only after a current Younit-specific agreement or written authorization explicitly grants the exact project uses and confirms upstream provenance, coverage, correction handling and field semantics. The SDK may be studied as public software documentation, but no code was copied, installed or executed.
+
+Evidence: https://github.com/efg-hermes-younit/younit-python ; https://github.com/efg-hermes-younit/younit-python/blob/master/LICENSE ; https://github.com/efg-hermes-younit/younit-python/blob/master/src/younit/guides/en/market-data.md ; https://www.efghermesone.com/TermsConditions ; https://efgholding.com/en/media/news/YounitLaunch
