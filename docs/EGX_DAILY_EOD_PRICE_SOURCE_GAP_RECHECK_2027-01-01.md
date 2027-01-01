@@ -240,3 +240,44 @@ Sources:
 - https://www.mansamarkets.com/pricing
 - https://www.mansamarkets.com/terms
 - https://mansaapi.com/docs
+
+
+## EODHD personal-use rights and free-tier feasibility clarification — 2027-01-01
+
+A detailed review of EODHD's current personal-use FAQ, storage FAQ, automation FAQ, limits FAQ and EGX exchange catalogue refines the earlier summary.
+
+### Rights for a genuinely private one-owner workflow
+
+EODHD's published personal-use materials explicitly state that a single individual may use the data for private investment research, quantitative research, backtesting, screening, automated calculations and a private software application used only by that individual. They expressly permit:
+- automated downloads and scheduled private research pipelines, provided the API is included in the plan and published limits are respected;
+- local or private-cloud storage of raw responses, normalized copies, databases and encrypted backups;
+- private processing, derived analytics and retention of provenance records;
+- display to the subscriber alone on their own devices, including a privately authenticated cloud-hosted application.
+
+They prohibit account/key sharing, access by others, public or third-party display, redistribution and use on behalf of a business, group, client or another person. The provider's personal-use FAQ says it reflects the governing Terms. This is materially clearer than a generic inference from the phrase personal use; it is specific to the intended private owner-only use case, provided the platform remains genuinely private and personal.
+
+### The free quota still fails the full-universe daily requirement
+
+The EGX exchange catalogue currently lists 277 active tickers under exchange code EGX / MIC NILX, with individual symbols using the .EGX suffix. EODHD's Free plan is limited to 20 core API calls/day and one year of EOD history. Its limits FAQ states that a whole-exchange Bulk API request costs 100 calls per exchange per day. That documented bulk request therefore exceeds the entire Free daily allowance. A per-symbol strategy would also require up to 277 requests for a 277-symbol universe if each symbol needs its own EOD request; the Free plan cannot complete that daily cycle. The advertised 20 calls/day is a real limit, not a per-minute limit.
+
+The Free plan's general availability of limited EOD data does not prove that the EGX whole-exchange bulk endpoint is included or that 277 individual symbol calls can be made. The provider's EGX page confirms directory coverage, not a free bulk entitlement or complete daily OHLCV availability for every listed ticker. The paid EOD Historical plan and the paid Bulk API route remain excluded by the no-purchase rule.
+
+### Decision
+
+EODHD should not be described as blocked because private automated storage or owner-only display is categorically prohibited. Its published personal-use guidance appears to permit those exact activities for one person. The operational blocker is narrower and measurable: the Free plan's 20-call/day quota is below the documented 100-call whole-exchange bulk cost and below the 277-symbol per-ticker request count. Therefore:
+- keep EODHD out of the unattended full-market adapter under the current no-paid-data policy;
+- do not create an account/key or make a sample request without explicit approval;
+- retain it as a legally clearer personal-use benchmark if the project's cost policy ever changes, but do not recommend a paid upgrade;
+- keep redistribute prohibited and keep all live operational permissions denied because the free plan cannot satisfy the required full-universe daily workflow.
+
+This clarification does not change any source permission, admit an adapter, establish actual bar completeness, or authorize data retrieval.
+
+Public evidence reviewed:
+- https://eodhd.com/exchange/EGX
+- https://eodhd.com/lp/historical-eod-api
+- https://eodhd.com/help/plans
+- https://eodhd.com/help/limits
+- https://eodhd.com/help/personal-use
+- https://eodhd.com/help/storage
+- https://eodhd.com/help/ai-tools
+- https://eodhd.com/financial-apis/terms-conditions
