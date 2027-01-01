@@ -398,3 +398,27 @@ Decision: keep `ICE_paid_products` explicitly excluded under the no-purchase bou
 Decision: **NOT ADMITTED**. Record as a community implementation/QA discovery lead only. Do not integrate its adapters or data. Any future reconsideration requires a clear software licence plus source-specific upstream permissions covering the exact project uses, and independent technical validation of ticker identity, OHLCV fields, corrections, session alignment, completeness and failure reporting.
 
 Evidence: https://github.com/labib2002/investor-egx ; https://github.com/labib2002/investor-egx/blob/main/README.md ; https://github.com/labib2002/investor-egx/blob/main/requirements.txt ; https://github.com/labib2002/investor-egx/blob/main/pyproject.toml
+
+
+### 7ashraf/borsa — open-source aggregator technical and rights assessment — 2027-01-01
+
+Repository: https://github.com/7ashraf/borsa
+
+Inspected the public MIT LICENSE, README, pyproject.toml, .env.example, DISCLAIMER.md, and these source files through GitHub:
+- `src/borsa/fetchers/alpha_vantage.py`
+- `src/borsa/fetchers/finnhub.py`
+- `src/borsa/fetchers/yahoo.py`
+- `src/borsa/main.py`
+- `src/borsa/models.py`
+
+Findings:
+- The MIT licence applies to the borsa software. Its README and DISCLAIMER explicitly distinguish the software licence from market-data rights and place provider terms/rate limits/permitted use on the operator.
+- The Alpha Vantage adapter calls `GLOBAL_QUOTE`, which returns a quote snapshot, not a historical daily OHLCV series.
+- The Finnhub adapter calls `/quote`; its own model mapping sets volume to `null`. This is not a daily OHLCV archive.
+- The optional Yahoo adapter uses `yfinance` to read a recent one-month history for quote calculation; Yahoo access is disabled by default in the example configuration and is described as unofficial. This does not establish rights for unattended full-universe collection, retention, processing or display.
+- The inspected code does not establish a licensed, complete, historical per-security OHLCV source. A broad symbol catalog and provider failover do not prove provider coverage or full-market history.
+- The repository is an alpha software reference and requires user-supplied provider keys for Alpha Vantage/Finnhub. No provider calls or keys were used in this review.
+
+Decision: **NOT ADMITTED as a data source or production adapter**. Retain only as a software architecture reference for symbol normalization, attribution, provider health and failover patterns. Do not copy or enable its provider adapters for EGX Intelligence unless the upstream provider separately grants the exact collection, retention, processing and display rights and the technical contract is independently proven.
+
+No repository code was installed or executed; no API key, account, endpoint, market data or external service was accessed.
