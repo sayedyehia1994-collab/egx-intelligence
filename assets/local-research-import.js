@@ -97,7 +97,7 @@
   if(!imported?.sha256||!Array.isArray(imported.bars)||!imported.bars.length)return Promise.reject(new Error("No valid dataset to save."));
   const record={id:imported.ticker+":"+imported.sha256,ticker:imported.ticker,currency:imported.currency,adjustment:imported.adjustment,
    bars:imported.bars,provenance:imported.provenance,metadata:{schemaVersion:1,importedAt:imported.importedAt,filename:imported.filename,bytes:imported.bytes,sha256:imported.sha256,rows:imported.coverage.rows,start:imported.coverage.start,end:imported.coverage.end}};
-  return transact("readwrite",store=>store.add(record)).then(()=>record);
+  return transact("readwrite",store=>store.add(record)).then(()=>record).catch(error=>{if(error?.name==="ConstraintError")throw new Error("هذه النسخة من الملف محفوظة بالفعل لهذا السهم؛ لم يتم استبدال أي بيانات.");throw error;});
  }
  function listDatasets(){
   return transact("readonly",store=>store.getAll()).then(records=>(records||[]).sort((a,b)=>String(b.metadata.importedAt).localeCompare(String(a.metadata.importedAt))));
