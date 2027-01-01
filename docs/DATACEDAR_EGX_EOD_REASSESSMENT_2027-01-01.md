@@ -35,6 +35,18 @@ Observed 2027-01-01:
 - The provider's per-symbol pages and the 261-symbol directory do not prove that all expected EGX instruments have daily OHLCV for each session. Daily data is described as variable by symbol and the free history window is only one year.
 - The published material does not establish a specific post-close publication SLA for EGX daily bars.
 
+## Coverage wording cross-check — 2027-01-01
+
+A further wording conflict is now recorded:
+
+- The general API reference says that when an exchange comes online, every listed symbol gets its full daily history.
+- The EGX-specific landing page says daily-bar availability varies by symbol and that directory membership does not establish continuous coverage.
+- The country page similarly says daily history is stored where available and first dates vary by symbol.
+
+These statements are not enough to conclude that all 261 EGX directory entries have valid daily bars for every expected session. The general statement may describe intended exchange onboarding, while the venue-specific page explicitly qualifies current EGX availability. No authenticated or anonymous API sample was requested to resolve this, and no coverage matrix was independently measured.
+
+**Correct current coverage statement:** 261 EGX directory pages are listed; DataCedar's general API documentation describes daily history for symbols on live exchanges, but the EGX-specific page qualifies daily availability by symbol. Complete same-session EGX-wide OHLCV coverage, including delisted/suspended/zero-trade states and EOD finalization timing, remains unverified. Do not use the stale “3 of 261” statistic as a current coverage fact.
+
 ## Admission state
 
 Keep `datacedar_free` **blocked for production full-universe ingestion**. It may remain a discovery/reference lead. Do not create an adapter, automate repeated whole-market queries, or store a full-market mirror on the assumption that the free quota permits it.
