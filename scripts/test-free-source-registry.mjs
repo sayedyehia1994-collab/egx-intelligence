@@ -104,7 +104,7 @@ assert.ok(ids.includes("mansa_markets_api"),"missing Mansa Markets API source");
 const mansa=registry.sources.find(s=>s.id==="mansa_markets_api");
 assert.equal(mansa.automation_status,"blocked_pending_scope_and_data_rights_clarification");
 assert.match(mansa.free_access,/100 requests\/day/);
-assert.match(mansa.coverage.join(" "),/daily_OHLCV_history.*Professional/);
+assert.match(mansa.coverage.join(" "),/daily_historical_OHLCV.*Professional/);
 assert.match(mansa.admission,/boundary.*unresolved/);
 assert.equal(mansa.storage_rights,"not_verified");
 assert.equal(mansa.display_rights,"not_verified");
