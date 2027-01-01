@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { buildSessionCoverage } from "./build-session-coverage.mjs";
+const sessionDate="2026-12-30";
+const universe={sessionDate,evidence:{verified:true,sourceUrl:"https://beta.egx.com.eg/en/listed/stocks",captureSha256:"a".repeat(64),byteLength:123},instruments:[
+ {instrumentId:"EGS38191C010",status:"active"},
+ {instrumentId:"EGS000000001",status:"active"},
+ {instrumentId:"EGS000000002",status:"suspended",statusEvidenceId:"suspension-notice-1"},
+ {instrumentId:"EGS000000003",status:"not_yet_listed",statusEvidenceId:"listing-notice-1"},
+ {instrumentId:"EGS000000004",status:"delisted",statusEvidenceId:"delisting-notice-1"}
+]};
+const report=buildSessionCoverage({sessionDate,universe,
+ bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:10,high:11,low:9,close:10.5,volume:100}],
+ noTradeEvidence:[{instrumentId:"EGS000000001",sessionDate,evidenceId:"official-no-trade-1"}]});
+assert.equal(report.status,"MEASURED_WITH_VERIFIED_UNIVERSE");
+assert.equal(report.universeCount,5);
+assert.equal(report.eligibleInstrumentCount,2);
+assert.equal(report.validBarCount,1);
+assert.equal(report.evidencedNoTradeOrHaltCount,1);
+assert.equal(report.providerMissingCount,0);
+assert.equal(report.priceCoverage,0.5);
+assert.equal(report.suspendedCount,1);
+assert.equal(report.notYetListedCount,1);
+assert.equal(report.delistedCount,1);
+const missing=buildSessionCoverage({sessionDate,universe:{...universe,evidence:{...universe.evidence,verified:false}},bars:[]});
+assert.equal(missing.status,"NOT_PROVEN");
+assert.equal(missing.records.find(x=>x.instrumentId==="EGS38191C010").status,"provider_missing");
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"UNKNOWN",date:sessionDate,open:1,high:1,low:1,close:1,volume:0}]}),/outside the session universe/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,bars:[{instrumentId:"EGS38191C010",date:sessionDate,open:1,high:0,low:1,close:1,volume:0}]}),/invalid OHLCV/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe,noTradeEvidence:[{instrumentId:"EGS000000001",sessionDate,evidenceId:""}]}),/requires matching instrument/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[...universe.instruments,universe.instruments[0]]}}),/duplicate canonical/);
+assert.throws(()=>buildSessionCoverage({sessionDate,universe:{...universe,instruments:[{instrumentId:"X",status:"suspended"}]}}),/statusEvidenceId/);
+console.log("Session coverage reconciliation tests PASS.");
