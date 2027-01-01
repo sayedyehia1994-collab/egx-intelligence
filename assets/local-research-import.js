@@ -116,6 +116,7 @@
  }
 
  function panel(){
+  Promise.resolve().then(()=>root.__refreshLocalOhlcvSaved?.());
   return '<section class="section-card" id="localOhlcvImport" style="margin-top:14px"><div class="section-head"><h2>استيراد OHLCV محلي — بحث خاص</h2><span class="tag warn">تخزين محلي اختياري</span></div><div class="section-body">'+
   '<div class="note-box warn">استورد فقط ملفًا تملك حق استخدامه. الأداة لا تمنح ترخيصًا ولا تتحقق من هوية السهم أو تعديل الإجراءات الرأسمالية. لا يوجد رفع أو نشر. الحفظ الاختياري يستخدم IndexedDB داخل هذا المتصفح فقط.</div>'+
   '<div class="grid two-col" style="margin-top:12px"><label>ملف CSV<input id="ohlcvFile" type="file" accept=".csv,text/csv"></label><label>رمز السهم (إذا لم يوجد بالملف)<input id="ohlcvTicker" maxlength="32" placeholder="مثال: COMI"></label>'+
@@ -137,6 +138,7 @@
     saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>'<div class="note-box" style="margin-top:8px"><b>'+esc(r.ticker)+'</b> · '+r.metadata.rows+' جلسة · '+esc(r.metadata.start)+' إلى '+esc(r.metadata.end)+'<br><small>'+esc(r.metadata.filename)+' · SHA-256: '+esc(r.metadata.sha256.slice(0,16))+'…</small><br><button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button> <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>').join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
    }catch(error){saved.innerHTML="<b>مجموعات البيانات المحلية</b><div class=\"note-box warn\">"+esc(error.message||error)+"</div>";}
   }
+  root.__refreshLocalOhlcvSaved=renderSaved;
   renderSaved();
   document.addEventListener("click",async event=>{
    const target=event.target;
