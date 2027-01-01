@@ -70,3 +70,43 @@ A review of EGX0's own methodology page says closing prices, dividends, splits, 
 This makes EGX0 a useful manual CSV discovery/recovery lead, not a verified independent or primary source. Even for a user-initiated local file, preserve the provenance label as 'EGX0 / upstream commercial provider undisclosed', keep adjustment basis unknown unless the CSV documents it, and do not admit it to the research archive until the exact CSV semantics and project-use rights are independently reviewed.
 
 Source: https://www.egx0.com/methodology
+
+
+## EGID Feed API v1 recheck — public API inventory is not a free EOD entitlement
+
+The currently indexed EGID Swagger UI is:
+- https://ticker.egidegypt.com/index.html
+- OpenAPI document advertised by the UI: https://ticker.egidegypt.com/swagger/v1/swagger.json
+
+The public index labels the API as Feed API v1 / OAS3 and exposes these candidate historical/chart routes:
+- `POST /api/Feed/GetAllSymbolsChartByDateRange`
+- `POST /api/Feed/GetSymbolsChartByDateRange`
+- `POST /api/Feed/GetSymbolsChart`
+- `POST /api/Feed/GetSymbolsChartWithValues`
+- `POST /api/Feed/GetSymbolHistory`
+- `GET /api/Feed/GetSymbolHistories`
+- `GET /api/Feed/GetSymbolChart`
+- `GET /api/Feed/GetSymbolGraphData`
+
+It also exposes distinct `/api/DelayedFeed/*` equivalents for selected history/market-watch routes and token issuance at `POST /api/Settings/GetToken`. The schema names visible in the index include `HistoryReqDto`, `SymbolChartRequest`, `SymbolChartByDateRequest`, `DateInterval` and `AuthenticationParameterReqDto`.
+
+Important distinction: EGID's own Market Data page describes real-time and delayed feeds as separately tailored services and describes EOD reports as packaged products. Therefore, the existence of chart/history API paths is not proof of free EOD access, daily OHLCV completeness, or a right to automate and retain responses.
+
+The OpenAPI JSON body and full request/response schemas were not retrievable through the public review route. No authenticated endpoint was called; no token was requested; no account or credential was created; no sample market data was downloaded. We therefore cannot assert that these routes return OHLCV rather than chart points/aggregates, or that they cover all securities/history dates.
+
+### EGID acceptance test contract (not yet executable without permitted schema/access)
+
+An EGID route can only become a candidate after all of the following are independently demonstrated:
+1. OpenAPI request/response schema identifies date, symbol, open, high, low, close, volume, currency and adjustment basis.
+2. Daily frequency and finalized EOD timestamp are explicit; not intraday snapshots or chart-only points.
+3. A permitted, representative response proves coverage of the full current universe and the required historical date range, including delisted/renamed instruments where evidence exists.
+4. Pagination/batching and documented rate limits can retrieve the whole eligible universe without bypassing controls.
+5. Written terms authorize automated collection, private retention, internal processing and owner-only display for this exact use; no-cost entitlement is explicit.
+6. Correction/restatement and corporate-action semantics are documented and provenance is retained.
+
+Until then EGID stays a priority research lead, not an admitted provider. Do not infer access rights from a public Swagger page or call the token endpoint.
+
+Public evidence:
+- Swagger UI: https://ticker.egidegypt.com/index.html
+- EGID Market Data services and separately packaged EOD products: https://egidegypt.com/market-data.html
+- EGID contact details (market data department): https://www.egidegypt.com/contact-us.html
