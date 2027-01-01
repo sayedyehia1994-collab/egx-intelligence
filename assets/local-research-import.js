@@ -116,34 +116,59 @@
  }
 
  function panel(){
-  return '<section class="section-card" id="localOhlcvImport" style="margin-top:14px"><div class="section-head"><h2>استيراد OHLCV محلي — بحث خاص</h2><span class="tag warn">جلسة المتصفح فقط</span></div><div class="section-body">'+
-  '<div class="note-box warn">استورد فقط ملفًا تملك حق استخدامه. الأداة لا تمنح ترخيصًا ولا تتحقق من هوية السهم أو تعديل الإجراءات الرأسمالية. لا يوجد رفع أو حفظ أو نشر.</div>'+
+  return '<section class="section-card" id="localOhlcvImport" style="margin-top:14px"><div class="section-head"><h2>استيراد OHLCV محلي — بحث خاص</h2><span class="tag warn">تخزين محلي اختياري</span></div><div class="section-body">'+
+  '<div class="note-box warn">استورد فقط ملفًا تملك حق استخدامه. الأداة لا تمنح ترخيصًا ولا تتحقق من هوية السهم أو تعديل الإجراءات الرأسمالية. لا يوجد رفع أو نشر. الحفظ الاختياري يستخدم IndexedDB داخل هذا المتصفح فقط.</div>'+
   '<div class="grid two-col" style="margin-top:12px"><label>ملف CSV<input id="ohlcvFile" type="file" accept=".csv,text/csv"></label><label>رمز السهم (إذا لم يوجد بالملف)<input id="ohlcvTicker" maxlength="32" placeholder="مثال: COMI"></label>'+
   '<label>العملة عند غيابها من الملف<select id="ohlcvCurrency"><option value="unknown">غير مؤكدة</option><option value="EGP">EGP</option></select></label><label>أساس السعر عند غيابه<select id="ohlcvAdjustment"><option value="unknown">غير معروف</option><option value="raw">خام</option><option value="adjusted">معدل</option></select></label>'+
   '<label>اسم المصدر / وصفه<input id="ohlcvSource" maxlength="160" placeholder="مصدر الملف"></label><label>رابط المصدر (اختياري)<input id="ohlcvUrl" type="url" maxlength="500" placeholder="https://..."></label></div>'+
   '<label style="display:block;margin-top:10px">ملاحظات المصدر<input id="ohlcvNotes" maxlength="500" placeholder="تاريخ الحصول على الملف أو ملاحظات التغطية"></label>'+
   '<button type="button" class="primary-button" id="runOhlcvImport" style="margin-top:12px">تحقق واحسب المؤشرات محليًا</button><div id="ohlcvResult" aria-live="polite" style="margin-top:12px"></div>'+
-  '<small class="stat-note">حد أقصى 5 MB و2,000 صف. التاريخ YYYY-MM-DD، سهم واحد، ترتيب زمني تصاعدي، دون ملء فجوات أو حذف تكرارات تلقائيًا. إعادة تحميل الصفحة تمسح البيانات.</small></div></section>';
+  '<div id="savedOhlcvDatasets" style="margin-top:14px"><b>مجموعات البيانات المحفوظة على هذا المتصفح</b><div class="stat-note">جارٍ تحميل القائمة المحلية…</div></div>'+
+  '<small class="stat-note">حد أقصى 5 MB و2,000 صف. التاريخ YYYY-MM-DD، سهم واحد، ترتيب زمني تصاعدي، دون ملء فجوات أو حذف تكرارات تلقائيًا. الحذف من بيانات هذا المتصفح فقط.</small></div></section>';
  }
  function init(){
-  if(root.__localOhlcvImportBound)return;root.__localOhlcvImportBound=true;
+  if(root.__localOhlcvImportBound)return;root.__localOhlcvImportBound=true;let lastImported=null;
+  const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const val=id=>document.getElementById(id)?.value||"";
+  const saved=document.getElementById("savedOhlcvDatasets");
+  async function renderSaved(){
+   if(!saved)return;
+   try{
+    const records=await listDatasets();
+    saved.innerHTML="<b>مجموعات البيانات المحفوظة على هذا المتصفح</b>"+(records.length?records.map(r=>'<div class="note-box" style="margin-top:8px"><b>'+esc(r.ticker)+'</b> · '+r.metadata.rows+' جلسة · '+esc(r.metadata.start)+' إلى '+esc(r.metadata.end)+'<br><small>'+esc(r.metadata.filename)+' · SHA-256: '+esc(r.metadata.sha256.slice(0,16))+'…</small><br><button type="button" data-load-ohlcv="'+esc(r.id)+'">تحميل للتحليل</button> <button type="button" data-delete-ohlcv="'+esc(r.id)+'">حذف محلي</button></div>').join(""):'<div class="stat-note">لا توجد مجموعات محفوظة بعد.</div>');
+   }catch(error){saved.innerHTML="<b>مجموعات البيانات المحلية</b><div class=\"note-box warn\">"+esc(error.message||error)+"</div>";}
+  }
+  renderSaved();
   document.addEventListener("click",async event=>{
-   if(event.target?.id!=="runOhlcvImport")return;
-   const result=document.getElementById("ohlcvResult"),button=event.target;
-   const val=id=>document.getElementById(id)?.value||"";
-   const htmlEsc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-   button.disabled=true;result.textContent="جارٍ فحص الملف محليًا…";
+   const target=event.target;
+   if(target?.id==="saveOhlcvDataset"){
+    target.disabled=true;
+    try{await saveDataset(lastImported);document.getElementById("ohlcvResult").insertAdjacentHTML("beforeend",'<div class="note-box">تم الحفظ محليًا على هذا المتصفح فقط.</div>');await renderSaved();}
+    catch(error){document.getElementById("ohlcvResult").insertAdjacentHTML("beforeend",'<div class="note-box warn">'+esc(error.message||error)+'</div>');}
+    finally{target.disabled=false;}return;
+   }
+   if(target?.dataset?.loadOhlcv){
+    target.disabled=true;
+    try{const record=await loadDataset(target.dataset.loadOhlcv),last=record.indicators.rows.at(-1);document.getElementById("ohlcvResult").innerHTML='<div class="note-box"><b>'+esc(record.ticker)+'</b> · '+record.metadata.rows+' جلسة · آخر إغلاق: '+Number(record.bars.at(-1).close).toFixed(3)+' · SMA20: '+(last.sma["20"]??"غير متاح")+' · RSI14: '+(last.rsi??"غير متاح")+'<br>بيانات محلية محفوظة، لا يوجد رفع أو نشر.</div>';}
+    catch(error){document.getElementById("ohlcvResult").textContent=error.message||String(error);}
+    finally{target.disabled=false;}return;
+   }
+   if(target?.dataset?.deleteOhlcv){
+    const id=target.dataset.deleteOhlcv;
+    if(typeof root.confirm!=="function"||root.confirm("حذف مجموعة البيانات المحلية نهائيًا من هذا المتصفح؟")){
+     target.disabled=true;try{await deleteDataset(id);await renderSaved();}catch(error){saved.textContent=error.message||String(error);}finally{target.disabled=false;}
+    }return;
+   }
+   if(target?.id!=="runOhlcvImport")return;
+   const result=document.getElementById("ohlcvResult"),button=target;button.disabled=true;result.textContent="جارٍ فحص الملف محليًا…";
    try{
     const imported=await importFile(document.getElementById("ohlcvFile")?.files?.[0],{ticker:val("ohlcvTicker"),currency:val("ohlcvCurrency"),adjustment:val("ohlcvAdjustment"),sourceLabel:val("ohlcvSource"),sourceUrl:val("ohlcvUrl"),sourceNotes:val("ohlcvNotes")});
-    const latest=imported.indicators.rows.at(-1),fmt=x=>x===null||x===undefined?"غير متاح":Number(x).toFixed(3);
-    result.innerHTML='<div class="note-box"><b>'+htmlEsc(imported.ticker)+'</b> · '+imported.coverage.rows+' جلسة · '+imported.coverage.start+' إلى '+imported.coverage.end+
-     '<br>آخر إغلاق: '+fmt(imported.coverage.latestClose)+' · SMA20: '+fmt(latest.sma["20"])+' · SMA50: '+fmt(latest.sma["50"])+' · RSI14: '+fmt(latest.rsi)+' · ATR14: '+fmt(latest.atr)+' · ADX14: '+fmt(latest.adx)+' · RVOL20: '+fmt(latest.relativeVolume)+
-     '<br>SHA-256: <code>'+imported.sha256+'</code><br>المصدر: '+htmlEsc(imported.provenance.label||"غير محدد")+' · العملة: '+htmlEsc(imported.currency)+' · الأساس: '+htmlEsc(imported.adjustment)+
-     '<br><b>ملاحظة:</b> النتائج في ذاكرة الصفحة فقط؛ لا يتم حفظ الملف أو رفعه.</div>';
-   }catch(error){result.innerHTML='<div class="note-box warn">'+String(error.message||error).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>';}
+    lastImported=imported;const latest=imported.indicators.rows.at(-1),fmt=x=>x===null||x===undefined?"غير متاح":Number(x).toFixed(3);
+    result.innerHTML='<div class="note-box"><b>'+esc(imported.ticker)+'</b> · '+imported.coverage.rows+' جلسة · '+imported.coverage.start+' إلى '+imported.coverage.end+'<br>آخر إغلاق: '+fmt(imported.coverage.latestClose)+' · SMA20: '+fmt(latest.sma["20"])+' · SMA50: '+fmt(latest.sma["50"])+' · RSI14: '+fmt(latest.rsi)+' · ATR14: '+fmt(latest.atr)+' · ADX14: '+fmt(latest.adx)+' · RVOL20: '+fmt(latest.relativeVolume)+'<br>SHA-256: <code>'+imported.sha256+'</code><br>المصدر: '+esc(imported.provenance.label||"غير محدد")+' · العملة: '+esc(imported.currency)+' · الأساس: '+esc(imported.adjustment)+'<br><b>ملاحظة:</b> لم يتم حفظ الملف بعد. اضغط حفظ محلي إذا أردت الاحتفاظ به على هذا المتصفح.</div><button type="button" id="saveOhlcvDataset" style="margin-top:8px">حفظ مجموعة البيانات محليًا</button>';
+   }catch(error){lastImported=null;result.innerHTML='<div class="note-box warn">'+esc(error.message||error)+'</div>';}
    finally{button.disabled=false;}
   });
  }
- root.EGXLocalOHLCVImport={parseCSV,importFile,panel,init};
+ root.EGXLocalOHLCVImport={parseCSV,importFile,panel,init,saveDataset,listDatasets,loadDataset,deleteDataset};
  if(typeof document!=="undefined")init();
 })(typeof window!=="undefined"?window:globalThis);
