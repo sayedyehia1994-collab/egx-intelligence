@@ -20,6 +20,7 @@ const repositoryCoverage = await assertDatasetCoverage({ root: process.cwd() });
 assert.equal(repositoryCoverage.classified, repositoryCoverage.files);
 const repositoryDocumentCoverage = await assertDocumentCoverage({ root: process.cwd() });
 assert.equal(repositoryDocumentCoverage.classified, repositoryDocumentCoverage.files);
+assert.ok(SAFE_DOCUMENT_FILES.includes("docs/LOCAL_PRIVATE_OHLCV_IMPORT.md"), "local-only OHLCV documentation must be explicitly classified and remain distinct from source-derived market research");
 const root = await mkdtemp(join(tmpdir(), "egx-pages-rights-"));
 const registry = await loadRegistry();
 for (const dataset of DATASET_RULES) {
