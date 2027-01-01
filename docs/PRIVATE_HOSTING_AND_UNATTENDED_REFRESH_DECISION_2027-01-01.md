@@ -114,6 +114,14 @@ This architecture is acceptable only when:
 - the UI clearly shows last successful session, freshness, coverage and failures;
 - no paid plan is activated and no billing commitment is made.
 
+## Repository/build reality check — 2027-01-01
+
+A recursive inspection of the current PR head found no Worker entrypoint, no `wrangler.toml` / `wrangler.jsonc`, and no root `package.json`. The current PR changes documentation plus the Pages publication-audit script; it does not implement a Worker application. Cloudflare's GitHub integration nevertheless starts a Workers build for the repository. The latest observed build for commit `6cabb5c894dd4488ba787a395dc22ee5a2a52ef7` was still in progress at the time of this check; the Cloudflare dashboard build detail is not readable through the available authenticated GitHub/web context, so the exact failure cause from the earlier build cannot be asserted.
+
+**Safety decision:** do not add Worker source/configuration to this PR or attempt a preview build until the Cloudflare Git integration's preview/deployment behavior and build command are understood. A successful build could create a preview deployment; this project has not authorized a new deployment. The current PR is documentation-only and is not a Worker proof of concept.
+
+The GitHub Actions validation run on the preceding commit passed, but its independent historical-data job correctly skipped legacy data checkout and downstream historical tests because the source-rights gate was not approved. That is a successful fail-closed decision, not evidence that the full historical research suite ran.
+
 ## Current status
 
 **Proposed, not deployed.** This document is a design proposal based on current public Cloudflare documentation. It does not create an account, change hosting, configure Access, create a database, request credentials, enable live data, deploy or merge to main.
