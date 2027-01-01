@@ -45,6 +45,17 @@ function retainedEvidenceFields(item) {
   };
 }
 
+function validateRetainedEvidence(item, label) {
+  const path = item.sourceDocumentPath;
+  const safeRelativePath = typeof path === "string" && path.trim() &&
+    !path.startsWith("/") && !path.includes("\\") &&
+    path.split("/").every(segment => segment && segment !== "." && segment !== "..");
+  if (!safeRelativePath || !/^[a-f0-9]{64}$/i.test(String(item.sourceSha256 ?? "")) ||
+      !Number.isSafeInteger(item.sourceByteLength) || item.sourceByteLength <= 0) {
+    throw new TypeError(label + " requires a safe repository-relative sourceDocumentPath, SHA-256 and positive sourceByteLength");
+  }
+}
+
 function validateEvidence(item, label) {
   if (!item || typeof item !== "object" || !validDate(item.date)) {
     throw new TypeError(label + " entries need a real YYYY-MM-DD date");
@@ -53,6 +64,7 @@ function validateEvidence(item, label) {
       typeof item.reviewer !== "string" || !item.reviewer.trim() || !validDate(item.reviewedAt)) {
     throw new TypeError(label + " entries require HTTPS evidenceUrl, reviewer and valid reviewedAt");
   }
+  validateRetainedEvidence(item, label);
 }
 
 function validateOfficialCalendar(officialCalendar) {
@@ -63,6 +75,7 @@ function validateOfficialCalendar(officialCalendar) {
       !validDate(officialCalendar.reviewedAt)) {
     throw new TypeError("officialCalendar requires a valid date range, HTTPS evidenceUrl, reviewer and reviewedAt");
   }
+  validateRetainedEvidence(officialCalendar, "officialCalendar");
   return officialCalendar;
 }
 
