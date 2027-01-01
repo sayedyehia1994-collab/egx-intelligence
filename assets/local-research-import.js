@@ -1,0 +1,104 @@
+/* Owner-selected local OHLCV research import. No network, storage, or publication. */
+(function(root){
+ "use strict";
+ const aliases={
+  date:["date","sessiondate","timestamp","datetime","time","ts","ts_ms"],
+  ticker:["ticker","symbol","code","security","instrument"],
+  open:["open","o"],high:["high","h"],low:["low","l"],close:["close","c"],volume:["volume","vol","v"],
+  currency:["currency","ccy"],adjustment:["adjustment","adjustmentbasis","pricebasis","basis"]
+ };
+ const norm=s=>String(s??"").replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[ _-]/g,"");
+ function splitLine(line,delimiter){
+  const out=[];let value="",quoted=false;
+  for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}
+   else if(c===delimiter&&!quoted){out.push(value);value="";}else value+=c;}
+  if(quoted)throw new Error("CSV contains an unclosed quoted field.");
+  out.push(value);return out;
+ }
+ function detectDelimiter(text){
+  const line=text.replace(/^\uFEFF/,"").split(/\r?\n/).find(x=>x.trim())||"";
+  const candidates=[",",";","\t"].map(d=>({d,n:splitLine(line,d).length})).sort((a,b)=>b.n-a.n);
+  if(candidates[0].n<2||candidates[0].n===candidates[1].n)throw new Error("Could not identify a clear CSV delimiter.");
+  return candidates[0].d;
+ }
+ function parseDate(value){
+  const s=String(value??"").trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))throw new Error("Dates must use YYYY-MM-DD (no ambiguous timestamps).");
+  const d=new Date(s+"T00:00:00Z");if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==s)throw new Error("Invalid calendar date: "+s);
+  return s;
+ }
+ function parseNumber(value,label){
+  const s=String(value??"").trim();
+  if(!/^(?:\d+|\d*\.\d+)$/.test(s))throw new Error("Invalid or ambiguous numeric value in "+label+": "+s);
+  const n=Number(s);if(!Number.isFinite(n))throw new Error("Non-finite numeric value in "+label);return n;
+ }
+ function parseCSV(text,meta={}){
+  if(typeof text!=="string"||!text.trim())throw new Error("CSV file is empty.");
+  if(new TextEncoder().encode(text).length>5*1024*1024)throw new Error("File exceeds the 5 MB local limit.");
+  const delimiter=detectDelimiter(text),lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
+  const headers=splitLine(lines[0],delimiter).map(norm),index={};
+  for(const key of Object.keys(aliases)){const found=headers.findIndex(h=>aliases[key].includes(h));if(found>=0)index[key]=found;}
+  for(const key of ["date","open","high","low","close"])if(index[key]===undefined)throw new Error("Missing required column: "+key);
+  if(index.ticker===undefined&&!String(meta.ticker||"").trim())throw new Error("Enter a ticker because the file has no ticker column.");
+  const bars=[],symbols=new Set(),currencies=new Set(),adjustments=new Set();
+  for(let i=1;i<lines.length;i++){
+   const cells=splitLine(lines[i],delimiter);if(cells.length!==headers.length)throw new Error("Column count mismatch on CSV row "+(i+1)+".");
+   const get=k=>index[k]===undefined?"":cells[index[k]];
+   const ticker=String(get("ticker")||meta.ticker||"").trim().toUpperCase();if(!ticker)throw new Error("Missing ticker on row "+(i+1)+".");symbols.add(ticker);
+   const currency=String(get("currency")||meta.currency||"unknown").trim().toUpperCase();currencies.add(currency);
+   const adjustment=String(get("adjustment")||meta.adjustment||"unknown").trim().toLowerCase();adjustments.add(adjustment);
+   const bar={date:parseDate(get("date")),open:parseNumber(get("open"),"open"),high:parseNumber(get("high"),"high"),low:parseNumber(get("low"),"low"),close:parseNumber(get("close"),"close"),volume:index.volume===undefined?null:parseNumber(get("volume"),"volume")};
+   if(bar.open<=0||bar.high<=0||bar.low<=0||bar.close<=0||bar.low>bar.high||bar.low>bar.open||bar.open>bar.high||bar.low>bar.close||bar.close>bar.high)throw new Error("Invalid OHLC relationship on CSV row "+(i+1)+".");
+   if(bar.volume!==null&&(bar.volume<0||!Number.isInteger(bar.volume)))throw new Error("Volume must be a non-negative whole number on row "+(i+1)+".");
+   bars.push(bar);
+   if(bars.length>2000)throw new Error("File exceeds the 2,000-row local limit.");
+  }
+  if(symbols.size!==1)throw new Error("One ticker per file only; found "+symbols.size+".");
+  if(currencies.size!==1)throw new Error("Mixed currencies are not accepted.");
+  if(adjustments.size!==1)throw new Error("Mixed price-adjustment bases are not accepted.");
+  const validation=root.EGXTechnicalEngine.validateBars(bars);
+  if(!validation.valid)throw new Error("Technical-engine validation failed: "+validation.errors.map(e=>e.message).join("; "));
+  return {ticker:[...symbols][0],currency:[...currencies][0],adjustment:[...adjustments][0],bars,validation,delimiter};
+ }
+ async function importFile(file,meta={}){
+  if(!file)throw new Error("Choose a CSV file.");
+  if(file.size>5*1024*1024)throw new Error("File exceeds the 5 MB local limit.");
+  const text=await file.text(),parsed=parseCSV(text,meta);
+  const digest=await root.crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  const indicators=root.EGXTechnicalEngine.calculate(parsed.bars);
+  return { ...parsed, filename:file.name,bytes:file.size,sha256,importedAt:new Date().toISOString(),
+   provenance:{label:String(meta.sourceLabel||"").trim(),url:String(meta.sourceUrl||"").trim(),notes:String(meta.sourceNotes||"").trim()},
+   indicators,coverage:{rows:parsed.bars.length,start:parsed.bars[0].date,end:parsed.bars.at(-1).date,latestClose:parsed.bars.at(-1).close} };
+ }
+ function panel(){
+  return '<section class="section-card" id="localOhlcvImport" style="margin-top:14px"><div class="section-head"><h2>استيراد OHLCV محلي — بحث خاص</h2><span class="tag warn">جلسة المتصفح فقط</span></div><div class="section-body">'+
+  '<div class="note-box warn">استورد فقط ملفًا تملك حق استخدامه. الأداة لا تمنح ترخيصًا ولا تتحقق من هوية السهم أو تعديل الإجراءات الرأسمالية. لا يوجد رفع أو حفظ أو نشر.</div>'+
+  '<div class="grid two-col" style="margin-top:12px"><label>ملف CSV<input id="ohlcvFile" type="file" accept=".csv,text/csv"></label><label>رمز السهم (إذا لم يوجد بالملف)<input id="ohlcvTicker" maxlength="32" placeholder="مثال: COMI"></label>'+
+  '<label>العملة عند غيابها من الملف<select id="ohlcvCurrency"><option value="unknown">غير مؤكدة</option><option value="EGP">EGP</option></select></label><label>أساس السعر عند غيابه<select id="ohlcvAdjustment"><option value="unknown">غير معروف</option><option value="raw">خام</option><option value="adjusted">معدل</option></select></label>'+
+  '<label>اسم المصدر / وصفه<input id="ohlcvSource" maxlength="160" placeholder="مصدر الملف"></label><label>رابط المصدر (اختياري)<input id="ohlcvUrl" type="url" maxlength="500" placeholder="https://..."></label></div>'+
+  '<label style="display:block;margin-top:10px">ملاحظات المصدر<input id="ohlcvNotes" maxlength="500" placeholder="تاريخ الحصول على الملف أو ملاحظات التغطية"></label>'+
+  '<button type="button" class="primary-button" id="runOhlcvImport" style="margin-top:12px">تحقق واحسب المؤشرات محليًا</button><div id="ohlcvResult" aria-live="polite" style="margin-top:12px"></div>'+
+  '<small class="stat-note">حد أقصى 5 MB و2,000 صف. التاريخ YYYY-MM-DD، سهم واحد، ترتيب زمني تصاعدي، دون ملء فجوات أو حذف تكرارات تلقائيًا. إعادة تحميل الصفحة تمسح البيانات.</small></div></section>';
+ }
+ function init(){
+  if(root.__localOhlcvImportBound)return;root.__localOhlcvImportBound=true;
+  document.addEventListener("click",async event=>{
+   if(event.target?.id!=="runOhlcvImport")return;
+   const result=document.getElementById("ohlcvResult"),button=event.target;
+   const val=id=>document.getElementById(id)?.value||"";
+   button.disabled=true;result.textContent="جارٍ فحص الملف محليًا…";
+   try{
+    const imported=await importFile(document.getElementById("ohlcvFile")?.files?.[0],{ticker:val("ohlcvTicker"),currency:val("ohlcvCurrency"),adjustment:val("ohlcvAdjustment"),sourceLabel:val("ohlcvSource"),sourceUrl:val("ohlcvUrl"),sourceNotes:val("ohlcvNotes")});
+    const latest=imported.indicators.rows.at(-1),fmt=x=>x===null||x===undefined?"غير متاح":Number(x).toFixed(3);
+    result.innerHTML='<div class="note-box"><b>'+imported.ticker+'</b> · '+imported.coverage.rows+' جلسة · '+imported.coverage.start+' إلى '+imported.coverage.end+
+     '<br>آخر إغلاق: '+fmt(imported.coverage.latestClose)+' · SMA20: '+fmt(latest.sma["20"])+' · SMA50: '+fmt(latest.sma["50"])+' · RSI14: '+fmt(latest.rsi)+' · ATR14: '+fmt(latest.atr)+' · ADX14: '+fmt(latest.adx)+' · RVOL20: '+fmt(latest.relativeVolume)+
+     '<br>SHA-256: <code>'+imported.sha256+'</code><br>المصدر: '+(imported.provenance.label||"غير محدد")+' · العملة: '+imported.currency+' · الأساس: '+imported.adjustment+
+     '<br><b>ملاحظة:</b> النتائج في ذاكرة الصفحة فقط؛ لا يتم حفظ الملف أو رفعه.</div>';
+   }catch(error){result.innerHTML='<div class="note-box warn">'+String(error.message||error).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>';}
+   finally{button.disabled=false;}
+  });
+ }
+ root.EGXLocalOHLCVImport={parseCSV,importFile,panel,init};
+ if(typeof document!=="undefined")init();
+})(typeof window!=="undefined"?window:globalThis);
