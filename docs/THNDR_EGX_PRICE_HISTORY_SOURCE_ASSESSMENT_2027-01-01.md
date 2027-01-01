@@ -70,3 +70,17 @@ Until then:
 ## 5. Project decision
 
 Thndr official MCP is retained as a **secondary interactive research lead**, not a source adapter. EGID remains the first priority for an expressly licensed EOD feed and automated personal-use scope. No credentials were requested, no connection was made, no API call was issued, and no data was collected.
+
+## Thndr Terms & Conditions recheck — 2027-01-01
+
+The official Thndr Terms & Conditions PDF (Version 1.2, dated 15 March 2025) was reviewed directly:
+- https://thndr.app/wp-content/uploads/2025/03/Thndr-Terms-Conditions-V1.2.pdf
+
+The published restrictions are materially stronger than the MCP tool catalogue alone suggests:
+- Section "User Requirements, Conduct, and Restrictions" prohibits introducing software, automated agents or scripts to generate automated searches, requests and queries, or to strip, scrape or mine data from the Services (PDF page 5).
+- Section "Restrictions" prohibits scraping, indexing, surveying or data-mining scripts; accessing or using the Services to build a similar or competitive service; and copying, reproducing, downloading, displaying or transmitting Services content except as expressly permitted (PDF page 11).
+- The official MCP documentation describes a user-approved interactive assistant connection. It does not expressly override or grant an exception to these general restrictions for unattended collection into an external research platform.
+
+**Updated decision:** Thndr remains a possible owner-approved interactive research interface only. It is **not admitted** as an automated EGX Intelligence source or price-history collector. Do not use the official MCP connection, an account session, scripts or an agent to populate this platform's private price archive unless Thndr provides an explicit written exception covering this exact use. Do not use the unofficial reverse-engineered client or private endpoints.
+
+The source permission registry continues to deny all five operational uses (collect, store, process, display and redistribute). No Thndr account was connected, no credentials were requested, no market-data call was made, and no external contact was sent.
