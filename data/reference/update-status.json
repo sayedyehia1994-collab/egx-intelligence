@@ -283,7 +283,7 @@
       "expectedSession": null,
       "lagDays": null,
       "failureReason": "شروط المصدر تمنع: display, redistribute",
-      "rights": "collect=denied,store=denied,process=denied,display=prohibited,redistribute=prohibited",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=prohibited",
       "note": "The free plan is limited to personal non-commercial use; provider terms prohibit sharing, display and redistribution. EGX symbol coverage is not confirmed and commercial licensing is outside project policy."
     },
     {
