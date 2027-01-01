@@ -35,11 +35,13 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     throw new TypeError("universe must contain instruments for the exact requested session");
   const universeEvidenceVerified=validOfficialEvidence(universe.evidence);
   const ids=new Set();
+  const universeById=new Map();
   for (const item of universe.instruments) {
     if (!item || typeof item.instrumentId!=="string" || !item.instrumentId.trim())
       throw new TypeError("every universe row requires a canonical instrumentId");
     if (ids.has(item.instrumentId)) throw new TypeError("duplicate canonical instrumentId in session universe: "+item.instrumentId);
     ids.add(item.instrumentId);
+    universeById.set(item.instrumentId,item);
     if (!["active","suspended","not_yet_listed","delisted"].includes(item.status))
       throw new TypeError("unsupported point-in-time universe status for "+item.instrumentId);
     if (item.status!=="active" && (typeof item.statusEvidenceId!=="string" || !item.statusEvidenceId.trim()))
@@ -49,7 +51,7 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
   for (const bar of bars) {
     if (!ids.has(bar?.instrumentId)) throw new TypeError("price bar references an instrument outside the session universe");
     if (byId.has(bar.instrumentId)) throw new TypeError("duplicate price bar for instrument and session: "+bar.instrumentId);
-    const universeRow=universe.instruments.find(item=>item.instrumentId===bar.instrumentId);
+    const universeRow=universeById.get(bar.instrumentId);
     if (universeRow.status!=="active") throw new TypeError("price bar conflicts with non-active point-in-time universe status for "+bar.instrumentId);
     if (!validBar(bar,sessionDate)) throw new TypeError("invalid OHLCV bar for "+bar.instrumentId);
     byId.set(bar.instrumentId,bar);
@@ -59,7 +61,7 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     if (!ids.has(item?.instrumentId) || item.sessionDate!==sessionDate ||
         typeof item.evidenceId!=="string" || !item.evidenceId.trim())
       throw new TypeError("no-trade/halt classification requires matching instrument, session and evidenceId");
-    const universeRow=universe.instruments.find(row=>row.instrumentId===item.instrumentId);
+    const universeRow=universeById.get(item.instrumentId);
     if (universeRow.status!=="active") throw new TypeError("no-trade evidence conflicts with non-active point-in-time universe status for "+item.instrumentId);
     if (byId.has(item.instrumentId)) throw new TypeError("no-trade evidence conflicts with an admitted price bar for "+item.instrumentId);
     if (noTrade.has(item.instrumentId)) throw new TypeError("duplicate no-trade evidence for "+item.instrumentId);
@@ -74,13 +76,16 @@ export function buildSessionCoverage({sessionDate,universe, bars=[], noTradeEvid
     return {instrumentId:item.instrumentId,status,
       evidenceId:item.status!=="active" ? item.statusEvidenceId : (status==="evidenced_no_trade_or_halt" ? noTrade.get(item.instrumentId).evidenceId : null)};
   });
-  const count=status=>records.filter(x=>x.status===status).length;
-  const eligible=count("valid_bar")+count("evidenced_no_trade_or_halt")+count("provider_missing");
-  const valid=count("valid_bar");
-  const evidencedNoTrade=count("evidenced_no_trade_or_halt");
-  const missing=count("provider_missing");
+  const counts={valid_bar:0,evidenced_no_trade_or_halt:0,provider_missing:0,
+    suspended:0,not_yet_listed:0,delisted:0};
+  for (const record of records) counts[record.status]++;
+  const count=status=>counts[status]; 
+  const eligible=counts.valid_bar+counts.evidenced_no_trade_or_halt+counts.provider_missing;
+  const valid=counts.valid_bar;
+  const evidencedNoTrade=counts.evidenced_no_trade_or_halt;
+  const missing=counts.provider_missing;
   const accounted=valid+evidencedNoTrade;
-  const excluded=count("suspended")+count("not_yet_listed")+count("delisted");
+  const excluded=counts.suspended+counts.not_yet_listed+counts.delisted;
   const result={
     schemaVersion:"1.0.0",sessionDate,
     status:"PROVISIONAL_NOT_ADMITTED",
