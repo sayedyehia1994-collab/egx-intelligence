@@ -281,3 +281,30 @@ Public evidence reviewed:
 - https://eodhd.com/help/storage
 - https://eodhd.com/help/ai-tools
 - https://eodhd.com/financial-apis/terms-conditions
+
+
+## EGXAPI free-market-data candidate — legal gate remains closed — 2027-01-01
+
+A fresh review of EGXAPI's current marketing, documentation and legal centre identifies it as a technically interesting candidate but not an admissible data source today.
+
+### What the provider currently claims
+- Its pricing page advertises a free account with no card, REST and WebSocket APIs, real-time quotes/trades/bars for every EGX listing, full historical bars and a 3,000-request/minute rate limit.
+- Its product page describes real-time and historical bars, quotes and order-book data for every EGX listing.
+- The quickstart requires creating an account and API key; no account was created and no endpoint was called.
+
+### Why it is not admitted
+The linked legal centre currently labels its Terms of Service Version 1.0 (effective June 6, 2026) as a **design draft** whose body is placeholder text to be replaced by counsel. The same placeholder treatment applies to sections governing eligibility, service description, fees, user responsibilities, API limits, suspension, disclaimers, liability, governing law and changes. Consequently there is no final, substantive public contract establishing the user's rights to unattended collection, durable storage, internal analysis, private display, retention, derived outputs or the underlying exchange-data redistribution/display rights. The marketing claim of a free API is not a data licence.
+
+The documentation also places the product in developer preview and its quickstart includes both paper and live trading environments. This project has no need to invoke trading functionality; any future investigation must be restricted to market-data endpoints and must not create orders or enable live trading.
+
+### Decision
+- Keep EGXAPI as a **research lead only**, not an approved feed or fallback.
+- Do not create an account, request a key, make a data request, or integrate it while the operative terms remain draft/placeholder.
+- Revisit only after the provider publishes substantive final terms and a clear market-data permission grant that covers the exact private owner-only workflow and retention/display scope, and after a no-key documentation audit verifies the market-data endpoints and historical coverage.
+- No source permission or adapter admission is changed by this note.
+
+Public evidence reviewed:
+- https://www.egxapi.com/pricing/
+- https://www.egxapi.com/docs/
+- https://www.egxapi.com/legal/
+- https://www.egxapi.com/
