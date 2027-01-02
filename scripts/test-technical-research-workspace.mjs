@@ -57,6 +57,23 @@ const rendered=vm.runInNewContext([workspaceSource,pageSource+";technicalResearc
 assert.ok(rendered.includes("<rights-panel>"));
 assert.ok(rendered.includes("مختبر التحليل الفني وطبقة القرار"));
 assert.ok(rendered.includes("نتائج التحليل التاريخي محجوبة"));
+
+const permissionRegistry=JSON.parse(await readFile(new URL("data/reference/source-permissions.json",root),"utf8"));
+const rightsRendered=vm.runInNewContext(workspaceSource,{
+ state:{data:{sourcePermissions:permissionRegistry}},
+ financialResearchRightsApproved:()=>false,
+ marketResearchRightsApproved:()=>false,
+ esc:value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+});
+assert.ok(rightsRendered.includes("أسباب الحجب الحالية"),"workspace must expose explicit withholding reasons");
+assert.ok(rightsRendered.includes("حقوق بيانات السوق التاريخية"),"market-rights block reason must be visible");
+assert.ok(rightsRendered.includes("حقوق القوائم المالية"),"financial-rights block reason must be visible");
+assert.ok(rightsRendered.includes("محظور بشروط المصدر"),"prohibited source uses must be distinguished from unapproved uses");
+assert.ok(rightsRendered.includes("غير معتمد"),"unapproved uses must be visible");
+assert.ok(rightsRendered.includes("لا تُنتج درجة أو تصنيف سهم"),"no integrated score may be presented while rights are pending");
+assert.ok(rightsRendered.includes("لا يوجد تحليل فني فعلي مؤهل للعرض"),"technical score must remain withheld while rights are pending");
+assert.ok(!/درجة الجودة[^<]*<[^>]*>\\s*\\d/.test(rightsRendered),"withheld fundamental scores must not render numeric values");
+
 assert.ok(!rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"),
   "historical aggregate counts must not be displayed while source rights are pending");
 assert.ok(!rendered.includes("<td>سجلات قديمة</td><td>262</td>"),
