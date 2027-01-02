@@ -42,7 +42,7 @@
   const admission=analysis.admission||{};
   const admissionReasons=Array.isArray(admission.reasons)?admission.reasons:[];
   if(admission.eligible!==true){
-   return {...base,status:"withheld_research_record_admission",blockers:[...admissionReasons],asOf:analysis.asOf||base.asOf};
+   return {...base,status:"withheld_research_record_admission",blockers:[...admissionReasons],asOf:{...base.asOf,...(analysis.asOf||{})}};
   }
   const scores=analysis.scores||{};
   const value=key=>finite(scores[key]?.value)?scores[key].value:null;
@@ -60,7 +60,7 @@
     risk:value("risk"),confidence:value("confidence")
    },
    evidence,blockers:reportBlockers,requiredEvidence:REQUIRED_EVIDENCE.slice(),
-   asOf:analysis.asOf||base.asOf,
+   asOf:{...base.asOf,...(analysis.asOf||{})},
    stance:analysis.researchDecision?.stance||"withheld",
    limitations:Array.isArray(analysis.limitations)?analysis.limitations:[]
   };
