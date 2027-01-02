@@ -57,14 +57,14 @@ function researchDecisionWorkspace(){
  const row=(label,value)=>'<div class="metric-row"><span>'+label+'</span>'+value+'</div>';
  return '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>مختبر التحليل الفني وطبقة القرار</h2><small>محركات مفسرة · لا توصيات آلية</small></div><div class="section-body">'+
  '<div class="grid stats-grid">'+
- '<div class="stat-card"><span>عائلة الاتجاه</span><b>45%</b><small>SMA20 / SMA50 / SMA200 + ADX</small></div>'+
+ '<div class="stat-card"><span>عائلة الاتجاه</span><b>45%</b><small>SMA20 / SMA50 / SMA200 alignment</small></div>'+
  '<div class="stat-card"><span>هيكل السعر</span><b>30%</b><small>قمم وقيعان مؤكدة</small></div>'+
  '<div class="stat-card"><span>الزخم</span><b>25%</b><small>RSI واتساقه مع الاتجاه</small></div>'+
  '</div><div class="grid two-col" style="margin-top:12px">'+
  '<div class="metric-list"><b>تأكيدات ومخاطر فنية</b>'+
  row("قوة الاتجاه", "ADX — عامل سياقي وليس اتجاهًا مستقلًا")+
  row("المشاركة", "Relative Volume — تأكيد أو خفض للثقة")+
- row("التذبذب", "ATR% وParkinson — قياس المخاطر")+
+ row("التذبذب", "ATR% يدخل المخاطر المبدئية؛ Parkinson مقياس تذبذب مستقل")+
  row("التعارض", "تعارض الأدلة يخفض الثقة وقد ينتج تقييمًا محايدًا")+
  '</div><div class="metric-list"><b>محاور التحليل الأساسي</b>'+
  row("الربحية", "هوامش الربح والعائد على الأصول وحقوق الملكية")+
