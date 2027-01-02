@@ -1,7 +1,7 @@
 /* Auditable ticker-level research report contract. No data retrieval or archive access. */
 (function(root){
  "use strict";
- const FINANCIAL_RIGHTS=["store","process","display"];
+ const FINANCIAL_RIGHTS=["collect","store","process","display"];
  const MARKET_RIGHTS=["collect","store","process","display"];
  const REQUIRED_EVIDENCE=[
   "issuer_id + ticker + canonical_id exact identity match",
