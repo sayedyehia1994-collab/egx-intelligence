@@ -32,6 +32,11 @@ assert.equal(financialWithheld.scores.confidence.value,0);
 assert.equal(financialWithheld.status,"withheld_pending_documented_financial_data_rights");
 assert.equal(financialWithheld.scores.quality.value,null,"no financial metrics may be processed without explicit rights");
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,audit_status:"unknown"},{rights}),/reviewed_or_audited/);
+
+assert.throws(()=>{const missing={...record};delete missing.issuer_id;return context.window.EGXFundamentalAnalysis.analyze(missing,{rights});},/verified_issuer_and_instrument_identity/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,publication_date:"invalid"},{rights}),/valid_financial_publication_date/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,publication_date:"2025-12-01"},{rights}),/valid_financial_publication_date/);
+
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,currency:"USD"},{rights}),/EGP_reporting_currency/);
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,metrics:[...metrics,metrics[0]]},{rights}),/duplicate_financial_metric_code/);
 
