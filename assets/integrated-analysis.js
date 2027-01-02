@@ -26,11 +26,11 @@
   const technical=admission.eligible&&marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches
    ?technicalEngine.analyze(bars,input.technicalOptions||{})
    :{
-    status:!admission.eligible?"withheld_research_record_admission":
-     !marketRightsApproved?"withheld_pending_market_data_rights":
+    status:!marketRightsApproved?"withheld_pending_market_data_rights":
      !marketQualityPass?"withheld_pending_market_data_quality":
      !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":
      !marketHistorySufficient?"withheld_insufficient_technical_history":
+     !admission.eligible?"withheld_research_record_admission":
      "withheld_pending_market_data_quality_evidence",
     reason:"technical_history_not_admitted_for_processing"
    };
