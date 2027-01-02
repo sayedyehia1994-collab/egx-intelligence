@@ -1,0 +1,53 @@
+/* Explainable technical directional assessment; not a trade signal or probability model. */
+(function(root){
+ "use strict";
+ const finite=v=>typeof v==="number"&&Number.isFinite(v);
+ const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,v));
+ function evaluate(snapshot){
+  if(!snapshot||snapshot.status!=="descriptive_technical_snapshot_only")return {status:"withheld_no_valid_technical_snapshot",bias:"unavailable",score:null,confidence:null,evidence:[],warnings:["A validated descriptive technical snapshot is required."]};
+  const context=snapshot.components?.context?.context||{};
+  const patterns=snapshot.components?.patterns||{};
+  const evidence=[];
+  const add=(group,signal,weight,reason)=>evidence.push({group,signal,weight,reason});
+  const trend=context.trendAlignment;
+  if(trend==="bullish_stack")add("trend",1,0.45,"price and SMA20/SMA50/SMA200 form a bullish alignment");
+  else if(trend==="bearish_stack")add("trend",-1,0.45,"price and SMA20/SMA50/SMA200 form a bearish alignment");
+  else if(trend==="mixed")add("trend",0,0.45,"moving-average structure is mixed");
+  const structure=patterns.marketStructure;
+  if(structure==="higher_highs_higher_lows")add("market_structure",1,0.30,"confirmed swing structure shows higher highs and higher lows");
+  else if(structure==="lower_highs_lower_lows")add("market_structure",-1,0.30,"confirmed swing structure shows lower highs and lower lows");
+  else if(["expanding_range","contracting_range","mixed_structure"].includes(structure))add("market_structure",0,0.30,"swing structure does not establish a directional sequence");
+  const momentum=context.momentum;
+  if(momentum==="positive")add("momentum",1,0.25,"RSI momentum is positive without treating overbought as a sell signal");
+  else if(momentum==="negative")add("momentum",-1,0.25,"RSI momentum is negative without treating oversold as a buy signal");
+  else if(momentum==="neutral")add("momentum",0,0.25,"RSI momentum is neutral");
+  const available=evidence.filter(x=>x.signal!==null);
+  const coverage=available.reduce((s,x)=>s+x.weight,0);
+  if(coverage<0.55)return {status:"insufficient_independent_evidence",bias:"insufficient_evidence",score:null,confidence:0,evidence,coverage:Number(coverage.toFixed(2)),warnings:["At least trend or market structure evidence is required; missing inputs are not treated as neutral."]};
+  const weighted=available.reduce((s,x)=>s+x.signal*x.weight,0)/coverage;
+  const score=Number((weighted*100).toFixed(1));
+  const directional=available.filter(x=>x.signal!==0);
+  const positive=directional.filter(x=>x.signal>0).reduce((s,x)=>s+x.weight,0);
+  const negative=directional.filter(x=>x.signal<0).reduce((s,x)=>s+x.weight,0);
+  const conflict=positive>0&&negative>0;
+  const adx=context.trendStrength;
+  const participation=context.participation;
+  const observations=[...(snapshot.observations||[]),...(context.observations||[])];
+  let confidence=clamp(coverage*100*(conflict?0.68:1)*(adx==="strong"?1:adx==="developing"?0.88:adx==="weak"?0.72:0.8)*(participation==="elevated"?1:participation==="subdued"?0.88:0.95));
+  if(observations.includes("trend_directional_pressure_conflict"))confidence*=0.78;
+  if(observations.includes("trend_momentum_conflict"))confidence*=0.82;
+  confidence=Number(clamp(confidence).toFixed(1));
+  let bias="neutral";
+  if(score>=25)bias="bullish_tilt";
+  else if(score<=-25)bias="bearish_tilt";
+  const strength=Math.abs(score)>=65?"strong":Math.abs(score)>=40?"moderate":Math.abs(score)>=25?"tentative":"neutral";
+  const warnings=[];
+  if(conflict)warnings.push("Independent evidence groups disagree; confidence is reduced.");
+  if(adx==="weak")warnings.push("Directional trend strength is weak.");
+  if(participation==="subdued")warnings.push("Volume participation is subdued.");
+  if(observations.includes("momentum_overbought"))warnings.push("Momentum is overbought; this is a risk context, not an automatic reversal.");
+  if(observations.includes("momentum_oversold"))warnings.push("Momentum is oversold; this is a risk context, not an automatic reversal.");
+  return {schemaVersion:1,status:"explainable_technical_bias_only",bias,score,strength,confidence,confidenceMeaning:"heuristic evidence coverage and agreement; not a probability of return or success",coverage:Number(coverage.toFixed(2)),evidence:available,warnings,asOf:snapshot.asOf,tradeEligible:false,limitations:["Trend, structure and momentum are grouped as evidence families; correlated indicators are not counted as independent votes.","Volume and ADX modify confidence/strength context and do not create direction by themselves.","This assessment is descriptive research, not a BUY/SELL recommendation or execution instruction."]};
+ }
+ root.EGXTechnicalDecision={evaluate};
+})(typeof window!=="undefined"?window:globalThis);
