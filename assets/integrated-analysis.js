@@ -11,10 +11,12 @@
   const marketQualityPass=input.marketDataQuality?.status==="pass";
   const marketIdentity=input.marketIdentity||{};
   const bars=Array.isArray(input.bars)?input.bars:null;
+  const minimumTechnicalBars=200; // required for a fully warmed SMA200 context
   const marketIdentityMatches=marketIdentity.ticker===fundamental.ticker&&marketIdentity.canonicalId===fundamental.canonicalId;
   // A generic "pass" flag is insufficient: quality evidence must identify the
   // exact instrument, final session and bar count being admitted to the engine.
-  const marketQualityEvidenceMatches=marketQualityPass&&!!bars?.length&&
+  const marketHistorySufficient=!!bars&&bars.length>=minimumTechnicalBars;
+  const marketQualityEvidenceMatches=marketQualityPass&&marketHistorySufficient&&
    input.marketDataQuality?.ticker===marketIdentity.ticker&&
    input.marketDataQuality?.canonicalId===marketIdentity.canonicalId&&
    input.marketDataQuality?.asOf===bars.at(-1)?.date&&
@@ -25,6 +27,7 @@
     status:!marketRightsApproved?"withheld_pending_market_data_rights":
      !marketQualityPass?"withheld_pending_market_data_quality":
      !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":
+     !marketHistorySufficient?"withheld_insufficient_technical_history":
      "withheld_pending_market_data_quality_evidence",
     reason:"technical_history_not_admitted_for_processing"
    };
@@ -73,7 +76,8 @@
    limitations:[
     "Quality and risk are provisional research diagnostics, not a BUY/SELL recommendation.",
     "Opportunity remains null until independently supported fair value and a matched-date, rights-approved market price are available.",
-    "Market-data rights, quality failure, or ticker/canonical-identity mismatch forces integrated confidence to zero.",
+    "Market-data rights, quality failure, ticker/canonical-identity mismatch, or fewer than 200 valid technical bars forces integrated confidence to zero.",
+    "Integrated technical history requires at least 200 valid bars so the SMA200 context is fully warmed up.",
     "Technical bars are accepted only when their supplied ticker and canonical instrument ID exactly match the financial record.",
     "Technical patterns and indicators are correlated descriptive evidence, not independent probability votes.",
     "No short selling, leverage, automated orders, stop/target or position sizing is produced."
