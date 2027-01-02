@@ -112,9 +112,9 @@ const admittedButMissingBars=context.window.EGXIntegratedAnalysis.analyze({
  marketRights:{collect:true,store:true,process:true},
  marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length}
 });
-assert.equal(admittedButMissingBars.technical.status,"unavailable");
+assert.equal(admittedButMissingBars.technical.status,"withheld_pending_market_data_quality_evidence");
 assert.equal(admittedButMissingBars.scores.confidence.value,0,
- "missing technical bars must not be interpreted as a neutral or positive signal");
+ "missing technical bars must not satisfy the exact market-quality evidence contract");
 
 const staleQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
