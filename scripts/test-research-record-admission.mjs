@@ -9,7 +9,7 @@ const quarterly={...financial,period:{start:"2025-10-01",end:"2025-12-31",kind:"
 const priorAnnual={...financial,period:{start:"2024-01-01",end:"2024-12-31",kind:"annual"}};
 const standalone={...financial,reporting_basis:"standalone"};
 const otherIssuer={...financial,issuer_id:"ISSUER-OTHER"};
-assert.deepEqual(JSON.parse(JSON.stringify(gate.compareFinancialPeriods(financial,quarterly))),{comparable:false,reasons:["period_kind_mismatch","period_range_mismatch"]});
+assert.deepEqual(JSON.parse(JSON.stringify(gate.compareFinancialPeriods(financial,quarterly))),{comparable:false,samePeriod:false,reasons:["period_kind_mismatch","period_duration_mismatch","fiscal_period_alignment_mismatch"]});
 assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).comparable,true,"aligned annual periods from adjacent years may be compared");
 assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).samePeriod,false);
 assert.ok(gate.compareFinancialPeriods(financial,standalone).reasons.includes("reporting_basis_mismatch"));
