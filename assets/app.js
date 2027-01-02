@@ -207,14 +207,14 @@ function signals(){
  const rows=entries.slice(0,250).map(([t,s])=>{
  const l=getLevels(t);return '<tr><td><span class="ticker">'+esc(t)+'</span></td><td>'+(s.va?"<span class='tag teal'>اختراق منطقة قيمة</span>":"—")+'</td><td>'+fmt(s.hh20,3)+'</td><td>'+fmt(s.vah,3)+'</td><td>'+fmt(s.poc,3)+'</td><td>'+fmt(s.st?.s,3)+'</td><td>'+fmt(l.close,3)+'</td><td>'+fmt(l.sup?.[0]?.p,3)+'</td><td>'+fmt(l.res?.[0]?.p,3)+'</td></tr>';
  });
- return pageHead("TECHNICAL SIGNALS","الإشارات الفنية","عرض مكونات الإشارات ومستويات السعر — الإشارة ليست أمر شراء أو بيع.","حتى جلسة "+esc(dmy(state.data.signals?.asof))+" · "+sessionsMeta(state.data.signals?.asof))+
+ return pageHead("TECHNICAL SIGNALS","الإشارات الفنية","عرض مكونات الإشارات ومستويات السعر — الإشارة ليست أمر شراء أو بيع.","حتى جلسة "+esc(dmy(state.data.signals?.asof))+" · "+sessionsMeta(null))+
  '<div class="toolbar"><input class="field search" id="stockSearch" placeholder="ابحث بكود السهم…" value="'+esc(state.query)+'"></div>'+
  section("مكونات الإشارة والمستويات",table(["السهم","ملاحظة آلية","قمة 20 جلسة","VAH","POC","مستوى Supertrend","الإغلاق","أقرب دعم","أقرب مقاومة"],rows),"لا توجد توصية تنفيذية")+
  '<div class="note-box" style="margin-top:13px">تُعرض القيم المحسوبة كما هي في الملفات المستوردة. يجب التحقق من تعريف كل إشارة وفترة القياس قبل استخدامها في أي اختبار أو قرار.</div>';
 }
 function patterns(){
  const d=state.data.patterns||{}, rows=d.rows||[];
- return pageHead("PATTERN RESEARCH","النماذج السعرية","نتائج القياس التاريخي للنماذج كما وردت في ملف المصدر.","جلسة القياس: "+esc(dmy(d.asof))+" · "+sessionsMeta(d.asof))+
+ return pageHead("PATTERN RESEARCH","النماذج السعرية","نتائج القياس التاريخي للنماذج كما وردت في ملف المصدر.","جلسة القياس: "+esc(dmy(d.asof))+" · "+sessionsMeta(null))+
  '<div class="grid pattern-grid">'+rows.map(r=>{
   const measured=String(r.verdict||"").trim()!=="مش مقاس";
   const metrics=measured
@@ -260,7 +260,7 @@ function decisionRadar(){
  const rows=top.map(x=>'<tr><td>'+tickerCell(allRows.find(r=>r.ticker===x.ticker)||{ticker:x.ticker,name:x.name})+'</td><td><b>'+fmt(x.price,3)+'</b></td><td><b>'+fmt(x.score,0)+'/100</b></td><td>'+esc(x.grade)+'</td><td>'+pct(x.roomToResistancePct)+'</td><td>'+(hasNumber(x.rewardRiskRatio)?fmt(x.rewardRiskRatio,2)+" : 1":"—")+'</td><td>'+fmt(x.target2,3)+'</td><td>'+fmt(x.target3,3)+'</td><td>'+money(x.turnover)+'</td><td>'+esc(x.dataQualityStatus)+'</td><td><span class="tag warn">'+(x.tradable?'مؤهل مبدئيًا':'الدخول موقوف')+'</span></td></tr>');
  const horizons=[["سريع","1–5 جلسات"],["قصير","1–4 أسابيع"],["متوسط","1–3 أشهر"],["ممتد","3–6 أشهر"],["طويل","أكثر من 6 أشهر"]];
  const horizonCards=horizons.map(([name,range])=>'<div class="note-box"><b>'+name+'</b><br>'+range+'<br><span class="muted">النموذج غير معاير — لا توجد نسبة ربح معتمدة</span></div>').join("");
- return pageHead("PROFIT-FIRST INTELLIGENCE","رادار فرص الربح","ترتيب المرشحين حسب قوة الإعداد الفني، مع مقارنة المساحة الصاعدة إلى المقاومة بمسافة الهبوط إلى الدعم، وكشف أسباب التقييم وموانع الدخول.","جلسة البيانات: "+esc(dmy(asof))+" · "+sessionsMeta(asof))+
+ return pageHead("PROFIT-FIRST INTELLIGENCE","رادار فرص الربح","ترتيب المرشحين حسب قوة الإعداد الفني، مع مقارنة المساحة الصاعدة إلى المقاومة بمسافة الهبوط إلى الدعم، وكشف أسباب التقييم وموانع الدخول.","جلسة البيانات: "+esc(dmy(asof))+" · "+sessionsMeta(null))+
  '<div class="grid stats-grid">'+stat("الأسهم المفحوصة",fmt(ranked.length,0),"من لقطة الفلتر")+stat("إعدادات قوية فنيًا",fmt(strongest,0),"درجة فنية 70 فأكثر — ليست احتمال ربح")+stat("هويات موثقة",fmt(verified,0),"من إجمالي "+fmt(ranked.length,0)+" سهم")+stat("مؤهلة للدخول",fmt(eligible,0),"بعد اجتياز جميع بوابات الأمان")+'</div>'+
  '<div class="grid stats-grid">'+stat("أسهم بنموذج ربح معاير",fmt(calibrated,0),"أفق زمني باختبار مستقل")+stat("بوابة الدخول",eligible?"مفتوحة لبعض الأسهم":"مغلقة","لا تُفتح دون اجتياز كل الشروط","")+stat("موقوفة بجودة البيانات",fmt(qualityBlocked,0),"سلاسل تاريخية غير سليمة")+stat("تحتاج مراجعة / غير متاحة",fmt(qualityReview+qualityUnavailable,0),"قبل أي اعتماد")+'</div>'+
  '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>تفاصيل أقوى 8 مرشحين فنيًا</h2><small>اضغط على السهم لعرض الأدلة والمخاطر وموانع الدخول</small></div><div class="section-body candidate-stack">'+(candidateCards||'<div class="empty">لا توجد بيانات كافية لعرض المرشحين.</div>')+'</div></div>'+
@@ -304,7 +304,7 @@ function dataQualityPage(){
  };
  const headers=["السهم","الحالة","آخر تداول","جلسات منذ آخر تداول","أكبر فجوة حديثة","أكبر قفزة إغلاق حديثة","أكبر نطاق حديث","سبب الفحص / الأحداث"];
  const blockedRows=blocked.map(row),historicalRows=historical.map(row);
- return pageHead("DATA QUALITY CONTROL","جودة البيانات التاريخية","فحص مستقل لكل سلسلة سعرية قبل السماح بدخول السهم إلى نماذج التقييم. السهم لا يُحذف من المنصة عند إيقافه؛ يظهر سبب الإيقاف للمراجعة.","تاريخ البيانات: "+esc(dmy(q.asof))+" · "+sessionsMeta(q.asof))+
+ return pageHead("DATA QUALITY CONTROL","جودة البيانات التاريخية","فحص مستقل لكل سلسلة سعرية قبل السماح بدخول السهم إلى نماذج التقييم. السهم لا يُحذف من المنصة عند إيقافه؛ يظهر سبب الإيقاف للمراجعة.","تاريخ البيانات: "+esc(dmy(q.asof))+" · "+sessionsMeta(null))+
  '<div class="grid stats-grid">'+stat("سلاسل تاريخية مفحوصة",fmt(q.totals?.tickerCount,0),"من مستودع الشموع")+
  stat("موقوفة فنيًا",fmt(q.totals?.blocked,0),"تقادم أو فجوات أو قفزات حديثة")+
  stat("ملاحظات تاريخية",fmt(historical.length,0),"قفزات أو فجوات أو نطاقات شديدة")+
