@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import vm from "node:vm";
 const context={globalThis:{},window:{}};
-for(const file of ["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","research-record-admission.js","integrated-analysis.js"]){
+for(const file of ["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","technical-decision.js","fundamental-analysis.js","research-record-admission.js","integrated-analysis.js"]){
  vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
 }
 const metrics=[
@@ -170,5 +170,33 @@ assert.equal(marketRightsPending.fundamental.scores.quality.value,f.scores.quali
 assert.equal(marketRightsPending.technical.status,"withheld_pending_market_data_rights");
 assert.equal(marketRightsPending.scores.confidence.value,0);
 assert.equal(marketRightsPending.decisionGate.tradeEligible,false);
+
+
+const bullishTechnicalDecision=context.window.EGXTechnicalDecision.evaluate({
+ status:"descriptive_technical_snapshot_only",asOf:"2026-12-31",observations:[],
+ components:{
+  context:{context:{trendAlignment:"bullish_stack",momentum:"positive",trendStrength:"strong",participation:"elevated",observations:[]}},
+  patterns:{marketStructure:"higher_highs_higher_lows"}
+ }
+});
+assert.equal(bullishTechnicalDecision.bias,"bullish_tilt");
+assert.equal(bullishTechnicalDecision.score,100);
+assert.equal(bullishTechnicalDecision.tradeEligible,false);
+assert.ok(bullishTechnicalDecision.confidence>0&&bullishTechnicalDecision.confidence<=100);
+const conflictedTechnicalDecision=context.window.EGXTechnicalDecision.evaluate({
+ status:"descriptive_technical_snapshot_only",asOf:"2026-12-31",observations:[],
+ components:{
+  context:{context:{trendAlignment:"bullish_stack",momentum:"negative",trendStrength:"strong",participation:"typical",observations:[]}},
+  patterns:{marketStructure:"lower_highs_lower_lows"}
+ }
+});
+assert.equal(conflictedTechnicalDecision.bias,"neutral",
+ "conflicting independent evidence groups must not be converted into a directional call");
+assert.ok(conflictedTechnicalDecision.confidence<bullishTechnicalDecision.confidence);
+const noTechnicalEvidence=context.window.EGXTechnicalDecision.evaluate({
+ status:"descriptive_technical_snapshot_only",components:{context:{context:{}},patterns:{}}
+});
+assert.equal(noTechnicalEvidence.status,"insufficient_independent_evidence");
+assert.equal(noTechnicalEvidence.confidence,0);
 
 console.log("Fundamental and integrated research engine synthetic tests passed.");
