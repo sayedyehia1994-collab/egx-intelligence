@@ -95,7 +95,8 @@ function researchDecisionWorkspace(){
  '</div><div class="metric-list" style="margin-top:12px"><b>أسباب الحجب الحالية</b>'+
  blockedReasons.map((reason,index)=>'<div class="metric-row"><span>'+(index+1)+'</span><span>'+esc(reason)+'</span></div>').join("")+
  '</div>'+reasonBlock("issuer_ir")+reasonBlock("mubasher")+reasonBlock("tradingview_market_data")+
- '<p class="stat-note">الأوزان مواصفات منهجية وليست نتائج أسهم. لا يتم تشغيل التحليل الفعلي أو عرض أي score ما لم تعتمد حقوق المصدر ويجتاز السجل بوابات الهوية والجودة والتاريخ. الثقة مقياس تغطية واتفاق أدلة وليست احتمال عائد أو نجاح.</p></div></div>';
+ '<p class="stat-note">الأوزان مواصفات منهجية وليست نتائج أسهم. لا يتم تشغيل التحليل الفعلي أو عرض أي score ما لم تعتمد حقوق المصدر ويجتاز السجل بوابات الهوية والجودة والتاريخ. الثقة مقياس تغطية واتفاق أدلة وليست احتمال عائد أو نجاح.</p></div></div>'+
+ (window.EGXResearchDecisionReport?.render?window.EGXResearchDecisionReport.render(null):"");
 }
 function researchRightsPanel(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
@@ -535,7 +536,9 @@ function dataCenter(){
 // Legacy snapshot pages contain source-derived market history and must not
 // invoke their renderers while historical market-processing/display rights are pending.
 function marketPageRightsBlocked(page){
- return ["overview","screener","signals","patterns","probability","performance","dataQuality"].includes(page)&&!marketResearchRightsApproved();
+ if(["overview","screener","signals","patterns","probability","performance","dataQuality"].includes(page))return !marketResearchRightsApproved();
+ if(["fundamentals","earningsQuality"].includes(page))return !financialResearchRightsApproved();
+ return false;
 }
 function render(){
  const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology,dataCenter};
