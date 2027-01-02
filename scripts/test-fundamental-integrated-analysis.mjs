@@ -96,4 +96,23 @@ assert.equal(withheld.decisionGate.tradeEligible,false);
 const noBars=context.window.EGXIntegratedAnalysis.analyze({financialRecord:record,financialRights:rights});
 assert.equal(noBars.technical.status,"withheld_pending_market_data_rights");
 assert.equal(noBars.scores.confidence.value,0);
+
+const qualityBlocked=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"review"}
+});
+assert.equal(qualityBlocked.technical.status,"withheld_pending_market_data_quality");
+assert.equal(qualityBlocked.scores.confidence.value,0,
+ "market quality that is not pass must force integrated confidence to zero");
+const admittedButMissingBars=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,
+ marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass"}
+});
+assert.equal(admittedButMissingBars.technical.status,"unavailable");
+assert.equal(admittedButMissingBars.scores.confidence.value,0,
+ "missing technical bars must not be interpreted as a neutral or positive signal");
 console.log("Fundamental and integrated research engine synthetic tests passed.");
