@@ -32,4 +32,12 @@ const partialApproval={sources:[
 ]};
 assert.equal(gate.historicalTechnicalDisplayApproved(partialApproval),false,
  "every required historical source use must be explicitly approved");
+
+const actualRegistry=JSON.parse(await readFile(new URL("../data/reference/source-permissions.json",import.meta.url),"utf8"));
+assert.equal(gate.issuerFinancialDisplayApproved(actualRegistry),false,
+ "the checked-in issuer source registry must remain closed without written approval");
+assert.equal(gate.historicalTechnicalDisplayApproved(actualRegistry),false,
+ "the actual Mubasher and TradingView registry must remain closed under current rights");
+assert.equal(actualRegistry.sources.find(x=>x.id==="tradingview_market_data").uses.process,"prohibited");
+assert.equal(actualRegistry.sources.find(x=>x.id==="mubasher").uses.process,"denied");
 console.log("Research UI rights gate tests passed.");
