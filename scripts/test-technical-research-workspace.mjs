@@ -65,6 +65,27 @@ const rightsRendered=vm.runInNewContext(workspaceSource+";researchDecisionWorksp
  marketResearchRightsApproved:()=>false,
  esc:value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 });
+
+const decisionStart=app.indexOf("function decisionRadar(){");
+const decisionEnd=app.indexOf("\\nfunction ",decisionStart+10);
+assert.ok(decisionStart>=0&&decisionEnd>decisionStart,"decision radar function must be present");
+const decisionSource=app.slice(decisionStart,decisionEnd);
+let decisionEngineCalls=0;
+const withheldRadar=vm.runInNewContext(decisionSource+";decisionRadar()",{
+ marketResearchRightsApproved:()=>false,
+ getRows:()=>{throw new Error("legacy stock rows must not be read while rights are pending");},
+ window:{EGXDecisionEngine:{evaluate:()=>{decisionEngineCalls++;throw new Error("ranking engine must not run while rights are pending");}}},
+ pageHead:()=>"<page-head>",
+ researchDecisionWorkspace:()=>"<decision-workspace>",
+ researchRightsPanel:()=>"<rights-panel>",
+ analysisEngineNotice:"<analysis-notice>"
+});
+assert.equal(decisionEngineCalls,0,"decision engine must not execute while market rights are pending");
+assert.ok(withheldRadar.includes("رادار الأسهم محجوب حاليًا"),"decision radar must explain why it is withheld");
+assert.ok(withheldRadar.includes("لم يتم تحميل صفوف الأسهم"),"withheld page must confirm no rows were processed");
+assert.ok(!withheldRadar.includes("/100"),"withheld decision radar must not display ranking scores");
+assert.ok(!withheldRadar.includes("مرشحين فنيًا"),"withheld decision radar must not display candidate rankings");
+
 assert.ok(rightsRendered.includes("أسباب الحجب الحالية"),"workspace must expose explicit withholding reasons");
 assert.ok(rightsRendered.includes("حقوق بيانات السوق التاريخية"),"market-rights block reason must be visible");
 assert.ok(rightsRendered.includes("حقوق القوائم المالية"),"financial-rights block reason must be visible");
