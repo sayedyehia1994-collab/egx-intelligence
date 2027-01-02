@@ -62,8 +62,8 @@ function researchRightsPanel(){
  row("القوائم المالية ومؤشراتها المشتقة",status(financial))+
  row("المعالجة البحثية التاريخية للسوق",status(market))+
  row("حقوق مصدر القوائم — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(financialState[k])).join(" · "))+
- row("حقوق Mubasher — الجمع / التخزين / المعالجة / العرض / إعادة التوزيع",["store","process","display"].map(k=>k+": "+useText(mubasherState[k])).join(" · "))+
- row("حقوق TradingView — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(tradingviewState[k])).join(" · "))+
+ row("حقوق Mubasher — الجمع / التخزين / المعالجة / العرض / إعادة التوزيع",["collect","store","process","display","redistribute"].map(k=>k+": "+useText(mubasherState[k])).join(" · "))+
+ row("حقوق TradingView — الجمع / التخزين / المعالجة / العرض / إعادة التوزيع",["collect","store","process","display","redistribute"].map(k=>k+": "+useText(tradingviewState[k])).join(" · "))+
  '</div><div class="metric-list" style="margin-top:14px"><b>حالة مخرجات التحليل المدمج</b>'+
  row("جودة الشركة الأساسية",financial?'بانتظار تشغيل محكوم بمدخلات معتمدة':'محجوبة — حقوق القوائم غير معتمدة')+
  row("المخاطر الأساسية والفنية",financial&&market?'بانتظار تشغيل محكوم بمدخلات معتمدة':'محجوبة — لا توجد مدخلات مكتملة الحقوق')+
