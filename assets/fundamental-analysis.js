@@ -6,6 +6,10 @@
  "use strict";
  const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,v));
  const finite=v=>typeof v==="number"&&Number.isFinite(v);
+ const INFORMATIONAL_FLAGS=new Set([
+  // Availability of a pro-forma disclosure is context, not a data-quality warning.
+  "pro_forma_disclosure_available"
+ ]);
  const PENALTIES={
   material_fair_value_revaluation_gain:20,
   non_recurring_bargain_purchase_gain:18,
@@ -95,7 +99,8 @@
   const leverage=lowerBetter(metricValue(map,"liabilities_to_assets_pct"),20,85);
   const cash= higherBetter(metricValue(map,"operating_cash_to_net_profit"),0,1.25);
   const penalty=flags.reduce((s,flag)=>s+(PENALTIES[flag]||0),0);
-  const unclassifiedWarningFlags=flags.filter(flag=>!Object.hasOwn(PENALTIES,flag));
+  const informationalFlags=flags.filter(flag=>INFORMATIONAL_FLAGS.has(flag));
+  const unclassifiedWarningFlags=flags.filter(flag=>!Object.hasOwn(PENALTIES,flag)&&!INFORMATIONAL_FLAGS.has(flag));
   const profitabilityScore=profitability.available>=3?profitability.score:null;
   const dimensions=[
    {name:"profitability",score:profitabilityScore,weight:30},
@@ -134,7 +139,7 @@
     confidence:{value:confidence,status:!rightsApproved?"withheld_pending_documented_financial_data_rights":unclassifiedWarningFlags.length>0?"withheld_unclassified_warning_flags":"provisional",metricCoverage,metricCoverageCount,metricCoverageRequired:METRIC_COVERAGE_CODES.length,metadataCoverage:Number(metadataCoverage.toFixed(3)),rightsApproved}
    },
    warnings:flags,
-   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
+   methodology:{type:"transparent_absolute_heuristics_not_sector_normalized",version:"1.0.0",observedWarningPenaltyPoints:penalty,appliedWarningPenaltyPoints,informationalFlags,unclassifiedWarningFlags,penaltySchedule:PENALTIES,limitations:[
     "Scores are provisional research diagnostics, not forecasts, audit opinions, or investment recommendations.",
     "Absolute thresholds are not sector-calibrated; cross-sector rankings are disabled.",
     "Reported profitability can be distorted by acquisitions, fair-value gains, non-recurring items and non-controlling interests; recognized warnings are shown separately and are not silently normalized.",
