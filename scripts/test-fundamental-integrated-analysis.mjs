@@ -119,18 +119,18 @@ assert.equal(admittedButMissingBars.scores.confidence.value,0,
 
 const staleQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
- marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:"2026-01-01",barCount:bars.length}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:"2026-01-01",barCount:bars.length}
 });
 assert.equal(staleQualityEvidence.technical.status,"withheld_pending_market_data_quality_evidence");
 assert.equal(staleQualityEvidence.scores.confidence.value,0,
  "a generic or stale quality pass must not authorize a different bar window");
 const wrongCountQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
- marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length-1}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:bars.at(-1).date,barCount:bars.length-1}
 });
 assert.equal(wrongCountQualityEvidence.technical.status,"withheld_pending_market_data_quality_evidence");
 assert.equal(wrongCountQualityEvidence.scores.confidence.value,0);
@@ -138,11 +138,37 @@ assert.equal(wrongCountQualityEvidence.scores.confidence.value,0);
 const shortHistory=bars.slice(-199);
 const shortHistoryWithPass=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars:shortHistory,
- marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:shortHistory.at(-1).date,barCount:shortHistory.length}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:shortHistory.at(-1).date,barCount:shortHistory.length}
 });
 assert.equal(shortHistoryWithPass.technical.status,"withheld_insufficient_technical_history");
 assert.equal(shortHistoryWithPass.scores.confidence.value,0,
  "a passing quality flag must not make a short history equivalent to a warmed-up SMA200 sample");
+
+const financialRightsPending=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:{},bars,
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:bars.at(-1).date,barCount:bars.length}
+});
+assert.equal(financialRightsPending.fundamental.scores.quality.value,null,
+ "financial metrics must remain withheld when financial processing rights are absent");
+assert.equal(financialRightsPending.technical.status,"withheld_research_record_admission");
+assert.equal(financialRightsPending.scores.confidence.value,0,
+ "market permission cannot compensate for missing financial permission in an integrated decision");
+assert.equal(financialRightsPending.decisionGate.tradeEligible,false);
+
+const marketRightsPending=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
+ marketRights:{},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:bars.at(-1).date,barCount:bars.length}
+});
+assert.equal(marketRightsPending.fundamental.scores.quality.value,f.scores.quality.value,
+ "valid financial diagnostics remain separately available when only market rights are pending");
+assert.equal(marketRightsPending.technical.status,"withheld_pending_market_data_rights");
+assert.equal(marketRightsPending.scores.confidence.value,0);
+assert.equal(marketRightsPending.decisionGate.tradeEligible,false);
+
 console.log("Fundamental and integrated research engine synthetic tests passed.");
