@@ -35,6 +35,7 @@
     reason:"technical_history_not_admitted_for_processing"
    };
   const technicalUsable=technical.status==="descriptive_technical_snapshot_only";
+  const technicalDecision=technicalUsable&&root.EGXTechnicalDecision?root.EGXTechnicalDecision.evaluate(technical):{status:"withheld_technical_decision_engine_unavailable",bias:"unavailable",score:null,confidence:0,evidence:[],warnings:["Technical decision synthesis is unavailable."]};
   const context=technicalUsable?technical.components.context?.context:null;
   const volatility=technicalUsable?technical.components.trendVolatility?.rows?.at(-1)?.atrPercent:null;
   const technicalObservations=technicalUsable?[
@@ -74,6 +75,7 @@
     confidence:{value:confidenceScore,status:confidenceScore===0?"withheld_pending_market_data_rights_and_quality":"provisional",fundamental:fundamental.scores.confidence.value,market:marketConfidence}
    },
    fundamental,technical:technicalUsable?technical:{status:technical.status,reason:technical.reason},
+   technicalDecision,
    technicalEvidence,
    admission:{eligible:admission.eligible,status:admission.status||"withheld",reasons:admission.reasons||[]},
    decisionGate:{tradeEligible:false,reason:"Research scores are not trade authorization; valuation, rights, same-session quality, point-in-time universe and independent validation are not all approved."},
