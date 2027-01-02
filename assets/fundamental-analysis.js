@@ -70,10 +70,11 @@
  }
  function analyze(record,options={}){
   if(!record||typeof record!=="object"||Array.isArray(record))throw new TypeError("financial_record_required");
-  if(typeof record.ticker!=="string"||!record.ticker.trim()||typeof record.canonical_id!=="string"||!record.canonical_id.trim())throw new TypeError("verified_instrument_identity_required");
+  if(typeof record.issuer_id!=="string"||!record.issuer_id.trim()||typeof record.ticker!=="string"||!record.ticker.trim()||typeof record.canonical_id!=="string"||!record.canonical_id.trim())throw new TypeError("verified_issuer_and_instrument_identity_required");
   if(record.audit_status!=="audited"&&record.audit_status!=="reviewed")throw new TypeError("reviewed_or_audited_financial_statements_required");
   const dateOk=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
   if(!record.period||!dateOk(record.period.start)||!dateOk(record.period.end)||record.period.start>record.period.end||!["annual","quarterly","half_year","nine_month"].includes(record.period.kind))throw new TypeError("valid_financial_period_required");
+  if(!dateOk(record.publication_date)||record.publication_date<record.period.end)throw new TypeError("valid_financial_publication_date_required");
   if(!["consolidated","standalone"].includes(record.reporting_basis))throw new TypeError("valid_reporting_basis_required");
   if(!Array.isArray(record.quality_flags)||record.quality_flags.some(flag=>typeof flag!=="string"))throw new TypeError("financial_quality_flags_required");
   if(!Array.isArray(record.source_urls)||record.source_urls.length===0||record.source_urls.some(url=>typeof url!=="string"||!/^https:\/\//.test(url)))throw new TypeError("financial_source_urls_required");
@@ -120,7 +121,7 @@
    {score:finite(leverage)?100-leverage:null,weight:35},
    {score:finite(cash)?100-cash:null,weight:35}
   ]);
-  const metadataCoverage=[record.issuer,record.canonical_id,record.period?.start,record.period?.end,record.reporting_basis,record.currency,record.audit_status].filter(x=>typeof x==="string"&&x.length>0).length/7;
+  const metadataCoverage=[record.issuer_id,record.ticker,record.canonical_id,record.issuer,record.period?.start,record.period?.end,record.publication_date,record.reporting_basis,record.currency,record.audit_status].filter(x=>typeof x==="string"&&x.length>0).length/10;
   const metricCoverageCount=METRIC_COVERAGE_CODES.filter(code=>metricValue(map,code)!==null).length;
   const metricCoverage=Number((metricCoverageCount/METRIC_COVERAGE_CODES.length).toFixed(3));
   const auditFactor=record.audit_status==="audited"?1:0.75;
