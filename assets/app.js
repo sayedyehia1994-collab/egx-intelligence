@@ -54,7 +54,7 @@ function researchRightsPanel(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
  const registry=state.data.sourcePermissions?.sources||[];
  const sourceState=id=>(registry.find(x=>x.id===id)?.uses)||{};
- const financialState=sourceState("issuer_ir"),mubasherState=sourceState("mubasher_market_data"),tradingviewState=sourceState("tradingview_market_data");
+ const financialState=sourceState("issuer_ir"),mubasherState=sourceState("mubasher"),tradingviewState=sourceState("tradingview_market_data");
  const status=(ok)=>'<b class="'+(ok?'positive':'negative')+'">'+(ok?'معتمد بدليل مكتمل':'غير معتمد — محجوب')+'</b>';
  const row=(name,value)=>'<div class="metric-row"><span>'+name+'</span>'+value+'</div>';
  const useText=u=>u==="approved"?"معتمد":u==="prohibited"?"محظور":"غير مثبت";
@@ -62,7 +62,7 @@ function researchRightsPanel(){
  row("القوائم المالية ومؤشراتها المشتقة",status(financial))+
  row("المعالجة البحثية التاريخية للسوق",status(market))+
  row("حقوق مصدر القوائم — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(financialState[k])).join(" · "))+
- row("حقوق Mubasher — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(mubasherState[k])).join(" · "))+
+ row("حقوق Mubasher — الجمع / التخزين / المعالجة / العرض / إعادة التوزيع",["store","process","display"].map(k=>k+": "+useText(mubasherState[k])).join(" · "))+
  row("حقوق TradingView — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(tradingviewState[k])).join(" · "))+
  '</div><div class="metric-list" style="margin-top:14px"><b>حالة مخرجات التحليل المدمج</b>'+
  row("جودة الشركة الأساسية",financial?'بانتظار تشغيل محكوم بمدخلات معتمدة':'محجوبة — حقوق القوائم غير معتمدة')+
