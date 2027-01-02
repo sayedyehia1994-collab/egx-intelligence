@@ -50,6 +50,34 @@ const PAGE_DATASETS={overview:["data/legacy-snapshot"],screener:["data/legacy-sn
 const analysisEngineNotice = '<div class="note-box warn" style="margin-bottom:14px"><b>محرك التحليل الأساسي والفني — قيد الاعتماد.</b> تم تجهيز محرك جودة وربحية ومخاطر أساسية، وربطه بنتائج الاتجاه والزخم والنماذج الفنية. لا تُحسب الدرجات على بيانات فعلية قبل اعتماد حقوق المعالجة وجودة البيانات. درجة الفرصة تظل غير متاحة حتى وجود قيمة عادلة موثقة وسعر مرخص مطابق التاريخ؛ وعند غياب الحقوق أو فشل الجودة تكون الثقة صفرًا.</div>';
 function financialResearchRightsApproved(){return window.EGXResearchRightsGate?.issuerFinancialDisplayApproved(state.data.sourcePermissions)===true;}
 function marketResearchRightsApproved(){return window.EGXResearchRightsGate?.historicalTechnicalDisplayApproved(state.data.sourcePermissions)===true;}
+
+function researchDecisionWorkspace(){
+ const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
+ const stateTag=ok=>'<b class="'+(ok?'positive':'negative')+'">'+(ok?'مؤهل بعد مطابقة السجل':'محجوب عن البيانات الفعلية')+'</b>';
+ const row=(label,value)=>'<div class="metric-row"><span>'+label+'</span>'+value+'</div>';
+ return '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>مختبر التحليل الفني وطبقة القرار</h2><small>محركات مفسرة · لا توصيات آلية</small></div><div class="section-body">'+
+ '<div class="grid stats-grid">'+
+ '<div class="stat-card"><span>عائلة الاتجاه</span><b>45%</b><small>SMA20 / SMA50 / SMA200 + ADX</small></div>'+
+ '<div class="stat-card"><span>هيكل السعر</span><b>30%</b><small>قمم وقيعان مؤكدة</small></div>'+
+ '<div class="stat-card"><span>الزخم</span><b>25%</b><small>RSI واتساقه مع الاتجاه</small></div>'+
+ '</div><div class="grid two-col" style="margin-top:12px">'+
+ '<div class="metric-list"><b>تأكيدات ومخاطر فنية</b>'+
+ row("قوة الاتجاه", "ADX — عامل سياقي وليس اتجاهًا مستقلًا")+
+ row("المشاركة", "Relative Volume — تأكيد أو خفض للثقة")+
+ row("التذبذب", "ATR% وParkinson — قياس المخاطر")+
+ row("التعارض", "تعارض الأدلة يخفض الثقة وقد ينتج تقييمًا محايدًا")+
+ '</div><div class="metric-list"><b>محاور التحليل الأساسي</b>'+
+ row("الربحية", "هوامش الربح والعائد على الأصول وحقوق الملكية")+
+ row("السيولة والمديونية", "Current Ratio والالتزامات إلى الأصول")+
+ row("جودة الأرباح", "التدفق التشغيلي مقارنة بصافي الربح")+
+ row("الفرصة العادلة", "لا تُحسب دون تقييم موثق وسعر مطابق التاريخ")+
+ '</div></div><div class="metric-list" style="margin-top:12px"><b>حالة الحساب الفعلي</b>'+
+ row("محرك التحليل الأساسي",stateTag(financial))+
+ row("محرك التحليل الفني",stateTag(market))+
+ row("طبقة القرار الفني","تنتج ميلًا صعوديًا / هبوطيًا / محايدًا مع أسباب ودرجة ثقة تفسيرية، لا احتمال نجاح")+
+ row("القرار المدمج","الجودة + المخاطر + الميل الفني + الثقة؛ وأهلية التداول تظل موقوفة")+
+ '</div><p class="stat-note">الأوزان تخص عائلات أدلة مستقلة نسبيًا، ولا تُعامل المؤشرات المترابطة كتصويتات منفصلة. المعروض هنا مواصفات المحرك؛ لا توجد درجات أسهم فعلية محسوبة في هذه الصفحة قبل اجتياز حقوق المعالجة وقبول السجل.</p></div></div>';
+}
 function researchRightsPanel(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
  const registry=state.data.sourcePermissions?.sources||[];
@@ -369,9 +397,9 @@ function earningsQuality(){
 
 
 function technicalResearchPage(){
- if(window.EGXResearchRightsGate?.historicalTechnicalDisplayApproved(state.data.sourcePermissions)!==true)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","حالة المحركات والبوابات دون تشغيل الأرشيف التاريخي.")+analysisEngineNotice+researchRightsPanel()+'<div class="note-box warn"><b>نتائج التحليل التاريخي محجوبة.</b><br>لن نعرض أعداد الأسهم أو الشموع أو تغطية المؤشرات أو نتائج العوامل المستخرجة من الأرشيف حتى يثبت حق التخزين والمعالجة والعرض لكل مصدر. المحركات والاختبارات الاصطناعية تظل قابلة للتطوير.</div>';
+ if(window.EGXResearchRightsGate?.historicalTechnicalDisplayApproved(state.data.sourcePermissions)!==true)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","حالة المحركات وطبقة القرار دون تشغيل الأرشيف التاريخي.")+researchDecisionWorkspace()+analysisEngineNotice+researchRightsPanel()+'<div class="note-box warn"><b>نتائج التحليل التاريخي محجوبة.</b><br>لن نعرض أعداد الأسهم أو الشموع أو تغطية المؤشرات أو نتائج العوامل المستخرجة من الأرشيف حتى يثبت حق التخزين والمعالجة والعرض لكل مصدر. المحركات والاختبارات الاصطناعية تظل قابلة للتطوير.</div>';
  const r=state.data.technicalResearch;
- if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+
+ if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+researchDecisionWorkspace()+
   '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها.</div>';
  const modules=(r.modules||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.scope)+'</td><td><span class="tag teal">منفذ بحثيًا</span></td></tr>');
  const cov=r.metricTickerCoverage||{};
