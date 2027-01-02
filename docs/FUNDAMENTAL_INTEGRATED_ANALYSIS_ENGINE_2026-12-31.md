@@ -7,6 +7,7 @@
 - No composite BUY/SELL decision, short selling, leverage, execution, stop, target or position sizing.
 
 ## Fundamental methodology
+- The standalone fundamental engine requires a stable issuer ID, ticker and canonical instrument ID, reviewed/audited statement status, a valid reporting period and a publication date no earlier than the period end. Integrated admission additionally enforces that the publication date is not later than the market session being evaluated.
 - Profitability: gross/operating/net margins, ROA and ROE.
 - Liquidity: current ratio.
 - Leverage: liabilities/assets.
