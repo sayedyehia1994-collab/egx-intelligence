@@ -8,7 +8,7 @@ const [index,app,status,pagesWorkflow]=await Promise.all([
  readFile(new URL("data/reference/technical-research-status.json",root),"utf8").then(JSON.parse),
  readFile(new URL(".github/workflows/pages.yml",root),"utf8")
 ]);
-const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","integrated-analysis.js"];
+const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","integrated-analysis.js","research-rights-gate.js"];
 const positions=modules.map(name=>index.indexOf("./assets/"+name));
 assert.ok(positions.every(x=>x>=0),"all technical research modules must be loaded by the application");
 assert.ok(positions.every((x,i)=>i===0||x>positions[i-1]),"technical and integrated dependencies must load in deterministic order");
@@ -18,7 +18,7 @@ assert.ok(index.includes("./assets/integrated-analysis.js"));
 assert.ok(index.includes('data-page="technicalResearch"'));
 assert.ok(app.includes('technicalResearch: "./data/reference/technical-research-status.json"'));
 assert.ok(app.includes("function technicalResearchPage()"));
-assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));
+assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));\nassert.ok(app.includes("نتائج التحليل التاريخي محجوبة"));
 assert.ok(app.includes("technicalResearch:technicalResearchPage"));
 assert.ok(app.includes("مطابقة الحسابات مع المرجع"));
 const pageStart=app.indexOf("function technicalResearchPage(){");
@@ -26,7 +26,10 @@ const pageEnd=app.indexOf("function methodology(){",pageStart);
 assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must be present");
 const pageSource=app.slice(pageStart,pageEnd);
 const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
- state:{data:{technicalResearch:status}},
+ state:{data:{technicalResearch:status,sourcePermissions:{sources:[]}}},
+ window:{EGXResearchRightsGate:{historicalTechnicalDisplayApproved:()=>false}},
+ marketResearchRightsApproved:()=>false,
+ researchRightsPanel:()=>"<rights-panel>",
  analysisEngineNotice:"<analysis-engine-notice>",
  pageHead:()=>"",
  esc:value=>String(value??""),
@@ -36,11 +39,12 @@ const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
  table:(headers,rows)=>"<table><thead>"+headers.join("|")+"</thead><tbody>"+rows.join("")+"</tbody></table>",
  section:(title,body,subtitle="")=>"<section><h2>"+title+"</h2><p>"+subtitle+"</p>"+body+"</section>"
 });
-assert.ok(rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"));
-assert.ok(rendered.includes("<td>سجلات بتاريخ مطابق</td><td>0</td>"));
-assert.ok(rendered.includes("<td>سجلات قديمة</td><td>262</td>"));
-assert.ok(rendered.includes("<td>ملفات تاريخية مفقودة</td><td>36</td>"));
-assert.ok(rendered.includes("لا توجد أي عينة بتاريخ مشترك؛ لذلك لا يمكن حساب خطأ المؤشرات أو اعتماد تطابق الصيغ."));
+assert.ok(rendered.includes("<rights-panel>"));
+assert.ok(rendered.includes("نتائج التحليل التاريخي محجوبة"));
+assert.ok(!rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"),
+  "historical aggregate counts must not be displayed while source rights are pending");
+assert.ok(!rendered.includes("<td>سجلات قديمة</td><td>262</td>"),
+  "stale-history counts must remain hidden while source rights are pending");
 assert.ok(app.includes("r.technicalParity.sameAsOf"));
 assert.ok(app.includes("fmt(r.factorValidation.fdrPass,0)"));
 assert.ok(app.includes("fmt(r.corporateActions.adjustmentReady,0)"));
