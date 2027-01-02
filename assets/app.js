@@ -302,6 +302,14 @@ function probability(){
  '<div class="section-card" style="margin-top:14px"><div class="section-head"><h2>تعريف النموذج</h2></div><div class="section-body"><p style="color:var(--muted);font-size:11px;line-height:2">'+prose(d.model||"غير موثق")+'</p><p style="color:var(--muted);font-size:11px;line-height:2">الهدف: '+prose(d.recipe?.target||"غير متاح")+'</p></div></div>';
 }
 function decisionRadar(){
+ // Rights must be checked before reading legacy rows or invoking the ranking engine.
+ // This page uses historical market-derived inputs, so pending rights means no
+ // evaluation, ranking, score, candidate card, or target calculation.
+ if(!marketResearchRightsApproved()){
+  return pageHead("PROFIT-FIRST INTELLIGENCE","رادار فرص الربح","الترتيب الفني متوقف لحين اعتماد حقوق معالجة بيانات السوق التاريخية.")+
+   researchDecisionWorkspace()+researchRightsPanel()+
+   '<div class="note-box warn" role="status"><b>رادار الأسهم محجوب حاليًا.</b><br>لم يتم تحميل صفوف الأسهم إلى محرك الترتيب، ولم تُحسب درجات أو مرشحين أو أهداف سعرية. سيظل الرادار متوقفًا حتى اعتماد حقوق الجمع والتخزين والمعالجة والعرض لكل مصدر مطلوب.</div>';
+ }
  const allRows=getRows();
  const ranked=window.EGXDecisionEngine?.evaluate(allRows,state.data.signals,state.data.levels,state.data.status,state.data.tickerMaster,state.data.forecastRegistry,state.data.dataQuality)||[];
  const top=ranked.slice(0,50);
