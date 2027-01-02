@@ -19,14 +19,9 @@
   function issuerFinancialDisplayApproved(registry){
     return sourceUseApproved(registry,"issuer_ir",["store","process","display"]);
   }
-  function historicalTechnicalDisplayApproved(researchStatus,registry){
-    const rights=researchStatus?.dataRights;
-    if(rights?.status!=="approved"||rights.historicalResearchProcessingEnabled!==true)return false;
-    for(const id of ["mubasher","tradingview"]){
-      const source=rights.sources?.[id];
-      if(source?.status!=="approved"||source.internalResearchProcessing!==true||source.derivedMetricsDisplay!==true)return false;
-    }
-    return sourceUseApproved(registry,"tradingview_market_data",["store","process","display"]);
+  function historicalTechnicalDisplayApproved(registry){
+    return sourceUseApproved(registry,"mubasher_market_data",["store","process","display"]) &&
+      sourceUseApproved(registry,"tradingview_market_data",["store","process","display"]);
   }
   root.EGXResearchRightsGate={sourceUseApproved,issuerFinancialDisplayApproved,historicalTechnicalDisplayApproved};
 })(typeof window!=="undefined"?window:globalThis);
