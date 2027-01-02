@@ -8,7 +8,7 @@ const [index,app,status,pagesWorkflow]=await Promise.all([
  readFile(new URL("data/reference/technical-research-status.json",root),"utf8").then(JSON.parse),
  readFile(new URL(".github/workflows/pages.yml",root),"utf8")
 ]);
-const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","integrated-analysis.js","research-rights-gate.js"];
+const modules=["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","technical-decision.js","fundamental-analysis.js","integrated-analysis.js","research-rights-gate.js"];
 const positions=modules.map(name=>index.indexOf("./assets/"+name));
 assert.ok(positions.every(x=>x>=0),"all technical research modules must be loaded by the application");
 assert.ok(positions.every((x,i)=>i===0||x>positions[i-1]),"technical and integrated dependencies must load in deterministic order");
