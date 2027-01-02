@@ -64,7 +64,13 @@ function researchRightsPanel(){
  row("حقوق مصدر القوائم — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(financialState[k])).join(" · "))+
  row("حقوق Mubasher — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(mubasherState[k])).join(" · "))+
  row("حقوق TradingView — التخزين / المعالجة / العرض",["store","process","display"].map(k=>k+": "+useText(tradingviewState[k])).join(" · "))+
- '</div><p class="stat-note">الملكية أو وجود نسخة من الأرشيف لا يثبت وحده حقوق المصدر. لا يتم تحميل أو حساب أو عرض مؤشرات فعلية من مصدر غير معتمد بدليل يغطي الاستخدام المحدد.</p></div></div>';
+ '</div><div class="metric-list" style="margin-top:14px"><b>حالة مخرجات التحليل المدمج</b>'+
+ row("جودة الشركة الأساسية",financial?'بانتظار تشغيل محكوم بمدخلات معتمدة':'محجوبة — حقوق القوائم غير معتمدة')+
+ row("المخاطر الأساسية والفنية",financial&&market?'بانتظار تشغيل محكوم بمدخلات معتمدة':'محجوبة — لا توجد مدخلات مكتملة الحقوق')+
+ row("درجة الفرصة", "غير متاحة — لا توجد قيمة عادلة موثقة وسعر سوق مرخص مطابق التاريخ")+
+ row("الثقة المدمجة",market?'لا تُحسب قبل مطابقة الهوية والجودة والفترة':'0 — حقوق معالجة بيانات السوق غير معتمدة')+
+ row("أهلية التداول",'<b class="negative">موقوفة — المحرك بحثي وليس محرك تنفيذ</b>')+
+ '</div><p class="stat-note">هذه حالات أهلية وليست نتائج تحليل فعلية. الملكية أو وجود نسخة من الأرشيف لا يثبت وحده حقوق المصدر. لا يتم تحميل أو حساب أو عرض مؤشرات فعلية من مصدر غير معتمد بدليل يغطي الاستخدام المحدد.</p></div></div>';
 }
 
 const publishedDatasets=()=>new Set(Array.isArray(state.data.publicationStatus?.publishedDatasets)?state.data.publicationStatus.publishedDatasets:[]);
