@@ -6,9 +6,12 @@ vm.runInNewContext(await readFile(new URL("../assets/research-record-admission.j
 const gate=context.window.EGXResearchRecordAdmission;
 const financial={issuer_id:"ISSUER-TEST",ticker:"TEST",canonical_id:"EGS000000001",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},publication_date:"2026-03-15",audit_status:"audited",reporting_basis:"consolidated",currency:"EGP"};
 const quarterly={...financial,period:{start:"2025-10-01",end:"2025-12-31",kind:"quarterly"}};
+const priorAnnual={...financial,period:{start:"2024-01-01",end:"2024-12-31",kind:"annual"}};
 const standalone={...financial,reporting_basis:"standalone"};
 const otherIssuer={...financial,issuer_id:"ISSUER-OTHER"};
 assert.deepEqual(JSON.parse(JSON.stringify(gate.compareFinancialPeriods(financial,quarterly))),{comparable:false,reasons:["period_kind_mismatch","period_range_mismatch"]});
+assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).comparable,true,"aligned annual periods from adjacent years may be compared");
+assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).samePeriod,false);
 assert.ok(gate.compareFinancialPeriods(financial,standalone).reasons.includes("reporting_basis_mismatch"));
 assert.ok(gate.compareFinancialPeriods(financial,otherIssuer).reasons.includes("issuer_id_mismatch"));
 const bars=Array.from({length:220},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10)}));
