@@ -59,7 +59,7 @@ assert.ok(rendered.includes("مختبر التحليل الفني وطبقة ا�
 assert.ok(rendered.includes("نتائج التحليل التاريخي محجوبة"));
 
 const permissionRegistry=JSON.parse(await readFile(new URL("data/reference/source-permissions.json",root),"utf8"));
-const rightsRendered=vm.runInNewContext(workspaceSource,{
+const rightsRendered=vm.runInNewContext(workspaceSource+";researchDecisionWorkspace()",{
  state:{data:{sourcePermissions:permissionRegistry}},
  financialResearchRightsApproved:()=>false,
  marketResearchRightsApproved:()=>false,
