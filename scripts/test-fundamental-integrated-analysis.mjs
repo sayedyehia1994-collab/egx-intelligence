@@ -72,6 +72,8 @@ assert.equal(integrated.scores.quality.value,f.scores.quality.value);
 assert.equal(integrated.scores.confidence.value,100);
 assert.equal(integrated.scores.opportunity.value,null);
 assert.equal(integrated.decisionGate.tradeEligible,false);
+assert.ok(["positive_research_watch","mixed_evidence","elevated_caution","withheld"].includes(integrated.researchDecision.stance));
+assert.equal(integrated.researchDecision.tradeEligible,false);
 assert.equal(integrated.technical.status,"descriptive_technical_snapshot_only");
 assert.equal(integrated.admission.eligible,true,"integrated synthesis must pass the shared record-admission gate");
 assert.equal(integrated.technicalEvidence.instrumentIdentityMatched,true);
@@ -158,6 +160,7 @@ assert.equal(financialRightsPending.technical.status,"withheld_research_record_a
 assert.equal(financialRightsPending.scores.confidence.value,0,
  "market permission cannot compensate for missing financial permission in an integrated decision");
 assert.equal(financialRightsPending.decisionGate.tradeEligible,false);
+assert.equal(financialRightsPending.researchDecision.stance,"withheld");
 
 const marketRightsPending=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
