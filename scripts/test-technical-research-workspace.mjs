@@ -67,7 +67,7 @@ const rightsRendered=vm.runInNewContext(workspaceSource+";researchDecisionWorksp
 });
 
 const decisionStart=app.indexOf("function decisionRadar(){");
-const decisionEnd=app.indexOf("\\nfunction ",decisionStart+10);
+const decisionEnd=app.indexOf("\nfunction ",decisionStart+10);
 assert.ok(decisionStart>=0&&decisionEnd>decisionStart,"decision radar function must be present");
 const decisionSource=app.slice(decisionStart,decisionEnd);
 let decisionEngineCalls=0;
