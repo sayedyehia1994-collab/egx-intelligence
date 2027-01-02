@@ -341,7 +341,8 @@ function earningsQuality(){
 function technicalResearchPage(){
  const r=state.data.technicalResearch;
  if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+
-  '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها.</div>';
+  '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها. قد يكون السجل محجوبًا بسبب حقوق المصدر، وهذا لا يمنع البحث المحلي بملف يختاره المالك.</div>'+
+  (globalThis.EGXLocalOHLCVImport ? globalThis.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
  const modules=(r.modules||[]).map(m=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.scope)+'</td><td><span class="tag teal">منفذ بحثيًا</span></td></tr>');
  const cov=r.metricTickerCoverage||{};
  const coverageRows=Object.entries(cov).map(([name,count])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(count,0)+'</td><td>'+pct(count/Math.max(1,r.engineAudit.expected)*100)+'</td></tr>');
@@ -386,7 +387,7 @@ function technicalResearchPage(){
  '</div><p class="stat-note">لم يتم اعتماد أي مؤشر أو نموذج باعتباره ذا أفضلية تنبؤية مثبتة. النتائج التاريخية الوصفية لا تثبت قابلية التنفيذ.</p></div>')+
  '</div>'+
  '<div class="note-box warn" style="margin-top:14px"><b>قيود جوهرية</b><ul class="list-clean">'+limitations+'</ul></div>'+
- '<div class="note-box" style="margin-top:12px">المحركات البرمجية أصبحت محملة في المنصة، لكن تشغيل التحليل لكل سهم داخل الواجهة ينتظر مستودع OHLCV مستقلًا ومسموح الحقوق. لا نعيد نشر ملفات الأرشيف القديم داخل الموقع ولا نستخدمها كبيانات حديثة.</div>';
+ '<div class="note-box" style="margin-top:12px">المحركات البرمجية محملة؛ يمكن تشغيل بحث محلي بملف OHLCV يختاره المالك أدناه. لا يُرفع الملف إلى خادم؛ ويمكن حفظ نسخة بيانات اختيارية داخل IndexedDB بهذا المتصفح فقط. لا تصبح البيانات مصدرًا عامًا أو معتمدًا.</div>' + (globalThis.EGXLocalOHLCVImport ? globalThis.EGXLocalOHLCVImport.panel() : '<div class="note-box warn">أداة الاستيراد المحلية غير متاحة.</div>');
 }
 
 function methodology(){
