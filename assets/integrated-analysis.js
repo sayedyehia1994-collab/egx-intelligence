@@ -7,6 +7,8 @@
   if(!fundamentalEngine||!technicalEngine)throw new Error("Fundamental and technical engines must be loaded first");
   const fundamental=fundamentalEngine.analyze(input.financialRecord,{rights:input.financialRights||{}});
   const marketRights=input.marketRights||{};
+  const admissionGate=root.EGXResearchRecordAdmission;
+  const admission=admissionGate?admissionGate.admitIntegratedResearch({financialRecord:input.financialRecord,marketIdentity:input.marketIdentity,marketDataQuality:input.marketDataQuality,bars:input.bars,technicalSession:Array.isArray(input.bars)&&input.bars.length?input.bars.at(-1).date:null,financialRights:input.financialRights||{},marketRights}):{eligible:false,reasons:["research_record_admission_gate_unavailable"]};
   const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
   const marketQualityPass=input.marketDataQuality?.status==="pass";
   const marketIdentity=input.marketIdentity||{};
@@ -21,10 +23,11 @@
    input.marketDataQuality?.canonicalId===marketIdentity.canonicalId&&
    input.marketDataQuality?.asOf===bars.at(-1)?.date&&
    input.marketDataQuality?.barCount===bars.length;
-  const technical=marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches
+  const technical=admission.eligible&&marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches
    ?technicalEngine.analyze(bars,input.technicalOptions||{})
    :{
-    status:!marketRightsApproved?"withheld_pending_market_data_rights":
+    status:!admission.eligible?"withheld_research_record_admission":
+     !marketRightsApproved?"withheld_pending_market_data_rights":
      !marketQualityPass?"withheld_pending_market_data_quality":
      !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":
      !marketHistorySufficient?"withheld_insufficient_technical_history":
@@ -38,7 +41,7 @@
    ...(technical.observations||[]),
    ...(context?.observations||[])
   ]:[];
-  const marketConfidence=marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches&&technicalUsable?100:0;
+  const marketConfidence=admission.eligible&&marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches&&technicalUsable?100:0;
   const fundamentalQuality=fundamental.scores.quality.value;
   const fundamentalRisk=fundamental.scores.risk.value;
   const volatilityRisk=finite(volatility)?Math.max(0,Math.min(100,(volatility-1)*12)):null;
@@ -72,6 +75,7 @@
    },
    fundamental,technical:technicalUsable?technical:{status:technical.status,reason:technical.reason},
    technicalEvidence,
+   admission:{eligible:admission.eligible,status:admission.status||"withheld",reasons:admission.reasons||[]},
    decisionGate:{tradeEligible:false,reason:"Research scores are not trade authorization; valuation, rights, same-session quality, point-in-time universe and independent validation are not all approved."},
    limitations:[
     "Quality and risk are provisional research diagnostics, not a BUY/SELL recommendation.",
