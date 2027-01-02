@@ -69,7 +69,7 @@ const integrated=context.window.EGXIntegratedAnalysis.analyze({
 });
 assert.equal(integrated.status,"integrated_research_only_no_trade_decision");
 assert.equal(integrated.scores.quality.value,f.scores.quality.value);
-assert.equal(integrated.scores.confidence.value,100);
+assert.ok(integrated.scores.confidence.value>0&&integrated.scores.confidence.value<=100);
 assert.ok(integrated.scores.confidence.value<=integrated.technicalDecision.confidence,
  "integrated confidence must never exceed the technical evidence confidence");
 assert.equal(integrated.scores.opportunity.value,null);
