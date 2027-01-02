@@ -27,15 +27,22 @@ assert.ok(app.includes("سجلات HLCV دون سعر الافتتاح"));
 assert.ok(app.includes("نتائج التحليل التاريخي محجوبة"));
 assert.ok(app.includes("technicalResearch:technicalResearchPage"));
 assert.ok(app.includes("مطابقة الحسابات مع المرجع"));
+const workspaceStart=app.indexOf("function researchDecisionWorkspace(){");
+const workspaceEnd=app.indexOf("function researchRightsPanel(){",workspaceStart);
+assert.ok(workspaceStart>=0&&workspaceEnd>workspaceStart,"technical decision workspace function must be present");
+const workspaceSource=app.slice(workspaceStart,workspaceEnd);
 const pageStart=app.indexOf("function technicalResearchPage(){");
 const pageEnd=app.indexOf("function methodology(){",pageStart);
 assert.ok(pageStart>=0&&pageEnd>pageStart,"technical research page function must be present");
 const pageSource=app.slice(pageStart,pageEnd);
-const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
+const rendered=vm.runInNewContext(workspaceSource+"\\n"+pageSource+";technicalResearchPage()",{
  state:{data:{technicalResearch:status,sourcePermissions:{sources:[]}}},
  window:{EGXResearchRightsGate:{historicalTechnicalDisplayApproved:()=>false}},
  marketResearchRightsApproved:()=>false,
  researchRightsPanel:()=>"<rights-panel>",
+ financialResearchRightsApproved:()=>false,
+ marketResearchRightsApproved:()=>false,
+ researchDecisionWorkspace:undefined,
  analysisEngineNotice:"<analysis-engine-notice>",
  pageHead:()=>"",
  esc:value=>String(value??""),
@@ -46,6 +53,7 @@ const rendered=vm.runInNewContext(pageSource+";technicalResearchPage()",{
  section:(title,body,subtitle="")=>"<section><h2>"+title+"</h2><p>"+subtitle+"</p>"+body+"</section>"
 });
 assert.ok(rendered.includes("<rights-panel>"));
+assert.ok(rendered.includes("مختبر التحليل الفني وطبقة القرار"));
 assert.ok(rendered.includes("نتائج التحليل التاريخي محجوبة"));
 assert.ok(!rendered.includes("<td>صفوف المؤشر المرجعي</td><td>299</td>"),
   "historical aggregate counts must not be displayed while source rights are pending");
