@@ -363,7 +363,7 @@ function earningsQuality(){
 
 
 function technicalResearchPage(){
- if(!marketResearchRightsApproved())return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","حالة المحركات والبوابات دون تشغيل الأرشيف التاريخي.")+analysisEngineNotice+researchRightsPanel()+'<div class="note-box warn"><b>نتائج التحليل التاريخي محجوبة.</b><br>لن نعرض أعداد الأسهم أو الشموع أو تغطية المؤشرات أو نتائج العوامل المستخرجة من الأرشيف حتى يثبت حق التخزين والمعالجة والعرض لكل مصدر. المحركات والاختبارات الاصطناعية تظل قابلة للتطوير.</div>';
+ if(window.EGXResearchRightsGate?.historicalTechnicalDisplayApproved(state.data.sourcePermissions)!==true)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","حالة المحركات والبوابات دون تشغيل الأرشيف التاريخي.")+analysisEngineNotice+researchRightsPanel()+'<div class="note-box warn"><b>نتائج التحليل التاريخي محجوبة.</b><br>لن نعرض أعداد الأسهم أو الشموع أو تغطية المؤشرات أو نتائج العوامل المستخرجة من الأرشيف حتى يثبت حق التخزين والمعالجة والعرض لكل مصدر. المحركات والاختبارات الاصطناعية تظل قابلة للتطوير.</div>';
  const r=state.data.technicalResearch;
  if(!r)return pageHead("TECHNICAL RESEARCH","مركز التحليل الفني","سجل حالة محركات التحليل الفني والتحقق التاريخي.")+
   '<div class="note-box warn">تعذر تحميل سجل تدقيق التحليل الفني؛ لا يتم عرض أي نتائج غير متحقق منها.</div>';
