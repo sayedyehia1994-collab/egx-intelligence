@@ -18,7 +18,7 @@ const pendingHtml=report.render(pending);
 assert.ok(pendingHtml.includes("تقرير القرار على مستوى السهم"));
 assert.ok(pendingHtml.includes("محجوب / غير متاح"));
 assert.ok(pendingHtml.includes("canonical ID")||pendingHtml.includes("canonical_id"));
-const rights={store:true,process:true,display:true};
+const rights={collect:true,store:true,process:true,display:true};
 const marketRights={collect:true,store:true,process:true,display:true};
 context.window.EGXIntegratedAnalysis={analyze(input){
  engineCalls++;
