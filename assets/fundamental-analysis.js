@@ -30,6 +30,7 @@
   const map=new Map();
   for(const item of record.metrics){
    if(!item||typeof item.code!=="string"||!item.code.trim()||!["calculated","unavailable"].includes(item.status))throw new TypeError("financial_metric_contract_invalid");
+   if(item.warnings!==undefined&&(!Array.isArray(item.warnings)||item.warnings.some(flag=>typeof flag!=="string"||!flag.trim())))throw new TypeError("financial_metric_warnings_must_be_nonempty_strings");
    if(map.has(item.code))throw new TypeError("duplicate_financial_metric_code:"+item.code);
    if(item.status==="calculated"&&!finite(item.value))throw new TypeError("calculated_financial_metric_requires_finite_value:"+item.code);
    if(item.status==="unavailable"&&item.value!==null)throw new TypeError("unavailable_financial_metric_must_be_null:"+item.code);
