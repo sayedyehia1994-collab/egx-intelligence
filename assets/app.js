@@ -532,6 +532,11 @@ function dataCenter(){
  '<div class="note-box warn" style="margin-top:14px">المصدر المقفول لا يوقف مصدرًا آخر: كل مصدر له مفتاحه المستقل، ولكل استخدام قرار منفصل.</div>'+datasetPanel();
 }
 
+// Legacy snapshot pages contain source-derived market history and must not
+// invoke their renderers while historical market-processing/display rights are pending.
+function marketPageRightsBlocked(page){
+ return ["overview","screener","signals","patterns","probability","performance","dataQuality"].includes(page)&&!marketResearchRightsApproved();
+}
 function render(){
  const pages={overview,screener,fundamentals,technicalResearch:technicalResearchPage,signals,patterns,probability,decisions:decisionRadar,dataQuality:dataQualityPage,news:()=>state.data.news?window.EGXNewsDesk.render(state.data.news):pageHead("NEWS DESK","الأخبار ونشرة البورصة","لن يتم عرض أخبار قبل توثيق صلاحيات المصدر.")+'<div class="note-box warn">تم تعليق عرض موجز الأخبار لحين التحقق من حقوق الجمع والمعالجة والعرض.</div>',performance,earningsQuality,methodology,dataCenter};
  const titles={overview:"نظرة عامة",screener:"فاحص الأسهم",fundamentals:"التحليل المالي",technicalResearch:"مركز التحليل الفني",signals:"الإشارات الفنية",patterns:"النماذج السعرية",probability:"الاحتمالات",decisions:"رادار فرص الأسهم",dataQuality:"جودة البيانات",news:"الأخبار ونشرة البورصة",performance:"قياس أداء المنصة",earningsQuality:"جودة الأرباح",methodology:"المنهجية ومصادر البيانات",dataCenter:"مركز البيانات"};
@@ -539,6 +544,14 @@ function render(){
  $("#pageTitle").textContent=titles[state.page];
  document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===state.page));
  const content=$("#pageContent");
+ // Block every legacy market-derived page before its renderer can read rows,
+ // historical aggregates, signals, patterns, probabilities or performance data.
+ if(marketPageRightsBlocked(state.page)){
+  content.innerHTML=pageHead("RESEARCH WITHHELD",titles[state.page],"عرض هذا القسم متوقف لحين اعتماد حقوق معالجة وعرض بيانات السوق التاريخية.")+
+   researchRightsPanel()+
+   '<div class="note-box warn" role="status"><b>القسم محجوب حاليًا.</b><br>لم يتم تشغيل عارض هذا القسم أو قراءة بياناته السوقية أو حساب أي درجات أو ترتيبات. تظل الصفحات المستقلة عن بيانات السوق متاحة.</div>';
+  return;
+ }
  // A withheld dataset must not disable unrelated navigation or module UI.
  // The publication builder removes every unapproved dataset from the artifact,
  // so each page names the dataset and the exact missing right it needs.
