@@ -14,14 +14,16 @@
   function sourceUseApproved(registry,sourceId,uses){
     const source=(registry?.sources||[]).find(item=>item.id===sourceId);
     if(!source||!evidenceComplete(source.approval))return false;
+    if(uses.some(use=>source.uses?.[use]==="prohibited"))return false;
     return uses.every(use=>source.uses?.[use]==="approved"&&source.approval.uses.includes(use));
   }
   function issuerFinancialDisplayApproved(registry){
     return sourceUseApproved(registry,"issuer_ir",["store","process","display"]);
   }
   function historicalTechnicalDisplayApproved(registry){
-    return sourceUseApproved(registry,"mubasher_market_data",["store","process","display"]) &&
-      sourceUseApproved(registry,"tradingview_market_data",["store","process","display"]);
+    const required=["collect","store","process","display","redistribute"];
+    return sourceUseApproved(registry,"mubasher",required) &&
+      sourceUseApproved(registry,"tradingview_market_data",required);
   }
   root.EGXResearchRightsGate={sourceUseApproved,issuerFinancialDisplayApproved,historicalTechnicalDisplayApproved};
 })(typeof window!=="undefined"?window:globalThis);
