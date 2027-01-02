@@ -96,7 +96,7 @@ function researchDecisionWorkspace(){
  blockedReasons.map((reason,index)=>'<div class="metric-row"><span>'+(index+1)+'</span><span>'+esc(reason)+'</span></div>').join("")+
  '</div>'+reasonBlock("issuer_ir")+reasonBlock("mubasher")+reasonBlock("tradingview_market_data")+
  '<p class="stat-note">الأوزان مواصفات منهجية وليست نتائج أسهم. لا يتم تشغيل التحليل الفعلي أو عرض أي score ما لم تعتمد حقوق المصدر ويجتاز السجل بوابات الهوية والجودة والتاريخ. الثقة مقياس تغطية واتفاق أدلة وليست احتمال عائد أو نجاح.</p></div></div>'+
- (window.EGXResearchDecisionReport?.render?window.EGXResearchDecisionReport.render(null):"");
+ (typeof window!=="undefined"&&window.EGXResearchDecisionReport?.render?window.EGXResearchDecisionReport.render(null):"");
 }
 function researchRightsPanel(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
