@@ -14,6 +14,12 @@ assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).comparable,true
 assert.equal(gate.compareFinancialPeriods(financial,priorAnnual).samePeriod,false);
 assert.ok(gate.compareFinancialPeriods(financial,standalone).reasons.includes("reporting_basis_mismatch"));
 assert.ok(gate.compareFinancialPeriods(financial,otherIssuer).reasons.includes("issuer_id_mismatch"));
+
+assert.ok(gate.compareFinancialPeriods(financial,{...financial,ticker:"OTHER"}).reasons.includes("ticker_mismatch"));
+assert.ok(gate.compareFinancialPeriods(financial,{...financial,canonical_id:"EGS999999999"}).reasons.includes("canonical_id_mismatch"));
+assert.ok(gate.compareFinancialPeriods(financial,{...financial,currency:"USD"}).reasons.includes("currency_mismatch"));
+assert.ok(gate.compareFinancialPeriods(financial,{...financial,period:{start:"2025-01-01",end:"2025-09-30",kind:"nine_month"}}).reasons.includes("period_kind_mismatch"));
+
 const bars=Array.from({length:220},(_,i)=>({date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10)}));
 const technicalSession=bars.at(-1).date;
 const base={financialRecord:financial,marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},technicalSession,bars,marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:technicalSession,barCount:bars.length,priceBasis:"unadjusted"},financialRights:{collect:true,store:true,process:true},marketRights:{collect:true,store:true,process:true}};
@@ -28,6 +34,19 @@ for(const [name,patch,expected] of [
  ["unverified corporate actions",{marketIdentity:{...base.marketIdentity,corporateActionStatus:"unverified"}},"corporate_action_basis_unverified"],
  ["price basis mismatch",{marketDataQuality:{...base.marketDataQuality,priceBasis:"adjusted"}},"market_price_basis_mismatch"],
  ["rights missing",{marketRights:{collect:true,store:true,process:false}},"market_data_rights_not_approved"],
+
+ ["issuer mismatch despite identical ticker",{
+  marketIdentity:{...base.marketIdentity,issuer_id:"ISSUER-OTHER"}
+ },"issuer_identity_mismatch"],
+ ["price basis differs between identity and quality",{
+  marketIdentity:{...base.marketIdentity,priceBasis:"adjusted"}
+ },"market_price_basis_mismatch"],
+ ["price basis missing from quality evidence",{
+  marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:technicalSession,barCount:bars.length}
+ },"market_price_basis_mismatch"],
+ ["financial rights missing",{
+  financialRights:{collect:true,store:true,process:false}
+ },"financial_data_rights_not_approved"],
  ["insufficient history",{bars:bars.slice(0,100),marketDataQuality:{...base.marketDataQuality,barCount:100,asOf:bars[99].date},technicalSession:bars[99].date},"insufficient_technical_history"]
 ]){
  const result=gate.admitIntegratedResearch({...base,...patch});
