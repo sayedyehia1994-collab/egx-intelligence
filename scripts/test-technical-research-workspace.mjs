@@ -19,7 +19,7 @@ assert.ok(app.includes("30%"));
 assert.ok(app.includes("25%"));
 assert.ok(app.includes("ATR% يدخل المخاطر المبدئية"));
 assert.ok(app.includes("Parkinson مقياس تذبذب مستقل"));
-assert.ok(app.includes("تنتج ميلًا صعوديًا / هبوطيًا / محايدًا"));
+assert.ok(app.includes("محجوبة — لا يوجد تحليل فني فعلي مؤهل للعرض"),"technical decision outputs must remain withheld while rights are pending");
 assert.ok(app.includes("درجة الفرصة تظل غير متاحة"));
 assert.ok(index.includes("./assets/integrated-analysis.js"));
 assert.ok(index.includes('data-page="technicalResearch"'));
