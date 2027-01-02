@@ -57,6 +57,26 @@ jobs:
         run: node --check assets/technical-engine.js
       - name: Test technical indicator engine formulas and prefix invariance
         run: node scripts/test-technical-engine.mjs
+      - name: Test technical research workspace and integrated module loading
+        run: node scripts/test-technical-research-workspace.mjs
+      - name: Check fundamental analysis engine JavaScript
+        run: node --check assets/fundamental-analysis.js
+      - name: Check integrated fundamental and technical engine JavaScript
+        run: node --check assets/integrated-analysis.js
+      - name: Test fundamental and integrated analysis with synthetic fixtures
+        run: node scripts/test-fundamental-integrated-analysis.mjs
+      - name: Check ticker-level research decision report JavaScript
+        run: node --check assets/research-decision-report.js
+      - name: Test ticker-level research decision report with synthetic fixtures
+        run: node scripts/test-research-decision-report.mjs
+      - name: Check metadata-only integrated research admission gate
+        run: node --check assets/research-record-admission.js
+      - name: Test metadata-only issuer and period admission with synthetic fixtures
+        run: node scripts/test-research-record-admission.mjs
+      - name: Check research UI rights gate
+        run: node --check assets/research-rights-gate.js
+      - name: Test fail-closed research UI rights gate
+        run: node scripts/test-research-rights-gate.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript

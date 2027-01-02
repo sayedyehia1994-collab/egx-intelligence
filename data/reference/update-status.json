@@ -91,6 +91,20 @@
       "note": "Issuer filings are readable by hand. No automated retrieval, storage or redisplay permission is on file; every rights field is not_verified."
     },
     {
+      "id": "mubasher",
+      "name": "Mubasher market data and financial information",
+      "kind": "upstream_source",
+      "status": "blocked_by_rights",
+      "lastAttemptAt": null,
+      "lastSuccessAt": null,
+      "lastSession": null,
+      "expectedSession": null,
+      "lagDays": null,
+      "failureReason": "لا يوجد إذن مكتوب مسجّل يغطي: collect, store, process, display, redistribute",
+      "rights": "collect=denied,store=denied,process=denied,display=denied,redistribute=denied",
+      "note": "Existing archived material is not proof of reuse rights. Public terms indicate personal-use limits and require written permission for commercial reuse; all project uses remain denied pending retained written approval."
+    },
+    {
       "id": "egx0_eod",
       "name": "EGX0 (independent secondary market data)",
       "kind": "upstream_source",

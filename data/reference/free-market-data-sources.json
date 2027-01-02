@@ -127,6 +127,28 @@
       "url": null
     },
     {
+      "id": "mubasher",
+      "name": "Mubasher market data and financial information",
+      "class": "third_party_secondary_market_data",
+      "domains": [],
+      "free_access": "public pages and downloads subject to personal-use-only terms",
+      "coverage": [
+        "historical_market_prices",
+        "issuer_financial_information",
+        "market_indicators"
+      ],
+      "access": "manual public access for personal use only; no project processing or derived-metric display permission is on file",
+      "automation_status": "not_verified",
+      "storage_rights": "not_verified",
+      "display_rights": "not_verified",
+      "priority": 3,
+      "admission": "withheld_pending_written_permission_for_project_collection_storage_internal_research_processing_derived_metric_display_and_public_redistribution",
+      "source_identity_rule": "source-specific written permission and retained evidence are required before admitting archived or newly collected records",
+      "url": null,
+      "terms_review_url": "https://english.mubasher.info/s/Terms",
+      "terms_reviewed_at": "2026-12-29"
+    },
+    {
       "id": "egx0_eod",
       "name": "EGX0 public EOD data and CSV downloads",
       "class": "independent_secondary_market_data",

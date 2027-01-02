@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import {readFile} from "node:fs/promises";
+const source=await readFile(new URL("../assets/research-decision-report.js",import.meta.url),"utf8");
+const context={window:{}};
+vm.runInNewContext(source,context);
+const report=context.window.EGXResearchDecisionReport;
+let engineCalls=0;
+context.window.EGXIntegratedAnalysis={analyze(){engineCalls++;throw new Error("engine must not run when rights are pending");}};
+const pending=report.create({marketIdentity:{ticker:"TEST",canonicalId:"CANON-1"},financialRights:{},marketRights:{}});
+assert.equal(pending.status,"withheld_pending_source_rights");
+assert.equal(pending.scores.quality,null);
+assert.equal(pending.scores.confidence,null);
+assert.equal(pending.eligibility.eligible,false);
+assert.ok(pending.blockers.includes("financial_rights:process_not_approved"));
+assert.equal(engineCalls,0,"integrated engine must not run while rights are pending");
+const pendingHtml=report.render(pending);
+assert.ok(pendingHtml.includes("تقرير القرار على مستوى السهم"));
+assert.ok(pendingHtml.includes("محجوب / غير متاح"));
+assert.ok(pendingHtml.includes("canonical ID")||pendingHtml.includes("canonical_id"));
+const rights={collect:true,store:true,process:true,display:true};
+const marketRights={collect:true,store:true,process:true,display:true};
+context.window.EGXIntegratedAnalysis={analyze(input){
+ engineCalls++;
+ assert.equal(input.financialRecord.ticker,"TEST");
+ return {ticker:"TEST",canonicalId:"CANON-1",admission:{eligible:true,reasons:[]},scores:{
+  quality:{value:72},opportunity:{value:null},risk:{value:31},confidence:{value:68}
+ },technicalDecision:{evidence:[{group:"trend",signal:1,reason:"synthetic trend"}]},fundamental:{scores:{quality:{dimensions:[{name:"profitability"}]}}},researchDecision:{stance:"positive_research_watch",reasons:["synthetic_evidence_reviewed"]},asOf:{technicalSession:"2026-01-02"}};
+}};
+const admitted=report.create({financialRights:rights,marketRights,financialRecord:{issuer_id:"ISSUER-1",ticker:"TEST",period:{end:"2025-12-31"}},marketIdentity:{issuer_id:"ISSUER-1",ticker:"TEST",canonicalId:"CANON-1"},technicalSession:"2026-01-02"});
+assert.equal(engineCalls,1);
+assert.equal(admitted.status,"research_assessed");
+assert.equal(admitted.scores.quality,72);
+assert.equal(admitted.scores.opportunity,null);
+assert.equal(admitted.eligibility.tradeEligible,false);
+assert.equal(admitted.stance,"positive_research_watch");
+const admittedHtml=report.render(admitted);
+assert.ok(admittedHtml.includes("CANON-1"));
+assert.ok(admittedHtml.includes("2025-12-31"));
+assert.ok(admittedHtml.includes("2026-01-02"));
+assert.ok(admittedHtml.includes("positive_research_watch"));
+context.window.EGXIntegratedAnalysis={analyze(){return {admission:{eligible:false,reasons:["ticker_mismatch"]},scores:{quality:{value:90}},asOf:{}};}};
+const mismatch=report.create({financialRights:rights,marketRights,financialRecord:{ticker:"TEST"},marketIdentity:{ticker:"OTHER",canonicalId:"CANON-1"}});
+assert.equal(mismatch.status,"withheld_research_record_admission");
+assert.equal(mismatch.scores.quality,null,"no composite score may be exposed when record admission fails");
+assert.ok(mismatch.blockers.includes("ticker_mismatch"));
+assert.equal(mismatch.eligibility.tradeEligible,false);
+console.log("Ticker-level research decision report contract tests passed.");
