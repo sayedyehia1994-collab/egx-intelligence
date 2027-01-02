@@ -34,6 +34,10 @@ assert.equal(financialWithheld.scores.quality.value,null,"no financial metrics m
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,audit_status:"unknown"},{rights}),/reviewed_or_audited/);
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,currency:"USD"},{rights}),/EGP_reporting_currency/);
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,metrics:[...metrics,metrics[0]]},{rights}),/duplicate_financial_metric_code/);
+
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,metrics:metrics.map((item,i)=>i===0?{...item,warnings:"malformed"}:item)},{rights}),/financial_metric_warnings_must_be_nonempty_strings/);
+assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,metrics:metrics.map((item,i)=>i===0?{...item,warnings:["",42]}:item)},{rights}),/financial_metric_warnings_must_be_nonempty_strings/);
+
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,source_urls:[]},{rights}),/financial_source_urls_required/);
 assert.throws(()=>context.window.EGXFundamentalAnalysis.analyze({...record,period:{...record.period,end:"2025-02-30"}},{rights}),/valid_financial_period/);
 const warned=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["material_fair_value_revaluation_gain","capex_cash_paid_unverified"]},{rights});
