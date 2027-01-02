@@ -30,6 +30,7 @@
      !marketQualityPass?"withheld_pending_market_data_quality":
      !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":
      !marketHistorySufficient?"withheld_insufficient_technical_history":
+     !marketQualityEvidenceMatches?"withheld_pending_market_data_quality_evidence":
      !admission.eligible?"withheld_research_record_admission":
      "withheld_pending_market_data_quality_evidence",
     reason:"technical_history_not_admitted_for_processing"
