@@ -82,6 +82,12 @@ const renderEnd=app.indexOf("async function init",renderStart);
 const renderSource=app.slice(renderStart,renderEnd);
 assert.ok(renderSource.indexOf("marketPageRightsBlocked(state.page)")<renderSource.indexOf("content.innerHTML=pages[state.page]()"),"rights guard must execute before any page renderer");
 
+// Financial analysis pages must be withheld before their renderers run if issuer-data rights are pending.
+for(const page of ["fundamentals","earningsQuality"]){
+ assert.equal(vm.runInNewContext(pageGuardSource+";marketPageRightsBlocked("+JSON.stringify(page)+")",{financialResearchRightsApproved:()=>false,marketResearchRightsApproved:()=>true}),true,page+" must be blocked while financial rights are pending");
+ assert.equal(vm.runInNewContext(pageGuardSource+";marketPageRightsBlocked("+JSON.stringify(page)+")",{financialResearchRightsApproved:()=>true,marketResearchRightsApproved:()=>false}),false,page+" may remain available when financial rights are approved");
+}
+assert.ok(app.includes("window.EGXResearchDecisionReport.render(null)"),"ticker-level report renderer must be visible in the research workspace");
 const decisionStart=app.indexOf("function decisionRadar(){");
 const decisionEnd=app.indexOf("\nfunction ",decisionStart+10);
 assert.ok(decisionStart>=0&&decisionEnd>decisionStart,"decision radar function must be present");
