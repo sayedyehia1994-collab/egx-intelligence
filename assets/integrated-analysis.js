@@ -10,13 +10,22 @@
   const marketRightsApproved=["collect","store","process"].every(key=>marketRights[key]===true);
   const marketQualityPass=input.marketDataQuality?.status==="pass";
   const marketIdentity=input.marketIdentity||{};
+  const bars=Array.isArray(input.bars)?input.bars:null;
   const marketIdentityMatches=marketIdentity.ticker===fundamental.ticker&&marketIdentity.canonicalId===fundamental.canonicalId;
-  const technical=marketRightsApproved&&marketQualityPass&&marketIdentityMatches&&Array.isArray(input.bars)
-   ?technicalEngine.analyze(input.bars,input.technicalOptions||{})
+  // A generic "pass" flag is insufficient: quality evidence must identify the
+  // exact instrument, final session and bar count being admitted to the engine.
+  const marketQualityEvidenceMatches=marketQualityPass&&!!bars?.length&&
+   input.marketDataQuality?.ticker===marketIdentity.ticker&&
+   input.marketDataQuality?.canonicalId===marketIdentity.canonicalId&&
+   input.marketDataQuality?.asOf===bars.at(-1)?.date&&
+   input.marketDataQuality?.barCount===bars.length;
+  const technical=marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches
+   ?technicalEngine.analyze(bars,input.technicalOptions||{})
    :{
     status:!marketRightsApproved?"withheld_pending_market_data_rights":
      !marketQualityPass?"withheld_pending_market_data_quality":
-     !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":"unavailable",
+     !marketIdentityMatches?"withheld_pending_market_instrument_identity_match":
+     "withheld_pending_market_data_quality_evidence",
     reason:"technical_history_not_admitted_for_processing"
    };
   const technicalUsable=technical.status==="descriptive_technical_snapshot_only";
@@ -26,7 +35,7 @@
    ...(technical.observations||[]),
    ...(context?.observations||[])
   ]:[];
-  const marketConfidence=marketRightsApproved&&marketQualityPass&&marketIdentityMatches&&technicalUsable?100:0;
+  const marketConfidence=marketRightsApproved&&marketQualityEvidenceMatches&&marketIdentityMatches&&technicalUsable?100:0;
   const fundamentalQuality=fundamental.scores.quality.value;
   const fundamentalRisk=fundamental.scores.risk.value;
   const volatilityRisk=finite(volatility)?Math.max(0,Math.min(100,(volatility-1)*12)):null;
