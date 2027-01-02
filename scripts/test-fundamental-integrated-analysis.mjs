@@ -89,6 +89,26 @@ assert.equal(mismatchedIdentity.technical.status,"withheld_pending_market_instru
 assert.equal(mismatchedIdentity.scores.confidence.value,0,
   "technical bars for another instrument must never be combined with this issuer's fundamentals");
 assert.equal(mismatchedIdentity.technicalEvidence.instrumentIdentityMatched,false);
+
+const issuerMismatchOnly=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{issuer_id:"ISSUER-OTHER",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:bars.at(-1).date,barCount:bars.length}
+});
+assert.equal(issuerMismatchOnly.technical.status,"withheld_research_record_admission",
+ "matching ticker and canonical ID must not bypass an issuer identity mismatch");
+assert.equal(issuerMismatchOnly.scores.confidence.value,0);
+assert.ok(issuerMismatchOnly.admission.reasons.includes("issuer_identity_mismatch"));
+const priceBasisMismatch=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"adjusted",corporateActionStatus:"verified"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",asOf:bars.at(-1).date,barCount:bars.length}
+});
+assert.equal(priceBasisMismatch.scores.confidence.value,0);
+assert.ok(priceBasisMismatch.admission.reasons.includes("market_price_basis_mismatch"));
+
 const withheld=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
  marketRights:{collect:false,store:false,process:false},
