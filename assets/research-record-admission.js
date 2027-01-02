@@ -6,6 +6,10 @@
  const DATE=/^\d{4}-\d{2}-\d{2}$/;
  const validDate=value=>typeof value==="string"&&DATE.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
  const RIGHTS=["collect","store","process"];
+ function periodDays(period){
+  if(!validDate(period?.start)||!validDate(period?.end)||period.start>period.end)return null;
+  return Math.round((Date.parse(period.end+"T00:00:00Z")-Date.parse(period.start+"T00:00:00Z"))/86400000)+1;
+ }
  function compareFinancialPeriods(left,right){
   const mismatches=[];
   if(left?.issuer_id!==right?.issuer_id)mismatches.push("issuer_id_mismatch");
@@ -14,8 +18,11 @@
   if(left?.reporting_basis!==right?.reporting_basis)mismatches.push("reporting_basis_mismatch");
   if(left?.currency!==right?.currency)mismatches.push("currency_mismatch");
   if(left?.period?.kind!==right?.period?.kind)mismatches.push("period_kind_mismatch");
-  if(left?.period?.start!==right?.period?.start||left?.period?.end!==right?.period?.end)mismatches.push("period_range_mismatch");
-  return {comparable:mismatches.length===0,reasons:mismatches};
+  const leftDays=periodDays(left?.period),rightDays=periodDays(right?.period);
+  if(leftDays===null||rightDays===null||Math.abs(leftDays-rightDays)>3)mismatches.push("period_duration_mismatch");
+  if(left?.period?.start?.slice(5)!==right?.period?.start?.slice(5))mismatches.push("fiscal_period_alignment_mismatch");
+  const samePeriod=left?.period?.start===right?.period?.start&&left?.period?.end===right?.period?.end;
+  return {comparable:mismatches.length===0,samePeriod,reasons:mismatches};
  }
  function admitIntegratedResearch(input={}){
   const f=input.financialRecord||{},m=input.marketIdentity||{},q=input.marketDataQuality||{};
