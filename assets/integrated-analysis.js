@@ -51,7 +51,7 @@
   const technicalRisk=technicalRiskParts.length?technicalRiskParts.reduce((a,b)=>a+b,0)/technicalRiskParts.length:null;
   const riskParts=[fundamentalRisk,technicalRisk].filter(finite);
   const riskScore=riskParts.length?Number((riskParts.reduce((a,b)=>a+b,0)/riskParts.length).toFixed(2)):null;
-  const confidenceScore=marketConfidence===0?0:Math.min(fundamental.scores.confidence.value,marketConfidence);
+  const confidenceScore=marketConfidence===0?0:Math.min(fundamental.scores.confidence.value,marketConfidence,finite(technicalDecision.confidence)?technicalDecision.confidence:0);
   const qualityScore=fundamentalQuality;
   let researchDecision={status:"insufficient_evidence",stance:"withheld",reasons:[],tradeEligible:false};
   if(!technicalUsable||!finite(qualityScore)||!finite(riskScore)||confidenceScore<50){
