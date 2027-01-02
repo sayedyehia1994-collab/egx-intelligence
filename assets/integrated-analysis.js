@@ -52,6 +52,25 @@
   const riskScore=riskParts.length?Number((riskParts.reduce((a,b)=>a+b,0)/riskParts.length).toFixed(2)):null;
   const confidenceScore=marketConfidence===0?0:Math.min(fundamental.scores.confidence.value,marketConfidence);
   const qualityScore=fundamentalQuality;
+  let researchDecision={status:"insufficient_evidence",stance:"withheld",reasons:[],tradeEligible:false};
+  if(!technicalUsable||!finite(qualityScore)||!finite(riskScore)||confidenceScore<50){
+   researchDecision={status:"insufficient_evidence",stance:"withheld",reasons:[
+    !finite(qualityScore)?"fundamental_quality_unavailable":null,
+    !technicalUsable?"technical_evidence_unavailable":null,
+    !finite(riskScore)?"risk_assessment_unavailable":null,
+    confidenceScore<50?"integrated_confidence_below_minimum":null
+   ].filter(Boolean),tradeEligible:false};
+  }else{
+   let stance="mixed_evidence";
+   if(qualityScore>=70&&technicalDecision.bias==="bullish_tilt"&&riskScore<=45&&confidenceScore>=70)stance="positive_research_watch";
+   else if(qualityScore<45||riskScore>=65||technicalDecision.bias==="bearish_tilt")stance="elevated_caution";
+   researchDecision={status:"research_stance_only",stance,reasons:[
+    "fundamental_quality_"+(qualityScore>=70?"strong":qualityScore<45?"weak":"intermediate"),
+    "technical_bias_"+technicalDecision.bias,
+    "risk_level_"+(riskScore>=65?"elevated":riskScore<=45?"contained":"intermediate"),
+    "integrated_confidence_"+(confidenceScore>=70?"adequate":"limited")
+   ],tradeEligible:false};
+  }
   const technicalEvidence={
    status:technicalUsable?"descriptive_only":"unavailable",
    instrumentIdentityMatched:marketIdentityMatches,
@@ -76,6 +95,7 @@
    },
    fundamental,technical:technicalUsable?technical:{status:technical.status,reason:technical.reason},
    technicalDecision,
+   researchDecision,
    technicalEvidence,
    admission:{eligible:admission.eligible,status:admission.status||"withheld",reasons:admission.reasons||[]},
    decisionGate:{tradeEligible:false,reason:"Research scores are not trade authorization; valuation, rights, same-session quality, point-in-time universe and independent validation are not all approved."},
