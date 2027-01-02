@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import vm from "node:vm";
 const context={globalThis:{},window:{}};
-for(const file of ["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","integrated-analysis.js"]){
+for(const file of ["technical-engine.js","technical-advanced.js","technical-context.js","technical-zones.js","technical-patterns.js","technical-breakouts.js","technical-candles.js","technical-event-study.js","technical-trend-volatility.js","technical-chart-patterns.js","technical-analysis.js","fundamental-analysis.js","research-record-admission.js","integrated-analysis.js"]){
  vm.runInNewContext(await readFile(new URL("../assets/"+file,import.meta.url),"utf8"),context);
 }
 const metrics=[
@@ -10,7 +10,7 @@ const metrics=[
  ["return_on_assets_pct",8],["return_on_equity_pct",15],["current_ratio",1.8],
  ["liabilities_to_assets_pct",42],["operating_cash_to_net_profit",0.9]
 ].map(([code,value])=>({code,value,status:"calculated",warnings:[]}));
-const record={ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",source_urls:["https://issuer.example/annual-report.pdf"],quality_flags:[],metrics};
+const record={issuer_id:"ISSUER-TEST",ticker:"TEST",canonical_id:"EGS000000001",issuer:"Synthetic Test Issuer",period:{start:"2025-01-01",end:"2025-12-31",kind:"annual"},publication_date:"2026-03-15",reporting_basis:"consolidated",currency:"EGP",audit_status:"audited",source_urls:["https://issuer.example/annual-report.pdf"],quality_flags:[],metrics};
 const rights={collect:true,store:true,process:true};
 const f=context.window.EGXFundamentalAnalysis.analyze(record,{rights});
 assert.equal(f.status,"research_only_explainable_fundamental_diagnostics");
@@ -63,9 +63,9 @@ const bars=Array.from({length:230},(_,i)=>{
 });
 const integrated=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,
- bars,marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ bars,marketIdentity:{issuer_id:"ISSUER-TEST",ticker:"TEST",canonicalId:"EGS000000001",priceBasis:"unadjusted",corporateActionStatus:"verified"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length,priceBasis:"unadjusted"}
 });
 assert.equal(integrated.status,"integrated_research_only_no_trade_decision");
 assert.equal(integrated.scores.quality.value,f.scores.quality.value);
@@ -73,6 +73,7 @@ assert.equal(integrated.scores.confidence.value,100);
 assert.equal(integrated.scores.opportunity.value,null);
 assert.equal(integrated.decisionGate.tradeEligible,false);
 assert.equal(integrated.technical.status,"descriptive_technical_snapshot_only");
+assert.equal(integrated.admission.eligible,true,"integrated synthesis must pass the shared record-admission gate");
 assert.equal(integrated.technicalEvidence.instrumentIdentityMatched,true);
 const mismatchedIdentity=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
