@@ -72,6 +72,11 @@
   const list=(items)=>Array.isArray(items)&&items.length?items.map(item=>'<li>'+escape(typeof item==="string"?item:item.reason||item.signal||item.group||"evidence_record")+'</li>').join(""):'<li>لا توجد أدلة معتمدة للعرض.</li>';
   return '<section class="section-card" style="margin-top:14px"><div class="section-head"><h2>تقرير القرار على مستوى السهم</h2><small>عقد تقرير قابل للمراجعة · لا توصية تداول</small></div><div class="section-body">'+
    '<div class="metric-row"><span>السهم</span><b>'+escape(r.identity?.ticker||"لم يُحدد")+'</b></div>'+
+   '<div class="metric-row"><span>المعرّف المرجعي</span><b>'+escape(r.identity?.canonicalId||"غير متاح")+'</b></div>'+
+   '<div class="metric-row"><span>معرّف المُصدر</span><b>'+escape(r.identity?.issuerId||"غير متاح")+'</b></div>'+
+   '<div class="metric-row"><span>نهاية الفترة المالية</span><b>'+escape(r.asOf?.financialPeriodEnd||"غير متاحة")+'</b></div>'+
+   '<div class="metric-row"><span>الجلسة الفنية</span><b>'+escape(r.asOf?.technicalSession||"غير متاحة")+'</b></div>'+
+   '<div class="metric-row"><span>الميل البحثي</span><b>'+escape(r.stance||"لم يُقيّم")+'</b></div>'+
    '<div class="metric-row"><span>الحالة</span><b>'+escape(r.status||"withheld")+'</b></div>'+
    '<div class="metric-row"><span>الأهلية</span><b>'+escape(r.eligibility?.status||"withheld")+'</b></div>'+
    '<div class="metric-list">'+scoreRows+'</div>'+
