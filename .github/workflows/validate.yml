@@ -65,6 +65,10 @@ jobs:
         run: node --check assets/integrated-analysis.js
       - name: Test fundamental and integrated analysis with synthetic fixtures
         run: node scripts/test-fundamental-integrated-analysis.mjs
+      - name: Check research UI rights gate
+        run: node --check assets/research-rights-gate.js
+      - name: Test fail-closed research UI rights gate
+        run: node scripts/test-research-rights-gate.mjs
       - name: Check decision engine JavaScript
         run: node --check assets/decision-engine.js
       - name: Check historical backtest engine JavaScript
