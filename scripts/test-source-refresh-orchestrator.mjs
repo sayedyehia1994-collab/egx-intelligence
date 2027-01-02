@@ -212,7 +212,8 @@ await assert.rejects(() => refresh({
 await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2027-01-01",
   marketSessionDecision: { ...marketSessionDecision, sessionDate: "2027-01-01", reviewedAt: "2027-01-01" },
-  startedAt: "2027-01-02T09:00:00+02:00"
+  startedAt: "2027-01-02T09:00:00+02:00",
+  now: new Date("2027-01-02T06:00:00Z")
 }), /startedAt cannot be in the future/);
 await assert.rejects(() => refresh({
   permissionRegistry, repositoryRoot, sourceIds: ["source_ok"], requestedSession: "2026-12-30",
