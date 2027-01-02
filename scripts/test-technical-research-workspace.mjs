@@ -82,7 +82,8 @@ assert.equal(status.factorValidation.eventQuarantinedTwoWayBlockBootstrap.fdrPas
 assert.equal(status.factorValidation.temporalPermutation.confirmatory,false);
 assert.equal(status.factorValidation.prospectiveTrialRegistry.pbo,null);
 assert.equal(status.factorValidation.prospectiveTrialRegistry.dsr,null);
-assert.ok(rendered.includes("حقوق Mubasher وTradingView"));
+assert.ok(app.includes("حقوق Mubasher — التخزين / المعالجة / العرض"));
+assert.ok(app.includes("حقوق TradingView — التخزين / المعالجة / العرض"));
 assert.ok(!pagesWorkflow.includes("repository: sayedyehia1994-collab/egx-screener-site"));
 assert.ok(!pagesWorkflow.includes("build-market-data-quality.mjs"));
 assert.ok(pagesWorkflow.includes("scripts/prepare-pages-publication.mjs"));
