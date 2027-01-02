@@ -49,6 +49,14 @@ assert.equal(unclassifiedWarning.scores.confidence.value,0);
 assert.equal(unclassifiedWarning.scores.confidence.status,"withheld_unclassified_warning_flags");
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags.length,1);
 assert.equal(unclassifiedWarning.methodology.unclassifiedWarningFlags[0],"future_unclassified_warning");
+const informationalOnly=context.window.EGXFundamentalAnalysis.analyze({...record,quality_flags:["pro_forma_disclosure_available"]},{rights});
+assert.equal(informationalOnly.scores.quality.value,f.scores.quality.value,
+  "known informational flags must not withhold otherwise valid quality diagnostics");
+assert.equal(informationalOnly.scores.confidence.value,100,
+  "known informational flags must not zero confidence");
+assert.deepEqual(Array.from(informationalOnly.methodology.informationalFlags),["pro_forma_disclosure_available"]);
+assert.equal(informationalOnly.methodology.unclassifiedWarningFlags.length,0);
+assert.equal(informationalOnly.scores.quality.warningPenaltyPoints,0);
 const bars=Array.from({length:230},(_,i)=>{
  const close=20+i*0.08+Math.sin(i/4)*0.45;
  return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:close-0.1,high:close+0.5,low:close-0.5,close,volume:1000+i*3};
