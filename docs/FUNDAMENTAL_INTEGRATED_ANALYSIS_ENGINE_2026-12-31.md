@@ -15,6 +15,14 @@
 - Missing metrics are excluded, never converted to zero; confidence coverage is calculated from the eight underlying financial metrics, not from populated score dimensions.
 - Thresholds are provisional absolute heuristics, not sector-normalized peer rankings.
 
+
+## Explainable technical and integrated research stance
+- Technical directional assessment groups evidence by family: trend alignment (45%), confirmed swing structure (30%) and RSI momentum (25%). ADX trend strength, relative-volume participation and observed conflicts modify confidence; they do not add independent directional votes.
+- The technical output is a descriptive bullish tilt, bearish tilt, neutral view or insufficient-evidence state, with the contributing evidence and warnings exposed. Its confidence is a heuristic evidence-coverage/agreement measure, not a probability of return or success.
+- The integrated research stance is one of: positive research watch, mixed evidence, elevated caution or withheld. It combines fundamental quality, provisional risk, technical bias and integrated confidence. It never enables a trade or produces BUY/SELL instructions.
+- These initial weights and thresholds are engineering heuristics. They must be calibrated and validated out-of-sample before any claim of predictive performance; the existing FDR evidence does not establish a tradable edge.
+- The research workspace exposes the decision framework and rights status. It does not display live issuer scores while source-processing rights remain unapproved.
+
 ## Rights and data boundary
 The fundamental module accepts only a normalized metrics record with verified instrument identity and reviewed/audited statement status. Its confidence is zero unless collect/store/process permissions are explicitly passed as approved. The integrated module also requires an explicit market ticker and canonical instrument ID that exactly match the financial record; a cross-instrument mismatch withholds technical analysis and forces integrated confidence to zero. A generic market-quality `pass` is insufficient: the quality evidence must repeat the exact market ticker, canonical ID, final bar session and bar count being admitted. A stale-session or mismatched-count quality record withholds technical analysis and forces integrated confidence to zero. Integrated technical context also requires at least 200 valid bars to ensure the SMA200 context is fully warmed up; shorter histories are withheld rather than treated as fully evidenced. Integrated confidence also requires approved market collect/store/process permissions and valid technical bars.
 
