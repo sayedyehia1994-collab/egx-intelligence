@@ -66,6 +66,22 @@ const rightsRendered=vm.runInNewContext(workspaceSource+";researchDecisionWorksp
  esc:value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 });
 
+// All legacy market-derived pages must be withheld before their renderers run.
+const pageGuardStart=app.indexOf("function marketPageRightsBlocked(page){");
+const pageGuardEnd=app.indexOf("\\nfunction render(){",pageGuardStart);
+assert.ok(pageGuardStart>=0&&pageGuardEnd>pageGuardStart,"central market-page rights guard must exist");
+const pageGuardSource=app.slice(pageGuardStart,pageGuardEnd);
+const blockedPages=["overview","screener","signals","patterns","probability","performance","dataQuality"];
+for(const page of blockedPages){
+ assert.equal(vm.runInNewContext(pageGuardSource+";marketPageRightsBlocked("+JSON.stringify(page)+")",{marketResearchRightsApproved:()=>false}),true,page+" must be blocked while market rights are pending");
+ assert.equal(vm.runInNewContext(pageGuardSource+";marketPageRightsBlocked("+JSON.stringify(page)+")",{marketResearchRightsApproved:()=>true}),false,page+" may pass this rights guard only after approval");
+}
+assert.equal(vm.runInNewContext(pageGuardSource+";marketPageRightsBlocked('methodology')",{marketResearchRightsApproved:()=>false}),false,"methodology remains available without market-data processing rights");
+const renderStart=app.indexOf("function render(){");
+const renderEnd=app.indexOf("\\nasync function init",renderStart);
+const renderSource=app.slice(renderStart,renderEnd);
+assert.ok(renderSource.indexOf("marketPageRightsBlocked(state.page)")<renderSource.indexOf("content.innerHTML=pages[state.page]()"),"rights guard must execute before any page renderer");
+
 const decisionStart=app.indexOf("function decisionRadar(){");
 const decisionEnd=app.indexOf("\nfunction ",decisionStart+10);
 assert.ok(decisionStart>=0&&decisionEnd>decisionStart,"decision radar function must be present");
