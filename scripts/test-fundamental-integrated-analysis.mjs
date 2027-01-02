@@ -133,4 +133,15 @@ const wrongCountQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
 });
 assert.equal(wrongCountQualityEvidence.technical.status,"withheld_pending_market_data_quality_evidence");
 assert.equal(wrongCountQualityEvidence.scores.confidence.value,0);
+
+const shortHistory=bars.slice(-199);
+const shortHistoryWithPass=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars:shortHistory,
+ marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:shortHistory.at(-1).date,barCount:shortHistory.length}
+});
+assert.equal(shortHistoryWithPass.technical.status,"withheld_insufficient_technical_history");
+assert.equal(shortHistoryWithPass.scores.confidence.value,0,
+ "a passing quality flag must not make a short history equivalent to a warmed-up SMA200 sample");
 console.log("Fundamental and integrated research engine synthetic tests passed.");
