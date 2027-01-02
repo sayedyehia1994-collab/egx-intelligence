@@ -53,8 +53,24 @@ function marketResearchRightsApproved(){return window.EGXResearchRightsGate?.his
 
 function researchDecisionWorkspace(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
- const stateTag=ok=>'<b class="'+(ok?'positive':'negative')+'">'+(ok?'مؤهل بعد مطابقة السجل':'محجوب عن البيانات الفعلية')+'</b>';
+ const registry=state.data.sourcePermissions?.sources||[];
+ const source=id=>registry.find(item=>item.id===id)||{};
  const row=(label,value)=>'<div class="metric-row"><span>'+label+'</span>'+value+'</div>';
+ const status=ok=>'<b class="'+(ok?'positive':'negative')+'">'+(ok?'معتمد بدليل مكتمل':'غير معتمد — محجوب')+'</b>';
+ const useLabel={collect:"الجمع",store:"التخزين",process:"المعالجة",display:"عرض المخرجات",redistribute:"إعادة التوزيع"};
+ const reasonBlock=id=>{
+  const item=source(id),uses=item.uses||{},approval=item.approval;
+  const required=id==="issuer_ir"?["store","process","display"]:["collect","store","process","display","redistribute"];
+  const gaps=required.filter(key=>uses[key]!=="approved"||!approval||!Array.isArray(approval.uses)||!approval.uses.includes(key));
+  const details=gaps.map(key=>useLabel[key]+": "+(uses[key]==="prohibited"?"محظور بشروط المصدر":uses[key]==="approved"?"الدليل لا يغطي الاستخدام":"غير معتمد")).join(" · ");
+  return '<div class="metric-list" style="margin-top:10px"><b>'+esc(item.name||id)+'</b><p class="stat-note">'+esc(item.reason||"لا يوجد سبب موثق في سجل الصلاحيات.")+'</p><p class="stat-note"><b>الاستخدامات التي تمنع الاعتماد:</b> '+esc(details||"لا توجد فجوات مسجلة؛ يلزم التحقق من اكتمال الدليل.")+'</p></div>';
+ };
+ const blockedReasons=[
+  !financial?"حقوق القوائم المالية: التخزين والمعالجة وعرض المؤشرات غير معتمدة بدليل مكتمل.":null,
+  !market?"حقوق بيانات السوق التاريخية: يلزم اعتماد الجمع والتخزين والمعالجة والعرض وإعادة التوزيع لكل من المصدرين.":null,
+  "لا يتم استدعاء محرك التحليل المدمج على أسهم فعلية قبل اجتياز بوابات الحقوق والجودة والهوية والفترة.",
+  "لا توجد درجات جودة أو مخاطر أو ثقة فعلية معروضة؛ درجة الفرصة تظل غير متاحة حتى وجود تقييم موثق وسعر مرخص مطابق التاريخ."
+ ].filter(Boolean);
  return '<div class="section-card" style="margin-bottom:14px"><div class="section-head"><h2>مختبر التحليل الفني وطبقة القرار</h2><small>محركات مفسرة · لا توصيات آلية</small></div><div class="section-body">'+
  '<div class="grid stats-grid">'+
  '<div class="stat-card"><span>عائلة الاتجاه</span><b>45%</b><small>SMA20 / SMA50 / SMA200 alignment</small></div>'+
@@ -71,12 +87,15 @@ function researchDecisionWorkspace(){
  row("السيولة والمديونية", "Current Ratio والالتزامات إلى الأصول")+
  row("جودة الأرباح", "التدفق التشغيلي مقارنة بصافي الربح")+
  row("الفرصة العادلة", "لا تُحسب دون تقييم موثق وسعر مطابق التاريخ")+
- '</div></div><div class="metric-list" style="margin-top:12px"><b>حالة الحساب الفعلي</b>'+
- row("محرك التحليل الأساسي",stateTag(financial))+
- row("محرك التحليل الفني",stateTag(market))+
- row("طبقة القرار الفني","تنتج ميلًا صعوديًا / هبوطيًا / محايدًا مع أسباب ودرجة ثقة تفسيرية، لا احتمال نجاح")+
- row("القرار البحثي المدمج","ترشيح بحثي إيجابي / أدلة مختلطة / حذر مرتفع / محجوب حسب الجودة والمخاطر والميل والثقة")+
- '</div><p class="stat-note">الأوزان تخص عائلات أدلة مستقلة نسبيًا، ولا تُعامل المؤشرات المترابطة كتصويتات منفصلة. المعروض هنا مواصفات المحرك؛ لا توجد درجات أسهم فعلية محسوبة في هذه الصفحة قبل اجتياز حقوق المعالجة وقبول السجل.</p></div></div>';
+ '</div></div><div class="metric-list" style="margin-top:12px"><b>حالة أهلية المحركات</b>'+
+ row("محرك التحليل الأساسي",status(financial))+
+ row("محرك التحليل الفني",status(market))+
+ row("طبقة القرار الفني","<b class=\"negative\">محجوبة — لا يوجد تحليل فني فعلي مؤهل للعرض</b>")+
+ row("القرار البحثي المدمج","<b class=\"negative\">محجوب — لا تُنتج درجة أو تصنيف سهم قبل اكتمال المدخلات المعتمدة</b>")+
+ '</div><div class="metric-list" style="margin-top:12px"><b>أسباب الحجب الحالية</b>'+
+ blockedReasons.map((reason,index)=>'<div class="metric-row"><span>'+(index+1)+'</span><span>'+esc(reason)+'</span></div>').join("")+
+ '</div>'+reasonBlock("issuer_ir")+reasonBlock("mubasher")+reasonBlock("tradingview_market_data")+
+ '<p class="stat-note">الأوزان مواصفات منهجية وليست نتائج أسهم. لا يتم تشغيل التحليل الفعلي أو عرض أي score ما لم تعتمد حقوق المصدر ويجتاز السجل بوابات الهوية والجودة والتاريخ. الثقة مقياس تغطية واتفاق أدلة وليست احتمال عائد أو نجاح.</p></div></div>';
 }
 function researchRightsPanel(){
  const financial=financialResearchRightsApproved(),market=marketResearchRightsApproved();
