@@ -65,7 +65,7 @@ const integrated=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,
  bars,marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass"}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length}
 });
 assert.equal(integrated.status,"integrated_research_only_no_trade_decision");
 assert.equal(integrated.scores.quality.value,f.scores.quality.value);
@@ -78,7 +78,7 @@ const mismatchedIdentity=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,bars,
  marketIdentity:{ticker:"OTHER",canonicalId:"EGS999999999"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass"}
+ marketDataQuality:{status:"pass",ticker:"OTHER",canonicalId:"EGS999999999",asOf:bars.at(-1).date,barCount:bars.length}
 });
 assert.equal(mismatchedIdentity.technical.status,"withheld_pending_market_instrument_identity_match");
 assert.equal(mismatchedIdentity.scores.confidence.value,0,
@@ -110,9 +110,27 @@ const admittedButMissingBars=context.window.EGXIntegratedAnalysis.analyze({
  financialRecord:record,financialRights:rights,
  marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
  marketRights:{collect:true,store:true,process:true},
- marketDataQuality:{status:"pass"}
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length}
 });
 assert.equal(admittedButMissingBars.technical.status,"unavailable");
 assert.equal(admittedButMissingBars.scores.confidence.value,0,
  "missing technical bars must not be interpreted as a neutral or positive signal");
+
+const staleQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:"2026-01-01",barCount:bars.length}
+});
+assert.equal(staleQualityEvidence.technical.status,"withheld_pending_market_data_quality_evidence");
+assert.equal(staleQualityEvidence.scores.confidence.value,0,
+ "a generic or stale quality pass must not authorize a different bar window");
+const wrongCountQualityEvidence=context.window.EGXIntegratedAnalysis.analyze({
+ financialRecord:record,financialRights:rights,bars,
+ marketIdentity:{ticker:"TEST",canonicalId:"EGS000000001"},
+ marketRights:{collect:true,store:true,process:true},
+ marketDataQuality:{status:"pass",ticker:"TEST",canonicalId:"EGS000000001",asOf:bars.at(-1).date,barCount:bars.length-1}
+});
+assert.equal(wrongCountQualityEvidence.technical.status,"withheld_pending_market_data_quality_evidence");
+assert.equal(wrongCountQualityEvidence.scores.confidence.value,0);
 console.log("Fundamental and integrated research engine synthetic tests passed.");
