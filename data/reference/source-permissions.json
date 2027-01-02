@@ -106,6 +106,22 @@
       }
     },
     {
+      "id": "mubasher",
+      "name": "Mubasher market data and financial information",
+      "class": "third_party_secondary_market_data",
+      "manualReviewOnly": true,
+      "approval": null,
+      "lastReviewed": "2026-12-29",
+      "reason": "Existing archived material is not proof of reuse rights. Public terms indicate personal-use limits and require written permission for commercial reuse; the project has no retained written approval covering collection, storage, internal research processing, derived-metric display or redistribution. Keep every use denied until source-specific written permission is reviewed and retained.",
+      "uses": {
+        "collect": "denied",
+        "store": "denied",
+        "process": "denied",
+        "display": "denied",
+        "redistribute": "denied"
+      }
+    },
+    {
       "id": "egx0_eod",
       "name": "EGX0 (independent secondary market data)",
       "class": "independent_secondary_market_data",
